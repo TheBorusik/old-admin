@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>v3 Admin</title>
+  <base href="/">
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <link href="favicon.ico" rel="icon" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <script id="finger" src="assets/finger.js"></script>
+</head>
+<body class="mat-typography">
+<app-root></app-root>
+<strong id="fp" style="position:absolute; visibility: hidden"></strong>
+<script id="fp_script">
+  const fingerprintReport = function () {
+    Fingerprint2.get(function (components) {
+      // console.log(components);
+      document.querySelector("#fp").textContent = Fingerprint2.x64hash128(components.map(function (pair) {
+        return pair.value
+      }).join(), 31);
+    })
+  };
+
+  let cancelId;
+  let cancelFunction;
+
+  if (window.requestIdleCallback) {
+    cancelId = requestIdleCallback(fingerprintReport);
+    cancelFunction = cancelIdleCallback
+  } else {
+    cancelId = setTimeout(fingerprintReport, 500);
+    cancelFunction = clearTimeout
+  }
+</script>
+</body>
+</html>

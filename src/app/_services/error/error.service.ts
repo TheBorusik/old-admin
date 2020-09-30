@@ -1,0 +1,69 @@
+import {Injectable, OnDestroy} from '@angular/core';
+import {WebSocketService} from '../web-socket/web-socket.service';
+import {Subscription} from 'rxjs';
+import {AppService} from '../app/app.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ErrorService implements OnDestroy {
+  errorSubscribe: Subscription;
+
+  constructor(private ws: WebSocketService, private app: AppService) {
+  }
+
+  init() {
+    if (this.errorSubscribe) {
+      this.errorSubscribe.unsubscribe();
+    }
+    const interval = setInterval(() => {
+      if (this.ws.isConnected) {
+        this.errorSubscribe = this.ws.message.subscribe({
+          next: (data: any) => {
+            if (data.Type === 'Error') {
+              switch (data.Payload.Code) {
+                case 'SessionAlreadyAnonymous': {
+                  this.app.clearSession();
+                  break;
+                }
+                case 'NotImplemented': {
+                  this.app.log('Warn', 'Функция по запросу "' + data.CorrelationId + '" не реализована. Сессия закрыта');
+                  this.app.clearSession();
+                  break;
+                }
+                case 'InvalidUserNameOrPassword': {
+                  // this.app.log('Warn', 'Invalid Login Or Password');
+                  this.app.say('warn', 'Invalid Login Or Password', 5, undefined, 'right');
+                  break;
+                }
+                case 'UserNotFound': {
+                  // this.app.log('Warn', 'User not found');
+                  this.app.say('warn', 'User not found', 5, undefined, 'right');
+                  break;
+                }
+                default: {
+                  this.app.log('Error', 'Произошла ошибка: ', data.Payload);
+                  this.app.say('warn', 'Error: ' + data.Payload.Code + ' ' + data.Payload.Message,
+                    10, undefined, undefined, 'OK');
+                  break;
+                }
+              }
+            }
+          },
+          complete: () => {
+            console.log('warn', 'Message listen complete!');
+          }
+        });
+        clearInterval(interval);
+        console.log('ErrorService init');
+      }
+    }, 100);
+  }
+
+  ngOnDestroy() {
+    if (this.errorSubscribe) {
+      this.errorSubscribe.unsubscribe();
+    }
+  }
+
+}

@@ -1,0 +1,497 @@
+import {Injectable, isDevMode, NgZone, OnDestroy} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {Router} from '@angular/router';
+import * as FileSaver from 'file-saver';
+import * as XLSX from 'xlsx';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {MatDialog} from '@angular/material/dialog';
+
+// Принимаемая модель настроек приложения
+export interface AppSettings {
+  ws_config: {
+    url: string,
+    reconnectInterval: number,
+    reconnectAttempts: number
+  };
+  state: string;
+  commandTimeOut: number;
+  encrypted: boolean;
+  console_log: boolean;
+  console_warn: boolean;
+  console_error: boolean;
+}
+
+// Модель конфигурации сокета
+export interface Socket {
+  name: string;
+  url: string;
+  reconnectInterval?: number;
+  reconnectAttempts?: number;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AppService implements OnDestroy {
+  settings: AppSettings;
+  DeviceId: string;
+  privateRSAKey;
+  EncryptedKey;
+  Login: string;
+  TokenId: string;
+  HOTPKey: string;
+  Authorized: boolean;
+  MessageKeyCount: number;
+  webCheckInterval: number;
+
+  consoleStyles = {
+    h1: 'font: 2em/1 Arial; color: #1976d2;',
+    h2: 'font: 1.5em/1 Arial; color: #ff9900;',
+    h3: 'font: 1.3em/1 Arial; color: #18ca15;',
+    bold: 'font: bold 1em/1 Arial; color: #197068;',
+    res: 'font: bold 1em/1 Arial; color: #18ca15;',
+    req: 'font: bold 1em/1 Arial; color: #ff9900;',
+    warn: 'padding: 0 .5rem; background: orangered; font: 1.6em/1 Arial; color: white;',
+    error: 'padding: 0 .5rem; background: red; font: 2em/1 Arial; color: black;'
+  };
+
+  constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
+              public dialog: MatDialog, private snackBar: MatSnackBar) {
+    this.settings = {} as AppSettings;
+    this.getSession('Login').then(value => {
+      this.Login = value;
+    });
+    this.getSession('TokenId').then(value => {
+      this.TokenId = value;
+    });
+    this.getSession('HOTP').then(value => {
+      this.HOTPKey = value;
+    });
+    this.webCheck();
+  }
+
+  // Получить настройки приложения
+  getSettings(): Promise<boolean> {
+    return new Promise<boolean>(resolve => {
+      this.getDeviceId();
+      const config = isDevMode() ? 'assets/config.json' : 'config.json';
+      const sub = this.http.get(config).subscribe((data: AppSettings) => {
+        this.settings = data;
+        this.log('Warn', 'App setting: ', this.settings);
+        if (!this.settings.console_log) {
+          console.clear();
+          this.log('Warn', 'ВНИМАНИЕ!');
+          this.log('Warn', 'Используя эту консоль, вы можете подвергнуться атаке Self-XSS, ' +
+            'что позволит злоумышленникам совершать действия от вашего имени и получать доступ к вашим данным. ' +
+            'Не вводите и не вставляйте программный код, который не понимаете.');
+        }
+        console.log = this.settings.console_log ? console.log : () => {
+        };
+        console.warn = this.settings.console_warn ? console.warn : () => {
+        };
+        console.error = this.settings.console_error ? console.error : () => {
+        };
+        resolve(true);
+        sub.unsubscribe();
+      });
+    });
+  }
+
+  // Получение идентификатора устройства
+  getDeviceId() {
+    const interval = setInterval(() => {
+      this.DeviceId = document.getElementById('fp').innerHTML;
+      if (this.DeviceId) {
+        document.getElementById('fp').remove();
+        document.getElementById('fp_script').remove();
+        clearInterval(interval);
+        this.log('h3', 'DeviceId: ' + this.DeviceId);
+      }
+    }, 1000);
+  }
+
+  // Сохранние данных в сессии браузера
+  setSession(key, value) {
+    sessionStorage.removeItem(key);
+    sessionStorage.setItem(key, value);
+  }
+
+  // Получить данные из сессии браузера
+  getSession(key): Promise<string> {
+    return new Promise<string>(resolve => {
+      const value = sessionStorage.getItem(key);
+      resolve(value);
+    });
+  }
+
+  // Очистка данных сессии браузера
+  clearSession() {
+    this.setSession('Login', null);
+    this.setSession('TokenId', null);
+    this.setSession('HOTP', null);
+    this.Login = null;
+    this.TokenId = null;
+    this.HOTPKey = null;
+    this.Authorized = false;
+    this.navigate('/');
+  }
+
+  // Проверка интернет соединения
+  webCheck() {
+    let count = 0;
+    this.webCheckInterval = setInterval(() => {
+      if (window.navigator.onLine === false) {
+        count++;
+        this.log('Warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
+        if (count >= 10) {
+          this.clearSession();
+        }
+      } else {
+        count = 0;
+      }
+    }, 5000);
+  }
+
+  // Валидация JSON объекта
+  prettyJson(message: string, onPush?: boolean): boolean {
+    this.textareaResize('senderMessage');
+    try {
+      const obj = JSON.parse(message);
+      message = JSON.stringify(obj, undefined, 4);
+      return true;
+    } catch (e) {
+      if (e instanceof SyntaxError) {
+        if (onPush) {
+          const error = e as Error;
+          console.log('> ' + 'Допущена ошибка ' + error.name + ': ' + error.message);
+        }
+      }
+    }
+    return false;
+  }
+
+  // Автоматическое изменение высоты поля ввода текста
+  textareaResize(areaId: string) {
+    setTimeout(() => {
+      const area = document.getElementById(areaId);
+      if (area) {
+        area.style.height = 'auto';
+        area.style.height = area.scrollHeight + 'px';
+      }
+    }, 100);
+  }
+
+  // Логирование приложения
+  log(type?: string, message?: string, object?: object) {
+    switch (type) {
+      case 'Warn' : {
+        console.warn('%c%s', this.consoleStyles.warn, message ? message : '', object ? object : '-');
+        break;
+      }
+      case 'Error' : {
+        console.error('%c%s', this.consoleStyles.error, message ? message : '', object ? object : '-');
+        break;
+      }
+      default : {
+        console.log('%c%s', this.consoleStyles[type], message ? message : '', object ? object : '-');
+        break;
+      }
+    }
+  }
+
+  // Показать сообщение во всплывающем окне
+  say(type?: string, message?: string, time?: number, vPos?: any, hPos?: any, action?: string) {
+    if (!time) {
+      time = 3;
+    }
+    if (!vPos) {
+      vPos = 'top';
+    }
+    if (!hPos) {
+      hPos = 'center';
+    }
+    switch (type) {
+      case 'primary': {
+        this.snackBar.open(message, action, {
+          panelClass: 'primary-snack-bar',
+          duration: time * 1000,
+          verticalPosition: vPos,
+          horizontalPosition: hPos
+        });
+        this.log('bold', 'Say: ' + message);
+        break;
+      }
+      case 'accent': {
+        this.snackBar.open(message, action, {
+          panelClass: 'accept-snack-bar',
+          duration: time * 1000,
+          verticalPosition: vPos,
+          horizontalPosition: hPos
+        });
+        this.log('req', 'Say: ' + message);
+        break;
+      }
+      case 'warn': {
+        this.snackBar.open(message, action, {
+          panelClass: 'warn-snack-bar',
+          duration: time * 1000,
+          verticalPosition: vPos,
+          horizontalPosition: hPos
+        });
+        this.log('warn', 'Say: ' + message);
+        break;
+      }
+      default: {
+        this.snackBar.dismiss();
+        break;
+      }
+    }
+  }
+
+  // навигация по приложению
+  navigate(destination: string, param?: any, outlet?: string) {
+    this.ngZone.run(() => {
+      if (param) {
+        this.router.navigate([destination, param]).then(value => {
+          if (value === true) {
+            this.log('bold', 'Navigate to ' + destination + '/' + param + ' is done');
+          } else {
+            this.log('error', 'Navigate is error!');
+          }
+        });
+      } else if (outlet) {
+        this.router.navigate([destination, {outlets: {secondRouter: [outlet]}}]).then(value => {
+          if (value === true) {
+            this.log('bold', 'Navigate to secondRouter ' + destination + 'is done');
+          } else {
+            this.log('error', 'Navigate is error!');
+          }
+        });
+      } else {
+        this.router.navigate([destination]).then(value => {
+          this.log('bold', 'Navigate to ' + destination + ' is ' + value);
+        });
+      }
+    });
+  }
+
+  // region export
+  // exportAsJsonFile(content, fileName, contentType) {
+  //   const file = new Blob([content], {type: contentType});
+  //   this.saveFile(file, fileName, 'test/json', '.json');
+  // }
+
+  exportAsExcelFile(json: any[], excelFileName: string) {
+    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
+    const workbook: XLSX.WorkBook = {Sheets: {'data': worksheet}, SheetNames: ['data']};
+    const excelBuffer: any = XLSX.write(workbook, {bookType: 'xlsx', type: 'array'});
+    this.saveFile(excelBuffer, excelFileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8', '.xlsx');
+  }
+
+  exportAsCsvFile(json: any[], excelFileName: string) {
+    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
+    const csvBook = XLSX.utils.sheet_to_csv(worksheet);
+    this.saveFile(csvBook, excelFileName, 'text/csv;charset=utf-8', '.csv');
+  }
+
+  // endregion
+
+  // Сохранение файла
+  saveFile(buffer: any, fileName: string, type: string, extension: string) {
+    const data: Blob = new Blob([buffer], {
+      type: type
+    });
+    FileSaver.saveAs(data, fileName + ' ' + new Date().toLocaleString('eng', {
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    }) + extension);
+  }
+
+  // Получить дату начала месяца
+  getFirstDayOfMonth(date): Date {
+    const timezoneOffset = new Date().getTimezoneOffset();
+    const year = new Date(date).getUTCFullYear();
+    const month = new Date(date).getUTCMonth();
+    return new Date(year, month, 1, timezoneOffset / -60, 0, 0, 0);
+  }
+
+
+  // region Crypto
+  generateRSAKey(): Promise<object> {
+    return new Promise<object>(resolve => {
+      window.crypto.subtle.generateKey(
+        {
+          name: 'RSA-OAEP',
+          modulusLength: 2048,
+          publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
+          hash: {name: 'SHA-256'},
+        },
+        true,
+        ['encrypt', 'decrypt']
+      ).then(key => {
+        this.privateRSAKey = key.privateKey;
+        window.crypto.subtle.exportKey(
+          'jwk',
+          key.publicKey
+        ).then(keyData => {
+          resolve({
+            alg: keyData.alg,
+            e: keyData.e,
+            ext: keyData.ext,
+            kty: keyData.kty,
+            n: keyData.n
+          });
+        });
+      });
+    });
+  }
+
+  decryptRSA(data): PromiseLike<ArrayBuffer> {
+    return window.crypto.subtle.decrypt(
+      {
+        name: 'RSA-OAEP',
+      },
+      this.privateRSAKey,
+      data
+    );
+  }
+
+  importAES(EncryptedKey) {
+    window.crypto.subtle.importKey(
+      'jwk',
+      {
+        kty: 'oct',
+        k: EncryptedKey,
+        alg: 'A256GCM',
+        ext: true,
+      },
+      {
+        name: 'AES-GCM',
+      },
+      false,
+      ['encrypt', 'decrypt']
+    ).then(key => {
+      this.EncryptedKey = key;
+    });
+  }
+
+  encryptAES(data, nonce, additional): PromiseLike<ArrayBuffer> {
+    return window.crypto.subtle.encrypt(
+      {
+        name: 'AES-GCM',
+        iv: nonce,
+        additionalData: this.textEncode(additional),
+        tagLength: 128,
+      },
+      this.EncryptedKey,
+      this.textEncode(data)
+    );
+  }
+
+  decryptAES(data, nonce): PromiseLike<ArrayBuffer> {
+    return window.crypto.subtle.decrypt(
+      {
+        name: 'AES-GCM',
+        iv: this.base64ToArrayBuffer(nonce),
+        tagLength: 128,
+      },
+      this.EncryptedKey,
+      this.base64ToArrayBuffer(data)
+    );
+  }
+
+  getMessageKey(b64u): Promise<any> {
+    return new Promise<any>(resolve => {
+      const counter = this.intToBytes(this.MessageKeyCount);
+      window.crypto.subtle.importKey(
+        'jwk',
+        {
+          kty: 'oct',
+          k: b64u,
+          alg: 'HS1',
+          ext: true,
+        },
+        {
+          name: 'HMAC',
+          hash: {name: 'SHA-1'},
+        },
+        false,
+        ['sign', 'verify']
+      ).then(function(key) {
+        const data = new Uint8Array((counter));
+        window.crypto.subtle.sign(
+          {
+            name: 'HMAC',
+          },
+          key,
+          data
+        ).then(function(signature) {
+          const h = new Uint8Array(signature);
+          const offset = h[19] & 0xf;
+          let v = ((h[offset] & 0x7f) << 24 | (h[offset + 1] & 0xff) << 16 | (h[offset + 2] & 0xff) << 8 | h[offset + 3] & 0xff).toString();
+          const result = v.substr(v.length - 6, 6);
+          resolve(result);
+        });
+      });
+    });
+  }
+
+  b64EncodeUnicode(str) {
+    return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
+      function toSolidBytes(match, p1) {
+        return String.fromCharCode(Number('0x' + p1));
+      }));
+  }
+
+  b64DecodeUnicode(str) {
+    return decodeURIComponent(atob(str).split('')
+      .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+  }
+
+  arrayBufferToBase64(buffer) {
+    let binary = '';
+    const bytes = new Uint8Array(buffer);
+    const len = bytes.byteLength;
+    for (let i = 0; i < len; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return window.btoa(binary);
+  }
+
+  base64ToArrayBuffer(base64) {
+    const binary_string = window.atob(base64);
+    const len = binary_string.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binary_string.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  textEncode(data: string) {
+    return new TextEncoder().encode(data);
+  }
+
+  textDecode(uint8Array: Uint8Array) {
+    return new TextDecoder('utf-8').decode(uint8Array);
+  }
+
+  intToBytes(num) {
+    let bytes, i;
+    bytes = [];
+    i = 7;
+    while (i >= 0) {
+      bytes[i] = num & 255;
+      num = num >> 8;
+      --i;
+    }
+    return bytes;
+  }
+
+  // endregion
+
+  ngOnDestroy() {
+    this.Authorized = false;
+  }
+}

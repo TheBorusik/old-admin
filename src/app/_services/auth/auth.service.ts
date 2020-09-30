@@ -1,0 +1,114 @@
+import {Injectable} from '@angular/core';
+import {Payload, WebSocketService} from '../web-socket/web-socket.service';
+import {AppService} from '../app/app.service';
+import {ErrorService} from '../error/error.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+
+  //         Response,
+  //         Event ,
+  //         AuthResult ,
+  //         ReAuthResult,
+  //         RequireConfirm ,
+  //         Error
+
+  constructor(private app: AppService, private ws: WebSocketService, private error: ErrorService) {
+    this.error.init();
+  }
+
+  auth(login: string, password: string) {
+    if (!this.ws.isConnected) {
+      this.ws.start();
+    }
+    this.app.generateRSAKey().then(key => {
+      const authMessage = {} as Payload;
+      authMessage.CorrelationId = 'Auth_' + ((Math.random() * (999)).toString());
+      authMessage.TimeStamp = new Date().toJSON();
+      authMessage.Type = 'Auth';
+      authMessage.Payload = {
+        Login: login,
+        Password: this.app.b64EncodeUnicode(password),
+        DeviceId: this.app.DeviceId,
+        Encrypted: this.app.settings.encrypted,
+        PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
+      };
+      const auth = this.ws.message.subscribe(data => {
+        if (data.Type === 'AuthResult') {
+          if (data.CorrelationId === authMessage.CorrelationId) {
+            this.app.MessageKeyCount = 0;
+            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
+              this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
+            });
+            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+              this.app.Login = login;
+              this.app.TokenId = data.Payload.TokenId;
+              this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
+              this.app.setSession('Login', login);
+              this.app.setSession('TokenId', data.Payload.TokenId);
+              this.app.setSession('HOTP', this.app.HOTPKey);
+              this.app.Authorized = true;
+              setTimeout(() => {
+                this.app.navigate('/home');
+              }, 500);
+            });
+            auth.unsubscribe();
+          }
+        }
+      });
+      this.ws.sendMessage(authMessage, false);
+    });
+  }
+
+  reAuth() {
+    const interval = setInterval(() => {
+      if (this.ws.isConnected) {
+        clearInterval(interval);
+        this.app.generateRSAKey().then(key => {
+          const reAuthMessage = {} as Payload;
+          reAuthMessage.CorrelationId = 'ReAuth_' + ((Math.random() * (999)).toString());
+          reAuthMessage.TimeStamp = new Date().toJSON();
+          reAuthMessage.Type = 'ReAuth';
+          reAuthMessage.Payload = {
+            Login: this.app.Login,
+            TokenId: this.app.TokenId,
+            HOTP: this.app.HOTPKey,
+            Encrypted: this.app.settings.encrypted,
+            PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
+          };
+          const reAuth = this.ws.message.subscribe(data => {
+            if (data.Type === 'ReAuthResult') {
+              // this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
+              //   this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
+              // });
+              // this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+              //   this.app.HTOPKey = this.app.textDecode(new Uint8Array(decrypt));
+              // });
+            }
+            reAuth.unsubscribe();
+          });
+          this.ws.sendMessage(reAuthMessage, false);
+        });
+      }
+    }, 100);
+  }
+
+  logOut() {
+    const logOutMessage = {} as Payload;
+    logOutMessage.CorrelationId = 'LogOut_' + ((Math.random() * (999)).toString());
+    logOutMessage.TimeStamp = new Date().toJSON();
+    logOutMessage.Type = 'Logout';
+    logOutMessage.Payload = {};
+    const sub = this.ws.message.subscribe(result => {
+      if (result.Type === 'LogoutResult') {
+        if (result.CorrelationId === logOutMessage.CorrelationId) {
+          this.app.clearSession();
+        }
+      }
+      sub.unsubscribe();
+    });
+    this.ws.sendMessage(logOutMessage, false);
+  }
+}

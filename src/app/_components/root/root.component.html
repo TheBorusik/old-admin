@@ -1,0 +1,52 @@
+<mat-drawer-container class="content">
+  <mat-drawer class="side-menu" mode="side" opened>
+    <div class="side-menu-title" (click)="app.navigate('/home'); MenuActiveItem = null;"></div>
+    <button mat-flat-button color="accent" [class]="MenuActiveItem === 'wfm' ? 'active' : ''"
+            (click)="app.navigate('/home/wfm'); MenuActiveItem = 'wfm';">
+      <mat-icon>group_work</mat-icon>
+      Work Flow Machine
+    </button>
+<!--    <button mat-flat-button color="primary" disabled>-->
+<!--      <img src="assets/icons/arrow_up.svg" alt="arrow_down" width="14">-->
+<!--      Payouts-->
+<!--    </button>-->
+<!--    <button mat-flat-button color="primary" disabled>-->
+<!--      <img src="assets/icons/wire_transfers.svg" alt="arrow_down" width="14">-->
+<!--      Wire Transfers-->
+<!--    </button>-->
+<!--    <button mat-flat-button color="primary" disabled>-->
+<!--      <img src="assets/icons/routes.svg" alt="arrow_down" width="14">-->
+<!--      Payment routes-->
+<!--    </button>-->
+  </mat-drawer>
+  <mat-drawer-content class="main-side-drawer">
+    <div class="header">
+      <span class="delimiter"></span>
+      <div class="round-icon" (mouseenter)="UserMenuTrigger = true">
+        <img src="assets/icons/user.svg" alt="arrow_down" width="20">
+        <div *ngIf="UserMenuTrigger" class="popover-menu">
+          <div class="focus-element"></div>
+          <div class="popover-menu-items" (mouseleave)="UserMenuTrigger = false">
+            <button mat-button class="popover-menu-item" disabled>Profile</button>
+            <button mat-button class="popover-menu-item" (click)="auth.logOut()">Log out</button>
+          </div>
+        </div>
+      </div>
+      <div class="user-info">
+        <span>{{app.Login}}</span>
+        <span>{{app.TokenId}}</span>
+      </div>
+
+<!--      <mat-menu #UserMenu="matMenu" class="user-menu" yPosition="below">-->
+<!--        <div class="menu-popover"></div>-->
+<!--        <span (mouseleave)="menuTrigger.closeMenu()">-->
+<!--          <button disabled mat-menu-item>Profile</button>-->
+<!--          <button mat-menu-item (click)="auth.logOut()">Logout</button>-->
+<!--        </span>-->
+<!--      </mat-menu>-->
+    </div>
+    <div #wrapper class="sub-content">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-drawer-content>
+</mat-drawer-container>

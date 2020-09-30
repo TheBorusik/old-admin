@@ -1,0 +1,552 @@
+@import '~@angular/material/theming';
+@import '_animate';
+
+@font-face {
+  font-family: Manrope;
+  src: url(assets/Manrope/Manrope-VariableFont_wght.ttf);
+}
+
+// region Typography
+$custom-typography: mat-typography-config(
+  $font-family: Manrope,
+  $headline: mat-typography-level(24px, 48px, 400),
+  $body-1: mat-typography-level(14px, 24px, 400)
+);
+@include mat-core($custom-typography);
+
+$BroAdmin-primary: mat-palette($mat-grey, 900);
+$BroAdmin-accent: mat-palette($mat-deep-orange);
+$BroAdmin-warn: mat-palette($mat-red);
+
+$BroAdmin-theme: mat-light-theme((
+  color: (
+    primary: $BroAdmin-primary,
+    accent: $BroAdmin-accent,
+    warn: $BroAdmin-warn,
+  )
+));
+
+@include angular-material-theme($BroAdmin-theme);
+$background: mat-color(map-get($BroAdmin-theme, background), card);
+$card: mat-color(map-get($BroAdmin-theme, background), tooltip);
+$primary: mat-color(map-get($BroAdmin-theme, primary));
+$secondary: mat-color(mat-palette($mat-teal));
+$accent: mat-color(map-get($BroAdmin-theme, accent));
+$warn: mat-color(map-get($BroAdmin-theme, warn));
+
+.primaryColor {
+  color: $primary;
+}
+
+.secondaryColor {
+  color: $secondary;
+}
+
+.accentColor {
+  color: $accent;
+}
+
+.warnColor {
+  color: $warn;
+}
+
+@mixin FlexBox($direction, $justify, $align, $wrap) {
+  display: flex;
+  display: -webkit-box;
+  display: -moz-box;
+  display: -ms-flexbox;
+  display: -webkit-flex;
+  flex-direction: $direction;
+  -webkit-box-orient: $direction;
+  justify-content: $justify;
+  -webkit-box-pack: $justify;
+  align-items: $align;
+  -webkit-align-items: $align;
+  flex-wrap: $wrap;
+  -webkit-flex-wrap: $wrap;
+}
+
+@mixin Button($min-width, $height, $color, $background, $radius) {
+  color: $color;
+  background: $background;
+  border-radius: $radius;
+  min-width: $min-width;
+  height: $height;
+
+  &:hover {
+    cursor: pointer;
+  }
+
+  &:disabled {
+    &:hover {
+      cursor: default;
+    }
+  }
+}
+
+* {
+  outline: none;
+  border: none;
+  user-select: none;
+}
+
+html, body {
+  height: 100%;
+}
+
+input {
+  user-select: auto;
+}
+
+textarea {
+  user-select: auto;
+  resize: none;
+}
+
+body {
+  margin: 0;
+  font-family: Manrope, sans-serif;
+  font-style: normal;
+  line-height: 55px;
+}
+
+h1 {
+  font-weight: bold;
+  font-size: 40px;
+  line-height: 55px;
+}
+
+.delimiter {
+  flex: 1 1 auto;
+}
+
+.icon {
+  padding: 0 14px;
+}
+
+.popover-menu {
+  position: absolute;
+  top: 42px;
+  @include FlexBox(column, center, center, nowrap);
+  @include animated();
+  animation-duration: 100ms;
+  @include opacityUp();
+  max-width: 280px;
+  min-width: 198px;
+  margin: 5px;
+  z-index: 10;
+
+  .focus-element {
+    background: white;
+    min-width: 21px;
+    max-width: 21px;
+    min-height: 21px;
+    max-height: 21px;
+    transform: rotate(45deg);
+  }
+
+  .popover-menu-items {
+    @include FlexBox(row, center, center, wrap);
+    position: absolute;
+    top: 5px;
+    width: 100%;
+    background-color: white;
+    padding: 7px 0;
+
+    .popover-menu-item {
+      width: 100%;
+      border-radius: 0;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: start;
+    }
+
+    .polygon {
+      max-height: 25px;
+      min-width: 40px;
+      max-width: 40px;
+      background: black;
+      clip-path: polygon(80% 0, 100% 20%, 100% 100%, 0 100%, 0 0);
+      margin: 3px;
+    }
+
+    .export-menu-item {
+      @include FlexBox(row, center, center, nowrap);
+      max-height: 25px;
+      min-width: 40px;
+      max-width: 40px;
+      background: white;
+      border-radius: 0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 0;
+      border: 1px solid black;
+      clip-path: polygon(75% 0, 100% 25%, 100% 100%, 0 100%, 0 0);
+    }
+  }
+}
+
+.export-popover-menu {
+  top: 61px;
+}
+
+.full-content-tooltip {
+  font-size: 14px;
+  max-width: unset !important;
+}
+
+.warn-tooltip {
+  background: $warn;
+}
+
+.accent-tooltip {
+  background: $accent;
+}
+
+.primary-tooltip {
+  background: $primary;
+}
+
+.primary-snack-bar.mat-snack-bar-container {
+  border: 1px solid $primary;
+  background: $primary;
+}
+
+.accept-snack-bar.mat-snack-bar-container {
+  border: 1px solid $accent;
+  background: $accent;
+}
+
+.warn-snack-bar.mat-snack-bar-container {
+  border: 1px solid $warn;
+  background: $warn;
+}
+
+.mat-snack-bar-container {
+  color: white;
+  transition: 0.5s;
+
+  .mat-simple-snackbar {
+    justify-content: center;
+    font-size: 16px;
+
+    .mat-simple-snackbar-action {
+      color: white;
+    }
+  }
+}
+
+.border-button {
+  @include Button(320px, 50px, black, white, 0px);
+  border: 2px solid black;
+  box-sizing: border-box;
+  font-weight: 600;
+
+  &:disabled {
+    color: rgba(black, 0.3);
+    border-color: rgba(black, 0.3);
+  }
+}
+
+.router-container {
+  height: 100%;
+
+  .content {
+    @include FlexBox(row, flex-start, flex-start, nowrap);
+    height: 100%;
+
+    .side-bar {
+      min-width: 25%;
+      background-color: black;
+      background-image: url(assets/fff.gif);
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: auto;
+
+      .side-bar-title {
+        background-image: url(assets/BroPay.svg);
+        background-position: unset;
+        background-repeat: no-repeat;
+        background-size: contain;
+        height: 55px;
+        margin: 15px;
+        background-color: black;
+        color: white;
+      }
+    }
+
+    .side-drawer {
+      @include FlexBox(row, center, center, nowrap);
+      width: 100%;
+    }
+
+    .side-menu {
+      min-width: 15%;
+      background-color: black;
+
+      .side-menu-title {
+        background-image: url(assets/BroPay.svg);
+        background-position: unset;
+        background-repeat: no-repeat;
+        background-size: contain;
+        height: 55px;
+        margin: 15px;
+        background-color: black;
+        color: white;
+
+        &:hover {
+          cursor: pointer;
+        }
+      }
+
+      .mat-flat-button {
+        @include FlexBox(row, flex-start, center, nowrap);
+        width: 100%;
+        border-radius: 0;
+        height: 45px;
+        padding: 0 5px;
+        color: white;
+        background: inherit;
+        transition: 0.5s;
+
+        img, mat-icon {
+          margin: 0 10px;
+        }
+      }
+
+      .mat-flat-button.active {
+        background: $accent;
+        transition: 0.5s;
+      }
+    }
+
+    .main-side-drawer {
+      @include FlexBox(column, flex-start, flex-start, nowrap);
+      width: 100%;
+
+      .header {
+        @include FlexBox(row, space-between, center, nowrap);
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: 70px;
+        border-bottom: 1px solid rgba(black, 0.1);
+        background: #fafafa;
+        z-index: 10;
+
+        .user-info {
+          @include FlexBox(column, center, flex-start, nowrap);
+          padding: 15px;
+
+          span:nth-child(2) {
+            opacity: 0.5;
+          }
+        }
+      }
+
+      .tab-action {
+        @include FlexBox(row, space-between, flex-start, wrap);
+        //padding: 10px 24px 0 24px;
+
+        .field {
+          flex: 1;
+          max-height: 50px;
+
+          .mat-form-field-flex {
+            border-radius: 0;
+          }
+        }
+
+        .export-menu {
+          @include FlexBox(row, center, center, wrap);
+        }
+
+        .export-button {
+          @include Button(154px, 51px, white, black, 0px);
+          border-bottom: 1px solid rgba(black, 0.1);
+
+          &:disabled {
+            background-color: rgba(black, 0.3);
+          }
+        }
+
+        .export-selected-button {
+          @include Button(175px, 51px, white, black, 0px);
+          border-bottom: 1px solid rgba(black, 0.1);
+        }
+      }
+
+      .mat-table {
+        width: 100%;
+        background: inherit;
+
+        .mat-row:nth-child(2n - 1) {
+          background: rgb(0 0 0 / 0.03);
+        }
+
+        .mat-cell, .mat-header-cell {
+          border: none;
+        }
+      }
+
+      .expand-action-buttons {
+        @include FlexBox(row, flex-end, center, wrap);
+
+        .mat-button {
+          border-radius: 0;
+        }
+
+        .mat-fab, .mat-mini-fab {
+          margin: 10px;
+        }
+      }
+
+      .expand-headers-align .mat-expansion-panel-header-title,
+      .expand-headers-align .mat-expansion-panel-header-description {
+        flex-basis: 0;
+      }
+
+      .expand-headers-align .mat-expansion-panel-header-description {
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .expand-title {
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .expand-detail {
+        @include FlexBox(row, flex-start, center, nowrap);
+        margin-bottom: 10px;
+        border-bottom: 1px solid;
+      }
+
+      .expand-detail-disable {
+        color: rgba(black, 0.5);
+        border-bottom: 1px dashed;
+      }
+
+    }
+
+    .round-icon {
+      position: relative;
+      @include FlexBox(row, center, center, nowrap);
+      height: 42px;
+      width: 42px;
+      background: black;
+      border-radius: 50%;
+    }
+
+    .absolute-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+    }
+
+    .form {
+      min-width: 40%;
+      margin: 10px;
+
+      .form-title {
+        font-size: 40px;
+        font-weight: bold;
+        line-height: 55px;
+      }
+
+      .mat-form-field {
+        width: 100%;
+        line-height: 1.5;
+      }
+
+      .form-action {
+        @include FlexBox(row, space-between, center, wrap);
+        margin: 10px 0;
+
+        button {
+          @include Button(auto, 50px, white, black, 0px);
+        }
+      }
+
+      .form-footer {
+        @include FlexBox(row, flex-end, center, wrap);
+
+        span {
+          margin: 5px;
+        }
+      }
+    }
+
+    .sub-content {
+      width: 100%;
+
+      .route-component {
+        margin: 30px 50px 10px 50px;
+
+        .component-title {
+          position: sticky;
+          top: 5px;
+          z-index: 20;
+          font-weight: bold;
+          font-size: 40px;
+          line-height: 55px;
+          margin-left: 24px;
+        }
+
+        .mat-tab-header {
+          margin: 0 24px;
+        }
+
+        .mat-tab-label {
+          min-width: auto;
+          justify-content: flex-start;
+          padding-left: 5px;
+          padding-right: 5px;
+          margin-right: 50px;
+        }
+
+        .mat-tab-label:last-child {
+          margin-right: 0;
+        }
+
+        .mat-tab-label-content {
+          font-weight: 600;
+        }
+
+        .tab-content-action {
+          @include FlexBox(row, center, center, wrap);
+          width: 100%;
+          padding: 30px 0;
+
+          .border-button {
+            @include Button(320px, 50px, black, white, 0px);
+            border: 2px solid black;
+            box-sizing: border-box;
+            font-weight: 600;
+
+            &:disabled {
+              color: rgba(black, 0.3);
+              border-color: rgba(black, 0.3);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  .router-container {
+    .content {
+      .side-bar {
+        min-width: 15%;
+      }
+
+      .form {
+        .form-title {
+          font-size: 24px;
+        }
+      }
+    }
+  }
+}
