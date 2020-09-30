@@ -50,6 +50,10 @@ export class AuthService {
               this.app.setSession('TokenId', data.Payload.TokenId);
               this.app.setSession('HOTP', this.app.HOTPKey);
               this.app.Authorized = true;
+              // ServerTime: "2020-09-30T12:08:40.1464252Z"
+              // SessionExpire: "24.00:00:00"
+              // SessionExpireDate: "2020-10-24T12:08:40.1463564Z"
+
               setTimeout(() => {
                 this.app.navigate('/home');
               }, 500);

@@ -39,10 +39,71 @@ export class AdminAreaService {
         if (result.Type === 'Response') {
           if (result.CorrelationId === GetWfmProcesses.CorrelationId) {
             const {Payload: {Result}} = result;
-            // Result.Orders.forEach(item => {
-            //   item.DateTime = new Date(item.DateTime).toLocaleString();
-            // });
+            Result.Processes.sort((a, b) => {
+              if (a.Name > b.Name) {
+                return -1;
+              }
+              if (a.Name < b.Name) {
+                return 1;
+              }
+            });
+            Result.Processes.forEach(process => {
+              process.Versions.sort((a, b) => {
+                if (a.Version > b.Version) {
+                  return -1;
+                }
+                if (a.Version < b.Version) {
+                  return 1;
+                }
+              });
+            });
             resolve(Result);
+            sub.unsubscribe();
+          }
+        }
+      });
+    });
+  }
+
+  // Получить конфигурацию процесса указанной версии
+  getProcessConfiguration(Name: string, Version: string): Promise<Object> {
+    const getWfmProcessConfiguration = new Request();
+    getWfmProcessConfiguration.CorrelationId = 'getWfmProcessConfiguration_' + ((Math.random() * (999)).toString());
+    getWfmProcessConfiguration.Payload.Type = 'AdminArea.GetProcessConfiguration';
+    getWfmProcessConfiguration.Payload.Payload = {
+      Name, Version
+    };
+    console.log(getWfmProcessConfiguration);
+    this.ws.sendMessage(getWfmProcessConfiguration, true);
+    return new Promise<Object>(resolve => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.Type === 'Response') {
+          if (result.CorrelationId === getWfmProcessConfiguration.CorrelationId) {
+            const {Payload: {Result}} = result;
+            resolve(Result);
+            sub.unsubscribe();
+          }
+        }
+      });
+    });
+  }
+
+  // Установка признака 'По умолчанию' на версии процесса
+  setProcessDefaultVersion(Name: string, Version: string): Promise<Object> {
+    const SetProcessDefaultVersion = new Request();
+    SetProcessDefaultVersion.CorrelationId = 'SetProcessDefaultVersion_' + ((Math.random() * (999)).toString());
+    SetProcessDefaultVersion.Payload.Type = 'AdminArea.SetProcessDefaultVersion';
+    SetProcessDefaultVersion.Payload.Payload = {
+      Name, Version
+    };
+    console.log(SetProcessDefaultVersion);
+    this.ws.sendMessage(SetProcessDefaultVersion, true);
+    return new Promise<Object>(resolve => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.Type === 'Response') {
+          if (result.CorrelationId === SetProcessDefaultVersion.CorrelationId) {
+            const {Payload: {ResultCode}} = result;
+            resolve(ResultCode);
             sub.unsubscribe();
           }
         }
@@ -96,11 +157,6 @@ export class AdminAreaService {
     });
   }
 
-  // AdminArea.LockProcessVersion
-  //     {
-  //         [Required] public string Name { get; set; }
-  //         [Required] public string Version { get; set; }
-  //     }
 
   // AdminArea.ValidateScript
   //     {

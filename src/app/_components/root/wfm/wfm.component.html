@@ -36,12 +36,13 @@
       <span class="expand-title">Versions:</span>
       <div *ngFor="let version of process.Versions"
            [class]="version.Enable? 'expand-detail' : 'expand-detail expand-detail-disable'">
-        <button mat-icon-button matTooltip="{{version.Locked? 'View' : 'Configure'}}"
+        <button mat-icon-button color="primary"
+                matTooltip="{{version.Locked? 'View' : 'Configure'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                (click)="editProcess(process.Name, version)">
+                (click)="getProcess(process, version)">
           <mat-icon>{{version.Locked ? 'preview' : 'construction'}}</mat-icon>
         </button>
-        <button mat-icon-button [class]="version.IsDefault? 'accentColor' : 'secondaryColor'"
+        <button mat-icon-button [color]="version.IsDefault? 'accent' : 'primary'"
                 matTooltip="{{version.IsDefault? 'This default version' : 'Set default'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 (click)="setDefaultProcessVersion(process, version)">
@@ -62,9 +63,9 @@
         </mat-slide-toggle>
       </div>
       <div class="expand-action-buttons">
-        <button mat-button color="warn">Delete process</button>
+        <button mat-button color="warn">Delete Process</button>
         <span class="delimiter"></span>
-        <button mat-mini-fab color="primary" matTooltip="Add version"
+        <button mat-mini-fab color="primary" matTooltip="Add Version"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 [matMenuTriggerFor]="version">
           <mat-icon>add</mat-icon>
@@ -85,7 +86,7 @@
       </div>
     </mat-expansion-panel>
     <div class="expand-action-buttons">
-      <button mat-fab color="primary" matTooltip="Add process"
+      <button mat-fab color="primary" matTooltip="Add Process"
               matTooltipClass="full-content-tooltip primary-tooltip"
               [matMenuTriggerFor]="process">
         <mat-icon>add</mat-icon>

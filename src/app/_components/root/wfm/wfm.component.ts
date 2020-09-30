@@ -33,8 +33,10 @@ export class WfmComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
-  editProcess(process, version) {
-    console.log('edit ' + process, version);
+  getProcess(process: Process, version: Version) {
+    this.adminArea.getProcessConfiguration(process.Name, version.Version).then(result => {
+      console.log(result);
+    });
   }
 
   lockProcessVersion(process: Process, version: Version) {
@@ -42,7 +44,6 @@ export class WfmComponent implements OnInit {
       if (result === 'Success') {
         version.Locked = true;
       }
-      console.log(result);
     });
   }
 
@@ -52,7 +53,6 @@ export class WfmComponent implements OnInit {
       if (result === 'Success') {
         version.Enable = Enable;
       }
-      console.log(result);
     });
   }
 
@@ -61,7 +61,14 @@ export class WfmComponent implements OnInit {
     if (version.IsDefault) {
       return;
     } else {
-      console.log('set default ' + process.Name, version.Version);
+      this.adminArea.setProcessDefaultVersion(process.Name, version.Version).then(result => {
+        if (result === 'Success') {
+          process.Versions.forEach(item => {
+            item.IsDefault = false;
+          });
+          version.IsDefault = true;
+        }
+      });
     }
   }
 

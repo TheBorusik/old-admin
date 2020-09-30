@@ -82,6 +82,8 @@ export class WebSocketService {
   private reconnection: Observable<number>;
   private connection: Observer<boolean>;
 
+  public serverTime: string;
+
   constructor(private app: AppService) {
     this.app.getSettings().then(result => {
       if (result) {
@@ -146,6 +148,8 @@ export class WebSocketService {
 
     this.websocketSub = this.message.subscribe({
       next: (data: any) => {
+        this.serverTime = data.Payload.ServerTime? data.Payload.ServerTime : data.TimeStamp;
+        console.log(this.serverTime);
         console.log('res', 'WS_RESPONSE:', data);
       },
       error: (error: ErrorEvent) => {

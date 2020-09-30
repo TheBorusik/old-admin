@@ -6,23 +6,11 @@
       <mat-icon>group_work</mat-icon>
       Work Flow Machine
     </button>
-<!--    <button mat-flat-button color="primary" disabled>-->
-<!--      <img src="assets/icons/arrow_up.svg" alt="arrow_down" width="14">-->
-<!--      Payouts-->
-<!--    </button>-->
-<!--    <button mat-flat-button color="primary" disabled>-->
-<!--      <img src="assets/icons/wire_transfers.svg" alt="arrow_down" width="14">-->
-<!--      Wire Transfers-->
-<!--    </button>-->
-<!--    <button mat-flat-button color="primary" disabled>-->
-<!--      <img src="assets/icons/routes.svg" alt="arrow_down" width="14">-->
-<!--      Payment routes-->
-<!--    </button>-->
   </mat-drawer>
   <mat-drawer-content class="main-side-drawer">
     <div class="header">
       <span class="delimiter"></span>
-      <div class="round-icon" (mouseenter)="UserMenuTrigger = true">
+      <div class="round-icon" (mouseenter)="UserMenuTrigger = true" (click)="UserMenuTrigger = !UserMenuTrigger">
         <img src="assets/icons/user.svg" alt="arrow_down" width="20">
         <div *ngIf="UserMenuTrigger" class="popover-menu">
           <div class="focus-element"></div>
