@@ -1,0 +1,35 @@
+<div class="route-component wfm-configure" *ngIf="adminArea.wfmStageConfigure">
+  <button mat-button (click)="goProcess()">
+    <mat-icon>arrow_back_ios</mat-icon>
+    {{adminArea.wfmProcessConfigure}}
+  </button>
+  <h1 class="component-title">
+    {{adminArea.wfmStageConfigure}}
+  </h1>
+  <div class="stage-container">
+    <ngx-codemirror id="codeMirror"
+                    [(ngModel)]="adminArea.wfmStage['Script']"
+                    [options]="{
+                      theme: 'material',
+                      mode: 'text/x-csharp',
+                      lint: true,
+                      spellcheck: true,
+                      autocorrect: true,
+                      autocapitalize: true,
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      showHint: true,
+                      enableCodeFormatting: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      autoCloseTags: true,
+                      enableSearchTools: true,
+                      enableCodeFolding: true,
+                      highlightMatches: true,
+                      styleActiveLine: true,
+                      readOnly: adminArea.wfmProcess.Locked,
+                      extraKeys: {'Ctrl-Space': 'autocomplete'}
+                    }">
+    </ngx-codemirror>
+  </div>
+</div>

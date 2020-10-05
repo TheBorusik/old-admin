@@ -1,5 +1,5 @@
 {
-  "name": "BroAdmin",
+  "name": "bro-admin",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
@@ -22,7 +22,10 @@
     "@angular/platform-browser": "~10.0.6",
     "@angular/platform-browser-dynamic": "~10.0.6",
     "@angular/router": "~10.0.6",
+    "@ctrl/ngx-codemirror": "^4.0.1",
+    "codemirror": "^5.58.1",
     "file-saver": "^2.0.2",
+    "leader-line": "^1.0.5",
     "npm": "^6.14.7",
     "rxjs": "~6.5.5",
     "tslib": "^2.0.0",

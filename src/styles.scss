@@ -1,4 +1,9 @@
 @import '~@angular/material/theming';
+@import '~codemirror/lib/codemirror';
+@import '~codemirror/theme/material';
+@import '~codemirror/addon/lint/lint.css';
+@import '~codemirror/addon/hint/show-hint.css';
+
 @import '_animate';
 
 @font-face {
@@ -207,6 +212,36 @@ h1 {
   background: $primary;
 }
 
+.stageFinalColor {
+  .mat-icon {
+    color: #F6511D;
+  }
+}
+
+.stageSubStartColor {
+  .mat-icon {
+    color: #0089ED;
+  }
+}
+
+.stageEventColor {
+  .mat-icon {
+    color: #FCA6ED;
+  }
+}
+
+.stageCommandColor {
+  .mat-icon {
+    color: #0FD334;
+  }
+}
+
+.stageTransformColor {
+  .mat-icon {
+    color: #0F8B8D;
+  }
+}
+
 .primary-snack-bar.mat-snack-bar-container {
   border: 1px solid $primary;
   background: $primary;
@@ -236,6 +271,42 @@ h1 {
   }
 }
 
+.dialog {
+  .mat-dialog-container {
+    max-width: 95vw !important;
+    padding: 0;
+    border-radius: 0;
+
+    .form-title {
+      @include FlexBox(row, flex-start, center, nowrap);
+      font-size: 26px;
+      font-weight: bold;
+      line-height: 35px;
+      margin: 0;
+
+      .icon {
+        height: 30px;
+        width: 30px;
+        font-size: 30px;
+      }
+    }
+
+    .form-action {
+      @include FlexBox(row, space-between, center, wrap);
+      margin: 10px 0;
+
+      button {
+        margin-left: 10px;
+      }
+
+      .accent-button {
+        color: white;
+        background: $accent;
+      }
+    }
+  }
+}
+
 .border-button {
   @include Button(320px, 50px, black, white, 0px);
   border: 2px solid black;
@@ -245,6 +316,43 @@ h1 {
   &:disabled {
     color: rgba(black, 0.3);
     border-color: rgba(black, 0.3);
+  }
+}
+
+.leader-line {
+  z-index: 1;
+}
+
+.form {
+  min-width: 40%;
+  margin: 10px;
+
+  .form-title {
+    font-size: 40px;
+    font-weight: bold;
+    line-height: 55px;
+  }
+
+  .mat-form-field {
+    width: 100%;
+    line-height: 1.5;
+  }
+
+  .form-action {
+    @include FlexBox(row, space-between, center, wrap);
+    margin: 10px 0;
+
+    button {
+      @include Button(auto, 50px, white, black, 0px);
+    }
+  }
+
+  .form-footer {
+    @include FlexBox(row, flex-end, center, wrap);
+
+    span {
+      margin: 5px;
+    }
   }
 }
 
@@ -443,44 +551,13 @@ h1 {
       right: 10px;
     }
 
-    .form {
-      min-width: 40%;
-      margin: 10px;
-
-      .form-title {
-        font-size: 40px;
-        font-weight: bold;
-        line-height: 55px;
-      }
-
-      .mat-form-field {
-        width: 100%;
-        line-height: 1.5;
-      }
-
-      .form-action {
-        @include FlexBox(row, space-between, center, wrap);
-        margin: 10px 0;
-
-        button {
-          @include Button(auto, 50px, white, black, 0px);
-        }
-      }
-
-      .form-footer {
-        @include FlexBox(row, flex-end, center, wrap);
-
-        span {
-          margin: 5px;
-        }
-      }
-    }
-
     .sub-content {
       width: 100%;
+      height: 100%;
 
       .route-component {
         margin: 30px 50px 10px 50px;
+        height: calc(100% - 100px);
 
         .component-title {
           position: sticky;
@@ -529,6 +606,180 @@ h1 {
             }
           }
         }
+
+        .process-action {
+          @include FlexBox(column, flex-start, center, nowrap);
+          height: 100%;
+          border-left: 1px solid rgba($card, 0.5);
+
+          .mat-button {
+            border-radius: 0;
+          }
+
+          .add-stage {
+            margin: 10px;
+          }
+        }
+
+        .process-container {
+          @include FlexBox(row, flex-start, flex-start, nowrap);
+          width: 100%;
+          height: 100%;
+          border: 1px solid rgba($card, 0.5);
+          border-radius: 4px;
+
+          .boundary {
+            @include FlexBox(column, flex-start, flex-start, wrap);
+            width: 100%;
+            height: 100%;
+            position: relative;
+
+            .boundary-action {
+              position: absolute;
+              @include FlexBox(row, flex-start, center, wrap);
+              width: 100%;
+            }
+
+            .stage {
+              @include FlexBox(row, center, center, nowrap);
+              position: relative;
+              width: 200px;
+              background: $background;
+              border-radius: 4px;
+              margin: 15px;
+              box-sizing: border-box;
+              transition: box-shadow 200ms cubic-bezier(0, 0, 0.2, 1);
+              z-index: 1;
+
+              .enterStage {
+                position: absolute;
+                font-size: 30px;
+                top: -25px;
+                left: -25px;
+                height: 30px;
+                width: 30px;
+                transform: rotate(45deg);
+              }
+
+              .action {
+                @include FlexBox(row, flex-start, center, nowrap);
+                width: 100%;
+                min-height: 45px;
+                padding: 0 5px;
+                transition: 0.5s;
+
+                .stage-name {
+                  cursor: copy;
+                }
+              }
+
+              .handle {
+                margin: 5px;
+                color: $card;
+                cursor: move;
+                width: 24px;
+                height: 24px;
+              }
+            }
+
+            .stageFinal {
+              border: 3px solid #F6511D;
+              border-radius: 25px;
+              box-shadow: 0 3px 1px -2px rgba(#F6511D, 0.2),
+              0 2px 2px 0 rgba(#F6511D, 0.14),
+              0 1px 5px 0 rgba(#F6511D, 0.12);
+
+              &:active {
+                box-shadow: 0 5px 5px -3px rgba(#F6511D, 0.2),
+                0 8px 10px 1px rgba(#F6511D, 0.14),
+                0 3px 14px 2px rgba(#F6511D, 0.12);
+              }
+            }
+
+            .stageSubStart {
+              border: 3px solid #0089ED;
+              box-shadow: 0 3px 1px -2px rgba(#0089ED, 0.2),
+              0 2px 2px 0 rgba(#0089ED, 0.14),
+              0 1px 5px 0 rgba(#0089ED, 0.12);
+
+              &:active {
+                box-shadow: 0 5px 5px -3px rgba(#0089ED, 0.2),
+                0 8px 10px 1px rgba(#0089ED, 0.14),
+                0 3px 14px 2px rgba(#0089ED, 0.12);
+              }
+            }
+
+            .stageEvent {
+              border: 3px solid #FCA6ED;
+              border-radius: 15px;
+              box-shadow: 0 3px 1px -2px rgba(#FCA6ED, 0.2),
+              0 2px 2px 0 rgba(#FCA6ED, 0.14),
+              0 1px 5px 0 rgba(#FCA6ED, 0.12);
+
+              &:active {
+                box-shadow: 0 5px 5px -3px rgba(#FCA6ED, 0.2),
+                0 8px 10px 1px rgba(#FCA6ED, 0.14),
+                0 3px 14px 2px rgba(#FCA6ED, 0.12);
+              }
+            }
+
+            .stageCommand {
+              border: 3px solid #0FD334;
+              box-shadow: 0 3px 1px -2px rgba(#0FD334, 0.2),
+              0 2px 2px 0 rgba(#0FD334, 0.14),
+              0 1px 5px 0 rgba(#0FD334, 0.12);
+
+              &:active {
+                box-shadow: 0 5px 5px -3px rgba(#0FD334, 0.2),
+                0 8px 10px 1px rgba(#0FD334, 0.14),
+                0 3px 14px 2px rgba(#0FD334, 0.12);
+              }
+            }
+
+            .stageTransform {
+              border: 3px solid #0F8B8D;
+              box-shadow: 0 3px 1px -2px rgba(#0F8B8D, 0.2),
+              0 2px 2px 0 rgba(#0F8B8D, 0.14),
+              0 1px 5px 0 rgba(#0F8B8D, 0.12);
+
+              &:active {
+                box-shadow: 0 5px 5px -3px rgba(#0F8B8D, 0.2),
+                0 8px 10px 1px rgba(#0F8B8D, 0.14),
+                0 3px 14px 2px rgba(#0F8B8D, 0.12);
+              }
+            }
+
+            .stageStartProcess {
+              border-color: #5CADD5;
+              border-top-left-radius: 4px;
+              box-shadow: 0 3px 1px -2px rgba(#5CADD5, 0.2),
+              0 2px 2px 0 rgba(#5CADD5, 0.14),
+              0 1px 5px 0 rgba(#5CADD5, 0.12);
+
+              &:active {
+                box-shadow: 0 5px 5px -3px rgba(#5CADD5, 0.2),
+                0 8px 10px 1px rgba(#5CADD5, 0.14),
+                0 3px 14px 2px rgba(#5CADD5, 0.12);
+              }
+            }
+
+          }
+        }
+
+        .stage-container {
+          width: 100%;
+          height: 100%;
+          border: 1px solid rgba($card, 0.5);
+          border-radius: 4px;
+
+          .CodeMirror {
+            height: 100%;
+          }
+        }
+      }
+
+      .wfm-configure {
+        @include FlexBox(column, stretch, flex-start, nowrap);
       }
     }
   }

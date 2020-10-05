@@ -7,7 +7,7 @@
       Work Flow Machine
     </button>
   </mat-drawer>
-  <mat-drawer-content class="main-side-drawer">
+  <mat-drawer-content  #wrapper class="main-side-drawer" >
     <div class="header">
       <span class="delimiter"></span>
       <div class="round-icon" (mouseenter)="UserMenuTrigger = true" (click)="UserMenuTrigger = !UserMenuTrigger">
@@ -24,16 +24,8 @@
         <span>{{app.Login}}</span>
         <span>{{app.TokenId}}</span>
       </div>
-
-<!--      <mat-menu #UserMenu="matMenu" class="user-menu" yPosition="below">-->
-<!--        <div class="menu-popover"></div>-->
-<!--        <span (mouseleave)="menuTrigger.closeMenu()">-->
-<!--          <button disabled mat-menu-item>Profile</button>-->
-<!--          <button mat-menu-item (click)="auth.logOut()">Logout</button>-->
-<!--        </span>-->
-<!--      </mat-menu>-->
     </div>
-    <div #wrapper class="sub-content">
+    <div class="sub-content">
       <router-outlet></router-outlet>
     </div>
   </mat-drawer-content>

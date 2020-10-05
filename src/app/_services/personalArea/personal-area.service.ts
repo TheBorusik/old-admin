@@ -23,15 +23,15 @@ export class PersonalAreaService {
     this.ws.sendMessage(DebitCurrentActivities, true);
     return new Promise<Object>(resolve => {
       const sub = this.ws.message.subscribe(result => {
-        if (result.Type === 'Response') {
-          if (result.CorrelationId === DebitCurrentActivities.CorrelationId) {
+        if (result.CorrelationId === DebitCurrentActivities.CorrelationId) {
+          if (result.Type === 'Response') {
             const {Payload: {Result}} = result;
             Result.Orders.forEach(item => {
               item.DateTime = new Date(item.DateTime).toLocaleString();
             });
             resolve(Result);
-            sub.unsubscribe();
           }
+          sub.unsubscribe();
         }
       });
     });
@@ -51,15 +51,15 @@ export class PersonalAreaService {
     this.ws.sendMessage(DebitOrders, true);
     return new Promise<Object>(resolve => {
       const sub = this.ws.message.subscribe(result => {
-        if (result.Type === 'Response') {
-          if (result.CorrelationId === DebitOrders.CorrelationId) {
+        if (result.CorrelationId === DebitOrders.CorrelationId) {
+          if (result.Type === 'Response') {
             const {Payload: {Result}} = result;
             Result.Orders.forEach(item => {
               item.DateTime = new Date(item.DateTime).toLocaleString();
             });
             resolve(Result);
-            sub.unsubscribe();
           }
+          sub.unsubscribe();
         }
       });
     });

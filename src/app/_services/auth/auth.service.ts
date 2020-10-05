@@ -36,8 +36,8 @@ export class AuthService {
         PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
       };
       const auth = this.ws.message.subscribe(data => {
-        if (data.Type === 'AuthResult') {
-          if (data.CorrelationId === authMessage.CorrelationId) {
+        if (data.CorrelationId === authMessage.CorrelationId) {
+          if (data.Type === 'AuthResult') {
             this.app.MessageKeyCount = 0;
             this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
               this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
@@ -56,10 +56,10 @@ export class AuthService {
 
               setTimeout(() => {
                 this.app.navigate('/home');
-              }, 500);
+              }, 100);
             });
-            auth.unsubscribe();
           }
+          auth.unsubscribe();
         }
       });
       this.ws.sendMessage(authMessage, false);
@@ -78,20 +78,26 @@ export class AuthService {
           reAuthMessage.Payload = {
             Login: this.app.Login,
             TokenId: this.app.TokenId,
-            HOTP: this.app.HOTPKey,
             Encrypted: this.app.settings.encrypted,
             PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
           };
           const reAuth = this.ws.message.subscribe(data => {
-            if (data.Type === 'ReAuthResult') {
-              // this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
-              //   this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
-              // });
-              // this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
-              //   this.app.HTOPKey = this.app.textDecode(new Uint8Array(decrypt));
-              // });
+            if (data.CorrelationId === reAuthMessage.CorrelationId) {
+              if (data.Type === 'ReAuthResult') {
+                this.app.MessageKeyCount = 0;
+                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
+                  this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
+                });
+                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+                  this.app.TokenId = data.Payload.TokenId;
+                  this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
+                  this.app.setSession('TokenId', data.Payload.TokenId);
+                  this.app.setSession('HOTP', this.app.HOTPKey);
+                  this.app.Authorized = true;
+                });
+              }
+              reAuth.unsubscribe();
             }
-            reAuth.unsubscribe();
           });
           this.ws.sendMessage(reAuthMessage, false);
         });
@@ -106,8 +112,8 @@ export class AuthService {
     logOutMessage.Type = 'Logout';
     logOutMessage.Payload = {};
     const sub = this.ws.message.subscribe(result => {
-      if (result.Type === 'LogoutResult') {
-        if (result.CorrelationId === logOutMessage.CorrelationId) {
+      if (result.CorrelationId === logOutMessage.CorrelationId) {
+        if (result.Type === 'LogoutResult') {
           this.app.clearSession();
         }
       }

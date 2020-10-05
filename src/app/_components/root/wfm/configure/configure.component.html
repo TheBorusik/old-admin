@@ -1,0 +1,122 @@
+<div class="route-component wfm-configure" *ngIf="adminArea.wfmProcessConfigure && !adminArea.wfmStageConfigure">
+  <button mat-button (click)="app.navigate('/home/wfm/')">
+    <mat-icon>arrow_back_ios</mat-icon>
+    Work Flow Machine
+  </button>
+  <h1 class="component-title">
+    {{adminArea.wfmProcessConfigure}}
+  </h1>
+  <div class="process-container">
+    <div id="boundary" class="boundary">
+      <div class="boundary-action">
+        <button mat-icon-button color="primary"
+                [matMenuTriggerFor]="view">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <mat-menu #view="matMenu">
+          <div mat-menu-item (click)="$event.stopPropagation();">
+            <mat-form-field appearance="legacy">
+              <mat-label>Line type</mat-label>
+              <mat-select [(ngModel)]="adminArea.wfmProcess.ProcessConfig.WebData.LineType"
+                          [disabled]="!adminArea.wfmProcess.ProcessConfig.WebData.ShowLines"
+                          (selectionChange)="adminArea.lineCreate()">
+                <mat-option value="straight">Straight</mat-option>
+                <mat-option value="arc">Arc</mat-option>
+                <mat-option value="fluid">Fluid</mat-option>
+                <mat-option value="magnet">Magnet</mat-option>
+                <mat-option value="grid">Grid</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div mat-menu-item (click)="$event.stopPropagation();">
+            <mat-checkbox [(ngModel)]="adminArea.wfmProcess.ProcessConfig.WebData.ShowLines"
+                          (change)="adminArea.lineHideShow()">
+              Show lines
+            </mat-checkbox>
+          </div>
+          <div mat-menu-item (click)="$event.stopPropagation();">
+            <mat-checkbox [(ngModel)]="adminArea.wfmProcess.ProcessConfig.WebData.ShowLineLabels"
+                          [disabled]="!adminArea.wfmProcess.ProcessConfig.WebData.ShowLines"
+                          (change)="adminArea.lineCreate()">
+              Show labels
+            </mat-checkbox>
+          </div>
+        </mat-menu>
+      </div>
+      <div cdkDrag *ngFor="let stage of objectKeys(adminArea.wfmProcess.ProcessConfig.Stages)"
+           [cdkDragFreeDragPosition]="adminArea.wfmProcess.ProcessConfig.Stages[stage]['WebData']['Position']"
+           class="stage" id="{{stage}}"
+           [class]="adminArea.wfmProcess.ProcessConfig.StartupStageName === stage?
+           'stageStartProcess stage' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['Type']
+           : 'stage' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['Type']"
+           cdkDragBoundary=".boundary"
+           (cdkDragMoved)="adminArea.linesUpdate()"
+           (cdkDragEnded)="adminArea.setStagePosition(stage, adminArea.wfmProcess)">
+        <mat-icon class="enterStage"
+                  [style]="'color: ' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['WebData']['Color']"
+                  *ngIf="adminArea.wfmProcess.ProcessConfig.StartupStageName === stage">
+          double_arrow
+        </mat-icon>
+        <div class="action">
+          <button mat-icon-button color="primary" matTooltip="Stage context"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  [matMenuTriggerFor]="stageContext">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #stageContext="matMenu">
+            <button mat-menu-item (click)="adminArea.editStage(stage)">
+              <mat-icon color="primary">{{adminArea.wfmProcess.Locked ? 'preview' : 'construction'}}</mat-icon>
+              {{adminArea.wfmProcess.Locked ? 'View Stage' : 'Configure Stage'}}
+            </button>
+            <button mat-menu-item (click)="adminArea.setStartupStage(stage)"
+                    [disabled]="adminArea.wfmProcess.Locked ||adminArea.wfmProcess.ProcessConfig.StartupStageName === stage">
+              <mat-icon [style]="'color: ' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['WebData']['Color']">
+                {{adminArea.wfmProcess.ProcessConfig.StartupStageName === stage ? 'flag' : 'outlined_flag'}}</mat-icon>
+              Set Startup Stage
+            </button>
+            <button mat-menu-item (click)="adminArea.deleteStage(stage)"
+                    [disabled]="adminArea.wfmProcess.Locked">
+              <mat-icon color="warn">delete_forever</mat-icon>
+              Delete Stage
+            </button>
+          </mat-menu>
+          <span class="stage-name" (click)="app.copyStringToClipboard(stage)">{{stage}}</span>
+        </div>
+        <div class="handle" cdkDragHandle>
+          <mat-icon>zoom_out_map</mat-icon>
+        </div>
+      </div>
+    </div>
+    <div class="process-action">
+      <button mat-button (click)="adminArea.storeProcessVersion(adminArea.wfmProcess)"
+              [disabled]="adminArea.wfmProcess.Locked">
+        <mat-icon>save</mat-icon>
+      </button>
+      <button mat-button (click)="adminArea.saveFileProcessVersion(adminArea.wfmProcess)">
+        <mat-icon>get_app</mat-icon>
+      </button>
+      <button mat-button (click)="adminArea.storeProcessVersion(adminArea.wfmProcess)"
+              [disabled]="adminArea.wfmProcess.Locked">
+        <mat-icon>publish</mat-icon>
+      </button>
+      <span class="delimiter"></span>
+      <button mat-mini-fab class="add-stage" color="primary" matTooltip="Add Stage"
+              [disabled]="adminArea.wfmProcess.Locked"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              [matMenuTriggerFor]="types">
+        <mat-icon>add</mat-icon>
+      </button>
+      <mat-menu #types="matMenu">
+        <button mat-menu-item *ngFor="let type of adminArea.StageTypes"
+                (click)="adminArea.addStage(type)" [class]="'stage' + type + 'Color'">
+          <mat-icon>brightness_1</mat-icon>
+          {{type}}
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+  <div class="expand-action-buttons">
+    <button mat-button color="warn">Delete Version</button>
+  </div>
+</div>
+<router-outlet></router-outlet>

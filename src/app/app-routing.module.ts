@@ -8,6 +8,8 @@ import {RootComponent} from './_components/root/root.component';
 import {WelcomeComponent} from './_components/root/welcome/welcome.component';
 import {TransactionsComponent} from './_components/root/transactions/transactions.component';
 import {WfmComponent} from './_components/root/wfm/wfm.component';
+import {ConfigureComponent} from './_components/root/wfm/configure/configure.component';
+import {StageComponent} from './_components/root/wfm/configure/stage/stage.component';
 // endregion
 
 const routes: Routes = [
@@ -21,7 +23,17 @@ const routes: Routes = [
         path: '', component: WelcomeComponent
       },
       {
-        path: 'wfm', component: WfmComponent
+        path: 'wfm', component: WfmComponent,
+        children: [
+          {
+            path: 'configure/:id', component: ConfigureComponent,
+            children: [
+              {
+                path: 'stage/:id', component: StageComponent
+              }
+            ]
+          }
+        ]
       },
       {
         path: 'transactions', component: TransactionsComponent

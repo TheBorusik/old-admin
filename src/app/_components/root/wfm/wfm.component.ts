@@ -1,7 +1,8 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {AdminAreaService, Process, Version} from '../../../_services/adminArea/admin-area.service';
+import {AdminAreaService, WfmProcess, WfmProcessVersion} from '../../../_services/adminArea/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatAccordion} from '@angular/material/expansion';
+import {AppService} from '../../../_services/app/app.service';
 
 @Component({
   selector: 'app-wfm',
@@ -9,22 +10,32 @@ import {MatAccordion} from '@angular/material/expansion';
   styleUrls: ['./wfm.component.scss'],
 })
 export class WfmComponent implements OnInit {
-  ELEMENT_DATA: Process[] = [];
-  dataSource = new MatTableDataSource<Process>(this.ELEMENT_DATA);
+  ELEMENT_DATA: WfmProcess[] = [];
+  dataSource = new MatTableDataSource<WfmProcess>(this.ELEMENT_DATA);
   @ViewChild(MatAccordion) accordion: MatAccordion;
 
-  constructor(public adminArea: AdminAreaService) {
+  message: string;
+
+  constructor(public app: AppService, public adminArea: AdminAreaService) {
+    if (this.app.wrapper) {
+      this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
+        this.adminArea.linesUpdate();
+      });
+    }
   }
 
   ngOnInit(): void {
-    this.getData();
+    this.getProcesses();
   }
 
-  getData() {
-    this.adminArea.getWfmProcesses().then((result: Process[]) => {
-      console.log(result);
-      this.ELEMENT_DATA = result['Processes'];
-      this.dataSource = new MatTableDataSource<Process>(this.ELEMENT_DATA);
+  getProcesses() {
+    this.message = 'Getting Processes...';
+    this.adminArea.getWfmProcesses().then((result: WfmProcess[]) => {
+      this.ELEMENT_DATA = result;
+      this.dataSource = new MatTableDataSource<WfmProcess>(this.ELEMENT_DATA);
+      this.message = null;
+    }).catch(reject => {
+      this.message = 'Error: ' + reject;
     });
   }
 
@@ -33,21 +44,31 @@ export class WfmComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
-  getProcess(process: Process, version: Version) {
+  getProcessConfiguration(process: WfmProcess, version: WfmProcessVersion) {
     this.adminArea.getProcessConfiguration(process.Name, version.Version).then(result => {
-      console.log(result);
+      const id = result.Name.replace(/\s/g, '') + '-' + version.Version;
+      this.adminArea.wfmProcessConfigure = result.Name + ' - ' + version.Version;
+      this.app.navigate('/home/wfm/configure', id);
     });
   }
 
-  lockProcessVersion(process: Process, version: Version) {
-    this.adminArea.lockProcess(process.Name, version.Version).then(result => {
-      if (result === 'Success') {
-        version.Locked = true;
-      }
-    });
+  lockUnlockProcessVersion(process: WfmProcess, version: WfmProcessVersion) {
+    if (version.Locked) {
+      this.adminArea.unlockProcess(process.Name, version.Version).then(result => {
+        if (result === 'Success') {
+          version.Locked = false;
+        }
+      });
+    } else {
+      this.adminArea.lockProcess(process.Name, version.Version).then(result => {
+        if (result === 'Success') {
+          version.Locked = true;
+        }
+      });
+    }
   }
 
-  enableProcessVersion(process: Process, version: Version, isEnable: boolean) {
+  enableDisableProcessVersion(process: WfmProcess, version: WfmProcessVersion, isEnable: boolean) {
     const Enable = !isEnable;
     this.adminArea.enableProcess(process.Name, version.Version, Enable).then(result => {
       if (result === 'Success') {
@@ -56,8 +77,7 @@ export class WfmComponent implements OnInit {
     });
   }
 
-
-  setDefaultProcessVersion(process: Process, version: Version) {
+  setDefaultProcessVersion(process: WfmProcess, version: WfmProcessVersion) {
     if (version.IsDefault) {
       return;
     } else {
@@ -71,5 +91,4 @@ export class WfmComponent implements OnInit {
       });
     }
   }
-
 }

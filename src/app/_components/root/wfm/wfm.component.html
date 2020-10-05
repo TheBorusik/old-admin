@@ -1,4 +1,4 @@
-<div class="route-component">
+<div class="route-component" *ngIf="!adminArea.wfmProcessConfigure">
   <h1 class="component-title">Work Flow Machine</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
@@ -8,16 +8,26 @@
       <input autocapitalize="off"
              autocomplete="search"
              id="search"
+             [disabled]="dataSource.data.length <= 0"
              (keyup)="applyFilter($event)"
              matInput>
     </mat-form-field>
   </div>
   <div class="expand-action-buttons">
-    <button mat-button (click)="accordion.openAll()">
+    <button mat-button (click)="getProcesses()"
+            [disabled]="message === 'Getting Processes...'"
+            matTooltip="Get Processes"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>save_alt</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+    <button mat-button (click)="accordion.openAll()"
+            [disabled]="dataSource.data.length <= 0">
       <mat-icon>expand_more</mat-icon>
       Expand All
     </button>
-    <button mat-button (click)="accordion.closeAll()">
+    <button mat-button (click)="accordion.closeAll()"
+            [disabled]="dataSource.data.length <= 0">
       <mat-icon>expand_less</mat-icon>
       Collapse All
     </button>
@@ -39,7 +49,7 @@
         <button mat-icon-button color="primary"
                 matTooltip="{{version.Locked? 'View' : 'Configure'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                (click)="getProcess(process, version)">
+                (click)="getProcessConfiguration(process, version)">
           <mat-icon>{{version.Locked ? 'preview' : 'construction'}}</mat-icon>
         </button>
         <button mat-icon-button [color]="version.IsDefault? 'accent' : 'primary'"
@@ -51,14 +61,14 @@
         <span>{{version.Version}} (Priority: {{version.MaxPriority}})</span>
         <span class="delimiter"></span>
         <button mat-icon-button [class]="version.Locked ? 'accentColor' : 'primaryColor'"
-                matTooltip="{{version.Locked ? 'This locked version' : 'Lock'}}"
+                matTooltip="{{version.Locked ? 'Unlock' : 'Lock'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                (click)="lockProcessVersion(process, version)">
+                (click)="lockUnlockProcessVersion(process, version)">
           <mat-icon>{{version.Locked ? 'lock' : 'lock_open'}}</mat-icon>
         </button>
         <mat-slide-toggle matTooltip="{{version.Enable ? 'Disable' : 'Enable'}}"
                           matTooltipClass="full-content-tooltip primary-tooltip"
-                          (click)="enableProcessVersion(process, version, version.Enable)"
+                          (click)="enableDisableProcessVersion(process, version, version.Enable)"
                           [checked]="version.Enable">
         </mat-slide-toggle>
       </div>
@@ -71,7 +81,8 @@
           <mat-icon>add</mat-icon>
         </button>
         <mat-menu #version="matMenu" yPosition="above" xPosition="before">
-          <button mat-menu-item [matMenuTriggerFor]="copyVersion">
+          <button mat-menu-item [matMenuTriggerFor]="copyVersion"
+                  [disabled]="process.Versions.length <= 0">
             <mat-icon>content_copy</mat-icon>
             Copy
           </button>
@@ -88,11 +99,13 @@
     <div class="expand-action-buttons">
       <button mat-fab color="primary" matTooltip="Add Process"
               matTooltipClass="full-content-tooltip primary-tooltip"
+              [disabled]="message !== null"
               [matMenuTriggerFor]="process">
         <mat-icon>add</mat-icon>
       </button>
       <mat-menu #process="matMenu" yPosition="above" xPosition="before">
-        <button mat-menu-item [matMenuTriggerFor]="copyProcess">
+        <button mat-menu-item [matMenuTriggerFor]="copyProcess"
+                [disabled]="dataSource.data.length <= 0">
           <mat-icon>content_copy</mat-icon>
           Copy
         </button>
@@ -105,73 +118,7 @@
         <button mat-menu-item *ngFor="let process of dataSource.data">{{process.Name}}</button>
       </mat-menu>
     </div>
+    <h4 *ngIf="message">{{message}}</h4>
   </mat-accordion>
-
-
-  <!--  <div>-->
-  <!--    <div class="table-wrapper">-->
-  <!--      <router-outlet></router-outlet>-->
-  <!--      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"-->
-  <!--                     [showFirstLastButtons]="true"-->
-  <!--                     style="height: 0; display: none;">-->
-  <!--      </mat-paginator>-->
-  <!--      <div class="table-footer">-->
-  <!--        &lt;!&ndash;            <div class="beforePageButtons">&ndash;&gt;-->
-  <!--        &lt;!&ndash;              <button (click)="firstPage()" [disabled]="!canLast" class="buttonPagAction">&ndash;&gt;-->
-  <!--        &lt;!&ndash;                <mat-icon>first_page</mat-icon>&ndash;&gt;-->
-  <!--        &lt;!&ndash;              </button>&ndash;&gt;-->
-  <!--        &lt;!&ndash;              <button (click)="previousPage()" [disabled]="!canLast" class="buttonPagAction">&ndash;&gt;-->
-  <!--        &lt;!&ndash;                <mat-icon>navigate_before</mat-icon>&ndash;&gt;-->
-  <!--        &lt;!&ndash;              </button>&ndash;&gt;-->
-  <!--        &lt;!&ndash;            </div>&ndash;&gt;-->
-  <!--        &lt;!&ndash;            <div class="indexPageButtons">&ndash;&gt;-->
-  <!--        &lt;!&ndash;              <span *ngIf="pages[0] !== 0">...</span>&ndash;&gt;-->
-  <!--        &lt;!&ndash;              <button (click)="setPage(i)" *ngFor="let i of pages;" [class]="i === pageIndex ? 'selected' : ''"&ndash;&gt;-->
-  <!--        &lt;!&ndash;                      class="buttonPag">{{(i + 1)}}&ndash;&gt;-->
-  <!--        &lt;!&ndash;              </button>&ndash;&gt;-->
-  <!--        &lt;!&ndash;              <span *ngIf="pages[pages.length - 1] !== allPages.length - 1">...</span>&ndash;&gt;-->
-  <!--        &lt;!&ndash;            </div>&ndash;&gt;-->
-  <!--        &lt;!&ndash;            <div class="nextPageButtons">&ndash;&gt;-->
-  <!--        &lt;!&ndash;              <button (click)="nextPage()" [disabled]="!canNext" class="buttonPagAction">&ndash;&gt;-->
-  <!--        &lt;!&ndash;                <mat-icon>navigate_next</mat-icon>&ndash;&gt;-->
-  <!--        &lt;!&ndash;              </button>&ndash;&gt;-->
-  <!--        &lt;!&ndash;              <button (click)="lastPage()" [disabled]="!canNext" class="buttonPagAction">&ndash;&gt;-->
-  <!--        &lt;!&ndash;                <mat-icon>last_page</mat-icon>&ndash;&gt;-->
-  <!--        &lt;!&ndash;              </button>&ndash;&gt;-->
-  <!--        &lt;!&ndash;            </div>&ndash;&gt;-->
-  <!--      </div>-->
-  <!--      <table mat-table [dataSource]="dataSource" matSort multiTemplateDataRows>-->
-  <!--        &lt;!&ndash; Name Column &ndash;&gt;-->
-  <!--        <ng-container matColumnDef="Name">-->
-  <!--          <th mat-header-cell *matHeaderCellDef mat-sort-header>Process name</th>-->
-  <!--          <td mat-cell *matCellDef="let element"> {{element['Name']}} </td>-->
-  <!--        </ng-container>-->
-
-  <!--        &lt;!&ndash; Expanded Content Column - The detail row is made up of this one column that spans across all columns &ndash;&gt;-->
-  <!--        <ng-container matColumnDef="expandedDetail">-->
-  <!--          <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length">-->
-  <!--            <div class="element-detail"-->
-  <!--                 [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'">-->
-  <!--              <span>Versions:</span>-->
-  <!--              <div *ngFor="let version of element['Vesions']"-->
-  <!--                   class="process-version"-->
-  <!--                   [class]="version['IsDefault']? 'process-version-default' : ''">-->
-  <!--                {{version['Version']}}-->
-  <!--                Enable: {{version['Enable']}}-->
-  <!--                Default: {{version['IsDefault']}}-->
-  <!--                Priority: {{version['MaxPriority']}}-->
-  <!--              </div>-->
-  <!--            </div>-->
-  <!--          </td>-->
-  <!--        </ng-container>-->
-
-  <!--        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>-->
-  <!--        <tr mat-row *matRowDef="let element; columns: displayedColumns;"-->
-  <!--            [class.example-expanded-row]="expandedElement === element"-->
-  <!--            (click)="expandedElement = expandedElement === element ? null : element">-->
-  <!--        </tr>-->
-  <!--        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></tr>-->
-  <!--      </table>-->
-  <!--    </div>-->
-  <!--  </div>-->
 </div>
+<router-outlet></router-outlet>

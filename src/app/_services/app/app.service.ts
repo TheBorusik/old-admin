@@ -4,7 +4,9 @@ import {Router} from '@angular/router';
 import * as FileSaver from 'file-saver';
 import * as XLSX from 'xlsx';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {AppDialogComponent} from '../../_components/app-dialog/app-dialog.component';
+import {MatDrawerContainer} from '@angular/material/sidenav';
 
 // Принимаемая модель настроек приложения
 export interface AppSettings {
@@ -54,6 +56,8 @@ export class AppService implements OnDestroy {
     warn: 'padding: 0 .5rem; background: orangered; font: 1.6em/1 Arial; color: white;',
     error: 'padding: 0 .5rem; background: red; font: 2em/1 Arial; color: black;'
   };
+
+  wrapper: MatDrawerContainer;
 
   constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
               public dialog: MatDialog, private snackBar: MatSnackBar) {
@@ -181,6 +185,23 @@ export class AppService implements OnDestroy {
     }, 100);
   }
 
+  // Копирование в буфер
+  copyStringToClipboard(copyData: string) {
+    const el = document.createElement('textarea');
+    el.value = copyData;
+    el.setAttribute('readonly', '');
+    document.body.appendChild(el);
+    el.select();
+    try {
+      document.execCommand('copy');
+      console.log('Copying text ' + copyData);
+      this.say('primary', 'Copied to clipboard');
+    } catch (err) {
+      console.log('Oops, unable to copy');
+    }
+    document.body.removeChild(el);
+  }
+
   // Логирование приложения
   log(type?: string, message?: string, object?: object) {
     switch (type) {
@@ -245,6 +266,28 @@ export class AppService implements OnDestroy {
         this.snackBar.dismiss();
         break;
       }
+    }
+  }
+
+  // Показать диалоговое окно
+  dialogue(type: string, icon: string, title: string, subtitle?: string, message?: string, additional?: any): MatDialogRef<any> {
+    if (!this.dialog.getDialogById(type + '-dialog')) {
+      let dialog;
+      dialog = this.dialog.open(AppDialogComponent, {
+        id: type + '-dialog',
+        width: '450px',
+        autoFocus: false,
+        disableClose: true,
+        hasBackdrop: true,
+        panelClass: 'dialog'
+      });
+      dialog.componentInstance.type = type;
+      dialog.componentInstance.icon = icon;
+      dialog.componentInstance.title = title;
+      dialog.componentInstance.subtitle = subtitle;
+      dialog.componentInstance.message = message;
+      dialog.componentInstance.additional = additional;
+      return dialog;
     }
   }
 
