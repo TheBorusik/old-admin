@@ -29,6 +29,39 @@ export class ConfigureComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  uploadFile() {
+    document.getElementById('upload-file').click();
+  }
+
+  removeStage(stage: string) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever', 'Delete Stage "' + stage +'" ?');
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.adminArea.deleteStage(stage);
+      }
+    });
+  }
+
+  removeVersion() {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever', 'Delete Version "' + this.adminArea.wfmProcess.Version + '" ?');
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.adminArea.removeProcessVersion(this.adminArea.wfmProcess.Name, this.adminArea.wfmProcess.Version).then(resolve => {
+          if (resolve === 'Success') {
+            this.adminArea.wfmProcess.Versions.forEach((item, i) => {
+              if (item.Version === this.adminArea.wfmProcess.Version) {
+                this.adminArea.wfmProcess.Versions.splice(i, 1);
+              }
+            });
+            this.app.navigate('/home/wfm/');
+          }
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
+        });
+      }
+    });
+  }
+
   ngOnDestroy() {
     this.adminArea.wfmProcessConfigure = null;
     this.adminArea.lineRemove();

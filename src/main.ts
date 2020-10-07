@@ -7,6 +7,7 @@ import 'codemirror/lib/codemirror';
 import 'codemirror/mode/clike/clike';
 import 'codemirror/addon/lint/lint';
 import 'codemirror/addon/hint/show-hint';
+import 'codemirror/addon/hint/anyword-hint';
 import 'codemirror/addon/edit/closebrackets';
 import 'codemirror/addon/edit/matchbrackets';
 import 'codemirror/addon/selection/active-line';

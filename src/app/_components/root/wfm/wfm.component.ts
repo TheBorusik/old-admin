@@ -17,6 +17,7 @@ export class WfmComponent implements OnInit {
   message: string;
 
   constructor(public app: AppService, public adminArea: AdminAreaService) {
+    this.app.MenuActiveItem = 'wfm';
     if (this.app.wrapper) {
       this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
         this.adminArea.linesUpdate();
@@ -25,7 +26,13 @@ export class WfmComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.getProcesses();
+    this.app.navigate('home/wfm');
+    const interval = setInterval(() => {
+      if (this.app.Authorized) {
+        this.getProcesses();
+        clearInterval(interval);
+      }
+    }, 100);
   }
 
   getProcesses() {
@@ -45,7 +52,7 @@ export class WfmComponent implements OnInit {
   }
 
   getProcessConfiguration(process: WfmProcess, version: WfmProcessVersion) {
-    this.adminArea.getProcessConfiguration(process.Name, version.Version).then(result => {
+    this.adminArea.getProcessConfiguration(process, version.Version).then(result => {
       const id = result.Name.replace(/\s/g, '') + '-' + version.Version;
       this.adminArea.wfmProcessConfigure = result.Name + ' - ' + version.Version;
       this.app.navigate('/home/wfm/configure', id);
@@ -58,6 +65,8 @@ export class WfmComponent implements OnInit {
         if (result === 'Success') {
           version.Locked = false;
         }
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
       });
     } else {
       this.adminArea.lockProcess(process.Name, version.Version).then(result => {

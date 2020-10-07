@@ -57,6 +57,16 @@
   animation-name: alertPulse;
 }
 
+@mixin zoomOut {
+  -webkit-animation-name: zoomOut;
+  animation-name: zoomOut;
+}
+
+@mixin zoomIn {
+  -webkit-animation-name: zoomIn;
+  animation-name: zoomIn;
+}
+
 @mixin zoomInUp {
   -webkit-animation-name: zoomInUp;
   animation-name: zoomInUp;
@@ -322,6 +332,62 @@
   }
 }
 
+@-webkit-keyframes zoomIn {
+  from {
+    opacity: 0;
+    -webkit-transform: scale3d(0.3, 0.3, 0.3);
+    transform: scale3d(0.3, 0.3, 0.3);
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    -webkit-transform: scale3d(0.3, 0.3, 0.3);
+    transform: scale3d(0.3, 0.3, 0.3);
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@-webkit-keyframes zoomOut {
+  from {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+    -webkit-transform: scale3d(0.3, 0.3, 0.3);
+    transform: scale3d(0.3, 0.3, 0.3);
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes zoomOut {
+  from {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+    -webkit-transform: scale3d(0.3, 0.3, 0.3);
+    transform: scale3d(0.3, 0.3, 0.3);
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes zoomInUp {
   from {
     opacity: 0;
@@ -583,6 +649,26 @@
   -webkit-animation-duration: 1000ms;
   animation-duration: 1000ms;
   @include opacityUp;
+}
+
+.zoomIn {
+  @include animated;
+  @include zoomIn;
+}
+
+.zoomOut {
+  @include animated;
+  @include zoomOut;
+}
+
+.flipInX {
+  @include animated;
+  @include flipInX;
+}
+
+.flipInY {
+  @include animated;
+  @include flipInY;
 }
 
 // endregion

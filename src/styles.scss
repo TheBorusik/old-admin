@@ -303,6 +303,10 @@ h1 {
         color: white;
         background: $accent;
       }
+      .warn-button {
+        color: white;
+        background: $warn;
+      }
     }
   }
 }
@@ -354,6 +358,14 @@ h1 {
       margin: 5px;
     }
   }
+}
+
+.upload-file input[type=file] {
+  font-size: 100px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
 }
 
 .router-container {
@@ -553,7 +565,7 @@ h1 {
 
     .sub-content {
       width: 100%;
-      height: 100%;
+      height: calc(100% - 71px);
 
       .route-component {
         margin: 30px 50px 10px 50px;
@@ -566,7 +578,6 @@ h1 {
           font-size: 40px;
           line-height: 55px;
           margin-left: 24px;
-          //z-index: 10
         }
 
         .mat-tab-header {
@@ -607,29 +618,14 @@ h1 {
           }
         }
 
-        .process-action {
-          @include FlexBox(column, flex-start, center, nowrap);
-          height: 100%;
-          border-left: 1px solid rgba($card, 0.5);
-
-          .mat-button {
-            border-radius: 0;
-          }
-
-          .add-stage {
-            margin: 10px;
-          }
-        }
-
         .process-container {
           @include FlexBox(row, flex-start, flex-start, nowrap);
           width: 100%;
-          height: 100%;
+          height: calc(100% - 107px);
           border: 1px solid rgba($card, 0.5);
           border-radius: 4px;
 
           .boundary {
-            @include FlexBox(column, flex-start, flex-start, wrap);
             width: 100%;
             height: 100%;
             position: relative;
@@ -684,7 +680,8 @@ h1 {
 
             .stageFinal {
               border: 3px solid #F6511D;
-              border-radius: 25px;
+
+              border-radius: 25px 4px 4px 25px;
               box-shadow: 0 3px 1px -2px rgba(#F6511D, 0.2),
               0 2px 2px 0 rgba(#F6511D, 0.14),
               0 1px 5px 0 rgba(#F6511D, 0.12);
@@ -698,6 +695,7 @@ h1 {
 
             .stageSubStart {
               border: 3px solid #0089ED;
+              border-radius: 15px 4px 15px 4px;
               box-shadow: 0 3px 1px -2px rgba(#0089ED, 0.2),
               0 2px 2px 0 rgba(#0089ED, 0.14),
               0 1px 5px 0 rgba(#0089ED, 0.12);
@@ -725,6 +723,7 @@ h1 {
 
             .stageCommand {
               border: 3px solid #0FD334;
+              border-radius: 25px;
               box-shadow: 0 3px 1px -2px rgba(#0FD334, 0.2),
               0 2px 2px 0 rgba(#0FD334, 0.14),
               0 1px 5px 0 rgba(#0FD334, 0.12);
@@ -738,6 +737,7 @@ h1 {
 
             .stageTransform {
               border: 3px solid #0F8B8D;
+              border-radius: 4px 25px 25px 4px;
               box-shadow: 0 3px 1px -2px rgba(#0F8B8D, 0.2),
               0 2px 2px 0 rgba(#0F8B8D, 0.14),
               0 1px 5px 0 rgba(#0F8B8D, 0.12);
@@ -764,17 +764,65 @@ h1 {
             }
 
           }
+
+          .stage-container {
+            @include FlexBox(column, flex-start, flex-start, nowrap);
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+
+            .form {
+              width: calc(100% - 20px);
+            }
+
+            .code-title {
+              padding-left: 10px;
+              background: #273338;
+              width: calc(100% - 10px);
+              color: white;
+              border-top: 1px solid black;
+            }
+
+            .code-mirror {
+              width: 100%;
+              height: 100%;
+              position: relative;
+
+              .CodeMirror {
+                height: 100%;
+              }
+            }
+
+            .script-action {
+              @include FlexBox(row, flex-end, center, nowrap);
+              width: 100%;
+              background: #273338;
+
+              .mat-button {
+                border-radius: 0;
+                color: $accent;
+              }
+            }
+          }
+
         }
 
-        .stage-container {
-          width: 100%;
+        .process-action {
+          @include FlexBox(column, flex-start, center, nowrap);
           height: 100%;
-          border: 1px solid rgba($card, 0.5);
-          border-radius: 4px;
+          border-left: 1px solid rgba($card, 0.5);
 
-          .CodeMirror {
-            height: 100%;
+          .mat-button {
+            border-radius: 0;
           }
+
+          .add-stage {
+            margin: 10px;
+          }
+        }
+
+        .mat-button {
+          border-radius: 0;
         }
       }
 

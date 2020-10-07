@@ -190,6 +190,7 @@ export class WebSocketService {
       if (data.Type !== 'Auth') {
         if (encrypted) {
           this.app.getMessageKey(this.app.HOTPKey).then(messageKey => {
+            console.log(messageKey);
             const nonce = window.crypto.getRandomValues(new Uint8Array(12));
             const additional = {
               MessageCode: messageKey

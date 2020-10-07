@@ -54,8 +54,7 @@
            (cdkDragEnded)="adminArea.setStagePosition(stage, adminArea.wfmProcess)">
         <mat-icon class="enterStage"
                   [style]="'color: ' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['WebData']['Color']"
-                  *ngIf="adminArea.wfmProcess.ProcessConfig.StartupStageName === stage">
-          double_arrow
+                  *ngIf="adminArea.wfmProcess.ProcessConfig.StartupStageName === stage">double_arrow
         </mat-icon>
         <div class="action">
           <button mat-icon-button color="primary" matTooltip="Stage context"
@@ -65,22 +64,35 @@
           </button>
           <mat-menu #stageContext="matMenu">
             <button mat-menu-item (click)="adminArea.editStage(stage)">
-              <mat-icon color="primary">{{adminArea.wfmProcess.Locked ? 'preview' : 'construction'}}</mat-icon>
+              <mat-icon color="primary">{{adminArea.wfmProcess.Locked ? 'preview' : 'handyman'}}</mat-icon>
               {{adminArea.wfmProcess.Locked ? 'View Stage' : 'Configure Stage'}}
             </button>
             <button mat-menu-item (click)="adminArea.setStartupStage(stage)"
-                    [disabled]="adminArea.wfmProcess.Locked ||adminArea.wfmProcess.ProcessConfig.StartupStageName === stage">
-              <mat-icon [style]="'color: ' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['WebData']['Color']">
-                {{adminArea.wfmProcess.ProcessConfig.StartupStageName === stage ? 'flag' : 'outlined_flag'}}</mat-icon>
+                    [disabled]="adminArea.wfmProcess.Locked || adminArea.wfmProcess.ProcessConfig.StartupStageName === stage">
+              <mat-icon [style]="adminArea.wfmProcess.ProcessConfig.StartupStageName === stage ?
+              'transform: rotate(45deg); color: ' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['WebData']['Color'] :
+              'transform: rotate(45deg);'" color="primary">
+                double_arrow
+              </mat-icon>
               Set Startup Stage
             </button>
-            <button mat-menu-item (click)="adminArea.deleteStage(stage)"
+            <button mat-menu-item
+                    (click)="adminArea.copyStage(stage, adminArea.wfmProcess.ProcessConfig.Stages[stage])"
+                    [disabled]="adminArea.wfmProcess.Locked">
+              <mat-icon color="primary">content_copy</mat-icon>
+              Clone Stage
+            </button>
+            <button mat-menu-item (click)="removeStage(stage)"
                     [disabled]="adminArea.wfmProcess.Locked">
               <mat-icon color="warn">delete_forever</mat-icon>
               Delete Stage
             </button>
           </mat-menu>
           <span class="stage-name" (click)="app.copyStringToClipboard(stage)">{{stage}}</span>
+<!--
+                matTooltip="Copy stage name to clipboard"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+-->
         </div>
         <div class="handle" cdkDragHandle>
           <mat-icon>zoom_out_map</mat-icon>
@@ -89,24 +101,62 @@
     </div>
     <div class="process-action">
       <button mat-button (click)="adminArea.storeProcessVersion(adminArea.wfmProcess)"
-              [disabled]="adminArea.wfmProcess.Locked">
+              [disabled]="adminArea.wfmProcess.Locked"
+              matTooltip="Save"
+              matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon>save</mat-icon>
       </button>
-      <button mat-button (click)="adminArea.saveFileProcessVersion(adminArea.wfmProcess)">
-        <mat-icon>get_app</mat-icon>
+      <button mat-button (click)="adminArea.storeProcessNewVersion(adminArea.wfmProcess)"
+              matTooltip="Save as..."
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon>sd_card</mat-icon>
       </button>
-      <button mat-button (click)="adminArea.storeProcessVersion(adminArea.wfmProcess)"
-              [disabled]="adminArea.wfmProcess.Locked">
-        <mat-icon>publish</mat-icon>
+<!--      <span style="width: 100%; border-bottom: 1px solid"></span>-->
+      <button mat-button (click)="adminArea.saveFileProcessVersion(adminArea.wfmProcess)"
+              matTooltip="Load dump"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon>archive</mat-icon>
       </button>
+      <div class="upload-file">
+        <button mat-button (click)="uploadFile()"
+                [disabled]="adminArea.wfmProcess.Locked"
+                matTooltip="Upload dump"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>unarchive</mat-icon>
+        </button>
+        <input (change)="adminArea.loadProcessVersion($event)"
+               type="file" accept=".wpd" id="upload-file" hidden="hidden"/>
+      </div>
+<!--      <span style="width: 100%; border-bottom: 1px solid"></span>-->
       <span class="delimiter"></span>
+<!--      <span style="width: 100%; border-bottom: 1px solid"></span>-->
       <button mat-mini-fab class="add-stage" color="primary" matTooltip="Add Stage"
               [disabled]="adminArea.wfmProcess.Locked"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              [matMenuTriggerFor]="types">
+              [matMenuTriggerFor]="stage">
         <mat-icon>add</mat-icon>
       </button>
-      <mat-menu #types="matMenu">
+      <mat-menu #stage="matMenu" yPosition="above" xPosition="before">
+        <button mat-menu-item [matMenuTriggerFor]="copyStage">
+          <mat-icon>content_copy</mat-icon>
+          Clone
+        </button>
+        <button mat-menu-item [matMenuTriggerFor]="types">
+          <mat-icon>note_add</mat-icon>
+          New
+        </button>
+      </mat-menu>
+      <mat-menu #copyStage="matMenu" yPosition="above" xPosition="before">
+        <button mat-menu-item *ngFor="let stage of objectKeys(adminArea.wfmProcess.ProcessConfig.Stages)"
+                [class]="'stage' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['Type'] + 'Color'"
+                (click)="adminArea.copyStage(stage, adminArea.wfmProcess.ProcessConfig.Stages[stage])"
+                matTooltip="{{adminArea.wfmProcess.ProcessConfig.Stages[stage]['Type']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>brightness_1</mat-icon>
+          {{stage}}
+        </button>
+      </mat-menu>
+      <mat-menu #types="matMenu" yPosition="above" xPosition="before">
         <button mat-menu-item *ngFor="let type of adminArea.StageTypes"
                 (click)="adminArea.addStage(type)" [class]="'stage' + type + 'Color'">
           <mat-icon>brightness_1</mat-icon>
@@ -116,7 +166,7 @@
     </div>
   </div>
   <div class="expand-action-buttons">
-    <button mat-button color="warn">Delete Version</button>
+    <button mat-button color="warn" (click)="removeVersion()">Delete Version</button>
   </div>
 </div>
 <router-outlet></router-outlet>

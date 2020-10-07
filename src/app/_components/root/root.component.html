@@ -1,8 +1,8 @@
 <mat-drawer-container class="content">
   <mat-drawer class="side-menu" mode="side" opened>
-    <div class="side-menu-title" (click)="app.navigate('/home'); MenuActiveItem = null;"></div>
-    <button mat-flat-button color="accent" [class]="MenuActiveItem === 'wfm' ? 'active' : ''"
-            (click)="app.navigate('/home/wfm'); MenuActiveItem = 'wfm';">
+    <div class="side-menu-title" (click)="app.navigate('/home'); app.MenuActiveItem = null;"></div>
+    <button mat-flat-button color="accent" [class]="app.MenuActiveItem === 'wfm' ? 'active' : ''"
+            (click)="app.navigate('/home/wfm');">
       <mat-icon>group_work</mat-icon>
       Work Flow Machine
     </button>

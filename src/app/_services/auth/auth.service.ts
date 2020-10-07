@@ -7,7 +7,7 @@ import {ErrorService} from '../error/error.service';
   providedIn: 'root'
 })
 export class AuthService {
-
+  webCheckInterval;
   //         Response,
   //         Event ,
   //         AuthResult ,
@@ -17,6 +17,24 @@ export class AuthService {
 
   constructor(private app: AppService, private ws: WebSocketService, private error: ErrorService) {
     this.error.init();
+    // this.webChecked();
+  }
+
+  webChecked() {
+    let count;
+    this.webCheckInterval = setInterval(() => {
+      if (window.navigator.onLine === false) {
+        count++;
+        this.app.log('Warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
+        if (count >= 25) {
+          this.app.clearSession();
+        }
+      } else {
+        if (!this.app.Authorized) {
+          this.reAuth();
+        }
+      }
+    }, 5000);
   }
 
   auth(login: string, password: string) {
@@ -38,7 +56,7 @@ export class AuthService {
       const auth = this.ws.message.subscribe(data => {
         if (data.CorrelationId === authMessage.CorrelationId) {
           if (data.Type === 'AuthResult') {
-            this.app.MessageKeyCount = 0;
+            // this.app.MessageKeyCount = 0;
             this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
               this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
             });
@@ -68,7 +86,7 @@ export class AuthService {
 
   reAuth() {
     const interval = setInterval(() => {
-      if (this.ws.isConnected) {
+      if (this.ws.isConnected && this.app.DeviceId) {
         clearInterval(interval);
         this.app.generateRSAKey().then(key => {
           const reAuthMessage = {} as Payload;
@@ -76,15 +94,16 @@ export class AuthService {
           reAuthMessage.TimeStamp = new Date().toJSON();
           reAuthMessage.Type = 'ReAuth';
           reAuthMessage.Payload = {
-            Login: this.app.Login,
             TokenId: this.app.TokenId,
             Encrypted: this.app.settings.encrypted,
+            DeviceId: this.app.DeviceId,
             PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
           };
+          console.log(reAuthMessage);
           const reAuth = this.ws.message.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
               if (data.Type === 'ReAuthResult') {
-                this.app.MessageKeyCount = 0;
+                // this.app.MessageKeyCount = 0;
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
                   this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
                 });

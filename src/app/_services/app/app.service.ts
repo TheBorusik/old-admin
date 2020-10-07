@@ -8,6 +8,13 @@ import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {AppDialogComponent} from '../../_components/app-dialog/app-dialog.component';
 import {MatDrawerContainer} from '@angular/material/sidenav';
 
+export class HandlerFile {
+  Name: string;
+  Body: string;
+  Size: string;
+  Type: string;
+}
+
 // Принимаемая модель настроек приложения
 export interface AppSettings {
   ws_config: {
@@ -58,10 +65,12 @@ export class AppService implements OnDestroy {
   };
 
   wrapper: MatDrawerContainer;
+  MenuActiveItem: string;
 
   constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
               public dialog: MatDialog, private snackBar: MatSnackBar) {
     this.settings = {} as AppSettings;
+    this.getDeviceId();
     this.getSession('Login').then(value => {
       this.Login = value;
     });
@@ -77,7 +86,6 @@ export class AppService implements OnDestroy {
   // Получить настройки приложения
   getSettings(): Promise<boolean> {
     return new Promise<boolean>(resolve => {
-      this.getDeviceId();
       const config = isDevMode() ? 'assets/config.json' : 'config.json';
       const sub = this.http.get(config).subscribe((data: AppSettings) => {
         this.settings = data;
@@ -104,14 +112,13 @@ export class AppService implements OnDestroy {
   // Получение идентификатора устройства
   getDeviceId() {
     const interval = setInterval(() => {
-      this.DeviceId = document.getElementById('fp').innerHTML;
-      if (this.DeviceId) {
-        document.getElementById('fp').remove();
-        document.getElementById('fp_script').remove();
+      const id = document.getElementById('fp').innerHTML;
+      if (id) {
+        this.DeviceId = id;
         clearInterval(interval);
         this.log('h3', 'DeviceId: ' + this.DeviceId);
       }
-    }, 1000);
+    }, 100);
   }
 
   // Сохранние данных в сессии браузера
@@ -351,6 +358,37 @@ export class AppService implements OnDestroy {
     }) + extension);
   }
 
+  // Обработчик файлов
+  onFileHandler(handlerType: string, event) {
+    let files;
+    if (handlerType === 'drop') {
+      files = event;
+    } else {
+      files = event.target.files;
+    }
+    return new Promise<Array<HandlerFile>>(resolve => {
+      let count = files.length;
+      const fileList = new Array<HandlerFile>();
+      Object.keys(files).forEach(file => {
+        const reader = new FileReader();
+        console.log(files[file]);
+        reader.readAsDataURL(files[file]);
+        reader.onload = () => {
+          fileList.push({
+            Name: files[file].name,
+            Body: reader.result.toString().split(',')[1],
+            Size: files[file].size,
+            Type: files[file].type
+          } as HandlerFile);
+          count -= 1;
+          if (count <= 0) {
+            resolve(fileList);
+          }
+        };
+      });
+    });
+  }
+
   // Получить дату начала месяца
   getFirstDayOfMonth(date): Date {
     const timezoneOffset = new Date().getTimezoneOffset();
@@ -446,7 +484,17 @@ export class AppService implements OnDestroy {
 
   getMessageKey(b64u): Promise<any> {
     return new Promise<any>(resolve => {
+      this.MessageKeyCount = Number(sessionStorage.getItem('MessageKeyCount'));
+      console.log(this.MessageKeyCount);
+      if (this.MessageKeyCount === undefined) {
+        this.MessageKeyCount = 0;
+      } else {
+        this.MessageKeyCount += 1;
+        this.setSession('MessageKeyCount', this.MessageKeyCount);
+      }
+      console.log(this.MessageKeyCount);
       const counter = this.intToBytes(this.MessageKeyCount);
+      console.log(counter);
       window.crypto.subtle.importKey(
         'jwk',
         {

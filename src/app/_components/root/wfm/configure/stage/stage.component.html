@@ -6,10 +6,101 @@
   <h1 class="component-title">
     {{adminArea.wfmStageConfigure}}
   </h1>
-  <div class="stage-container">
-    <ngx-codemirror id="codeMirror"
-                    [(ngModel)]="adminArea.wfmStage['Script']"
-                    [options]="{
+  <div id="stageContent" class="process-container"
+       [style]="'border: 3px solid ' + adminArea.wfmStage['WebData']['Color']">
+    <div class="stage-container">
+      <form *ngIf="adminArea.wfmStage['Type'] === 'Command'" [formGroup]="CommandForm" class="form">
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Command Name</mat-label>
+          <label for="CommandName"></label>
+          <input autocapitalize="off"
+                 autocomplete="CommandName"
+                 formControlName="CommandName"
+                 id="CommandName"
+                 matInput>
+          <mat-error *ngIf="CommandForm.get('CommandName').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="CommandForm.get('CommandName').hasError('invalid')">
+            {{CommandForm.get('CommandName').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </form>
+      <form *ngIf="adminArea.wfmStage['Type'] === 'SubStart'" [formGroup]="ProcessForm" class="form">
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Process Name</mat-label>
+          <label for="ProcessName"></label>
+          <input autocapitalize="off"
+                 autocomplete="ProcessName"
+                 formControlName="ProcessName"
+                 id="ProcessName"
+                 matInput>
+          <mat-error *ngIf="ProcessForm.get('ProcessName').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="ProcessForm.get('ProcessName').hasError('invalid')">
+            {{ProcessForm.get('ProcessName').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Process Version</mat-label>
+          <label for="ProcessVersion"></label>
+          <input autocapitalize="off"
+                 autocomplete="ProcessVersion"
+                 formControlName="ProcessVersion"
+                 id="ProcessVersion"
+                 matInput>
+          <mat-error *ngIf="ProcessForm.get('ProcessVersion').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="ProcessForm.get('ProcessVersion').hasError('invalid')">
+            {{ProcessForm.get('ProcessVersion').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </form>
+      <form *ngIf="adminArea.wfmStage['Type'] === 'Event'" [formGroup]="EventForm" class="form">
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Event Name</mat-label>
+          <label for="EventName"></label>
+          <input autocapitalize="off"
+                 autocomplete="EventName"
+                 formControlName="EventName"
+                 id="EventName"
+                 matInput>
+          <mat-error *ngIf="EventForm.get('EventName').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="EventForm.get('EventName').hasError('invalid')">
+            {{EventForm.get('EventName').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Next Stage Name</mat-label>
+          <label for="NextStageName"></label>
+          <mat-select autocapitalize="off"
+                      formControlName="NextStageName"
+                      id="NextStageName">
+            <mat-option *ngFor="let stage of objectKeys(adminArea.wfmProcess.ProcessConfig.Stages)"
+                        [disabled]="stage === this.adminArea.wfmStageConfigure"
+                        [value]="stage"
+                        [class]="'stage' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['Type'] + 'Color'">
+              {{stage}}
+            </mat-option>
+          </mat-select>
+          <mat-hint>{{adminArea.wfmProcess.ProcessConfig.Stages[EventForm.get('NextStageName').value]['Type']}}</mat-hint>
+          <mat-error *ngIf="EventForm.get('NextStageName').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="EventForm.get('NextStageName').hasError('invalid')">
+            {{EventForm.get('NextStageName').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </form>
+      <span class="code-title" *ngIf="adminArea.wfmStage['Type'] === 'Command'">Make Command Payload Script:</span>
+      <div class="code-mirror" *ngIf="adminArea.wfmStage['Type'] === 'Command'">
+        <ngx-codemirror id="MakeCommandPayloadScript"
+                        [(ngModel)]="adminArea.wfmStage['MakeCommandPayloadScript']"
+                        [options]="{
                       theme: 'material',
                       mode: 'text/x-csharp',
                       lint: true,
@@ -30,6 +121,208 @@
                       readOnly: adminArea.wfmProcess.Locked,
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }">
-    </ngx-codemirror>
+        </ngx-codemirror>
+      </div>
+      <div class="script-action" *ngIf="adminArea.wfmStage['Type'] === 'Command'">
+        <button mat-button (click)="adminArea.validateScript('MakeCommand',
+                adminArea.wfmStage['MakeCommandPayloadScript'])">
+          Validate
+        </button>
+      </div>
+      <span class="code-title" *ngIf="adminArea.wfmStage['Type'] === 'SubStart'">Make Init Params Script:</span>
+      <div class="code-mirror" *ngIf="adminArea.wfmStage['Type'] === 'SubStart'">
+        <ngx-codemirror id="MakeInitParamsScript"
+                        [(ngModel)]="adminArea.wfmStage['MakeInitParamsScript']"
+                        [options]="{
+                      theme: 'material',
+                      mode: 'text/x-csharp',
+                      lint: true,
+                      spellcheck: true,
+                      autocorrect: true,
+                      autocapitalize: true,
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      showHint: true,
+                      enableCodeFormatting: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      autoCloseTags: true,
+                      enableSearchTools: true,
+                      enableCodeFolding: true,
+                      highlightMatches: true,
+                      styleActiveLine: true,
+                      readOnly: adminArea.wfmProcess.Locked,
+                      extraKeys: {'Ctrl-Space': 'autocomplete'}
+                    }">
+        </ngx-codemirror>
+      </div>
+      <div class="script-action" *ngIf="adminArea.wfmStage['Type'] === 'SubStart'">
+        <button mat-button (click)="adminArea.validateScript('MakeSub',
+                adminArea.wfmStage['MakeInitParamsScript'])">
+          Validate
+        </button>
+      </div>
+      <span class="code-title" *ngIf="adminArea.wfmStage['Type'] === 'Event'">Make Event Payload Script:</span>
+      <div class="code-mirror" *ngIf="adminArea.wfmStage['Type'] === 'Event'">
+        <ngx-codemirror id="MakeEventPayloadScript"
+                        [(ngModel)]="adminArea.wfmStage['MakeEventPayloadScript']"
+                        [options]="{
+                      theme: 'material',
+                      mode: 'text/x-csharp',
+                      lint: true,
+                      spellcheck: true,
+                      autocorrect: true,
+                      autocapitalize: true,
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      showHint: true,
+                      enableCodeFormatting: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      autoCloseTags: true,
+                      enableSearchTools: true,
+                      enableCodeFolding: true,
+                      highlightMatches: true,
+                      styleActiveLine: true,
+                      readOnly: adminArea.wfmProcess.Locked,
+                      extraKeys: {'Ctrl-Space': 'autocomplete'}
+                    }">
+        </ngx-codemirror>
+      </div>
+      <div class="script-action" *ngIf="adminArea.wfmStage['Type'] === 'Event'">
+        <button mat-button (click)="adminArea.validateScript('MakeEvent',
+                adminArea.wfmStage['MakeEventPayloadScript'])">
+          Validate
+        </button>
+      </div>
+      <span class="code-title" *ngIf="adminArea.wfmStage['Type'] === 'Final'">Make Result Payload Script:</span>
+      <div class="code-mirror" *ngIf="adminArea.wfmStage['Type'] === 'Final'">
+        <ngx-codemirror id="MakeResultPayloadScript"
+                        [(ngModel)]="adminArea.wfmStage['MakeResultPayloadScript']"
+                        [options]="{
+                      theme: 'material',
+                      mode: 'text/x-csharp',
+                      lint: true,
+                      spellcheck: true,
+                      autocorrect: true,
+                      autocapitalize: true,
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      showHint: true,
+                      enableCodeFormatting: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      autoCloseTags: true,
+                      enableSearchTools: true,
+                      enableCodeFolding: true,
+                      highlightMatches: true,
+                      styleActiveLine: true,
+                      readOnly: adminArea.wfmProcess.Locked,
+                      extraKeys: {'Ctrl-Space': 'autocomplete'}
+                    }">
+        </ngx-codemirror>
+      </div>
+      <div class="script-action" *ngIf="adminArea.wfmStage['Type'] === 'Final'">
+        <button mat-button (click)="adminArea.validateScript('MakeResult',
+                adminArea.wfmStage['MakeResultPayloadScript'])">
+          Validate
+        </button>
+      </div>
+      <span class="code-title" *ngIf="adminArea.wfmStage['Type'] !== 'Event' && adminArea.wfmStage['Type'] !== 'Final'">Script:</span>
+      <div class="code-mirror" *ngIf="adminArea.wfmStage['Type'] !== 'Event' && adminArea.wfmStage['Type'] !== 'Final'">
+        <ngx-codemirror id="stageScript"
+                        [(ngModel)]="adminArea.wfmStage['Script']"
+                        [options]="{
+                      theme: 'material',
+                      mode: 'text/x-csharp',
+                      spellcheck: true,
+                      autocorrect: true,
+                      autocapitalize: true,
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      autoCloseTags: true,
+                      readOnly: adminArea.wfmProcess.Locked,
+                      showHint: true,
+                      hintOptions: {
+                        tables: dictionary
+                      },
+                      extraKeys: {'Ctrl-Space': 'autocomplete'}
+                    }">
+        </ngx-codemirror>
+      </div>
+      <div class="script-action"
+           *ngIf="adminArea.wfmStage['Type'] !== 'Event' && adminArea.wfmStage['Type'] !== 'Final'">
+        <button mat-button (click)="adminArea.validateScript(adminArea.wfmStage['Type'] !== 'Transform' ?
+                'ProcessResult' : 'Script', adminArea.wfmStage['Script'])">
+          Validate
+        </button>
+      </div>
+    </div>
+    <div class="process-action">
+      <button mat-button (click)="adminArea.setStartupStage(adminArea.wfmStageConfigure)"
+              [disabled]="adminArea.wfmProcess.Locked ||
+              adminArea.wfmProcess.ProcessConfig.StartupStageName === adminArea.wfmStageConfigure"
+              matTooltip="Set Startup Stage"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon [style]="adminArea.wfmProcess.ProcessConfig.StartupStageName === adminArea.wfmStageConfigure ?
+              'transform: rotate(45deg); color: ' + adminArea.wfmProcess.ProcessConfig.Stages[adminArea.wfmStageConfigure]['WebData']['Color'] :
+              'transform: rotate(45deg);'" color="primary">
+          double_arrow
+        </mat-icon>
+      </button>
+      <button mat-button
+              (click)="adminArea.copyStage(adminArea.wfmStageConfigure, adminArea.wfmProcess.ProcessConfig.Stages[adminArea.wfmStageConfigure])"
+              [disabled]="adminArea.wfmProcess.Locked"
+              matTooltip="Clone Stage"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon color="primary">content_copy</mat-icon>
+      </button>
+    </div>
+  </div>
+  <div class="expand-action-buttons">
+    <button mat-button color="warn" (click)="remove()"
+            [disabled]="adminArea.wfmProcess.Locked">
+      Delete Stage
+    </button>
   </div>
 </div>
+
+<!--
+// "Stages": {
+//       "TransformStage": {
+//         "Name": "может быть, может не быть",
+//         "Type": "Transform",
+//         "Script": "script Type: Script"
+//       },
+//       "CommandStage": {
+//         "Name": "может быть, может не быть",
+//         "Type": "Command",
+//         "CommandName": "Обязятельно text",
+//         "MakeCommandPayloadScript": "script Type: MakeCommand",
+//         "Script": "script Type: ProcessResult"
+//       },
+//       "SubStartStage": {
+//         "Name": "может быть, может не быть",
+//         "Type": "SubStart",
+//         "ProcessName": "Обязятельно text",
+//         "ProcessVersion": "Небязательно text",
+//         "MakeInitParamsScript": "script Type: MakeSub",
+//         "Script": "script Type: ProcessResult"
+//       },
+//       "EventStage": {
+//         "Name": "может быть, может не быть",
+//         "Type": "Event",
+//         "EventName": "Обязятельно text",
+//         "MakeEventPayloadScript": "script Type: MakeEvent",
+//         "NextStageName": "Обязятельно text",
+//       },
+//       "FinalStage": {
+//         "Name": "может быть, может не быть",
+//         "Type": "Final",
+//         "MakeResultPayloadScript": "script Type: MakeResult"
+//       }
+//     }
+//   }
+-->

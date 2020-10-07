@@ -15,7 +15,6 @@ import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {HttpClientModule} from '@angular/common/http';
 import {RootComponent} from './_components/root/root.component';
-import {TransactionsComponent} from './_components/root/transactions/transactions.component';
 import {WelcomeComponent} from './_components/root/welcome/welcome.component';
 import {MatTabsModule} from '@angular/material/tabs';
 import {MatCheckboxModule} from '@angular/material/checkbox';
@@ -44,7 +43,6 @@ import { StageComponent } from './_components/root/wfm/configure/stage/stage.com
     NotFoundComponent,
     ErrorComponent,
     RootComponent,
-    TransactionsComponent,
     WelcomeComponent,
     WfmComponent,
     ConfigureComponent,

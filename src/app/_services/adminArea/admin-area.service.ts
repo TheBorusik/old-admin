@@ -3,13 +3,6 @@ import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {LeaderLine} from '../../../../node_modules/leader-line';
 import {AppService} from '../app/app.service';
 
-// export interface WfmProcess {
-//   Name: string,
-//   Description: string,
-//   DefaultVersion: string,
-//   Versions: [WfmProcessVersion]
-// }
-
 export interface WfmProcessVersion {
   Enable: boolean,
   Locked: boolean,
@@ -27,6 +20,7 @@ export interface WfmProcess {
   Locked: boolean,
   MaxPriority: number,
   Version: string,
+  ModifyTimeStamp: string,
   ProcessConfig: {
     StartupStageName: string,
     Stages: object;
@@ -96,12 +90,12 @@ export class AdminAreaService {
   }
 
   // Получить конфигурацию процесса указанной версии
-  getProcessConfiguration(Name: string, Version: string): Promise<WfmProcess> {
+  getProcessConfiguration(Process: WfmProcess, Version: string): Promise<WfmProcess> {
     const getWfmProcessConfiguration = new Request();
     getWfmProcessConfiguration.CorrelationId = 'getWfmProcessConfiguration_' + ((Math.random() * (999)).toString());
     getWfmProcessConfiguration.Payload.Type = 'AdminArea.GetProcessConfiguration';
     getWfmProcessConfiguration.Payload.Payload = {
-      Name, Version
+      Name: Process.Name, Version
     };
     console.log(getWfmProcessConfiguration);
     this.ws.sendMessage(getWfmProcessConfiguration, true);
@@ -111,6 +105,7 @@ export class AdminAreaService {
           if (result.Type === 'Response') {
             const {Payload: {Result}} = result;
             this.wfmProcess = Result;
+            this.wfmProcess.Versions = Process.Versions;
             if (!this.wfmProcess.ProcessConfig.WebData) {
               this.wfmProcess.ProcessConfig.WebData = {
                 LineType: 'grid',
@@ -255,7 +250,7 @@ export class AdminAreaService {
   }
 
   // Сохранить конфигурацию указанной версии процесса в файле экспорта данных (Base64 string)
-  saveFileProcessVersion(Process): Promise<string> {
+  saveFileProcessVersion(Process) {
     const SaveWfmProcessVersion = new Request();
     SaveWfmProcessVersion.CorrelationId = 'SaveWfmProcessVersion_' + ((Math.random() * (999)).toString());
     SaveWfmProcessVersion.Payload.Type = 'AdminArea.SaveProcessVersion';
@@ -266,15 +261,49 @@ export class AdminAreaService {
     };
     console.log(SaveWfmProcessVersion);
     this.ws.sendMessage(SaveWfmProcessVersion, true);
-    return new Promise<string>((resolve, reject) => {
+    const sub = this.ws.message.subscribe(result => {
+      if (result.CorrelationId === SaveWfmProcessVersion.CorrelationId) {
+        if (result.Type === 'Response') {
+          const {Payload: {Result}} = result;
+          const Mime = 'application/octet-stream';
+          const a = document.createElement('a');
+          a.href = 'data:' + Mime + ';base64,' + Result['B64Data'];
+          a.download = Process.Name + ' (' + Process.Version + ').wpd';
+          a.click();
+        }
+        sub.unsubscribe();
+      }
+    });
+  }
+
+  // Загрузить версию процесса, из dump данных формируем конфигурацию
+  loadProcessVersion(event) {
+    this.app.onFileHandler('browse', event).then(fileList => {
+      const LoadProcessVersion = new Request();
+      LoadProcessVersion.CorrelationId = 'LoadWfmProcessVersion_' + ((Math.random() * (999)).toString());
+      LoadProcessVersion.Payload.Type = 'AdminArea.LoadProcessVersion';
+      LoadProcessVersion.Payload.Payload = {
+        B64Data: fileList[0]['Body']
+      };
+      console.log(LoadProcessVersion);
+      this.ws.sendMessage(LoadProcessVersion, true);
       const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === SaveWfmProcessVersion.CorrelationId) {
+        if (result.CorrelationId === LoadProcessVersion.CorrelationId) {
           if (result.Type === 'Response') {
+            this.lineRemove();
             const {Payload: {Result}} = result;
-            // string B64Data { get; set; }
-            resolve(Result);
-          } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            this.wfmProcess.ProcessConfig = Result['ProcessConfig'];
+            if (!this.wfmProcess.ProcessConfig.WebData) {
+              this.wfmProcess.ProcessConfig.WebData = {
+                LineType: 'grid',
+                ShowLines: true,
+                ShowLineLabels: false
+              };
+            }
+            this.getStageReturns();
+            setTimeout(() => {
+              this.lineCreate();
+            }, 100);
           }
           sub.unsubscribe();
         }
@@ -282,27 +311,55 @@ export class AdminAreaService {
     });
   }
 
-  // Загрузить версию процесса, из dump данных формируем конфигурацию
-  //
-  //     [SalExternalMethod("AdminArea.LoadProcessVersion")]
-  //     public class LoadProcessVersionCommand : IHaveResult<LoadProcessVersionResult>
-  //     {
-  //         [Required] public string B64Data { get; set; }
-  //     }
-  //
-  //     public class LoadProcessVersionResult : ICommandResult
-  //     {
-  //         public string Name { get; set; }
-  //         public string Version { get; set; }
-  //         public bool Locked { get; set; }
-  //         public bool Enable { get; set; }
-  //         public int MaxPriority { get; set; }
-  //         public JObject ProcessConfig { get; set; }
-  //     }
+  // Сохранить конфигурацию как новую версию процесса
+  storeProcessNewVersion(Process: WfmProcess) {
+    const dialog = this.app.dialogue('InputRequest', 'sd_card', 'Save as...', 'New version');
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const version = dialog.componentInstance.InputRequest;
+        let canSave = true;
+        this.wfmProcess.Versions.forEach(item => {
+          if (item.Version === version) {
+            canSave = false;
+          }
+        });
+        if (canSave) {
+          let newProcess = Process;
+          newProcess.Version = version;
+          newProcess.Locked = false;
+          newProcess.Enable = true;
+          this.storeProcessVersion(newProcess).then(resolve => {
+            if (resolve === 'Success') {
+              const newVersion = {
+                Version: newProcess.Version,
+                MaxPriority: newProcess.MaxPriority,
+                Locked: false,
+                IsDefault: false,
+                Enable: true
+              } as WfmProcessVersion;
+              this.wfmProcess.Versions.push(newVersion);
+              this.wfmProcess.Versions.sort((a, b) => {
+                if (a.Version > b.Version) {
+                  return -1;
+                }
+                if (a.Version < b.Version) {
+                  return 1;
+                }
+              });
+              this.wfmProcess = newProcess;
+              this.wfmProcessConfigure = newProcess.Name + ' - ' + newProcess.Version;
+            }
+          });
+        } else {
+          this.storeProcessNewVersion(Process);
+          this.app.say('warn', 'Version "' + version + '" already exists', 100, undefined, undefined, 'OK');
+        }
+      }
+    });
+  }
 
-  // Сохранить конфигурацию указанной версии процесса в БД
-  storeProcessVersion(Process): Promise<string> {
-    console.log(Process);
+  // Сохранить конфигурацию указанной версии процесса
+  storeProcessVersion(Process: WfmProcess): Promise<string> {
     const StoreWfmProcessVersion = new Request();
     StoreWfmProcessVersion.CorrelationId = 'StoreWfmProcessVersion_' + ((Math.random() * (999)).toString());
     StoreWfmProcessVersion.Payload.Type = 'AdminArea.StoreProcessVersion';
@@ -311,13 +368,42 @@ export class AdminAreaService {
       Version: Process.Version,
       MaxPriority: Process.MaxPriority,
       Enable: Process.Enable,
-      ProcessConfig: Process.ProcessConfig
+      ProcessConfig: Process.ProcessConfig,
+      LastModifyTimeStamp: Process.ModifyTimeStamp
     };
     console.log(StoreWfmProcessVersion);
-    this.ws.sendMessage(StoreWfmProcessVersion, true);
     return new Promise<string>((resolve, reject) => {
+      this.ws.sendMessage(StoreWfmProcessVersion, true);
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === StoreWfmProcessVersion.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              this.app.say('primary', ResultCode);
+              resolve(ResultCode);
+            }
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // TODO Создать процесс в БД
+  createProcess(Name: string, Description: string): Promise<WfmProcess> {
+    const CreateProcess = new Request();
+    CreateProcess.CorrelationId = 'CreateWfmProcess' + ((Math.random() * (999)).toString());
+    CreateProcess.Payload.Type = 'AdminArea.CreateProcess';
+    CreateProcess.Payload.Payload = {
+      Name, Description
+    };
+    console.log(CreateProcess);
+    this.ws.sendMessage(CreateProcess, true);
+    return new Promise<WfmProcess>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === CreateProcess.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result}} = result;
             resolve(Result);
@@ -330,33 +416,36 @@ export class AdminAreaService {
     });
   }
 
-  // Создать процесс в БД
-  //
-  //     [SalExternalMethod("AdminArea.CreateProcess")]
-  //     public class CreateProcessCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required] public string Name { get; set; }
-  //         public string Description { get; set; }
-  //     }
-
-  // Создать версию процесса в БД
-  //
-  //     [SalExternalMethod("AdminArea.CreateProcessVersion")]
-  //     public class CreateProcessVersionCommand : IHaveResult<CreateProcessVersionResult>
-  //     {
-  //         [Required] public string Name { get; set; }
-  //         [Required] public string Version { get; set; }
-  //     }
-  //
-  //     public class CreateProcessVersionResult : ICommandResult
-  //     {
-  //         public string Name { get; set; }
-  //         public string Version { get; set; }
-  //         public bool Locked { get; set; }
-  //         public bool Enable { get; set; }
-  //         public int MaxPriority { get; set; }
-  //         public JObject ProcessConfig { get; set; }
-  //     }
+  // TODO Создать версию процесса в БД
+  createProcessVersion(Name: string, Version: string): Promise<WfmProcess> {
+    const CreateProcessVersion = new Request();
+    CreateProcessVersion.CorrelationId = 'CreateWfmProcessVersion' + ((Math.random() * (999)).toString());
+    CreateProcessVersion.Payload.Type = 'AdminArea.CreateProcessVersion';
+    CreateProcessVersion.Payload.Payload = {
+      Name, Version
+    };
+    console.log(CreateProcessVersion);
+    this.ws.sendMessage(CreateProcessVersion, true);
+    return new Promise<WfmProcess>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === CreateProcessVersion.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result}} = result;
+            //   //         public string Name { get; set; }
+            //   //         public string Version { get; set; }
+            //   //         public bool Locked { get; set; }
+            //   //         public bool Enable { get; set; }
+            //   //         public int MaxPriority { get; set; }
+            //   //         public JObject ProcessConfig { get; set; }
+            resolve(Result);
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
 
   // Экспортировать версию процесса, читаем конфигурацию из БД и формируем данные экспорта (Base64 string)
   //
@@ -392,115 +481,196 @@ export class AdminAreaService {
   //         public JObject ProcessConfig { get; set; }
   //     }
 
-  // Удалить конфигурацию всех версий процесса из БД
-  //
-  //     [SalExternalMethod("AdminArea.RemoveProcess")]
-  //     public class RemoveProcessCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required] public string Name { get; set; }
-  //     }
+  // TODO Удалить конфигурацию всех версий процесса из БД
+  removeProcess(Name: string): Promise<string> {
+    const RemoveProcess = new Request();
+    RemoveProcess.CorrelationId = 'RemoveWfmProcess_' + ((Math.random() * (999)).toString());
+    RemoveProcess.Payload.Type = 'AdminArea.RemoveProcess';
+    RemoveProcess.Payload.Payload = {
+      Name
+    };
+    console.log(RemoveProcess);
+    this.ws.sendMessage(RemoveProcess, true);
+    return new Promise<string>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === RemoveProcess.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {ResultCode}} = result;
+            resolve(ResultCode);
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
 
-  // Удалить конфигурацию указанной версии процесса из БД
-  //
-  //     [SalExternalMethod("AdminArea.RemoveProcessVersion")]
-  //     public class RemoveProcessVersionCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required] public string Name { get; set; }
-  //         [Required] public string Version { get; set; }
-  //     }
+  // TODO Удалить конфигурацию указанной версии процесса из БД
+  removeProcessVersion(Name: string, Version: string): Promise<string> {
+    const RemoveProcessVersion = new Request();
+    RemoveProcessVersion.CorrelationId = 'RemoveWfmProcessVersion_' + ((Math.random() * (999)).toString());
+    RemoveProcessVersion.Payload.Type = 'AdminArea.RemoveProcessVersion';
+    RemoveProcessVersion.Payload.Payload = {
+      Name, Version
+    };
+    console.log(RemoveProcessVersion);
+    this.ws.sendMessage(RemoveProcessVersion, true);
+    return new Promise<string>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === RemoveProcessVersion.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {ResultCode}} = result;
+            resolve(ResultCode);
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
 
   // Проверка скрипта
-  validateScript() {
-    // AdminArea.ValidateScript
-    //   //     {
-    //   //         public ScriptTypes ScriptType { get; set; }
-    //   //         public string Text { get; set; }
-    //   //     }
-    //   //     public enum ScriptTypes
-    //   //     {
-    //   //         Script,
-    //   //         MakeCommand,
-    //   //         MakeEvent,
-    //   //         MakeSub,
-    //   //         MakeResult,
-    //   //         ProcessResult
-    //   //     }
+  validateScript(ScriptType: string, Text: string) {
+    const ValidateScript = new Request();
+    ValidateScript.CorrelationId = 'ValidateWfmProcessScript_' + ((Math.random() * (999)).toString());
+    ValidateScript.Payload.Type = 'AdminArea.ValidateScript';
+    ValidateScript.Payload.Payload = {
+      ScriptType, Text
+    };
+    console.log(ValidateScript);
+    this.ws.sendMessage(ValidateScript, true);
+    const sub = this.ws.message.subscribe(result => {
+      if (result.CorrelationId === ValidateScript.CorrelationId) {
+        if (result.Type === 'Response') {
+          const {Payload: {ResultCode}} = result;
+          if (ResultCode === 'Success') {
+            this.app.say('primary', ScriptType + ' ' + ResultCode);
+          }
+        }
+        sub.unsubscribe();
+      }
+    });
   }
 
   // Добавить шаг процесса
   addStage(type: string) {
-    const dialog = this.app.dialogue('InputRequest', 'add_circle', 'Add new ' + type + ' Stage', 'Stage name');
+    const dialog = this.app.dialogue('InputRequest', 'add_circle', 'Add new Stage ' + type, 'Stage name');
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const name = dialog.componentInstance.InputRequest;
-        let newStage;
-        switch (type) {
-          case 'Transform' : {
-            newStage = {
-              Type: type,
-              Script: 'return "2";',
-              WebData: {
-                Position: {x: 0, y: 0}
-              }
-            };
-            break;
+        let canAdd = true;
+        Object.keys(this.wfmProcess.ProcessConfig.Stages).forEach(stageName => {
+          if (stageName === name) {
+            canAdd = false;
           }
-          case 'Command' : {
-            newStage = {
-              Type: type,
-              CommandName: '',
-              MakeCommandPayloadScript: '',
-              Script: 'return "3";',
-              WebData: {
-                Position: {x: 0, y: 0}
-              }
-            };
-            break;
+        })
+        if (canAdd) {
+          let newStage;
+          switch (type) {
+            case 'Transform' : {
+              newStage = {
+                Type: type,
+                Script: 'return "2";',
+                WebData: {
+                  Position: {x: 0, y: 0}
+                }
+              };
+              break;
+            }
+            case 'Command' : {
+              newStage = {
+                Type: type,
+                CommandName: '',
+                MakeCommandPayloadScript: '',
+                Script: 'return "3";',
+                WebData: {
+                  Position: {x: 0, y: 0}
+                }
+              };
+              break;
+            }
+            case 'Event' : {
+              newStage = {
+                Type: type,
+                EventName: '',
+                NextStageName: '4',
+                MakeEventPayloadScript: '',
+                WebData: {
+                  Position: {x: 0, y: 0}
+                }
+              };
+              break;
+            }
+            case 'SubStart' : {
+              newStage = {
+                Type: type,
+                Script: 'return "5";',
+                ProcessName: '',
+                ProcessVersion: '',
+                MakeInitParamScript: '',
+                WebData: {
+                  Position: {x: 0, y: 0}
+                }
+              };
+              break;
+            }
+            case 'Final' : {
+              newStage = {
+                Type: type,
+                MakeResultPayloadScript: '',
+                WebData: {
+                  Position: {x: 0, y: 0}
+                }
+              };
+              break;
+            }
           }
-          case 'Event' : {
-            newStage = {
-              Type: type,
-              EventName: '',
-              NextStageName: '4',
-              MakeEventPayloadScript: '',
-              WebData: {
-                Position: {x: 0, y: 0}
-              }
-            };
-            break;
-          }
-          case 'SubStart' : {
-            newStage = {
-              Type: type,
-              Script: 'return "5";',
-              ProcessName: '',
-              ProcessVersion: '',
-              MakeInitParamScript: '',
-              WebData: {
-                Position: {x: 0, y: 0}
-              }
-            };
-            break;
-          }
-          case 'Final' : {
-            newStage = {
-              Type: type,
-              MakeResultPayloadScript: '',
-              WebData: {
-                Position: {x: 0, y: 0}
-              }
-            };
-            break;
-          }
+          const stages = {};
+          stages[name] = newStage;
+          this.wfmProcess.ProcessConfig.Stages[name] = newStage;
+          this.getStageReturns();
+          setTimeout(() => {
+            this.lineCreate();
+          }, 100);
+        } else {
+          this.addStage(type);
+          this.app.say('warn', 'Stage named "' + name + '" already exists', 100, undefined, undefined, 'OK');
         }
-        const stages = {};
-        stages[name] = newStage;
-        console.log(stages);
-        this.wfmProcess.ProcessConfig.Stages[name] = newStage;
-        this.getStageReturns();
-        setTimeout(() => {
-          this.lineCreate();
-        }, 100);
+      }
+    });
+  }
+
+  // Добавить шаг процесса
+  copyStage(stageName: string, stage: object) {
+    const dialog = this.app.dialogue('InputRequest', 'content_copy', 'Clone Stage ' + stageName, 'New Stage name');
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const name = dialog.componentInstance.InputRequest;
+        let canAdd = true;
+        Object.keys(this.wfmProcess.ProcessConfig.Stages).forEach(stageName => {
+          if (stageName === name) {
+            canAdd = false;
+          }
+        })
+        if (canAdd) {
+          const newStage = {};
+          Object.keys(stage).forEach(key => {
+            newStage[key] = stage[key];
+          });
+          newStage['WebData'] = {
+            Position: {x: 0, y: 0}
+          };
+          this.wfmProcess.ProcessConfig.Stages[name] = newStage;
+          this.getStageReturns();
+          setTimeout(() => {
+            this.lineCreate();
+          }, 100);
+        } else {
+          this.copyStage(stageName, stage);
+          this.app.say('warn', 'Stage named "' + name + '" already exists', 100, undefined, undefined, 'OK');
+        }
       }
     });
   }
@@ -587,18 +757,18 @@ export class AdminAreaService {
 
   // Создать линию
   lineCreate() {
-      this.lineRemove();
-      LeaderLine.positionByWindowResize = true;
-      Object.keys(this.wfmProcess.ProcessConfig.Stages).forEach(key => {
-        if (this.wfmProcess.ProcessConfig.Stages[key].Return) {
-          this.wfmProcess.ProcessConfig.Stages[key].Return.forEach(end => {
-            if (this.wfmProcess.ProcessConfig.Stages[end]) {
-              const startColor = this.wfmProcess.ProcessConfig.Stages[key].WebData.Color;
-              const endColor = this.wfmProcess.ProcessConfig.Stages[end].WebData.Color;
-              const line = new LeaderLine(
-                document.getElementById(key),
-                document.getElementById(end),
-                {
+    this.lineRemove();
+    LeaderLine.positionByWindowResize = true;
+    Object.keys(this.wfmProcess.ProcessConfig.Stages).forEach(key => {
+      if (this.wfmProcess.ProcessConfig.Stages[key].Return) {
+        this.wfmProcess.ProcessConfig.Stages[key].Return.forEach(end => {
+          if (this.wfmProcess.ProcessConfig.Stages[end]) {
+            const startColor = this.wfmProcess.ProcessConfig.Stages[key].WebData.Color;
+            const endColor = this.wfmProcess.ProcessConfig.Stages[end].WebData.Color;
+            const startObj = document.getElementById(key);
+            const endObj = document.getElementById(end);
+            if (startObj && endObj) {
+              const line = new LeaderLine(startObj,endObj, {
                   hide: !this.wfmProcess.ProcessConfig.WebData.ShowLines,
                   startPlugColor: startColor,
                   endPlugColor: endColor,
@@ -619,12 +789,13 @@ export class AdminAreaService {
               );
               this.Lines.push(line);
             }
-          });
-        }
-      });
-      setTimeout(() => {
-        this.linesUpdate();
-      }, 100);
+          }
+        });
+      }
+    });
+    setTimeout(() => {
+      this.linesUpdate();
+    }, 100);
   }
 
   // Обновить позиции всех линий
