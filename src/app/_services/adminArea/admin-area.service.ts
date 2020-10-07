@@ -229,7 +229,7 @@ export class AdminAreaService {
     });
   }
 
-  // Установка/изменение описания для процесса
+  // TODO Установка/изменение описания для процесса
   setProcessDescription(Name: string, Description: string): Promise<string> {
     const SetWfmProcessDescription = new Request();
     SetWfmProcessDescription.CorrelationId = 'SetWfmProcessDescription_' + ((Math.random() * (999)).toString());
@@ -428,7 +428,7 @@ export class AdminAreaService {
     });
   }
 
-  // TODO Создать версию процесса в БД
+  // Создать версию процесса в БД
   createProcessVersion(Name: string, Version: string): Promise<WfmProcessVersion> {
     const CreateProcessVersion = new Request();
     CreateProcessVersion.CorrelationId = 'CreateWfmProcessVersion' + ((Math.random() * (999)).toString());
@@ -489,7 +489,7 @@ export class AdminAreaService {
   //         public JObject ProcessConfig { get; set; }
   //     }
 
-  // TODO Удалить конфигурацию всех версий процесса из БД
+  // Удалить конфигурацию всех версий процесса из БД
   removeProcess(Name: string): Promise<string> {
     const RemoveProcess = new Request();
     RemoveProcess.CorrelationId = 'RemoveWfmProcess_' + ((Math.random() * (999)).toString());
