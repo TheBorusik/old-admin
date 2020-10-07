@@ -1,4 +1,4 @@
-<!-- region InputRequest -->
+
 <form *ngIf="type === 'InputRequest'" [formGroup]="InputRequestForm" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -30,6 +30,55 @@
     </button>
   </div>
 </form>
+<form *ngIf="type === 'InputRequestTow'" [formGroup]="InputRequestTow" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>{{additional['InputOne']}}</mat-label>
+    <label for="InputOne"></label>
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           autocomplete="InputOne"
+           formControlName="InputOne"
+           id="InputOne"
+           matInput>
+    <mat-error *ngIf="InputRequestTow.get('InputOne').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="InputRequestTow.get('InputOne').hasError('invalid')">
+      {{InputRequestTow.get('InputOne').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>{{additional['InputTow']}}</mat-label>
+    <label for="InputTow"></label>
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           autocomplete="InputTow"
+           formControlName="InputTow"
+           id="InputTow"
+           matInput>
+    <mat-error *ngIf="InputRequestTow.get('InputTow').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="InputRequestTow.get('InputTow').hasError('invalid')">
+      {{InputRequestTow.get('InputTow').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>Confirm
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
 <form *ngIf="type === 'SubmitWarn'" class="form">
   <h2 class="form-title">
     <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
@@ -38,7 +87,6 @@
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="Submit = true;" [mat-dialog-close]="true" class="warn-button" mat-button>Deleted</button>
+    <button (click)="Submit = true;" [mat-dialog-close]="true" class="warn-button" mat-button>{{additional['Submit']}}</button>
   </div>
 </form>
-<!-- endregion -->

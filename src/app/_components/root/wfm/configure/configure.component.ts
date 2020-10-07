@@ -19,6 +19,7 @@ export class ConfigureComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     if (this.adminArea.wfmProcess) {
+      this.adminArea.wfmProcess['Saved'] = true;
       const offsetX = document.getElementById('boundary').offsetWidth - 220;
       Object.keys(this.adminArea.wfmProcess.ProcessConfig.Stages).forEach(key => {
         if (this.adminArea.wfmProcess.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
@@ -34,16 +35,19 @@ export class ConfigureComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   removeStage(stage: string) {
-    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever', 'Delete Stage "' + stage +'" ?');
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete Stage "' + stage + '" ?', null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.adminArea.deleteStage(stage);
+        this.adminArea.wfmProcess['Saved'] = false;
       }
     });
   }
 
   removeVersion() {
-    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever', 'Delete Version "' + this.adminArea.wfmProcess.Version + '" ?');
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete Version "' + this.adminArea.wfmProcess.Version + '" ?', null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.adminArea.removeProcessVersion(this.adminArea.wfmProcess.Name, this.adminArea.wfmProcess.Version).then(resolve => {
@@ -60,6 +64,20 @@ export class ConfigureComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       }
     });
+  }
+
+  goWfm() {
+    if (!this.adminArea.wfmProcess['Saved'] && !this.adminArea.wfmProcess.Locked) {
+      const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+        'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          this.app.navigate('/home/wfm/');
+        }
+      });
+    } else {
+      this.app.navigate('/home/wfm/');
+    }
   }
 
   ngOnDestroy() {

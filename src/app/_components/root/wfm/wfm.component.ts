@@ -10,8 +10,8 @@ import {AppService} from '../../../_services/app/app.service';
   styleUrls: ['./wfm.component.scss'],
 })
 export class WfmComponent implements OnInit {
-  ELEMENT_DATA: WfmProcess[] = [];
-  dataSource = new MatTableDataSource<WfmProcess>(this.ELEMENT_DATA);
+  WFM_PROCESSES_DATA: WfmProcess[] = [];
+  dataSource = new MatTableDataSource<WfmProcess>(this.WFM_PROCESSES_DATA);
   @ViewChild(MatAccordion) accordion: MatAccordion;
 
   message: string;
@@ -38,8 +38,8 @@ export class WfmComponent implements OnInit {
   getProcesses() {
     this.message = 'Getting Processes...';
     this.adminArea.getWfmProcesses().then((result: WfmProcess[]) => {
-      this.ELEMENT_DATA = result;
-      this.dataSource = new MatTableDataSource<WfmProcess>(this.ELEMENT_DATA);
+      this.WFM_PROCESSES_DATA = result;
+      this.dataSource = new MatTableDataSource<WfmProcess>(this.WFM_PROCESSES_DATA);
       this.message = null;
     }).catch(reject => {
       this.message = 'Error: ' + reject;
@@ -56,6 +56,81 @@ export class WfmComponent implements OnInit {
       const id = result.Name.replace(/\s/g, '') + '-' + version.Version;
       this.adminArea.wfmProcessConfigure = result.Name + ' - ' + version.Version;
       this.app.navigate('/home/wfm/configure', id);
+    });
+  }
+
+  createProcess(description?: string) {
+    const dialog = this.app.dialogue('InputRequestTow', 'add_circle', 'Add new Process', null, null,
+      {InputOne: 'Name', InputTow: 'Description'});
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.InputRequestTow.get('InputTow').setValue(description);
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
+        const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
+        let canCreate = true;
+        this.WFM_PROCESSES_DATA.forEach(item => {
+          console.log(item.Name, Name);
+          if (item.Name === Name) {
+            canCreate = false;
+          }
+        });
+        if (canCreate) {
+          this.adminArea.createProcess(Name, Description).then(() => {
+            const newProcess = {
+              Name,
+              Description,
+              Versions: new Array<WfmProcessVersion>()
+            } as WfmProcess;
+            this.WFM_PROCESSES_DATA.push(newProcess);
+            this.dataUpdate();
+          }).catch(reject => {
+            this.createProcess(Description);
+            this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
+          });
+        } else {
+          this.createProcess(Description);
+          this.app.say('warn', 'Process "' + Name + '" already exists', 100, undefined, undefined, 'OK');
+        }
+      }
+    });
+  }
+
+  createProcessVersion(Process: WfmProcess) {
+    const dialog = this.app.dialogue('InputRequest', 'add_circle', 'Add new Version', 'New version');
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const version = dialog.componentInstance.InputRequest;
+        let canCreate = true;
+        Process.Versions.forEach(item => {
+          if (item.Version === version) {
+            canCreate = false;
+          }
+        });
+        if (canCreate) {
+          let newProcess = Process;
+          newProcess.Version = version;
+          newProcess.Locked = false;
+          newProcess.Enable = true;
+          this.adminArea.createProcessVersion(Process.Name, version).then(resolve => {
+            Process.Versions.push(resolve);
+            Process.Versions.sort((a, b) => {
+              if (a.Version > b.Version) {
+                return -1;
+              }
+              if (a.Version < b.Version) {
+                return 1;
+              }
+            });
+          }).catch(reject => {
+            this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
+          });
+        } else {
+          this.createProcessVersion(Process);
+          this.app.say('warn', 'Version "' + version + '" already exists', 100, undefined, undefined, 'OK');
+        }
+      }
     });
   }
 
@@ -99,5 +174,48 @@ export class WfmComponent implements OnInit {
         }
       });
     }
+  }
+
+  removeProcess(Process: string) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete Process "' + Process + '" ?', null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.adminArea.removeProcess(Process).then(resolve => {
+          if (resolve === 'Success') {
+            this.WFM_PROCESSES_DATA.forEach((item, i) => {
+              if (item.Name === Process) {
+                this.WFM_PROCESSES_DATA.splice(i, 1);
+              }
+            });
+            this.dataUpdate();
+          }
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
+        });
+      }
+    });
+  }
+
+  dataUpdate() {
+    this.WFM_PROCESSES_DATA.sort((a, b) => {
+      if (a.Name > b.Name) {
+        return -1;
+      }
+      if (a.Name < b.Name) {
+        return 1;
+      }
+    });
+    this.WFM_PROCESSES_DATA.forEach(process => {
+      process.Versions.sort((a, b) => {
+        if (a.Version > b.Version) {
+          return -1;
+        }
+        if (a.Version < b.Version) {
+          return 1;
+        }
+      });
+    });
+    this.dataSource = new MatTableDataSource<WfmProcess>(this.WFM_PROCESSES_DATA);
   }
 }

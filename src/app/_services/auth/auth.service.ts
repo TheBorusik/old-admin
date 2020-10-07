@@ -56,7 +56,7 @@ export class AuthService {
       const auth = this.ws.message.subscribe(data => {
         if (data.CorrelationId === authMessage.CorrelationId) {
           if (data.Type === 'AuthResult') {
-            // this.app.MessageKeyCount = 0;
+            this.app.setSession('MessageKeyCount', 0);
             this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
               this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
             });
@@ -103,7 +103,7 @@ export class AuthService {
           const reAuth = this.ws.message.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
               if (data.Type === 'ReAuthResult') {
-                // this.app.MessageKeyCount = 0;
+                this.app.setSession('MessageKeyCount', 0);
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
                   this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
                 });

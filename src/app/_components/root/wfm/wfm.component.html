@@ -73,50 +73,22 @@
         </mat-slide-toggle>
       </div>
       <div class="expand-action-buttons">
-        <button mat-button color="warn">Delete Process</button>
+        <button mat-button color="warn" (click)="removeProcess(process.Name)">Delete Process</button>
         <span class="delimiter"></span>
         <button mat-mini-fab color="primary" matTooltip="Add Version"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                [matMenuTriggerFor]="version">
+                (click)="createProcessVersion(process)">
           <mat-icon>add</mat-icon>
         </button>
-        <mat-menu #version="matMenu" yPosition="above" xPosition="before">
-          <button mat-menu-item [matMenuTriggerFor]="copyVersion"
-                  [disabled]="process.Versions.length <= 0">
-            <mat-icon>content_copy</mat-icon>
-            Clone
-          </button>
-          <button mat-menu-item>
-            <mat-icon>note_add</mat-icon>
-            New
-          </button>
-        </mat-menu>
-        <mat-menu #copyVersion="matMenu">
-          <button mat-menu-item *ngFor="let version of process.Versions">{{version.Version}}</button>
-        </mat-menu>
       </div>
     </mat-expansion-panel>
     <div class="expand-action-buttons">
       <button mat-fab color="primary" matTooltip="Add Process"
               matTooltipClass="full-content-tooltip primary-tooltip"
               [disabled]="message !== null"
-              [matMenuTriggerFor]="process">
+              (click)="createProcess()">
         <mat-icon>add</mat-icon>
       </button>
-      <mat-menu #process="matMenu" yPosition="above" xPosition="before">
-        <button mat-menu-item [matMenuTriggerFor]="copyProcess"
-                [disabled]="dataSource.data.length <= 0">
-          <mat-icon>content_copy</mat-icon>
-          Clone
-        </button>
-        <button mat-menu-item>
-          <mat-icon>note_add</mat-icon>
-          New
-        </button>
-      </mat-menu>
-      <mat-menu #copyProcess="matMenu">
-        <button mat-menu-item *ngFor="let process of dataSource.data">{{process.Name}}</button>
-      </mat-menu>
     </div>
     <h4 *ngIf="message">{{message}}</h4>
   </mat-accordion>

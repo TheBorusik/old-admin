@@ -87,7 +87,9 @@
               {{stage}}
             </mat-option>
           </mat-select>
-          <mat-hint>{{adminArea.wfmProcess.ProcessConfig.Stages[EventForm.get('NextStageName').value]['Type']}}</mat-hint>
+          <mat-hint *ngIf="EventForm.get('NextStageName').value">
+            {{adminArea.wfmProcess.ProcessConfig.Stages[EventForm.get('NextStageName').value]['Type']}}
+          </mat-hint>
           <mat-error *ngIf="EventForm.get('NextStageName').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>

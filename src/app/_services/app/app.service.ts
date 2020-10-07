@@ -137,12 +137,11 @@ export class AppService implements OnDestroy {
 
   // Очистка данных сессии браузера
   clearSession() {
-    this.setSession('Login', null);
-    this.setSession('TokenId', null);
-    this.setSession('HOTP', null);
+    sessionStorage.clear();
     this.Login = null;
     this.TokenId = null;
     this.HOTPKey = null;
+    this.MessageKeyCount = null;
     this.Authorized = false;
     this.navigate('/');
   }
@@ -485,16 +484,13 @@ export class AppService implements OnDestroy {
   getMessageKey(b64u): Promise<any> {
     return new Promise<any>(resolve => {
       this.MessageKeyCount = Number(sessionStorage.getItem('MessageKeyCount'));
-      console.log(this.MessageKeyCount);
       if (this.MessageKeyCount === undefined) {
         this.MessageKeyCount = 0;
       } else {
         this.MessageKeyCount += 1;
         this.setSession('MessageKeyCount', this.MessageKeyCount);
       }
-      console.log(this.MessageKeyCount);
       const counter = this.intToBytes(this.MessageKeyCount);
-      console.log(counter);
       window.crypto.subtle.importKey(
         'jwk',
         {

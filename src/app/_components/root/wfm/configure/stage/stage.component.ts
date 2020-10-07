@@ -123,7 +123,7 @@ export class StageComponent implements OnInit, OnDestroy {
 
   remove() {
     const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
-      'Delete Stage "' + this.adminArea.wfmStageConfigure + '" ?');
+      'Delete Stage "' + this.adminArea.wfmStageConfigure + '" ?', null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.adminArea.deleteStage(this.adminArea.wfmStageConfigure);

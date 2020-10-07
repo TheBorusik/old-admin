@@ -16,6 +16,7 @@ export class AppDialogComponent implements OnInit {
   additional?: any;
 
   InputRequestForm: FormGroup;
+  InputRequestTow: FormGroup;
   InputRequest: string;
   Submit: boolean;
   content = '';
@@ -27,8 +28,16 @@ export class AppDialogComponent implements OnInit {
     switch (this.type) {
       case 'InputRequest': {
         this.InputRequestForm = this.formBuilder.group({
-          InputRequest: ['', Validators.required]
+          InputRequest: ['', Validators.required],
         });
+        break;
+      }
+      case 'InputRequestTow': {
+        this.InputRequestTow = this.formBuilder.group({
+          InputOne: ['', Validators.required],
+          InputTow: ['', Validators.required],
+        });
+        break;
       }
     }
   }
@@ -45,6 +54,14 @@ export class AppDialogComponent implements OnInit {
           this.InputRequest = this.InputRequestForm.get('InputRequest').value;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
+        break;
+      }
+      case 'InputRequestTow': {
+        if (!this.InputRequestTow.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
       }
     }
   }

@@ -25,7 +25,7 @@ export class PersonalAreaService {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === DebitCurrentActivities.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result}} = result;
+            const {Payload: {Result, ResultCode}} = result;
             Result.Orders.forEach(item => {
               item.DateTime = new Date(item.DateTime).toLocaleString();
             });
@@ -53,7 +53,7 @@ export class PersonalAreaService {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === DebitOrders.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result}} = result;
+            const {Payload: {Result, ResultCode}} = result;
             Result.Orders.forEach(item => {
               item.DateTime = new Date(item.DateTime).toLocaleString();
             });

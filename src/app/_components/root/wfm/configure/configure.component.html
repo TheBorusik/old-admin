@@ -1,5 +1,5 @@
 <div class="route-component wfm-configure" *ngIf="adminArea.wfmProcessConfigure && !adminArea.wfmStageConfigure">
-  <button mat-button (click)="app.navigate('/home/wfm/')">
+  <button mat-button (click)="goWfm()">
     <mat-icon>arrow_back_ios</mat-icon>
     Work Flow Machine
   </button>
@@ -9,7 +9,7 @@
   <div class="process-container">
     <div id="boundary" class="boundary">
       <div class="boundary-action">
-        <button mat-icon-button color="primary"
+        <button mat-icon-button color="primary" [disabled]="adminArea.wfmProcess.Locked"
                 [matMenuTriggerFor]="view">
           <mat-icon>menu</mat-icon>
         </button>
@@ -19,7 +19,7 @@
               <mat-label>Line type</mat-label>
               <mat-select [(ngModel)]="adminArea.wfmProcess.ProcessConfig.WebData.LineType"
                           [disabled]="!adminArea.wfmProcess.ProcessConfig.WebData.ShowLines"
-                          (selectionChange)="adminArea.lineCreate()">
+                          (selectionChange)="adminArea.lineCreate(); adminArea.wfmProcess['Saved'] = false;">
                 <mat-option value="straight">Straight</mat-option>
                 <mat-option value="arc">Arc</mat-option>
                 <mat-option value="fluid">Fluid</mat-option>
@@ -30,14 +30,14 @@
           </div>
           <div mat-menu-item (click)="$event.stopPropagation();">
             <mat-checkbox [(ngModel)]="adminArea.wfmProcess.ProcessConfig.WebData.ShowLines"
-                          (change)="adminArea.lineHideShow()">
+                          (change)="adminArea.lineHideShow(); adminArea.wfmProcess['Saved'] = false;">
               Show lines
             </mat-checkbox>
           </div>
           <div mat-menu-item (click)="$event.stopPropagation();">
             <mat-checkbox [(ngModel)]="adminArea.wfmProcess.ProcessConfig.WebData.ShowLineLabels"
                           [disabled]="!adminArea.wfmProcess.ProcessConfig.WebData.ShowLines"
-                          (change)="adminArea.lineCreate()">
+                          (change)="adminArea.lineCreate(); adminArea.wfmProcess['Saved'] = false;">
               Show labels
             </mat-checkbox>
           </div>
@@ -50,7 +50,7 @@
            'stageStartProcess stage' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['Type']
            : 'stage' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['Type']"
            cdkDragBoundary=".boundary"
-           (cdkDragMoved)="adminArea.linesUpdate()"
+           (cdkDragMoved)="adminArea.linesUpdate(); adminArea.wfmProcess['Saved'] = false;"
            (cdkDragEnded)="adminArea.setStagePosition(stage, adminArea.wfmProcess)">
         <mat-icon class="enterStage"
                   [style]="'color: ' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['WebData']['Color']"
@@ -63,11 +63,11 @@
             <mat-icon>more_vert</mat-icon>
           </button>
           <mat-menu #stageContext="matMenu">
-            <button mat-menu-item (click)="adminArea.editStage(stage)">
+            <button mat-menu-item (click)="adminArea.editStage(stage); adminArea.wfmProcess['Saved'] = false;">
               <mat-icon color="primary">{{adminArea.wfmProcess.Locked ? 'preview' : 'handyman'}}</mat-icon>
               {{adminArea.wfmProcess.Locked ? 'View Stage' : 'Configure Stage'}}
             </button>
-            <button mat-menu-item (click)="adminArea.setStartupStage(stage)"
+            <button mat-menu-item (click)="adminArea.setStartupStage(stage); adminArea.wfmProcess['Saved'] = false;"
                     [disabled]="adminArea.wfmProcess.Locked || adminArea.wfmProcess.ProcessConfig.StartupStageName === stage">
               <mat-icon [style]="adminArea.wfmProcess.ProcessConfig.StartupStageName === stage ?
               'transform: rotate(45deg); color: ' + adminArea.wfmProcess.ProcessConfig.Stages[stage]['WebData']['Color'] :
@@ -89,29 +89,30 @@
             </button>
           </mat-menu>
           <span class="stage-name" (click)="app.copyStringToClipboard(stage)">{{stage}}</span>
-<!--
-                matTooltip="Copy stage name to clipboard"
-                matTooltipClass="full-content-tooltip primary-tooltip"
--->
         </div>
-        <div class="handle" cdkDragHandle>
+        <div class="handle" cdkDragHandle [cdkDragHandleDisabled]="adminArea.wfmProcess.Locked">
           <mat-icon>zoom_out_map</mat-icon>
         </div>
       </div>
+      <div class="boundary-action" style="bottom: 0">
+        <span class="delimiter"></span>
+        <button mat-button color="accent" (click)="adminArea.validateProcess(adminArea.wfmProcess)">
+          Validate
+        </button>
+      </div>
     </div>
     <div class="process-action">
-      <button mat-button (click)="adminArea.storeProcessVersion(adminArea.wfmProcess)"
+      <button mat-button (click)="adminArea.storeProcessVersion(adminArea.wfmProcess); adminArea.wfmProcess['Saved'] = true;"
               [disabled]="adminArea.wfmProcess.Locked"
               matTooltip="Save"
               matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon>save</mat-icon>
       </button>
-      <button mat-button (click)="adminArea.storeProcessNewVersion(adminArea.wfmProcess)"
+      <button mat-button (click)="adminArea.storeProcessNewVersion(adminArea.wfmProcess); adminArea.wfmProcess['Saved'] = true;"
               matTooltip="Save as..."
               matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon>sd_card</mat-icon>
       </button>
-<!--      <span style="width: 100%; border-bottom: 1px solid"></span>-->
       <button mat-button (click)="adminArea.saveFileProcessVersion(adminArea.wfmProcess)"
               matTooltip="Load dump"
               matTooltipClass="full-content-tooltip primary-tooltip">
@@ -127,9 +128,7 @@
         <input (change)="adminArea.loadProcessVersion($event)"
                type="file" accept=".wpd" id="upload-file" hidden="hidden"/>
       </div>
-<!--      <span style="width: 100%; border-bottom: 1px solid"></span>-->
       <span class="delimiter"></span>
-<!--      <span style="width: 100%; border-bottom: 1px solid"></span>-->
       <button mat-mini-fab class="add-stage" color="primary" matTooltip="Add Stage"
               [disabled]="adminArea.wfmProcess.Locked"
               matTooltipClass="full-content-tooltip primary-tooltip"
@@ -137,7 +136,8 @@
         <mat-icon>add</mat-icon>
       </button>
       <mat-menu #stage="matMenu" yPosition="above" xPosition="before">
-        <button mat-menu-item [matMenuTriggerFor]="copyStage">
+        <button mat-menu-item [matMenuTriggerFor]="copyStage"
+                [disabled]="objectKeys(adminArea.wfmProcess.ProcessConfig.Stages).length <= 0">
           <mat-icon>content_copy</mat-icon>
           Clone
         </button>
@@ -166,7 +166,8 @@
     </div>
   </div>
   <div class="expand-action-buttons">
-    <button mat-button color="warn" (click)="removeVersion()">Delete Version</button>
+    <button mat-button color="warn" [disabled]="adminArea.wfmProcess.Locked"
+            (click)="removeVersion()">Delete Version</button>
   </div>
 </div>
 <router-outlet></router-outlet>

@@ -54,7 +54,8 @@ export class ErrorService implements OnDestroy {
                   100, undefined, undefined, 'OK');
               } else {
                 this.app.log('Error', 'Произошла ошибка: ', data.Payload.Error);
-                this.app.say('warn', 'Error: ' + data.Payload.Error.Code + '; Message: ' + data.Payload.Error.Message,
+                this.app.say('warn', 'Error: ' + data.Payload.Error.Code + '; ' +
+                  (data.Payload.Error.Message ? 'Message: ' + data.Payload.Error.Message : ''),
                   10, undefined, undefined, 'OK');
               }
             }
