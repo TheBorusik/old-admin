@@ -1,16 +1,16 @@
 <mat-drawer-container class="content">
-  <mat-drawer id="side-bar" class="side-bar" mode="side" opened>
+  <mat-drawer class="side-bar" id="side-bar" mode="side" opened>
     <div class="side-bar-title">
       <!--      <img src="../../../assets/BroPay.svg" alt="BroAdmin" width="auto">-->
     </div>
   </mat-drawer>
   <mat-drawer-content class="side-drawer">
-<!--    <div class="absolute-right">-->
-<!--      <button mat-button disabled>-->
-<!--        Register-->
-<!--        <img src="assets/Register.svg" alt="">-->
-<!--      </button>-->
-<!--    </div>-->
+    <!--    <div class="absolute-right">-->
+    <!--      <button mat-button disabled>-->
+    <!--        Register-->
+    <!--        <img src="assets/Register.svg" alt="">-->
+    <!--      </button>-->
+    <!--    </div>-->
     <form [formGroup]="AuthForm" class="form">
       <h1 class="form-title">Enter your Login & Password</h1>
       <mat-form-field (click)="validation()" appearance="standard" class="field"
@@ -62,10 +62,10 @@
         <!--        </button>-->
       </div>
 
-<!--      <div class="form-footer">-->
-<!--        <span>Forgot your Login or Password?</span>-->
-<!--        <a href="/"> Contact us</a>-->
-<!--      </div>-->
+      <!--      <div class="form-footer">-->
+      <!--        <span>Forgot your Login or Password?</span>-->
+      <!--        <a href="/"> Contact us</a>-->
+      <!--      </div>-->
     </form>
     <!--    <div><span>Terms & Conditions</span><span class="delimiter"></span><span>@2020</span></div>-->
   </mat-drawer-content>

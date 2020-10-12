@@ -1,8 +1,10 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {AdminAreaService} from '../../../../../../_services/adminArea/admin-area.service';
+import {AdminAreaService, WfmProcess, WfmProcessVersion} from '../../../../../../_services/adminArea/admin-area.service';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import * as CodeMirror from 'codemirror';
+import {Observable} from 'rxjs';
+import {map, startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'app-stage',
@@ -17,6 +19,10 @@ export class StageComponent implements OnInit, OnDestroy {
   EventForm: FormGroup;
   dictionary = {return: new Array<string>()};
 
+  filteredProcessName: Observable<WfmProcess[]>;
+  Versions: WfmProcessVersion[] = [];
+  filteredProcessVersion: Observable<WfmProcessVersion[]>;
+
   constructor(public app: AppService, public adminArea: AdminAreaService, private formBuilder: FormBuilder) {
 
     CodeMirror.registerHelper('hint', 'return ', (cm) => {
@@ -24,7 +30,7 @@ export class StageComponent implements OnInit, OnDestroy {
         from: cm.getDoc().getCursor(),
         to: cm.getDoc().getCursor(),
         list: ['hints.return']
-      }
+      };
     });
   }
 
@@ -55,6 +61,16 @@ export class StageComponent implements OnInit, OnDestroy {
             disabled: this.adminArea.wfmProcess.Locked
           }, Validators.required]
         });
+        this.adminArea.WFM_PROCESSES_DATA.forEach(item => {
+          if (item.Name === this.ProcessForm.get('ProcessName').value) {
+            this.Versions = item.Versions;
+          }
+        });
+        this.filteredProcessName = this.ProcessForm.get('ProcessName').valueChanges.pipe(
+          startWith(''),
+          map(value => typeof value === 'string' ? value : value.Name),
+          map(name => name ? this._ProcessName(name) : this.adminArea.WFM_PROCESSES_DATA.slice())
+        );
         break;
       }
       case 'Event': {
@@ -71,13 +87,8 @@ export class StageComponent implements OnInit, OnDestroy {
         break;
       }
     }
-
-    setTimeout(() => {
-      const scriptEditor = document.getElementById('stageScript');
-      console.log(scriptEditor);
-    }, 100);
     Object.keys(this.adminArea.wfmProcess.ProcessConfig.Stages).forEach(stage => {
-      if(stage !== this.adminArea.wfmStageConfigure) {
+      if (stage !== this.adminArea.wfmStageConfigure) {
         this.dictionary.return.push('\"' + stage + '\"');
       }
     });
@@ -94,7 +105,7 @@ export class StageComponent implements OnInit, OnDestroy {
               list: hints.return
             };
           }
-        }
+        };
         CodeMirror.showHint(cm, getHints, options);
       } else {
         options = undefined;
@@ -142,5 +153,26 @@ export class StageComponent implements OnInit, OnDestroy {
         this.adminArea.lineCreate();
       }, 100);
     }
+  }
+
+  private _ProcessName(value: string): WfmProcess[] {
+    const filterValue = value.toLowerCase();
+    this.adminArea.WFM_PROCESSES_DATA.forEach(item => {
+      if (item.Name === value) {
+        this.Versions = item.Versions;
+      }
+    });
+    this.filteredProcessVersion = this.ProcessForm.get('ProcessVersion').valueChanges.pipe(
+      startWith(''),
+      map(value => typeof value === 'string' ? value : value.Version),
+      map(version => version ? this._ProcessVersion(version) : this.Versions.slice())
+    );
+    this.ProcessForm.get('ProcessVersion').setValue('');
+    return this.adminArea.WFM_PROCESSES_DATA.filter(option => option.Name.toLowerCase().indexOf(filterValue) === 0);
+  }
+
+  private _ProcessVersion(value: string): WfmProcessVersion[] {
+    const filterValue = value.toLowerCase();
+    return this.Versions.filter(option => option.Version.toLowerCase().indexOf(filterValue) === 0);
   }
 }

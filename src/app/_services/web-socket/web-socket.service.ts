@@ -76,13 +76,12 @@ export class WebSocketService {
   public status: Observable<boolean>;
   public reconnectInterval: number;
   public reconnectAttempts: number;
+  public serverTime: string;
   private config: WebSocketSubjectConfig<any>;
   private websocketSub: SubscriptionLike;
   private statusSub: SubscriptionLike;
   private reconnection: Observable<number>;
   private connection: Observer<boolean>;
-
-  public serverTime: string;
 
   constructor(private app: AppService) {
     this.app.getSettings().then(result => {
@@ -108,80 +107,6 @@ export class WebSocketService {
       },
       (error: Event) => this.message.error(error)
     );
-  }
-
-  private init() {
-    this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
-    this.reconnectAttempts = this.app.settings.ws_config.reconnectAttempts; // number of connection attempts
-
-    this.config = {
-      url: this.app.settings.ws_config.url,
-      closeObserver: {
-        next: () => {
-          this.websocket = null;
-          this.connection.next(false);
-        }
-      },
-      openObserver: {
-        next: () => {
-          this.connection.next(true);
-        }
-      }
-    };
-
-    // connection status
-    this.status = new Observable<boolean>((observer) => {
-      this.connection = observer;
-    }).pipe(share(), distinctUntilChanged());
-    this.message = new Subject<any>();
-    this.websocket = new WebSocketSubject(this.config);
-
-    // run reconnect if not connection
-    this.statusSub = this.status.subscribe((isConnected) => {
-      this.isConnected = isConnected;
-      console.log('WebSocket connected: ', isConnected);
-      if (!this.reconnection && !isConnected) {
-        this.reconnect();
-        console.log('reconnect...');
-      }
-    });
-
-    this.websocketSub = this.message.subscribe({
-      next: (data: any) => {
-        this.serverTime = data.Payload.ServerTime? data.Payload.ServerTime : data.TimeStamp;
-        console.log(this.serverTime);
-        console.log('res', 'WS_RESPONSE:', data);
-      },
-      error: (error: ErrorEvent) => {
-        if (!this.websocket) {
-          this.reconnect();
-        } else {
-          console.log('error', 'WS_ERROR!', error);
-        }
-      },
-      complete: () => {
-        console.log('warn', 'WS_COMPLETE!');
-      }
-    });
-  }
-
-  private reconnect(): void {
-    this.reconnection = interval(this.reconnectInterval)
-      .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
-    this.reconnection.subscribe({
-      next: () => {
-        this.start();
-        console.log('reconnecting...');
-      },
-      complete: () => {
-        this.reconnection = null;
-        if (!this.websocket) {
-          this.message.complete();
-          this.connection.next(false);
-          console.log('reconnecting failure');
-        }
-      }
-    });
   }
 
   public sendMessage(data: Payload | Request, encrypted: boolean): void {
@@ -280,6 +205,80 @@ export class WebSocketService {
       this.websocket = null;
       this.connection.next(false);
     }
+  }
+
+  private init() {
+    this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
+    this.reconnectAttempts = this.app.settings.ws_config.reconnectAttempts; // number of connection attempts
+
+    this.config = {
+      url: this.app.settings.ws_config.url,
+      closeObserver: {
+        next: () => {
+          this.websocket = null;
+          this.connection.next(false);
+        }
+      },
+      openObserver: {
+        next: () => {
+          this.connection.next(true);
+        }
+      }
+    };
+
+    // connection status
+    this.status = new Observable<boolean>((observer) => {
+      this.connection = observer;
+    }).pipe(share(), distinctUntilChanged());
+    this.message = new Subject<any>();
+    this.websocket = new WebSocketSubject(this.config);
+
+    // run reconnect if not connection
+    this.statusSub = this.status.subscribe((isConnected) => {
+      this.isConnected = isConnected;
+      console.log('WebSocket connected: ', isConnected);
+      if (!this.reconnection && !isConnected) {
+        this.reconnect();
+        console.log('reconnect...');
+      }
+    });
+
+    this.websocketSub = this.message.subscribe({
+      next: (data: any) => {
+        this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
+        console.log(this.serverTime);
+        console.log('res', 'WS_RESPONSE:', data);
+      },
+      error: (error: ErrorEvent) => {
+        if (!this.websocket) {
+          this.reconnect();
+        } else {
+          console.log('error', 'WS_ERROR!', error);
+        }
+      },
+      complete: () => {
+        console.log('warn', 'WS_COMPLETE!');
+      }
+    });
+  }
+
+  private reconnect(): void {
+    this.reconnection = interval(this.reconnectInterval)
+      .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
+    this.reconnection.subscribe({
+      next: () => {
+        this.start();
+        console.log('reconnecting...');
+      },
+      complete: () => {
+        this.reconnection = null;
+        if (!this.websocket) {
+          this.message.complete();
+          this.connection.next(false);
+          console.log('reconnecting failure');
+        }
+      }
+    });
   }
 
 }

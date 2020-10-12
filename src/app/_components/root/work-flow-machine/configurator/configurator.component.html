@@ -1,33 +1,33 @@
-<div class="route-component" *ngIf="!adminArea.wfmProcessConfigure">
+<div *ngIf="!adminArea.wfmProcessConfigure" class="route-component">
   <h1 class="component-title">Work Flow Machine - Configurator</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search process</mat-label>
       <label for="search"></label>
       <mat-icon matPrefix>search</mat-icon>
-      <input autocapitalize="off"
+      <input (keyup)="applyFilter($event)"
+             [disabled]="dataSource.data.length <= 0"
+             autocapitalize="off"
              autocomplete="search"
              id="search"
-             [disabled]="dataSource.data.length <= 0"
-             (keyup)="applyFilter($event)"
              matInput>
     </mat-form-field>
   </div>
   <div class="expand-action-buttons">
-    <button mat-button (click)="getProcesses()"
-            [disabled]="message === 'Getting Processes...'"
+    <button (click)="getProcesses()" [disabled]="message === 'Getting Processes...'"
+            mat-button
             matTooltip="Get Processes"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>save_alt</mat-icon>
     </button>
     <span class="delimiter"></span>
-    <button mat-button (click)="accordion.openAll()"
-            [disabled]="dataSource.data.length <= 0">
+    <button (click)="accordion.openAll()" [disabled]="dataSource.data.length <= 0"
+            mat-button>
       <mat-icon>expand_more</mat-icon>
       Expand All
     </button>
-    <button mat-button (click)="accordion.closeAll()"
-            [disabled]="dataSource.data.length <= 0">
+    <button (click)="accordion.closeAll()" [disabled]="dataSource.data.length <= 0"
+            mat-button>
       <mat-icon>expand_less</mat-icon>
       Collapse All
     </button>
@@ -46,47 +46,47 @@
       <span class="expand-title">Versions:</span>
       <div *ngFor="let version of process.Versions"
            [class]="version.Enable? 'expand-detail' : 'expand-detail expand-detail-disable'">
-        <button mat-icon-button color="primary"
+        <button (click)="getProcessConfiguration(process, version)" color="primary"
+                mat-icon-button
                 matTooltip="{{version.Locked? 'View' : 'Configure'}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                (click)="getProcessConfiguration(process, version)">
+                matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>{{version.Locked ? 'preview' : 'construction'}}</mat-icon>
         </button>
-        <button mat-icon-button [color]="version.IsDefault? 'accent' : 'primary'"
+        <button (click)="setDefaultProcessVersion(process, version)" [color]="version.IsDefault? 'accent' : 'primary'"
+                mat-icon-button
                 matTooltip="{{version.IsDefault? 'This default version' : 'Set default'}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                (click)="setDefaultProcessVersion(process, version)">
+                matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>{{version.IsDefault ? 'flag' : 'outlined_flag'}}</mat-icon>
         </button>
         <span>{{version.Version}} (Priority: {{version.MaxPriority}})</span>
         <span class="delimiter"></span>
-        <button mat-icon-button [class]="version.Locked ? 'accentColor' : 'primaryColor'"
+        <button (click)="lockUnlockProcessVersion(process, version)" [class]="version.Locked ? 'accentColor' : 'primaryColor'"
+                mat-icon-button
                 matTooltip="{{version.Locked ? 'Unlock' : 'Lock'}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                (click)="lockUnlockProcessVersion(process, version)">
+                matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>{{version.Locked ? 'lock' : 'lock_open'}}</mat-icon>
         </button>
-        <mat-slide-toggle matTooltip="{{version.Enable ? 'Disable' : 'Enable'}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          (click)="enableDisableProcessVersion(process, version, version.Enable)"
-                          [checked]="version.Enable">
+        <mat-slide-toggle (click)="enableDisableProcessVersion(process, version, version.Enable)"
+                          [checked]="version.Enable"
+                          matTooltip="{{version.Enable ? 'Disable' : 'Enable'}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip">
         </mat-slide-toggle>
       </div>
       <div class="expand-action-buttons">
-        <button mat-button color="warn" (click)="removeProcess(process.Name)">Delete Process</button>
+        <button (click)="removeProcess(process.Name)" color="warn" mat-button>Delete Process</button>
         <span class="delimiter"></span>
-        <button mat-mini-fab color="primary" matTooltip="Add Version"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                (click)="createProcessVersion(process)">
+        <button (click)="createProcessVersion(process)" color="primary" mat-mini-fab
+                matTooltip="Add Version"
+                matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>add</mat-icon>
         </button>
       </div>
     </mat-expansion-panel>
     <div class="expand-action-buttons">
-      <button mat-fab color="primary" matTooltip="Add Process"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              [disabled]="message !== null"
-              (click)="createProcess()">
+      <button (click)="createProcess()" [disabled]="message !== null" color="primary"
+              mat-fab
+              matTooltip="Add Process"
+              matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon>add</mat-icon>
       </button>
     </div>

@@ -72,10 +72,12 @@ export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           this.app.navigate('/home/wfm/configurator/');
+          this.adminArea.wfmProcess = null;
         }
       });
     } else {
       this.app.navigate('/home/wfm/configurator/');
+      this.adminArea.wfmProcess = null;
     }
   }
 

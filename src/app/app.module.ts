@@ -38,6 +38,10 @@ import {WorkFlowMachineComponent} from './_components/root/work-flow-machine/wor
 import {ConfiguratorComponent} from './_components/root/work-flow-machine/configurator/configurator.component';
 import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
 import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
+import {ServicesComponent} from './_components/root/system/services/services.component';
+import {CommandTesterComponent} from './_components/root/system/command-tester/command-tester.component';
+import {ErrorsComponent} from './_components/root/system/errors/errors.component';
+import {MatAutocompleteModule} from '@angular/material/autocomplete';
 
 @NgModule({
   declarations: [
@@ -54,6 +58,9 @@ import {ProcessComponent} from './_components/root/work-flow-machine/configurato
     ViewerComponent,
     ProcessComponent,
     StageComponent,
+    ServicesComponent,
+    CommandTesterComponent,
+    ErrorsComponent,
   ],
   imports: [
     BrowserModule,
@@ -81,7 +88,8 @@ import {ProcessComponent} from './_components/root/work-flow-machine/configurato
     MatSelectModule,
     FormsModule,
     MatCardModule,
-    CodemirrorModule
+    CodemirrorModule,
+    MatAutocompleteModule
   ],
   providers: [],
   bootstrap: [AppComponent]

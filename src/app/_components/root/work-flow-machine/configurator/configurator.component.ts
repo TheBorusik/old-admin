@@ -10,8 +10,7 @@ import {AppService} from '../../../../_services/app/app.service';
   styleUrls: ['./configurator.component.scss']
 })
 export class ConfiguratorComponent implements OnInit {
-  WFM_PROCESSES_DATA: WfmProcess[] = [];
-  dataSource = new MatTableDataSource<WfmProcess>(this.WFM_PROCESSES_DATA);
+  dataSource = new MatTableDataSource<WfmProcess>(this.adminArea.WFM_PROCESSES_DATA);
   @ViewChild(MatAccordion) accordion: MatAccordion;
 
   message: string;
@@ -39,8 +38,8 @@ export class ConfiguratorComponent implements OnInit {
   getProcesses() {
     this.message = 'Getting Processes...';
     this.adminArea.getWfmProcesses().then((result: WfmProcess[]) => {
-      this.WFM_PROCESSES_DATA = result;
-      this.dataSource = new MatTableDataSource<WfmProcess>(this.WFM_PROCESSES_DATA);
+      this.adminArea.WFM_PROCESSES_DATA = result;
+      this.dataSource = new MatTableDataSource<WfmProcess>(this.adminArea.WFM_PROCESSES_DATA);
       this.message = null;
     }).catch(reject => {
       this.message = 'Error: ' + reject;
@@ -71,7 +70,7 @@ export class ConfiguratorComponent implements OnInit {
         const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
         const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
         let canCreate = true;
-        this.WFM_PROCESSES_DATA.forEach(item => {
+        this.adminArea.WFM_PROCESSES_DATA.forEach(item => {
           console.log(item.Name, Name);
           if (item.Name === Name) {
             canCreate = false;
@@ -84,7 +83,7 @@ export class ConfiguratorComponent implements OnInit {
               Description,
               Versions: new Array<WfmProcessVersion>()
             } as WfmProcess;
-            this.WFM_PROCESSES_DATA.push(newProcess);
+            this.adminArea.WFM_PROCESSES_DATA.push(newProcess);
             this.dataUpdate();
           }).catch(reject => {
             this.createProcess(Description);
@@ -184,9 +183,9 @@ export class ConfiguratorComponent implements OnInit {
       if (dialog.componentInstance.Submit) {
         this.adminArea.removeProcess(Process).then(resolve => {
           if (resolve === 'Success') {
-            this.WFM_PROCESSES_DATA.forEach((item, i) => {
+            this.adminArea.WFM_PROCESSES_DATA.forEach((item, i) => {
               if (item.Name === Process) {
-                this.WFM_PROCESSES_DATA.splice(i, 1);
+                this.adminArea.WFM_PROCESSES_DATA.splice(i, 1);
               }
             });
             this.dataUpdate();
@@ -199,7 +198,7 @@ export class ConfiguratorComponent implements OnInit {
   }
 
   dataUpdate() {
-    this.WFM_PROCESSES_DATA.sort((a, b) => {
+    this.adminArea.WFM_PROCESSES_DATA.sort((a, b) => {
       if (a.Name > b.Name) {
         return -1;
       }
@@ -207,7 +206,7 @@ export class ConfiguratorComponent implements OnInit {
         return 1;
       }
     });
-    this.WFM_PROCESSES_DATA.forEach(process => {
+    this.adminArea.WFM_PROCESSES_DATA.forEach(process => {
       process.Versions.sort((a, b) => {
         if (a.Version > b.Version) {
           return -1;
@@ -217,6 +216,6 @@ export class ConfiguratorComponent implements OnInit {
         }
       });
     });
-    this.dataSource = new MatTableDataSource<WfmProcess>(this.WFM_PROCESSES_DATA);
+    this.dataSource = new MatTableDataSource<WfmProcess>(this.adminArea.WFM_PROCESSES_DATA);
   }
 }

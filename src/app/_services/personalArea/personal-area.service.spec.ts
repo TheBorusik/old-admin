@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 
-import { PersonalAreaService } from './personal-area.service';
+import {PersonalAreaService} from './personal-area.service';
 
 describe('PersonalAreaService', () => {
   let service: PersonalAreaService;

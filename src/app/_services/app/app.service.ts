@@ -65,6 +65,7 @@ export class AppService implements OnDestroy {
   };
 
   wrapper: MatDrawerContainer;
+  collapsedMenu: boolean;
   MenuActive: string;
   MenuActiveItem: string;
 

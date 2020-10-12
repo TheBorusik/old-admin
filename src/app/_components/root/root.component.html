@@ -1,72 +1,80 @@
 <mat-drawer-container class="content">
-  <mat-drawer class="side-menu" mode="side" opened>
-    <div class="side-menu-title" (click)="navigation('/home', null, null)"></div>
-    <button mat-flat-button color="accent"
-            [class.active]="app.MenuActive === 'system' || app.MenuActiveItem === 'services' ||
+  <mat-drawer [class.side-menu-mini]="app.collapsedMenu" class="side-menu" mode="side" opened>
+    <div (click)="navigation('/home', null, null)" class="side-menu-title"></div>
+    <button (click)="app.MenuActive = 'system'" [class.active]="app.MenuActive === 'system' || app.MenuActiveItem === 'services' ||
              app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'"
-            (click)="app.MenuActive = 'system'">
+            color="accent"
+            mat-flat-button>
       <mat-icon>architecture</mat-icon>
-      <span>System</span>
+      <span *ngIf="!app.collapsedMenu">System</span>
     </button>
-    <div class="side-menu-expandable" style="max-height: 135px;"
-         [class]="app.MenuActive === 'system' || app.MenuActiveItem === 'services' || app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'
-          ? 'show' : 'hidden'">
-      <button mat-flat-button color="accent" [class.active]="app.MenuActiveItem === 'services'"
-              (click)="app.MenuActiveItem = 'services'">
-        <span class="marker" *ngIf="app.MenuActiveItem === 'services'"></span>
+    <div [class]="app.MenuActive === 'system' || app.MenuActiveItem === 'services' || app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'
+          ? 'show' : 'hidden'" class="side-menu-expandable"
+         style="max-height: 135px;">
+      <button (click)="navigation('/home/system/services', 'system', 'services')"
+              [class.active]="app.MenuActiveItem === 'services'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'services'" class="marker"></span>
         <mat-icon>miscellaneous_services</mat-icon>
-        <span>Services</span>
+        <span *ngIf="!app.collapsedMenu">Services</span>
       </button>
-      <button mat-flat-button color="accent" (click)="app.MenuActiveItem = 'tester'"
-              [class.active]="app.MenuActiveItem === 'tester'">
-        <span class="marker" *ngIf="app.MenuActiveItem === 'tester'"></span>
+      <button (click)="navigation('/home/system/command_tester', 'system', 'tester')"
+              [class.active]="app.MenuActiveItem === 'tester'"
+              color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'tester'" class="marker"></span>
         <mat-icon>nat</mat-icon>
-        <span>Command Tester</span>
+        <span *ngIf="!app.collapsedMenu">Command Tester</span>
       </button>
-      <button mat-flat-button color="accent" (click)="app.MenuActiveItem = 'errors'"
-              [class.active]="app.MenuActiveItem === 'errors'">
-        <span class="marker" *ngIf="app.MenuActiveItem === 'errors'"></span>
+      <button (click)="navigation('/home/system/errors', 'system', 'errors')"
+              [class.active]="app.MenuActiveItem === 'errors'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'errors'" class="marker"></span>
         <mat-icon>report</mat-icon>
-        <span>Errors</span>
+        <span *ngIf="!app.collapsedMenu">Errors</span>
       </button>
     </div>
-
-    <button mat-flat-button color="accent"
-            [class.active]="app.MenuActive === 'wfm' || app.MenuActiveItem === 'configurator' ||
+    <button (click)="app.MenuActive = 'wfm'" [class.active]="app.MenuActive === 'wfm' || app.MenuActiveItem === 'configurator' ||
              app.MenuActiveItem === 'viewer'"
-            (click)="app.MenuActive = 'wfm'">
+            color="accent"
+            mat-flat-button>
       <mat-icon>group_work</mat-icon>
-      <span>Work Flow Machine</span>
+      <span *ngIf="!app.collapsedMenu">Work Flow Machine</span>
     </button>
-    <div class="side-menu-expandable" style="max-height: 90px;"
-         [class]="app.MenuActive === 'wfm' || app.MenuActiveItem === 'configurator' || app.MenuActiveItem === 'viewer'
-          ? 'show' : 'hidden'">
-      <button mat-flat-button (click)="navigation('/home/wfm/configurator', 'wfm', 'configurator')"
+    <div [class]="app.MenuActive === 'wfm' || app.MenuActiveItem === 'configurator' || app.MenuActiveItem === 'viewer'
+          ? 'show' : 'hidden'" class="side-menu-expandable"
+         style="max-height: 90px;">
+      <button (click)="navigation('/home/wfm/configurator', 'wfm', 'configurator')"
               [class.active]="app.MenuActiveItem === 'configurator'"
-              [disabled]="app.MenuActiveItem === 'configurator'">
-        <span class="marker" *ngIf="app.MenuActiveItem === 'configurator'"></span>
+              [disabled]="app.MenuActiveItem === 'configurator'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'configurator'" class="marker"></span>
         <mat-icon>build</mat-icon>
-        Configurator
+        <span *ngIf="!app.collapsedMenu">Configurator</span>
       </button>
-      <button mat-flat-button (click)="navigation('/home/wfm/viewer', 'wfm', 'viewer')"
-              [class.active]="app.MenuActiveItem === 'viewer'"
-              [disabled]="app.MenuActiveItem === 'viewer'">
-        <span class="marker" *ngIf="app.MenuActiveItem === 'viewer'"></span>
+      <button (click)="navigation('/home/wfm/viewer', 'wfm', 'viewer')" [class.active]="app.MenuActiveItem === 'viewer'"
+              [disabled]="app.MenuActiveItem === 'viewer'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'viewer'" class="marker"></span>
         <mat-icon>integration_instructions</mat-icon>
-        Viewer
+        <span *ngIf="!app.collapsedMenu">Viewer</span>
       </button>
     </div>
+    <!--    <button color="accent" (click)="app.collapsedMenu =! app.collapsedMenu"-->
+    <!--            mat-flat-button>-->
+    <!--      <mat-icon>arrow_back_ios</mat-icon>-->
+    <!--    </button>-->
   </mat-drawer>
   <mat-drawer-content #wrapper class="main-side-drawer">
     <div class="header">
       <span class="delimiter"></span>
-      <div class="round-icon" (mouseenter)="UserMenuTrigger = true" (click)="UserMenuTrigger = !UserMenuTrigger">
-        <img src="assets/icons/user.svg" alt="arrow_down" width="20">
+      <div (click)="UserMenuTrigger = !UserMenuTrigger" (mouseenter)="UserMenuTrigger = true" class="round-icon">
+        <img alt="arrow_down" src="assets/icons/user.svg" width="20">
         <div *ngIf="UserMenuTrigger" class="popover-menu">
           <div class="focus-element"></div>
-          <div class="popover-menu-items" (mouseleave)="UserMenuTrigger = false">
-            <button mat-button class="popover-menu-item" disabled>Profile</button>
-            <button mat-button class="popover-menu-item" (click)="auth.logOut()">Log out</button>
+          <div (mouseleave)="UserMenuTrigger = false" class="popover-menu-items">
+            <button class="popover-menu-item" disabled mat-button>Profile</button>
+            <button (click)="auth.logOut()" class="popover-menu-item" mat-button>Log out</button>
           </div>
         </div>
       </div>

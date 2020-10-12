@@ -11,6 +11,10 @@ import {WorkFlowMachineComponent} from './_components/root/work-flow-machine/wor
 import {ConfiguratorComponent} from './_components/root/work-flow-machine/configurator/configurator.component';
 import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
 import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
+import {ErrorsComponent} from './_components/root/system/errors/errors.component';
+import {CommandTesterComponent} from './_components/root/system/command-tester/command-tester.component';
+import {ServicesComponent} from './_components/root/system/services/services.component';
+import {SystemComponent} from './_components/root/system/system.component';
 // endregion
 
 const routes: Routes = [
@@ -41,6 +45,20 @@ const routes: Routes = [
           },
           {
             path: 'viewer', component: ViewerComponent,
+          }
+        ]
+      },
+      {
+        path: 'system', component: SystemComponent,
+        children: [
+          {
+            path: 'services', component: ServicesComponent,
+          },
+          {
+            path: 'command_tester', component: CommandTesterComponent,
+          },
+          {
+            path: 'errors', component: ErrorsComponent,
           }
         ]
       }

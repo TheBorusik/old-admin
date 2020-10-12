@@ -401,7 +401,6 @@ h1 {
     }
 
     .side-menu {
-      //min-width: 15%;
       background-color: black;
 
       .side-menu-title {
@@ -460,6 +459,7 @@ h1 {
           height: 45px;
           background: rgba(white, 0.7);
         }
+
       }
 
       .side-menu-expandable.hidden {
@@ -478,12 +478,33 @@ h1 {
 
         .mat-flat-button {
           transition: 0.3s;
+
+          &:disabled {
+            background-color: rgba(100, 100, 100, 0);
+          }
         }
 
         .mat-flat-button.active {
           background: rgba(240, 240, 240, 0.3);
           transition: 0.5s;
         }
+      }
+    }
+
+    .side-menu-mini {
+      .side-menu-title {
+        min-width: 25%;
+        height: 55px;
+        margin: 0;
+        background-color: black;
+        background-image: url(assets/fff.gif);
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: contain;
+      }
+
+      .mat-flat-button {
+        @include FlexBox(row, center, center, nowrap);
       }
     }
 

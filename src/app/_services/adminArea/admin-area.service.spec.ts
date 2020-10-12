@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 
-import { AdminAreaService } from './admin-area.service';
+import {AdminAreaService} from './admin-area.service';
 
 describe('AdminAreaService', () => {
   let service: AdminAreaService;

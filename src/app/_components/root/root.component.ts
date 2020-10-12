@@ -15,11 +15,11 @@ export class RootComponent implements OnInit, OnDestroy {
 
   @ViewChild(MatMenu, {static: true}) UserMenu: MatMenu;
 
-  @ViewChild('wrapper', {static: false}) set Wrapper(wrapper: MatDrawerContainer) {
-    this.app.wrapper = wrapper;
+  constructor(public app: AppService, public auth: AuthService, private adminArea: AdminAreaService) {
   }
 
-  constructor(public app: AppService, public auth: AuthService, private adminArea: AdminAreaService) {
+  @ViewChild('wrapper', {static: false}) set Wrapper(wrapper: MatDrawerContainer) {
+    this.app.wrapper = wrapper;
   }
 
   ngOnInit(): void {
@@ -47,6 +47,7 @@ export class RootComponent implements OnInit, OnDestroy {
       this.app.navigate(path);
       this.app.MenuActive = menuActive;
       this.app.MenuActiveItem = menuActiveItem;
+      this.adminArea.wfmProcess = null;
     }
   }
 

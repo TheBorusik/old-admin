@@ -37,6 +37,7 @@ export interface WfmProcess {
 })
 export class AdminAreaService {
   // region WFM
+  public WFM_PROCESSES_DATA: WfmProcess[] = [];
   public wfmProcess: WfmProcess;
   public wfmProcessConfigure: string;
   public wfmStage: object;
@@ -836,7 +837,7 @@ export class AdminAreaService {
                   endPlugColor: endColor,
                   gradient: true,
                   startPlug: 'disc',
-                  dash: this.wfmProcess.ProcessConfig.Stages[end]['Type'] === 'Event'? {animation: true} : false,
+                  dash: this.wfmProcess.ProcessConfig.Stages[end]['Type'] === 'Event' ? {animation: true} : false,
                   path: this.wfmProcess.ProcessConfig.WebData.LineType,
                   startLabel: this.wfmProcess.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
                     {
