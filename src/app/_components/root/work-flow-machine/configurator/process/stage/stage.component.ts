@@ -1,6 +1,6 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {AdminAreaService} from '../../../../../_services/adminArea/admin-area.service';
-import {AppService} from '../../../../../_services/app/app.service';
+import {AdminAreaService} from '../../../../../../_services/adminArea/admin-area.service';
+import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import * as CodeMirror from 'codemirror';
 
@@ -30,7 +30,7 @@ export class StageComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     if (!this.adminArea.wfmStageConfigure) {
-      this.goProcess();
+      this.goBack();
     } else {
       this.adminArea.lineRemove();
     }
@@ -77,7 +77,9 @@ export class StageComponent implements OnInit, OnDestroy {
       console.log(scriptEditor);
     }, 100);
     Object.keys(this.adminArea.wfmProcess.ProcessConfig.Stages).forEach(stage => {
-      this.dictionary.return.push('\"' + stage + '\"');
+      if(stage !== this.adminArea.wfmStageConfigure) {
+        this.dictionary.return.push('\"' + stage + '\"');
+      }
     });
     const hints = this.dictionary;
 
@@ -101,7 +103,7 @@ export class StageComponent implements OnInit, OnDestroy {
     };
   }
 
-  goProcess() {
+  goBack() {
     switch (this.adminArea.wfmStage['Type']) {
       case 'Command': {
         this.adminArea.wfmStage['CommandName'] = this.CommandForm.get('CommandName').value;
@@ -118,7 +120,7 @@ export class StageComponent implements OnInit, OnDestroy {
         break;
       }
     }
-    this.app.navigate('/home/wfm/configure/' + this.adminArea.wfmProcessConfigure.replace(/\s/g, ''));
+    this.app.navigate('/home/wfm/configurator/' + this.adminArea.wfmProcessConfigure.replace(/\s/g, ''));
   }
 
   remove() {
@@ -127,7 +129,7 @@ export class StageComponent implements OnInit, OnDestroy {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.adminArea.deleteStage(this.adminArea.wfmStageConfigure);
-        this.goProcess();
+        this.goBack();
       }
     });
   }

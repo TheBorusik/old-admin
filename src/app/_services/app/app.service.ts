@@ -51,7 +51,7 @@ export class AppService implements OnDestroy {
   HOTPKey: string;
   Authorized: boolean;
   MessageKeyCount: number;
-  webCheckInterval: number;
+  // webCheckInterval: number;
 
   consoleStyles = {
     h1: 'font: 2em/1 Arial; color: #1976d2;',
@@ -65,6 +65,7 @@ export class AppService implements OnDestroy {
   };
 
   wrapper: MatDrawerContainer;
+  MenuActive: string;
   MenuActiveItem: string;
 
   constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
@@ -80,7 +81,7 @@ export class AppService implements OnDestroy {
     this.getSession('HOTP').then(value => {
       this.HOTPKey = value;
     });
-    this.webCheck();
+    // this.webCheck();
   }
 
   // Получить настройки приложения
@@ -147,20 +148,23 @@ export class AppService implements OnDestroy {
   }
 
   // Проверка интернет соединения
-  webCheck() {
-    let count = 0;
-    this.webCheckInterval = setInterval(() => {
-      if (window.navigator.onLine === false) {
-        count++;
-        this.log('Warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
-        if (count >= 10) {
-          this.clearSession();
-        }
-      } else {
-        count = 0;
-      }
-    }, 5000);
-  }
+  // webCheck() {
+  //   let count = 0;
+  //   this.webCheckInterval = setInterval(() => {
+  //     if (window.navigator.onLine === false) {
+  //       count++;
+  //       this.log('Warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
+  //       if (count >= 10) {
+  //         this.clearSession();
+  //       }
+  //     } else {
+  //       count = 0;
+  //       if (!this.Authorized) {
+  //         this.re
+  //       }
+  //     }
+  //   }, 5000);
+  // }
 
   // Валидация JSON объекта
   prettyJson(message: string, onPush?: boolean): boolean {

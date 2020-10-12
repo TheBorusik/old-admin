@@ -21,14 +21,14 @@ export class AuthService {
   }
 
   webChecked() {
-    let count;
+    // let count;
     this.webCheckInterval = setInterval(() => {
       if (window.navigator.onLine === false) {
-        count++;
+        // count++;
         this.app.log('Warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
-        if (count >= 25) {
-          this.app.clearSession();
-        }
+        // if (count >= 25) {
+        this.app.clearSession();
+        // }
       } else {
         if (!this.app.Authorized) {
           this.reAuth();
@@ -76,6 +76,8 @@ export class AuthService {
                 this.app.navigate('/home');
               }, 100);
             });
+          } else {
+            this.logOut();
           }
           auth.unsubscribe();
         }
@@ -114,6 +116,8 @@ export class AuthService {
                   this.app.setSession('HOTP', this.app.HOTPKey);
                   this.app.Authorized = true;
                 });
+              } else {
+                this.logOut();
               }
               reAuth.unsubscribe();
             }

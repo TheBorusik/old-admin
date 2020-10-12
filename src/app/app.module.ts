@@ -22,19 +22,22 @@ import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatSortModule} from '@angular/material/sort';
 import {MatMenuModule} from '@angular/material/menu';
-import {WfmComponent} from './_components/root/wfm/wfm.component';
 import {MatExpansionModule} from '@angular/material/expansion';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatDialogModule} from '@angular/material/dialog';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
-import {ConfigureComponent} from './_components/root/wfm/configure/configure.component';
 import {DragDropModule} from '@angular/cdk/drag-drop';
 import {MatSelectModule} from '@angular/material/select';
 import {AppDialogComponent} from './_components/app-dialog/app-dialog.component';
 import {MatCardModule} from '@angular/material/card';
 import {CodemirrorModule} from '@ctrl/ngx-codemirror';
-import { StageComponent } from './_components/root/wfm/configure/stage/stage.component';
+import {StageComponent} from './_components/root/work-flow-machine/configurator/process/stage/stage.component';
+import {SystemComponent} from './_components/root/system/system.component';
+import {WorkFlowMachineComponent} from './_components/root/work-flow-machine/work-flow-machine.component';
+import {ConfiguratorComponent} from './_components/root/work-flow-machine/configurator/configurator.component';
+import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
+import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
 
 @NgModule({
   declarations: [
@@ -44,9 +47,12 @@ import { StageComponent } from './_components/root/wfm/configure/stage/stage.com
     ErrorComponent,
     RootComponent,
     WelcomeComponent,
-    WfmComponent,
-    ConfigureComponent,
     AppDialogComponent,
+    SystemComponent,
+    WorkFlowMachineComponent,
+    ConfiguratorComponent,
+    ViewerComponent,
+    ProcessComponent,
     StageComponent,
   ],
   imports: [

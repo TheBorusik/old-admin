@@ -742,7 +742,7 @@ export class AdminAreaService {
     console.log(this.wfmProcess.ProcessConfig.Stages[stage]);
     this.wfmStageConfigure = stage;
     this.wfmStage = this.wfmProcess.ProcessConfig.Stages[stage];
-    this.app.navigate('/home/wfm/configure/' + this.wfmProcessConfigure.replace(/\s/g, '') + '/stage', stage);
+    this.app.navigate('/home/wfm/configurator/' + this.wfmProcessConfigure.replace(/\s/g, '') + '/stage', stage);
   }
 
   // Установить старотовый шаг
@@ -836,6 +836,7 @@ export class AdminAreaService {
                   endPlugColor: endColor,
                   gradient: true,
                   startPlug: 'disc',
+                  dash: this.wfmProcess.ProcessConfig.Stages[end]['Type'] === 'Event'? {animation: true} : false,
                   path: this.wfmProcess.ProcessConfig.WebData.LineType,
                   startLabel: this.wfmProcess.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
                     {

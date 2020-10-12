@@ -6,9 +6,11 @@ import {ErrorComponent} from './_components/error/error.component';
 import {NotFoundComponent} from './_components/not-found/not-found.component';
 import {RootComponent} from './_components/root/root.component';
 import {WelcomeComponent} from './_components/root/welcome/welcome.component';
-import {WfmComponent} from './_components/root/wfm/wfm.component';
-import {ConfigureComponent} from './_components/root/wfm/configure/configure.component';
-import {StageComponent} from './_components/root/wfm/configure/stage/stage.component';
+import {StageComponent} from './_components/root/work-flow-machine/configurator/process/stage/stage.component';
+import {WorkFlowMachineComponent} from './_components/root/work-flow-machine/work-flow-machine.component';
+import {ConfiguratorComponent} from './_components/root/work-flow-machine/configurator/configurator.component';
+import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
+import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
 // endregion
 
 const routes: Routes = [
@@ -22,15 +24,23 @@ const routes: Routes = [
         path: '', component: WelcomeComponent
       },
       {
-        path: 'wfm', component: WfmComponent,
+        path: 'wfm', component: WorkFlowMachineComponent,
         children: [
           {
-            path: 'configure/:id', component: ConfigureComponent,
+            path: 'configurator', component: ConfiguratorComponent,
             children: [
               {
-                path: 'stage/:id', component: StageComponent
+                path: ':id', component: ProcessComponent,
+                children: [
+                  {
+                    path: 'stage/:id', component: StageComponent
+                  }
+                ]
               }
             ]
+          },
+          {
+            path: 'viewer', component: ViewerComponent,
           }
         ]
       }
