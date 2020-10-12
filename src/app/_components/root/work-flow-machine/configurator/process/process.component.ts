@@ -1,14 +1,13 @@
 import {AfterViewInit, Component, OnDestroy, OnInit} from '@angular/core';
-import {AdminAreaService} from '../../../../_services/adminArea/admin-area.service';
-import {AppService} from '../../../../_services/app/app.service';
+import {AppService} from '../../../../../_services/app/app.service';
+import {AdminAreaService} from '../../../../../_services/adminArea/admin-area.service';
 
 @Component({
-  selector: 'app-configure',
-  templateUrl: './configure.component.html',
-  styleUrls: ['./configure.component.scss']
+  selector: 'app-process',
+  templateUrl: './process.component.html',
+  styleUrls: ['./process.component.scss']
 })
-
-export class ConfigureComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
 
   constructor(public app: AppService, public adminArea: AdminAreaService) {
@@ -57,7 +56,7 @@ export class ConfigureComponent implements OnInit, AfterViewInit, OnDestroy {
                 this.adminArea.wfmProcess.Versions.splice(i, 1);
               }
             });
-            this.app.navigate('/home/wfm/');
+            this.app.navigate('/home/wfm/configurator/');
           }
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
@@ -66,17 +65,17 @@ export class ConfigureComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  goWfm() {
+  goBack() {
     if (!this.adminArea.wfmProcess['Saved'] && !this.adminArea.wfmProcess.Locked) {
       const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
         'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          this.app.navigate('/home/wfm/');
+          this.app.navigate('/home/wfm/configurator/');
         }
       });
     } else {
-      this.app.navigate('/home/wfm/');
+      this.app.navigate('/home/wfm/configurator/');
     }
   }
 

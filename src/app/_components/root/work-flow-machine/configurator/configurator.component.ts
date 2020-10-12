@@ -1,15 +1,15 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {AdminAreaService, WfmProcess, WfmProcessVersion} from '../../../_services/adminArea/admin-area.service';
+import {AdminAreaService, WfmProcess, WfmProcessVersion} from '../../../../_services/adminArea/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatAccordion} from '@angular/material/expansion';
-import {AppService} from '../../../_services/app/app.service';
+import {AppService} from '../../../../_services/app/app.service';
 
 @Component({
-  selector: 'app-wfm',
-  templateUrl: './wfm.component.html',
-  styleUrls: ['./wfm.component.scss'],
+  selector: 'app-configurator',
+  templateUrl: './configurator.component.html',
+  styleUrls: ['./configurator.component.scss']
 })
-export class WfmComponent implements OnInit {
+export class ConfiguratorComponent implements OnInit {
   WFM_PROCESSES_DATA: WfmProcess[] = [];
   dataSource = new MatTableDataSource<WfmProcess>(this.WFM_PROCESSES_DATA);
   @ViewChild(MatAccordion) accordion: MatAccordion;
@@ -17,7 +17,8 @@ export class WfmComponent implements OnInit {
   message: string;
 
   constructor(public app: AppService, public adminArea: AdminAreaService) {
-    this.app.MenuActiveItem = 'wfm';
+    this.app.MenuActive = 'wfm';
+    this.app.MenuActiveItem = 'configurator';
     if (this.app.wrapper) {
       this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
         this.adminArea.linesUpdate();
@@ -26,7 +27,7 @@ export class WfmComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.app.navigate('home/wfm');
+    this.app.navigate('home/wfm/configurator');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getProcesses();
@@ -55,7 +56,7 @@ export class WfmComponent implements OnInit {
     this.adminArea.getProcessConfiguration(process, version.Version).then(result => {
       const id = result.Name.replace(/\s/g, '') + '-' + version.Version;
       this.adminArea.wfmProcessConfigure = result.Name + ' - ' + version.Version;
-      this.app.navigate('/home/wfm/configure', id);
+      this.app.navigate('/home/wfm/configurator', id);
     });
   }
 
