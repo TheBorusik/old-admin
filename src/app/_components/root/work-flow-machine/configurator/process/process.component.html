@@ -88,7 +88,11 @@
               Delete Stage
             </button>
           </mat-menu>
-          <span (click)="app.copyStringToClipboard(stage)" class="stage-name">{{stage}}</span>
+          <span (click)="adminArea.editStage(stage); adminArea.wfmProcess['Saved'] = false;" class="stage-name"
+                matTooltip="{{adminArea.wfmProcess.Locked ? 'View Stage' : 'Configure Stage'}}"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+            {{stage}}
+          </span>
         </div>
         <div [cdkDragHandleDisabled]="adminArea.wfmProcess.Locked" cdkDragHandle class="handle">
           <mat-icon>zoom_out_map</mat-icon>

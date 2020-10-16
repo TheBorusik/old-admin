@@ -286,7 +286,7 @@ export class AppService implements OnDestroy {
       let dialog;
       dialog = this.dialog.open(AppDialogComponent, {
         id: type + '-dialog',
-        width: '450px',
+        width: additional && additional['Width'] ? additional['Width'] : '450px',
         autoFocus: false,
         disableClose: true,
         hasBackdrop: true,
@@ -303,7 +303,7 @@ export class AppService implements OnDestroy {
   }
 
   // навигация по приложению
-  navigate(destination: string, param?: any, outlet?: string) {
+  navigate(destination: string, param?: any, outlet?: object) {
     this.ngZone.run(() => {
       if (param) {
         this.router.navigate([destination, param]).then(value => {
@@ -314,9 +314,9 @@ export class AppService implements OnDestroy {
           }
         });
       } else if (outlet) {
-        this.router.navigate([destination, {outlets: {secondRouter: [outlet]}}]).then(value => {
+        this.router.navigate([destination, {outlets: outlet}]).then(value => {
           if (value === true) {
-            this.log('bold', 'Navigate to secondRouter ' + destination + 'is done');
+            this.log('bold', 'Navigate to secondRouter ' + JSON.stringify(outlet) + ' is done');
           } else {
             this.log('error', 'Navigate is error!');
           }

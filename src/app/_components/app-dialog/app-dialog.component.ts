@@ -1,13 +1,16 @@
-import {Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
+import * as CodeMirror from 'codemirror';
+import {MatSort} from '@angular/material/sort';
+import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 
 @Component({
   selector: 'app-app-dialog',
   templateUrl: './app-dialog.component.html',
   styleUrls: ['./app-dialog.component.scss']
 })
-export class AppDialogComponent implements OnInit {
+export class AppDialogComponent implements OnInit, AfterViewInit {
   type: string;
   icon: string;
   title: string;
@@ -18,9 +21,12 @@ export class AppDialogComponent implements OnInit {
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
   InputRequest: string;
+  CodeMirror: string
   Submit: boolean;
   content = '';
 
+  // @ViewChild('codeMirror') private codeEditor;
+  @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog) {
   }
 
@@ -38,6 +44,15 @@ export class AppDialogComponent implements OnInit {
           InputTow: ['', Validators.required],
         });
         break;
+      }
+    }
+  }
+
+  ngAfterViewInit() {
+    switch (this.type) {
+      case 'CodeMirror': {
+        console.log(this.codeEditor);
+        this.codeEditor.codeMirror.setValue(this.additional['CodeMirror']);
       }
     }
   }

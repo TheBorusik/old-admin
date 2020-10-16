@@ -2,7 +2,7 @@
   <h1 class="component-title">Work Flow Machine - Configurator</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search process</mat-label>
+      <mat-label>Search Process</mat-label>
       <label for="search"></label>
       <mat-icon matPrefix>search</mat-icon>
       <input (keyup)="applyFilter($event)"
@@ -62,13 +62,13 @@
         <span class="delimiter"></span>
         <button (click)="lockUnlockProcessVersion(process, version)" [class]="version.Locked ? 'accentColor' : 'primaryColor'"
                 mat-icon-button
-                matTooltip="{{version.Locked ? 'Unlock' : 'Lock'}}"
+                matTooltip="{{version.Locked ? 'Lock' : 'Unlock'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>{{version.Locked ? 'lock' : 'lock_open'}}</mat-icon>
         </button>
         <mat-slide-toggle (click)="enableDisableProcessVersion(process, version, version.Enable)"
                           [checked]="version.Enable"
-                          matTooltip="{{version.Enable ? 'Disable' : 'Enable'}}"
+                          matTooltip="{{version.Enable ? 'Enable' : 'Disable'}}"
                           matTooltipClass="full-content-tooltip primary-tooltip">
         </mat-slide-toggle>
       </div>

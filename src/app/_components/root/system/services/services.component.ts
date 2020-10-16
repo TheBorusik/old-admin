@@ -1,20 +1,72 @@
-import {Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService} from '../../../../_services/adminArea/admin-area.service';
+import {animate, state, style, transition, trigger} from '@angular/animations';
+import {MatTableDataSource} from '@angular/material/table';
+import {MatSort} from '@angular/material/sort';
+import {AdapterHealth, ObserverService} from '../../../../_services/observer/observer.service';
 
 @Component({
   selector: 'app-services',
   templateUrl: './services.component.html',
-  styleUrls: ['./services.component.scss']
+  styleUrls: ['./services.component.scss'],
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
 })
-export class ServicesComponent implements OnInit {
 
-  constructor(public app: AppService, public adminArea: AdminAreaService) {
+export class ServicesComponent implements OnInit, AfterViewInit {
+  displayedColumns: string[] = ['Type', 'Name', 'StartTime', 'DownTime', 'LastStateUpdateTime', 'State', 'Action'];
+  dataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
+  @ViewChild(MatSort, {static: true}) sort: MatSort;
+
+  message: string;
+
+  constructor(public app: AppService, public observer: ObserverService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'services';
   }
 
   ngOnInit(): void {
+  }
+
+  ngAfterViewInit() {
+    this.app.navigate('home/system/services');
+    const interval = setInterval(() => {
+      if (this.app.Authorized) {
+        this.getServices();
+        this.dataSource.sort = this.sort;
+        this.dataSource.sort.sort({id: 'LastStateUpdateTime', start: 'asc', disableClear: false});
+        setTimeout(() => {
+          const sort = document.getElementsByClassName('mat-sort-header-sorted')[0] as HTMLElement;
+          sort.click();
+        }, 100);
+        clearInterval(interval);
+      }
+    }, 100);
+  }
+
+  getServices() {
+    this.message = 'Getting Services...';
+    this.observer.getSystemServices().then((result: AdapterHealth[]) => {
+      this.observer.SYSTEM_SERVICES_DATA = result;
+      this.dataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
+      this.dataSource.sort = this.sort;
+      this.message = null;
+    }).catch(reject => {
+      this.message = 'Error: ' + reject;
+    });
+  }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = filterValue.trim().toLowerCase();
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
   }
 
 }

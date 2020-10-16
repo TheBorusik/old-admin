@@ -5,6 +5,8 @@ import {AppModule} from './app/app.module';
 import {environment} from './environments/environment';
 import 'codemirror/lib/codemirror';
 import 'codemirror/mode/clike/clike';
+import 'codemirror/mode/javascript/javascript';
+
 import 'codemirror/addon/lint/lint';
 import 'codemirror/addon/hint/show-hint';
 import 'codemirror/addon/hint/anyword-hint';

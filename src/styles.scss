@@ -358,6 +358,48 @@ h1 {
       margin: 5px;
     }
   }
+
+}
+
+.code-container {
+  @include FlexBox(column, flex-start, flex-start, nowrap);
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+
+  .form {
+    width: calc(100% - 20px);
+  }
+
+  .code-title {
+    @include FlexBox(row, flex-start, center, nowrap);
+    padding: 10px;
+    background: #273338;
+    width: calc(100% - 20px);
+    color: white;
+    border-top: 1px solid black;
+  }
+
+  .code-mirror {
+    width: 100%;
+    //height: 100%;
+    position: relative;
+
+    .CodeMirror {
+      //height: 100%;
+    }
+  }
+
+  .script-action {
+    @include FlexBox(row, flex-end, center, nowrap);
+    width: 100%;
+    background: #273338;
+
+    .mat-button {
+      border-radius: 0;
+      color: white;
+    }
+  }
 }
 
 .upload-file input[type=file] {
@@ -646,18 +688,18 @@ h1 {
           line-height: 55px;
         }
 
-        .mat-tab-label {
-          min-width: auto;
-          justify-content: flex-start;
-          padding-left: 5px;
-          padding-right: 5px;
-          margin-right: 50px;
-        }
-
-        .mat-tab-label:last-child {
-          margin-right: 0;
-        }
-
+        //.mat-tab-label {
+        //  min-width: auto;
+        //  justify-content: flex-start;
+        //  padding-left: 5px;
+        //  padding-right: 5px;
+        //  margin-right: 50px;
+        //}
+        //
+        //.mat-tab-label:last-child {
+        //  margin-right: 0;
+        //}
+        //
         .mat-tab-label-content {
           font-weight: 600;
         }
@@ -727,7 +769,8 @@ h1 {
                 transition: 0.5s;
 
                 .stage-name {
-                  cursor: copy;
+                  flex: 1;
+                  cursor: pointer;
                 }
               }
 
@@ -890,6 +933,11 @@ h1 {
 
       .wfm-configure {
         @include FlexBox(column, stretch, flex-start, nowrap);
+      }
+
+      .secondary-router {
+        margin: 10px;
+        height: calc(100% - 20px);
       }
     }
   }
