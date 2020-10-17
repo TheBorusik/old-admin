@@ -40,14 +40,18 @@ export class RootComponent implements OnInit, OnDestroy {
           this.app.navigate(path);
           this.app.MenuActive = menuActive;
           this.app.MenuActiveItem = menuActiveItem;
-          this.adminArea.wfmProcess = null;
+          setTimeout(() => {
+            this.adminArea.wfmProcess = null;
+          }, 100);
         }
       });
     } else {
       this.app.navigate(path);
       this.app.MenuActive = menuActive;
       this.app.MenuActiveItem = menuActiveItem;
-      this.adminArea.wfmProcess = null;
+      setTimeout(() => {
+        this.adminArea.wfmProcess = null;
+      }, 100);
     }
   }
 

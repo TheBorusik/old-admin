@@ -1,5 +1,5 @@
 <mat-drawer-container class="content">
-  <mat-drawer [class.side-menu-mini]="app.collapsedMenu" class="side-menu" mode="side" opened>
+  <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" class="side-menu" mode="side" opened>
     <div (click)="navigation('/home', null, null)" class="side-menu-title"></div>
     <button (click)="app.MenuActive = 'system'" [class.active]="app.MenuActive === 'system' || app.MenuActiveItem === 'services' ||
              app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'"
@@ -67,6 +67,9 @@
   </mat-drawer>
   <mat-drawer-content #wrapper class="main-side-drawer">
     <div class="header">
+      <button mat-icon-button (click)="drawer.toggle()">
+        <mat-icon>{{drawer.opened? 'menu_open' : 'menu'}}</mat-icon>
+      </button>
       <span class="delimiter"></span>
       <div (click)="UserMenuTrigger = !UserMenuTrigger" (mouseenter)="UserMenuTrigger = true" class="round-icon">
         <img alt="arrow_down" src="assets/icons/user.svg" width="20">

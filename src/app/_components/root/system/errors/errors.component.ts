@@ -14,7 +14,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   eventDataSource = new MatTableDataSource<AggregateEvents>(this.observer.SYSTEM_ERRORS_EVENT_DATA);
   resultDataSource = new MatTableDataSource<AggregateEvents>(this.observer.SYSTEM_ERRORS_RESULT_DATA);
   displayedColumns: string[] = ['CorrelationId', 'TimeStamp', 'RoutingKey', 'Headers', 'Payload', 'Exception'];
-  notHandledDataSource = new MatTableDataSource<NotHandledEvent>(this.observer.SYSTEM_ERRORS_NOT_HANDLED_DATA);
+  // notHandledDataSource = new MatTableDataSource<NotHandledEvent>(this.observer.SYSTEM_ERRORS_NOT_HANDLED_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
@@ -38,10 +38,34 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   }
 
   getAggregateEvents() {
-    this.message = 'Getting Events...';
+    this.message = 'Getting Data...';
+    // this.clearNotHandledEvents();
+    this.observer.SYSTEM_ERRORS_RESULT_DATA = [];
+    this.observer.SYSTEM_ERRORS_EVENT_DATA = [];
+    this.observer.SYSTEM_ERRORS_COMMAND_DATA = [];
     this.observer.getAggregateEvents().then((result: AggregateEvents[]) => {
-      this.observer.SYSTEM_ERRORS_EVENT_DATA = result;
+      result.forEach(item => {
+        switch (item.ExchangeType) {
+          case 'CommandResultExchange': {
+            this.observer.SYSTEM_ERRORS_RESULT_DATA.push(item);
+            break;
+          }
+          case 'EventExchange': {
+            this.observer.SYSTEM_ERRORS_EVENT_DATA.push(item);
+            break;
+          }
+          case 'CommandExchange': {
+            this.observer.SYSTEM_ERRORS_COMMAND_DATA.push(item);
+            break;
+          }
+          default : {
+            break;
+          }
+        }
+      });
+      this.commandDataSource = new MatTableDataSource<AggregateEvents>(this.observer.SYSTEM_ERRORS_COMMAND_DATA);
       this.eventDataSource = new MatTableDataSource<AggregateEvents>(this.observer.SYSTEM_ERRORS_EVENT_DATA);
+      this.resultDataSource = new MatTableDataSource<AggregateEvents>(this.observer.SYSTEM_ERRORS_RESULT_DATA);
       this.message = null;
     }).catch(reject => {
       this.message = 'Error: ' + reject;
@@ -49,26 +73,53 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   }
 
   getNotHandledEvents(event: AggregateEvents) {
-    this.observer.SYSTEM_ERRORS_NOT_HANDLED_DATA = null;
-    this.notHandledDataSource = new MatTableDataSource<NotHandledEvent>(this.observer.SYSTEM_ERRORS_NOT_HANDLED_DATA);
+    // this.clearNotHandledEvents();
     this.observer.getNotHandledEvents(event.ExchangeType, event.ServiceType, event.ServiceName).then(result => {
-
-      this.observer.SYSTEM_ERRORS_NOT_HANDLED_DATA = result;
-      this.notHandledDataSource = new MatTableDataSource<NotHandledEvent>(this.observer.SYSTEM_ERRORS_NOT_HANDLED_DATA);
-      console.log(result);
+      event['NotHandled'] = new MatTableDataSource<NotHandledEvent>(result);
+      // this.observer.SYSTEM_ERRORS_NOT_HANDLED_DATA = result;
+      // this.notHandledDataSource = new MatTableDataSource<NotHandledEvent>(event['NotHandled']);
     });
   }
 
+  // clearNotHandledEvents() {
+  //   this.observer.SYSTEM_ERRORS_NOT_HANDLED_DATA = [];
+  //   this.notHandledDataSource = new MatTableDataSource<NotHandledEvent>(this.observer.SYSTEM_ERRORS_NOT_HANDLED_DATA);
+  // }
+
   showContext(context: object, title?: string, subtitle?: string) {
     this.app.dialogue('CodeMirror', 'code',
-      title, subtitle, null, {CodeMirror: JSON.stringify(context, null, 4), Width: '600px'});
+      title, subtitle, null, {
+        CodeMirror: JSON.stringify(context, null, 4),
+        width: '600px',
+        disableClose: false
+    });
   }
 
-  applyFilter(event: Event) {
+  applyFilter(event: Event, type: string) {
     const filterValue = (event.target as HTMLInputElement).value;
-    this.eventDataSource.filter = filterValue.trim().toLowerCase();
-    if (this.eventDataSource.paginator) {
-      this.eventDataSource.paginator.firstPage();
+    switch (type) {
+      case 'command': {
+        this.commandDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.commandDataSource.paginator) {
+          this.commandDataSource.paginator.firstPage();
+        }
+        break;
+      }
+      case 'event': {
+        this.eventDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.eventDataSource.paginator) {
+          this.eventDataSource.paginator.firstPage();
+        }
+        break;
+      }
+      case 'result': {
+        this.resultDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.resultDataSource.paginator) {
+          this.resultDataSource.paginator.firstPage();
+        }
+        break;
+      }
     }
+
   }
 }

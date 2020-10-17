@@ -51,7 +51,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     switch (this.type) {
       case 'CodeMirror': {
-        console.log(this.codeEditor);
         this.codeEditor.codeMirror.setValue(this.additional['CodeMirror']);
       }
     }
