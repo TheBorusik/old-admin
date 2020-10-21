@@ -168,21 +168,20 @@ export class AppService implements OnDestroy {
   // }
 
   // Валидация JSON объекта
-  prettyJson(message: string, onPush?: boolean): boolean {
-    this.textareaResize('senderMessage');
-    try {
-      const obj = JSON.parse(message);
-      message = JSON.stringify(obj, undefined, 4);
-      return true;
-    } catch (e) {
-      if (e instanceof SyntaxError) {
-        if (onPush) {
+  prettyJson(object: string): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.textareaResize('senderMessage');
+      try {
+        const obj = JSON.parse(object);
+        object = JSON.stringify(obj, undefined, 4);
+        resolve('Success');
+      } catch (e) {
+        if (e instanceof SyntaxError) {
           const error = e as Error;
-          console.log('> ' + 'Допущена ошибка ' + error.name + ': ' + error.message);
+          reject(error);
         }
       }
-    }
-    return false;
+    });
   }
 
   // Автоматическое изменение высоты поля ввода текста
@@ -356,6 +355,8 @@ export class AppService implements OnDestroy {
       type: type
     });
     FileSaver.saveAs(data, fileName + ' ' + new Date().toLocaleString('eng', {
+      day: 'numeric',
+      month: 'short',
       hour: 'numeric',
       minute: 'numeric',
       second: 'numeric',

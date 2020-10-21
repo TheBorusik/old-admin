@@ -42,8 +42,10 @@
               "codemirror/addon/edit/closebrackets",
               "codemirror/addon/lint/lint",
               "codemirror/addon/hint/show-hint",
+              "codemirror/addon/hint/anyword-hint",
               "codemirror/addon/selection/active-line",
-              "codemirror/mode/clike/clike"
+              "codemirror/mode/clike/clike",
+              "codemirror/mode/javascript/javascript"
             ]
           },
           "configurations": {
@@ -65,8 +67,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "10mb",
+                  "maximumError": "15mb"
                 },
                 {
                   "type": "anyComponentStyle",

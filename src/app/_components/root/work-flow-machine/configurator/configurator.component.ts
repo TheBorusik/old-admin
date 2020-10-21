@@ -18,11 +18,6 @@ export class ConfiguratorComponent implements OnInit {
   constructor(public app: AppService, public adminArea: AdminAreaService) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
-    if (this.app.wrapper) {
-      this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
-        this.adminArea.linesUpdate();
-      });
-    }
   }
 
   ngOnInit(): void {

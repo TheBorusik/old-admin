@@ -11,6 +11,11 @@ export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
 
   constructor(public app: AppService, public adminArea: AdminAreaService) {
+    if (this.app.wrapper) {
+      this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
+        this.adminArea.linesUpdate();
+      });
+    }
   }
 
   ngOnInit(): void {

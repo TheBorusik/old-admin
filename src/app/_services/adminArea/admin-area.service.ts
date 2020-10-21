@@ -798,9 +798,9 @@ export class AdminAreaService {
       if (this.wfmProcess.ProcessConfig.StartupStageName === item) {
         this.wfmProcess.ProcessConfig.Stages[item].WebData.Color = '#5CADD5';
       }
-      const regexp = (RegExp('return\\s+"(.*)"', 'g'));
+      const regexp = RegExp('return\\s+"(.*)"', 'g');
       const script = this.wfmProcess.ProcessConfig.Stages[item].Script;
-      if (script) {
+      if (script !== undefined) {
         this.wfmProcess.ProcessConfig.Stages[item].Return = new Array<string>();
         [...script.matchAll(regexp)].forEach(returns => {
           if (returns[1].length > 0) {

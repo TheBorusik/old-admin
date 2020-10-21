@@ -2,44 +2,33 @@ import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 
-
 export interface AdapterHealth {
   Name: string;
   Type: string;
   State: string;
+  Contour: string;
   StartTime?: string;
   LastStateUpdateTime: string;
   DownTime?: string
 }
 
-export interface AggregateEvents {
-  ExchangeType: string;
-  ServiceType: string;
-  ServiceName: string;
-  Count: number;
-}
-
-export interface NotHandledEvent {
+export interface ErrorOperation {
   CorrelationId: string;
-  ServiceType: string;
-  ServiceName: string;
+  Contour: string;
+  AdapterType: string;
+  AdapterName: string;
   TimeStamp: string;
+
   RoutingKey: string;
   ExchangeType: string;
-  Exception: {
-    Code: string,
-    TimeStamp: string,
-    Message: string,
-    Properties: object,
-    Sid: string,
-    StackTrace: string,
-    CallTrace: string,
-    AdapterName: string,
-    HandlerName: string,
-    ExceptionType: object, // InternalExceptionDTO
-  }; // ExceptionDTO
-  Payload: object;
-  Headers: object;
+
+  Exception: string;
+  Payload: string;
+  Headers: string;
+
+  ErrorType: string;
+  WfmProcessId?: number;
+  OrderId?: number;
 }
 
 @Injectable({
@@ -48,10 +37,11 @@ export interface NotHandledEvent {
 export class ObserverService {
   public SYSTEM_SERVICES_DATA: AdapterHealth[] = [];
 
-  public SYSTEM_ERRORS_COMMAND_DATA: AggregateEvents[] = [];
-  public SYSTEM_ERRORS_EVENT_DATA: AggregateEvents[] = [];
-  public SYSTEM_ERRORS_RESULT_DATA: AggregateEvents[] = [];
-  public SYSTEM_ERRORS_NOT_HANDLED_DATA: NotHandledEvent[] = [];
+  public SYSTEM_ERRORS_COMMAND_DATA: ErrorOperation[] = [];
+  public SYSTEM_ERRORS_EVENT_DATA: ErrorOperation[] = [];
+  public SYSTEM_ERRORS_RESULT_DATA: ErrorOperation[] = [];
+  public SYSTEM_ERRORS_WFM_DATA: ErrorOperation[] = [];
+  public SYSTEM_ERRORS_OTHER_DATA: ErrorOperation[] = [];
 
   constructor(private ws: WebSocketService, public app: AppService) {
   }
@@ -104,58 +94,105 @@ export class ObserverService {
     });
   }
 
+  // Удалить запись о статусе адаптера
+
+  deleteAdapterHealth(service: AdapterHealth): Promise<string> {
+    const DeleteAdapterHealth = new Request();
+    DeleteAdapterHealth.CorrelationId = 'DeleteAdapterHealth_' + ((Math.random() * (999)).toString());
+    DeleteAdapterHealth.Payload.Type = 'Observer.DeleteAdapterHealth';
+    DeleteAdapterHealth.Payload.Payload = {
+      Type: service.Type,
+      Name: service.Name,
+      Contour: service.Contour
+    };
+    console.log(DeleteAdapterHealth);
+    this.ws.sendMessage(DeleteAdapterHealth, true);
+    return new Promise<string>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === DeleteAdapterHealth.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(JSON.stringify(result.Payload, null, 4));
+            }
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
   // endregion
 
   // region Errors
-  // Получить агрегированные данные по событиям
-  getAggregateEvents(): Promise<AggregateEvents[]> {
-    const GetAggregateNotHandledEvents = new Request();
-    GetAggregateNotHandledEvents.CorrelationId = 'GetAggregateNotHandledEvents_' + ((Math.random() * (999)).toString());
-    GetAggregateNotHandledEvents.Payload.Type = 'Observer.GetAggregateNotHandled';
-    GetAggregateNotHandledEvents.Payload.Payload = {};
-    console.log(GetAggregateNotHandledEvents);
-    this.ws.sendMessage(GetAggregateNotHandledEvents, true);
-    return new Promise<AggregateEvents[]>((resolve, reject) => {
+  // Получить список ошибок Command
+  getErrors(Type: string, TimeStamp?: string, Count?: number): Promise<ErrorOperation[]> {
+    const GetErrors = new Request();
+    switch (Type) {
+      case 'Command': {
+        GetErrors.CorrelationId = 'GetCommandErrors_' + ((Math.random() * (999)).toString());
+        GetErrors.Payload.Type = 'Observer.GetCommandErrors';
+        GetErrors.Payload.Payload = {
+          TimeStamp, Count
+        };
+        console.log(GetErrors);
+        break;
+      }
+      case 'Result': {
+        GetErrors.CorrelationId = 'GetCommandResultErrors_' + ((Math.random() * (999)).toString());
+        GetErrors.Payload.Type = 'Observer.GetCommandResultErrors';
+        GetErrors.Payload.Payload = {
+          TimeStamp, Count
+        };
+        console.log(GetErrors);
+        break;
+      }
+      case 'Event': {
+        GetErrors.CorrelationId = 'GetEventErrors_' + ((Math.random() * (999)).toString());
+        GetErrors.Payload.Type = 'Observer.GetEventErrors';
+        GetErrors.Payload.Payload = {
+          TimeStamp, Count
+        };
+        console.log(GetErrors);
+        break;
+      }
+      case 'WFM': {
+        GetErrors.CorrelationId = 'GetWfmErrors_' + ((Math.random() * (999)).toString());
+        GetErrors.Payload.Type = 'Observer.GetWfmErrors';
+        GetErrors.Payload.Payload = {
+          TimeStamp, Count
+        };
+        console.log(GetErrors);
+        break;
+      }
+      case 'Other': {
+        GetErrors.CorrelationId = 'GetOtherErrors' + ((Math.random() * (999)).toString());
+        GetErrors.Payload.Type = 'Observer.GetOtherErrors';
+        GetErrors.Payload.Payload = {
+          TimeStamp, Count
+        };
+        console.log(GetErrors);
+        break;
+      }
+    }
+    this.ws.sendMessage(GetErrors, true);
+    return new Promise<ErrorOperation[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetAggregateNotHandledEvents.CorrelationId) {
+        if (result.CorrelationId === GetErrors.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.AggregateEvents);
-            } else {
-              reject(JSON.stringify(result.Payload, null, 4));
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 4));
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
-
-  // Получить события по фильтру
-  getNotHandledEvents(ExchangeType: string, ServiceType: string, ServiceName: string, TimeStamp?: string, Count?: number): Promise<NotHandledEvent[]> {
-    const GetNotHandledEvents = new Request();
-    GetNotHandledEvents.CorrelationId = 'GetNotHandledEvents_' + ((Math.random() * (999)).toString());
-    GetNotHandledEvents.Payload.Type = 'Observer.GetNotHandled';
-    GetNotHandledEvents.Payload.Payload = {
-      ExchangeType, ServiceType, ServiceName, TimeStamp, Count
-    };
-    console.log(GetNotHandledEvents);
-    this.ws.sendMessage(GetNotHandledEvents, true);
-    return new Promise<NotHandledEvent[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetNotHandledEvents.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              Result.Events.forEach((item: NotHandledEvent) => {
-                if (item.TimeStamp) {
-                  item.TimeStamp = new Date(item.TimeStamp).toLocaleString();
-                }
+              Result.ErrorOperations.forEach((item: ErrorOperation) => {
+                item['LocaleTime'] = new Date(item.TimeStamp).toLocaleString() + '.' + new Date(item.TimeStamp).getMilliseconds();
+                item.Headers = JSON.stringify(item.Headers, null, 4);
+                item.Payload = JSON.stringify(item.Payload, null, 4);
+                item.Exception = JSON.stringify(item.Exception, null, 4);
               });
-              resolve(Result.Events);
+              resolve(Result.ErrorOperations);
             } else {
               reject(JSON.stringify(result.Payload, null, 4));
             }
@@ -168,18 +205,128 @@ export class ObserverService {
     });
   }
 
-  // Удалить событие из списка
-  //
-  //     [SalExternalMethod("Observer.DeleteNotHandled")]
-  //     public class DeleteNotHandledCommand : IHaveResult<DeleteNotHandledEventsCommandResult>
-  //     {
-  //         [NotEmptyArray] public string[] CorrelationIds { get; set; }
-  //     }
-  //
-  //     public class DeleteNotHandledEventsCommandResult : ICommandResult
-  //     {
-  //         public long Count { get; set; }
-  //     }
+  // Повторить операцию
+  resendOperation(CorrelationId: string): Promise<string> {
+    const ResendOperation = new Request();
+    ResendOperation.CorrelationId = 'ResendOperation_' + ((Math.random() * (999)).toString());
+    ResendOperation.Payload.Type = 'Observer.Resend';
+    ResendOperation.Payload.Payload = {
+      CorrelationId
+    };
+    console.log(ResendOperation);
+    this.ws.sendMessage(ResendOperation, true);
+    return new Promise<string>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ResendOperation.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              this.app.say('primary', ResultCode);
+              resolve(ResultCode);
+            } else {
+              reject(JSON.stringify(result.Payload, null, 4));
+            }
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Повторить операцию с новыми параметрами
+  resendOperationWithNewData(CorrelationId: string, Payload): Promise<string> {
+    const ResendOperationWithNewData = new Request();
+    ResendOperationWithNewData.CorrelationId = 'ResendOperationWithNewData_' + ((Math.random() * (999)).toString());
+    ResendOperationWithNewData.Payload.Type = 'Observer.ResendWithNewData';
+    ResendOperationWithNewData.Payload.Payload = {
+      CorrelationId, Payload
+    };
+    console.log(ResendOperationWithNewData);
+    this.ws.sendMessage(ResendOperationWithNewData, true);
+    return new Promise<string>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ResendOperationWithNewData.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(JSON.stringify(result.Payload, null, 4));
+            }
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Сформировать ответ команды
+  sendCommandResult(CorrelationId: string, CommandResult: { Result: object, Error: object, ResultCode: string }): Promise<string> {
+    const SendCommandResult = new Request();
+    SendCommandResult.CorrelationId = 'SendCommandResult_' + ((Math.random() * (999)).toString());
+    SendCommandResult.Payload.Type = 'Observer.SendCommandResult';
+    SendCommandResult.Payload.Payload = {
+      CorrelationId, CommandResult: {
+        Result: JSON.stringify(CommandResult.Result, null, 4),
+        Error: JSON.stringify(CommandResult.Error, null, 4),
+        ResultCode: CommandResult.ResultCode,
+      }
+    };
+    console.log(SendCommandResult);
+    this.ws.sendMessage(SendCommandResult, true);
+    return new Promise<string>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === SendCommandResult.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              this.app.say('primary', ResultCode);
+              resolve(ResultCode);
+            } else {
+              reject(JSON.stringify(result.Payload, null, 4));
+            }
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Удалить события из списка
+  deleteNotHandled(CorrelationIds: string[]): Promise<string> {
+    const DeleteNotHandled = new Request();
+    DeleteNotHandled.CorrelationId = 'DeleteNotHandled_' + ((Math.random() * (999)).toString());
+    DeleteNotHandled.Payload.Type = 'Observer.DeleteNotHandled';
+    DeleteNotHandled.Payload.Payload = {
+      CorrelationIds
+    };
+    console.log(DeleteNotHandled);
+    this.ws.sendMessage(DeleteNotHandled, true);
+    return new Promise<string>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === DeleteNotHandled.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              this.app.say('primary', 'Removed ' + Result.Count + ' error records');
+              resolve(ResultCode);
+            } else {
+              reject(JSON.stringify(result.Payload, null, 4));
+            }
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
 
   // endregion
   // endregion

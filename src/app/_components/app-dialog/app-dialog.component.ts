@@ -1,9 +1,8 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
-import * as CodeMirror from 'codemirror';
-import {MatSort} from '@angular/material/sort';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-app-dialog',
@@ -21,13 +20,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
   InputRequest: string;
-  CodeMirror: string
+  CodeMirror: string;
   Submit: boolean;
   content = '';
 
   // @ViewChild('codeMirror') private codeEditor;
+  @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
-  constructor(private formBuilder: FormBuilder, private dialog: MatDialog) {
+
+  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar) {
   }
 
   ngOnInit(): void {
@@ -51,13 +52,41 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     switch (this.type) {
       case 'CodeMirror': {
+        this.codeReader.codeMirror.setValue(this.additional['CodeMirror']);
+        break;
+      }
+      case 'EditCodeMirror': {
         this.codeEditor.codeMirror.setValue(this.additional['CodeMirror']);
+        break;
       }
     }
   }
 
   validation() {
     // TODO: Create method for validators
+  }
+
+
+  // Копирование в буфер
+  copyStringToClipboard(copyData: string) {
+    const el = document.createElement('textarea');
+    el.value = copyData;
+    el.setAttribute('readonly', '');
+    document.body.appendChild(el);
+    el.select();
+    try {
+      document.execCommand('copy');
+      console.log('Copying text ' + copyData);
+      this.snackBar.open('Copied to clipboard', null, {
+        panelClass: 'primary-snack-bar',
+        duration: 5000,
+        verticalPosition: 'top',
+        horizontalPosition: 'center'
+      });
+    } catch (err) {
+      console.log('Oops, unable to copy');
+    }
+    document.body.removeChild(el);
   }
 
   submit() {

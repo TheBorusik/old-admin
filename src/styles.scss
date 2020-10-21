@@ -564,6 +564,10 @@ h1 {
         background: #fafafa;
         z-index: 10;
 
+        .mat-icon-button {
+          @include Button(auto, 100%, black, unset, 0px);
+        }
+
         .user-info {
           @include FlexBox(column, center, flex-start, nowrap);
           padding: 15px;
@@ -592,7 +596,7 @@ h1 {
         }
 
         .export-button {
-          @include Button(154px, 51px, white, black, 0px);
+          @include Button(154px, 52px, white, black, 0px);
           border-bottom: 1px solid rgba(black, 0.1);
 
           &:disabled {
@@ -614,8 +618,29 @@ h1 {
           background: rgb(0 0 0 / 0.03);
         }
 
+        .mat-cell {
+          user-select: text;
+
+          .border-button {
+            @include Button(auto, 30px, black, white, 0px);
+            @include FlexBox(row, center, center, nowrap);
+            border: 1px solid black;
+            box-sizing: border-box;
+            font-weight: 600;
+          }
+        }
+
         .mat-cell, .mat-header-cell {
           border: none;
+          padding: 5px;
+        }
+
+        .mat-column-Action {
+          @include FlexBox(row, flex-start, center, wrap);
+
+          .mat-button-wrapper {
+            @include FlexBox(row, center, center, wrap);
+          }
         }
       }
 
@@ -709,6 +734,11 @@ h1 {
           width: 100%;
           padding: 30px 0;
 
+          .delete-button {
+            position: absolute;
+            left: 0;
+          }
+
           .border-button {
             @include Button(320px, 50px, black, white, 0px);
             border: 2px solid black;
@@ -726,6 +756,7 @@ h1 {
           @include FlexBox(row, flex-start, flex-start, nowrap);
           width: 100%;
           height: calc(100% - 107px);
+          min-height: 650px;
           border: 1px solid rgba($card, 0.5);
           border-radius: 4px;
 
@@ -742,7 +773,8 @@ h1 {
 
             .stage {
               @include FlexBox(row, center, center, nowrap);
-              position: relative;
+              position: absolute;
+              bottom: 0;
               width: 200px;
               background: $background;
               border-radius: 4px;
@@ -929,6 +961,7 @@ h1 {
         .mat-button {
           border-radius: 0;
         }
+
       }
 
       .wfm-configure {

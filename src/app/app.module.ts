@@ -42,6 +42,7 @@ import {ServicesComponent} from './_components/root/system/services/services.com
 import {CommandTesterComponent} from './_components/root/system/command-tester/command-tester.component';
 import {ErrorsComponent} from './_components/root/system/errors/errors.component';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 
 @NgModule({
   declarations: [
@@ -89,7 +90,8 @@ import {MatAutocompleteModule} from '@angular/material/autocomplete';
     FormsModule,
     MatCardModule,
     CodemirrorModule,
-    MatAutocompleteModule
+    MatAutocompleteModule,
+    MatProgressSpinnerModule
   ],
   providers: [],
   bootstrap: [AppComponent]

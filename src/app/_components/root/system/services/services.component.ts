@@ -19,7 +19,7 @@ import {AdapterHealth, ObserverService} from '../../../../_services/observer/obs
 })
 
 export class ServicesComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Type', 'Name', 'StartTime', 'DownTime', 'LastStateUpdateTime', 'State', 'Action'];
+  displayedColumns: string[] = ['Contour', 'Type', 'StartTime', 'DownTime', 'LastStateUpdateTime', 'State', 'Action'];
   dataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -58,6 +58,29 @@ export class ServicesComponent implements OnInit, AfterViewInit {
       this.message = null;
     }).catch(reject => {
       this.message = 'Error: ' + reject;
+    });
+  }
+
+  deleteService(service: AdapterHealth) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete service record "' + service.Type + ' (' + service.Name + ')" ?',
+      null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.observer.deleteAdapterHealth(service).then(result => {
+          if (result === 'Success') {
+            this.observer.SYSTEM_SERVICES_DATA.forEach((item, i) => {
+              if (item === service) {
+                this.observer.SYSTEM_SERVICES_DATA.splice(i, 1);
+                this.dataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
+                this.dataSource.sort = this.sort;
+              }
+            });
+          }
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, undefined, undefined, 'OK');
+        });
+      }
     });
   }
 
