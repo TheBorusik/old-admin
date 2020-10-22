@@ -596,7 +596,7 @@ h1 {
         }
 
         .export-button {
-          @include Button(154px, 52px, white, black, 0px);
+          @include Button(154px, 51px, white, black, 0px);
           border-bottom: 1px solid rgba(black, 0.1);
 
           &:disabled {

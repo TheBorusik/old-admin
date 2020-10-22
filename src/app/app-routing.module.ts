@@ -13,7 +13,7 @@ import {ProcessComponent} from './_components/root/work-flow-machine/configurato
 import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
 import {ErrorsComponent} from './_components/root/system/errors/errors.component';
 import {CommandTesterComponent} from './_components/root/system/command-tester/command-tester.component';
-import {ServicesComponent} from './_components/root/system/services/services.component';
+import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
 import {SystemComponent} from './_components/root/system/system.component';
 // endregion
 
@@ -52,7 +52,7 @@ const routes: Routes = [
         path: 'system', component: SystemComponent,
         children: [
           {
-            path: 'services', component: ServicesComponent,
+            path: 'adapters', component: AdaptersComponent,
           },
           {
             path: 'command_tester', component: CommandTesterComponent,

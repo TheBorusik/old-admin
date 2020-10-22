@@ -88,6 +88,7 @@ export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.adminArea.wfmProcessConfigure = null;
+    this.adminArea.wfmProcess = null;
     this.adminArea.lineRemove();
   }
 }

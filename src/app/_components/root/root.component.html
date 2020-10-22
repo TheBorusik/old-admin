@@ -1,22 +1,22 @@
 <mat-drawer-container class="content">
   <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" class="side-menu" mode="side" opened>
     <div (click)="navigation('/home', null, null)" class="side-menu-title"></div>
-    <button (click)="app.MenuActive = 'system'" [class.active]="app.MenuActive === 'system' || app.MenuActiveItem === 'services' ||
+    <button (click)="app.MenuActive = 'system'" [class.active]="app.MenuActive === 'system' || app.MenuActiveItem === 'adapters' ||
              app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'"
             color="accent"
             mat-flat-button>
       <mat-icon>architecture</mat-icon>
       <span *ngIf="!app.collapsedMenu">System</span>
     </button>
-    <div [class]="app.MenuActive === 'system' || app.MenuActiveItem === 'services' || app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'
+    <div [class]="app.MenuActive === 'system' || app.MenuActiveItem === 'adapters' || app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'
           ? 'show' : 'hidden'" class="side-menu-expandable"
          style="max-height: 90px;">
-      <button (click)="navigation('/home/system/services', 'system', 'services')"
-              [class.active]="app.MenuActiveItem === 'services'" color="accent"
+      <button (click)="navigation('/home/system/adapters', 'system', 'adapters')"
+              [class.active]="app.MenuActiveItem === 'adapters'" color="accent"
               mat-flat-button>
-        <span *ngIf="app.MenuActiveItem === 'services'" class="marker"></span>
+        <span *ngIf="app.MenuActiveItem === 'adapters'" class="marker"></span>
         <mat-icon>miscellaneous_services</mat-icon>
-        <span *ngIf="!app.collapsedMenu">Services</span>
+        <span *ngIf="!app.collapsedMenu">Adapters</span>
       </button>
 <!--      <button (click)="navigation('/home/system/command_tester', 'system', 'tester')"-->
 <!--              [class.active]="app.MenuActiveItem === 'tester'"-->

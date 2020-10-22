@@ -55,23 +55,33 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     if (More) {
       switch (Type) {
         case 'WFM': {
-          lastTimeStamp = this.observer.SYSTEM_ERRORS_WFM_DATA[this.observer.SYSTEM_ERRORS_WFM_DATA.length - 1].TimeStamp;
+          if (this.observer.SYSTEM_ERRORS_WFM_DATA.length > 0) {
+            lastTimeStamp = this.observer.SYSTEM_ERRORS_WFM_DATA[this.observer.SYSTEM_ERRORS_WFM_DATA.length - 1].TimeStamp;
+          }
           break;
         }
         case 'Command': {
-          lastTimeStamp = this.observer.SYSTEM_ERRORS_COMMAND_DATA[this.observer.SYSTEM_ERRORS_COMMAND_DATA.length - 1].TimeStamp;
+          if (this.observer.SYSTEM_ERRORS_COMMAND_DATA.length > 0) {
+            lastTimeStamp = this.observer.SYSTEM_ERRORS_COMMAND_DATA[this.observer.SYSTEM_ERRORS_COMMAND_DATA.length - 1].TimeStamp;
+          }
           break;
         }
         case 'Event': {
-          lastTimeStamp = this.observer.SYSTEM_ERRORS_EVENT_DATA[this.observer.SYSTEM_ERRORS_EVENT_DATA.length - 1].TimeStamp;
+          if (this.observer.SYSTEM_ERRORS_EVENT_DATA.length > 0) {
+            lastTimeStamp = this.observer.SYSTEM_ERRORS_EVENT_DATA[this.observer.SYSTEM_ERRORS_EVENT_DATA.length - 1].TimeStamp;
+          }
           break;
         }
         case 'Result': {
-          lastTimeStamp = this.observer.SYSTEM_ERRORS_RESULT_DATA[this.observer.SYSTEM_ERRORS_RESULT_DATA.length - 1].TimeStamp;
+          if (this.observer.SYSTEM_ERRORS_RESULT_DATA.length > 0) {
+            lastTimeStamp = this.observer.SYSTEM_ERRORS_RESULT_DATA[this.observer.SYSTEM_ERRORS_RESULT_DATA.length - 1].TimeStamp;
+          }
           break;
         }
         case 'Other': {
-          lastTimeStamp = this.observer.SYSTEM_ERRORS_OTHER_DATA[this.observer.SYSTEM_ERRORS_OTHER_DATA.length - 1].TimeStamp;
+          if (this.observer.SYSTEM_ERRORS_OTHER_DATA.length > 0) {
+            lastTimeStamp = this.observer.SYSTEM_ERRORS_OTHER_DATA[this.observer.SYSTEM_ERRORS_OTHER_DATA.length - 1].TimeStamp;
+          }
           break;
         }
       }

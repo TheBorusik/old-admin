@@ -7,8 +7,8 @@ import {AdapterHealth, ObserverService} from '../../../../_services/observer/obs
 
 @Component({
   selector: 'app-services',
-  templateUrl: './services.component.html',
-  styleUrls: ['./services.component.scss'],
+  templateUrl: './adapters.component.html',
+  styleUrls: ['./adapters.component.scss'],
   animations: [
     trigger('detailExpand', [
       state('collapsed', style({height: '0px', minHeight: '0'})),
@@ -18,7 +18,7 @@ import {AdapterHealth, ObserverService} from '../../../../_services/observer/obs
   ],
 })
 
-export class ServicesComponent implements OnInit, AfterViewInit {
+export class AdaptersComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Contour', 'Type', 'StartTime', 'DownTime', 'LastStateUpdateTime', 'State', 'Action'];
   dataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
@@ -27,14 +27,14 @@ export class ServicesComponent implements OnInit, AfterViewInit {
 
   constructor(public app: AppService, public observer: ObserverService) {
     this.app.MenuActive = 'system';
-    this.app.MenuActiveItem = 'services';
+    this.app.MenuActiveItem = 'adapters';
   }
 
   ngOnInit(): void {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/system/services');
+    this.app.navigate('home/system/adapters');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getServices();
