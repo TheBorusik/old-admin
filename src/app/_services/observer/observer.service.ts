@@ -219,12 +219,12 @@ export class ObserverService {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === ResendOperation.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
+            const {Payload: {ResultCode, Result, Error}} = result;
             if (ResultCode === 'Success') {
               this.app.say('primary', ResultCode);
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(Error.Code, null, 4));
             }
           } else {
             reject(JSON.stringify(result.Payload, null, 4));
@@ -249,11 +249,12 @@ export class ObserverService {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === ResendOperationWithNewData.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
+            const {Payload: {ResultCode, Result, Error}} = result;
             if (ResultCode === 'Success') {
+              this.app.say('primary', ResultCode);
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(Error.Code, null, 4));
             }
           } else {
             reject(JSON.stringify(result.Payload, null, 4));
@@ -271,8 +272,8 @@ export class ObserverService {
     SendCommandResult.Payload.Type = 'Observer.SendCommandResult';
     SendCommandResult.Payload.Payload = {
       CorrelationId, CommandResult: {
-        Result: JSON.stringify(CommandResult.Result, null, 4),
-        Error: JSON.stringify(CommandResult.Error, null, 4),
+        Result: CommandResult.Result,
+        Error: CommandResult.Error,
         ResultCode: CommandResult.ResultCode,
       }
     };
@@ -282,12 +283,12 @@ export class ObserverService {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === SendCommandResult.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
+            const {Payload: {ResultCode, Result, Error}} = result;
             if (ResultCode === 'Success') {
               this.app.say('primary', ResultCode);
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(Error.Code, null, 4));
             }
           } else {
             reject(JSON.stringify(result.Payload, null, 4));

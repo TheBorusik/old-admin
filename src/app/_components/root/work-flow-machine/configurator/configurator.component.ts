@@ -1,8 +1,9 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {AdminAreaService, WfmProcess, WfmProcessVersion} from '../../../../_services/adminArea/admin-area.service';
+import {WfmProcess, WfmProcessVersion} from '../../../../_services/adminArea/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatAccordion} from '@angular/material/expansion';
 import {AppService} from '../../../../_services/app/app.service';
+import {WfmService} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-configurator',
@@ -10,12 +11,12 @@ import {AppService} from '../../../../_services/app/app.service';
   styleUrls: ['./configurator.component.scss']
 })
 export class ConfiguratorComponent implements OnInit {
-  dataSource = new MatTableDataSource<WfmProcess>(this.adminArea.WFM_PROCESSES_DATA);
+  dataSource = new MatTableDataSource<WfmProcess>(this.wfm.PROCESSES_DATA);
   @ViewChild(MatAccordion) accordion: MatAccordion;
 
   message: string;
 
-  constructor(public app: AppService, public adminArea: AdminAreaService) {
+  constructor(public app: AppService, public wfm: WfmService) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
   }
@@ -32,9 +33,9 @@ export class ConfiguratorComponent implements OnInit {
 
   getProcesses() {
     this.message = 'Getting Processes...';
-    this.adminArea.getWfmProcesses().then((result: WfmProcess[]) => {
-      this.adminArea.WFM_PROCESSES_DATA = result;
-      this.dataSource = new MatTableDataSource<WfmProcess>(this.adminArea.WFM_PROCESSES_DATA);
+    this.wfm.getWfmProcesses().then((result: WfmProcess[]) => {
+      this.wfm.PROCESSES_DATA = result;
+      this.dataSource = new MatTableDataSource<WfmProcess>(this.wfm.PROCESSES_DATA);
       this.message = null;
     }).catch(reject => {
       this.message = 'Error: ' + reject;
@@ -47,9 +48,9 @@ export class ConfiguratorComponent implements OnInit {
   }
 
   getProcessConfiguration(process: WfmProcess, version: WfmProcessVersion) {
-    this.adminArea.getProcessConfiguration(process, version.Version).then(result => {
+    this.wfm.getProcessConfiguration(process, version.Version).then(result => {
       const id = result.Name.replace(/\s/g, '') + '-' + version.Version;
-      this.adminArea.wfmProcessConfigure = result.Name + ' - ' + version.Version;
+      this.wfm.ProcessConfigure = result.Name + ' - ' + version.Version;
       this.app.navigate('/home/wfm/configurator', id);
     });
   }
@@ -65,20 +66,20 @@ export class ConfiguratorComponent implements OnInit {
         const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
         const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
         let canCreate = true;
-        this.adminArea.WFM_PROCESSES_DATA.forEach(item => {
+        this.wfm.PROCESSES_DATA.forEach(item => {
           console.log(item.Name, Name);
           if (item.Name === Name) {
             canCreate = false;
           }
         });
         if (canCreate) {
-          this.adminArea.createProcess(Name, Description).then(() => {
+          this.wfm.createProcess(Name, Description).then(() => {
             const newProcess = {
               Name,
               Description,
               Versions: new Array<WfmProcessVersion>()
             } as WfmProcess;
-            this.adminArea.WFM_PROCESSES_DATA.push(newProcess);
+            this.wfm.PROCESSES_DATA.push(newProcess);
             this.dataUpdate();
           }).catch(reject => {
             this.createProcess(Description);
@@ -108,7 +109,7 @@ export class ConfiguratorComponent implements OnInit {
           newProcess.Version = version;
           newProcess.Locked = false;
           newProcess.Enable = true;
-          this.adminArea.createProcessVersion(Process.Name, version).then(resolve => {
+          this.wfm.createProcessVersion(Process.Name, version).then(resolve => {
             Process.Versions.push(resolve);
             Process.Versions.sort((a, b) => {
               if (a.Version > b.Version) {
@@ -131,7 +132,7 @@ export class ConfiguratorComponent implements OnInit {
 
   lockUnlockProcessVersion(process: WfmProcess, version: WfmProcessVersion) {
     if (version.Locked) {
-      this.adminArea.unlockProcess(process.Name, version.Version).then(result => {
+      this.wfm.unlockProcess(process.Name, version.Version).then(result => {
         if (result === 'Success') {
           version.Locked = false;
         }
@@ -139,7 +140,7 @@ export class ConfiguratorComponent implements OnInit {
         this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
       });
     } else {
-      this.adminArea.lockProcess(process.Name, version.Version).then(result => {
+      this.wfm.lockProcess(process.Name, version.Version).then(result => {
         if (result === 'Success') {
           version.Locked = true;
         }
@@ -149,7 +150,7 @@ export class ConfiguratorComponent implements OnInit {
 
   enableDisableProcessVersion(process: WfmProcess, version: WfmProcessVersion, isEnable: boolean) {
     const Enable = !isEnable;
-    this.adminArea.enableProcess(process.Name, version.Version, Enable).then(result => {
+    this.wfm.enableProcess(process.Name, version.Version, Enable).then(result => {
       if (result === 'Success') {
         version.Enable = Enable;
       }
@@ -160,7 +161,7 @@ export class ConfiguratorComponent implements OnInit {
     if (version.IsDefault) {
       return;
     } else {
-      this.adminArea.setProcessDefaultVersion(process.Name, version.Version).then(result => {
+      this.wfm.setProcessDefaultVersion(process.Name, version.Version).then(result => {
         if (result === 'Success') {
           process.Versions.forEach(item => {
             item.IsDefault = false;
@@ -176,11 +177,11 @@ export class ConfiguratorComponent implements OnInit {
       'Delete Process "' + Process + '" ?', null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.adminArea.removeProcess(Process).then(resolve => {
+        this.wfm.removeProcess(Process).then(resolve => {
           if (resolve === 'Success') {
-            this.adminArea.WFM_PROCESSES_DATA.forEach((item, i) => {
+            this.wfm.PROCESSES_DATA.forEach((item, i) => {
               if (item.Name === Process) {
-                this.adminArea.WFM_PROCESSES_DATA.splice(i, 1);
+                this.wfm.PROCESSES_DATA.splice(i, 1);
               }
             });
             this.dataUpdate();
@@ -193,7 +194,7 @@ export class ConfiguratorComponent implements OnInit {
   }
 
   dataUpdate() {
-    this.adminArea.WFM_PROCESSES_DATA.sort((a, b) => {
+    this.wfm.PROCESSES_DATA.sort((a, b) => {
       if (a.Name > b.Name) {
         return -1;
       }
@@ -201,7 +202,7 @@ export class ConfiguratorComponent implements OnInit {
         return 1;
       }
     });
-    this.adminArea.WFM_PROCESSES_DATA.forEach(process => {
+    this.wfm.PROCESSES_DATA.forEach(process => {
       process.Versions.sort((a, b) => {
         if (a.Version > b.Version) {
           return -1;
@@ -211,6 +212,6 @@ export class ConfiguratorComponent implements OnInit {
         }
       });
     });
-    this.dataSource = new MatTableDataSource<WfmProcess>(this.adminArea.WFM_PROCESSES_DATA);
+    this.dataSource = new MatTableDataSource<WfmProcess>(this.wfm.PROCESSES_DATA);
   }
 }

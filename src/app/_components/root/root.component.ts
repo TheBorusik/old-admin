@@ -3,7 +3,7 @@ import {AppService} from '../../_services/app/app.service';
 import {MatMenu} from '@angular/material/menu';
 import {AuthService} from '../../_services/auth/auth.service';
 import {MatDrawerContainer} from '@angular/material/sidenav';
-import {AdminAreaService} from '../../_services/adminArea/admin-area.service';
+import {WfmService} from '../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-root',
@@ -15,7 +15,7 @@ export class RootComponent implements OnInit, OnDestroy {
 
   @ViewChild(MatMenu, {static: true}) UserMenu: MatMenu;
 
-  constructor(public app: AppService, public auth: AuthService, private adminArea: AdminAreaService) {
+  constructor(public app: AppService, public auth: AuthService, private wfm: WfmService) {
   }
 
   @ViewChild('wrapper', {static: false}) set Wrapper(wrapper: MatDrawerContainer) {
@@ -32,7 +32,7 @@ export class RootComponent implements OnInit, OnDestroy {
   }
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {
-    if (this.adminArea.wfmProcess && !this.adminArea.wfmProcess['Saved'] && !this.adminArea.wfmProcess.Locked) {
+    if (this.wfm.Process && !this.wfm.Process['Saved'] && !this.wfm.Process.Locked) {
       const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
         'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
       dialog.afterClosed().subscribe(() => {
@@ -41,7 +41,7 @@ export class RootComponent implements OnInit, OnDestroy {
           this.app.MenuActive = menuActive;
           this.app.MenuActiveItem = menuActiveItem;
           setTimeout(() => {
-            this.adminArea.wfmProcess = null;
+            this.wfm.Process = null;
           }, 100);
         }
       });
@@ -50,7 +50,7 @@ export class RootComponent implements OnInit, OnDestroy {
       this.app.MenuActive = menuActive;
       this.app.MenuActiveItem = menuActiveItem;
       setTimeout(() => {
-        this.adminArea.wfmProcess = null;
+        this.wfm.Process = null;
       }, 100);
     }
   }

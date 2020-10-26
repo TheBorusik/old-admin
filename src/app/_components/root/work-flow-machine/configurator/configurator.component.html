@@ -1,4 +1,4 @@
-<div *ngIf="!adminArea.wfmProcessConfigure" class="route-component">
+<div *ngIf="!wfm.ProcessConfigure" class="route-component">
   <h1 class="component-title">Work Flow Machine - Configurator</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
@@ -33,13 +33,23 @@
     </button>
   </div>
   <mat-accordion class="expand-headers-align" multi>
-    <mat-expansion-panel *ngFor="let process of dataSource.filteredData" [(expanded)]="process['Expanded']">
+    <mat-expansion-panel #processExpand *ngFor="let process of dataSource.filteredData" [(expanded)]="process['Expanded']">
       <mat-expansion-panel-header>
         <mat-panel-title>
           {{process.Name}}
         </mat-panel-title>
         <mat-panel-description>
-          {{process.Description ? process.Description : '- - -'}}
+          <!--          {{process.Description ? process.Description : '- - -'}}-->
+          <label for="ProcessDescription_ + {{process.Name}}"></label>
+          <input [(ngModel)]="process.Description"
+                 (click)="$event.stopPropagation()"
+                 (keyup)="$event.stopPropagation()"
+                 (keydown)="$event.stopPropagation()"
+                 (keypress)="$event.stopPropagation()"
+                 (ngModelChange)="wfm.setProcessDescription(process.Name, $event)"
+                 autocapitalize="off"
+                 id="ProcessDescription_ + {{process.Name}}"
+                 matInput>
           <mat-icon>{{'account_tree'}}</mat-icon>
         </mat-panel-description>
       </mat-expansion-panel-header>
@@ -58,9 +68,16 @@
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>{{version.IsDefault ? 'flag' : 'outlined_flag'}}</mat-icon>
         </button>
-        <span>{{version.Version}} (Priority: {{version.MaxPriority}})</span>
+        <span>{{version.Version}} (Priority:
+          <span *ngIf="version.MaxPriority === 3">Very low)</span>
+          <span *ngIf="version.MaxPriority === 4">Low)</span>
+          <span *ngIf="version.MaxPriority === 5">Normal)</span>
+          <span *ngIf="version.MaxPriority === 6">High)</span>
+          <span *ngIf="version.MaxPriority === 7">Very high)</span>
+        </span>
         <span class="delimiter"></span>
-        <button (click)="lockUnlockProcessVersion(process, version)" [class]="version.Locked ? 'accentColor' : 'primaryColor'"
+        <button (click)="lockUnlockProcessVersion(process, version)"
+                [class]="version.Locked ? 'accentColor' : 'primaryColor'"
                 mat-icon-button
                 matTooltip="{{version.Locked ? 'Lock' : 'Unlock'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip">

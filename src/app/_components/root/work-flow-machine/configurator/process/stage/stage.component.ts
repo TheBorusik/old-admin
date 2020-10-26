@@ -1,10 +1,11 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {AdminAreaService, WfmProcess, WfmProcessVersion} from '../../../../../../_services/adminArea/admin-area.service';
+import {WfmProcess, WfmProcessVersion} from '../../../../../../_services/adminArea/admin-area.service';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import * as CodeMirror from 'codemirror';
 import {Observable} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
+import {WfmService} from '../../../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-stage',
@@ -23,7 +24,7 @@ export class StageComponent implements OnInit, OnDestroy {
   Versions: WfmProcessVersion[] = [];
   filteredProcessVersion: Observable<WfmProcessVersion[]>;
 
-  constructor(public app: AppService, public adminArea: AdminAreaService, private formBuilder: FormBuilder) {
+  constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
 
     CodeMirror.registerHelper('hint', 'return ', (cm) => {
       return {
@@ -35,17 +36,17 @@ export class StageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (!this.adminArea.wfmStageConfigure) {
+    if (!this.wfm.StageConfigure) {
       this.goBack();
     } else {
-      this.adminArea.lineRemove();
+      this.wfm.lineRemove();
     }
-    switch (this.adminArea.wfmStage['Type']) {
+    switch (this.wfm.Stage['Type']) {
       case 'Command': {
         this.CommandForm = this.formBuilder.group({
           CommandName: [{
-            value: this.adminArea.wfmStage['CommandName'],
-            disabled: this.adminArea.wfmProcess.Locked
+            value: this.wfm.Stage['CommandName'],
+            disabled: this.wfm.Process.Locked
           }, Validators.required]
         });
         break;
@@ -53,15 +54,15 @@ export class StageComponent implements OnInit, OnDestroy {
       case 'SubStart': {
         this.ProcessForm = this.formBuilder.group({
           ProcessName: [{
-            value: this.adminArea.wfmStage['ProcessName'],
-            disabled: this.adminArea.wfmProcess.Locked
+            value: this.wfm.Stage['ProcessName'],
+            disabled: this.wfm.Process.Locked
           }, Validators.required],
           ProcessVersion: [{
-            value: this.adminArea.wfmStage['ProcessVersion'],
-            disabled: this.adminArea.wfmProcess.Locked
+            value: this.wfm.Stage['ProcessVersion'],
+            disabled: this.wfm.Process.Locked
           }, Validators.required]
         });
-        this.adminArea.WFM_PROCESSES_DATA.forEach(item => {
+        this.wfm.PROCESSES_DATA.forEach(item => {
           if (item.Name === this.ProcessForm.get('ProcessName').value) {
             this.Versions = item.Versions;
           }
@@ -69,26 +70,26 @@ export class StageComponent implements OnInit, OnDestroy {
         this.filteredProcessName = this.ProcessForm.get('ProcessName').valueChanges.pipe(
           startWith(''),
           map(value => typeof value === 'string' ? value : value.Name),
-          map(name => name ? this._ProcessName(name) : this.adminArea.WFM_PROCESSES_DATA.slice())
+          map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
         );
         break;
       }
       case 'Event': {
         this.EventForm = this.formBuilder.group({
           EventName: [{
-            value: this.adminArea.wfmStage['EventName'],
-            disabled: this.adminArea.wfmProcess.Locked
+            value: this.wfm.Stage['EventName'],
+            disabled: this.wfm.Process.Locked
           }, Validators.required],
           NextStageName: [{
-            value: this.adminArea.wfmStage['NextStageName'],
-            disabled: this.adminArea.wfmProcess.Locked
+            value: this.wfm.Stage['NextStageName'],
+            disabled: this.wfm.Process.Locked
           }, Validators.required]
         });
         break;
       }
     }
-    Object.keys(this.adminArea.wfmProcess.ProcessConfig.Stages).forEach(stage => {
-      if (stage !== this.adminArea.wfmStageConfigure) {
+    Object.keys(this.wfm.Process.ProcessConfig.Stages).forEach(stage => {
+      if (stage !== this.wfm.StageConfigure) {
         this.dictionary.return.push('\"' + stage + '\"');
       }
     });
@@ -115,49 +116,49 @@ export class StageComponent implements OnInit, OnDestroy {
   }
 
   goBack() {
-    switch (this.adminArea.wfmStage['Type']) {
+    switch (this.wfm.Stage['Type']) {
       case 'Command': {
-        this.adminArea.wfmStage['CommandName'] = this.CommandForm.get('CommandName').value;
+        this.wfm.Stage['CommandName'] = this.CommandForm.get('CommandName').value;
         break;
       }
       case 'SubStart': {
-        this.adminArea.wfmStage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
-        this.adminArea.wfmStage['ProcessVersion'] = this.ProcessForm.get('ProcessVersion').value;
+        this.wfm.Stage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
+        this.wfm.Stage['ProcessVersion'] = this.ProcessForm.get('ProcessVersion').value;
         break;
       }
       case 'Event': {
-        this.adminArea.wfmStage['EventName'] = this.EventForm.get('EventName').value;
-        this.adminArea.wfmStage['NextStageName'] = this.EventForm.get('NextStageName').value;
+        this.wfm.Stage['EventName'] = this.EventForm.get('EventName').value;
+        this.wfm.Stage['NextStageName'] = this.EventForm.get('NextStageName').value;
         break;
       }
     }
-    this.app.navigate('/home/wfm/configurator/' + this.adminArea.wfmProcessConfigure.replace(/\s/g, ''));
+    this.app.navigate('/home/wfm/configurator/' + this.wfm.ProcessConfigure.replace(/\s/g, ''));
   }
 
   remove() {
     const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
-      'Delete Stage "' + this.adminArea.wfmStageConfigure + '" ?', null, null, {Submit: 'Delete'});
+      'Delete Stage "' + this.wfm.StageConfigure + '" ?', null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.adminArea.deleteStage(this.adminArea.wfmStageConfigure);
+        this.wfm.deleteStage(this.wfm.StageConfigure);
         this.goBack();
       }
     });
   }
 
   ngOnDestroy() {
-    this.adminArea.wfmStageConfigure = null;
-    if (this.adminArea.wfmProcessConfigure) {
-      this.adminArea.getStageReturns();
+    this.wfm.StageConfigure = null;
+    if (this.wfm.ProcessConfigure) {
+      this.wfm.getStageReturns();
       setTimeout(() => {
-        this.adminArea.lineCreate();
+        this.wfm.lineCreate();
       }, 100);
     }
   }
 
   private _ProcessName(value: string): WfmProcess[] {
     const filterValue = value.toLowerCase();
-    this.adminArea.WFM_PROCESSES_DATA.forEach(item => {
+    this.wfm.PROCESSES_DATA.forEach(item => {
       if (item.Name === value) {
         this.Versions = item.Versions;
       }
@@ -168,7 +169,7 @@ export class StageComponent implements OnInit, OnDestroy {
       map(version => version ? this._ProcessVersion(version) : this.Versions.slice())
     );
     this.ProcessForm.get('ProcessVersion').setValue('');
-    return this.adminArea.WFM_PROCESSES_DATA.filter(option => option.Name.toLowerCase().indexOf(filterValue) === 0);
+    return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().indexOf(filterValue) === 0);
   }
 
   private _ProcessVersion(value: string): WfmProcessVersion[] {

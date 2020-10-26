@@ -43,7 +43,7 @@
     </button>
     <div [class]="app.MenuActive === 'wfm' || app.MenuActiveItem === 'configurator' || app.MenuActiveItem === 'viewer'
           ? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 45px;">
+         style="max-height: 90px;">
       <button (click)="navigation('/home/wfm/configurator', 'wfm', 'configurator')"
               [class.active]="app.MenuActiveItem === 'configurator'"
               [disabled]="app.MenuActiveItem === 'configurator'"
@@ -52,13 +52,13 @@
         <mat-icon>build</mat-icon>
         <span *ngIf="!app.collapsedMenu">Configurator</span>
       </button>
-<!--      <button (click)="navigation('/home/wfm/viewer', 'wfm', 'viewer')" [class.active]="app.MenuActiveItem === 'viewer'"-->
-<!--              [disabled]="app.MenuActiveItem === 'viewer'"-->
-<!--              mat-flat-button>-->
-<!--        <span *ngIf="app.MenuActiveItem === 'viewer'" class="marker"></span>-->
-<!--        <mat-icon>integration_instructions</mat-icon>-->
-<!--        <span *ngIf="!app.collapsedMenu">Viewer</span>-->
-<!--      </button>-->
+      <button (click)="navigation('/home/wfm/viewer', 'wfm', 'viewer')" [class.active]="app.MenuActiveItem === 'viewer'"
+              [disabled]="app.MenuActiveItem === 'viewer'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'viewer'" class="marker"></span>
+        <mat-icon>integration_instructions</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Viewer</span>
+      </button>
     </div>
     <!--    <button color="accent" (click)="app.collapsedMenu =! app.collapsedMenu"-->
     <!--            mat-flat-button>-->

@@ -228,7 +228,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     const title = 'Resend ' + element.AdapterType + '(' + element.AdapterName + ') ' + element.RoutingKey;
     const dialog = this.app.dialogue('EditCodeMirror', 'launch',
       title, 'Payload', null, {
-        CodeMirror: Result ? Result : element.Payload,
+        CodeMirror: Result ? Result : JSON.stringify(JSON.parse(element.Payload).Payload.Payload, null, 4),
         width: '600px',
         Submit: 'Resend Data'
       });
@@ -236,7 +236,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
       if (dialog.componentInstance.Submit) {
         const Payload = dialog.componentInstance.codeEditor.codeMirror.getValue();
         this.app.prettyJson(Payload).then(() => {
-          this.observer.resendOperationWithNewData(element.CorrelationId, Payload).then(result => {
+          this.observer.resendOperationWithNewData(element.CorrelationId, JSON.parse(Payload)).then(result => {
             if (result === 'Success') {
               dataElements.forEach((item, i) => {
                 if (item.CorrelationId === element.CorrelationId) {
@@ -284,6 +284,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
           }).catch(reject => {
             element['SendResult'] = false;
             this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
+            //  "ResultCode": "Error",    "Result": null,    "Error": {        "Code": "OperationExpire",        "Message": ""    }
           });
         }).catch(reject => {
           this.sendResult(element, source, dataElements, CommandResult);
