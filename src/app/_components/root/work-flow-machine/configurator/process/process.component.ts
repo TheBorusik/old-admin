@@ -22,12 +22,12 @@ export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    if (this.wfm.Process) {
-      this.wfm.Process['Saved'] = true;
+    if (this.wfm.ProcessConfigure) {
+      this.wfm.ProcessConfigure['Saved'] = true;
       const offsetX = document.getElementById('boundary').offsetWidth - 220;
-      Object.keys(this.wfm.Process.ProcessConfig.Stages).forEach(key => {
-        if (this.wfm.Process.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
-          this.wfm.Process.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
+      Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
+        if (this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
+          this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
         }
       });
       this.wfm.lineCreate();
@@ -44,21 +44,21 @@ export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.wfm.deleteStage(stage);
-        this.wfm.Process['Saved'] = false;
+        this.wfm.ProcessConfigure['Saved'] = false;
       }
     });
   }
 
   removeVersion() {
     const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
-      'Delete Version "' + this.wfm.Process.Version + '" ?', null, null, {Submit: 'Delete'});
+      'Delete Version "' + this.wfm.ProcessConfigure.Version + '" ?', null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.wfm.removeProcessVersion(this.wfm.Process.Name, this.wfm.Process.Version).then(resolve => {
+        this.wfm.removeProcessVersion(this.wfm.ProcessConfigure.Name, this.wfm.ProcessConfigure.Version).then(resolve => {
           if (resolve === 'Success') {
-            this.wfm.Process.Versions.forEach((item, i) => {
-              if (item.Version === this.wfm.Process.Version) {
-                this.wfm.Process.Versions.splice(i, 1);
+            this.wfm.ProcessConfigure.Versions.forEach((item, i) => {
+              if (item.Version === this.wfm.ProcessConfigure.Version) {
+                this.wfm.ProcessConfigure.Versions.splice(i, 1);
               }
             });
             this.app.navigate('/home/wfm/configurator/');
@@ -71,24 +71,24 @@ export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   goBack() {
-    if (!this.wfm.Process['Saved'] && !this.wfm.Process.Locked) {
+    if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
       const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
         'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           this.app.navigate('/home/wfm/configurator/');
-          this.wfm.Process = null;
+          this.wfm.ProcessConfigure = null;
         }
       });
     } else {
       this.app.navigate('/home/wfm/configurator/');
-      this.wfm.Process = null;
+      this.wfm.ProcessConfigure = null;
     }
   }
 
   ngOnDestroy() {
+    this.wfm.ProcessConfigureName = null;
     this.wfm.ProcessConfigure = null;
-    this.wfm.Process = null;
     this.wfm.lineRemove();
   }
 }

@@ -122,14 +122,16 @@
           <ng-container matColumnDef="Action">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let element">
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resend(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
                       matTooltip="Resend"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon *ngIf="!element['Resend']">send</mat-icon>
                 <mat-spinner diameter="24" *ngIf="element['Resend']"></mat-spinner>
               </button>
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resendWithNewData(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
                       matTooltip="Resend with new data"
                       matTooltipClass="full-content-tooltip primary-tooltip">
@@ -153,7 +155,7 @@
         <h4 *ngIf="message">{{message}}</h4>
         <div class="tab-content-action">
           <button [disabled]="message !== null || selection.selected.length <= 0"
-                  mat-button color="warn"  class="delete-button"
+                  mat-button color="warn" class="delete-button"
                   (click)="removeSelected(wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)">
             Delete selected
           </button>
@@ -284,14 +286,16 @@
           <ng-container matColumnDef="Action">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let element">
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resend(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
                       matTooltip="Resend"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon *ngIf="!element['Resend']">send</mat-icon>
                 <mat-spinner diameter="24" *ngIf="element['Resend']"></mat-spinner>
               </button>
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resendWithNewData(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
                       matTooltip="Resend with new data"
                       matTooltipClass="full-content-tooltip primary-tooltip">
@@ -316,7 +320,7 @@
         <h4 *ngIf="message">{{message}}</h4>
         <div class="tab-content-action">
           <button [disabled]="message !== null || selection.selected.length <= 0"
-                  mat-button color="warn"  class="delete-button"
+                  mat-button color="warn" class="delete-button"
                   (click)="removeSelected(commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)">
             Delete selected
           </button>
@@ -447,14 +451,16 @@
           <ng-container matColumnDef="Action">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let element">
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resend(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
                       matTooltip="Resend"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon *ngIf="!element['Resend']">send</mat-icon>
                 <mat-spinner diameter="24" *ngIf="element['Resend']"></mat-spinner>
               </button>
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resendWithNewData(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
                       matTooltip="Resend with new data"
                       matTooltipClass="full-content-tooltip primary-tooltip">
@@ -479,7 +485,7 @@
         <h4 *ngIf="message">{{message}}</h4>
         <div class="tab-content-action">
           <button [disabled]="message !== null || selection.selected.length <= 0"
-                  mat-button color="warn"  class="delete-button"
+                  mat-button color="warn" class="delete-button"
                   (click)="removeSelected(eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)">
             Delete selected
           </button>
@@ -610,14 +616,16 @@
           <ng-container matColumnDef="Action">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let element">
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resend(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
                       matTooltip="Resend"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon *ngIf="!element['Resend']">send</mat-icon>
                 <mat-spinner diameter="24" *ngIf="element['Resend']"></mat-spinner>
               </button>
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resendWithNewData(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
                       matTooltip="Resend with new data"
                       matTooltipClass="full-content-tooltip primary-tooltip">
@@ -642,7 +650,7 @@
         <h4 *ngIf="message">{{message}}</h4>
         <div class="tab-content-action">
           <button [disabled]="message !== null || selection.selected.length <= 0"
-                  mat-button color="warn"  class="delete-button"
+                  mat-button color="warn" class="delete-button"
                   (click)="removeSelected(resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)">
             Delete selected
           </button>
@@ -773,14 +781,16 @@
           <ng-container matColumnDef="Action">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let element">
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resend(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
                       matTooltip="Resend"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon *ngIf="!element['Resend']">send</mat-icon>
                 <mat-spinner diameter="24" *ngIf="element['Resend']"></mat-spinner>
               </button>
-              <button *ngIf="element['ExchangeType']" mat-icon-button [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+              <button *ngIf="element['ExchangeType']" mat-icon-button
+                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       (click)="resendWithNewData(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
                       matTooltip="Resend with new data"
                       matTooltipClass="full-content-tooltip primary-tooltip">
@@ -805,7 +815,7 @@
         <h4 *ngIf="message">{{message}}</h4>
         <div class="tab-content-action">
           <button [disabled]="message !== null || selection.selected.length <= 0"
-                  mat-button color="warn"  class="delete-button"
+                  mat-button color="warn" class="delete-button"
                   (click)="removeSelected(otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)">
             Delete selected
           </button>

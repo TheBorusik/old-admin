@@ -713,6 +713,11 @@ h1 {
           line-height: 55px;
         }
 
+        .component-sub-title {
+          @include FlexBox(row, space-between, center, wrap);
+          width: 100%;
+        }
+
         //.mat-tab-label {
         //  min-width: auto;
         //  justify-content: flex-start;
@@ -769,6 +774,7 @@ h1 {
               position: absolute;
               @include FlexBox(row, flex-start, center, wrap);
               width: 100%;
+
               .select {
                 width: 80px;
                 margin-right: 5px;

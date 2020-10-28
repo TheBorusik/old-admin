@@ -1,4 +1,4 @@
-<div *ngIf="!wfm.ProcessConfigure" class="route-component">
+<div *ngIf="!wfm.ProcessConfigureName" class="route-component">
   <h1 class="component-title">Work Flow Machine - Configurator</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
@@ -33,13 +33,12 @@
     </button>
   </div>
   <mat-accordion class="expand-headers-align" multi>
-    <mat-expansion-panel #processExpand *ngFor="let process of dataSource.filteredData" [(expanded)]="process['Expanded']">
+    <mat-expansion-panel *ngFor="let process of dataSource.filteredData" [(expanded)]="process['Expanded']">
       <mat-expansion-panel-header>
         <mat-panel-title>
           {{process.Name}}
         </mat-panel-title>
         <mat-panel-description>
-          <!--          {{process.Description ? process.Description : '- - -'}}-->
           <label for="ProcessDescription_ + {{process.Name}}"></label>
           <input [(ngModel)]="process.Description"
                  (click)="$event.stopPropagation()"

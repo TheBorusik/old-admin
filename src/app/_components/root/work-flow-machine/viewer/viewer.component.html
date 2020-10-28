@@ -1,5 +1,66 @@
-<div class="route-component">
+<div *ngIf="!wfm.ProcessViewName" class="route-component">
   <h1 class="component-title">Work Flow Machine - Viewer</h1>
-
+  <mat-tab-group animationDuration="500ms" color="primary"
+                 (selectedTabChange)="getProcesses($event.tab.textLabel, false, 10)">
+    <mat-tab label="Manual">
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <label for="searchManual"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event, 'Manual')"
+                   [disabled]="manualDataSource.data.length <= 0"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="searchManual"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <table mat-table [dataSource]="manualDataSource" #manualSort="matSort" matSort>
+          <!-- ProcessId Column -->
+          <ng-container matColumnDef="ProcessId">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Process Id</th>
+            <td mat-cell *matCellDef="let element"> {{element['ProcessId']}} </td>
+          </ng-container>
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Name (Worker)</th>
+            <td mat-cell *matCellDef="let element"> {{element['Name']}} ({{element['Worker']}})</td>
+          </ng-container>
+          <!-- Version Column -->
+          <ng-container matColumnDef="Version">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Version</th>
+            <td mat-cell *matCellDef="let element"> {{element['Version']}} </td>
+          </ng-container>
+          <!-- Priority Column -->
+          <ng-container matColumnDef="Priority">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Priority</th>
+            <td mat-cell *matCellDef="let element"> {{element['Priority']}} </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let element"> {{element['Status']}} </td>
+          </ng-container>
+          <!-- StatusTimeStamp Column -->
+          <ng-container matColumnDef="StatusTimeStamp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status Time Stamp</th>
+            <td mat-cell *matCellDef="let element"> {{element['StatusTimeStamp']}} </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="showProcess(row['ProcessId'])"></tr>
+        </table>
+        <h4 *ngIf="message">{{message}}</h4>
+        <div class="tab-content-action">
+          <button [disabled]="message !== null"
+                  mat-button class="border-button"
+                  (click)="getProcesses('Manual', true, 10)">
+            Show more
+          </button>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
 </div>
 <router-outlet></router-outlet>

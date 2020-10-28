@@ -43,6 +43,7 @@ import {CommandTesterComponent} from './_components/root/system/command-tester/c
 import {ErrorsComponent} from './_components/root/system/errors/errors.component';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import { ProcessInfoComponent } from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
 
 @NgModule({
   declarations: [
@@ -62,6 +63,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
     AdaptersComponent,
     CommandTesterComponent,
     ErrorsComponent,
+    ProcessInfoComponent,
   ],
   imports: [
     BrowserModule,

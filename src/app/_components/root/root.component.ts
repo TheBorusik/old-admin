@@ -32,7 +32,7 @@ export class RootComponent implements OnInit, OnDestroy {
   }
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {
-    if (this.wfm.Process && !this.wfm.Process['Saved'] && !this.wfm.Process.Locked) {
+    if (this.wfm.ProcessConfigure && !this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
       const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
         'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
       dialog.afterClosed().subscribe(() => {
@@ -41,7 +41,7 @@ export class RootComponent implements OnInit, OnDestroy {
           this.app.MenuActive = menuActive;
           this.app.MenuActiveItem = menuActiveItem;
           setTimeout(() => {
-            this.wfm.Process = null;
+            this.wfm.ProcessConfigure = null;
           }, 100);
         }
       });
@@ -50,7 +50,7 @@ export class RootComponent implements OnInit, OnDestroy {
       this.app.MenuActive = menuActive;
       this.app.MenuActiveItem = menuActiveItem;
       setTimeout(() => {
-        this.wfm.Process = null;
+        this.wfm.ProcessConfigure = null;
       }, 100);
     }
   }

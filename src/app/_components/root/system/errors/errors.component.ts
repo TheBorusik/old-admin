@@ -18,7 +18,6 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   otherDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_OTHER_DATA);
   selection = new SelectionModel<ErrorOperation>(true, []);
 
-  //   ExchangeType: string;
   displayedColumns: string[] = [
     'Select', 'Contour', 'AdapterType',
     'ErrorType', 'RoutingKey', 'TimeStamp',

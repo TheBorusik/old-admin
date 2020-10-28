@@ -32,30 +32,115 @@ export interface Process {
   }
 }
 
+export interface ViewProcess {
+  ProcessId: number,
+  Name: string,
+  Version: string,
+  Status: string,
+  StatusTimeStamp: string,
+  Priority: any,
+  Worker: string
+}
+
+export interface ProcessData {
+  ProcessId: number,
+  Context: object,
+  Session: object,
+  InitSession: object,
+  InitObject: object,
+  ParentProcess: ProcessData,
+  ProcessName: string,
+  ProcessVersion: string,
+  CurrentStageIndex: number
+}
+
+export interface StageData {
+  Index: number,
+  ProcessName: string,
+  ProcessVersion: string,
+  Name: string,
+  Type: string, // StageType
+  //         Unknown,
+  //         Transform,
+  //         Command,
+  //         Event,
+  //         Final,
+  //         SubStart
+  ProcessingStatus: string, // StageProcessingStatus
+  //         Unknown,
+  //         Queued,
+  //         Waiting,
+  //         Processing,
+  //         Completed,
+  //         ManualControl
+  PreProcessingData: string,
+  PostProcessingData: string,
+  ContextDiff: string,
+  SessionDiff: string,
+  NextStageName: string,
+  BeginTimeStamp: string,
+  EndTimeStamp: string,
+  Elapsed: string,
+  WfmElapsed: string,
+  NextStageIndex: number,
+  PrevStageIndex: number,
+  SubStartIndex: number,
+  ManualControlCause: string // !!! InternalExceptionDTO ???,
+}
+
+export interface ProcessInfo {
+  ProcessId: number,
+  Data: ProcessData,
+  ProcessName: string,
+  ProcessVersion: string,
+  Priority: number,
+  CurrentStageIndex: number,
+  ProcessedStagesCount: number,
+  Stages: StageData[],
+  Status: string // ProcessProcessingStatus
+  //         Unknown,
+  //         Queued,
+  //         Waiting,
+  //         Processing,
+  //         Completed,
+  //         ManualControl
+  StatusTimestamp: string,
+  RegisterTimestamp: string,
+  EndTimestamp: string,
+  WfmElapsed: string,
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class WfmService {
-  // region WFM
+  // region WFM Configurator
   public PROCESSES_DATA: Process[] = [];
-  public Process: Process;
-  public ProcessConfigure: string;
+  public ProcessConfigure: Process;
+  public ProcessConfigureName: string;
   public Stage: object;
   public StageConfigure: string;
   public Lines = new Array<LeaderLine>();
   public StageTypes = ['Transform', 'Command', 'SubStart', 'Event', 'Final'];
 
   // endregion
+
+  // region WFM Viewer
+  public MANUAL_PROCESS_DATA: ViewProcess[] = [];
+  public ProcessView: ProcessInfo;
+  public ProcessViewName: string;
+  // endregion
+
   constructor(private ws: WebSocketService, public app: AppService) {
   }
 
-  // region WFM
+  // region WFM Configurator
 
-  // Получить списко процессов WFM
+  // Получить список процессов WFM
   getWfmProcesses(): Promise<Process[]> {
     const GetWfmProcesses = new Request();
     GetWfmProcesses.CorrelationId = 'GetWfmProcesses_' + ((Math.random() * (999)).toString());
-    GetWfmProcesses.Payload.Type = 'AdminArea.GetProcesses';
+    GetWfmProcesses.Payload.Type = 'WFM.GetProcesses';
     GetWfmProcesses.Payload.Payload = {};
     console.log(GetWfmProcesses);
     this.ws.sendMessage(GetWfmProcesses, true);
@@ -96,7 +181,7 @@ export class WfmService {
   getProcessConfiguration(Process: Process, Version: string): Promise<Process> {
     const getWfmProcessConfiguration = new Request();
     getWfmProcessConfiguration.CorrelationId = 'getWfmProcessConfiguration_' + ((Math.random() * (999)).toString());
-    getWfmProcessConfiguration.Payload.Type = 'AdminArea.GetProcessConfiguration';
+    getWfmProcessConfiguration.Payload.Type = 'WFM.GetProcessConfiguration';
     getWfmProcessConfiguration.Payload.Payload = {
       Name: Process.Name, Version
     };
@@ -108,10 +193,10 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              this.Process = Result;
-              this.Process.Versions = Process.Versions;
-              if (Object.keys(this.Process.ProcessConfig.WebData).length <= 0) {
-                this.Process.ProcessConfig.WebData = {
+              this.ProcessConfigure = Result;
+              this.ProcessConfigure.Versions = Process.Versions;
+              if (Object.keys(this.ProcessConfigure.ProcessConfig.WebData).length <= 0) {
+                this.ProcessConfigure.ProcessConfig.WebData = {
                   LineType: 'grid',
                   ShowLines: true,
                   ShowLineLabels: false
@@ -133,7 +218,7 @@ export class WfmService {
   setProcessDefaultVersion(Name: string, Version: string): Promise<string> {
     const SetProcessDefaultVersion = new Request();
     SetProcessDefaultVersion.CorrelationId = 'SetProcessDefaultVersion_' + ((Math.random() * (999)).toString());
-    SetProcessDefaultVersion.Payload.Type = 'AdminArea.SetProcessDefaultVersion';
+    SetProcessDefaultVersion.Payload.Type = 'WFM.SetProcessDefaultVersion';
     SetProcessDefaultVersion.Payload.Payload = {
       Name, Version
     };
@@ -158,7 +243,7 @@ export class WfmService {
   enableProcess(Name: string, Version: string, Enable: boolean): Promise<string> {
     const EnableWfmProcesses = new Request();
     EnableWfmProcesses.CorrelationId = 'EnableWfmProcesses_' + ((Math.random() * (999)).toString());
-    EnableWfmProcesses.Payload.Type = 'AdminArea.EnableProcess';
+    EnableWfmProcesses.Payload.Type = 'WFM.EnableProcess';
     EnableWfmProcesses.Payload.Payload = {
       Name, Version, Enable
     };
@@ -183,7 +268,7 @@ export class WfmService {
   lockProcess(Name: string, Version: string): Promise<string> {
     const LockWfmProcesses = new Request();
     LockWfmProcesses.CorrelationId = 'LockWfmProcesses_' + ((Math.random() * (999)).toString());
-    LockWfmProcesses.Payload.Type = 'AdminArea.LockProcessVersion';
+    LockWfmProcesses.Payload.Type = 'WFM.LockProcessVersion';
     LockWfmProcesses.Payload.Payload = {
       Name, Version
     };
@@ -208,7 +293,7 @@ export class WfmService {
   unlockProcess(Name: string, Version: string): Promise<string> {
     const UnLockWfmProcessVersion = new Request();
     UnLockWfmProcessVersion.CorrelationId = 'UnLockWfmProcessVersion_' + ((Math.random() * (999)).toString());
-    UnLockWfmProcessVersion.Payload.Type = 'AdminArea.UnLockProcessVersion';
+    UnLockWfmProcessVersion.Payload.Type = 'WFM.UnLockProcessVersion';
     UnLockWfmProcessVersion.Payload.Payload = {
       Name, Version
     };
@@ -233,7 +318,7 @@ export class WfmService {
   setProcessDescription(Name: string, Description: string): Promise<string> {
     const SetWfmProcessDescription = new Request();
     SetWfmProcessDescription.CorrelationId = 'SetWfmProcessDescription_' + ((Math.random() * (999)).toString());
-    SetWfmProcessDescription.Payload.Type = 'AdminArea.SetProcessDescription';
+    SetWfmProcessDescription.Payload.Type = 'WFM.SetProcessDescription';
     SetWfmProcessDescription.Payload.Payload = {
       Name, Description
     };
@@ -258,7 +343,7 @@ export class WfmService {
   saveFileProcessVersion(Process) {
     const SaveWfmProcessVersion = new Request();
     SaveWfmProcessVersion.CorrelationId = 'SaveWfmProcessVersion_' + ((Math.random() * (999)).toString());
-    SaveWfmProcessVersion.Payload.Type = 'AdminArea.SaveProcessVersion';
+    SaveWfmProcessVersion.Payload.Type = 'WFM.SaveProcessVersion';
     SaveWfmProcessVersion.Payload.Payload = {
       Name: Process.Name,
       Version: Process.Version,
@@ -286,7 +371,7 @@ export class WfmService {
     this.app.onFileHandler('browse', event).then(fileList => {
       const LoadProcessVersion = new Request();
       LoadProcessVersion.CorrelationId = 'LoadWfmProcessVersion_' + ((Math.random() * (999)).toString());
-      LoadProcessVersion.Payload.Type = 'AdminArea.LoadProcessVersion';
+      LoadProcessVersion.Payload.Type = 'WFM.LoadProcessVersion';
       LoadProcessVersion.Payload.Payload = {
         B64Data: fileList[0]['Body']
       };
@@ -298,10 +383,10 @@ export class WfmService {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
               this.lineRemove();
-              this.Process['Saved'] = false;
-              this.Process.ProcessConfig = Result['ProcessConfig'];
-              if (!this.Process.ProcessConfig.WebData) {
-                this.Process.ProcessConfig.WebData = {
+              this.ProcessConfigure['Saved'] = false;
+              this.ProcessConfigure.ProcessConfig = Result['ProcessConfig'];
+              if (!this.ProcessConfigure.ProcessConfig.WebData) {
+                this.ProcessConfigure.ProcessConfig.WebData = {
                   LineType: 'grid',
                   ShowLines: true,
                   ShowLineLabels: false
@@ -326,7 +411,7 @@ export class WfmService {
       if (dialog.componentInstance.Submit) {
         const version = dialog.componentInstance.InputRequest;
         let canSave = true;
-        this.Process.Versions.forEach(item => {
+        this.ProcessConfigure.Versions.forEach(item => {
           if (item.Version === version) {
             canSave = false;
           }
@@ -345,8 +430,8 @@ export class WfmService {
                 IsDefault: false,
                 Enable: true
               } as ProcessVersion;
-              this.Process.Versions.push(newVersion);
-              this.Process.Versions.sort((a, b) => {
+              this.ProcessConfigure.Versions.push(newVersion);
+              this.ProcessConfigure.Versions.sort((a, b) => {
                 if (a.Version > b.Version) {
                   return -1;
                 }
@@ -354,8 +439,8 @@ export class WfmService {
                   return 1;
                 }
               });
-              this.Process = newProcess;
-              this.ProcessConfigure = newProcess.Name + ' - ' + newProcess.Version;
+              this.ProcessConfigure = newProcess;
+              this.ProcessConfigureName = newProcess.Name + ' - ' + newProcess.Version;
             }
           });
         } else {
@@ -370,7 +455,7 @@ export class WfmService {
   storeProcessVersion(Process: Process): Promise<string> {
     const StoreWfmProcessVersion = new Request();
     StoreWfmProcessVersion.CorrelationId = 'StoreWfmProcessVersion_' + ((Math.random() * (999)).toString());
-    StoreWfmProcessVersion.Payload.Type = 'AdminArea.StoreProcessVersion';
+    StoreWfmProcessVersion.Payload.Type = 'WFM.StoreProcessVersion';
     StoreWfmProcessVersion.Payload.Payload = {
       Name: Process.Name,
       Version: Process.Version,
@@ -395,7 +480,7 @@ export class WfmService {
                   }
                 });
               });
-              this.Process.ModifyTimeStamp = Result.ModifyTimestamp;
+              this.ProcessConfigure.ModifyTimeStamp = Result.ModifyTimestamp;
               resolve(ResultCode);
             }
           } else {
@@ -411,7 +496,7 @@ export class WfmService {
   createProcess(Name: string, Description: string): Promise<string> {
     const CreateProcess = new Request();
     CreateProcess.CorrelationId = 'CreateWfmProcess' + ((Math.random() * (999)).toString());
-    CreateProcess.Payload.Type = 'AdminArea.CreateProcess';
+    CreateProcess.Payload.Type = 'WFM.CreateProcess';
     CreateProcess.Payload.Payload = {
       Name, Description
     };
@@ -439,7 +524,7 @@ export class WfmService {
   createProcessVersion(Name: string, Version: string): Promise<ProcessVersion> {
     const CreateProcessVersion = new Request();
     CreateProcessVersion.CorrelationId = 'CreateWfmProcessVersion' + ((Math.random() * (999)).toString());
-    CreateProcessVersion.Payload.Type = 'AdminArea.CreateProcessVersion';
+    CreateProcessVersion.Payload.Type = 'WFM.CreateProcessVersion';
     CreateProcessVersion.Payload.Payload = {
       Name, Version
     };
@@ -464,7 +549,7 @@ export class WfmService {
 
   // Экспортировать версию процесса, читаем конфигурацию из БД и формируем данные экспорта (Base64 string)
   //
-  //     [SalExternalMethod("AdminArea.ExportProcessVersion")]
+  //     [SalExternalMethod("Wfm.ExportProcessVersion")]
   //     public class ExportProcessVersionCommand : IHaveResult<ExportProcessVersionResult>
   //     {
   //         [Required] public string Name { get; set; }
@@ -478,7 +563,7 @@ export class WfmService {
 
   // Импортировать версию процесса, из dump данных формируем конфигурацию и пишем ее в базу
   //
-  //     [SalExternalMethod("AdminArea.ImportProcessVersion")]
+  //     [SalExternalMethod("Wfm.ImportProcessVersion")]
   //     public class ImportProcessVersionCommand : IHaveResult<ImportProcessVersionResult>
   //     {
   //         [Required] public string B64Data { get; set; }
@@ -500,7 +585,7 @@ export class WfmService {
   removeProcess(Name: string): Promise<string> {
     const RemoveProcess = new Request();
     RemoveProcess.CorrelationId = 'RemoveWfmProcess_' + ((Math.random() * (999)).toString());
-    RemoveProcess.Payload.Type = 'AdminArea.RemoveProcess';
+    RemoveProcess.Payload.Type = 'WFM.RemoveProcess';
     RemoveProcess.Payload.Payload = {
       Name
     };
@@ -525,7 +610,7 @@ export class WfmService {
   removeProcessVersion(Name: string, Version: string): Promise<string> {
     const RemoveProcessVersion = new Request();
     RemoveProcessVersion.CorrelationId = 'RemoveWfmProcessVersion_' + ((Math.random() * (999)).toString());
-    RemoveProcessVersion.Payload.Type = 'AdminArea.RemoveProcessVersion';
+    RemoveProcessVersion.Payload.Type = 'WFM.RemoveProcessVersion';
     RemoveProcessVersion.Payload.Payload = {
       Name, Version
     };
@@ -550,7 +635,7 @@ export class WfmService {
   validateScript(ScriptType: string, Text: string) {
     const ValidateScript = new Request();
     ValidateScript.CorrelationId = 'ValidateWfmProcessScript_' + ((Math.random() * (999)).toString());
-    ValidateScript.Payload.Type = 'AdminArea.ValidateScript';
+    ValidateScript.Payload.Type = 'WFM.ValidateScript';
     ValidateScript.Payload.Payload = {
       ScriptType, Text
     };
@@ -573,7 +658,7 @@ export class WfmService {
   validateProcess(Process: Process) {
     const validateProcess = new Request();
     validateProcess.CorrelationId = 'ValidateWfmProcess_' + ((Math.random() * (999)).toString());
-    validateProcess.Payload.Type = 'AdminArea.ValidateProcess';
+    validateProcess.Payload.Type = 'WFM.ValidateProcess';
     validateProcess.Payload.Payload = {
       Name: Process.Name,
       Version: Process.Version,
@@ -628,7 +713,7 @@ export class WfmService {
       if (dialog.componentInstance.Submit) {
         const name = dialog.componentInstance.InputRequest;
         let canAdd = true;
-        Object.keys(this.Process.ProcessConfig.Stages).forEach(stageName => {
+        Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(stageName => {
           if (stageName === name) {
             canAdd = false;
           }
@@ -696,8 +781,8 @@ export class WfmService {
           }
           const stages = {};
           stages[name] = newStage;
-          this.Process.ProcessConfig.Stages[name] = newStage;
-          this.Process['Saved'] = false;
+          this.ProcessConfigure.ProcessConfig.Stages[name] = newStage;
+          this.ProcessConfigure['Saved'] = false;
           this.getStageReturns();
           setTimeout(() => {
             this.lineCreate();
@@ -717,7 +802,7 @@ export class WfmService {
       if (dialog.componentInstance.Submit) {
         const name = dialog.componentInstance.InputRequest;
         let canAdd = true;
-        Object.keys(this.Process.ProcessConfig.Stages).forEach(stageName => {
+        Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(stageName => {
           if (stageName === name) {
             canAdd = false;
           }
@@ -730,8 +815,8 @@ export class WfmService {
           newStage['WebData'] = {
             Position: {x: 0, y: 0}
           };
-          this.Process.ProcessConfig.Stages[name] = newStage;
-          this.Process['Saved'] = false;
+          this.ProcessConfigure.ProcessConfig.Stages[name] = newStage;
+          this.ProcessConfigure['Saved'] = false;
           this.getStageReturns();
           setTimeout(() => {
             this.lineCreate();
@@ -746,15 +831,15 @@ export class WfmService {
 
   // редактировать шаг проесса
   editStage(stage: string) {
-    console.log(this.Process.ProcessConfig.Stages[stage]);
+    console.log(this.ProcessConfigure.ProcessConfig.Stages[stage]);
     this.StageConfigure = stage;
-    this.Stage = this.Process.ProcessConfig.Stages[stage];
-    this.app.navigate('/home/wfm/configurator/' + this.ProcessConfigure.replace(/\s/g, '') + '/stage', stage);
+    this.Stage = this.ProcessConfigure.ProcessConfig.Stages[stage];
+    this.app.navigate('/home/wfm/configurator/' + this.ProcessConfigureName.replace(/\s/g, '') + '/stage', stage);
   }
 
   // Установить старотовый шаг
   setStartupStage(stage: string) {
-    this.Process.ProcessConfig.StartupStageName = stage;
+    this.ProcessConfigure.ProcessConfig.StartupStageName = stage;
     this.getStageReturns();
     setTimeout(() => {
       this.lineCreate();
@@ -763,7 +848,7 @@ export class WfmService {
 
   // Удалить шаг
   deleteStage(stage: string) {
-    delete this.Process.ProcessConfig.Stages[stage];
+    delete this.ProcessConfigure.ProcessConfig.Stages[stage];
     this.getStageReturns();
     setTimeout(() => {
       this.lineCreate();
@@ -772,54 +857,54 @@ export class WfmService {
 
   // Получить все ретурны шага
   getStageReturns() {
-    Object.keys(this.Process.ProcessConfig.Stages).forEach(item => {
-      if (!this.Process.ProcessConfig.Stages[item].WebData.Position) {
-        this.Process.ProcessConfig.Stages[item].WebData.Position = {x: 0, y: 0};
+    Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(item => {
+      if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Position) {
+        this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Position = {x: 0, y: 0};
       }
-      switch (this.Process.ProcessConfig.Stages[item].Type) {
+      switch (this.ProcessConfigure.ProcessConfig.Stages[item].Type) {
         case 'Final' : {
-          this.Process.ProcessConfig.Stages[item].WebData.Color = '#F6511D';
+          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#F6511D';
           break;
         }
         case 'SubStart' : {
-          this.Process.ProcessConfig.Stages[item].WebData.Color = '#0089ED';
+          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#0089ED';
           break;
         }
         case 'Event' : {
-          this.Process.ProcessConfig.Stages[item].WebData.Color = '#FCA6ED';
+          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#FCA6ED';
           break;
         }
         case 'Command' : {
-          this.Process.ProcessConfig.Stages[item].WebData.Color = '#0FD334';
+          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#0FD334';
           break;
         }
         case 'Transform' : {
-          this.Process.ProcessConfig.Stages[item].WebData.Color = '#0F8B8D';
+          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#0F8B8D';
           break;
         }
         default : {
-          this.Process.ProcessConfig.Stages[item].WebData.Color = '#50514F';
+          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#50514F';
         }
       }
-      if (this.Process.ProcessConfig.StartupStageName === item) {
-        this.Process.ProcessConfig.Stages[item].WebData.Color = '#5CADD5';
+      if (this.ProcessConfigure.ProcessConfig.StartupStageName === item) {
+        this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#5CADD5';
       }
       const regexp = RegExp('return\\s+"(.*)"', 'g');
-      const script = this.Process.ProcessConfig.Stages[item].Script;
+      const script = this.ProcessConfigure.ProcessConfig.Stages[item].Script;
       if (script !== undefined) {
-        this.Process.ProcessConfig.Stages[item].Return = new Array<string>();
+        this.ProcessConfigure.ProcessConfig.Stages[item].Return = new Array<string>();
         [...script.matchAll(regexp)].forEach(returns => {
           if (returns[1].length > 0) {
-            this.Process.ProcessConfig.Stages[item].Return.push(returns[1]);
-            const find = this.Process.ProcessConfig.Stages[item].Return.indexOf(returns[1]);
+            this.ProcessConfigure.ProcessConfig.Stages[item].Return.push(returns[1]);
+            const find = this.ProcessConfigure.ProcessConfig.Stages[item].Return.indexOf(returns[1]);
             if (find === -1) {
-              this.Process.ProcessConfig.Stages[item].Return.push(returns[1]);
+              this.ProcessConfigure.ProcessConfig.Stages[item].Return.push(returns[1]);
             }
           }
         });
-      } else if (this.Process.ProcessConfig.Stages[item].NextStageName) {
-        this.Process.ProcessConfig.Stages[item].Return = new Array<string>();
-        this.Process.ProcessConfig.Stages[item].Return.push(this.Process.ProcessConfig.Stages[item].NextStageName);
+      } else if (this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName) {
+        this.ProcessConfigure.ProcessConfig.Stages[item].Return = new Array<string>();
+        this.ProcessConfigure.ProcessConfig.Stages[item].Return.push(this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName);
       }
     });
   }
@@ -828,33 +913,33 @@ export class WfmService {
   lineCreate() {
     this.lineRemove();
     LeaderLine.positionByWindowResize = true;
-    Object.keys(this.Process.ProcessConfig.Stages).forEach(key => {
-      if (this.Process.ProcessConfig.Stages[key].Return) {
-        this.Process.ProcessConfig.Stages[key].Return.forEach(end => {
-          if (this.Process.ProcessConfig.Stages[end]) {
-            const startColor = this.Process.ProcessConfig.Stages[key].WebData.Color;
-            const endColor = this.Process.ProcessConfig.Stages[end].WebData.Color;
+    Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
+      if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {
+        this.ProcessConfigure.ProcessConfig.Stages[key].Return.forEach(end => {
+          if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
+            const startColor = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color;
+            const endColor = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color;
             const startObj = document.getElementById(key);
             const endObj = document.getElementById(end);
             if (startObj && endObj) {
               const line = new LeaderLine(startObj, endObj, {
-                  hide: !this.Process.ProcessConfig.WebData.ShowLines,
+                  hide: !this.ProcessConfigure.ProcessConfig.WebData.ShowLines,
                   startPlugColor: startColor,
                   endPlugColor: endColor,
                   gradient: true,
                   startPlug: 'disc',
                   positionByWindowResize: false,
-                  dash: this.Process.ProcessConfig.Stages[end]['Type'] === 'Event' ? {animation: true} : false,
-                  path: this.Process.ProcessConfig.WebData.LineType,
-                  startLabel: this.Process.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                  dash: this.ProcessConfigure.ProcessConfig.Stages[end]['Type'] === 'Event' ? {animation: true} : false,
+                  path: this.ProcessConfigure.ProcessConfig.WebData.LineType,
+                  startLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
                     {
-                      text: this.Process.ProcessConfig.Stages[key].Type,
-                      color: this.Process.ProcessConfig.Stages[key].WebData.Color
+                      text: this.ProcessConfigure.ProcessConfig.Stages[key].Type,
+                      color: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color
                     }) : null,
-                  endLabel: this.Process.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                  endLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
                     {
-                      text: this.Process.ProcessConfig.Stages[end].Type,
-                      color: this.Process.ProcessConfig.Stages[end].WebData.Color
+                      text: this.ProcessConfigure.ProcessConfig.Stages[end].Type,
+                      color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color
                     }) : null,
                 }
               );
@@ -879,7 +964,7 @@ export class WfmService {
   // Показать/Скрыть линии
   lineHideShow() {
     this.Lines.forEach(line => {
-      if (this.Process.ProcessConfig.WebData.ShowLines) {
+      if (this.ProcessConfigure.ProcessConfig.WebData.ShowLines) {
         line.show('draw');
       } else {
         line.hide('fade');
@@ -914,6 +999,104 @@ export class WfmService {
       };
     }
     console.log(config.ProcessConfig.Stages[key].WebData.Position);
+  }
+
+  // endregion
+
+  // region WFM Viewer
+
+  // Получить список мануальных процессов WFM
+  getManualProcesses(StartProcessId?, Count?: number, Filters?): Promise<ViewProcess[]> {
+    const GetManualProcesses = new Request();
+    GetManualProcesses.CorrelationId = 'GetManualProcesses_' + ((Math.random() * (999)).toString());
+    GetManualProcesses.Payload.Type = 'WFM.GetManualProcesses';
+    GetManualProcesses.Payload.Payload = {
+      StartProcessId,
+      Count,
+      Filters
+      //     public long? StartProcessId { get; set; }
+      //     public long? Count { get; set; }
+      //     public ProcessFilter[] Filters { get; set; }
+    };
+    console.log(GetManualProcesses);
+    this.ws.sendMessage(GetManualProcesses, true);
+    return new Promise<ViewProcess[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetManualProcesses.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            console.log(Result.TotalCount);
+            Result.Processes.sort((a, b) => {
+              if (a.ProcessId > b.ProcessId) {
+                return 1;
+              }
+              if (a.ProcessId < b.ProcessId) {
+                return -1;
+              }
+            });
+            Result.Processes.forEach((item: ViewProcess) => {
+              if (item.StatusTimeStamp) {
+                item.StatusTimeStamp = new Date(item.StatusTimeStamp).toLocaleString();
+                switch (item.Priority) {
+                  case 3: {
+                    item.Priority = 'Very low'
+                    break;
+                  }
+                  case 4: {
+                    item.Priority = 'Low'
+                    break;
+                  }
+                  case 5: {
+                    item.Priority = 'Normal'
+                    break;
+                  }
+                  case 6: {
+                    item.Priority = 'High'
+                    break;
+                  }
+                  case 7: {
+                    item.Priority = 'Very high'
+                    break;
+                  }
+                }
+              }
+            });
+            resolve(Result.Processes);
+          } else {
+            reject(JSON.stringify(result.Payload, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить детальную информаию по мануальному процессу
+  GetManualDetail(ProcessId: number): Promise<ProcessInfo> {
+    const GetManualProcessDetail = new Request();
+    GetManualProcessDetail.CorrelationId = 'GetManualProcessDetail_' + ((Math.random() * (999)).toString());
+    GetManualProcessDetail.Payload.Type = 'WFM.GetManualProcessDetail';
+    GetManualProcessDetail.Payload.Payload = {
+      ProcessId
+    };
+    console.log(GetManualProcessDetail);
+    this.ws.sendMessage(GetManualProcessDetail, true);
+    return new Promise<ProcessInfo>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetManualProcessDetail.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp ).toLocaleString();
+              resolve(Result.ProcessInfo);
+            } else {
+              reject(JSON.stringify(result.Payload, null, 4));
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
   }
 
   // endregion
