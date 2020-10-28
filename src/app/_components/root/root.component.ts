@@ -13,7 +13,7 @@ import {WfmService} from '../../_services/wfm/wfm.service';
 export class RootComponent implements OnInit, OnDestroy {
   UserMenuTrigger: boolean;
 
-  @ViewChild(MatMenu, {static: true}) UserMenu: MatMenu;
+  @ViewChild(MatMenu, {static: false}) UserMenu: MatMenu;
 
   constructor(public app: AppService, public auth: AuthService, private wfm: WfmService) {
   }

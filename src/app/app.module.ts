@@ -44,6 +44,7 @@ import {ErrorsComponent} from './_components/root/system/errors/errors.component
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import { ProcessInfoComponent } from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
+import {MatBadgeModule} from '@angular/material/badge';
 
 @NgModule({
   declarations: [
@@ -93,7 +94,8 @@ import { ProcessInfoComponent } from './_components/root/work-flow-machine/viewe
     MatCardModule,
     CodemirrorModule,
     MatAutocompleteModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatBadgeModule
   ],
   providers: [],
   bootstrap: [AppComponent]

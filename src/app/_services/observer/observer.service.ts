@@ -95,7 +95,6 @@ export class ObserverService {
   }
 
   // Удалить запись о статусе адаптера
-
   deleteAdapterHealth(service: AdapterHealth): Promise<string> {
     const DeleteAdapterHealth = new Request();
     DeleteAdapterHealth.CorrelationId = 'DeleteAdapterHealth_' + ((Math.random() * (999)).toString());

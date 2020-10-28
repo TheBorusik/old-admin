@@ -127,8 +127,16 @@ export class WfmService {
 
   // region WFM Viewer
   public MANUAL_PROCESS_DATA: ViewProcess[] = [];
+  public ManualCount: number;
+  public IDLE_PROCESS_DATA: ViewProcess[] = [];
+  public IdleCount: number;
+  public CORRUPTED_PROCESS_DATA: ViewProcess[] = [];
+  public CorruptedCount: number;
+  public COMPLETED_PROCESS_DATA: ViewProcess[] = [];
+  public CompletedCount: number;
   public ProcessView: ProcessInfo;
   public ProcessViewName: string;
+
   // endregion
 
   constructor(private ws: WebSocketService, public app: AppService) {
@@ -1006,26 +1014,60 @@ export class WfmService {
   // region WFM Viewer
 
   // Получить список мануальных процессов WFM
-  getManualProcesses(StartProcessId?, Count?: number, Filters?): Promise<ViewProcess[]> {
-    const GetManualProcesses = new Request();
-    GetManualProcesses.CorrelationId = 'GetManualProcesses_' + ((Math.random() * (999)).toString());
-    GetManualProcesses.Payload.Type = 'WFM.GetManualProcesses';
-    GetManualProcesses.Payload.Payload = {
+  getViewProcesses(Type: string, StartProcessId?, Count?: number, Filters?): Promise<ViewProcess[]> {
+    const GetViewProcesses = new Request();
+    switch (Type) {
+      case 'Manual': {
+        GetViewProcesses.CorrelationId = 'GetManualProcesses_' + ((Math.random() * (999)).toString());
+        GetViewProcesses.Payload.Type = 'WFM.GetManualProcesses';
+        break;
+      }
+      case 'Idle': {
+        GetViewProcesses.CorrelationId = 'GetIdleProcesses_' + ((Math.random() * (999)).toString());
+        GetViewProcesses.Payload.Type = 'WFM.GetIdleProcesses';
+        break;
+      }
+      case 'Corrupted': {
+        GetViewProcesses.CorrelationId = 'GetCorruptedProcesses_' + ((Math.random() * (999)).toString());
+        GetViewProcesses.Payload.Type = 'WFM.GetCorruptedProcesses';
+        break;
+      }
+      case 'Completed': {
+        GetViewProcesses.CorrelationId = 'GetCompletedProcesses_' + ((Math.random() * (999)).toString());
+        GetViewProcesses.Payload.Type = 'WFM.GetCompletedProcesses';
+        break;
+      }
+    }
+    GetViewProcesses.Payload.Payload = {
       StartProcessId,
       Count,
       Filters
-      //     public long? StartProcessId { get; set; }
-      //     public long? Count { get; set; }
-      //     public ProcessFilter[] Filters { get; set; }
     };
-    console.log(GetManualProcesses);
-    this.ws.sendMessage(GetManualProcesses, true);
+    console.log(GetViewProcesses);
+    this.ws.sendMessage(GetViewProcesses, true);
     return new Promise<ViewProcess[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetManualProcesses.CorrelationId) {
+        if (result.CorrelationId === GetViewProcesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
-            console.log(Result.TotalCount);
+            switch (Type) {
+              case 'Manual': {
+                this.ManualCount = Result.TotalCount;
+                break;
+              }
+              case 'Idle': {
+                this.IdleCount = Result.TotalCount;
+                break;
+              }
+              case 'Corrupted': {
+                this.CorruptedCount = Result.TotalCount;
+                break;
+              }
+              case 'Complete': {
+                this.CompletedCount = Result.TotalCount;
+                break;
+              }
+            }
             Result.Processes.sort((a, b) => {
               if (a.ProcessId > b.ProcessId) {
                 return 1;
@@ -1039,23 +1081,23 @@ export class WfmService {
                 item.StatusTimeStamp = new Date(item.StatusTimeStamp).toLocaleString();
                 switch (item.Priority) {
                   case 3: {
-                    item.Priority = 'Very low'
+                    item.Priority = 'Very low';
                     break;
                   }
                   case 4: {
-                    item.Priority = 'Low'
+                    item.Priority = 'Low';
                     break;
                   }
                   case 5: {
-                    item.Priority = 'Normal'
+                    item.Priority = 'Normal';
                     break;
                   }
                   case 6: {
-                    item.Priority = 'High'
+                    item.Priority = 'High';
                     break;
                   }
                   case 7: {
-                    item.Priority = 'Very high'
+                    item.Priority = 'Very high';
                     break;
                   }
                 }
@@ -1087,7 +1129,7 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp ).toLocaleString();
+              Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp).toLocaleString();
               resolve(Result.ProcessInfo);
             } else {
               reject(JSON.stringify(result.Payload, null, 4));

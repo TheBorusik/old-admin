@@ -1,8 +1,14 @@
 <div *ngIf="wfm.ProcessViewName" class="route-component wfm-configure">
-  <button (click)="goBack()" mat-button>
-    <mat-icon>arrow_back_ios</mat-icon>
-    Work Flow Machine - Viewer
-  </button>
+  <div class="component-multi-action">
+    <button (click)="goBack()" mat-button>
+      <mat-icon>arrow_back_ios</mat-icon>
+      Work Flow Machine - Viewer
+    </button>
+    <button (click)="showProcess(wfm.ProcessView)" mat-button>
+      Go to process
+      <mat-icon>arrow_forward_ios</mat-icon>
+    </button>
+  </div>
   <h1 class="component-title">
     {{wfm.ProcessViewName}}
   </h1>
@@ -14,7 +20,7 @@
     <span>{{wfm.ProcessView.CurrentStageIndex}}</span>
     <span>Elapsed: {{wfm.ProcessView.WfmElapsed}}</span>
   </div>
-  <table mat-table [dataSource]="stageDataSource" #stagesSort="matSort" matSort>
+  <table class="table-viewer-stages" mat-table [dataSource]="stageDataSource" #stagesSort="matSort" matSort>
     <!-- Index Column -->
     <ng-container matColumnDef="Index">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>Index</th>
@@ -26,17 +32,67 @@
       <td mat-cell *matCellDef="let element"> {{element['Name']}} ({{element['Type']}})</td>
     </ng-container>
     <!-- WfmElapsed Column -->
-    <ng-container matColumnDef="WfmElapsed">
+    <ng-container matColumnDef="Elapsed">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>Elapsed</th>
-      <td mat-cell *matCellDef="let element"> {{element['WfmElapsed']}} </td>
+      <td mat-cell *matCellDef="let element">
+        {{element['Elapsed'] || element['WfmElapsed']}}
+      </td>
+    </ng-container>
+    <!-- Additional Column -->
+    <ng-container matColumnDef="Additional">
+      <th mat-header-cell *matHeaderCellDef>Additional</th>
+      <td mat-cell *matCellDef="let element">
+        <button mat-button class="border-button" *ngIf="element['ContextDiff']"
+                (click)="showContext(element['ContextDiff'], element['Name'], 'Context')">
+          <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+          Context
+          <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+        </button>
+        <button mat-button class="border-button" *ngIf="element['SessionDiff']"
+                (click)="showContext(element['SessionDiff'], element['Name'], 'Session')">
+          <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+          Session
+          <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+        </button>
+        <button mat-button class="border-button" *ngIf="element['PreProcessingData']"
+                (click)="showContext(element['PreProcessingData'], element['Name'], 'Pre Processing Data')">
+          <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+          Pre Processing Data
+          <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+        </button>
+        <button mat-button class="border-button" *ngIf="element['PostProcessingData']"
+                (click)="showContext(element['PostProcessingData'], element['Name'], 'Post Processing Data')">
+          <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+          Post Processing Data
+          <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+        </button>
+        <button mat-button class="border-button" *ngIf="element['ManualControlCause']"
+                (click)="showContext(element['ManualControlCause'], element['Name'], 'Manual Control Cause')">
+          <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+          Manual Control Cause
+          <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+        </button>
+      </td>
     </ng-container>
     <!-- ProcessingStatus Column -->
     <ng-container matColumnDef="ProcessingStatus">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
       <td mat-cell *matCellDef="let element"> {{element['ProcessingStatus']}} </td>
     </ng-container>
+    <!-- Action Column -->
+    <ng-container matColumnDef="Action">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let element">
+        <button mat-icon-button disabled
+                matTooltip="Go to process"
+                matTooltipClass="full-content-tooltip primary-tooltip" (click)="showProcess(element)">
+          <mat-icon>account_tree</mat-icon>
+<!--          <mat-spinner diameter="24" *ngIf="element['Resend']"></mat-spinner>-->
+        </button>
+      </td>
+    </ng-container>
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class]="row['Type']"></tr>
   </table>
 </div>
 

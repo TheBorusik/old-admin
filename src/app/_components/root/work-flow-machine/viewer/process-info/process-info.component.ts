@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
-import {StageData, ViewProcess, WfmService} from '../../../../../_services/wfm/wfm.service';
+import {Process, StageData, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 
@@ -10,30 +10,22 @@ import {MatSort} from '@angular/material/sort';
   styleUrls: ['./process-info.component.scss']
 })
 export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
-  objectKeys = Object.keys;
   stageDataSource = new MatTableDataSource<StageData>([]);
-
   displayedColumns: string[] = [
     'Index', 'Name',
-    'WfmElapsed', 'ProcessingStatus'
+    'Elapsed', 'Additional',
+    'ProcessingStatus', 'Action'
   ];
 
-//   PreProcessingData: string,
-//   PostProcessingData: string,
-//   ContextDiff: string,
-//   SessionDiff: string,
 //   NextStageName: string,
 //   BeginTimeStamp: string,
 //   EndTimeStamp: string,
-//   Elapsed: string,
-//   WfmElapsed: string,
 //   NextStageIndex: number,
 //   PrevStageIndex: number,
 //   SubStartIndex: number,
-//   ManualControlCause: string // !!! InternalExceptionDTO ???,
 
+  @ViewChild('stagesSort', {static: false}) stagesSort: MatSort;
 
-  @ViewChild('stagesSort', {static: true}) stagesSort: MatSort;
   constructor(public app: AppService, public wfm: WfmService) {
     if (this.app.wrapper) {
       this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
@@ -46,8 +38,33 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
-    this.stageDataSource.sort = this.stagesSort;
+    if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
+
+      console.log(this.stagesSort);
+      this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
+      this.stageDataSource.sort = this.stagesSort;
+    }
+  }
+
+  showContext(context: object, title?: string, subtitle?: string) {
+    this.app.dialogue('CodeMirror', 'code',
+      title, subtitle, null, {
+        CodeMirror: JSON.stringify(context, null, 4),
+        width: '600px',
+        disableClose: false
+      });
+  }
+
+  showProcess(Process) {
+    console.log(Process);
+    const process = {
+      Name: Process.ProcessName
+    } as Process;
+    this.wfm.getProcessConfiguration(process, Process.ProcessVersion).then(result => {
+      const id = result.Name.replace(/\s/g, '') + '-' + Process.ProcessVersion;
+      this.wfm.ProcessConfigureName = result.Name + ' - ' + Process.ProcessVersion;
+      this.app.navigate('/home/wfm/configurator', id);
+    });
   }
 
   goBack() {
