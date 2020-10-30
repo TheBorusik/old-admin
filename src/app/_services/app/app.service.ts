@@ -286,6 +286,7 @@ export class AppService implements OnDestroy {
       dialog = this.dialog.open(AppDialogComponent, {
         id: type + '-dialog',
         width: additional && additional['width'] ? additional['width'] : '450px',
+        height: additional && additional['height'] ? additional['height'] : 'auto',
         autoFocus: false,
         disableClose: additional && additional['disableClose'] !== undefined ? additional['disableClose'] : true,
         hasBackdrop: true,

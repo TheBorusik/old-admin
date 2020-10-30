@@ -70,20 +70,42 @@ export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  goBack() {
+  goConfigure() {
     if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
       const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
         'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           this.app.navigate('/home/wfm/configurator/');
+          this.wfm.ProcessView = null;
           this.wfm.ProcessConfigure = null;
         }
       });
     } else {
       this.app.navigate('/home/wfm/configurator/');
+      this.wfm.ProcessView = null;
       this.wfm.ProcessConfigure = null;
     }
+  }
+
+  goViewer() {
+    this.wfm.GetProcessDetail(this.wfm.ProcessType, this.wfm.ProcessView.ProcessId, this.wfm.ProcessView.TimeStamp).then(result => {
+      if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
+        const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+          'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+            this.wfm.ProcessView = result;
+            this.app.navigate('/home/wfm/viewer', this.wfm.ProcessView.ProcessId);
+          }
+        });
+      } else {
+        this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+        this.wfm.ProcessView = result;
+        this.app.navigate('/home/wfm/viewer', this.wfm.ProcessView.ProcessId);
+      }
+    });
   }
 
   ngOnDestroy() {

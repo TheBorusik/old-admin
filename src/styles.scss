@@ -382,11 +382,11 @@ h1 {
 
   .code-mirror {
     width: 100%;
-    //height: 100%;
+    height: calc(100% - 81px);
     position: relative;
 
     .CodeMirror {
-      //height: 100%;
+      height: 100%;
     }
   }
 
@@ -747,20 +747,28 @@ h1 {
         margin: 30px 50px 10px 50px;
         height: calc(100% - 100px);
 
-        .component-multi-action {
+        .component-action {
           @include FlexBox(row, space-between, center, nowrap);
           width: 100%;
+
+          .border-button {
+            @include Button(auto, 50px, black, white, 0px);
+            padding: 0;
+            margin: 5px;
+            border: 2px solid black;
+            box-sizing: border-box;
+            font-weight: 600;
+
+            .mat-icon {
+              padding: 0;
+            }
+          }
         }
 
         .component-title {
           font-weight: bold;
           font-size: 40px;
           line-height: 55px;
-        }
-
-        .component-sub-title {
-          @include FlexBox(row, space-between, center, wrap);
-          width: 100%;
         }
 
         //.mat-tab-label {
@@ -796,6 +804,7 @@ h1 {
           .border-button {
             @include Button(320px, 50px, black, white, 0px);
             border: 2px solid black;
+            margin: 5px;
             box-sizing: border-box;
             font-weight: 600;
 

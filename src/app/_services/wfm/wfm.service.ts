@@ -39,7 +39,9 @@ export interface ViewProcess {
   Status: string,
   StatusTimeStamp: string,
   Priority: any,
-  Worker: string
+  Worker: string,
+  Cause: string,
+  TimeStamp: string
 }
 
 export interface ProcessData {
@@ -59,24 +61,12 @@ export interface StageData {
   ProcessName: string,
   ProcessVersion: string,
   Name: string,
-  Type: string, // StageType
-  //         Unknown,
-  //         Transform,
-  //         Command,
-  //         Event,
-  //         Final,
-  //         SubStart
-  ProcessingStatus: string, // StageProcessingStatus
-  //         Unknown,
-  //         Queued,
-  //         Waiting,
-  //         Processing,
-  //         Completed,
-  //         ManualControl
-  PreProcessingData: string,
-  PostProcessingData: string,
-  ContextDiff: string,
-  SessionDiff: string,
+  Type: string,
+  ProcessingStatus: string,
+  PreProcessingData: object,
+  PostProcessingData: object,
+  ContextDiff: object,
+  SessionDiff: object,
   NextStageName: string,
   BeginTimeStamp: string,
   EndTimeStamp: string,
@@ -85,7 +75,7 @@ export interface StageData {
   NextStageIndex: number,
   PrevStageIndex: number,
   SubStartIndex: number,
-  ManualControlCause: string // !!! InternalExceptionDTO ???,
+  ManualControlCause: object
 }
 
 export interface ProcessInfo {
@@ -97,17 +87,13 @@ export interface ProcessInfo {
   CurrentStageIndex: number,
   ProcessedStagesCount: number,
   Stages: StageData[],
-  Status: string // ProcessProcessingStatus
-  //         Unknown,
-  //         Queued,
-  //         Waiting,
-  //         Processing,
-  //         Completed,
-  //         ManualControl
+  Status: string,
   StatusTimestamp: string,
   RegisterTimestamp: string,
   EndTimestamp: string,
+  ManualControlCause: object,
   WfmElapsed: string,
+  TimeStamp?: string
 }
 
 @Injectable({
@@ -136,6 +122,7 @@ export class WfmService {
   public CompletedCount: number;
   public ProcessView: ProcessInfo;
   public ProcessViewName: string;
+  public ProcessType: string;
 
   // endregion
 
@@ -1014,8 +1001,13 @@ export class WfmService {
   // region WFM Viewer
 
   // Получить список мануальных процессов WFM
-  getViewProcesses(Type: string, StartProcessId?, Count?: number, Filters?): Promise<ViewProcess[]> {
+  GetViewProcesses(Type: string, StartProcessId?, Count?: number, Filters?): Promise<ViewProcess[]> {
     const GetViewProcesses = new Request();
+    GetViewProcesses.Payload.Payload = {
+      StartProcessId,
+      Count,
+      Filters
+    };
     switch (Type) {
       case 'Manual': {
         GetViewProcesses.CorrelationId = 'GetManualProcesses_' + ((Math.random() * (999)).toString());
@@ -1030,6 +1022,11 @@ export class WfmService {
       case 'Corrupted': {
         GetViewProcesses.CorrelationId = 'GetCorruptedProcesses_' + ((Math.random() * (999)).toString());
         GetViewProcesses.Payload.Type = 'WFM.GetCorruptedProcesses';
+        GetViewProcesses.Payload.Payload = {
+          TimeStamp: StartProcessId,
+          Count,
+          Filters
+        }
         break;
       }
       case 'Completed': {
@@ -1038,11 +1035,7 @@ export class WfmService {
         break;
       }
     }
-    GetViewProcesses.Payload.Payload = {
-      StartProcessId,
-      Count,
-      Filters
-    };
+
     console.log(GetViewProcesses);
     this.ws.sendMessage(GetViewProcesses, true);
     return new Promise<ViewProcess[]>((resolve, reject) => {
@@ -1050,35 +1043,49 @@ export class WfmService {
         if (result.CorrelationId === GetViewProcesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
-            switch (Type) {
-              case 'Manual': {
-                this.ManualCount = Result.TotalCount;
-                break;
+            if (ResultCode === 'Success') {
+              Result.Processes.sort((a, b) => {
+                if (a.ProcessId > b.ProcessId) {
+                  return 1;
+                }
+                if (a.ProcessId < b.ProcessId) {
+                  return -1;
+                }
+              });
+              switch (Type) {
+                case 'Manual': {
+                  this.ManualCount = Result.TotalCount;
+                  break;
+                }
+                case 'Idle': {
+                  this.IdleCount = Result.TotalCount;
+                  break;
+                }
+                case 'Corrupted': {
+                  this.CorruptedCount = Result.TotalCount;
+                  Result.Processes.sort((a, b) => {
+                    if (a.TimeStamp > b.TimeStamp) {
+                      return 1;
+                    }
+                    if (a.TimeStamp < b.TimeStamp) {
+                      return -1;
+                    }
+                  });
+                  break;
+                }
+                case 'Completed': {
+                  this.CompletedCount = Result.TotalCount;
+                  break;
+                }
               }
-              case 'Idle': {
-                this.IdleCount = Result.TotalCount;
-                break;
-              }
-              case 'Corrupted': {
-                this.CorruptedCount = Result.TotalCount;
-                break;
-              }
-              case 'Complete': {
-                this.CompletedCount = Result.TotalCount;
-                break;
-              }
-            }
-            Result.Processes.sort((a, b) => {
-              if (a.ProcessId > b.ProcessId) {
-                return 1;
-              }
-              if (a.ProcessId < b.ProcessId) {
-                return -1;
-              }
-            });
-            Result.Processes.forEach((item: ViewProcess) => {
-              if (item.StatusTimeStamp) {
-                item.StatusTimeStamp = new Date(item.StatusTimeStamp).toLocaleString();
+
+              Result.Processes.forEach((item: ViewProcess) => {
+                if (item.StatusTimeStamp) {
+                  item.StatusTimeStamp = new Date(item.StatusTimeStamp).toLocaleString();
+                }
+                if (item.TimeStamp) {
+                  item['LocalTimeStamp'] = new Date(item.TimeStamp).toLocaleString();
+                }
                 switch (item.Priority) {
                   case 3: {
                     item.Priority = 'Very low';
@@ -1101,11 +1108,11 @@ export class WfmService {
                     break;
                   }
                 }
-              }
-            });
-            resolve(Result.Processes);
-          } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+              });
+              resolve(Result.Processes);
+            } else {
+              reject(JSON.stringify(result.Payload, null, 4));
+            }
           }
           sub.unsubscribe();
         }
@@ -1114,22 +1121,64 @@ export class WfmService {
   }
 
   // Получить детальную информаию по мануальному процессу
-  GetManualDetail(ProcessId: number): Promise<ProcessInfo> {
-    const GetManualProcessDetail = new Request();
-    GetManualProcessDetail.CorrelationId = 'GetManualProcessDetail_' + ((Math.random() * (999)).toString());
-    GetManualProcessDetail.Payload.Type = 'WFM.GetManualProcessDetail';
-    GetManualProcessDetail.Payload.Payload = {
+  GetProcessDetail(Type: string, ProcessId: number, TimeStamp?: string): Promise<ProcessInfo> {
+    const GetProcessDetail = new Request();
+    GetProcessDetail.Payload.Payload = {
       ProcessId
     };
-    console.log(GetManualProcessDetail);
-    this.ws.sendMessage(GetManualProcessDetail, true);
+    switch (Type) {
+      case 'Manual': {
+        GetProcessDetail.CorrelationId = 'GetManualProcessDetail_' + ((Math.random() * (999)).toString());
+        GetProcessDetail.Payload.Type = 'WFM.GetManualProcessDetail';
+        break;
+      }
+      case 'Idle': {
+        GetProcessDetail.CorrelationId = 'GetIdleProcessDetail_' + ((Math.random() * (999)).toString());
+        GetProcessDetail.Payload.Type = 'WFM.GetIdleProcessDetail';
+        break;
+      }
+      case 'Corrupted': {
+        GetProcessDetail.CorrelationId = 'GetCorruptedProcessDetail_' + ((Math.random() * (999)).toString());
+        GetProcessDetail.Payload.Type = 'WFM.GetCorruptedProcessDetail';
+        GetProcessDetail.Payload.Payload = {
+          ProcessId,
+          TimeStamp
+        };
+        break;
+      }
+      case 'Completed': {
+        GetProcessDetail.CorrelationId = 'GetCompletedProcessDetail_' + ((Math.random() * (999)).toString());
+        GetProcessDetail.Payload.Type = 'WFM.GetCompletedProcessDetail';
+        break;
+      }
+    }
+
+    console.log(GetProcessDetail);
+    this.ws.sendMessage(GetProcessDetail, true);
     return new Promise<ProcessInfo>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetManualProcessDetail.CorrelationId) {
+        if (result.CorrelationId === GetProcessDetail.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
               Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp).toLocaleString();
+              Result.ProcessInfo.Stages.forEach((stage: StageData) => {
+                if (!stage.Elapsed) {
+                  let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
+                  let d, h, m, s;
+                  s = Math.floor(elapsed / 1000);
+                  m = Math.floor(s / 60);
+                  s = s % 60;
+                  h = Math.floor(m / 60);
+                  m = m % 60;
+                  d = Math.floor(h / 24);
+                  h = h % 24;
+                  function pad(n) {
+                    return n < 10 ? '0' + n : n;
+                  }
+                  stage.Elapsed = pad(d) + '.' + pad(h) + ':' + pad(m) + ':' + pad(s);
+                }
+              });
               resolve(Result.ProcessInfo);
             } else {
               reject(JSON.stringify(result.Payload, null, 4));

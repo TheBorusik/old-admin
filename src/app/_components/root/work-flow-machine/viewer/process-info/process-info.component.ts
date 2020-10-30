@@ -39,7 +39,6 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
-
       console.log(this.stagesSort);
       this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
       this.stageDataSource.sort = this.stagesSort;
@@ -50,13 +49,14 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
     this.app.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
         CodeMirror: JSON.stringify(context, null, 4),
-        width: '600px',
+        width: '70%',
+        height: '70%',
         disableClose: false
       });
   }
 
-  showProcess(Process) {
-    console.log(Process);
+  showProcessConfigure(Process) {
+    const self = this.wfm.ProcessView;
     const process = {
       Name: Process.ProcessName
     } as Process;
@@ -64,15 +64,20 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
       const id = result.Name.replace(/\s/g, '') + '-' + Process.ProcessVersion;
       this.wfm.ProcessConfigureName = result.Name + ' - ' + Process.ProcessVersion;
       this.app.navigate('/home/wfm/configurator', id);
+      setTimeout(() => {
+        this.wfm.ProcessView = self;
+      }, 100);
     });
   }
 
   goBack() {
     this.app.navigate('/home/wfm/viewer/');
+    this.wfm.ProcessView = null;
     this.wfm.ProcessViewName = null;
   }
 
   ngOnDestroy() {
+    this.wfm.ProcessView = null;
     this.wfm.ProcessViewName = null;
   }
 }

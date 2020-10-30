@@ -10,15 +10,21 @@ import {MatSort} from '@angular/material/sort';
   styleUrls: ['./viewer.component.scss']
 })
 export class ViewerComponent implements OnInit, AfterViewInit {
-  manualDataSource = new MatTableDataSource<ViewProcess>([]);
-  idleDataSource = new MatTableDataSource<ViewProcess>([]);
-  corruptedDataSource = new MatTableDataSource<{}>([]);
-  completedDataSource = new MatTableDataSource<{}>([]);
+  selectTab: number;
+  manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
+  idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
+  corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
+  completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
 
   displayedColumns: string[] = [
     'ProcessId', 'Name',
     'Version', 'Priority',
     'StatusTimeStamp', 'Status'
+  ];
+
+  corruptedColumns: string[] = [
+    'ProcessId', 'Cause',
+    'TimeStamp'
   ];
 
   @ViewChild('manualSort', {static: false}) manualSort: MatSort;
@@ -38,14 +44,15 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/wfm/viewer');
+    if (!this.wfm.ProcessViewName) {
+      this.app.navigate('home/wfm/viewer');
+    }
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getProcesses('Manual', false, 10);
         this.getProcesses('Idle', false, 10);
-        // this.getProcesses('Corrupted', false, 10);
-        // this.getProcesses('Completed', false, 10);
-        console.log(this.manualSort);
+        this.getProcesses('Corrupted', false, 10);
+        this.getProcesses('Completed', false, 10);
         clearInterval(interval);
       }
     }, 100);
@@ -69,11 +76,12 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         }
         case 'Corrupted': {
           if (this.wfm.CORRUPTED_PROCESS_DATA.length > 0) {
-            StartProcessId = this.wfm.CORRUPTED_PROCESS_DATA[this.wfm.CORRUPTED_PROCESS_DATA.length - 1].ProcessId;
+            StartProcessId = this.wfm.CORRUPTED_PROCESS_DATA[this.wfm.CORRUPTED_PROCESS_DATA.length - 1].TimeStamp;
+            console.log(this.wfm.CORRUPTED_PROCESS_DATA);
           }
           break;
         }
-        case 'Complete': {
+        case 'Completed': {
           if (this.wfm.COMPLETED_PROCESS_DATA.length > 0) {
             StartProcessId = this.wfm.COMPLETED_PROCESS_DATA[this.wfm.COMPLETED_PROCESS_DATA.length - 1].ProcessId;
           }
@@ -82,7 +90,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       }
     }
     this.message = 'Getting Data...';
-    this.wfm.getViewProcesses(Type, StartProcessId, Count).then(result => {
+    this.wfm.GetViewProcesses(Type, StartProcessId, Count).then(result => {
       if (result.length <= 0) {
         this.app.say('primary', 'No more entries');
         this.message = null;
@@ -95,6 +103,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
               this.wfm.MANUAL_PROCESS_DATA = result;
             }
             this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
+            console.log(this.manualSort);
             this.manualDataSource.sort = this.manualSort;
             this.message = null;
             break;
@@ -121,7 +130,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             this.message = null;
             break;
           }
-          case 'Complete': {
+          case 'Completed': {
             if (More) {
               this.wfm.COMPLETED_PROCESS_DATA = this.wfm.COMPLETED_PROCESS_DATA.concat(result);
             } else {
@@ -134,16 +143,18 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           }
         }
       }
-    }).catch(reject => {
-      this.message = 'Error: ' + reject;
+    }).catch(() => {
+      this.message = null;
     });
   }
 
-  showProcess(id: number) {
-    this.wfm.GetManualDetail(id).then(result => {
+  showProcessDetail(type: string, id: number, timeStamp?: string) {
+    this.wfm.GetProcessDetail(type, id, timeStamp).then(result => {
       if (!this.wfm.ProcessViewName) {
         this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
         this.wfm.ProcessView = result;
+        this.wfm.ProcessView.TimeStamp = timeStamp;
+        this.wfm.ProcessType = type;
         this.app.navigate('/home/wfm/viewer', id);
       }
     });

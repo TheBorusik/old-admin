@@ -23,13 +23,13 @@ export class ConfiguratorComponent implements OnInit {
   ngOnInit(): void {
     if (!this.wfm.ProcessConfigureName) {
       this.app.navigate('home/wfm/configurator');
-      const interval = setInterval(() => {
-        if (this.app.Authorized) {
-          this.getProcesses();
-          clearInterval(interval);
-        }
-      }, 100);
     }
+    const interval = setInterval(() => {
+      if (this.app.Authorized) {
+        this.getProcesses();
+        clearInterval(interval);
+      }
+    }, 100);
   }
 
   getProcesses() {

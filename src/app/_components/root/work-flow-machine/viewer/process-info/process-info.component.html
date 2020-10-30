@@ -1,22 +1,61 @@
 <div *ngIf="wfm.ProcessViewName" class="route-component wfm-configure">
-  <div class="component-multi-action">
+  <div class="component-action">
     <button (click)="goBack()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - Viewer
     </button>
-    <button (click)="showProcess(wfm.ProcessView)" mat-button>
-      Go to process
+    <button (click)="showProcessConfigure(wfm.ProcessView)" mat-button>
+      Configure process
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
   </div>
-  <h1 class="component-title">
-    {{wfm.ProcessViewName}}
-  </h1>
-  <div class="component-sub-title">
+  <div class="component-action">
+    <h1 class="component-title">
+      {{wfm.ProcessViewName}}
+    </h1>
+    <span class="delimiter"></span>
+    <button mat-button class="border-button" *ngIf="wfm.ProcessView.Data.Context"
+            (click)="showContext(wfm.ProcessView.Data.Context, wfm.ProcessView.Data.ProcessName, 'Context')">
+      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+      Context
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+    </button>
+    <button mat-button class="border-button" *ngIf="wfm.ProcessView.Data.InitObject"
+            (click)="showContext(wfm.ProcessView.Data.InitObject, wfm.ProcessView.Data.ProcessName, 'Init Object')">
+      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+      Init Object
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+    </button>
+    <button mat-button class="border-button" *ngIf="wfm.ProcessView.Data.InitSession"
+            (click)="showContext(wfm.ProcessView.Data.InitSession, wfm.ProcessView.Data.ProcessName, 'Init Session')">
+      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+      Init Session
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+    </button>
+    <button mat-button class="border-button" *ngIf="wfm.ProcessView.Data.Session"
+            (click)="showContext(wfm.ProcessView.Data.Session, wfm.ProcessView.Data.ProcessName, 'Session')">
+      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+      Session
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+    </button>
+    <button mat-button class="border-button" *ngIf="wfm.ProcessView.ManualControlCause"
+            (click)="showContext(wfm.ProcessView.ManualControlCause, wfm.ProcessView.Data.ProcessName, 'Manual Control Cause')">
+      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+      Manual Control Cause
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+    </button>
+    <button mat-button class="border-button" *ngIf="wfm.ProcessView.Data.ParentProcess"
+            (click)="showContext(wfm.ProcessView.Data.ParentProcess, wfm.ProcessView.Data.ProcessName, 'ParentProcess')">
+      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+      Parent Process
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+    </button>
+  </div>
+  <div class="component-action">
     <span>Version: {{wfm.ProcessView.ProcessVersion}}</span>
     <span>Register time: {{wfm.ProcessView.RegisterTimestamp}}</span>
   </div>
-  <div class="component-sub-title">
+  <div class="component-action">
     <span>{{wfm.ProcessView.CurrentStageIndex}}</span>
     <span>Elapsed: {{wfm.ProcessView.WfmElapsed}}</span>
   </div>
@@ -83,16 +122,16 @@
     <ng-container matColumnDef="Action">
       <th mat-header-cell *matHeaderCellDef></th>
       <td mat-cell *matCellDef="let element">
-        <button mat-icon-button disabled
-                matTooltip="Go to process"
-                matTooltipClass="full-content-tooltip primary-tooltip" (click)="showProcess(element)">
+        <button mat-icon-button *ngIf="element['ProcessName'] !== wfm.ProcessView.ProcessName"
+                matTooltip="Configure process {{element['ProcessName']}} - {{element['ProcessVersion']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip" (click)="showProcessConfigure(element)">
           <mat-icon>account_tree</mat-icon>
-<!--          <mat-spinner diameter="24" *ngIf="element['Resend']"></mat-spinner>-->
         </button>
       </td>
     </ng-container>
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class]="row['Type']"></tr>
   </table>
+
 </div>
 

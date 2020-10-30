@@ -1,8 +1,19 @@
 <div *ngIf="wfm.ProcessConfigureName && !wfm.StageConfigure" class="route-component wfm-configure">
-  <button (click)="goBack()" mat-button>
+  <button *ngIf="!wfm.ProcessView" (click)="goConfigure()" mat-button>
     <mat-icon>arrow_back_ios</mat-icon>
     Work Flow Machine - Configurator
   </button>
+  <div *ngIf="wfm.ProcessView" class="component-action">
+    <button (click)="goViewer()" mat-button>
+      <mat-icon>arrow_back_ios</mat-icon>
+      Work Flow Machine - View process id: {{wfm.ProcessView.ProcessId}}
+    </button>
+    <button (click)="goConfigure()" mat-button>
+      Work Flow Machine - Configurator
+      <mat-icon>arrow_forward_ios</mat-icon>
+    </button>
+  </div>
+
   <h1 class="component-title">
     {{wfm.ProcessConfigureName}}
   </h1>
@@ -156,7 +167,8 @@
         <mat-icon>add</mat-icon>
       </button>
       <mat-menu #stage="matMenu" xPosition="before" yPosition="above">
-        <button [disabled]="objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages).length <= 0" [matMenuTriggerFor]="copyStage"
+        <button [disabled]="objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages).length <= 0"
+                [matMenuTriggerFor]="copyStage"
                 mat-menu-item>
           <mat-icon>content_copy</mat-icon>
           Clone

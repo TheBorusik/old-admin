@@ -24,11 +24,11 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     'CorrelationId', 'OrderId', 'WfmProcessId',
     'Headers', 'Payload', 'Exception', 'Action'];
 
-  @ViewChild('wfmSort', {static: false}) wfmSort: MatSort;
-  @ViewChild('commandSort', {static: false}) commandSort: MatSort;
-  @ViewChild('eventSort', {static: false}) eventSort: MatSort;
-  @ViewChild('resultSort', {static: false}) resultSort: MatSort;
-  @ViewChild('otherSort', {static: false}) otherSort: MatSort;
+  @ViewChild('wfmSort', {static: true}) wfmSort: MatSort;
+  @ViewChild('commandSort', {static: true}) commandSort: MatSort;
+  @ViewChild('eventSort', {static: true}) eventSort: MatSort;
+  @ViewChild('resultSort', {static: true}) resultSort: MatSort;
+  @ViewChild('otherSort', {static: true}) otherSort: MatSort;
 
   message: string;
 
@@ -200,7 +200,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     this.app.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
         CodeMirror: context,
-        width: '600px',
+        width: '70%',
+        height: '70%',
         disableClose: false
       });
   }
