@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnDestroy, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
 import {WfmService} from '../../../../../_services/wfm/wfm.service';
 
@@ -7,7 +7,7 @@ import {WfmService} from '../../../../../_services/wfm/wfm.service';
   templateUrl: './process.component.html',
   styleUrls: ['./process.component.scss']
 })
-export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ProcessComponent implements AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
 
   constructor(public app: AppService, public wfm: WfmService) {
@@ -16,9 +16,6 @@ export class ProcessComponent implements OnInit, AfterViewInit, OnDestroy {
         this.wfm.linesUpdate();
       });
     }
-  }
-
-  ngOnInit(): void {
   }
 
   ngAfterViewInit() {

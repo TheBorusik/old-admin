@@ -28,6 +28,8 @@ export interface Process {
       LineType: string;
       ShowLines: boolean;
       ShowLineLabels: boolean;
+      LineIn?: string;
+      LineOut?: string;
     }
   }
 }
@@ -144,25 +146,27 @@ export class WfmService {
         if (result.CorrelationId === GetWfmProcesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
-            Result.Processes.sort((a, b) => {
-              if (a.Name > b.Name) {
-                return -1;
-              }
-              if (a.Name < b.Name) {
-                return 1;
-              }
-            });
-            Result.Processes.forEach(process => {
-              process.Versions.sort((a, b) => {
-                if (a.Version > b.Version) {
+            if (ResultCode === 'Success') {
+              Result.Processes.sort((a, b) => {
+                if (a.Name > b.Name) {
                   return -1;
                 }
-                if (a.Version < b.Version) {
+                if (a.Name < b.Name) {
                   return 1;
                 }
               });
-            });
-            resolve(Result.Processes);
+              Result.Processes.forEach(process => {
+                process.Versions.sort((a, b) => {
+                  if (a.Version > b.Version) {
+                    return -1;
+                  }
+                  if (a.Version < b.Version) {
+                    return 1;
+                  }
+                });
+              });
+              resolve(Result.Processes);
+            }
           } else {
             reject(JSON.stringify(result.Payload, null, 4));
           }
@@ -350,11 +354,13 @@ export class WfmService {
       if (result.CorrelationId === SaveWfmProcessVersion.CorrelationId) {
         if (result.Type === 'Response') {
           const {Payload: {Result, ResultCode}} = result;
-          const Mime = 'application/octet-stream';
-          const a = document.createElement('a');
-          a.href = 'data:' + Mime + ';base64,' + Result['B64Data'];
-          a.download = Process.Name + ' (' + Process.Version + ').wpd';
-          a.click();
+          if (ResultCode === 'Success') {
+            const Mime = 'application/octet-stream';
+            const a = document.createElement('a');
+            a.href = 'data:' + Mime + ';base64,' + Result['B64Data'];
+            a.download = Process.Name + ' (' + Process.Version + ').wpd';
+            a.click();
+          }
         }
         sub.unsubscribe();
       }
@@ -856,6 +862,12 @@ export class WfmService {
       if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Position) {
         this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Position = {x: 0, y: 0};
       }
+      if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.LineIn) {
+        this.ProcessConfigure.ProcessConfig.Stages[item].WebData.LineIn = 'auto';
+      }
+      if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.LineOut) {
+        this.ProcessConfigure.ProcessConfig.Stages[item].WebData.LineOut = 'auto';
+      }
       switch (this.ProcessConfigure.ProcessConfig.Stages[item].Type) {
         case 'Final' : {
           this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#F6511D';
@@ -884,7 +896,7 @@ export class WfmService {
       if (this.ProcessConfigure.ProcessConfig.StartupStageName === item) {
         this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#5CADD5';
       }
-      const regexp = RegExp('return\\s+"(.*)"', 'g');
+      const regexp = RegExp('return\\s+"(.*)"', 'g') as any;
       const script = this.ProcessConfigure.ProcessConfig.Stages[item].Script;
       if (script !== undefined) {
         this.ProcessConfigure.ProcessConfig.Stages[item].Return = new Array<string>();
@@ -909,11 +921,14 @@ export class WfmService {
     this.lineRemove();
     LeaderLine.positionByWindowResize = true;
     Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
+      console.log(this.ProcessConfigure.ProcessConfig.Stages[key]);
       if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {
         this.ProcessConfigure.ProcessConfig.Stages[key].Return.forEach(end => {
           if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
             const startColor = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color;
             const endColor = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color;
+            const lineOut = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.LineOut;
+            const lineIn = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.LineIn;
             const startObj = document.getElementById(key);
             const endObj = document.getElementById(end);
             if (startObj && endObj) {
@@ -923,6 +938,8 @@ export class WfmService {
                   endPlugColor: endColor,
                   gradient: true,
                   startPlug: 'disc',
+                  startSocket: lineOut ? lineOut : 'auto',
+                  endSocket: lineIn ? lineIn : 'auto',
                   positionByWindowResize: false,
                   dash: this.ProcessConfigure.ProcessConfig.Stages[end]['Type'] === 'Event' ? {animation: true} : false,
                   path: this.ProcessConfigure.ProcessConfig.WebData.LineType,
@@ -1026,7 +1043,7 @@ export class WfmService {
           TimeStamp: StartProcessId,
           Count,
           Filters
-        }
+        };
         break;
       }
       case 'Completed': {
@@ -1044,14 +1061,6 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              Result.Processes.sort((a, b) => {
-                if (a.ProcessId > b.ProcessId) {
-                  return 1;
-                }
-                if (a.ProcessId < b.ProcessId) {
-                  return -1;
-                }
-              });
               switch (Type) {
                 case 'Manual': {
                   this.ManualCount = Result.TotalCount;
@@ -1063,14 +1072,6 @@ export class WfmService {
                 }
                 case 'Corrupted': {
                   this.CorruptedCount = Result.TotalCount;
-                  Result.Processes.sort((a, b) => {
-                    if (a.TimeStamp > b.TimeStamp) {
-                      return 1;
-                    }
-                    if (a.TimeStamp < b.TimeStamp) {
-                      return -1;
-                    }
-                  });
                   break;
                 }
                 case 'Completed': {
@@ -1173,9 +1174,11 @@ export class WfmService {
                   m = m % 60;
                   d = Math.floor(h / 24);
                   h = h % 24;
+
                   function pad(n) {
                     return n < 10 ? '0' + n : n;
                   }
+
                   stage.Elapsed = pad(d) + '.' + pad(h) + ':' + pad(m) + ':' + pad(s);
                 }
               });

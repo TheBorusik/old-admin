@@ -107,10 +107,85 @@
               <mat-icon color="primary">content_copy</mat-icon>
               Clone Stage
             </button>
+            <button mat-menu-item [matMenuTriggerFor]="stageLine"
+                    [disabled]="!wfm.ProcessConfigure.ProcessConfig.WebData.ShowLines">
+              <mat-icon color="primary">alt_route</mat-icon>
+              Direction lines
+            </button>
             <button (click)="removeStage(stage)" [disabled]="wfm.ProcessConfigure.Locked"
                     mat-menu-item>
               <mat-icon color="warn">delete_forever</mat-icon>
               Delete Stage
+            </button>
+          </mat-menu>
+
+          <mat-menu #stageLine="matMenu">
+            <button mat-menu-item [matMenuTriggerFor]="lineIn">Incoming</button>
+            <button mat-menu-item [matMenuTriggerFor]="lineOut"
+                    *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] !== 'Final'">Outgoing</button>
+          </mat-menu>
+          <mat-menu #lineIn="matMenu">
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] = 'auto';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] === 'auto'">
+              Auto
+            </button>
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] = 'top';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] === 'top'">
+              Top
+            </button>
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] = 'right';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] === 'right'">
+              Right
+            </button>
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] = 'bottom';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] === 'bottom'">
+              Bottom
+            </button>
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] = 'left';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineIn'] === 'left'">
+              Left
+            </button>
+          </mat-menu>
+          <mat-menu #lineOut="matMenu">
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] = 'auto';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] === 'auto'">
+              Auto
+            </button>
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] = 'top';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] === 'top'">
+              Top
+            </button>
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] = 'right';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] === 'right'">
+              Right
+            </button>
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] = 'bottom';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] === 'bottom'">
+              Bottom
+            </button>
+            <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;
+                    wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] = 'left';
+                    wfm.lineCreate();"
+                    [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['LineOut'] === 'left'">
+              Left
             </button>
           </mat-menu>
           <span (click)="wfm.editStage(stage); wfm.ProcessConfigure['Saved'] = false;" class="stage-name"

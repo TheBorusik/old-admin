@@ -98,7 +98,8 @@
               {{stage}}
             </mat-option>
           </mat-select>
-          <mat-hint *ngIf="EventForm.get('NextStageName').value">
+          <mat-hint *ngIf="EventForm.get('NextStageName').value &&
+          wfm.ProcessConfigure.ProcessConfig.Stages[EventForm.get('NextStageName').value]">
             {{wfm.ProcessConfigure.ProcessConfig.Stages[EventForm.get('NextStageName').value]['Type']}}
           </mat-hint>
           <mat-error *ngIf="EventForm.get('NextStageName').hasError('required')">
