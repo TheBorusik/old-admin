@@ -1,8 +1,9 @@
-import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, Inject, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
 import {Process, StageData, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
+import {ViewerComponent} from '../viewer.component';
 
 @Component({
   selector: 'app-process-info',
@@ -24,7 +25,7 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
 //   PrevStageIndex: number,
 //   SubStartIndex: number,
 
-  constructor(public app: AppService, public wfm: WfmService) {
+  constructor(@Inject(ViewerComponent) public viewer: ViewerComponent, public app: AppService, public wfm: WfmService) {
     if (this.app.wrapper) {
       this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
         this.wfm.linesUpdate();

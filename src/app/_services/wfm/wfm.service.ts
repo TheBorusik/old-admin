@@ -1201,5 +1201,32 @@ export class WfmService {
     });
   }
 
+  RestartProcess(ProcessId: number, StageIndex: number): Promise<string> {
+    const RestartProcess = new Request();
+    RestartProcess.CorrelationId = 'RestartWfmProcess' + ((Math.random() * (999)).toString());
+    RestartProcess.Payload.Type = 'WFM.RestartProcess';
+    RestartProcess.Payload.Payload = {
+      ProcessId, StageIndex
+    };
+    console.log(RestartProcess);
+    this.ws.sendMessage(RestartProcess, true);
+    return new Promise<string>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === RestartProcess.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              this.app.say('primary', ResultCode);
+              resolve(ResultCode);
+            } else {
+              reject(JSON.stringify(result.Payload.Error, null, 4));
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
   // endregion
 }

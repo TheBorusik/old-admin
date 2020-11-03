@@ -63,6 +63,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   FormGroup(index): FormGroup {
     return this.ProcessFilter.get([index]) as FormGroup;
   }
+
   // endregion
 
   constructor(public app: AppService, public wfm: WfmService, public formBuilder: FormBuilder) {
@@ -75,8 +76,8 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       ProcessFilter: this.formBuilder.array([])
     });
     this.wfm.ProcessFilters.forEach(item => {
-      this.addFilterTab(item.FieldName, item.ComparisonOperator, item.Values.join())
-    })
+      this.addFilterTab(item.FieldName, item.ComparisonOperator, item.Values.join());
+    });
   }
 
   ngAfterViewInit() {
@@ -84,7 +85,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       this.app.navigate('home/wfm/viewer');
     }
     if (this.wfm.ProcessFilters.length > 0) {
-      this.message = 'Filter data displayed'
+      this.message = 'Filter data displayed';
     }
     if (!this.wfm.viewerSelectTab) {
       const interval = setInterval(() => {
@@ -187,7 +188,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         }
       }
       if (this.wfm.ProcessFilters.length > 0) {
-        this.message = 'Filter data displayed'
+        this.message = 'Filter data displayed';
       }
     }).catch(() => {
       this.message = null;
@@ -204,6 +205,29 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         this.wfm.ProcessType = type;
         this.app.navigate('/home/wfm/viewer', id);
       }
+    });
+  }
+
+  restartProcess(index) {
+    this.wfm.RestartProcess(this.wfm.ProcessView.ProcessId, index).then(result => {
+      if (result === 'Success') {
+        switch (this.wfm.viewerSelectTab) {
+          case 'Manual' : {
+            this.wfm.MANUAL_PROCESS_DATA.forEach((item, i) => {
+              if (item.ProcessId === this.wfm.ProcessView.ProcessId) {
+                this.wfm.MANUAL_PROCESS_DATA.splice(i, 1);
+              }
+            });
+            this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
+            this.manualDataSource.sort = this.manualSort;
+          }
+        }
+        this.app.navigate('/home/wfm/viewer/');
+        this.wfm.ProcessView = null;
+        this.wfm.ProcessViewName = null;
+      }
+    }).catch(reject => {
+      this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
     });
   }
 
