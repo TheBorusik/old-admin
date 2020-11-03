@@ -127,8 +127,8 @@
   <div class="code-container" style="height: calc(100% - 115px)">
     <span class="code-title">
     <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-    {{subtitle}}
-    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+      {{subtitle}}
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
   </span>
     <div class="code-mirror">
       <ngx-codemirror #codeEditor
@@ -143,7 +143,7 @@
                     }"
                       id="codeEditor">
       </ngx-codemirror>
-</div>
+    </div>
     <div class="script-action">
       <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
       <span class="delimiter"></span>

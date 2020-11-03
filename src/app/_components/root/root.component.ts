@@ -23,7 +23,6 @@ export class RootComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    console.log(this.app.Login, this.app.TokenId, this.app.HOTPKey);
     if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
       this.app.clearSession();
     } else if (!this.app.Authorized) {

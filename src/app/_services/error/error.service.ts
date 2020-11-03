@@ -66,11 +66,10 @@ export class ErrorService implements OnDestroy {
             }
           },
           complete: () => {
-            console.log('warn', 'Message listen complete!');
+            this.app.log('warn', 'Message listen complete!');
           }
         });
         clearInterval(interval);
-        console.log('ErrorService init');
       }
     }, 100);
   }

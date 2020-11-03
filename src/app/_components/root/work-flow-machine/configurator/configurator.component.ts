@@ -68,7 +68,6 @@ export class ConfiguratorComponent implements OnInit {
         const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
         let canCreate = true;
         this.wfm.PROCESSES_DATA.forEach(item => {
-          console.log(item.Name, Name);
           if (item.Name === Name) {
             canCreate = false;
           }

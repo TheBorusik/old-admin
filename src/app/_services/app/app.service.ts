@@ -118,7 +118,7 @@ export class AppService implements OnDestroy {
       if (id) {
         this.DeviceId = id;
         clearInterval(interval);
-        this.log('h3', 'DeviceId: ' + this.DeviceId);
+        this.log('bold', 'DeviceId: ' + this.DeviceId);
       }
     }, 100);
   }
@@ -204,10 +204,9 @@ export class AppService implements OnDestroy {
     el.select();
     try {
       document.execCommand('copy');
-      console.log('Copying text ' + copyData);
       this.say('primary', 'Copied to clipboard');
     } catch (err) {
-      console.log('Oops, unable to copy');
+      // TODO Catch error
     }
     document.body.removeChild(el);
   }
@@ -216,15 +215,15 @@ export class AppService implements OnDestroy {
   log(type?: string, message?: string, object?: object) {
     switch (type) {
       case 'Warn' : {
-        console.warn('%c%s', this.consoleStyles.warn, message ? message : '', object ? object : '-');
+        console.warn('%c%s', this.consoleStyles.warn, message ? message : '', object ? object : '');
         break;
       }
       case 'Error' : {
-        console.error('%c%s', this.consoleStyles.error, message ? message : '', object ? object : '-');
+        console.error('%c%s', this.consoleStyles.error, message ? message : '', object ? object : '');
         break;
       }
       default : {
-        console.log('%c%s', this.consoleStyles[type], message ? message : '', object ? object : '-');
+        console.log('%c%s', this.consoleStyles[type], message ? message : '', object ? object : '');
         break;
       }
     }
@@ -377,7 +376,6 @@ export class AppService implements OnDestroy {
       const fileList = new Array<HandlerFile>();
       Object.keys(files).forEach(file => {
         const reader = new FileReader();
-        console.log(files[file]);
         reader.readAsDataURL(files[file]);
         reader.onload = () => {
           fileList.push({

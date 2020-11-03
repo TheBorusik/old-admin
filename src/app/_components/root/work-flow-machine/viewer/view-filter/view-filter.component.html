@@ -1,6 +1,7 @@
-<div class="filter-menu" [class]="viewer.showFilters? 'slideInUp' : 'slideOutDown'">
-  <div class="filter-title" (click)="viewer.showFilters = !viewer.showFilters;">
-    <span matBadge="{{viewer.wfm.ProcessFilters.length <= 0 ? null : viewer.wfm.ProcessFilters.length}}" matBadgeColor="primary"
+<div [class]="viewer.showFilters? 'slideInUp' : 'slideOutDown'" class="filter-menu">
+  <div (click)="viewer.showFilters = !viewer.showFilters;" class="filter-title">
+    <span matBadge="{{viewer.wfm.ProcessFilters.length <= 0 ? null : viewer.wfm.ProcessFilters.length}}"
+          matBadgeColor="primary"
           matBadgeOverlap="false">Filters</span>
     <span class="delimiter"></span>
     <mat-icon>{{viewer.showFilters ? 'keyboard_arrow_down' : 'keyboard_arrow_up'}}</mat-icon>
@@ -12,7 +13,8 @@
           <mat-icon>add</mat-icon>
         </ng-template>
         <div class="filter-fields">
-          <button class="field-button" mat-button *ngFor="let fieldName of viewer.fields" (click)="viewer.addFilterTab(fieldName)">
+          <button (click)="viewer.addFilterTab(fieldName)" *ngFor="let fieldName of viewer.fields" class="field-button"
+                  mat-button>
             {{fieldName}}
           </button>
         </div>
@@ -21,9 +23,9 @@
                [label]="ProcessFilter.value['FieldName']">
         <ng-template matTabLabel>
           <span>{{ProcessFilter.value['FieldName']}}</span>
-          <button mat-icon-button
+          <button (click)="viewer.removeTab(i)"
                   class="delete-tab-button"
-                  (click)="viewer.removeTab(i)">
+                  mat-icon-button>
             <mat-icon>clear</mat-icon>
           </button>
         </ng-template>
@@ -58,8 +60,8 @@
             </mat-error>
           </mat-form-field>
           <div class="filter-action">
-            <button mat-button (click)="viewer.submit()">Success</button>
-            <button mat-button (click)="viewer.clear()">Clear</button>
+            <button (click)="viewer.submit()" mat-button>Success</button>
+            <button (click)="viewer.clear()" mat-button>Clear</button>
           </div>
         </form>
       </mat-tab>

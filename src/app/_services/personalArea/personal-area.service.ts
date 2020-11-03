@@ -19,17 +19,18 @@ export class PersonalAreaService {
       DateFrom,
       DateTo
     };
-    console.log(DebitCurrentActivities);
     this.ws.sendMessage(DebitCurrentActivities, true);
     return new Promise<Object>(resolve => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === DebitCurrentActivities.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
-            Result.Orders.forEach(item => {
-              item.DateTime = new Date(item.DateTime).toLocaleString();
-            });
-            resolve(Result);
+            if (ResultCode === 'Success') {
+              Result.Orders.forEach(item => {
+                item.DateTime = new Date(item.DateTime).toLocaleString();
+              });
+              resolve(Result);
+            }
           }
           sub.unsubscribe();
         }
@@ -47,17 +48,18 @@ export class PersonalAreaService {
       DateFrom,
       DateTo
     };
-    console.log(DebitOrders);
     this.ws.sendMessage(DebitOrders, true);
     return new Promise<Object>(resolve => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === DebitOrders.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
-            Result.Orders.forEach(item => {
-              item.DateTime = new Date(item.DateTime).toLocaleString();
-            });
-            resolve(Result);
+            if (ResultCode === 'Success') {
+              Result.Orders.forEach(item => {
+                item.DateTime = new Date(item.DateTime).toLocaleString();
+              });
+              resolve(Result);
+            }
           }
           sub.unsubscribe();
         }

@@ -17,7 +17,6 @@
 <script id="fp_script">
   const fingerprintReport = function () {
     Fingerprint2.get(function (components) {
-      // console.log(components);
       document.querySelector("#fp").textContent = Fingerprint2.x64hash128(components.map(function (pair) {
         return pair.value
       }).join(), 31);

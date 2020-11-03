@@ -148,7 +148,6 @@ export class WfmService {
     GetWfmProcesses.CorrelationId = 'GetWfmProcesses_' + ((Math.random() * (999)).toString());
     GetWfmProcesses.Payload.Type = 'WFM.GetProcesses';
     GetWfmProcesses.Payload.Payload = {};
-    console.log(GetWfmProcesses);
     this.ws.sendMessage(GetWfmProcesses, true);
     return new Promise<Process[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -193,7 +192,6 @@ export class WfmService {
     getWfmProcessConfiguration.Payload.Payload = {
       Name: Process.Name, Version
     };
-    console.log(getWfmProcessConfiguration);
     this.ws.sendMessage(getWfmProcessConfiguration, true);
     return new Promise<Process>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -230,7 +228,6 @@ export class WfmService {
     SetProcessDefaultVersion.Payload.Payload = {
       Name, Version
     };
-    console.log(SetProcessDefaultVersion);
     this.ws.sendMessage(SetProcessDefaultVersion, true);
     return new Promise<string>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -255,7 +252,6 @@ export class WfmService {
     EnableWfmProcesses.Payload.Payload = {
       Name, Version, Enable
     };
-    console.log(EnableWfmProcesses);
     this.ws.sendMessage(EnableWfmProcesses, true);
     return new Promise<string>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -280,7 +276,6 @@ export class WfmService {
     LockWfmProcesses.Payload.Payload = {
       Name, Version
     };
-    console.log(LockWfmProcesses);
     this.ws.sendMessage(LockWfmProcesses, true);
     return new Promise<string>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -305,7 +300,6 @@ export class WfmService {
     UnLockWfmProcessVersion.Payload.Payload = {
       Name, Version
     };
-    console.log(UnLockWfmProcessVersion);
     this.ws.sendMessage(UnLockWfmProcessVersion, true);
     return new Promise<string>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -330,7 +324,6 @@ export class WfmService {
     SetWfmProcessDescription.Payload.Payload = {
       Name, Description
     };
-    console.log(SetWfmProcessDescription);
     this.ws.sendMessage(SetWfmProcessDescription, true);
     return new Promise<string>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -357,7 +350,6 @@ export class WfmService {
       Version: Process.Version,
       ProcessConfig: Process.ProcessConfig
     };
-    console.log(SaveWfmProcessVersion);
     this.ws.sendMessage(SaveWfmProcessVersion, true);
     const sub = this.ws.message.subscribe(result => {
       if (result.CorrelationId === SaveWfmProcessVersion.CorrelationId) {
@@ -385,7 +377,6 @@ export class WfmService {
       LoadProcessVersion.Payload.Payload = {
         B64Data: fileList[0]['Body']
       };
-      console.log(LoadProcessVersion);
       this.ws.sendMessage(LoadProcessVersion, true);
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === LoadProcessVersion.CorrelationId) {
@@ -474,7 +465,6 @@ export class WfmService {
       ProcessConfig: Process.ProcessConfig,
       LastModifyTimeStamp: Process.ModifyTimeStamp
     };
-    console.log(StoreWfmProcessVersion);
     return new Promise<string>((resolve, reject) => {
       this.ws.sendMessage(StoreWfmProcessVersion, true);
       const sub = this.ws.message.subscribe(result => {
@@ -510,7 +500,6 @@ export class WfmService {
     CreateProcess.Payload.Payload = {
       Name, Description
     };
-    console.log(CreateProcess);
     this.ws.sendMessage(CreateProcess, true);
     return new Promise<string>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -538,7 +527,6 @@ export class WfmService {
     CreateProcessVersion.Payload.Payload = {
       Name, Version
     };
-    console.log(CreateProcessVersion);
     this.ws.sendMessage(CreateProcessVersion, true);
     return new Promise<ProcessVersion>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -599,7 +587,6 @@ export class WfmService {
     RemoveProcess.Payload.Payload = {
       Name
     };
-    console.log(RemoveProcess);
     this.ws.sendMessage(RemoveProcess, true);
     return new Promise<string>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -624,7 +611,6 @@ export class WfmService {
     RemoveProcessVersion.Payload.Payload = {
       Name, Version
     };
-    console.log(RemoveProcessVersion);
     this.ws.sendMessage(RemoveProcessVersion, true);
     return new Promise<string>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -649,7 +635,6 @@ export class WfmService {
     ValidateScript.Payload.Payload = {
       ScriptType, Text
     };
-    console.log(ValidateScript);
     this.ws.sendMessage(ValidateScript, true);
     const sub = this.ws.message.subscribe(result => {
       if (result.CorrelationId === ValidateScript.CorrelationId) {
@@ -677,7 +662,6 @@ export class WfmService {
       ProcessConfig: Process.ProcessConfig,
       LastModifyTimeStamp: Process.ModifyTimeStamp
     };
-    console.log(validateProcess);
     this.ws.sendMessage(validateProcess, true);
     const sub = this.ws.message.subscribe(result => {
       if (result.CorrelationId === validateProcess.CorrelationId) {
@@ -841,7 +825,6 @@ export class WfmService {
 
   // редактировать шаг проесса
   editStage(stage: string) {
-    console.log(this.ProcessConfigure.ProcessConfig.Stages[stage]);
     this.StageConfigure = stage;
     this.Stage = this.ProcessConfigure.ProcessConfig.Stages[stage];
     this.app.navigate('/home/wfm/configurator/' + this.ProcessConfigureName.replace(/\s/g, '') + '/stage', stage);
@@ -1003,7 +986,6 @@ export class WfmService {
   // Обновить позицию шага
   setStagePosition(key, config) {
     const offsetX = document.getElementById('boundary').offsetWidth - 220;
-    console.log(offsetX, config.ProcessConfig.Stages[key].WebData.Position.x);
     const element = document.getElementById(key);
     const values = element.style.transform.split(/\w+\(|\);?/);
     if (!values[1] || !values[1].length) {
@@ -1018,7 +1000,6 @@ export class WfmService {
         y: Number(transform[1].replace('px', ''))
       };
     }
-    console.log(config.ProcessConfig.Stages[key].WebData.Position);
   }
 
   // endregion
@@ -1060,7 +1041,6 @@ export class WfmService {
         break;
       }
     }
-    console.log(GetViewProcesses);
     this.ws.sendMessage(GetViewProcesses, true);
     return new Promise<ViewProcess[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -1161,8 +1141,6 @@ export class WfmService {
         break;
       }
     }
-
-    console.log(GetProcessDetail);
     this.ws.sendMessage(GetProcessDetail, true);
     return new Promise<ProcessInfo>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -1208,7 +1186,6 @@ export class WfmService {
     RestartProcess.Payload.Payload = {
       ProcessId, StageIndex
     };
-    console.log(RestartProcess);
     this.ws.sendMessage(RestartProcess, true);
     return new Promise<string>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {

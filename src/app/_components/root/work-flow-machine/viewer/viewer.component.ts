@@ -56,19 +56,19 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   ];
   selectedTab: number;
 
+  // endregion
+
+  constructor(public app: AppService, public wfm: WfmService, public formBuilder: FormBuilder) {
+    this.app.MenuActive = 'wfm';
+    this.app.MenuActiveItem = 'viewer';
+  }
+
   get ProcessFilter(): FormArray {
     return this.processFilterFormGroup.get('ProcessFilter') as FormArray;
   }
 
   FormGroup(index): FormGroup {
     return this.ProcessFilter.get([index]) as FormGroup;
-  }
-
-  // endregion
-
-  constructor(public app: AppService, public wfm: WfmService, public formBuilder: FormBuilder) {
-    this.app.MenuActive = 'wfm';
-    this.app.MenuActiveItem = 'viewer';
   }
 
   ngOnInit() {
@@ -121,7 +121,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         case 'Corrupted': {
           if (this.wfm.CORRUPTED_PROCESS_DATA.length > 0) {
             StartProcessId = this.wfm.CORRUPTED_PROCESS_DATA[this.wfm.CORRUPTED_PROCESS_DATA.length - 1].TimeStamp;
-            console.log(this.wfm.CORRUPTED_PROCESS_DATA);
           }
           break;
         }
@@ -147,7 +146,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
               this.wfm.MANUAL_PROCESS_DATA = result;
             }
             this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
-            console.log(this.manualSort);
             this.manualDataSource.sort = this.manualSort;
             this.message = null;
             break;

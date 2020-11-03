@@ -101,7 +101,6 @@ export class AuthService {
             DeviceId: this.app.DeviceId,
             PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
           };
-          console.log(reAuthMessage);
           const reAuth = this.ws.message.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
               if (data.Type === 'ReAuthResult') {

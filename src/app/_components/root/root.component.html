@@ -18,14 +18,14 @@
         <mat-icon>miscellaneous_services</mat-icon>
         <span *ngIf="!app.collapsedMenu">Adapters</span>
       </button>
-<!--      <button (click)="navigation('/home/system/command_tester', 'system', 'tester')"-->
-<!--              [class.active]="app.MenuActiveItem === 'tester'"-->
-<!--              color="accent"-->
-<!--              mat-flat-button>-->
-<!--        <span *ngIf="app.MenuActiveItem === 'tester'" class="marker"></span>-->
-<!--        <mat-icon>nat</mat-icon>-->
-<!--        <span *ngIf="!app.collapsedMenu">Command Tester</span>-->
-<!--      </button>-->
+      <!--      <button (click)="navigation('/home/system/command_tester', 'system', 'tester')"-->
+      <!--              [class.active]="app.MenuActiveItem === 'tester'"-->
+      <!--              color="accent"-->
+      <!--              mat-flat-button>-->
+      <!--        <span *ngIf="app.MenuActiveItem === 'tester'" class="marker"></span>-->
+      <!--        <mat-icon>nat</mat-icon>-->
+      <!--        <span *ngIf="!app.collapsedMenu">Command Tester</span>-->
+      <!--      </button>-->
       <button (click)="navigation('/home/system/errors', 'system', 'errors')"
               [class.active]="app.MenuActiveItem === 'errors'" color="accent"
               mat-flat-button>
@@ -67,8 +67,8 @@
   </mat-drawer>
   <mat-drawer-content #wrapper class="main-side-drawer">
     <div class="header">
-      <button mat-icon-button (click)="drawer.toggle()">
-        <mat-icon>{{drawer.opened? 'menu_open' : 'menu'}}</mat-icon>
+      <button (click)="drawer.toggle()" mat-icon-button>
+        <mat-icon>{{drawer.opened ? 'menu_open' : 'menu'}}</mat-icon>
       </button>
       <span class="delimiter"></span>
       <div (click)="UserMenuTrigger = !UserMenuTrigger" (mouseenter)="UserMenuTrigger = true" class="round-icon">

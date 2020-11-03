@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { ProcessInfoComponent } from './process-info.component';
+import {ProcessInfoComponent} from './process-info.component';
 
 describe('ProcessInfoComponent', () => {
   let component: ProcessInfoComponent;
@@ -8,9 +8,9 @@ describe('ProcessInfoComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ProcessInfoComponent ]
+      declarations: [ProcessInfoComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

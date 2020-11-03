@@ -20,7 +20,7 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>save_alt</mat-icon>
     </button>
-    <h4 class="data-message" *ngIf="message">{{message}}</h4>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <span class="delimiter"></span>
     <button (click)="accordion.openAll()" [disabled]="dataSource.data.length <= 0"
             mat-button>
@@ -41,12 +41,12 @@
         </mat-panel-title>
         <mat-panel-description>
           <label for="ProcessDescription_ + {{process.Name}}"></label>
-          <input [(ngModel)]="process.Description"
-                 (click)="$event.stopPropagation()"
-                 (keyup)="$event.stopPropagation()"
+          <input (click)="$event.stopPropagation()"
                  (keydown)="$event.stopPropagation()"
                  (keypress)="$event.stopPropagation()"
+                 (keyup)="$event.stopPropagation()"
                  (ngModelChange)="wfm.setProcessDescription(process.Name, $event)"
+                 [(ngModel)]="process.Description"
                  autocapitalize="off"
                  id="ProcessDescription_ + {{process.Name}}"
                  matInput>
