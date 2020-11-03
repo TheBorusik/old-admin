@@ -39,11 +39,11 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       if (this.app.Authorized) {
         this.getServices();
         this.dataSource.sort = this.sort;
-        this.dataSource.sort.sort({id: 'LastStateUpdateTime', start: 'asc', disableClear: false});
-        setTimeout(() => {
-          const sort = document.getElementsByClassName('mat-sort-header-sorted')[0] as HTMLElement;
-          sort.click();
-        }, 100);
+        // this.dataSource.sort.sort({id: 'LastStateUpdateTime', start: 'asc', disableClear: false});
+        // setTimeout(() => {
+        //   const sort = document.getElementsByClassName('mat-sort-header-sorted')[0] as HTMLElement;
+        //   sort.click();
+        // }, 100);
         clearInterval(interval);
       }
     }, 100);

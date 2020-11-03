@@ -56,24 +56,27 @@
     <span>Register time: {{wfm.ProcessView.RegisterTimestamp}}</span>
   </div>
   <div class="component-action">
-    <span>{{wfm.ProcessView.CurrentStageIndex}}</span>
-    <span>Elapsed: {{wfm.ProcessView.WfmElapsed}}</span>
+    <span></span>
+    <span *ngIf="wfm.ProcessView.WfmElapsed">Elapsed: {{wfm.ProcessView.WfmElapsed}}</span>
   </div>
-  <table class="table-viewer-stages" mat-table [dataSource]="stageDataSource" #stagesSort="matSort" matSort>
+  <table class="table-viewer-stages" mat-table [dataSource]="stageDataSource" >
     <!-- Index Column -->
     <ng-container matColumnDef="Index">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Index</th>
-      <td mat-cell *matCellDef="let element"> {{element['Index']}} </td>
+      <th mat-header-cell *matHeaderCellDef>Index</th>
+      <td mat-cell *matCellDef="let element" matTooltip="{{element['Index']}}" matTooltipPosition="left"
+          matTooltipClass="full-content-tooltip primary-tooltip"> {{element['Index']}} </td>
     </ng-container>
     <!-- Name Column -->
     <ng-container matColumnDef="Name">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name (Type)</th>
-      <td mat-cell *matCellDef="let element"> {{element['Name']}} ({{element['Type']}})</td>
+      <th mat-header-cell *matHeaderCellDef>Name (Type)</th>
+      <td mat-cell *matCellDef="let element" matTooltip="{{element['Name']}} ({{element['Type']}})" matTooltipPosition="left"
+          matTooltipClass="full-content-tooltip primary-tooltip"> {{element['Name']}} ({{element['Type']}})</td>
     </ng-container>
     <!-- WfmElapsed Column -->
     <ng-container matColumnDef="Elapsed">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Elapsed</th>
-      <td mat-cell *matCellDef="let element">
+      <th mat-header-cell *matHeaderCellDef>Elapsed</th>
+      <td mat-cell *matCellDef="let element" matTooltip="{{element['Elapsed'] || element['WfmElapsed']}}" matTooltipPosition="left"
+          matTooltipClass="full-content-tooltip primary-tooltip">
         {{element['Elapsed'] || element['WfmElapsed']}}
       </td>
     </ng-container>
@@ -115,8 +118,9 @@
     </ng-container>
     <!-- ProcessingStatus Column -->
     <ng-container matColumnDef="ProcessingStatus">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
-      <td mat-cell *matCellDef="let element"> {{element['ProcessingStatus']}} </td>
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let element" matTooltip="{{element['StagePost']}}" matTooltipPosition="left"
+          matTooltipClass="full-content-tooltip primary-tooltip"> {{element['StagePost']}} </td>
     </ng-container>
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
@@ -132,6 +136,7 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class]="row['Type']"></tr>
   </table>
+  <h4 class="data-message" *ngIf="stageDataSource.data.length <= 0">No data on stages</h4>
   <div class="tab-content-action">
   </div>
 </div>

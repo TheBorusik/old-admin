@@ -31,6 +31,11 @@ export class ErrorService implements OnDestroy {
                   this.app.clearSession();
                   break;
                 }
+                case 'InvalidRequest': {
+                  this.app.log('Warn', data.Payload.Message);
+                  // this.app.clearSession();
+                  break;
+                }
                 case 'InvalidUserNameOrPassword': {
                   // this.app.log('Warn', 'Invalid Login Or Password');
                   this.app.say('warn', 'Invalid Login Or Password', 5, undefined, 'right');

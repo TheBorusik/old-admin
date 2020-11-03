@@ -43,8 +43,9 @@ import {CommandTesterComponent} from './_components/root/system/command-tester/c
 import {ErrorsComponent} from './_components/root/system/errors/errors.component';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-import { ProcessInfoComponent } from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
+import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
 import {MatBadgeModule} from '@angular/material/badge';
+import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/view-filter/view-filter.component';
 
 @NgModule({
   declarations: [
@@ -65,6 +66,7 @@ import {MatBadgeModule} from '@angular/material/badge';
     CommandTesterComponent,
     ErrorsComponent,
     ProcessInfoComponent,
+    ViewFilterComponent
   ],
   imports: [
     BrowserModule,

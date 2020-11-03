@@ -20,6 +20,7 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>save_alt</mat-icon>
     </button>
+    <h4 class="data-message" *ngIf="message">{{message}}</h4>
     <span class="delimiter"></span>
     <button (click)="accordion.openAll()" [disabled]="dataSource.data.length <= 0"
             mat-button>
@@ -106,7 +107,6 @@
         <mat-icon>add</mat-icon>
       </button>
     </div>
-    <h4 *ngIf="message">{{message}}</h4>
   </mat-accordion>
 </div>
 <router-outlet></router-outlet>

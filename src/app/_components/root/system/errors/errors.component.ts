@@ -229,7 +229,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     const dialog = this.app.dialogue('EditCodeMirror', 'launch',
       title, 'Payload', null, {
         CodeMirror: Result ? Result : JSON.stringify(JSON.parse(element.Payload).Payload.Payload, null, 4),
-        width: '600px',
+        width: '70%',
+        height: '70%',
         Submit: 'Resend Data'
       });
     dialog.afterClosed().subscribe(() => {
@@ -265,7 +266,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     const dialog = this.app.dialogue('EditCodeMirror', 'gavel',
       title, 'CommandResult', null, {
         CodeMirror: Result ? Result : JSON.stringify({Result: {}, Error: {}, ResultCode: ''}, null, 4),
-        width: '600px',
+        width: '70%',
+        height: '70%',
         Submit: 'Send Result'
       });
     dialog.afterClosed().subscribe(() => {

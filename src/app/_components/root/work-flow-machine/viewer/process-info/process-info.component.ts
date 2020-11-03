@@ -24,8 +24,6 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
 //   PrevStageIndex: number,
 //   SubStartIndex: number,
 
-  @ViewChild('stagesSort', {static: false}) stagesSort: MatSort;
-
   constructor(public app: AppService, public wfm: WfmService) {
     if (this.app.wrapper) {
       this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
@@ -35,14 +33,15 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
+      this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
+    }
   }
 
   ngAfterViewInit() {
-    if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
-      console.log(this.stagesSort);
-      this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
-      this.stageDataSource.sort = this.stagesSort;
-    }
+    // if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
+    //   this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
+    // }
   }
 
   showContext(context: object, title?: string, subtitle?: string) {

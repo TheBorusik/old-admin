@@ -13,11 +13,12 @@
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
   </div>
-
-  <h1 class="component-title">
-    {{wfm.ProcessConfigureName}}
-  </h1>
-
+  <div class="component-action">
+    <h1 class="component-title">
+      {{wfm.ProcessConfigureName}}
+    </h1>
+    <span class="delimiter"></span>
+  </div>
   <div class="process-container">
     <div class="boundary" id="boundary">
       <div class="boundary-action">
@@ -122,7 +123,8 @@
           <mat-menu #stageLine="matMenu">
             <button mat-menu-item [matMenuTriggerFor]="lineIn">Incoming</button>
             <button mat-menu-item [matMenuTriggerFor]="lineOut"
-                    *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] !== 'Final'">Outgoing</button>
+                    *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] !== 'Final'">Outgoing
+            </button>
           </mat-menu>
           <mat-menu #lineIn="matMenu">
             <button mat-menu-item (click)="wfm.ProcessConfigure['Saved'] = false;

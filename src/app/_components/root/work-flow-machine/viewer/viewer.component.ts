@@ -1,8 +1,9 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
+import {ProcessFilter, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 import {MatSort} from '@angular/material/sort';
+import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-viewer',
@@ -10,7 +11,6 @@ import {MatSort} from '@angular/material/sort';
   styleUrls: ['./viewer.component.scss']
 })
 export class ViewerComponent implements OnInit, AfterViewInit {
-  selectTab: number;
   manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
   idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
   corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
@@ -32,30 +32,73 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   @ViewChild('corruptedSort', {static: false}) corruptedSort: MatSort;
   @ViewChild('completedSort', {static: false}) completedSort: MatSort;
 
-  message: string;
+  message = null;
 
-  constructor(public app: AppService, public wfm: WfmService) {
+  // region Filter
+  showFilters: boolean;
+  processFilterFormGroup: FormGroup;
+  fields = ['ProcessId', 'Name', 'Version', 'Status', 'RegisterTimestamp'];
+  comparisons = [
+    'Equal',
+    'NotEqual',
+    'LessThan',
+    'LessThanOrEqual',
+    'GreaterThan',
+    'GreaterThanOrEqual',
+    'StartsWith',
+    'Contains',
+    'EndsWith',
+    'Regex',
+    'RegexCase',
+    'In',
+    'NotIn',
+    'Between'
+  ];
+  selectedTab: number;
+
+  get ProcessFilter(): FormArray {
+    return this.processFilterFormGroup.get('ProcessFilter') as FormArray;
+  }
+
+  FormGroup(index): FormGroup {
+    return this.ProcessFilter.get([index]) as FormGroup;
+  }
+  // endregion
+
+  constructor(public app: AppService, public wfm: WfmService, public formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'viewer';
   }
 
-  ngOnInit(): void {
-
+  ngOnInit() {
+    this.processFilterFormGroup = this.formBuilder.group({
+      ProcessFilter: this.formBuilder.array([])
+    });
+    this.wfm.ProcessFilters.forEach(item => {
+      this.addFilterTab(item.FieldName, item.ComparisonOperator, item.Values.join())
+    })
   }
 
   ngAfterViewInit() {
     if (!this.wfm.ProcessViewName) {
       this.app.navigate('home/wfm/viewer');
     }
-    const interval = setInterval(() => {
-      if (this.app.Authorized) {
-        this.getProcesses('Manual', false, 10);
-        this.getProcesses('Idle', false, 10);
-        this.getProcesses('Corrupted', false, 10);
-        this.getProcesses('Completed', false, 10);
-        clearInterval(interval);
-      }
-    }, 100);
+    if (this.wfm.ProcessFilters.length > 0) {
+      this.message = 'Filter data displayed'
+    }
+    if (!this.wfm.viewerSelectTab) {
+      const interval = setInterval(() => {
+        if (this.app.Authorized) {
+          this.wfm.viewerSelectTab = 'Manual';
+          this.wfm.viewerTabIndex = 0;
+          this.getProcesses('Manual', false, 10);
+          this.getProcesses('Idle', false, 10);
+          this.getProcesses('Corrupted', false, 10);
+          this.getProcesses('Completed', false, 10);
+          clearInterval(interval);
+        }
+      }, 100);
+    }
   }
 
   getProcesses(Type: string, More: boolean, Count: number) {
@@ -90,8 +133,8 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       }
     }
     this.message = 'Getting Data...';
-    this.wfm.GetViewProcesses(Type, StartProcessId, Count).then(result => {
-      if (result.length <= 0) {
+    this.wfm.GetViewProcesses(Type, StartProcessId, Count, this.wfm.ProcessFilters.length > 0).then(result => {
+      if (More && result.length <= 0) {
         this.app.say('primary', 'No more entries');
         this.message = null;
       } else {
@@ -143,9 +186,13 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           }
         }
       }
+      if (this.wfm.ProcessFilters.length > 0) {
+        this.message = 'Filter data displayed'
+      }
     }).catch(() => {
       this.message = null;
     });
+
   }
 
   showProcessDetail(type: string, id: number, timeStamp?: string) {
@@ -194,4 +241,55 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     }
 
   }
+
+  addFilterTab(FieldName: string, ComparisonOperator?: string, Values?: string) {
+    this.ProcessFilter.push(
+      this.formBuilder.group({
+        FieldName: [FieldName, Validators.required],
+        ComparisonOperator: [ComparisonOperator, Validators.required],
+        Values: [Values, Validators.required]
+      })
+    );
+    this.selectedTab = this.ProcessFilter.length;
+  }
+
+  removeTab(index: number) {
+    this.ProcessFilter.removeAt(index);
+    this.wfm.ProcessFilters.splice(index, 1);
+    if (this.ProcessFilter.length <= 0) {
+      this.clear(true);
+    } else {
+      this.submit();
+    }
+  }
+
+  clear(dontClose?: boolean) {
+    this.ProcessFilter.clear();
+    this.wfm.ProcessFilters = new Array<ProcessFilter>();
+    this.getProcesses(this.wfm.viewerSelectTab, false, 10);
+    if (!dontClose) {
+      this.showFilters = false;
+      this.selectedTab = 0;
+    }
+  }
+
+  submit() {
+    if (this.ProcessFilter.invalid) {
+      this.ProcessFilter.controls.forEach((form, index) => {
+        if (form.invalid) {
+          this.selectedTab = index + 1;
+        }
+      });
+    } else {
+      this.wfm.ProcessFilters = this.ProcessFilter.value;
+      this.wfm.ProcessFilters.forEach(item => {
+        if (typeof item.Values === 'string') {
+          const value = item.Values as string;
+          item.Values = value.split(',');
+        }
+      });
+      this.getProcesses(this.wfm.viewerSelectTab, false, 100);
+    }
+  }
+
 }

@@ -402,6 +402,82 @@ h1 {
   }
 }
 
+.filter-menu {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  right: 0;
+  width: 25%;
+  min-width: 400px;
+  padding: 10px;
+  background: #FFFFFF;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+
+  .filter-title {
+    @include FlexBox(row, flex-start, center, nowrap);
+    position: absolute;
+    top: -60px;
+    right: 0;
+    width: calc(100% - 20px);
+    padding: 10px;
+    background: #FFFFFF;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+    min-height: 40px;
+    font-family: Manrope, sans-serif;
+    font-style: normal;
+    font-weight: bold;
+    font-size: 24px;
+    line-height: 33px;
+    cursor: pointer;
+  }
+
+  .filter-content {
+    @include FlexBox(column, flex-start, flex-start, nowrap);
+    width: 100%;
+    min-height: 275px;
+
+    .filter-fields {
+      @include FlexBox(row, center, flex-start, wrap);
+      width: 100%;
+
+      .field-button {
+        @include Button(200px, 50px, black, white, 0px);
+        margin: 10px;
+      }
+    }
+
+    .mat-tab-group {
+      width: 100%;
+
+      .mat-tab-label {
+        opacity: 1;
+
+        .delete-tab-button {
+          position: absolute;
+          right: 0;
+
+          &:hover {
+            color: $warn;
+          }
+        }
+      }
+    }
+
+    .filter-action {
+      @include FlexBox(row, space-between, center, nowrap);
+      margin-top: 5px;
+
+      button {
+        @include Button(150px, 50px, white, black, 0px);
+
+        &:nth-child(2) {
+          @include Button(150px, 50px, black, white, 0px);
+        }
+      }
+    }
+  }
+}
+
 .upload-file input[type=file] {
   font-size: 100px;
   position: absolute;
@@ -630,13 +706,20 @@ h1 {
           }
         }
 
+        .mat-cell:not(.mat-column-Additional):not(.mat-column-Action) {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 135px;
+        }
+
         .mat-cell, .mat-header-cell {
           border: none;
           padding: 5px;
         }
 
         .mat-column-Action:not(.mat-header-cell) {
-          @include FlexBox(row, flex-start, center, wrap);
+          @include FlexBox(row, flex-start, center, nowrap);
 
           .mat-button-wrapper {
             @include FlexBox(row, center, center, wrap);
@@ -745,7 +828,7 @@ h1 {
 
       .route-component {
         margin: 30px 50px 10px 50px;
-        height: calc(100% - 100px);
+        //height: calc(100% - 100px);
 
         .component-action {
           @include FlexBox(row, space-between, center, nowrap);
@@ -789,6 +872,13 @@ h1 {
 
         .mat-tab-label-content {
           font-weight: 600;
+        }
+
+        .data-message {
+          margin: 10px;
+          font-weight: bold;
+          font-size: 16px;
+          line-height: 16px;
         }
 
         .tab-content-action {
@@ -1037,6 +1127,7 @@ h1 {
 
       .wfm-configure {
         @include FlexBox(column, stretch, flex-start, nowrap);
+        height: calc(100% - 100px);
       }
 
       .secondary-router {

@@ -131,6 +131,14 @@
   animation-name: flipInY;
 }
 
+@mixin slideInUp {
+  animation-name: slideInUp;
+}
+
+@mixin slideOutDown {
+  animation-name: slideOutDown;
+}
+
 // endregion
 // region keyframes
 @keyframes bounceInLeft {
@@ -642,6 +650,28 @@
   }
 }
 
+@keyframes slideInUp {
+  from {
+    transform: translate3d(0, 100%, 0);
+    visibility: visible;
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slideOutDown {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    //visibility: hidden;
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
 // endregion
 // region classes
 .pulseInfinite {
@@ -669,6 +699,16 @@
 .flipInY {
   @include animated;
   @include flipInY;
+}
+
+.slideInUp {
+  @include animated;
+  @include slideInUp;
+}
+
+.slideOutDown {
+  @include animated;
+  @include slideOutDown;
 }
 
 // endregion

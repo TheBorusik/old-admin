@@ -63,10 +63,10 @@ export class ObserverService {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
               Result.AdaptersHealth.sort((a, b) => {
-                if (a.Name > b.Name) {
+                if (a.LastStateUpdateTime > b.LastStateUpdateTime) {
                   return -1;
                 }
-                if (a.Name < b.Name) {
+                if (a.LastStateUpdateTime < b.LastStateUpdateTime) {
                   return 1;
                 }
               });

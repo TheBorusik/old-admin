@@ -98,6 +98,12 @@ export interface ProcessInfo {
   TimeStamp?: string
 }
 
+export interface ProcessFilter {
+  FieldName: string;
+  ComparisonOperator: string;
+  Values: string[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -125,6 +131,9 @@ export class WfmService {
   public ProcessView: ProcessInfo;
   public ProcessViewName: string;
   public ProcessType: string;
+  public ProcessFilters = new Array<ProcessFilter>();
+  public viewerSelectTab: string;
+  public viewerTabIndex: number;
 
   // endregion
 
@@ -921,7 +930,6 @@ export class WfmService {
     this.lineRemove();
     LeaderLine.positionByWindowResize = true;
     Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
-      console.log(this.ProcessConfigure.ProcessConfig.Stages[key]);
       if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {
         this.ProcessConfigure.ProcessConfig.Stages[key].Return.forEach(end => {
           if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
@@ -1018,12 +1026,12 @@ export class WfmService {
   // region WFM Viewer
 
   // Получить список мануальных процессов WFM
-  GetViewProcesses(Type: string, StartProcessId?, Count?: number, Filters?): Promise<ViewProcess[]> {
+  GetViewProcesses(Type: string, StartProcessId?, Count?: number, Filtered?: boolean): Promise<ViewProcess[]> {
     const GetViewProcesses = new Request();
     GetViewProcesses.Payload.Payload = {
       StartProcessId,
       Count,
-      Filters
+      Filters: Filtered ? this.ProcessFilters : null
     };
     switch (Type) {
       case 'Manual': {
@@ -1042,7 +1050,7 @@ export class WfmService {
         GetViewProcesses.Payload.Payload = {
           TimeStamp: StartProcessId,
           Count,
-          Filters
+          Filters: null
         };
         break;
       }
@@ -1052,7 +1060,6 @@ export class WfmService {
         break;
       }
     }
-
     console.log(GetViewProcesses);
     this.ws.sendMessage(GetViewProcesses, true);
     return new Promise<ViewProcess[]>((resolve, reject) => {
@@ -1061,25 +1068,26 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              switch (Type) {
-                case 'Manual': {
-                  this.ManualCount = Result.TotalCount;
-                  break;
-                }
-                case 'Idle': {
-                  this.IdleCount = Result.TotalCount;
-                  break;
-                }
-                case 'Corrupted': {
-                  this.CorruptedCount = Result.TotalCount;
-                  break;
-                }
-                case 'Completed': {
-                  this.CompletedCount = Result.TotalCount;
-                  break;
+              if (!Filtered) {
+                switch (Type) {
+                  case 'Manual': {
+                    this.ManualCount = Result.TotalCount;
+                    break;
+                  }
+                  case 'Idle': {
+                    this.IdleCount = Result.TotalCount;
+                    break;
+                  }
+                  case 'Corrupted': {
+                    this.CorruptedCount = Result.TotalCount;
+                    break;
+                  }
+                  case 'Completed': {
+                    this.CompletedCount = Result.TotalCount;
+                    break;
+                  }
                 }
               }
-
               Result.Processes.forEach((item: ViewProcess) => {
                 if (item.StatusTimeStamp) {
                   item.StatusTimeStamp = new Date(item.StatusTimeStamp).toLocaleString();
