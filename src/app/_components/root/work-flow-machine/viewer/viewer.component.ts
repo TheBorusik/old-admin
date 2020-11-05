@@ -27,6 +27,11 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     'TimeStamp'
   ];
 
+  completedColumns: string[] = [
+    'ProcessId', 'Name',
+    'Version', 'RegisterTimestamp', 'EndTimestamp', 'Elapsed', 'ResultCode'
+  ];
+
   @ViewChild('manualSort', {static: false}) manualSort: MatSort;
   @ViewChild('idleSort', {static: false}) idleSort: MatSort;
   @ViewChild('corruptedSort', {static: false}) corruptedSort: MatSort;
@@ -93,9 +98,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           this.wfm.viewerSelectTab = 'Manual';
           this.wfm.viewerTabIndex = 0;
           this.getProcesses('Manual', false, 10);
-          this.getProcesses('Idle', false, 10);
-          this.getProcesses('Corrupted', false, 10);
-          this.getProcesses('Completed', false, 10);
+          this.getProcesses('Idle', false, 0);
+          this.getProcesses('Corrupted', false, 0);
+          this.getProcesses('Completed', false, 0);
           clearInterval(interval);
         }
       }, 100);

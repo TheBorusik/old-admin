@@ -57,6 +57,13 @@
       Parent Process
       <mat-icon class="icon">keyboard_arrow_right</mat-icon>
     </button>
+    <button (click)="showContext(wfm.ProcessView.ResultRecipient, wfm.ProcessView.Data.ProcessName, 'ResultRecipient')"
+            *ngIf="wfm.ProcessView.ResultRecipient" class="border-button"
+            mat-button>
+      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+      Result Recipient
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+    </button>
   </div>
   <div class="component-action">
     <span>Version: {{wfm.ProcessView.ProcessVersion}}</span>
@@ -68,6 +75,7 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>settings_backup_restore</mat-icon>
     </button>
+    <span class="delimiter"></span>
     <span *ngIf="wfm.ProcessView.WfmElapsed">Elapsed: {{wfm.ProcessView.WfmElapsed}}</span>
   </div>
   <table [dataSource]="stageDataSource" class="table-viewer-stages" mat-table>

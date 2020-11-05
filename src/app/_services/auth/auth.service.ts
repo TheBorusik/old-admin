@@ -56,7 +56,7 @@ export class AuthService {
       const auth = this.ws.message.subscribe(data => {
         if (data.CorrelationId === authMessage.CorrelationId) {
           if (data.Type === 'AuthResult') {
-            this.app.setSession('MessageKeyCount', 0);
+            this.app.setStorage('MessageKeyCount', 0);
             this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
               this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
             });
@@ -66,7 +66,7 @@ export class AuthService {
               this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
               this.app.setSession('Login', login);
               this.app.setSession('TokenId', data.Payload.TokenId);
-              this.app.setSession('HOTP', this.app.HOTPKey);
+              this.app.setStorage('HOTP', this.app.HOTPKey);
               this.app.Authorized = true;
               // ServerTime: "2020-09-30T12:08:40.1464252Z"
               // SessionExpire: "24.00:00:00"
@@ -104,7 +104,7 @@ export class AuthService {
           const reAuth = this.ws.message.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
               if (data.Type === 'ReAuthResult') {
-                this.app.setSession('MessageKeyCount', 0);
+                this.app.setStorage('MessageKeyCount', 0);
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
                   this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
                 });
@@ -112,7 +112,7 @@ export class AuthService {
                   this.app.TokenId = data.Payload.TokenId;
                   this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
                   this.app.setSession('TokenId', data.Payload.TokenId);
-                  this.app.setSession('HOTP', this.app.HOTPKey);
+                  this.app.setStorage('HOTP', this.app.HOTPKey);
                   this.app.Authorized = true;
                 });
               } else {

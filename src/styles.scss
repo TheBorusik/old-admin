@@ -129,6 +129,14 @@ h1 {
   padding: 0 14px;
 }
 
+.flex-center {
+  @include FlexBox(row, center, center, nowrap);
+}
+
+.flex-start-center {
+  @include FlexBox(row, flex-start, center, nowrap);
+}
+
 .popover-menu {
   position: absolute;
   top: 42px;

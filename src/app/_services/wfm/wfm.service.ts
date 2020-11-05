@@ -43,7 +43,11 @@ export interface ViewProcess {
   Priority: any,
   Worker: string,
   Cause: string,
-  TimeStamp: string
+  TimeStamp: string,
+  ResultCode: string,
+  RegisterTimestamp: string,
+  EndTimestamp: string,
+  Elapsed: string
 }
 
 export interface ProcessData {
@@ -94,6 +98,7 @@ export interface ProcessInfo {
   RegisterTimestamp: string,
   EndTimestamp: string,
   ManualControlCause: object,
+  ResultRecipient: object,
   WfmElapsed: string,
   TimeStamp?: string
 }
@@ -1011,7 +1016,7 @@ export class WfmService {
     const GetViewProcesses = new Request();
     GetViewProcesses.Payload.Payload = {
       StartProcessId,
-      Count,
+      Count: Filtered ? 100 : Count,
       Filters: Filtered ? this.ProcessFilters : null
     };
     switch (Type) {
@@ -1072,6 +1077,16 @@ export class WfmService {
                 if (item.StatusTimeStamp) {
                   item.StatusTimeStamp = new Date(item.StatusTimeStamp).toLocaleString();
                 }
+                if (item.RegisterTimestamp && item.EndTimestamp) {
+                  let elapsed = new Date(item.EndTimestamp).getTime() - new Date(item.RegisterTimestamp).getTime();
+                  item.Elapsed = this.elapse(elapsed);
+                }
+                if (item.RegisterTimestamp) {
+                  item.RegisterTimestamp = new Date(item.RegisterTimestamp).toLocaleString();
+                }
+                if (item.EndTimestamp) {
+                  item.EndTimestamp = new Date(item.EndTimestamp).toLocaleString();
+                }
                 if (item.TimeStamp) {
                   item['LocalTimeStamp'] = new Date(item.TimeStamp).toLocaleString();
                 }
@@ -1102,6 +1117,8 @@ export class WfmService {
             } else {
               reject(JSON.stringify(result.Payload, null, 4));
             }
+          } else if  (result.Type === 'Error'){
+            reject(JSON.stringify(result.Payload.Code, null, 4));
           }
           sub.unsubscribe();
         }
@@ -1152,20 +1169,7 @@ export class WfmService {
               Result.ProcessInfo.Stages.forEach((stage: StageData) => {
                 if (!stage.Elapsed) {
                   let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
-                  let d, h, m, s;
-                  s = Math.floor(elapsed / 1000);
-                  m = Math.floor(s / 60);
-                  s = s % 60;
-                  h = Math.floor(m / 60);
-                  m = m % 60;
-                  d = Math.floor(h / 24);
-                  h = h % 24;
-
-                  function pad(n) {
-                    return n < 10 ? '0' + n : n;
-                  }
-
-                  stage.Elapsed = pad(d) + '.' + pad(h) + ':' + pad(m) + ':' + pad(s);
+                  stage.Elapsed = this.elapse(elapsed);
                 }
               });
               resolve(Result.ProcessInfo);
@@ -1205,5 +1209,20 @@ export class WfmService {
     });
   }
 
+  elapse(elapsed): string {
+    let d, h, m, s;
+    s = Math.floor(elapsed / 1000);
+    m = Math.floor(s / 60);
+    s = s % 60;
+    h = Math.floor(m / 60);
+    m = m % 60;
+    d = Math.floor(h / 24);
+    h = h % 24;
+
+    function pad(n) {
+      return n < 10 ? '0' + n : n;
+    }
+    return pad(d) + '.' + pad(h) + ':' + pad(m) + ':' + pad(s);
+  }
   // endregion
 }

@@ -79,7 +79,7 @@ export class AppService implements OnDestroy {
     this.getSession('TokenId').then(value => {
       this.TokenId = value;
     });
-    this.getSession('HOTP').then(value => {
+    this.getStorage('HOTP').then(value => {
       this.HOTPKey = value;
     });
     // this.webCheck();
@@ -129,10 +129,24 @@ export class AppService implements OnDestroy {
     sessionStorage.setItem(key, value);
   }
 
+  // Сохранние данных в хранилище браузера
+  setStorage(key, value) {
+    localStorage.removeItem(key);
+    localStorage.setItem(key, value);
+  }
+
   // Получить данные из сессии браузера
   getSession(key): Promise<string> {
     return new Promise<string>(resolve => {
       const value = sessionStorage.getItem(key);
+      resolve(value);
+    });
+  }
+
+  // Получить данные из хранилища браузера
+  getStorage(key): Promise<string> {
+    return new Promise<string>(resolve => {
+      const value = localStorage.getItem(key);
       resolve(value);
     });
   }
@@ -488,12 +502,12 @@ export class AppService implements OnDestroy {
 
   getMessageKey(b64u): Promise<any> {
     return new Promise<any>(resolve => {
-      this.MessageKeyCount = Number(sessionStorage.getItem('MessageKeyCount'));
+      this.MessageKeyCount = Number(localStorage.getItem('MessageKeyCount'));
       if (this.MessageKeyCount === undefined) {
         this.MessageKeyCount = 0;
       } else {
         this.MessageKeyCount += 1;
-        this.setSession('MessageKeyCount', this.MessageKeyCount);
+        this.setStorage('MessageKeyCount', this.MessageKeyCount);
       }
       const counter = this.intToBytes(this.MessageKeyCount);
       window.crypto.subtle.importKey(

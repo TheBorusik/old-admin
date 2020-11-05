@@ -6,7 +6,7 @@
                  color="primary">
     <mat-tab label="Manual">
       <ng-template matTabLabel>
-        <span matBadge="{{wfm.ManualCount}}" matBadgeColor="warn" matBadgeOverlap="false">Manual</span>
+        <span matBadge="{{wfm.ManualCount > 0? wfm.ManualCount : null}}" matBadgeColor="warn" matBadgeOverlap="false">Manual</span>
       </ng-template>
       <div class="secondary-router">
         <div class="tab-action">
@@ -99,7 +99,8 @@
     </mat-tab>
     <mat-tab label="Corrupted">
       <ng-template matTabLabel>
-        <span matBadge="{{wfm.CorruptedCount}}" matBadgeColor="warn" matBadgeOverlap="false">Corrupted</span>
+        <span matBadge="{{wfm.CorruptedCount > 0? wfm.CorruptedCount : null}}" matBadgeColor="warn"
+              matBadgeOverlap="false">Corrupted</span>
       </ng-template>
       <div class="secondary-router">
         <div class="tab-action">
@@ -165,7 +166,7 @@
     </mat-tab>
     <mat-tab label="Idle">
       <ng-template matTabLabel>
-        <span matBadge="{{wfm.IdleCount}}" matBadgeColor="primary" matBadgeOverlap="false">Idle</span>
+        <span matBadge="{{wfm.IdleCount > 0? wfm.IdleCount : null}}" matBadgeColor="primary" matBadgeOverlap="false">Idle</span>
       </ng-template>
       <div class="secondary-router">
         <div class="tab-action">
@@ -258,7 +259,8 @@
     </mat-tab>
     <mat-tab label="Completed">
       <ng-template matTabLabel>
-        <span matBadge="{{wfm.CompletedCount}}" matBadgeColor="primary" matBadgeOverlap="false">Completed</span>
+        <span matBadge="{{wfm.CompletedCount > 0? wfm.CompletedCount : null}}" matBadgeColor="primary"
+              matBadgeOverlap="false">Completed</span>
       </ng-template>
       <div class="secondary-router">
         <div class="tab-action">
@@ -316,30 +318,43 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left"> {{element['Version']}} </td>
           </ng-container>
-          <!-- Priority Column -->
-          <ng-container matColumnDef="Priority">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Priority</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Priority']}}"
+          <!-- RegisterTimestamp Column -->
+          <ng-container matColumnDef="RegisterTimestamp">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Register Timestamp</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['RegisterTimestamp']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Priority']}} </td>
+                matTooltipPosition="left"> {{element['RegisterTimestamp']}} </td>
           </ng-container>
-          <!-- Status Column -->
-          <ng-container matColumnDef="Status">
+          <!-- EndTimestamp Column -->
+          <ng-container matColumnDef="EndTimestamp">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>End Timestamp</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['EndTimestamp']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['EndTimestamp']}} </td>
+          </ng-container>
+          <!-- Elapsed Column -->
+          <ng-container matColumnDef="Elapsed">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Elapsed</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Elapsed']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Elapsed']}} </td>
+          </ng-container>
+          <!-- ResultCode Column -->
+          <ng-container matColumnDef="ResultCode">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['ResultCode']}}_{{element['Status']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Status']}} </td>
+                matTooltipPosition="left">
+              <div class="flex-start-center">
+                <mat-icon [color]="element['ResultCode'] === 'Success'? 'primary' : 'warn'">
+                  {{element['ResultCode'] === 'Success' ? 'check_circle' : 'cancel'}}
+                </mat-icon>
+              </div>
+            </td>
           </ng-container>
-          <!-- StatusTimeStamp Column -->
-          <ng-container matColumnDef="StatusTimeStamp">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status Time Stamp</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['StatusTimeStamp']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['StatusTimeStamp']}} </td>
-          </ng-container>
-          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+          <tr *matHeaderRowDef="completedColumns" mat-header-row></tr>
           <tr (click)="showProcessDetail('Completed', row['ProcessId'])"
-              *matRowDef="let row; columns: displayedColumns;"
+              *matRowDef="let row; columns: completedColumns;"
               mat-row></tr>
         </table>
         <div class="tab-content-action">
