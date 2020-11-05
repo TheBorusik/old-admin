@@ -1,0 +1,70 @@
+<div [class]="viewer.showFilters? 'slideInUp' : 'slideOutDown'" class="filter-menu">
+  <div (click)="viewer.showFilters = !viewer.showFilters;" class="filter-title">
+    <span matBadge="{{viewer.wfm.ProcessFilters.length <= 0 ? null : viewer.wfm.ProcessFilters.length}}"
+          matBadgeColor="primary"
+          matBadgeOverlap="false">Filters</span>
+    <span class="delimiter"></span>
+    <mat-icon>{{viewer.showFilters ? 'keyboard_arrow_down' : 'keyboard_arrow_up'}}</mat-icon>
+  </div>
+  <div class="filter-content">
+    <mat-tab-group [(selectedIndex)]="viewer.selectedTab">
+      <mat-tab>
+        <ng-template matTabLabel>
+          <mat-icon>add</mat-icon>
+        </ng-template>
+        <div class="filter-fields">
+          <button (click)="viewer.addFilterTab(fieldName)" *ngFor="let fieldName of viewer.fields" class="field-button"
+                  mat-button>
+            {{fieldName}}
+          </button>
+        </div>
+      </mat-tab>
+      <mat-tab *ngFor="let ProcessFilter of viewer.ProcessFilter.controls, let i = index"
+               [label]="ProcessFilter.value['FieldName']">
+        <ng-template matTabLabel>
+          <span>{{ProcessFilter.value['FieldName']}}</span>
+          <button (click)="viewer.removeTab(i)"
+                  class="delete-tab-button"
+                  mat-icon-button>
+            <mat-icon>clear</mat-icon>
+          </button>
+        </ng-template>
+        <form [formGroup]="viewer.FormGroup(i)" class="form">
+          <mat-form-field appearance="standard" class="field"
+                          color="accent">
+            <mat-label>Comparison Operator</mat-label>
+            <mat-select formControlName="ComparisonOperator">
+              <mat-option *ngFor="let comparison of viewer.comparisons" [value]="comparison">{{comparison}}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="ProcessFilter.get('ComparisonOperator').hasError('required')">
+              Field is <strong>required</strong>
+            </mat-error>
+            <mat-error *ngIf="ProcessFilter.get('ComparisonOperator').hasError('invalid')">
+              {{ProcessFilter.get('ComparisonOperator').errors['invalid']}}
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="standard" class="field"
+                          color="accent">
+            <mat-label>Values</mat-label>
+            <label for="Values"></label>
+            <input autocapitalize="off"
+                   autocomplete="off"
+                   formControlName="Values"
+                   id="Values"
+                   matInput>
+            <mat-error *ngIf="ProcessFilter.get('Values').hasError('required')">
+              Field is <strong>required</strong>
+            </mat-error>
+            <mat-error *ngIf="ProcessFilter.get('Values').hasError('invalid')">
+              {{ProcessFilter.get('Values').errors['invalid']}}
+            </mat-error>
+          </mat-form-field>
+          <div class="filter-action">
+            <button (click)="viewer.submit()" mat-button>Success</button>
+            <button (click)="viewer.clear()" mat-button>Clear</button>
+          </div>
+        </form>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>

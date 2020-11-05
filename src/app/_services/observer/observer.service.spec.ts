@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 
-import { ObserverService } from './observer.service';
+import {ObserverService} from './observer.service';
 
 describe('ObserverService', () => {
   let service: ObserverService;

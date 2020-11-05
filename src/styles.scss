@@ -129,6 +129,14 @@ h1 {
   padding: 0 14px;
 }
 
+.flex-center {
+  @include FlexBox(row, center, center, nowrap);
+}
+
+.flex-start-center {
+  @include FlexBox(row, flex-start, center, nowrap);
+}
+
 .popover-menu {
   position: absolute;
   top: 42px;
@@ -382,11 +390,11 @@ h1 {
 
   .code-mirror {
     width: 100%;
-    //height: 100%;
+    height: calc(100% - 81px);
     position: relative;
 
     .CodeMirror {
-      //height: 100%;
+      height: 100%;
     }
   }
 
@@ -398,6 +406,82 @@ h1 {
     .mat-button {
       border-radius: 0;
       color: white;
+    }
+  }
+}
+
+.filter-menu {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  right: 0;
+  width: 25%;
+  min-width: 400px;
+  padding: 10px;
+  background: #FFFFFF;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+
+  .filter-title {
+    @include FlexBox(row, flex-start, center, nowrap);
+    position: absolute;
+    top: -60px;
+    right: 0;
+    width: calc(100% - 20px);
+    padding: 10px;
+    background: #FFFFFF;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+    min-height: 40px;
+    font-family: Manrope, sans-serif;
+    font-style: normal;
+    font-weight: bold;
+    font-size: 24px;
+    line-height: 33px;
+    cursor: pointer;
+  }
+
+  .filter-content {
+    @include FlexBox(column, flex-start, flex-start, nowrap);
+    width: 100%;
+    min-height: 275px;
+
+    .filter-fields {
+      @include FlexBox(row, center, flex-start, wrap);
+      width: 100%;
+
+      .field-button {
+        @include Button(200px, 50px, black, white, 0px);
+        margin: 10px;
+      }
+    }
+
+    .mat-tab-group {
+      width: 100%;
+
+      .mat-tab-label {
+        opacity: 1;
+
+        .delete-tab-button {
+          position: absolute;
+          right: 0;
+
+          &:hover {
+            color: $warn;
+          }
+        }
+      }
+    }
+
+    .filter-action {
+      @include FlexBox(row, space-between, center, nowrap);
+      margin-top: 5px;
+
+      button {
+        @include Button(150px, 50px, white, black, 0px);
+
+        &:nth-child(2) {
+          @include Button(150px, 50px, black, white, 0px);
+        }
+      }
     }
   }
 }
@@ -630,18 +714,65 @@ h1 {
           }
         }
 
+        .mat-cell:not(.mat-column-Additional):not(.mat-column-Action) {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 135px;
+        }
+
         .mat-cell, .mat-header-cell {
           border: none;
           padding: 5px;
         }
 
-        .mat-column-Action {
-          @include FlexBox(row, flex-start, center, wrap);
+        .mat-column-Action:not(.mat-header-cell) {
+          @include FlexBox(row, flex-start, center, nowrap);
 
           .mat-button-wrapper {
             @include FlexBox(row, center, center, wrap);
           }
         }
+
+        .mat-column-Additional:not(.mat-header-cell) {
+          @include FlexBox(row, flex-start, center, wrap);
+
+          .mat-button {
+            padding: 0;
+            margin: 5px;
+
+            .mat-icon {
+              padding: 0;
+            }
+          }
+        }
+      }
+
+      .table-viewer-process {
+
+        .mat-cell {
+          user-select: none;
+        }
+
+        .mat-row:hover {
+          cursor: pointer;
+          background: rgb(0 0 0 / 0.1);
+        }
+      }
+
+      .table-viewer-stages {
+        //.Transform {
+        //  background-color: rgba(#0F8B8D, 0.1);
+        //  &:nth-child(2n - 1) {
+        //    background-color: rgba(#0F8B8D, 0.1);
+        //  }
+        //}
+        //.Command {
+        //  background-color: rgba(#0FD334, 0.1);
+        //  &:nth-child(2n - 1) {
+        //    background-color: rgba(#0FD334, 0.1);
+        //  }
+        //}
       }
 
       .expand-action-buttons {
@@ -705,7 +836,25 @@ h1 {
 
       .route-component {
         margin: 30px 50px 10px 50px;
-        height: calc(100% - 100px);
+        //height: calc(100% - 100px);
+
+        .component-action {
+          @include FlexBox(row, space-between, center, nowrap);
+          width: 100%;
+
+          .border-button {
+            @include Button(auto, 50px, black, white, 0px);
+            padding: 0;
+            margin: 5px;
+            border: 2px solid black;
+            box-sizing: border-box;
+            font-weight: 600;
+
+            .mat-icon {
+              padding: 0;
+            }
+          }
+        }
 
         .component-title {
           font-weight: bold;
@@ -725,8 +874,19 @@ h1 {
         //  margin-right: 0;
         //}
         //
+        .mat-tab-label:not(.mat-tab-disabled) {
+          opacity: 1;
+        }
+
         .mat-tab-label-content {
           font-weight: 600;
+        }
+
+        .data-message {
+          margin: 10px;
+          font-weight: bold;
+          font-size: 16px;
+          line-height: 16px;
         }
 
         .tab-content-action {
@@ -742,6 +902,7 @@ h1 {
           .border-button {
             @include Button(320px, 50px, black, white, 0px);
             border: 2px solid black;
+            margin: 5px;
             box-sizing: border-box;
             font-weight: 600;
 
@@ -769,6 +930,7 @@ h1 {
               position: absolute;
               @include FlexBox(row, flex-start, center, wrap);
               width: 100%;
+
               .select {
                 width: 80px;
                 margin-right: 5px;
@@ -973,6 +1135,7 @@ h1 {
 
       .wfm-configure {
         @include FlexBox(column, stretch, flex-start, nowrap);
+        height: calc(100% - 100px);
       }
 
       .secondary-router {

@@ -2,7 +2,7 @@
   "ws_config": {
     "url": "wss://v3.di2p.ru/ws",
     "reconnectInterval": 1000,
-    "reconnectAttempts": 10
+    "reconnectAttempts": 1
   },
   "state": "Тестирование",
   "commandTimeOut": 35,

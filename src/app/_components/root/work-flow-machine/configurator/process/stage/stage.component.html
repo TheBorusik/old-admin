@@ -1,7 +1,7 @@
 <div *ngIf="wfm.StageConfigure" class="route-component wfm-configure">
   <button (click)="goBack()" mat-button>
     <mat-icon>arrow_back_ios</mat-icon>
-    {{wfm.ProcessConfigure}}
+    {{wfm.ProcessConfigureName}}
   </button>
   <h1 class="component-title">
     {{wfm.StageConfigure}}
@@ -91,15 +91,16 @@
           <mat-select autocapitalize="off"
                       formControlName="NextStageName"
                       id="NextStageName">
-            <mat-option *ngFor="let stage of objectKeys(wfm.Process.ProcessConfig.Stages)"
-                        [class]="'stage' + wfm.Process.ProcessConfig.Stages[stage]['Type'] + 'Color'"
+            <mat-option *ngFor="let stage of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages)"
+                        [class]="'stage' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] + 'Color'"
                         [disabled]="stage === this.wfm.StageConfigure"
                         [value]="stage">
               {{stage}}
             </mat-option>
           </mat-select>
-          <mat-hint *ngIf="EventForm.get('NextStageName').value">
-            {{wfm.Process.ProcessConfig.Stages[EventForm.get('NextStageName').value]['Type']}}
+          <mat-hint *ngIf="EventForm.get('NextStageName').value &&
+          wfm.ProcessConfigure.ProcessConfig.Stages[EventForm.get('NextStageName').value]">
+            {{wfm.ProcessConfigure.ProcessConfig.Stages[EventForm.get('NextStageName').value]['Type']}}
           </mat-hint>
           <mat-error *ngIf="EventForm.get('NextStageName').hasError('required')">
             Field is <strong>required</strong>
@@ -130,7 +131,7 @@
                       enableCodeFolding: true,
                       highlightMatches: true,
                       styleActiveLine: true,
-                      readOnly: wfm.Process.Locked,
+                      readOnly: wfm.ProcessConfigure.Locked,
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }"
                         id="MakeCommandPayloadScript">
@@ -163,7 +164,7 @@
                       enableCodeFolding: true,
                       highlightMatches: true,
                       styleActiveLine: true,
-                      readOnly: wfm.Process.Locked,
+                      readOnly: wfm.ProcessConfigure.Locked,
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }"
                         id="MakeInitParamsScript">
@@ -196,7 +197,7 @@
                       enableCodeFolding: true,
                       highlightMatches: true,
                       styleActiveLine: true,
-                      readOnly: wfm.Process.Locked,
+                      readOnly: wfm.ProcessConfigure.Locked,
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }"
                         id="MakeEventPayloadScript">
@@ -229,7 +230,7 @@
                       enableCodeFolding: true,
                       highlightMatches: true,
                       styleActiveLine: true,
-                      readOnly: wfm.Process.Locked,
+                      readOnly: wfm.ProcessConfigure.Locked,
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }"
                         id="MakeResultPayloadScript">
@@ -255,7 +256,7 @@
                       lineWrapping: true,
                       matchBrackets: true,
                       autoCloseTags: true,
-                      readOnly: wfm.Process.Locked,
+                      readOnly: wfm.ProcessConfigure.Locked,
                       showHint: true,
                       hintOptions: {
                         tables: dictionary
@@ -274,19 +275,19 @@
       </div>
     </div>
     <div class="process-action">
-      <button (click)="wfm.setStartupStage(wfm.StageConfigure)" [disabled]="wfm.Process.Locked ||
-              wfm.Process.ProcessConfig.StartupStageName === wfm.StageConfigure"
+      <button (click)="wfm.setStartupStage(wfm.StageConfigure)" [disabled]="wfm.ProcessConfigure.Locked ||
+              wfm.ProcessConfigure.ProcessConfig.StartupStageName === wfm.StageConfigure"
               mat-button
               matTooltip="Set Startup Stage"
               matTooltipClass="full-content-tooltip primary-tooltip">
-        <mat-icon [style]="wfm.Process.ProcessConfig.StartupStageName === wfm.StageConfigure ?
-              'transform: rotate(45deg); color: ' + wfm.Process.ProcessConfig.Stages[wfm.StageConfigure]['WebData']['Color'] :
+        <mat-icon [style]="wfm.ProcessConfigure.ProcessConfig.StartupStageName === wfm.StageConfigure ?
+              'transform: rotate(45deg); color: ' + wfm.ProcessConfigure.ProcessConfig.Stages[wfm.StageConfigure]['WebData']['Color'] :
               'transform: rotate(45deg);'" color="primary">
           double_arrow
         </mat-icon>
       </button>
-      <button (click)="wfm.copyStage(wfm.StageConfigure, wfm.Process.ProcessConfig.Stages[wfm.StageConfigure])"
-              [disabled]="wfm.Process.Locked"
+      <button (click)="wfm.copyStage(wfm.StageConfigure, wfm.ProcessConfigure.ProcessConfig.Stages[wfm.StageConfigure])"
+              [disabled]="wfm.ProcessConfigure.Locked"
               mat-button
               matTooltip="Clone Stage"
               matTooltipClass="full-content-tooltip primary-tooltip">
@@ -295,7 +296,7 @@
     </div>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="remove()" [disabled]="wfm.Process.Locked" color="warn"
+    <button (click)="remove()" [disabled]="wfm.ProcessConfigure.Locked" color="warn"
             mat-button>
       Delete Stage
     </button>

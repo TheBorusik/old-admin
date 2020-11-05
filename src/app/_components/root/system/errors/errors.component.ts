@@ -18,7 +18,6 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   otherDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_OTHER_DATA);
   selection = new SelectionModel<ErrorOperation>(true, []);
 
-  //   ExchangeType: string;
   displayedColumns: string[] = [
     'Select', 'Contour', 'AdapterType',
     'ErrorType', 'RoutingKey', 'TimeStamp',
@@ -201,7 +200,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     this.app.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
         CodeMirror: context,
-        width: '600px',
+        width: '70%',
+        height: '70%',
         disableClose: false
       });
   }
@@ -229,7 +229,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     const dialog = this.app.dialogue('EditCodeMirror', 'launch',
       title, 'Payload', null, {
         CodeMirror: Result ? Result : JSON.stringify(JSON.parse(element.Payload).Payload.Payload, null, 4),
-        width: '600px',
+        width: '70%',
+        height: '70%',
         Submit: 'Resend Data'
       });
     dialog.afterClosed().subscribe(() => {
@@ -265,7 +266,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     const dialog = this.app.dialogue('EditCodeMirror', 'gavel',
       title, 'CommandResult', null, {
         CodeMirror: Result ? Result : JSON.stringify({Result: {}, Error: {}, ResultCode: ''}, null, 4),
-        width: '600px',
+        width: '70%',
+        height: '70%',
         Submit: 'Send Result'
       });
     dialog.afterClosed().subscribe(() => {

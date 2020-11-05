@@ -5,17 +5,17 @@
       <mat-label>Search Service</mat-label>
       <label for="search"></label>
       <mat-icon matPrefix>search</mat-icon>
-      <input autocapitalize="off"
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
              autocomplete="search"
              id="search"
-             (keyup)="applyFilter($event)"
              matInput>
     </mat-form-field>
-    <button mat-button
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Adapters')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Services...'"
             class="export-button"
-            (click)="this.app.exportAsExcelFile(dataSource.data, 'Adapters')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Services...'">
-      <img src="assets/icons/export.svg" alt="">
+            mat-button>
+      <img alt="" src="assets/icons/export.svg">
       Export data
     </button>
   </div>
@@ -26,6 +26,7 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>save_alt</mat-icon>
     </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <span class="delimiter"></span>
   </div>
   <div>
@@ -59,65 +60,74 @@
         <!--              </button>-->
         <!--            </div>-->
       </div>
-      <table mat-table [dataSource]="dataSource" multiTemplateDataRows matSort>
+      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
         <!-- Contour Column -->
         <ng-container matColumnDef="Contour">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Contour</th>
-          <td mat-cell *matCellDef="let element"> {{element['Contour']}} </td>
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Contour']}} </td>
         </ng-container>
         <!-- Type Column -->
         <ng-container matColumnDef="Type">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Type (Name)</th>
-          <td mat-cell *matCellDef="let element"> {{element['Type']}} ({{element['Name']}}) </td>
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Type']}} ({{element['Name']}})"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Type']}} ({{element['Name']}})
+          </td>
         </ng-container>
         <!-- StartTime Column -->
         <ng-container matColumnDef="StartTime">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Start time</th>
-          <td mat-cell *matCellDef="let element"> {{element['StartTime']}}</td>
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Start time</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['StartTime']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['StartTime']}}</td>
         </ng-container>
         <!-- DownTime Column -->
         <ng-container matColumnDef="DownTime">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Down time</th>
-          <td mat-cell *matCellDef="let element"> {{element['DownTime']}} </td>
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Down time</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['DownTime']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['DownTime']}} </td>
         </ng-container>
         <!-- LastStateUpdateTime Column -->
         <ng-container matColumnDef="LastStateUpdateTime">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Last state update</th>
-          <td mat-cell *matCellDef="let element"> {{element['LastStateUpdateTime']}} </td>
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Last state update</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['LastStateUpdateTime']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['LastStateUpdateTime']}} </td>
         </ng-container>
         <!-- State Column -->
         <ng-container matColumnDef="State">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>State</th>
-          <td mat-cell *matCellDef="let element"
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>State</th>
+          <td *matCellDef="let element" mat-cell
               matTooltip="{{element['State']}}"
-              matTooltipPosition="before"
-              matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon style="color: #0086e9" *ngIf="element['State'] === 'Up'">cloud_done</mat-icon>
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="before">
+            <mat-icon *ngIf="element['State'] === 'Up'" style="color: #0086e9">cloud_done</mat-icon>
             <mat-icon *ngIf="element['State'] === 'Down'">cloud_off</mat-icon>
             <mat-icon *ngIf="element['State'] === 'Unknown'">help_outline</mat-icon>
-            <mat-icon style="color: #fc0000" *ngIf="element['State'] === 'NotResponding'">bug_report</mat-icon>
+            <mat-icon *ngIf="element['State'] === 'NotResponding'" style="color: #fc0000">bug_report</mat-icon>
           </td>
         </ng-container>
         <!-- Action Column -->
         <ng-container matColumnDef="Action">
-          <th mat-header-cell *matHeaderCellDef></th>
-          <td mat-cell *matCellDef="let element">
-            <button mat-icon-button color="warn"
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let element" mat-cell>
+            <button (click)="deleteService(element)" color="warn"
+                    mat-icon-button
                     matTooltip="Delete"
-                    matTooltipPosition="right"
-                    matTooltipClass="full-content-tooltip warn-tooltip"
-                    (click)="deleteService(element)">
+                    matTooltipClass="full-content-tooltip warn-tooltip">
               <mat-icon>delete_forever</mat-icon>
             </button>
           </td>
         </ng-container>
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;">
+        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
         </tr>
       </table>
       <div class="tab-content-action">
       </div>
-      <h4 *ngIf="message">{{message}}</h4>
     </div>
   </div>
 </div>

@@ -15,6 +15,7 @@ import {ErrorsComponent} from './_components/root/system/errors/errors.component
 import {CommandTesterComponent} from './_components/root/system/command-tester/command-tester.component';
 import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
 import {SystemComponent} from './_components/root/system/system.component';
+import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
 // endregion
 
 const routes: Routes = [
@@ -45,6 +46,11 @@ const routes: Routes = [
           },
           {
             path: 'viewer', component: ViewerComponent,
+            children: [
+              {
+                path: ':id', component: ProcessInfoComponent,
+              }
+            ]
           }
         ]
       },

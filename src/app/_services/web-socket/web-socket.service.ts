@@ -4,25 +4,6 @@ import {distinctUntilChanged, share, takeWhile} from 'rxjs/operators';
 import {interval, Observable, Observer, Subject, SubscriptionLike} from 'rxjs';
 import {AppService} from '../app/app.service';
 
-export interface WebSocketConfig {
-  url: string;
-  reconnectInterval?: number;
-  reconnectAttempts?: number;
-}
-
-export interface WsMessage {
-  /// b64string
-  Payload: object;
-  /// доп данные  b64string
-  AdditionalData: string;
-  /// признак, что сообщение зашифрованно
-  Encrypted: boolean;
-  /// шум для сообщения b64string
-  Nonce: string;
-  /// тег проверки подлинности b64string
-  AuthenticationTag: string;
-}
-
 export interface Payload {
   /// Тип сообщения
   /// Допустимые типы
@@ -55,7 +36,7 @@ export class Request {
   CorrelationId = 'Request_' + ((Math.random() * (999)).toString());
   TimeStamp = new Date().toJSON();
   Type = 'Request';
-  TTL = '00:45:00';
+  TTL = '00:00:10';
   Payload = {
     Type: null,
     Payload: {},
@@ -109,13 +90,13 @@ export class WebSocketService {
     );
   }
 
-  public sendMessage(data: Payload | Request, encrypted: boolean): void {
+  public sendMessage(data: Request | Payload, encrypted: boolean): void {
+    // data.CorrelationId = this.generateCorrelationId(data.Payload['Type'] ? data.Payload['Type'] : data.Type);
     if (this.isConnected) {
       let sendMessage;
       if (data.Type !== 'Auth') {
         if (encrypted) {
           this.app.getMessageKey(this.app.HOTPKey).then(messageKey => {
-            console.log(messageKey);
             const nonce = window.crypto.getRandomValues(new Uint8Array(12));
             const additional = {
               MessageCode: messageKey
@@ -128,7 +109,7 @@ export class WebSocketService {
                 Nonce: this.app.arrayBufferToBase64(nonce)
               };
               this.websocket.next(sendMessage);
-              console.log('req', 'WS_REQUEST:', sendMessage);
+              this.app.log('req', 'WS_REQUEST:', data);
             });
           });
         } else {
@@ -141,7 +122,7 @@ export class WebSocketService {
               Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
             };
             this.websocket.next(sendMessage);
-            console.log('req', 'WS_REQUEST:', sendMessage);
+            this.app.log('req', 'WS_REQUEST:', data);
           });
         }
       } else {
@@ -149,11 +130,10 @@ export class WebSocketService {
           Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
         };
         this.websocket.next(sendMessage);
-        console.log('req', 'WS_REQUEST:', sendMessage);
+        this.app.log('req', 'WS_REQUEST:', data);
       }
     } else {
-      console.log('sending failure');
-      console.log('warn', 'WS_request DON\'T SEND', data);
+      this.app.log('warn', 'WS_request DON\'T SEND', data);
       const webSocketError = {
         CorrelationId: null,
         Payload: {Code: 'WS_ERROR!'},
@@ -162,35 +142,6 @@ export class WebSocketService {
         TimeStamp: null,
       } as any;
       this.errorMessage.next(webSocketError);
-      // let trySend = interval(1).pipe(takeWhile((v, index) => index < 5 && !this.websocket));
-      // trySend.subscribe({
-      //   next: () => {
-      //     this.start();
-      //     setTimeout(() => {
-      //       if (this.isConnected) {
-      //         this.sendMessage(data, encrypted);
-      //       }
-      //     }, 100);
-      //     console.log('try sending...');
-      //   },
-      //   complete: () => {
-      //     trySend = null;
-      //     if (!this.websocket) {
-      //       this.message.complete();
-      //       this.connection.next(false);
-      //       console.log('sending failure');
-      //       console.log('warn', 'WS_request DON\'T SEND', data);
-      //       const webSocketError = {
-      //         CorrelationId: null,
-      //         Payload: {Code: 'WS_ERROR!'},
-      //         Type: 'Error',
-      //         SessionInfo: null,
-      //         TimeStamp: null,
-      //       } as any;
-      //       this.errorMessage.next(webSocketError);
-      //     }
-      //   }
-      // });
     }
   }
 
@@ -206,6 +157,8 @@ export class WebSocketService {
       this.connection.next(false);
     }
   }
+
+  generateCorrelationId = (type: string): string => `${type}_${(Math.random() * (999)).toString()}`;
 
   private init() {
     this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
@@ -236,28 +189,27 @@ export class WebSocketService {
     // run reconnect if not connection
     this.statusSub = this.status.subscribe((isConnected) => {
       this.isConnected = isConnected;
-      console.log('WebSocket connected: ', isConnected);
+      this.app.log('h3', 'WebSocket connected: ' + isConnected);
       if (!this.reconnection && !isConnected) {
         this.reconnect();
-        console.log('reconnect...');
+        this.app.log('bold', 'reconnect...');
       }
     });
 
     this.websocketSub = this.message.subscribe({
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
-        console.log(this.serverTime);
-        console.log('res', 'WS_RESPONSE:', data);
+        this.app.log('res', 'WS_RESPONSE:', data);
       },
       error: (error: ErrorEvent) => {
         if (!this.websocket) {
           this.reconnect();
         } else {
-          console.log('error', 'WS_ERROR!', error);
+          this.app.log('error', 'WS_ERROR!', error);
         }
       },
       complete: () => {
-        console.log('warn', 'WS_COMPLETE!');
+        this.app.log('warn', 'WS_COMPLETE!');
       }
     });
   }
@@ -268,17 +220,15 @@ export class WebSocketService {
     this.reconnection.subscribe({
       next: () => {
         this.start();
-        console.log('reconnecting...');
       },
       complete: () => {
         this.reconnection = null;
         if (!this.websocket) {
           this.message.complete();
           this.connection.next(false);
-          console.log('reconnecting failure');
+          this.app.log('warn', 'reconnecting failure');
         }
       }
     });
   }
-
 }

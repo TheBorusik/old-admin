@@ -13,7 +13,7 @@ import {WfmService} from '../../_services/wfm/wfm.service';
 export class RootComponent implements OnInit, OnDestroy {
   UserMenuTrigger: boolean;
 
-  @ViewChild(MatMenu, {static: true}) UserMenu: MatMenu;
+  @ViewChild(MatMenu, {static: false}) UserMenu: MatMenu;
 
   constructor(public app: AppService, public auth: AuthService, private wfm: WfmService) {
   }
@@ -23,7 +23,6 @@ export class RootComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    console.log(this.app.Login, this.app.TokenId, this.app.HOTPKey);
     if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
       this.app.clearSession();
     } else if (!this.app.Authorized) {
@@ -32,7 +31,7 @@ export class RootComponent implements OnInit, OnDestroy {
   }
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {
-    if (this.wfm.Process && !this.wfm.Process['Saved'] && !this.wfm.Process.Locked) {
+    if (this.wfm.ProcessConfigure && !this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
       const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
         'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
       dialog.afterClosed().subscribe(() => {
@@ -41,7 +40,7 @@ export class RootComponent implements OnInit, OnDestroy {
           this.app.MenuActive = menuActive;
           this.app.MenuActiveItem = menuActiveItem;
           setTimeout(() => {
-            this.wfm.Process = null;
+            this.wfm.ProcessConfigure = null;
           }, 100);
         }
       });
@@ -50,7 +49,7 @@ export class RootComponent implements OnInit, OnDestroy {
       this.app.MenuActive = menuActive;
       this.app.MenuActiveItem = menuActiveItem;
       setTimeout(() => {
-        this.wfm.Process = null;
+        this.wfm.ProcessConfigure = null;
       }, 100);
     }
   }

@@ -2,7 +2,6 @@ import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {AppService} from '../../_services/app/app.service';
 import {AuthService} from '../../_services/auth/auth.service';
-import {ErrorService} from '../../_services/error/error.service';
 
 @Component({
   selector: 'app-auth',
@@ -13,10 +12,7 @@ import {ErrorService} from '../../_services/error/error.service';
 export class AuthComponent implements OnInit {
   AuthForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public auth: AuthService,
-              private error: ErrorService) {
-
-    // document.getElementById('side-bar')
+  constructor(private formBuilder: FormBuilder, public app: AppService, public auth: AuthService) {
   }
 
   ngOnInit(): void {

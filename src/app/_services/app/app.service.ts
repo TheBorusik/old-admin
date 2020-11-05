@@ -79,7 +79,7 @@ export class AppService implements OnDestroy {
     this.getSession('TokenId').then(value => {
       this.TokenId = value;
     });
-    this.getSession('HOTP').then(value => {
+    this.getStorage('HOTP').then(value => {
       this.HOTPKey = value;
     });
     // this.webCheck();
@@ -118,7 +118,7 @@ export class AppService implements OnDestroy {
       if (id) {
         this.DeviceId = id;
         clearInterval(interval);
-        this.log('h3', 'DeviceId: ' + this.DeviceId);
+        this.log('bold', 'DeviceId: ' + this.DeviceId);
       }
     }, 100);
   }
@@ -129,10 +129,24 @@ export class AppService implements OnDestroy {
     sessionStorage.setItem(key, value);
   }
 
+  // Сохранние данных в хранилище браузера
+  setStorage(key, value) {
+    localStorage.removeItem(key);
+    localStorage.setItem(key, value);
+  }
+
   // Получить данные из сессии браузера
   getSession(key): Promise<string> {
     return new Promise<string>(resolve => {
       const value = sessionStorage.getItem(key);
+      resolve(value);
+    });
+  }
+
+  // Получить данные из хранилища браузера
+  getStorage(key): Promise<string> {
+    return new Promise<string>(resolve => {
+      const value = localStorage.getItem(key);
       resolve(value);
     });
   }
@@ -204,10 +218,9 @@ export class AppService implements OnDestroy {
     el.select();
     try {
       document.execCommand('copy');
-      console.log('Copying text ' + copyData);
       this.say('primary', 'Copied to clipboard');
     } catch (err) {
-      console.log('Oops, unable to copy');
+      // TODO Catch error
     }
     document.body.removeChild(el);
   }
@@ -216,15 +229,15 @@ export class AppService implements OnDestroy {
   log(type?: string, message?: string, object?: object) {
     switch (type) {
       case 'Warn' : {
-        console.warn('%c%s', this.consoleStyles.warn, message ? message : '', object ? object : '-');
+        console.warn('%c%s', this.consoleStyles.warn, message ? message : '', object ? object : '');
         break;
       }
       case 'Error' : {
-        console.error('%c%s', this.consoleStyles.error, message ? message : '', object ? object : '-');
+        console.error('%c%s', this.consoleStyles.error, message ? message : '', object ? object : '');
         break;
       }
       default : {
-        console.log('%c%s', this.consoleStyles[type], message ? message : '', object ? object : '-');
+        console.log('%c%s', this.consoleStyles[type], message ? message : '', object ? object : '');
         break;
       }
     }
@@ -286,6 +299,7 @@ export class AppService implements OnDestroy {
       dialog = this.dialog.open(AppDialogComponent, {
         id: type + '-dialog',
         width: additional && additional['width'] ? additional['width'] : '450px',
+        height: additional && additional['height'] ? additional['height'] : 'auto',
         autoFocus: false,
         disableClose: additional && additional['disableClose'] !== undefined ? additional['disableClose'] : true,
         hasBackdrop: true,
@@ -376,7 +390,6 @@ export class AppService implements OnDestroy {
       const fileList = new Array<HandlerFile>();
       Object.keys(files).forEach(file => {
         const reader = new FileReader();
-        console.log(files[file]);
         reader.readAsDataURL(files[file]);
         reader.onload = () => {
           fileList.push({
@@ -489,12 +502,12 @@ export class AppService implements OnDestroy {
 
   getMessageKey(b64u): Promise<any> {
     return new Promise<any>(resolve => {
-      this.MessageKeyCount = Number(sessionStorage.getItem('MessageKeyCount'));
+      this.MessageKeyCount = Number(localStorage.getItem('MessageKeyCount'));
       if (this.MessageKeyCount === undefined) {
         this.MessageKeyCount = 0;
       } else {
         this.MessageKeyCount += 1;
-        this.setSession('MessageKeyCount', this.MessageKeyCount);
+        this.setStorage('MessageKeyCount', this.MessageKeyCount);
       }
       const counter = this.intToBytes(this.MessageKeyCount);
       window.crypto.subtle.importKey(

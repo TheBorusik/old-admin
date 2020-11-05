@@ -1,11 +1,10 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {WfmProcess, WfmProcessVersion} from '../../../../../../_services/adminArea/admin-area.service';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import * as CodeMirror from 'codemirror';
 import {Observable} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
-import {WfmService} from '../../../../../../_services/wfm/wfm.service';
+import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-stage',
@@ -20,9 +19,9 @@ export class StageComponent implements OnInit, OnDestroy {
   EventForm: FormGroup;
   dictionary = {return: new Array<string>()};
 
-  filteredProcessName: Observable<WfmProcess[]>;
-  Versions: WfmProcessVersion[] = [];
-  filteredProcessVersion: Observable<WfmProcessVersion[]>;
+  filteredProcessName: Observable<Process[]>;
+  Versions: ProcessVersion[] = [];
+  filteredProcessVersion: Observable<ProcessVersion[]>;
 
   constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
 
@@ -46,7 +45,7 @@ export class StageComponent implements OnInit, OnDestroy {
         this.CommandForm = this.formBuilder.group({
           CommandName: [{
             value: this.wfm.Stage['CommandName'],
-            disabled: this.wfm.Process.Locked
+            disabled: this.wfm.ProcessConfigure.Locked
           }, Validators.required]
         });
         break;
@@ -55,11 +54,11 @@ export class StageComponent implements OnInit, OnDestroy {
         this.ProcessForm = this.formBuilder.group({
           ProcessName: [{
             value: this.wfm.Stage['ProcessName'],
-            disabled: this.wfm.Process.Locked
+            disabled: this.wfm.ProcessConfigure.Locked
           }, Validators.required],
           ProcessVersion: [{
             value: this.wfm.Stage['ProcessVersion'],
-            disabled: this.wfm.Process.Locked
+            disabled: this.wfm.ProcessConfigure.Locked
           }, Validators.required]
         });
         this.wfm.PROCESSES_DATA.forEach(item => {
@@ -78,17 +77,17 @@ export class StageComponent implements OnInit, OnDestroy {
         this.EventForm = this.formBuilder.group({
           EventName: [{
             value: this.wfm.Stage['EventName'],
-            disabled: this.wfm.Process.Locked
+            disabled: this.wfm.ProcessConfigure.Locked
           }, Validators.required],
           NextStageName: [{
             value: this.wfm.Stage['NextStageName'],
-            disabled: this.wfm.Process.Locked
+            disabled: this.wfm.ProcessConfigure.Locked
           }, Validators.required]
         });
         break;
       }
     }
-    Object.keys(this.wfm.Process.ProcessConfig.Stages).forEach(stage => {
+    Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
       if (stage !== this.wfm.StageConfigure) {
         this.dictionary.return.push('\"' + stage + '\"');
       }
@@ -132,7 +131,7 @@ export class StageComponent implements OnInit, OnDestroy {
         break;
       }
     }
-    this.app.navigate('/home/wfm/configurator/' + this.wfm.ProcessConfigure.replace(/\s/g, ''));
+    this.app.navigate('/home/wfm/configurator/' + this.wfm.ProcessConfigureName.replace(/\s/g, ''));
   }
 
   remove() {
@@ -148,7 +147,7 @@ export class StageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.wfm.StageConfigure = null;
-    if (this.wfm.ProcessConfigure) {
+    if (this.wfm.ProcessConfigureName) {
       this.wfm.getStageReturns();
       setTimeout(() => {
         this.wfm.lineCreate();
@@ -156,7 +155,7 @@ export class StageComponent implements OnInit, OnDestroy {
     }
   }
 
-  private _ProcessName(value: string): WfmProcess[] {
+  private _ProcessName(value: string): Process[] {
     const filterValue = value.toLowerCase();
     this.wfm.PROCESSES_DATA.forEach(item => {
       if (item.Name === value) {
@@ -172,7 +171,7 @@ export class StageComponent implements OnInit, OnDestroy {
     return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().indexOf(filterValue) === 0);
   }
 
-  private _ProcessVersion(value: string): WfmProcessVersion[] {
+  private _ProcessVersion(value: string): ProcessVersion[] {
     const filterValue = value.toLowerCase();
     return this.Versions.filter(option => option.Version.toLowerCase().indexOf(filterValue) === 0);
   }

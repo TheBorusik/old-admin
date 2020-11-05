@@ -1,0 +1,82 @@
+import {AfterViewInit, Component, Inject, OnDestroy, OnInit} from '@angular/core';
+import {AppService} from '../../../../../_services/app/app.service';
+import {Process, StageData, WfmService} from '../../../../../_services/wfm/wfm.service';
+import {MatTableDataSource} from '@angular/material/table';
+import {ViewerComponent} from '../viewer.component';
+
+@Component({
+  selector: 'app-process-info',
+  templateUrl: './process-info.component.html',
+  styleUrls: ['./process-info.component.scss']
+})
+export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
+  stageDataSource = new MatTableDataSource<StageData>([]);
+  displayedColumns: string[] = [
+    'Index', 'Name',
+    'Elapsed', 'Additional',
+    'ProcessingStatus', 'Action'
+  ];
+
+//   NextStageName: string,
+//   BeginTimeStamp: string,
+//   EndTimeStamp: string,
+//   NextStageIndex: number,
+//   PrevStageIndex: number,
+//   SubStartIndex: number,
+
+  constructor(@Inject(ViewerComponent) public viewer: ViewerComponent, public app: AppService, public wfm: WfmService) {
+    if (this.app.wrapper) {
+      this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
+        this.wfm.linesUpdate();
+      });
+    }
+  }
+
+  ngOnInit(): void {
+    if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
+      this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
+    }
+  }
+
+  ngAfterViewInit() {
+    // if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
+    //   this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
+    // }
+  }
+
+  showContext(context: object, title?: string, subtitle?: string) {
+    this.app.dialogue('CodeMirror', 'code',
+      title, subtitle, null, {
+        CodeMirror: JSON.stringify(context, null, 4),
+        width: '70%',
+        height: '70%',
+        disableClose: false
+      });
+  }
+
+  showProcessConfigure(Process) {
+    const self = this.wfm.ProcessView;
+    const process = {
+      Name: Process.ProcessName
+    } as Process;
+    this.wfm.getProcessConfiguration(process, Process.ProcessVersion).then(result => {
+      const id = result.Name.replace(/\s/g, '') + '-' + Process.ProcessVersion;
+      this.wfm.ProcessConfigureName = result.Name + ' - ' + Process.ProcessVersion;
+      this.app.navigate('/home/wfm/configurator', id);
+      setTimeout(() => {
+        this.wfm.ProcessView = self;
+      }, 100);
+    });
+  }
+
+  goBack() {
+    this.app.navigate('/home/wfm/viewer/');
+    this.wfm.ProcessView = null;
+    this.wfm.ProcessViewName = null;
+  }
+
+  ngOnDestroy() {
+    this.wfm.ProcessView = null;
+    this.wfm.ProcessViewName = null;
+  }
+}

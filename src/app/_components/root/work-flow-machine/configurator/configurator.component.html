@@ -1,4 +1,4 @@
-<div *ngIf="!wfm.ProcessConfigure" class="route-component">
+<div *ngIf="!wfm.ProcessConfigureName" class="route-component">
   <h1 class="component-title">Work Flow Machine - Configurator</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
@@ -20,6 +20,7 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>save_alt</mat-icon>
     </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <span class="delimiter"></span>
     <button (click)="accordion.openAll()" [disabled]="dataSource.data.length <= 0"
             mat-button>
@@ -33,24 +34,23 @@
     </button>
   </div>
   <mat-accordion class="expand-headers-align" multi>
-    <mat-expansion-panel #processExpand *ngFor="let process of dataSource.filteredData" [(expanded)]="process['Expanded']">
+    <mat-expansion-panel *ngFor="let process of dataSource.filteredData" [(expanded)]="process['Expanded']">
       <mat-expansion-panel-header>
         <mat-panel-title>
           {{process.Name}}
         </mat-panel-title>
         <mat-panel-description>
-          <!--          {{process.Description ? process.Description : '- - -'}}-->
           <label for="ProcessDescription_ + {{process.Name}}"></label>
-          <input [(ngModel)]="process.Description"
-                 (click)="$event.stopPropagation()"
-                 (keyup)="$event.stopPropagation()"
+          <input (click)="$event.stopPropagation()"
                  (keydown)="$event.stopPropagation()"
                  (keypress)="$event.stopPropagation()"
+                 (keyup)="$event.stopPropagation()"
                  (ngModelChange)="wfm.setProcessDescription(process.Name, $event)"
+                 [(ngModel)]="process.Description"
                  autocapitalize="off"
                  id="ProcessDescription_ + {{process.Name}}"
                  matInput>
-          <mat-icon>{{'account_tree'}}</mat-icon>
+          <mat-icon>account_tree</mat-icon>
         </mat-panel-description>
       </mat-expansion-panel-header>
       <span class="expand-title">Versions:</span>
@@ -107,7 +107,6 @@
         <mat-icon>add</mat-icon>
       </button>
     </div>
-    <h4 *ngIf="message">{{message}}</h4>
   </mat-accordion>
 </div>
 <router-outlet></router-outlet>

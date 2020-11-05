@@ -76,7 +76,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     el.select();
     try {
       document.execCommand('copy');
-      console.log('Copying text ' + copyData);
       this.snackBar.open('Copied to clipboard', null, {
         panelClass: 'primary-snack-bar',
         duration: 5000,
@@ -84,7 +83,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         horizontalPosition: 'center'
       });
     } catch (err) {
-      console.log('Oops, unable to copy');
+      // TODO Catch error
     }
     document.body.removeChild(el);
   }
