@@ -95,13 +95,13 @@ $BroAdmin-dark: mat-dark-theme((
 
   .popover-menu {
     position: absolute;
-    top: 42px;
+    top: 35px;
     @include FlexBox(column, center, center, nowrap);
     @include animated();
     animation-duration: 100ms;
     @include opacityUp();
     max-width: 280px;
-    min-width: 198px;
+    min-width: 175px;
     margin: 5px;
     z-index: 20;
 
@@ -128,6 +128,10 @@ $BroAdmin-dark: mat-dark-theme((
         font-size: 14px;
         font-weight: 600;
         text-align: start;
+
+        .mat-button-wrapper {
+          @include FlexBox(row, space-between, center, nowrap);
+        }
       }
 
       .polygon {
@@ -311,7 +315,7 @@ $BroAdmin-dark: mat-dark-theme((
       margin: 10px 0;
 
       button {
-        @include Button(auto, 50px, $text, $primary, 0px);
+        @include Button(auto, 50px, white, $primary, 0px);
       }
     }
 
@@ -370,7 +374,7 @@ $BroAdmin-dark: mat-dark-theme((
     position: fixed;
     z-index: 10;
     bottom: 0;
-    right: 0;
+    right: 50px;
     width: 25%;
     min-width: 400px;
     padding: 10px;
@@ -418,6 +422,9 @@ $BroAdmin-dark: mat-dark-theme((
 
           .delete-tab-button {
             position: absolute;
+            width: 25px;
+            height: 25px;
+            line-height: 25px;
             right: 0;
 
             &:hover {
@@ -432,7 +439,7 @@ $BroAdmin-dark: mat-dark-theme((
         margin-top: 5px;
 
         button {
-          @include Button(150px, 50px, $text, $primary, 0px);
+          @include Button(150px, 50px, white, $primary, 0px);
 
           &:nth-child(2) {
             @include Button(150px, 50px, $primary, $background, 0px);
@@ -484,6 +491,8 @@ $BroAdmin-dark: mat-dark-theme((
 
       .side-menu {
         background-color: black;
+        box-shadow: 0 0 5px black;
+        border-right-color: black;
 
         .side-menu-title {
           background-image: url(assets/BroPay.svg);
@@ -594,18 +603,34 @@ $BroAdmin-dark: mat-dark-theme((
         @include FlexBox(column, flex-start, flex-start, nowrap);
         width: 100%;
 
+        .drawer-toggle {
+          //@include Button(auto, 35px, $primary, unset, 0px);
+          position: fixed;
+          line-height: 35px;
+        }
+
         .header {
           @include FlexBox(row, space-between, center, nowrap);
           position: sticky;
           top: 0;
           width: 100%;
-          height: 70px;
+          height: 35px;
           border-bottom: 1px solid rgba(black, 0.1);
           background: $background;
           z-index: 10;
 
           .mat-icon-button {
-            @include Button(auto, 100%, $primary, $background, 0px);
+            @include Button(auto, 35px, $primary, $background, 0px);
+            line-height: 35px;
+          }
+
+          .user-icon {
+            @include FlexBox(row, center, center, nowrap);
+            height: 30px;
+            width: 30px;
+            margin: 5px;
+            background: black;
+            border-radius: 50%;
           }
 
           .user-info {
@@ -636,7 +661,7 @@ $BroAdmin-dark: mat-dark-theme((
           }
 
           .export-button {
-            @include Button(154px, 51px, $text, $primary, 0px);
+            @include Button(154px, 51px, white, $primary, 0px);
             border-bottom: 1px solid rgba($primary, 0.1);
 
             &:disabled {
@@ -645,7 +670,7 @@ $BroAdmin-dark: mat-dark-theme((
           }
 
           .export-selected-button {
-            @include Button(175px, 51px, $text, $primary, 0px);
+            @include Button(175px, 51px, white, $primary, 0px);
             border-bottom: 1px solid rgba($primary, 0.1);
           }
         }
@@ -675,11 +700,16 @@ $BroAdmin-dark: mat-dark-theme((
             overflow: hidden;
             text-overflow: ellipsis;
             max-width: 135px;
+            min-width: 30px;
           }
 
           .mat-cell, .mat-header-cell {
             border: none;
             padding: 5px;
+          }
+
+          .mat-column-Select {
+            text-align: center;
           }
 
           .mat-column-Action:not(.mat-header-cell) {
@@ -729,21 +759,6 @@ $BroAdmin-dark: mat-dark-theme((
           }
         }
 
-        .table-viewer-stages {
-          //.Transform {
-          //  background-color: rgba(#0F8B8D, 0.1);
-          //  &:nth-child(2n - 1) {
-          //    background-color: rgba(#0F8B8D, 0.1);
-          //  }
-          //}
-          //.Command {
-          //  background-color: rgba(#0FD334, 0.1);
-          //  &:nth-child(2n - 1) {
-          //    background-color: rgba(#0FD334, 0.1);
-          //  }
-          //}
-        }
-
         .expand-action-buttons {
           @include FlexBox(row, flex-end, center, wrap);
 
@@ -784,15 +799,6 @@ $BroAdmin-dark: mat-dark-theme((
 
       }
 
-      .round-icon {
-        position: relative;
-        @include FlexBox(row, center, center, nowrap);
-        height: 42px;
-        width: 42px;
-        background: black;
-        border-radius: 50%;
-      }
-
       .absolute-right {
         position: absolute;
         top: 10px;
@@ -804,7 +810,7 @@ $BroAdmin-dark: mat-dark-theme((
         height: calc(100% - 71px);
 
         .route-component {
-          margin: 30px 50px 10px 50px;
+          margin: 15px 50px 15px 50px;
 
           .mat-radio-group {
             @include FlexBox(row, space-between, center, nowrap);
@@ -814,13 +820,15 @@ $BroAdmin-dark: mat-dark-theme((
               flex: 1;
               margin: 5px;
               cursor: pointer;
+
               img {
                 margin-bottom: 10px;
                 border-radius: 8px;
                 border: 2px solid $background;
                 transition: 0.2s;
               }
-              .theme-active{
+
+              .theme-active {
                 border: 2px solid $primary;
                 box-shadow: 0 0 3px $primary;
               }
@@ -867,19 +875,21 @@ $BroAdmin-dark: mat-dark-theme((
           }
 
           .tab-content-action {
+            position: relative;
             @include FlexBox(row, center, center, wrap);
             width: 100%;
-            padding: 30px 0;
+            padding: 31px 0;
 
             .delete-button {
               position: absolute;
+              top: 0;
               left: 0;
             }
 
             .border-button {
-              @include Button(100%, 50px, $primary, $background, 0px);
+              @include Button(100%, 50px, $text, rgba($primary, 0.15), 0px);
               margin: 5px;
-              border: 2px solid $primary;
+              border: none;
               box-sizing: border-box;
               font-weight: 600;
 
@@ -1111,12 +1121,12 @@ $BroAdmin-dark: mat-dark-theme((
 
         .wfm-configure {
           @include FlexBox(column, stretch, flex-start, nowrap);
-          height: calc(100% - 100px);
+          height: calc(100% - 70px);
         }
 
         .secondary-router {
-          margin: 10px;
-          height: calc(100% - 20px);
+          //margin: 10px;
+          //height: calc(100% - 20px);
         }
       }
     }
@@ -1155,7 +1165,7 @@ $BroAdmin-dark: mat-dark-theme((
   @include angular-material-theme($BroAdmin-light);
   $background: mat-color(map-get($BroAdmin-light, background), card);
   $card: mat-color(map-get($BroAdmin-light, background), tooltip);
-  $text: mat-color(map-get($BroAdmin-dark, foreground), text);
+  $text: mat-color(map-get($BroAdmin-light, foreground), text);
   $primary: mat-color(map-get($BroAdmin-light, primary));
   $secondary: mat-color(mat-palette($mat-teal));
   $accent: mat-color(map-get($BroAdmin-light, accent));

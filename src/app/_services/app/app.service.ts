@@ -70,10 +70,6 @@ export class AppService implements OnDestroy {
 
   AppMode: string;
 
-  @HostBinding('class') get html() {
-    return document.getElementsByTagName('html')[0];
-  }
-
   constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
               public dialog: MatDialog, private snackBar: MatSnackBar) {
     this.settings = {} as AppSettings;
@@ -97,6 +93,9 @@ export class AppService implements OnDestroy {
     });
   }
 
+  @HostBinding('class') get html() {
+    return document.getElementsByTagName('html')[0];
+  }
 
   // Переключить цветовую тему приложения
   changeTheme(theme) {

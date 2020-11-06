@@ -380,9 +380,8 @@
             </td>
           </ng-container>
 
-          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-          <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
-          </tr>
+          <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
+          <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
         </table>
         <div class="tab-content-action">
           <button (click)="removeSelected(commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"

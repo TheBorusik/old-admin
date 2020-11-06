@@ -66,25 +66,30 @@
     <!--    </button>-->
   </mat-drawer>
   <mat-drawer-content #wrapper class="main-side-drawer">
+    <!--    <button (click)="drawer.toggle()" mat-icon-button color="primary" class="drawer-toggle">-->
+    <!--      <mat-icon>{{drawer.opened ? 'menu_open' : 'menu'}}</mat-icon>-->
+    <!--    </button>-->
     <div class="header">
       <button (click)="drawer.toggle()" mat-icon-button>
         <mat-icon>{{drawer.opened ? 'menu_open' : 'menu'}}</mat-icon>
       </button>
       <span class="delimiter"></span>
-      <div (click)="UserMenuTrigger = !UserMenuTrigger" (mouseenter)="UserMenuTrigger = true" class="round-icon">
+      <div (click)="UserMenuTrigger = !UserMenuTrigger" (mouseenter)="UserMenuTrigger = true" class="user-icon">
         <img alt="arrow_down" src="assets/icons/user.svg" width="20">
         <div *ngIf="UserMenuTrigger" class="popover-menu">
           <div class="focus-element"></div>
           <div (mouseleave)="UserMenuTrigger = false" class="popover-menu-items">
-            <button (click)="app.changeTheme('light-theme')" class="popover-menu-item" mat-button>Light theme</button>
-            <button (click)="app.changeTheme('dark-theme')" class="popover-menu-item" mat-button>Dark theme</button>
-            <button (click)="ws.logOut()" class="popover-menu-item" mat-button>Log out</button>
+            <!--            <button (click)="app.changeTheme('dark-theme')" class="popover-menu-item" mat-button>Dark mode</button>-->
+            <!--            <button (click)="app.changeTheme('light-theme')" class="popover-menu-item" mat-button>Light mode</button>-->
+            <button (click)="ws.logOut()" class="popover-menu-item" mat-button>
+              Log out
+              <mat-icon>exit_to_app</mat-icon>
+            </button>
           </div>
         </div>
       </div>
       <div class="user-info">
         <span>{{app.Login}}</span>
-        <span>{{app.TokenId}}</span>
       </div>
     </div>
     <div class="sub-content">
