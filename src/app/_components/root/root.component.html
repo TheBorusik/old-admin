@@ -76,8 +76,9 @@
         <div *ngIf="UserMenuTrigger" class="popover-menu">
           <div class="focus-element"></div>
           <div (mouseleave)="UserMenuTrigger = false" class="popover-menu-items">
-            <button class="popover-menu-item" disabled mat-button>Profile</button>
-            <button (click)="auth.logOut()" class="popover-menu-item" mat-button>Log out</button>
+            <button (click)="app.changeTheme('light-theme')" class="popover-menu-item" mat-button>Light theme</button>
+            <button (click)="app.changeTheme('dark-theme')" class="popover-menu-item" mat-button>Dark theme</button>
+            <button (click)="ws.logOut()" class="popover-menu-item" mat-button>Log out</button>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {AppService} from '../../_services/app/app.service';
-import {AuthService} from '../../_services/auth/auth.service';
+import {WebSocketService} from '../../_services/web-socket/web-socket.service';
 
 @Component({
   selector: 'app-auth',
@@ -12,10 +12,11 @@ import {AuthService} from '../../_services/auth/auth.service';
 export class AuthComponent implements OnInit {
   AuthForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public auth: AuthService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public ws: WebSocketService) {
   }
 
   ngOnInit(): void {
+    this.app.clearSession();
     this.AuthForm = this.formBuilder.group({
       Login: ['', Validators.required],
       Password: ['', Validators.required]
@@ -29,7 +30,7 @@ export class AuthComponent implements OnInit {
 
   login() {
     if (!this.AuthForm.invalid) {
-      this.auth.auth(this.AuthForm.get('Login').value, this.AuthForm.get('Password').value);
+      this.ws.auth(this.AuthForm.get('Login').value, this.AuthForm.get('Password').value);
     }
   }
 }

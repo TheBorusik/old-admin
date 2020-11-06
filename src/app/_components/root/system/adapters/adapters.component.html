@@ -35,31 +35,6 @@
                      [showFirstLastButtons]="true"
                      style="height: 0; display: none;">
       </mat-paginator>
-      <div class="table-footer">
-        <!--            <div class="beforePageButtons">-->
-        <!--              <button (click)="firstPage()" [disabled]="!canLast" class="buttonPagAction">-->
-        <!--                <mat-icon>first_page</mat-icon>-->
-        <!--              </button>-->
-        <!--              <button (click)="previousPage()" [disabled]="!canLast" class="buttonPagAction">-->
-        <!--                <mat-icon>navigate_before</mat-icon>-->
-        <!--              </button>-->
-        <!--            </div>-->
-        <!--            <div class="indexPageButtons">-->
-        <!--              <span *ngIf="pages[0] !== 0">...</span>-->
-        <!--              <button (click)="setPage(i)" *ngFor="let i of pages;" [class]="i === pageIndex ? 'selected' : ''"-->
-        <!--                      class="buttonPag">{{(i + 1)}}-->
-        <!--              </button>-->
-        <!--              <span *ngIf="pages[pages.length - 1] !== allPages.length - 1">...</span>-->
-        <!--            </div>-->
-        <!--            <div class="nextPageButtons">-->
-        <!--              <button (click)="nextPage()" [disabled]="!canNext" class="buttonPagAction">-->
-        <!--                <mat-icon>navigate_next</mat-icon>-->
-        <!--              </button>-->
-        <!--              <button (click)="lastPage()" [disabled]="!canNext" class="buttonPagAction">-->
-        <!--                <mat-icon>last_page</mat-icon>-->
-        <!--              </button>-->
-        <!--            </div>-->
-      </div>
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
         <!-- Contour Column -->
         <ng-container matColumnDef="Contour">
@@ -107,7 +82,7 @@
             <mat-icon *ngIf="element['State'] === 'Up'" style="color: #0086e9">cloud_done</mat-icon>
             <mat-icon *ngIf="element['State'] === 'Down'">cloud_off</mat-icon>
             <mat-icon *ngIf="element['State'] === 'Unknown'">help_outline</mat-icon>
-            <mat-icon *ngIf="element['State'] === 'NotResponding'" style="color: #fc0000">bug_report</mat-icon>
+            <mat-icon *ngIf="element['State'] === 'NotResponding'" color="warn">bug_report</mat-icon>
           </td>
         </ng-container>
         <!-- Action Column -->

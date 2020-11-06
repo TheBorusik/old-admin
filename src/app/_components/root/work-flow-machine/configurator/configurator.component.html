@@ -56,13 +56,13 @@
       <span class="expand-title">Versions:</span>
       <div *ngFor="let version of process.Versions"
            [class]="version.Enable? 'expand-detail' : 'expand-detail expand-detail-disable'">
-        <button (click)="getProcessConfiguration(process, version)" color="primary"
+        <button (click)="getProcessConfiguration(process, version)"
                 mat-icon-button
                 matTooltip="{{version.Locked? 'View' : 'Configure'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>{{version.Locked ? 'preview' : 'construction'}}</mat-icon>
         </button>
-        <button (click)="setDefaultProcessVersion(process, version)" [color]="version.IsDefault? 'accent' : 'primary'"
+        <button (click)="setDefaultProcessVersion(process, version)" [class]="version.IsDefault ? 'accentColor' : ''"
                 mat-icon-button
                 matTooltip="{{version.IsDefault? 'This default version' : 'Set default'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip">
@@ -77,7 +77,7 @@
         </span>
         <span class="delimiter"></span>
         <button (click)="lockUnlockProcessVersion(process, version)"
-                [class]="version.Locked ? 'accentColor' : 'primaryColor'"
+                [class]="version.Locked ? 'accentColor' : ''"
                 mat-icon-button
                 matTooltip="{{version.Locked ? 'Lock' : 'Unlock'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip">

@@ -1,4 +1,4 @@
-import {Injectable, isDevMode, NgZone, OnDestroy} from '@angular/core';
+import {HostBinding, Injectable, isDevMode, NgZone, OnDestroy} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Router} from '@angular/router';
 import * as FileSaver from 'file-saver';
@@ -51,7 +51,6 @@ export class AppService implements OnDestroy {
   HOTPKey: string;
   Authorized: boolean;
   MessageKeyCount: number;
-  // webCheckInterval: number;
 
   consoleStyles = {
     h1: 'font: 2em/1 Arial; color: #1976d2;',
@@ -69,6 +68,12 @@ export class AppService implements OnDestroy {
   MenuActive: string;
   MenuActiveItem: string;
 
+  AppMode: string;
+
+  @HostBinding('class') get html() {
+    return document.getElementsByTagName('html')[0];
+  }
+
   constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
               public dialog: MatDialog, private snackBar: MatSnackBar) {
     this.settings = {} as AppSettings;
@@ -82,7 +87,23 @@ export class AppService implements OnDestroy {
     this.getStorage('HOTP').then(value => {
       this.HOTPKey = value;
     });
-    // this.webCheck();
+    this.getStorage('Theme').then(value => {
+      if (value) {
+        this.html.className = value;
+        this.AppMode = value;
+      } else {
+        this.html.className = 'light-theme';
+      }
+    });
+  }
+
+
+  // Переключить цветовую тему приложения
+  changeTheme(theme) {
+    localStorage.removeItem('Theme');
+    this.html.className = theme;
+    this.AppMode = theme;
+    localStorage.setItem('Theme', this.html.className);
   }
 
   // Получить настройки приложения
@@ -355,11 +376,11 @@ export class AppService implements OnDestroy {
     this.saveFile(excelBuffer, excelFileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8', '.xlsx');
   }
 
-  exportAsCsvFile(json: any[], excelFileName: string) {
-    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
-    const csvBook = XLSX.utils.sheet_to_csv(worksheet);
-    this.saveFile(csvBook, excelFileName, 'text/csv;charset=utf-8', '.csv');
-  }
+  // exportAsCsvFile(json: any[], excelFileName: string) {
+  //   const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
+  //   const csvBook = XLSX.utils.sheet_to_csv(worksheet);
+  //   this.saveFile(csvBook, excelFileName, 'text/csv;charset=utf-8', '.csv');
+  // }
 
   // endregion
 
