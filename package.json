@@ -25,7 +25,6 @@
     "@ctrl/ngx-codemirror": "^4.0.1",
     "codemirror": "^5.58.2",
     "file-saver": "^2.0.2",
-    "npm": "^7.0.9",
     "rxjs": "~6.6.3",
     "tslib": "^2.0.3",
     "xlsx": "^0.16.8",
