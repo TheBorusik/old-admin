@@ -5,7 +5,7 @@
     "ng": "ng",
     "startHost": "ng serve --open --port 4050 --host 192.168.31.117",
     "startLocal": "ng serve --open --port 4050",
-    "build": "ng build --prod --aot --configuration=production --base-href=/admin/ --output-hashing=all --sourceMap=false --extract-css=true --named-chunks=false --build-optimizer=true",
+    "build": "ng build --prod --aot --configuration=production --base-href=/ --output-hashing=all --sourceMap=false --extract-css=true --named-chunks=false --build-optimizer=true",
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e"
@@ -25,8 +25,7 @@
     "@ctrl/ngx-codemirror": "^4.0.1",
     "codemirror": "^5.58.2",
     "file-saver": "^2.0.2",
-    "leader-line": "^1.0.5",
-    "npm": "^7.0.7",
+    "npm": "^7.0.9",
     "rxjs": "~6.6.3",
     "tslib": "^2.0.3",
     "xlsx": "^0.16.8",

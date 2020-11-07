@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
-import {LeaderLine} from '../../../../node_modules/leader-line';
+import {LeaderLine} from 'src/assets/leader-line.js';
 
 export interface ProcessVersion {
   Enable: boolean,

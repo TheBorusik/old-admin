@@ -3,8 +3,9 @@
 @import '~codemirror/theme/material';
 @import '~codemirror/addon/lint/lint.css';
 @import '~codemirror/addon/hint/show-hint.css';
-
 @import '_animate';
+
+$mat-theme-ignore-duplication-warnings: true;
 
 @font-face {
   font-family: Manrope;
