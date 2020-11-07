@@ -49,7 +49,7 @@ export class Request {
 })
 export class WebSocketService {
   websocket: WebSocketSubject<any>;
-
+  webCheckInterval;
   public message: Subject<any> = new Subject<any>();
   public errorMessage: Subject<any> = new Subject<any>();
   public isConnected: boolean;
@@ -70,6 +70,27 @@ export class WebSocketService {
         this.start();
       }
     });
+    this.webChecked();
+  }
+
+  webChecked() {
+    this.webCheckInterval = setInterval(() => {
+      if (window.navigator.onLine === false) {
+        if (this.app.Authorized) {
+          this.app.say('warn', 'No Internet Connection', 10000, null, null, 'OK');
+          this.app.Authorized = false;
+        }
+      } else {
+        if (!this.app.Authorized && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
+          this.app.say('primary', 'Reconnecting, trying to authorize ...');
+          this.start();
+        } else if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
+          if (this.app.Authorized) {
+            this.app.clearSession();
+          }
+        }
+      }
+    }, 5000);
   }
 
   public start(): void {
@@ -109,7 +130,7 @@ export class WebSocketService {
                 Nonce: this.app.arrayBufferToBase64(nonce)
               };
               this.websocket.next(sendMessage);
-              this.app.log('req', 'WS_REQUEST:', data);
+              this.app.log('req', 'REQUEST:', data);
             });
           });
         } else {
@@ -122,7 +143,7 @@ export class WebSocketService {
               Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
             };
             this.websocket.next(sendMessage);
-            this.app.log('req', 'WS_REQUEST:', data);
+            this.app.log('req', 'REQUEST:', data);
           });
         }
       } else {
@@ -130,13 +151,13 @@ export class WebSocketService {
           Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
         };
         this.websocket.next(sendMessage);
-        this.app.log('req', 'WS_REQUEST:', data);
+        this.app.log('req', 'REQUEST:', data);
       }
     } else {
-      this.app.log('warn', 'WS_request DON\'T SEND', data);
+      this.app.log('warn', 'REQUEST DON\'T SEND', data);
       const webSocketError = {
         CorrelationId: null,
-        Payload: {Code: 'WS_ERROR!'},
+        Payload: {Code: 'WebSocket_ERROR!'},
         Type: 'Error',
         SessionInfo: null,
         TimeStamp: null,
@@ -160,10 +181,116 @@ export class WebSocketService {
 
   generateCorrelationId = (type: string): string => `${type}_${(Math.random() * (999)).toString()}`;
 
+  auth(login: string, password: string) {
+    if (!this.isConnected) {
+      this.start();
+    }
+    this.app.generateRSAKey().then(key => {
+      const authMessage = {} as Payload;
+      authMessage.CorrelationId = 'Auth_' + ((Math.random() * (999)).toString());
+      authMessage.TimeStamp = new Date().toJSON();
+      authMessage.Type = 'Auth';
+      authMessage.Payload = {
+        Login: login,
+        Password: this.app.b64EncodeUnicode(password),
+        DeviceId: this.app.DeviceId,
+        Encrypted: this.app.settings.encrypted,
+        PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
+      };
+      const auth = this.message.subscribe(data => {
+        if (data.CorrelationId === authMessage.CorrelationId) {
+          if (data.Type === 'AuthResult') {
+            this.app.setStorage('MessageKeyCount', 0);
+            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
+              this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
+            });
+            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+              this.app.Login = login;
+              this.app.TokenId = data.Payload.TokenId;
+              this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
+              this.app.setSession('Login', login);
+              this.app.setSession('TokenId', data.Payload.TokenId);
+              this.app.setStorage('HOTP', this.app.HOTPKey);
+              this.app.Authorized = true;
+              setTimeout(() => {
+                this.app.navigate('/home');
+              }, 100);
+            });
+          }
+          auth.unsubscribe();
+        }
+      });
+      this.sendMessage(authMessage, false);
+    });
+  }
+
+  reAuth() {
+    clearInterval(this.webCheckInterval);
+
+    const interval = setInterval(() => {
+      if (!this.isConnected) {
+        this.start();
+      }
+      if (this.isConnected && this.app.DeviceId) {
+        clearInterval(interval);
+        this.app.generateRSAKey().then(key => {
+          const reAuthMessage = {} as Payload;
+          reAuthMessage.CorrelationId = 'ReAuth_' + ((Math.random() * (999)).toString());
+          reAuthMessage.TimeStamp = new Date().toJSON();
+          reAuthMessage.Type = 'ReAuth';
+          reAuthMessage.Payload = {
+            TokenId: this.app.TokenId,
+            Encrypted: this.app.settings.encrypted,
+            DeviceId: this.app.DeviceId,
+            PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
+          };
+          const reAuth = this.message.subscribe(data => {
+            if (data.CorrelationId === reAuthMessage.CorrelationId) {
+              if (data.Type === 'ReAuthResult') {
+                this.app.setStorage('MessageKeyCount', 0);
+                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
+                  this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
+                });
+                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+                  this.app.TokenId = data.Payload.TokenId;
+                  this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
+                  this.app.setSession('TokenId', data.Payload.TokenId);
+                  this.app.setStorage('HOTP', this.app.HOTPKey);
+                  this.app.Authorized = true;
+                });
+                this.webChecked();
+              } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
+                this.webChecked();
+              }
+              reAuth.unsubscribe();
+            }
+          });
+          this.sendMessage(reAuthMessage, false);
+        });
+      }
+    }, 100);
+  }
+
+  logOut() {
+    const logOutMessage = {} as Payload;
+    logOutMessage.CorrelationId = 'LogOut_' + ((Math.random() * (999)).toString());
+    logOutMessage.TimeStamp = new Date().toJSON();
+    logOutMessage.Type = 'Logout';
+    logOutMessage.Payload = {};
+    const sub = this.message.subscribe(result => {
+      if (result.CorrelationId === logOutMessage.CorrelationId) {
+        if (result.Type === 'LogoutResult') {
+          this.app.clearSession();
+        }
+      }
+      sub.unsubscribe();
+    });
+    this.sendMessage(logOutMessage, false);
+  }
+
   private init() {
     this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
     this.reconnectAttempts = this.app.settings.ws_config.reconnectAttempts; // number of connection attempts
-
     this.config = {
       url: this.app.settings.ws_config.url,
       closeObserver: {
@@ -178,15 +305,11 @@ export class WebSocketService {
         }
       }
     };
-
-    // connection status
     this.status = new Observable<boolean>((observer) => {
       this.connection = observer;
     }).pipe(share(), distinctUntilChanged());
     this.message = new Subject<any>();
     this.websocket = new WebSocketSubject(this.config);
-
-    // run reconnect if not connection
     this.statusSub = this.status.subscribe((isConnected) => {
       this.isConnected = isConnected;
       this.app.log('h3', 'WebSocket connected: ' + isConnected);
@@ -194,22 +317,26 @@ export class WebSocketService {
         this.reconnect();
         this.app.log('bold', 'reconnect...');
       }
+      if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
+        this.app.clearSession();
+      } else if (isConnected === true && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
+        this.reAuth();
+      }
     });
-
     this.websocketSub = this.message.subscribe({
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
-        this.app.log('res', 'WS_RESPONSE:', data);
+        this.app.log('res', 'RESPONSE:', data);
       },
       error: (error: ErrorEvent) => {
         if (!this.websocket) {
           this.reconnect();
         } else {
-          this.app.log('error', 'WS_ERROR!', error);
+          this.app.log('error', 'WebSocket_ERROR!', error);
         }
       },
       complete: () => {
-        this.app.log('warn', 'WS_COMPLETE!');
+        this.app.log('warn', 'WebSocket_COMPLETE!');
       }
     });
   }

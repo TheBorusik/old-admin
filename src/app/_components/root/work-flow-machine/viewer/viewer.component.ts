@@ -69,7 +69,11 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   }
 
   get ProcessFilter(): FormArray {
-    return this.processFilterFormGroup.get('ProcessFilter') as FormArray;
+    if (this.processFilterFormGroup) {
+      return this.processFilterFormGroup.get('ProcessFilter') as FormArray;
+    } else {
+      return new FormArray([]);
+    }
   }
 
   FormGroup(index): FormGroup {

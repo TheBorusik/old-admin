@@ -1117,7 +1117,7 @@ export class WfmService {
             } else {
               reject(JSON.stringify(result.Payload, null, 4));
             }
-          } else if  (result.Type === 'Error'){
+          } else if (result.Type === 'Error') {
             reject(JSON.stringify(result.Payload.Code, null, 4));
           }
           sub.unsubscribe();
@@ -1222,7 +1222,9 @@ export class WfmService {
     function pad(n) {
       return n < 10 ? '0' + n : n;
     }
+
     return pad(d) + '.' + pad(h) + ':' + pad(m) + ':' + pad(s);
   }
+
   // endregion
 }

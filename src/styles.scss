@@ -19,41 +19,20 @@ $custom-typography: mat-typography-config(
 );
 @include mat-core($custom-typography);
 
-$BroAdmin-primary: mat-palette($mat-grey, 900);
-$BroAdmin-accent: mat-palette($mat-deep-orange);
-$BroAdmin-warn: mat-palette($mat-red);
-
-$BroAdmin-theme: mat-light-theme((
+$BroAdmin-light: mat-light-theme((
   color: (
-    primary: $BroAdmin-primary,
-    accent: $BroAdmin-accent,
-    warn: $BroAdmin-warn,
+    primary: mat-palette($mat-grey, 900),
+    accent: mat-palette($mat-deep-orange),
+    warn: mat-palette($mat-red),
   )
 ));
-
-@include angular-material-theme($BroAdmin-theme);
-$background: mat-color(map-get($BroAdmin-theme, background), card);
-$card: mat-color(map-get($BroAdmin-theme, background), tooltip);
-$primary: mat-color(map-get($BroAdmin-theme, primary));
-$secondary: mat-color(mat-palette($mat-teal));
-$accent: mat-color(map-get($BroAdmin-theme, accent));
-$warn: mat-color(map-get($BroAdmin-theme, warn));
-
-.primaryColor {
-  color: $primary;
-}
-
-.secondaryColor {
-  color: $secondary;
-}
-
-.accentColor {
-  color: $accent;
-}
-
-.warnColor {
-  color: $warn;
-}
+$BroAdmin-dark: mat-dark-theme((
+  color: (
+    primary: mat-palette($mat-blue-grey, 400),
+    accent: mat-palette($mat-deep-orange),
+    warn: mat-palette($mat-red),
+  )
+));
 
 @mixin FlexBox($direction, $justify, $align, $wrap) {
   display: flex;
@@ -89,6 +68,1111 @@ $warn: mat-color(map-get($BroAdmin-theme, warn));
   }
 }
 
+@mixin Global($background, $card, $text, $primary, $secondary, $accent, $warn) {
+  .primaryColor {
+    color: $primary;
+  }
+
+  .secondaryColor {
+    color: $secondary;
+  }
+
+  .accentColor {
+    color: $accent;
+  }
+
+  .warnColor {
+    color: $warn;
+  }
+
+  .flex-center {
+    @include FlexBox(row, center, center, nowrap);
+  }
+
+  .flex-start-center {
+    @include FlexBox(row, flex-start, center, nowrap);
+  }
+
+  .popover-menu {
+    position: absolute;
+    top: 35px;
+    @include FlexBox(column, center, center, nowrap);
+    @include animated();
+    animation-duration: 100ms;
+    @include opacityUp();
+    max-width: 280px;
+    min-width: 175px;
+    margin: 5px;
+    z-index: 20;
+
+    .focus-element {
+      background: $background;
+      min-width: 21px;
+      max-width: 21px;
+      min-height: 21px;
+      max-height: 21px;
+      transform: rotate(45deg);
+    }
+
+    .popover-menu-items {
+      @include FlexBox(row, center, center, wrap);
+      position: absolute;
+      top: 5px;
+      width: 100%;
+      background-color: $background;
+      padding: 7px 0;
+
+      .popover-menu-item {
+        width: 100%;
+        border-radius: 0;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: start;
+
+        .mat-button-wrapper {
+          @include FlexBox(row, space-between, center, nowrap);
+        }
+      }
+
+      .polygon {
+        max-height: 25px;
+        min-width: 40px;
+        max-width: 40px;
+        background: $primary;
+        clip-path: polygon(80% 0, 100% 20%, 100% 100%, 0 100%, 0 0);
+        margin: 3px;
+      }
+
+      .export-menu-item {
+        @include FlexBox(row, center, center, nowrap);
+        max-height: 25px;
+        min-width: 40px;
+        max-width: 40px;
+        background: $background;
+        border-radius: 0;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 0;
+        border: 1px solid $primary;
+        clip-path: polygon(75% 0, 100% 25%, 100% 100%, 0 100%, 0 0);
+      }
+    }
+  }
+
+  .export-popover-menu {
+    top: 61px;
+  }
+
+  .full-content-tooltip {
+    font-size: 14px;
+    max-width: unset !important;
+  }
+
+  .warn-tooltip {
+    background: $warn;
+  }
+
+  .accent-tooltip {
+    background: $accent;
+  }
+
+  .primary-tooltip {
+    background: $primary;
+  }
+
+  .stageFinalColor {
+    .mat-icon {
+      color: #F6511D;
+    }
+  }
+
+  .stageSubStartColor {
+    .mat-icon {
+      color: #0089ED;
+    }
+  }
+
+  .stageEventColor {
+    .mat-icon {
+      color: #FCA6ED;
+    }
+  }
+
+  .stageCommandColor {
+    .mat-icon {
+      color: #0FD334;
+    }
+  }
+
+  .stageTransformColor {
+    .mat-icon {
+      color: #0F8B8D;
+    }
+  }
+
+  .primary-snack-bar.mat-snack-bar-container {
+    border: 1px solid $primary;
+    background: $primary;
+  }
+
+  .accept-snack-bar.mat-snack-bar-container {
+    border: 1px solid $accent;
+    background: $accent;
+  }
+
+  .warn-snack-bar.mat-snack-bar-container {
+    border: 1px solid $warn;
+    background: $warn;
+  }
+
+  .mat-snack-bar-container {
+    color: white;
+    transition: 0.5s;
+
+    .mat-simple-snackbar {
+      justify-content: center;
+      font-size: 16px;
+
+      .mat-simple-snackbar-action {
+        color: white;
+      }
+    }
+  }
+
+  .dialog {
+    .mat-dialog-container {
+      max-width: 95vw !important;
+      padding: 0;
+      border-radius: 0;
+
+      .form-title {
+        @include FlexBox(row, flex-start, center, nowrap);
+        font-size: 26px;
+        font-weight: bold;
+        line-height: 35px;
+
+        .icon {
+          height: 30px;
+          width: 30px;
+          font-size: 30px;
+        }
+      }
+
+      .form-action {
+        @include FlexBox(row, space-between, center, wrap);
+        margin: 10px 0;
+
+        button {
+          margin-left: 10px;
+        }
+
+        .accent-button {
+          color: white;
+          background: $accent;
+        }
+
+        .warn-button {
+          color: white;
+          background: $warn;
+        }
+      }
+    }
+  }
+
+  .border-button {
+    @include Button(320px, 50px, $background, $text, 0px);
+    border: 2px solid $background;
+    box-sizing: border-box;
+    font-weight: 600;
+
+    &:disabled {
+      color: rgba(black, 0.3);
+      border-color: rgba(black, 0.3);
+    }
+  }
+
+  .leader-line {
+    z-index: 1;
+  }
+
+  .form {
+    min-width: 40%;
+    margin: 10px;
+
+    .form-title {
+      font-size: 40px;
+      font-weight: bold;
+      line-height: 55px;
+    }
+
+    .mat-form-field {
+      width: 100%;
+      line-height: 1.5;
+    }
+
+    .form-action {
+      @include FlexBox(row, space-between, center, wrap);
+      margin: 10px 0;
+
+      button {
+        @include Button(auto, 50px, white, $primary, 0px);
+      }
+    }
+
+    .form-footer {
+      @include FlexBox(row, flex-end, center, wrap);
+
+      span {
+        margin: 5px;
+      }
+    }
+
+  }
+
+  .code-container {
+    @include FlexBox(column, flex-start, flex-start, nowrap);
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+
+    .form {
+      width: calc(100% - 20px);
+    }
+
+    .code-title {
+      @include FlexBox(row, flex-start, center, nowrap);
+      padding: 10px;
+      background: #273338;
+      width: calc(100% - 20px);
+      color: white;
+      border-top: 1px solid black;
+    }
+
+    .code-mirror {
+      width: 100%;
+      height: calc(100% - 81px);
+      position: relative;
+
+      .CodeMirror {
+        height: 100%;
+      }
+    }
+
+    .script-action {
+      @include FlexBox(row, flex-end, center, nowrap);
+      width: 100%;
+      background: #273338;
+
+      .mat-button {
+        border-radius: 0;
+        color: white;
+      }
+    }
+  }
+
+  .filter-menu {
+    position: fixed;
+    z-index: 10;
+    bottom: 0;
+    right: 50px;
+    width: 25%;
+    min-width: 400px;
+    padding: 10px;
+    background: $background;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+
+    .filter-title {
+      @include FlexBox(row, flex-start, center, nowrap);
+      position: absolute;
+      top: -60px;
+      right: 0;
+      width: calc(100% - 20px);
+      padding: 10px;
+      background: $background;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+      min-height: 40px;
+      font-family: Manrope, sans-serif;
+      font-style: normal;
+      font-weight: bold;
+      font-size: 24px;
+      line-height: 33px;
+      cursor: pointer;
+    }
+
+    .filter-content {
+      @include FlexBox(column, flex-start, flex-start, nowrap);
+      width: 100%;
+      min-height: 275px;
+
+      .filter-fields {
+        @include FlexBox(row, center, flex-start, wrap);
+        width: 100%;
+
+        .field-button {
+          @include Button(200px, 50px, $primary, $background, 0px);
+          margin: 10px;
+        }
+      }
+
+      .mat-tab-group {
+        width: 100%;
+
+        .mat-tab-label {
+          opacity: 1;
+
+          .delete-tab-button {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            line-height: 25px;
+            right: 0;
+
+            &:hover {
+              color: $warn;
+            }
+          }
+        }
+      }
+
+      .filter-action {
+        @include FlexBox(row, space-between, center, nowrap);
+        margin-top: 5px;
+
+        button {
+          @include Button(150px, 50px, white, $primary, 0px);
+
+          &:nth-child(2) {
+            @include Button(150px, 50px, $primary, $background, 0px);
+          }
+        }
+      }
+    }
+  }
+
+  .upload-file input[type=file] {
+    font-size: 100px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+  }
+
+  .router-container {
+    height: 100%;
+
+    .content {
+      @include FlexBox(row, flex-start, flex-start, nowrap);
+      height: 100%;
+
+      .side-bar {
+        min-width: 25%;
+        background-color: black;
+        background-image: url(assets/fff.gif);
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: auto;
+
+        .side-bar-title {
+          background-image: url(assets/BroPay.svg);
+          background-position: unset;
+          background-repeat: no-repeat;
+          background-size: contain;
+          height: 55px;
+          margin: 15px;
+          background-color: black;
+          color: white;
+        }
+      }
+
+      .side-drawer {
+        @include FlexBox(row, center, center, nowrap);
+        width: 100%;
+      }
+
+      .side-menu {
+        background-color: black;
+        box-shadow: 0 0 5px black;
+        border-right-color: black;
+
+        .side-menu-title {
+          background-image: url(assets/BroPay.svg);
+          background-position: unset;
+          background-repeat: no-repeat;
+          background-size: contain;
+          height: 55px;
+          margin: 15px;
+          background-color: black;
+          color: white;
+
+          &:hover {
+            cursor: pointer;
+          }
+        }
+
+        .mat-flat-button {
+          @include FlexBox(row, flex-start, center, nowrap);
+          width: 100%;
+          border-radius: 0;
+          height: 45px;
+          padding: 0 5px;
+          color: white;
+          background: inherit;
+          transition: 0.5s;
+
+          img, mat-icon {
+            margin: 0 10px;
+          }
+
+          &:hover {
+            background: rgba(240, 240, 240, 0.2);
+          }
+        }
+
+        .mat-flat-button.active {
+          background: $accent;
+          transition: 0.5s;
+        }
+
+        .side-menu-expandable {
+          @include FlexBox(column, flex-start, flex-start, nowrap);
+          padding-left: 10px;
+          background-color: rgba(100, 100, 100, 0.2);
+          border-bottom: 1px solid rgba(white, 0.7);
+          transition: 0.3s;
+
+          .marker {
+            @include animated;
+            @include opacityUp;
+            position: absolute;
+            left: -10px;
+            top: 0;
+            width: 10px;
+            height: 45px;
+            background: rgba(white, 0.7);
+          }
+
+        }
+
+        .side-menu-expandable.hidden {
+          height: 0;
+          opacity: 0;
+
+          .mat-flat-button {
+            height: 0;
+            visibility: hidden;
+            opacity: 0;
+          }
+        }
+
+        .side-menu-expandable.show {
+          height: 135px;
+
+          .mat-flat-button {
+            transition: 0.3s;
+
+            &:disabled {
+              background-color: rgba(100, 100, 100, 0);
+            }
+          }
+
+          .mat-flat-button.active {
+            background: rgba(240, 240, 240, 0.3);
+            transition: 0.5s;
+          }
+        }
+      }
+
+      .side-menu-mini {
+        .side-menu-title {
+          min-width: 25%;
+          height: 55px;
+          margin: 0;
+          background-color: black;
+          background-image: url(assets/fff.gif);
+          background-position: center;
+          background-repeat: no-repeat;
+          background-size: contain;
+        }
+
+        .mat-flat-button {
+          @include FlexBox(row, center, center, nowrap);
+        }
+      }
+
+      .main-side-drawer {
+        @include FlexBox(column, flex-start, flex-start, nowrap);
+        width: 100%;
+
+        .drawer-toggle {
+          //@include Button(auto, 35px, $primary, unset, 0px);
+          position: fixed;
+          line-height: 35px;
+        }
+
+        .header {
+          @include FlexBox(row, space-between, center, nowrap);
+          position: sticky;
+          top: 0;
+          width: 100%;
+          height: 35px;
+          border-bottom: 1px solid rgba(black, 0.1);
+          background: $background;
+          z-index: 10;
+
+          .mat-icon-button {
+            @include Button(auto, 35px, $primary, $background, 0px);
+            line-height: 35px;
+          }
+
+          .user-icon {
+            @include FlexBox(row, center, center, nowrap);
+            height: 30px;
+            width: 30px;
+            margin: 5px;
+            background: black;
+            border-radius: 50%;
+          }
+
+          .user-info {
+            @include FlexBox(column, center, flex-start, nowrap);
+            padding: 15px;
+
+            span:nth-child(2) {
+              opacity: 0.5;
+            }
+          }
+        }
+
+        .tab-action {
+          @include FlexBox(row, space-between, flex-start, wrap);
+          padding: 10px 0 0 0;
+
+          .field {
+            flex: 1;
+            max-height: 50px;
+
+            .mat-form-field-flex {
+              border-radius: 0;
+            }
+          }
+
+          .export-menu {
+            @include FlexBox(row, center, center, wrap);
+          }
+
+          .export-button {
+            @include Button(154px, 51px, white, $primary, 0px);
+            border-bottom: 1px solid rgba($primary, 0.1);
+
+            &:disabled {
+              background-color: rgba($primary, 0.3);
+            }
+          }
+
+          .export-selected-button {
+            @include Button(175px, 51px, white, $primary, 0px);
+            border-bottom: 1px solid rgba($primary, 0.1);
+          }
+        }
+
+        .mat-table {
+          width: 100%;
+          background: inherit;
+
+          .mat-row:nth-child(2n - 1) {
+            background: rgb($primary, 0.06);
+          }
+
+          .mat-cell {
+            user-select: text;
+
+            .border-button {
+              @include Button(auto, 30px, $primary, $background, 0px);
+              @include FlexBox(row, center, center, nowrap);
+              border: 1px solid $primary;
+              box-sizing: border-box;
+              font-weight: 600;
+            }
+          }
+
+          .mat-cell:not(.mat-column-Additional):not(.mat-column-Action) {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 135px;
+            min-width: 30px;
+          }
+
+          .mat-cell, .mat-header-cell {
+            border: none;
+            padding: 5px;
+          }
+
+          .mat-column-Select {
+            text-align: center;
+          }
+
+          .mat-column-Action:not(.mat-header-cell) {
+            @include FlexBox(row, flex-start, center, nowrap);
+
+            .mat-button-wrapper {
+              @include FlexBox(row, center, center, wrap);
+            }
+          }
+
+          .mat-column-Additional:not(.mat-header-cell) {
+            @include FlexBox(row, flex-start, center, wrap);
+
+            .mat-button {
+              padding: 0;
+              margin: 5px;
+
+              .mat-icon {
+                padding: 0;
+              }
+            }
+          }
+
+          .line-accent {
+            background: rgba($accent, 0.5);
+
+            &:nth-child(2n-1) {
+              background: rgba($accent, 0.7);
+            }
+
+            &:hover {
+              cursor: pointer;
+              background: rgba($accent, 0.8);
+            }
+          }
+        }
+
+        .table-viewer-process {
+
+          .mat-cell {
+            user-select: none;
+          }
+
+          .mat-row:not(.line-accent):hover {
+            cursor: pointer;
+            background: rgb(0 0 0 / 0.1);
+          }
+        }
+
+        .expand-action-buttons {
+          @include FlexBox(row, flex-end, center, wrap);
+
+          .mat-button {
+            border-radius: 0;
+          }
+
+          .mat-fab, .mat-mini-fab {
+            margin: 10px;
+          }
+        }
+
+        .expand-headers-align .mat-expansion-panel-header-title,
+        .expand-headers-align .mat-expansion-panel-header-description {
+          flex-basis: 0;
+        }
+
+        .expand-headers-align .mat-expansion-panel-header-description {
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .expand-title {
+          font-size: 12px;
+          font-weight: bold;
+        }
+
+        .expand-detail {
+          @include FlexBox(row, flex-start, center, nowrap);
+          margin-bottom: 10px;
+          border-bottom: 1px solid;
+        }
+
+        .expand-detail-disable {
+          color: rgba(black, 0.5);
+          border-bottom: 1px dashed;
+        }
+
+      }
+
+      .absolute-right {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+      }
+
+      .sub-content {
+        width: 100%;
+        height: calc(100% - 71px);
+
+        .route-component {
+          margin: 15px 50px 15px 50px;
+
+          .mat-radio-group {
+            @include FlexBox(row, space-between, center, nowrap);
+
+            .theme-select {
+              @include FlexBox(column, center, center, nowrap);
+              flex: 1;
+              margin: 5px;
+              cursor: pointer;
+
+              img {
+                margin-bottom: 10px;
+                border-radius: 8px;
+                border: 2px solid $background;
+                transition: 0.2s;
+              }
+
+              .theme-active {
+                border: 2px solid $primary;
+                box-shadow: 0 0 3px $primary;
+              }
+            }
+          }
+
+          .component-action {
+            @include FlexBox(row, space-between, center, nowrap);
+            width: 100%;
+
+            .border-button {
+              @include Button(auto, 50px, $primary, $background, 0px);
+              padding: 0;
+              margin: 5px;
+              border: 2px solid $primary;
+              box-sizing: border-box;
+              font-weight: 600;
+
+              .mat-icon {
+                padding: 0;
+              }
+            }
+          }
+
+          .component-title {
+            font-weight: bold;
+            font-size: 40px;
+            line-height: 55px;
+          }
+
+          .mat-tab-label:not(.mat-tab-disabled) {
+            opacity: 1;
+          }
+
+          .mat-tab-label-content {
+            font-weight: 600;
+          }
+
+          .data-message {
+            margin: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            line-height: 16px;
+          }
+
+          .tab-content-action {
+            position: relative;
+            @include FlexBox(row, center, center, wrap);
+            width: 100%;
+            padding: 31px 0;
+
+            .delete-button {
+              position: absolute;
+              top: 0;
+              left: 0;
+            }
+
+            .border-button {
+              @include Button(100%, 50px, $text, rgba($primary, 0.15), 0px);
+              margin: 5px;
+              border: none;
+              box-sizing: border-box;
+              font-weight: 600;
+
+              &:disabled {
+                color: rgba($primary, 0.3);
+              }
+            }
+          }
+
+          .process-container {
+            @include FlexBox(row, flex-start, flex-start, nowrap);
+            width: 100%;
+            height: calc(100% - 107px);
+            min-height: 650px;
+            border: 1px solid rgba($card, 0.5);
+            border-radius: 4px;
+
+            .boundary {
+              width: 100%;
+              height: 100%;
+              position: relative;
+
+              .boundary-action {
+                position: absolute;
+                @include FlexBox(row, flex-start, center, wrap);
+                width: 100%;
+
+                .select {
+                  width: 80px;
+                  margin-right: 5px;
+                  font-weight: normal;
+                  font-size: 14px;
+                  line-height: normal;
+                }
+              }
+
+              .stage {
+                @include FlexBox(row, center, center, nowrap);
+                position: absolute;
+                bottom: 0;
+                width: 200px;
+                background: $background;
+                border-radius: 4px;
+                margin: 15px;
+                box-sizing: border-box;
+                transition: box-shadow 200ms cubic-bezier(0, 0, 0.2, 1);
+                z-index: 1;
+
+                .enterStage {
+                  position: absolute;
+                  font-size: 30px;
+                  top: -25px;
+                  left: -25px;
+                  height: 30px;
+                  width: 30px;
+                  transform: rotate(45deg);
+                }
+
+                .action {
+                  @include FlexBox(row, flex-start, center, nowrap);
+                  width: 100%;
+                  min-height: 45px;
+                  padding: 0 5px;
+                  transition: 0.5s;
+
+                  .stage-name {
+                    flex: 1;
+                    cursor: pointer;
+                  }
+                }
+
+                .handle {
+                  margin: 5px;
+                  color: $card;
+                  cursor: move;
+                  width: 24px;
+                  height: 24px;
+                }
+              }
+
+              .stageFinal {
+                border: 3px solid #F6511D;
+
+                border-radius: 25px 4px 4px 25px;
+                box-shadow: 0 3px 1px -2px rgba(#F6511D, 0.2),
+                0 2px 2px 0 rgba(#F6511D, 0.14),
+                0 1px 5px 0 rgba(#F6511D, 0.12);
+
+                &:active {
+                  box-shadow: 0 5px 5px -3px rgba(#F6511D, 0.2),
+                  0 8px 10px 1px rgba(#F6511D, 0.14),
+                  0 3px 14px 2px rgba(#F6511D, 0.12);
+                }
+              }
+
+              .stageSubStart {
+                border: 3px solid #0089ED;
+                border-radius: 15px 4px 15px 4px;
+                box-shadow: 0 3px 1px -2px rgba(#0089ED, 0.2),
+                0 2px 2px 0 rgba(#0089ED, 0.14),
+                0 1px 5px 0 rgba(#0089ED, 0.12);
+
+                &:active {
+                  box-shadow: 0 5px 5px -3px rgba(#0089ED, 0.2),
+                  0 8px 10px 1px rgba(#0089ED, 0.14),
+                  0 3px 14px 2px rgba(#0089ED, 0.12);
+                }
+              }
+
+              .stageEvent {
+                border: 3px solid #FCA6ED;
+                border-radius: 15px;
+                box-shadow: 0 3px 1px -2px rgba(#FCA6ED, 0.2),
+                0 2px 2px 0 rgba(#FCA6ED, 0.14),
+                0 1px 5px 0 rgba(#FCA6ED, 0.12);
+
+                &:active {
+                  box-shadow: 0 5px 5px -3px rgba(#FCA6ED, 0.2),
+                  0 8px 10px 1px rgba(#FCA6ED, 0.14),
+                  0 3px 14px 2px rgba(#FCA6ED, 0.12);
+                }
+              }
+
+              .stageCommand {
+                border: 3px solid #0FD334;
+                border-radius: 25px;
+                box-shadow: 0 3px 1px -2px rgba(#0FD334, 0.2),
+                0 2px 2px 0 rgba(#0FD334, 0.14),
+                0 1px 5px 0 rgba(#0FD334, 0.12);
+
+                &:active {
+                  box-shadow: 0 5px 5px -3px rgba(#0FD334, 0.2),
+                  0 8px 10px 1px rgba(#0FD334, 0.14),
+                  0 3px 14px 2px rgba(#0FD334, 0.12);
+                }
+              }
+
+              .stageTransform {
+                border: 3px solid #0F8B8D;
+                border-radius: 4px 25px 25px 4px;
+                box-shadow: 0 3px 1px -2px rgba(#0F8B8D, 0.2),
+                0 2px 2px 0 rgba(#0F8B8D, 0.14),
+                0 1px 5px 0 rgba(#0F8B8D, 0.12);
+
+                &:active {
+                  box-shadow: 0 5px 5px -3px rgba(#0F8B8D, 0.2),
+                  0 8px 10px 1px rgba(#0F8B8D, 0.14),
+                  0 3px 14px 2px rgba(#0F8B8D, 0.12);
+                }
+              }
+
+              .stageStartProcess {
+                border-color: #5CADD5;
+                border-top-left-radius: 4px;
+                box-shadow: 0 3px 1px -2px rgba(#5CADD5, 0.2),
+                0 2px 2px 0 rgba(#5CADD5, 0.14),
+                0 1px 5px 0 rgba(#5CADD5, 0.12);
+
+                &:active {
+                  box-shadow: 0 5px 5px -3px rgba(#5CADD5, 0.2),
+                  0 8px 10px 1px rgba(#5CADD5, 0.14),
+                  0 3px 14px 2px rgba(#5CADD5, 0.12);
+                }
+              }
+
+            }
+
+            .stage-container {
+              @include FlexBox(column, flex-start, flex-start, nowrap);
+              width: 100%;
+              height: 100%;
+              overflow: auto;
+
+              .form {
+                width: calc(100% - 20px);
+              }
+
+              .code-title {
+                padding-left: 10px;
+                background: #273338;
+                width: calc(100% - 10px);
+                color: white;
+                border-top: 1px solid black;
+              }
+
+              .code-mirror {
+                width: 100%;
+                height: 100%;
+                position: relative;
+
+                .CodeMirror {
+                  height: 100%;
+                }
+              }
+
+              .script-action {
+                @include FlexBox(row, flex-end, center, nowrap);
+                width: 100%;
+                background: #273338;
+
+                .mat-button {
+                  border-radius: 0;
+                  color: $accent;
+                }
+              }
+            }
+
+          }
+
+          .process-action {
+            @include FlexBox(column, flex-start, center, nowrap);
+            height: 100%;
+            border-left: 1px solid rgba($card, 0.5);
+
+            .mat-button {
+              border-radius: 0;
+            }
+
+            .add-stage {
+              margin: 10px;
+            }
+          }
+
+          .mat-button {
+            border-radius: 0;
+          }
+
+        }
+
+        .wfm-configure {
+          @include FlexBox(column, stretch, flex-start, nowrap);
+          height: calc(100% - 70px);
+        }
+
+        .secondary-router {
+          //margin: 10px;
+          //height: calc(100% - 20px);
+        }
+      }
+    }
+  }
+
+  @media screen and (max-width: 1000px) {
+    .router-container {
+      .content {
+        .side-bar {
+          min-width: 15%;
+        }
+
+        .form {
+          .form-title {
+            font-size: 24px;
+          }
+        }
+      }
+    }
+  }
+}
+
+.dark-theme {
+  @include angular-material-theme($BroAdmin-dark);
+  $background: mat-color(map-get($BroAdmin-dark, background), card);
+  $card: mat-color(map-get($BroAdmin-dark, background), tooltip);
+  $text: mat-color(map-get($BroAdmin-dark, foreground), text);
+  $primary: mat-color(map-get($BroAdmin-dark, primary));
+  $secondary: mat-color(mat-palette($mat-teal));
+  $accent: mat-color(map-get($BroAdmin-dark, accent));
+  $warn: mat-color(map-get($BroAdmin-dark, warn));
+  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn);
+}
+
+.light-theme {
+  @include angular-material-theme($BroAdmin-light);
+  $background: mat-color(map-get($BroAdmin-light, background), card);
+  $card: mat-color(map-get($BroAdmin-light, background), tooltip);
+  $text: mat-color(map-get($BroAdmin-light, foreground), text);
+  $primary: mat-color(map-get($BroAdmin-light, primary));
+  $secondary: mat-color(mat-palette($mat-teal));
+  $accent: mat-color(map-get($BroAdmin-light, accent));
+  $warn: mat-color(map-get($BroAdmin-light, warn));
+  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn);
+}
+
 * {
   outline: none;
   border: none;
@@ -99,6 +1183,13 @@ html, body {
   height: 100%;
 }
 
+body {
+  margin: 0;
+  font-family: Manrope, sans-serif;
+  font-style: normal;
+  line-height: 55px;
+}
+
 input {
   user-select: auto;
 }
@@ -106,13 +1197,6 @@ input {
 textarea {
   user-select: auto;
   resize: none;
-}
-
-body {
-  margin: 0;
-  font-family: Manrope, sans-serif;
-  font-style: normal;
-  line-height: 55px;
 }
 
 h1 {
@@ -127,1037 +1211,4 @@ h1 {
 
 .icon {
   padding: 0 14px;
-}
-
-.flex-center {
-  @include FlexBox(row, center, center, nowrap);
-}
-
-.flex-start-center {
-  @include FlexBox(row, flex-start, center, nowrap);
-}
-
-.popover-menu {
-  position: absolute;
-  top: 42px;
-  @include FlexBox(column, center, center, nowrap);
-  @include animated();
-  animation-duration: 100ms;
-  @include opacityUp();
-  max-width: 280px;
-  min-width: 198px;
-  margin: 5px;
-  z-index: 20;
-
-  .focus-element {
-    background: white;
-    min-width: 21px;
-    max-width: 21px;
-    min-height: 21px;
-    max-height: 21px;
-    transform: rotate(45deg);
-  }
-
-  .popover-menu-items {
-    @include FlexBox(row, center, center, wrap);
-    position: absolute;
-    top: 5px;
-    width: 100%;
-    background-color: white;
-    padding: 7px 0;
-
-    .popover-menu-item {
-      width: 100%;
-      border-radius: 0;
-      font-size: 14px;
-      font-weight: 600;
-      text-align: start;
-    }
-
-    .polygon {
-      max-height: 25px;
-      min-width: 40px;
-      max-width: 40px;
-      background: black;
-      clip-path: polygon(80% 0, 100% 20%, 100% 100%, 0 100%, 0 0);
-      margin: 3px;
-    }
-
-    .export-menu-item {
-      @include FlexBox(row, center, center, nowrap);
-      max-height: 25px;
-      min-width: 40px;
-      max-width: 40px;
-      background: white;
-      border-radius: 0;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 0;
-      border: 1px solid black;
-      clip-path: polygon(75% 0, 100% 25%, 100% 100%, 0 100%, 0 0);
-    }
-  }
-}
-
-.export-popover-menu {
-  top: 61px;
-}
-
-.full-content-tooltip {
-  font-size: 14px;
-  max-width: unset !important;
-}
-
-.warn-tooltip {
-  background: $warn;
-}
-
-.accent-tooltip {
-  background: $accent;
-}
-
-.primary-tooltip {
-  background: $primary;
-}
-
-.stageFinalColor {
-  .mat-icon {
-    color: #F6511D;
-  }
-}
-
-.stageSubStartColor {
-  .mat-icon {
-    color: #0089ED;
-  }
-}
-
-.stageEventColor {
-  .mat-icon {
-    color: #FCA6ED;
-  }
-}
-
-.stageCommandColor {
-  .mat-icon {
-    color: #0FD334;
-  }
-}
-
-.stageTransformColor {
-  .mat-icon {
-    color: #0F8B8D;
-  }
-}
-
-.primary-snack-bar.mat-snack-bar-container {
-  border: 1px solid $primary;
-  background: $primary;
-}
-
-.accept-snack-bar.mat-snack-bar-container {
-  border: 1px solid $accent;
-  background: $accent;
-}
-
-.warn-snack-bar.mat-snack-bar-container {
-  border: 1px solid $warn;
-  background: $warn;
-}
-
-.mat-snack-bar-container {
-  color: white;
-  transition: 0.5s;
-
-  .mat-simple-snackbar {
-    justify-content: center;
-    font-size: 16px;
-
-    .mat-simple-snackbar-action {
-      color: white;
-    }
-  }
-}
-
-.dialog {
-  .mat-dialog-container {
-    max-width: 95vw !important;
-    padding: 0;
-    border-radius: 0;
-
-    .form-title {
-      @include FlexBox(row, flex-start, center, nowrap);
-      font-size: 26px;
-      font-weight: bold;
-      line-height: 35px;
-
-      .icon {
-        height: 30px;
-        width: 30px;
-        font-size: 30px;
-      }
-    }
-
-    .form-action {
-      @include FlexBox(row, space-between, center, wrap);
-      margin: 10px 0;
-
-      button {
-        margin-left: 10px;
-      }
-
-      .accent-button {
-        color: white;
-        background: $accent;
-      }
-
-      .warn-button {
-        color: white;
-        background: $warn;
-      }
-    }
-  }
-}
-
-.border-button {
-  @include Button(320px, 50px, black, white, 0px);
-  border: 2px solid black;
-  box-sizing: border-box;
-  font-weight: 600;
-
-  &:disabled {
-    color: rgba(black, 0.3);
-    border-color: rgba(black, 0.3);
-  }
-}
-
-.leader-line {
-  z-index: 1;
-}
-
-.form {
-  min-width: 40%;
-  margin: 10px;
-
-  .form-title {
-    font-size: 40px;
-    font-weight: bold;
-    line-height: 55px;
-  }
-
-  .mat-form-field {
-    width: 100%;
-    line-height: 1.5;
-  }
-
-  .form-action {
-    @include FlexBox(row, space-between, center, wrap);
-    margin: 10px 0;
-
-    button {
-      @include Button(auto, 50px, white, black, 0px);
-    }
-  }
-
-  .form-footer {
-    @include FlexBox(row, flex-end, center, wrap);
-
-    span {
-      margin: 5px;
-    }
-  }
-
-}
-
-.code-container {
-  @include FlexBox(column, flex-start, flex-start, nowrap);
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-
-  .form {
-    width: calc(100% - 20px);
-  }
-
-  .code-title {
-    @include FlexBox(row, flex-start, center, nowrap);
-    padding: 10px;
-    background: #273338;
-    width: calc(100% - 20px);
-    color: white;
-    border-top: 1px solid black;
-  }
-
-  .code-mirror {
-    width: 100%;
-    height: calc(100% - 81px);
-    position: relative;
-
-    .CodeMirror {
-      height: 100%;
-    }
-  }
-
-  .script-action {
-    @include FlexBox(row, flex-end, center, nowrap);
-    width: 100%;
-    background: #273338;
-
-    .mat-button {
-      border-radius: 0;
-      color: white;
-    }
-  }
-}
-
-.filter-menu {
-  position: fixed;
-  z-index: 10;
-  bottom: 0;
-  right: 0;
-  width: 25%;
-  min-width: 400px;
-  padding: 10px;
-  background: #FFFFFF;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
-
-  .filter-title {
-    @include FlexBox(row, flex-start, center, nowrap);
-    position: absolute;
-    top: -60px;
-    right: 0;
-    width: calc(100% - 20px);
-    padding: 10px;
-    background: #FFFFFF;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
-    min-height: 40px;
-    font-family: Manrope, sans-serif;
-    font-style: normal;
-    font-weight: bold;
-    font-size: 24px;
-    line-height: 33px;
-    cursor: pointer;
-  }
-
-  .filter-content {
-    @include FlexBox(column, flex-start, flex-start, nowrap);
-    width: 100%;
-    min-height: 275px;
-
-    .filter-fields {
-      @include FlexBox(row, center, flex-start, wrap);
-      width: 100%;
-
-      .field-button {
-        @include Button(200px, 50px, black, white, 0px);
-        margin: 10px;
-      }
-    }
-
-    .mat-tab-group {
-      width: 100%;
-
-      .mat-tab-label {
-        opacity: 1;
-
-        .delete-tab-button {
-          position: absolute;
-          right: 0;
-
-          &:hover {
-            color: $warn;
-          }
-        }
-      }
-    }
-
-    .filter-action {
-      @include FlexBox(row, space-between, center, nowrap);
-      margin-top: 5px;
-
-      button {
-        @include Button(150px, 50px, white, black, 0px);
-
-        &:nth-child(2) {
-          @include Button(150px, 50px, black, white, 0px);
-        }
-      }
-    }
-  }
-}
-
-.upload-file input[type=file] {
-  font-size: 100px;
-  position: absolute;
-  left: 0;
-  top: 0;
-  opacity: 0;
-}
-
-.router-container {
-  height: 100%;
-
-  .content {
-    @include FlexBox(row, flex-start, flex-start, nowrap);
-    height: 100%;
-
-    .side-bar {
-      min-width: 25%;
-      background-color: black;
-      background-image: url(assets/fff.gif);
-      background-position: center;
-      background-repeat: no-repeat;
-      background-size: auto;
-
-      .side-bar-title {
-        background-image: url(assets/BroPay.svg);
-        background-position: unset;
-        background-repeat: no-repeat;
-        background-size: contain;
-        height: 55px;
-        margin: 15px;
-        background-color: black;
-        color: white;
-      }
-    }
-
-    .side-drawer {
-      @include FlexBox(row, center, center, nowrap);
-      width: 100%;
-    }
-
-    .side-menu {
-      background-color: black;
-
-      .side-menu-title {
-        background-image: url(assets/BroPay.svg);
-        background-position: unset;
-        background-repeat: no-repeat;
-        background-size: contain;
-        height: 55px;
-        margin: 15px;
-        background-color: black;
-        color: white;
-
-        &:hover {
-          cursor: pointer;
-        }
-      }
-
-      .mat-flat-button {
-        @include FlexBox(row, flex-start, center, nowrap);
-        width: 100%;
-        border-radius: 0;
-        height: 45px;
-        padding: 0 5px;
-        color: white;
-        background: inherit;
-        transition: 0.5s;
-
-        img, mat-icon {
-          margin: 0 10px;
-        }
-
-        &:hover {
-          background: rgba(240, 240, 240, 0.2);
-        }
-      }
-
-      .mat-flat-button.active {
-        background: $accent;
-        transition: 0.5s;
-      }
-
-      .side-menu-expandable {
-        @include FlexBox(column, flex-start, flex-start, nowrap);
-        padding-left: 10px;
-        background-color: rgba(100, 100, 100, 0.2);
-        border-bottom: 1px solid rgba(white, 0.7);
-        transition: 0.3s;
-
-        .marker {
-          @include animated;
-          @include opacityUp;
-          position: absolute;
-          left: -10px;
-          top: 0;
-          width: 10px;
-          height: 45px;
-          background: rgba(white, 0.7);
-        }
-
-      }
-
-      .side-menu-expandable.hidden {
-        height: 0;
-        opacity: 0;
-
-        .mat-flat-button {
-          height: 0;
-          visibility: hidden;
-          opacity: 0;
-        }
-      }
-
-      .side-menu-expandable.show {
-        height: 135px;
-
-        .mat-flat-button {
-          transition: 0.3s;
-
-          &:disabled {
-            background-color: rgba(100, 100, 100, 0);
-          }
-        }
-
-        .mat-flat-button.active {
-          background: rgba(240, 240, 240, 0.3);
-          transition: 0.5s;
-        }
-      }
-    }
-
-    .side-menu-mini {
-      .side-menu-title {
-        min-width: 25%;
-        height: 55px;
-        margin: 0;
-        background-color: black;
-        background-image: url(assets/fff.gif);
-        background-position: center;
-        background-repeat: no-repeat;
-        background-size: contain;
-      }
-
-      .mat-flat-button {
-        @include FlexBox(row, center, center, nowrap);
-      }
-    }
-
-    .main-side-drawer {
-      @include FlexBox(column, flex-start, flex-start, nowrap);
-      width: 100%;
-
-      .header {
-        @include FlexBox(row, space-between, center, nowrap);
-        position: sticky;
-        top: 0;
-        width: 100%;
-        height: 70px;
-        border-bottom: 1px solid rgba(black, 0.1);
-        background: #fafafa;
-        z-index: 10;
-
-        .mat-icon-button {
-          @include Button(auto, 100%, black, unset, 0px);
-        }
-
-        .user-info {
-          @include FlexBox(column, center, flex-start, nowrap);
-          padding: 15px;
-
-          span:nth-child(2) {
-            opacity: 0.5;
-          }
-        }
-      }
-
-      .tab-action {
-        @include FlexBox(row, space-between, flex-start, wrap);
-        padding: 10px 0 0 0;
-
-        .field {
-          flex: 1;
-          max-height: 50px;
-
-          .mat-form-field-flex {
-            border-radius: 0;
-          }
-        }
-
-        .export-menu {
-          @include FlexBox(row, center, center, wrap);
-        }
-
-        .export-button {
-          @include Button(154px, 51px, white, black, 0px);
-          border-bottom: 1px solid rgba(black, 0.1);
-
-          &:disabled {
-            background-color: rgba(black, 0.3);
-          }
-        }
-
-        .export-selected-button {
-          @include Button(175px, 51px, white, black, 0px);
-          border-bottom: 1px solid rgba(black, 0.1);
-        }
-      }
-
-      .mat-table {
-        width: 100%;
-        background: inherit;
-
-        .mat-row:nth-child(2n - 1) {
-          background: rgb(0 0 0 / 0.03);
-        }
-
-        .mat-cell {
-          user-select: text;
-
-          .border-button {
-            @include Button(auto, 30px, black, white, 0px);
-            @include FlexBox(row, center, center, nowrap);
-            border: 1px solid black;
-            box-sizing: border-box;
-            font-weight: 600;
-          }
-        }
-
-        .mat-cell:not(.mat-column-Additional):not(.mat-column-Action) {
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          max-width: 135px;
-        }
-
-        .mat-cell, .mat-header-cell {
-          border: none;
-          padding: 5px;
-        }
-
-        .mat-column-Action:not(.mat-header-cell) {
-          @include FlexBox(row, flex-start, center, nowrap);
-
-          .mat-button-wrapper {
-            @include FlexBox(row, center, center, wrap);
-          }
-        }
-
-        .mat-column-Additional:not(.mat-header-cell) {
-          @include FlexBox(row, flex-start, center, wrap);
-
-          .mat-button {
-            padding: 0;
-            margin: 5px;
-
-            .mat-icon {
-              padding: 0;
-            }
-          }
-        }
-      }
-
-      .table-viewer-process {
-
-        .mat-cell {
-          user-select: none;
-        }
-
-        .mat-row:hover {
-          cursor: pointer;
-          background: rgb(0 0 0 / 0.1);
-        }
-      }
-
-      .table-viewer-stages {
-        //.Transform {
-        //  background-color: rgba(#0F8B8D, 0.1);
-        //  &:nth-child(2n - 1) {
-        //    background-color: rgba(#0F8B8D, 0.1);
-        //  }
-        //}
-        //.Command {
-        //  background-color: rgba(#0FD334, 0.1);
-        //  &:nth-child(2n - 1) {
-        //    background-color: rgba(#0FD334, 0.1);
-        //  }
-        //}
-      }
-
-      .expand-action-buttons {
-        @include FlexBox(row, flex-end, center, wrap);
-
-        .mat-button {
-          border-radius: 0;
-        }
-
-        .mat-fab, .mat-mini-fab {
-          margin: 10px;
-        }
-      }
-
-      .expand-headers-align .mat-expansion-panel-header-title,
-      .expand-headers-align .mat-expansion-panel-header-description {
-        flex-basis: 0;
-      }
-
-      .expand-headers-align .mat-expansion-panel-header-description {
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .expand-title {
-        font-size: 12px;
-        font-weight: bold;
-      }
-
-      .expand-detail {
-        @include FlexBox(row, flex-start, center, nowrap);
-        margin-bottom: 10px;
-        border-bottom: 1px solid;
-      }
-
-      .expand-detail-disable {
-        color: rgba(black, 0.5);
-        border-bottom: 1px dashed;
-      }
-
-    }
-
-    .round-icon {
-      position: relative;
-      @include FlexBox(row, center, center, nowrap);
-      height: 42px;
-      width: 42px;
-      background: black;
-      border-radius: 50%;
-    }
-
-    .absolute-right {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-    }
-
-    .sub-content {
-      width: 100%;
-      height: calc(100% - 71px);
-
-      .route-component {
-        margin: 30px 50px 10px 50px;
-        //height: calc(100% - 100px);
-
-        .component-action {
-          @include FlexBox(row, space-between, center, nowrap);
-          width: 100%;
-
-          .border-button {
-            @include Button(auto, 50px, black, white, 0px);
-            padding: 0;
-            margin: 5px;
-            border: 2px solid black;
-            box-sizing: border-box;
-            font-weight: 600;
-
-            .mat-icon {
-              padding: 0;
-            }
-          }
-        }
-
-        .component-title {
-          font-weight: bold;
-          font-size: 40px;
-          line-height: 55px;
-        }
-
-        //.mat-tab-label {
-        //  min-width: auto;
-        //  justify-content: flex-start;
-        //  padding-left: 5px;
-        //  padding-right: 5px;
-        //  margin-right: 50px;
-        //}
-        //
-        //.mat-tab-label:last-child {
-        //  margin-right: 0;
-        //}
-        //
-        .mat-tab-label:not(.mat-tab-disabled) {
-          opacity: 1;
-        }
-
-        .mat-tab-label-content {
-          font-weight: 600;
-        }
-
-        .data-message {
-          margin: 10px;
-          font-weight: bold;
-          font-size: 16px;
-          line-height: 16px;
-        }
-
-        .tab-content-action {
-          @include FlexBox(row, center, center, wrap);
-          width: 100%;
-          padding: 30px 0;
-
-          .delete-button {
-            position: absolute;
-            left: 0;
-          }
-
-          .border-button {
-            @include Button(320px, 50px, black, white, 0px);
-            border: 2px solid black;
-            margin: 5px;
-            box-sizing: border-box;
-            font-weight: 600;
-
-            &:disabled {
-              color: rgba(black, 0.3);
-              border-color: rgba(black, 0.3);
-            }
-          }
-        }
-
-        .process-container {
-          @include FlexBox(row, flex-start, flex-start, nowrap);
-          width: 100%;
-          height: calc(100% - 107px);
-          min-height: 650px;
-          border: 1px solid rgba($card, 0.5);
-          border-radius: 4px;
-
-          .boundary {
-            width: 100%;
-            height: 100%;
-            position: relative;
-
-            .boundary-action {
-              position: absolute;
-              @include FlexBox(row, flex-start, center, wrap);
-              width: 100%;
-
-              .select {
-                width: 80px;
-                margin-right: 5px;
-                font-weight: normal;
-                font-size: 14px;
-                line-height: normal;
-              }
-            }
-
-            .stage {
-              @include FlexBox(row, center, center, nowrap);
-              position: absolute;
-              bottom: 0;
-              width: 200px;
-              background: $background;
-              border-radius: 4px;
-              margin: 15px;
-              box-sizing: border-box;
-              transition: box-shadow 200ms cubic-bezier(0, 0, 0.2, 1);
-              z-index: 1;
-
-              .enterStage {
-                position: absolute;
-                font-size: 30px;
-                top: -25px;
-                left: -25px;
-                height: 30px;
-                width: 30px;
-                transform: rotate(45deg);
-              }
-
-              .action {
-                @include FlexBox(row, flex-start, center, nowrap);
-                width: 100%;
-                min-height: 45px;
-                padding: 0 5px;
-                transition: 0.5s;
-
-                .stage-name {
-                  flex: 1;
-                  cursor: pointer;
-                }
-              }
-
-              .handle {
-                margin: 5px;
-                color: $card;
-                cursor: move;
-                width: 24px;
-                height: 24px;
-              }
-            }
-
-            .stageFinal {
-              border: 3px solid #F6511D;
-
-              border-radius: 25px 4px 4px 25px;
-              box-shadow: 0 3px 1px -2px rgba(#F6511D, 0.2),
-              0 2px 2px 0 rgba(#F6511D, 0.14),
-              0 1px 5px 0 rgba(#F6511D, 0.12);
-
-              &:active {
-                box-shadow: 0 5px 5px -3px rgba(#F6511D, 0.2),
-                0 8px 10px 1px rgba(#F6511D, 0.14),
-                0 3px 14px 2px rgba(#F6511D, 0.12);
-              }
-            }
-
-            .stageSubStart {
-              border: 3px solid #0089ED;
-              border-radius: 15px 4px 15px 4px;
-              box-shadow: 0 3px 1px -2px rgba(#0089ED, 0.2),
-              0 2px 2px 0 rgba(#0089ED, 0.14),
-              0 1px 5px 0 rgba(#0089ED, 0.12);
-
-              &:active {
-                box-shadow: 0 5px 5px -3px rgba(#0089ED, 0.2),
-                0 8px 10px 1px rgba(#0089ED, 0.14),
-                0 3px 14px 2px rgba(#0089ED, 0.12);
-              }
-            }
-
-            .stageEvent {
-              border: 3px solid #FCA6ED;
-              border-radius: 15px;
-              box-shadow: 0 3px 1px -2px rgba(#FCA6ED, 0.2),
-              0 2px 2px 0 rgba(#FCA6ED, 0.14),
-              0 1px 5px 0 rgba(#FCA6ED, 0.12);
-
-              &:active {
-                box-shadow: 0 5px 5px -3px rgba(#FCA6ED, 0.2),
-                0 8px 10px 1px rgba(#FCA6ED, 0.14),
-                0 3px 14px 2px rgba(#FCA6ED, 0.12);
-              }
-            }
-
-            .stageCommand {
-              border: 3px solid #0FD334;
-              border-radius: 25px;
-              box-shadow: 0 3px 1px -2px rgba(#0FD334, 0.2),
-              0 2px 2px 0 rgba(#0FD334, 0.14),
-              0 1px 5px 0 rgba(#0FD334, 0.12);
-
-              &:active {
-                box-shadow: 0 5px 5px -3px rgba(#0FD334, 0.2),
-                0 8px 10px 1px rgba(#0FD334, 0.14),
-                0 3px 14px 2px rgba(#0FD334, 0.12);
-              }
-            }
-
-            .stageTransform {
-              border: 3px solid #0F8B8D;
-              border-radius: 4px 25px 25px 4px;
-              box-shadow: 0 3px 1px -2px rgba(#0F8B8D, 0.2),
-              0 2px 2px 0 rgba(#0F8B8D, 0.14),
-              0 1px 5px 0 rgba(#0F8B8D, 0.12);
-
-              &:active {
-                box-shadow: 0 5px 5px -3px rgba(#0F8B8D, 0.2),
-                0 8px 10px 1px rgba(#0F8B8D, 0.14),
-                0 3px 14px 2px rgba(#0F8B8D, 0.12);
-              }
-            }
-
-            .stageStartProcess {
-              border-color: #5CADD5;
-              border-top-left-radius: 4px;
-              box-shadow: 0 3px 1px -2px rgba(#5CADD5, 0.2),
-              0 2px 2px 0 rgba(#5CADD5, 0.14),
-              0 1px 5px 0 rgba(#5CADD5, 0.12);
-
-              &:active {
-                box-shadow: 0 5px 5px -3px rgba(#5CADD5, 0.2),
-                0 8px 10px 1px rgba(#5CADD5, 0.14),
-                0 3px 14px 2px rgba(#5CADD5, 0.12);
-              }
-            }
-
-          }
-
-          .stage-container {
-            @include FlexBox(column, flex-start, flex-start, nowrap);
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-
-            .form {
-              width: calc(100% - 20px);
-            }
-
-            .code-title {
-              padding-left: 10px;
-              background: #273338;
-              width: calc(100% - 10px);
-              color: white;
-              border-top: 1px solid black;
-            }
-
-            .code-mirror {
-              width: 100%;
-              height: 100%;
-              position: relative;
-
-              .CodeMirror {
-                height: 100%;
-              }
-            }
-
-            .script-action {
-              @include FlexBox(row, flex-end, center, nowrap);
-              width: 100%;
-              background: #273338;
-
-              .mat-button {
-                border-radius: 0;
-                color: $accent;
-              }
-            }
-          }
-
-        }
-
-        .process-action {
-          @include FlexBox(column, flex-start, center, nowrap);
-          height: 100%;
-          border-left: 1px solid rgba($card, 0.5);
-
-          .mat-button {
-            border-radius: 0;
-          }
-
-          .add-stage {
-            margin: 10px;
-          }
-        }
-
-        .mat-button {
-          border-radius: 0;
-        }
-
-      }
-
-      .wfm-configure {
-        @include FlexBox(column, stretch, flex-start, nowrap);
-        height: calc(100% - 100px);
-      }
-
-      .secondary-router {
-        margin: 10px;
-        height: calc(100% - 20px);
-      }
-    }
-  }
-}
-
-@media screen and (max-width: 1000px) {
-  .router-container {
-    .content {
-      .side-bar {
-        min-width: 15%;
-      }
-
-      .form {
-        .form-title {
-          font-size: 24px;
-        }
-      }
-    }
-  }
 }

@@ -1,4 +1,4 @@
-<div *ngIf="wfm.ProcessViewName" class="route-component wfm-configure">
+<div *ngIf="wfm.ProcessViewName" class="route-component">
   <div class="component-action">
     <button (click)="goBack()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
@@ -157,7 +157,7 @@
       <td *matCellDef="let element" mat-cell>
         <button (click)="viewer.restartProcess(element['Index'])" *ngIf="wfm.viewerSelectTab === 'Manual'"
                 mat-icon-button
-                matTooltip="Restart process"
+                matTooltip="Restart stage"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>settings_backup_restore</mat-icon>
         </button>

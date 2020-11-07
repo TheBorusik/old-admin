@@ -246,6 +246,7 @@
           </ng-container>
           <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
           <tr (click)="showProcessDetail('Idle', row['ProcessId'])" *matRowDef="let row; columns: displayedColumns;"
+              [class.line-accent]="row['Status'] === 'Waiting'"
               mat-row></tr>
         </table>
         <div class="tab-content-action">
@@ -346,8 +347,11 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
               <div class="flex-start-center">
-                <mat-icon [color]="element['ResultCode'] === 'Success'? 'primary' : 'warn'">
-                  {{element['ResultCode'] === 'Success' ? 'check_circle' : 'cancel'}}
+                <mat-icon *ngIf="element['ResultCode'] !== 'Success'" color="warn">
+                  cancel
+                </mat-icon>
+                <mat-icon *ngIf="element['ResultCode'] === 'Success'" style="color: #0086e9">
+                  check_circle
                 </mat-icon>
               </div>
             </td>

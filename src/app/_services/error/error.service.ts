@@ -33,17 +33,23 @@ export class ErrorService implements OnDestroy {
                 }
                 case 'InvalidRequest': {
                   this.app.log('Warn', data.Payload.Message);
-                  // this.app.clearSession();
+                  //  Message: "Encrypted Message not supported now"
                   break;
                 }
                 case 'InvalidUserNameOrPassword': {
-                  // this.app.log('Warn', 'Invalid Login Or Password');
                   this.app.say('warn', 'Invalid Login Or Password', 5, undefined, 'right');
                   break;
                 }
                 case 'UserNotFound': {
-                  // this.app.log('Warn', 'User not found');
                   this.app.say('warn', 'User not found', 5, undefined, 'right');
+                  break;
+                }
+                case 'UserAlreadyAuthenticated': {
+                  this.app.Authorized = true;
+                  break;
+                }
+                case 'InvalidMessageCode': {
+                  this.app.clearSession();
                   break;
                 }
                 default: {

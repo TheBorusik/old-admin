@@ -1,3 +1,20 @@
 <div class="route-component">
   <h1 class="component-title">Welcome to BroPay Administrator</h1>
+
+  <mat-radio-group (change)="app.changeTheme($event.value)" [(ngModel)]="app.AppMode">
+    <div class="theme-select">
+      <img (click)="app.changeTheme('dark-theme')" [class.theme-active]="app.AppMode === 'dark-theme'"
+           alt="" draggable="false" src="assets/SVG/dark-mode.svg">
+      <mat-radio-button value="dark-theme">
+        Dark mode
+      </mat-radio-button>
+    </div>
+    <div class="theme-select">
+      <img (click)="app.changeTheme('light-theme')" [class.theme-active]="app.AppMode === 'light-theme'"
+           alt="" draggable="false" src="assets/SVG/light-mode.svg">
+      <mat-radio-button value="light-theme">
+        Light mode
+      </mat-radio-button>
+    </div>
+  </mat-radio-group>
 </div>
