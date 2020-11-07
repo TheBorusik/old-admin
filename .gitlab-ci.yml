@@ -3,7 +3,7 @@ variables:
 
 build-image:
   stage: build
-  image: docker,
+  image: docker
   before_script: []
   script:
     - docker build -t $IMAGE .
