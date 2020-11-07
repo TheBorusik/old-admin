@@ -1,16 +1,89 @@
 import {async, TestBed} from '@angular/core/testing';
 import {RouterTestingModule} from '@angular/router/testing';
 import {AppComponent} from './app.component';
+import {HttpClientTestingModule} from '@angular/common/http/testing';
+import {NotFoundComponent} from './_components/not-found/not-found.component';
+import {WorkFlowMachineComponent} from './_components/root/work-flow-machine/work-flow-machine.component';
+import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
+import {StageComponent} from './_components/root/work-flow-machine/configurator/process/stage/stage.component';
+import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
+import {RootComponent} from './_components/root/root.component';
+import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
+import {ErrorsComponent} from './_components/root/system/errors/errors.component';
+import {ErrorComponent} from './_components/error/error.component';
+import {AuthComponent} from './_components/auth/auth.component';
+import {WelcomeComponent} from './_components/root/welcome/welcome.component';
+import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
+import {CommandTesterComponent} from './_components/root/system/command-tester/command-tester.component';
+import {ConfiguratorComponent} from './_components/root/work-flow-machine/configurator/configurator.component';
+import {SystemComponent} from './_components/root/system/system.component';
 
 describe('AppComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule
-      ],
+      imports: [RouterTestingModule.withRoutes([
+        {
+          path: '', component: AuthComponent
+        },
+        {
+          path: 'home', component: RootComponent,
+          children: [
+            {
+              path: '', component: WelcomeComponent
+            },
+            {
+              path: 'wfm', component: WorkFlowMachineComponent,
+              children: [
+                {
+                  path: 'configurator', component: ConfiguratorComponent,
+                  children: [
+                    {
+                      path: ':id', component: ProcessComponent,
+                      children: [
+                        {
+                          path: 'stage/:id', component: StageComponent
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  path: 'viewer', component: ViewerComponent,
+                  children: [
+                    {
+                      path: ':id', component: ProcessInfoComponent,
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              path: 'system', component: SystemComponent,
+              children: [
+                {
+                  path: 'adapters', component: AdaptersComponent,
+                },
+                {
+                  path: 'command_tester', component: CommandTesterComponent,
+                },
+                {
+                  path: 'errors', component: ErrorsComponent,
+                }
+              ]
+            }
+          ]
+        },
+        {
+          path: 'error', component: ErrorComponent
+        },
+        {
+          path: '**', component: NotFoundComponent
+        }
+      ]), HttpClientTestingModule],
       declarations: [
         AppComponent
       ],
+      providers: []
     }).compileComponents();
   }));
 
@@ -20,16 +93,4 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have as title 'BroAdmin'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('BroAdmin');
-  });
-
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('.content span').textContent).toContain('BroAdmin app is running!');
-  });
 });

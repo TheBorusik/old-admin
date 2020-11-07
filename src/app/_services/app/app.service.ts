@@ -89,6 +89,7 @@ export class AppService implements OnDestroy {
         this.AppMode = value;
       } else {
         this.html.className = 'light-theme';
+        this.AppMode = 'light-theme';
       }
     });
   }
@@ -134,11 +135,15 @@ export class AppService implements OnDestroy {
   // Получение идентификатора устройства
   getDeviceId() {
     const interval = setInterval(() => {
-      const id = document.getElementById('fp').innerHTML;
-      if (id) {
-        this.DeviceId = id;
-        clearInterval(interval);
-        this.log('bold', 'DeviceId: ' + this.DeviceId);
+      let id;
+      const fp = document.getElementById('fp');
+      if (fp) {
+        id = fp.innerHTML;
+        if (id) {
+          this.DeviceId = id;
+          clearInterval(interval);
+          this.log('bold', 'DeviceId: ' + this.DeviceId);
+        }
       }
     }, 100);
   }

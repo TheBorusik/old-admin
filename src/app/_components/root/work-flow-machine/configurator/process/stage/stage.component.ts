@@ -2,6 +2,7 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import * as CodeMirror from 'codemirror';
+import 'codemirror/addon/hint/show-hint';
 import {Observable} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
 import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
@@ -24,7 +25,6 @@ export class StageComponent implements OnInit, OnDestroy {
   filteredProcessVersion: Observable<ProcessVersion[]>;
 
   constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
-
     CodeMirror.registerHelper('hint', 'return ', (cm) => {
       return {
         from: cm.getDoc().getCursor(),
@@ -40,60 +40,63 @@ export class StageComponent implements OnInit, OnDestroy {
     } else {
       this.wfm.lineRemove();
     }
-    switch (this.wfm.Stage['Type']) {
-      case 'Command': {
-        this.CommandForm = this.formBuilder.group({
-          CommandName: [{
-            value: this.wfm.Stage['CommandName'],
-            disabled: this.wfm.ProcessConfigure.Locked
-          }, Validators.required]
-        });
-        break;
-      }
-      case 'SubStart': {
-        this.ProcessForm = this.formBuilder.group({
-          ProcessName: [{
-            value: this.wfm.Stage['ProcessName'],
-            disabled: this.wfm.ProcessConfigure.Locked
-          }, Validators.required],
-          ProcessVersion: [{
-            value: this.wfm.Stage['ProcessVersion'],
-            disabled: this.wfm.ProcessConfigure.Locked
-          }, Validators.required]
-        });
-        this.wfm.PROCESSES_DATA.forEach(item => {
-          if (item.Name === this.ProcessForm.get('ProcessName').value) {
-            this.Versions = item.Versions;
-          }
-        });
-        this.filteredProcessName = this.ProcessForm.get('ProcessName').valueChanges.pipe(
-          startWith(''),
-          map(value => typeof value === 'string' ? value : value.Name),
-          map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
-        );
-        break;
-      }
-      case 'Event': {
-        this.EventForm = this.formBuilder.group({
-          EventName: [{
-            value: this.wfm.Stage['EventName'],
-            disabled: this.wfm.ProcessConfigure.Locked
-          }, Validators.required],
-          NextStageName: [{
-            value: this.wfm.Stage['NextStageName'],
-            disabled: this.wfm.ProcessConfigure.Locked
-          }, Validators.required]
-        });
-        break;
+    if (this.wfm.Stage) {
+      switch (this.wfm.Stage['Type']) {
+        case 'Command': {
+          this.CommandForm = this.formBuilder.group({
+            CommandName: [{
+              value: this.wfm.Stage['CommandName'],
+              disabled: this.wfm.ProcessConfigure.Locked
+            }, Validators.required]
+          });
+          break;
+        }
+        case 'SubStart': {
+          this.ProcessForm = this.formBuilder.group({
+            ProcessName: [{
+              value: this.wfm.Stage['ProcessName'],
+              disabled: this.wfm.ProcessConfigure.Locked
+            }, Validators.required],
+            ProcessVersion: [{
+              value: this.wfm.Stage['ProcessVersion'],
+              disabled: this.wfm.ProcessConfigure.Locked
+            }, Validators.required]
+          });
+          this.wfm.PROCESSES_DATA.forEach(item => {
+            if (item.Name === this.ProcessForm.get('ProcessName').value) {
+              this.Versions = item.Versions;
+            }
+          });
+          this.filteredProcessName = this.ProcessForm.get('ProcessName').valueChanges.pipe(
+            startWith(''),
+            map(value => typeof value === 'string' ? value : value.Name),
+            map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
+          );
+          break;
+        }
+        case 'Event': {
+          this.EventForm = this.formBuilder.group({
+            EventName: [{
+              value: this.wfm.Stage['EventName'],
+              disabled: this.wfm.ProcessConfigure.Locked
+            }, Validators.required],
+            NextStageName: [{
+              value: this.wfm.Stage['NextStageName'],
+              disabled: this.wfm.ProcessConfigure.Locked
+            }, Validators.required]
+          });
+          break;
+        }
       }
     }
-    Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
-      if (stage !== this.wfm.StageConfigure) {
-        this.dictionary.return.push('\"' + stage + '\"');
-      }
-    });
+    if (this.wfm.ProcessConfigure) {
+      Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
+        if (stage !== this.wfm.StageConfigure) {
+          this.dictionary.return.push('\"' + stage + '\"');
+        }
+      });
+    }
     const hints = this.dictionary;
-
     CodeMirror.commands['autocomplete'] = function(cm, getHints, options) {
       const value = cm.getDoc().getLine(cm.getDoc().getCursor().line);
       if (value.match('return\\s+$')) {
@@ -115,23 +118,29 @@ export class StageComponent implements OnInit, OnDestroy {
   }
 
   goBack() {
-    switch (this.wfm.Stage['Type']) {
-      case 'Command': {
-        this.wfm.Stage['CommandName'] = this.CommandForm.get('CommandName').value;
-        break;
-      }
-      case 'SubStart': {
-        this.wfm.Stage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
-        this.wfm.Stage['ProcessVersion'] = this.ProcessForm.get('ProcessVersion').value;
-        break;
-      }
-      case 'Event': {
-        this.wfm.Stage['EventName'] = this.EventForm.get('EventName').value;
-        this.wfm.Stage['NextStageName'] = this.EventForm.get('NextStageName').value;
-        break;
+    if (this.wfm.Stage) {
+      switch (this.wfm.Stage['Type']) {
+        case 'Command': {
+          this.wfm.Stage['CommandName'] = this.CommandForm.get('CommandName').value;
+          break;
+        }
+        case 'SubStart': {
+          this.wfm.Stage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
+          this.wfm.Stage['ProcessVersion'] = this.ProcessForm.get('ProcessVersion').value;
+          break;
+        }
+        case 'Event': {
+          this.wfm.Stage['EventName'] = this.EventForm.get('EventName').value;
+          this.wfm.Stage['NextStageName'] = this.EventForm.get('NextStageName').value;
+          break;
+        }
       }
     }
-    this.app.navigate('/home/wfm/configurator/' + this.wfm.ProcessConfigureName.replace(/\s/g, ''));
+    let process;
+    if (this.wfm.ProcessConfigureName) {
+      process = this.wfm.ProcessConfigureName.replace(/\s/g, '');
+    }
+    this.app.navigate('/home/wfm/configurator/' + process);
   }
 
   remove() {
