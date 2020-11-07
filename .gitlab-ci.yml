@@ -3,8 +3,7 @@ variables:
 
 build-image:
   stage: build
-  image: docker,
-  before_script: []
+  image: bro-admin-image
   script:
     - docker build -t $IMAGE .
     - docker push $IMAGE
