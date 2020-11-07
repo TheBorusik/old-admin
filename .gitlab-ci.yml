@@ -1,9 +1,12 @@
+variables:
+  IMAGE: bro-admin
+
 build-image:
   stage: build
-  image: bro-admin-image,
+  image: docker,
   before_script: []
   script:
-    - docker build -t bro-admin .
-    - docker push bro-admin
+    - docker build -t $IMAGE .
+    - docker push $IMAGE
   tags:
     - macosdocker
