@@ -1,6 +1,16 @@
+image: docker:19.03.1
+
 variables:
   IMAGE: bro-admin-image
   CONTAINER: bro-admin-container
+  DOCKER_HOST: tcp://localhost:2375
+  DOCKER_TLS_CERTDIR: ""
+
+services:
+  - docker:19.03.1-dind
+
+before_script:
+  - docker info
 
 build-image:
   stage: build
