@@ -1,5 +1,6 @@
 variables:
-  IMAGE: bro-admin
+  IMAGE: bro-admin-image
+  CONTAINER: bro-admin-container
 
 build-image:
   stage: build
@@ -7,6 +8,6 @@ build-image:
   before_script: []
   script:
     - docker build -t $IMAGE .
-    - docker push $IMAGE
+    - docker run --name $CONTAINER -d -p 80:80 $IMAGE
   tags:
     - macosdocker
