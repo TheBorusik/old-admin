@@ -1,6 +1,7 @@
 variables:
   IMAGE: bro-admin-image
   CONTAINER: bro-admin-container
+  DOCKER_TLS_CERTDIR: ''
 
 build-image:
   stage: build
