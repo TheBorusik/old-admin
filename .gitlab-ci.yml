@@ -3,7 +3,7 @@ image: docker:19.03.1
 variables:
   IMAGE: bro-admin-image
   CONTAINER: bro-admin-container
-  DOCKER_HOST: tcp://localhost:2375
+  DOCKER_HOST: tcp://docker:2375
   DOCKER_TLS_CERTDIR: ""
 
 services:
