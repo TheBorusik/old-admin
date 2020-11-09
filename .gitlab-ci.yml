@@ -1,3 +1,5 @@
+image: node
+
 stages:
   - build
 
@@ -10,5 +12,8 @@ build-image:
   tags: [macosdocker]
   before_script: []
   script:
-    - docker build -t $IMAGE .
-    - docker run --name $CONTAINER -d -p 80:80 $IMAGE
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+     - ./dist/
