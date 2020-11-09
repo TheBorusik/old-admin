@@ -25,8 +25,9 @@ cache:
 
 build-imgae:
   stage: build-image
-  image: docker:stable
+  image: docker
   tags:
+    - macosrunner
     - docker
   script:
     - docker build -t $IMAGE .
