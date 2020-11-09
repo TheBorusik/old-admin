@@ -3,6 +3,7 @@ import {AppService} from '../../../../../_services/app/app.service';
 import {Process, StageData, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {ViewerComponent} from '../viewer.component';
+import {NestedTreeControl} from '@angular/cdk/tree';
 
 @Component({
   selector: 'app-process-info',
@@ -10,6 +11,7 @@ import {ViewerComponent} from '../viewer.component';
   styleUrls: ['./process-info.component.scss']
 })
 export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
+  treeControl = new NestedTreeControl<StageData>(node => node.Childes);
   stageDataSource = new MatTableDataSource<StageData>([]);
   displayedColumns: string[] = [
     'Index', 'Name',
@@ -31,6 +33,8 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
   }
+
+  hasChild = (_: number, node: StageData) => !!node.Childes && node.Childes.length > 0;
 
   ngOnInit(): void {
     if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {

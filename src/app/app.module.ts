@@ -47,6 +47,7 @@ import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/
 import {MatBadgeModule} from '@angular/material/badge';
 import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/view-filter/view-filter.component';
 import {MatRadioModule} from '@angular/material/radio';
+import {MatTreeModule} from '@angular/material/tree';
 
 @NgModule({
   declarations: [
@@ -99,7 +100,8 @@ import {MatRadioModule} from '@angular/material/radio';
     MatAutocompleteModule,
     MatProgressSpinnerModule,
     MatBadgeModule,
-    MatRadioModule
+    MatRadioModule,
+    MatTreeModule
   ],
   providers: [],
   bootstrap: [AppComponent]

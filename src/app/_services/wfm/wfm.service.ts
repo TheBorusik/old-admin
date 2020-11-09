@@ -64,6 +64,7 @@ export interface ProcessData {
 
 export interface StageData {
   Index: number,
+  ParentIndex: number,
   ProcessName: string,
   ProcessVersion: string,
   Name: string,
@@ -82,6 +83,7 @@ export interface StageData {
   PrevStageIndex: number,
   SubStartIndex: number,
   ManualControlCause: object
+  Childes?: StageData[];
 }
 
 export interface ProcessInfo {
@@ -1165,13 +1167,27 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
+              let Stages = new Array<StageData>();
               Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp).toLocaleString();
               Result.ProcessInfo.Stages.forEach((stage: StageData) => {
                 if (!stage.Elapsed) {
                   let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
                   stage.Elapsed = this.elapse(elapsed);
                 }
+                if (!stage.ParentIndex) {
+                  Stages.push(stage);
+                } else {
+                  Stages.forEach((SubStage: StageData) => {
+                    if (stage.ParentIndex === SubStage.Index) {
+                      if (!SubStage.Childes) {
+                        SubStage.Childes = new Array<StageData>();
+                      }
+                      SubStage.Childes.push(stage);
+                    }
+                  });
+                }
               });
+              Result.ProcessInfo.Stages = Stages;
               resolve(Result.ProcessInfo);
             } else {
               reject(JSON.stringify(result.Payload, null, 4));

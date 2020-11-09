@@ -292,6 +292,10 @@ $BroAdmin-dark: mat-dark-theme((
     }
   }
 
+  .mat-fab, .mat-mini-fab {
+    margin: 5px;
+  }
+
   .leader-line {
     z-index: 1;
   }
@@ -688,7 +692,7 @@ $BroAdmin-dark: mat-dark-theme((
             user-select: text;
 
             .border-button {
-              @include Button(auto, 30px, $primary, $background, 0px);
+              @include Button(auto, 30px, $text, $background, 0px);
               @include FlexBox(row, center, center, nowrap);
               border: 1px solid $primary;
               box-sizing: border-box;
@@ -813,6 +817,130 @@ $BroAdmin-dark: mat-dark-theme((
         .route-component {
           margin: 15px 50px 15px 50px;
 
+          .mat-tree {
+            background: inherit;
+
+            ul, li {
+              background: inherit;
+              margin-top: 0;
+              margin-bottom: 0;
+              list-style-type: none;
+              user-select: text;
+            }
+
+            li {
+              position: relative;
+            }
+
+            .tree-content {
+              @include FlexBox(row, flex-start, center, wrap);
+              margin: 5px;
+
+              .text {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                user-select: text;
+                max-width: 150px;
+                margin: 5px;
+              }
+
+              .text:nth-child(1) {
+                max-width: 200px;
+              }
+            }
+
+            .border-button {
+              @include Button(auto, 30px, $text, $background, 0px);
+              @include FlexBox(row, center, center, nowrap);
+              border: 1px solid $primary;
+              box-sizing: border-box;
+              font-weight: 600;
+              padding: 0;
+              margin: 5px;
+
+              .mat-icon {
+                padding: 0;
+              }
+            }
+
+            .tree-node:nth-child(2n - 1):not(.tree-list) {
+              background: rgb($primary, 0.06);
+            }
+
+            .mat-tree-node {
+              user-select: text;
+            }
+
+            .tree-list {
+              background-color: rgba(#0089ED, 0.1);
+            }
+
+            .tree-invisible {
+              display: none;
+            }
+
+            .mat-tree-toggle {
+              position: absolute;
+              left: -40px;
+            }
+
+            .stage-type {
+              @include FlexBox(row, center, center, nowrap);
+              min-width: 40px;
+              min-height: 30px;
+              margin: 5px;
+            }
+
+            .stage-Final {
+              background: #F6511D;
+              border-radius: 25px 4px 4px 25px;
+              box-shadow: 0 3px 1px -2px rgba(#F6511D, 0.2),
+              0 2px 2px 0 rgba(#F6511D, 0.14),
+              0 1px 5px 0 rgba(#F6511D, 0.12);
+            }
+
+            .stage-SubStart {
+              background: #0089ED;
+              border-radius: 15px 4px 15px 4px;
+              box-shadow: 0 3px 1px -2px rgba(#0089ED, 0.2),
+              0 2px 2px 0 rgba(#0089ED, 0.14),
+              0 1px 5px 0 rgba(#0089ED, 0.12);
+            }
+
+            .stage-Event {
+              background: #FCA6ED;
+              border-radius: 15px;
+              box-shadow: 0 3px 1px -2px rgba(#FCA6ED, 0.2),
+              0 2px 2px 0 rgba(#FCA6ED, 0.14),
+              0 1px 5px 0 rgba(#FCA6ED, 0.12);
+            }
+
+            .stage-Command {
+              background: #0FD334;
+              border-radius: 25px;
+              box-shadow: 0 3px 1px -2px rgba(#0FD334, 0.2),
+              0 2px 2px 0 rgba(#0FD334, 0.14),
+              0 1px 5px 0 rgba(#0FD334, 0.12);
+            }
+
+            .stage-Transform {
+              background: #0F8B8D;
+              border-radius: 4px 25px 25px 4px;
+              box-shadow: 0 3px 1px -2px rgba(#0F8B8D, 0.2),
+              0 2px 2px 0 rgba(#0F8B8D, 0.14),
+              0 1px 5px 0 rgba(#0F8B8D, 0.12);
+            }
+
+            .stage-StartProcess {
+              background: #5CADD5;
+              border-top-left-radius: 4px;
+              box-shadow: 0 3px 1px -2px rgba(#5CADD5, 0.2),
+              0 2px 2px 0 rgba(#5CADD5, 0.14),
+              0 1px 5px 0 rgba(#5CADD5, 0.12);
+            }
+          }
+
           .mat-radio-group {
             @include FlexBox(row, space-between, center, nowrap);
 
@@ -841,7 +969,7 @@ $BroAdmin-dark: mat-dark-theme((
             width: 100%;
 
             .border-button {
-              @include Button(auto, 50px, $primary, $background, 0px);
+              @include Button(auto, 50px, $text, $background, 0px);
               padding: 0;
               margin: 5px;
               border: 2px solid $primary;
