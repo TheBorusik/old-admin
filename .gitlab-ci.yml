@@ -1,4 +1,4 @@
-image: bro-admin
+image: node
 
 stages:
   - build
