@@ -1,13 +1,7 @@
-image: docker:18-git
 
 variables:
   IMAGE: bro-admin-image
   CONTAINER: bro-admin-container
-  DOCKER_HOST: tcp://docker:2375/
-  DOCKER_DRIVER: overlay2
-
-services:
-  - docker:18-dind
   
 build-image:
   stage: build
@@ -17,4 +11,4 @@ build-image:
     - docker build -t $IMAGE .
     - docker run --name $CONTAINER -d -p 80:80 $IMAGE
   tags:
-    - macosdocker
+    - docker
