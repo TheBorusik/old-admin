@@ -27,7 +27,6 @@ build-imgae:
   stage: build-image
   image: docker
   tags:
-    - macosdocker
     - docker
   script:
     - docker build -t $IMAGE .
