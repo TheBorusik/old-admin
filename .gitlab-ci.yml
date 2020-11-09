@@ -7,7 +7,7 @@ variables:
 
 build-image:
   stage: build
-  tags: [docker]
+  tags: [macosdocker]
   before_script: []
   script:
     - docker build -t $IMAGE .
