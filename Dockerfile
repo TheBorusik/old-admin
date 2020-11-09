@@ -1,6 +1,6 @@
 FROM node as builder
 WORKDIR /app
-EXPOSE 80
+
 COPY package*.json /app/
 RUN npm ci
 COPY ./ /app/
