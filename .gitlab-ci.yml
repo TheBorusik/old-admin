@@ -9,7 +9,7 @@ variables:
 
 build-image:
   stage: build
-  tags: [macosdocker]
+  tags: [docker]
   before_script: []
   script:
     - npm ci
