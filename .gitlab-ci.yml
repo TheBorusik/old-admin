@@ -2,18 +2,27 @@ image: node
 
 stages:
   - build
+  - build-image
 
 variables:
-  IMAGE: bro-admin-image
-  CONTAINER: bro-admin-container
+  IMAGE: bro-admin
+  VERSION: $CI_PIPELINE_ID
 
-build-image:
+build-app:
   stage: build
-  tags: [docker]
-  before_script: []
+  tags:
+    - docker
   script:
     - npm ci
     - npm run build
   artifacts:
     paths:
-     - ./dist/
+      - ./dist/
+
+build-imgae:
+  stage: build-image
+  image: docker
+  script:
+    - docker build -t $IMAGE .
+    - docker tag $IMAGE hub.bropay.ru/$IMAGE:$VERSION
+    - docker push hub.bropay.ru/$IMAGE:$VERSION
