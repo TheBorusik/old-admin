@@ -7,6 +7,10 @@ stages:
 variables:
   IMAGE: bro-admin
   VERSION: $CI_PIPELINE_ID
+cache:
+  key: "NodeCache"
+  paths:
+    - ./node_modules/
 
 build-app:
   stage: build
