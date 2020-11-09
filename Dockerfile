@@ -1,5 +1,5 @@
 FROM nginx
-RUN rm -rf /usr/share/nginx/html/*
 
-COPY ./dist/ /usr/share/nginx/html/
-COPY ./dist/assets/config.json /usr/share/nginx/html/
+COPY ./nginx.conf /etc/nginx/conf.d/default.conf
+COPY ./dist/ /www/
+COPY ./dist/assets/config.json /www/
