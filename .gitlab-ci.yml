@@ -10,4 +10,4 @@ build-image:
     - docker build -t $IMAGE .
     - docker run --name $CONTAINER -d -p 80:80 $IMAGE
   tags:
-    - macosdocker
+    - docker
