@@ -1,7 +1,7 @@
 image: node
 
 stages:
-  - build
+#  - build
   - build-image
 
 variables:
@@ -12,20 +12,20 @@ cache:
   paths:
     - .npm/
 
-build-app:
-  stage: build
-  tags:
-    - docker
-  script:
-    - npm ci --cache .npm --prefer-offline
-    - npm run build
-  artifacts:
-    paths:
-      - ./dist/
+#build-app:
+#  stage: build
+#  tags:
+#    - docker
+#  script:
+#    - npm ci --cache .npm --prefer-offline
+#    - npm run build
+#  artifacts:
+#    paths:
+#      - ./dist/
 
 build-imgae:
   stage: build-image
-  image: docker
+  image: docker:stable
   tags:
     - docker
   script:

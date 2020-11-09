@@ -1,0 +1,38 @@
+<!doctype html>
+<html class="light-theme" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>v3 Admin</title>
+  <base href="/">
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <link href="favicon.ico" rel="icon" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <script id="finger" src="assets/finger.js"></script>
+<link rel="stylesheet" href="styles.5fea091866f58e93c37d.css"></head>
+<body class="mat-typography">
+<app-root></app-root>
+<strong id="fp" style="position:absolute; top: 0; right: 0; opacity: 0; visibility: hidden"></strong>
+<script id="fp_script">
+  const fingerprintReport = function () {
+    Fingerprint2.get(function (components) {
+      document.querySelector("#fp").textContent = Fingerprint2.x64hash128(components.map(function (pair) {
+        return pair.value
+      }).join(), 31);
+    })
+  };
+
+  let cancelId;
+  let cancelFunction;
+
+  if (window.requestIdleCallback) {
+    cancelId = requestIdleCallback(fingerprintReport);
+    cancelFunction = cancelIdleCallback
+  } else {
+    cancelId = setTimeout(fingerprintReport, 500);
+    cancelFunction = clearTimeout
+  }
+</script>
+<script src="runtime-es2015.66c79b9d36e7169e27b0.js" type="module"></script><script src="runtime-es5.66c79b9d36e7169e27b0.js" nomodule defer></script><script src="polyfills-es5.c7c92d5fda507a96bdff.js" nomodule defer></script><script src="polyfills-es2015.1d28f0fa1558753d15b5.js" type="module"></script><script src="main-es2015.030aa27409a665887eaf.js" type="module"></script><script src="main-es5.030aa27409a665887eaf.js" nomodule defer></script></body>
+</html>

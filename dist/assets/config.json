@@ -1,0 +1,13 @@
+{
+  "ws_config": {
+    "url": "wss://v3.di2p.ru/ws",
+    "reconnectInterval": 1000,
+    "reconnectAttempts": 1
+  },
+  "state": "Тестирование",
+  "commandTimeOut": 35,
+  "encrypted": true,
+  "console_log": true,
+  "console_warn": true,
+  "console_error": true
+}
