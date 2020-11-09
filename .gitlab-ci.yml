@@ -27,7 +27,7 @@ build-imgae:
   stage: build-image
   image: docker
   tags:
-    - macosrunner
+    - macosdocker
 #    - docker
   script:
     - docker build -t $IMAGE .
