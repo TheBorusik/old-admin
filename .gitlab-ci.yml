@@ -26,6 +26,8 @@ build-app:
 build-imgae:
   stage: build-image
   image: docker
+  tags:
+    - docker
   script:
     - docker build -t $IMAGE .
     - docker tag $IMAGE hub.bropay.ru/$IMAGE:$VERSION
