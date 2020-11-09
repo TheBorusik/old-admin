@@ -472,13 +472,13 @@ $BroAdmin-dark: mat-dark-theme((
       .side-bar {
         min-width: 25%;
         background-color: black;
-        background-image: url(assets/fff.gif);
+        background-image: url(assets/admin-logo.gif);
         background-position: center;
         background-repeat: no-repeat;
         background-size: auto;
 
         .side-bar-title {
-          background-image: url(assets/BroPay.svg);
+          background-image: url(assets/SVG/BroPay.svg);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
@@ -500,7 +500,7 @@ $BroAdmin-dark: mat-dark-theme((
         border-right-color: black;
 
         .side-menu-title {
-          background-image: url(assets/BroPay.svg);
+          background-image: url(assets/SVG/BroPay.svg);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
@@ -593,7 +593,7 @@ $BroAdmin-dark: mat-dark-theme((
           height: 55px;
           margin: 0;
           background-color: black;
-          background-image: url(assets/fff.gif);
+          background-image: url(assets/admin-logo.gif);
           background-position: center;
           background-repeat: no-repeat;
           background-size: contain;
