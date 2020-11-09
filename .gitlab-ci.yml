@@ -27,10 +27,11 @@ build-imgae:
   stage: build-image
   image: docker
   tags:
-#    - macosrunner
-    - docker
+    - macosrunner
+#    - docker
   script:
     - docker build -t $IMAGE .
     - docker tag $IMAGE hub.bropay.ru/$IMAGE:$VERSION
     - docker login hub.bropay.ru -u="bropay" -p="tivA5xfBSyQRaVMk"
     - docker push hub.bropay.ru/$IMAGE:$VERSION
+    - docker rmi $IMAGE hub.bropay.ru/$IMAGE:$VERSION
