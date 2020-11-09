@@ -1,7 +1,8 @@
+
 variables:
   IMAGE: bro-admin-image
   CONTAINER: bro-admin-container
-
+  
 build-image:
   stage: build
   image: docker
