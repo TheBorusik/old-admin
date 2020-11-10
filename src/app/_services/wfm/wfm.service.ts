@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
-import {LeaderLine} from '../../../../node_modules/leader-line';
+import {LeaderLine} from 'src/assets/leader-line.js';
 
 export interface ProcessVersion {
   Enable: boolean,
@@ -64,6 +64,7 @@ export interface ProcessData {
 
 export interface StageData {
   Index: number,
+  ParentIndex: number,
   ProcessName: string,
   ProcessVersion: string,
   Name: string,
@@ -82,6 +83,7 @@ export interface StageData {
   PrevStageIndex: number,
   SubStartIndex: number,
   ManualControlCause: object
+  Childes?: StageData[];
 }
 
 export interface ProcessInfo {
@@ -1165,13 +1167,63 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
+              let Stages = new Array<StageData>();
+              const older = {
+                Type: 'Obsolete',
+                Name: 'Obsolete stages',
+                Childes: new Array<StageData>()
+              } as StageData;
+              older['Older'] = true;
+              const old = new Array<StageData>();
               Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp).toLocaleString();
+              let NextStage = Result.ProcessInfo.StartupStageIndex;
               Result.ProcessInfo.Stages.forEach((stage: StageData) => {
                 if (!stage.Elapsed) {
                   let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
                   stage.Elapsed = this.elapse(elapsed);
                 }
+                if (NextStage !== stage.Index) {
+                  stage['Older'] = true;
+                  old.push(stage);
+                } else if (NextStage === stage.Index) {
+                  if (!stage.ParentIndex) {
+                    NextStage = stage.SubStartIndex ? stage.SubStartIndex : stage.NextStageIndex;
+                    Stages.push(stage);
+                  } else {
+                    Stages.forEach((SubStage: StageData) => {
+                      if (stage.ParentIndex === SubStage.Index) {
+                        if (!SubStage.Childes) {
+                          SubStage.Childes = new Array<StageData>();
+                        }
+                        NextStage = stage.NextStageIndex;
+                        if (stage.ParentIndex === stage.NextStageIndex) {
+                          NextStage = Result.ProcessInfo.Stages[stage.ParentIndex -1].NextStageIndex;
+                        }
+                        SubStage.Childes.push(stage);
+                      }
+                    });
+                  }
+                }
               });
+              old.forEach((stage: StageData) => {
+                if (!stage.ParentIndex) {
+                  older.Childes.push(stage);
+                } else {
+                  older.Childes.forEach((SubStage: StageData) => {
+                    if (stage.ParentIndex === SubStage.Index) {
+                      if (!SubStage.Childes) {
+                        SubStage.Childes = new Array<StageData>();
+                      }
+                      SubStage.Childes.push(stage);
+                    }
+                  });
+                }
+              });
+              older.Index = old.length;
+              if (older.Childes.length > 0) {
+                Stages.unshift(older);
+              }
+              Result.ProcessInfo.Stages = Stages;
               resolve(Result.ProcessInfo);
             } else {
               reject(JSON.stringify(result.Payload, null, 4));

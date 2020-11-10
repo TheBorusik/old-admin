@@ -14,10 +14,16 @@
           <mat-label>Command Name</mat-label>
           <label for="CommandName"></label>
           <input autocapitalize="off"
-                 autocomplete="CommandName"
+                 autocomplete="off"
                  formControlName="CommandName"
+                 [matAutocomplete]="commands"
                  id="CommandName"
                  matInput>
+          <mat-autocomplete #commands="matAutocomplete" (optionSelected)="setMakePayload($event)">
+            <mat-option *ngFor="let option of filteredOptions | async" [value]="option.Name">
+              {{option.Name}}
+            </mat-option>
+          </mat-autocomplete>
           <mat-error *ngIf="CommandForm.get('CommandName').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>

@@ -52,6 +52,10 @@ export class ErrorService implements OnDestroy {
                   this.app.clearSession();
                   break;
                 }
+                case 'TokenNotFound': {
+                  this.app.clearSession();
+                  break;
+                }
                 default: {
                   this.app.log('Error', 'Произошла ошибка: ', data.Payload);
                   this.app.say('warn', 'Error: ' + data.Payload.Code + ' ' + data.Payload.Message,

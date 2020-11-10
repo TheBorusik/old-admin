@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, OnInit} from '@angular/core';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import * as CodeMirror from 'codemirror';
@@ -6,13 +6,14 @@ import 'codemirror/addon/hint/show-hint';
 import {Observable} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
 import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
+import {AdapterInfoService, Command} from '../../../../../../_services/adapterInfo/adapter-info.service';
 
 @Component({
   selector: 'app-stage',
   templateUrl: './stage.component.html',
   styleUrls: ['./stage.component.scss']
 })
-export class StageComponent implements OnInit, OnDestroy {
+export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
 
   CommandForm: FormGroup;
@@ -24,7 +25,11 @@ export class StageComponent implements OnInit, OnDestroy {
   Versions: ProcessVersion[] = [];
   filteredProcessVersion: Observable<ProcessVersion[]>;
 
-  constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
+  Commands = new Array<Command>();
+  filteredOptions: Observable<Command[]>;
+
+  constructor(public app: AppService, public wfm: WfmService, private adapterInfo: AdapterInfoService,
+              private formBuilder: FormBuilder) {
     CodeMirror.registerHelper('hint', 'return ', (cm) => {
       return {
         from: cm.getDoc().getCursor(),
@@ -35,11 +40,6 @@ export class StageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (!this.wfm.StageConfigure) {
-      this.goBack();
-    } else {
-      this.wfm.lineRemove();
-    }
     if (this.wfm.Stage) {
       switch (this.wfm.Stage['Type']) {
         case 'Command': {
@@ -49,6 +49,7 @@ export class StageComponent implements OnInit, OnDestroy {
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
+          this.getCommands();
           break;
         }
         case 'SubStart': {
@@ -117,6 +118,14 @@ export class StageComponent implements OnInit, OnDestroy {
     };
   }
 
+  ngAfterViewInit() {
+    if (!this.wfm.StageConfigure) {
+      this.goBack();
+    } else {
+      this.wfm.lineRemove();
+    }
+  }
+
   goBack() {
     if (this.wfm.Stage) {
       switch (this.wfm.Stage['Type']) {
@@ -141,6 +150,35 @@ export class StageComponent implements OnInit, OnDestroy {
       process = this.wfm.ProcessConfigureName.replace(/\s/g, '');
     }
     this.app.navigate('/home/wfm/configurator/' + process);
+  }
+
+  getCommands() {
+    this.adapterInfo.GetAdaptersInfo().then(result => {
+      result.forEach(item => {
+        this.Commands = this.Commands.concat(item.Commands);
+      });
+      this.filteredOptions = this.CommandForm.get('CommandName').valueChanges
+        .pipe(
+          startWith(''),
+          map(value => typeof value === 'string' ? value : value.Name),
+          map(Name => Name ? this._filter(Name) : this.Commands.slice())
+        );
+    });
+  }
+
+  private _filter(name: string): Command[] {
+    const filterValue = name.toLowerCase();
+    return this.Commands.filter(command => command.Name.toLowerCase().indexOf(filterValue) === 0);
+  }
+
+  setMakePayload(event) {
+    this.Commands.forEach(command => {
+      if (command.Name === event.option.value) {
+        if (!this.wfm.Stage['MakeCommandPayloadScript']) {
+          this.wfm.Stage['MakeCommandPayloadScript'] = command.Json;
+        }
+      }
+    });
   }
 
   remove() {
