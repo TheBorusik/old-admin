@@ -161,13 +161,13 @@
               <mat-icon *ngIf="nodes['StagePost'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
             </div>
           </div>
-          <button (click)="viewer.restartProcess(nodes['Index'])" *ngIf="wfm.viewerSelectTab === 'Manual'"
+          <button (click)="viewer.restartProcess(nodes['Index'])" *ngIf="!nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
                   mat-icon-button
                   matTooltip="Restart stage"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>settings_backup_restore</mat-icon>
           </button>
-          <button (click)="showProcessConfigure(nodes)" *ngIf="nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
+          <button (click)="showProcessConfigure(nodes)" *ngIf="!nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
                   mat-icon-button
                   matTooltip="Configure process {{nodes['ProcessName']}} - {{nodes['ProcessVersion']}}"
                   matTooltipClass="full-content-tooltip primary-tooltip">
@@ -265,13 +265,13 @@
                 <mat-icon *ngIf="nodes['StagePost'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
               </div>
             </div>
-            <button (click)="viewer.restartProcess(nodes['Index'])" *ngIf="wfm.viewerSelectTab === 'Manual'"
+            <button (click)="viewer.restartProcess(nodes['Index'])" *ngIf="!nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
                     mat-icon-button
                     matTooltip="Restart stage"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>settings_backup_restore</mat-icon>
             </button>
-            <button (click)="showProcessConfigure(nodes)" *ngIf="nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
+            <button (click)="showProcessConfigure(nodes)" *ngIf="!nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
                     mat-icon-button
                     matTooltip="Configure process {{nodes['ProcessName']}} - {{nodes['ProcessVersion']}}"
                     matTooltipClass="full-content-tooltip primary-tooltip">
