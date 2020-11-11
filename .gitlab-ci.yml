@@ -18,7 +18,7 @@ build-app:
     - docker
   script:
     - npm ci --cache .npm --prefer-offline
-    - npm run build
+    - npm run build --base-href=/{base_url}
   artifacts:
     paths:
       - ./dist/
@@ -34,3 +34,4 @@ build-imgae:
     - docker login hub.bropay.ru -u="bropay" -p="tivA5xfBSyQRaVMk"
     - docker push hub.bropay.ru/$IMAGE:$VERSION
     - docker rmi $IMAGE hub.bropay.ru/$IMAGE:$VERSION
+
