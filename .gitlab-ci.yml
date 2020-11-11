@@ -18,7 +18,7 @@ build-app:
     - docker
   script:
     - npm ci --cache .npm --prefer-offline
-    - npm run build --base-href=/{base_url}
+    - npm run build --base-href={BASE_URL}
   artifacts:
     paths:
       - ./dist/
