@@ -918,47 +918,49 @@ export class WfmService {
   // Создать линию
   lineCreate() {
     this.lineRemove();
-    LeaderLine.positionByWindowResize = true;
-    Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
-      if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {
-        this.ProcessConfigure.ProcessConfig.Stages[key].Return.forEach(end => {
-          if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
-            const startColor = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color;
-            const endColor = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color;
-            const lineOut = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.LineOut;
-            const lineIn = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.LineIn;
-            const startObj = document.getElementById(key);
-            const endObj = document.getElementById(end);
-            if (startObj && endObj) {
-              const line = new LeaderLine(startObj, endObj, {
-                  hide: !this.ProcessConfigure.ProcessConfig.WebData.ShowLines,
-                  startPlugColor: startColor,
-                  endPlugColor: endColor,
-                  gradient: true,
-                  startPlug: 'disc',
-                  startSocket: lineOut ? lineOut : 'auto',
-                  endSocket: lineIn ? lineIn : 'auto',
-                  positionByWindowResize: false,
-                  dash: this.ProcessConfigure.ProcessConfig.Stages[end]['Type'] === 'Event' ? {animation: true} : false,
-                  path: this.ProcessConfigure.ProcessConfig.WebData.LineType,
-                  startLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
-                    {
-                      text: this.ProcessConfigure.ProcessConfig.Stages[key].Type,
-                      color: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color
-                    }) : null,
-                  endLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
-                    {
-                      text: this.ProcessConfigure.ProcessConfig.Stages[end].Type,
-                      color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color
-                    }) : null,
-                }
-              );
-              this.Lines.push(line);
+    if (this.ProcessConfigure) {
+      LeaderLine.positionByWindowResize = true;
+      Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
+        if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {
+          this.ProcessConfigure.ProcessConfig.Stages[key].Return.forEach(end => {
+            if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
+              const startColor = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color;
+              const endColor = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color;
+              const lineOut = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.LineOut;
+              const lineIn = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.LineIn;
+              const startObj = document.getElementById(key);
+              const endObj = document.getElementById(end);
+              if (startObj && endObj) {
+                const line = new LeaderLine(startObj, endObj, {
+                    hide: !this.ProcessConfigure.ProcessConfig.WebData.ShowLines,
+                    startPlugColor: startColor,
+                    endPlugColor: endColor,
+                    gradient: true,
+                    startPlug: 'disc',
+                    startSocket: lineOut ? lineOut : 'auto',
+                    endSocket: lineIn ? lineIn : 'auto',
+                    positionByWindowResize: false,
+                    dash: this.ProcessConfigure.ProcessConfig.Stages[end]['Type'] === 'Event' ? {animation: true} : false,
+                    path: this.ProcessConfigure.ProcessConfig.WebData.LineType,
+                    startLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                      {
+                        text: this.ProcessConfigure.ProcessConfig.Stages[key].Type,
+                        color: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color
+                      }) : null,
+                    endLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                      {
+                        text: this.ProcessConfigure.ProcessConfig.Stages[end].Type,
+                        color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color
+                      }) : null,
+                  }
+                );
+                this.Lines.push(line);
+              }
             }
-          }
-        });
-      }
-    });
+          });
+        }
+      });
+    }
     setTimeout(() => {
       this.linesUpdate();
     }, 100);
@@ -1018,7 +1020,7 @@ export class WfmService {
     const GetViewProcesses = new Request();
     GetViewProcesses.Payload.Payload = {
       StartProcessId,
-      Count: Filtered ? 100 : Count,
+      Count: Count,
       Filters: Filtered ? this.ProcessFilters : null
     };
     switch (Type) {

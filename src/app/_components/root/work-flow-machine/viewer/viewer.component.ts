@@ -82,7 +82,8 @@ export class ViewerComponent implements OnInit, AfterViewInit {
 
   ngOnInit() {
     this.processFilterFormGroup = this.formBuilder.group({
-      ProcessFilter: this.formBuilder.array([])
+      ProcessFilter: this.formBuilder.array([]),
+      Count: [10, Validators.required]
     });
     this.wfm.ProcessFilters.forEach(item => {
       this.addFilterTab(item.FieldName, item.ComparisonOperator, item.Values.join());
@@ -142,7 +143,8 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       }
     }
     this.message = 'Getting Data...';
-    this.wfm.GetViewProcesses(Type, StartProcessId, Count, this.wfm.ProcessFilters.length > 0).then(result => {
+    let count = this.processFilterFormGroup.get('Count').value;
+    this.wfm.GetViewProcesses(Type, StartProcessId, count ? count : Count, this.wfm.ProcessFilters.length > 0).then(result => {
       if (More && result.length <= 0) {
         this.app.say('primary', 'No more entries');
         this.message = null;
@@ -296,6 +298,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
 
   clear(dontClose?: boolean) {
     this.ProcessFilter.clear();
+    this.processFilterFormGroup.get('Count').setValue(10);
     this.wfm.ProcessFilters = new Array<ProcessFilter>();
     this.getProcesses(this.wfm.viewerSelectTab, false, 10);
     if (!dontClose) {
@@ -312,6 +315,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         }
       });
     } else {
+
       this.wfm.ProcessFilters = this.ProcessFilter.value;
       this.wfm.ProcessFilters.forEach(item => {
         if (typeof item.Values === 'string') {
@@ -319,7 +323,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           item.Values = value.split(',');
         }
       });
-      this.getProcesses(this.wfm.viewerSelectTab, false, 100);
+      let count = this.processFilterFormGroup.get('Count').value;
+      console.log(count);
+      this.getProcesses(this.wfm.viewerSelectTab, false, count);
     }
   }
 
