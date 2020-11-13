@@ -19,7 +19,9 @@ build-app:
     - docker
   script:
     - npm ci --cache .npm --prefer-offline
+    - npm $CI_PIPELINE_ID version patch,
     - npm run build -- --base-href={BASE_URL}
+    - mv ./dist/assets/config.json ./dist/config.json
   artifacts:
     paths:
       - ./dist/
@@ -31,7 +33,6 @@ build-imgae:
     - docker
   script:
     - docker build -t hub.bropay.ru/$IMAGE .
-    - docker login hub.bropay.ru -u="bropay" -p="tivA5xfBSyQRaVMk"
     - docker push hub.bropay.ru/$IMAGE
     - docker tag hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
     - docker push hub.bropay.ru/$IMAGE:$VERSION
@@ -57,5 +58,6 @@ test:
     - docker pull hub.bropay.ru/$IMAGE:latest
     - docker-compose down
     - docker-compose up -d
+    - docker image prune -f
     - EOF
 
