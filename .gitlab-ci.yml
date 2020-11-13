@@ -13,29 +13,29 @@ cache:
   paths:
     - .npm/
 
-build-app:
-  stage: build
-  tags:
-    - docker
-  script:
-    - npm ci --cache .npm --prefer-offline
-    - npm run build -- --base-href={BASE_URL}
-  artifacts:
-    paths:
-      - ./dist/
-
-build-imgae:
-  stage: build-image
-  image: docker
-  tags:
-    - docker
-  script:
-    - docker build -t hub.bropay.ru/$IMAGE .
-    - docker login hub.bropay.ru -u="bropay" -p="tivA5xfBSyQRaVMk"
-    - docker push hub.bropay.ru/$IMAGE
-    - docker tag hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
-    - docker push hub.bropay.ru/$IMAGE:$VERSION
-    - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
+#build-app:
+#  stage: build
+#  tags:
+#    - docker
+#  script:
+#    - npm ci --cache .npm --prefer-offline
+#    - npm run build -- --base-href={BASE_URL}
+#  artifacts:
+#    paths:
+#      - ./dist/
+#
+#build-imgae:
+#  stage: build-image
+#  image: docker
+#  tags:
+#    - docker
+#  script:
+#    - docker build -t hub.bropay.ru/$IMAGE .
+#    - docker login hub.bropay.ru -u="bropay" -p="tivA5xfBSyQRaVMk"
+#    - docker push hub.bropay.ru/$IMAGE
+#    - docker tag hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
+#    - docker push hub.bropay.ru/$IMAGE:$VERSION
+#    - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
 
 test:
   image: hub.bropay.ru/bro-admin:latest
