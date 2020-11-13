@@ -53,7 +53,7 @@ test:
     - chmod 644 ~/.ssh/known_hosts
   script:
     - ssh $TEST_SRV_IP << EOF
-    - cd /ada/brop-admin
+    - cd /ada/broAdmin
     - docker pull hub.bropay.ru/$IMAGE:latest
     - docker-compose down
     - docker-compose up -d
