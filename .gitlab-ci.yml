@@ -4,6 +4,7 @@ stages:
   - build-app
   - build-image
   - deploy-test
+  - deploy-prod
 
 variables:
   IMAGE: bro-admin
@@ -44,9 +45,36 @@ deploy-test:
   stage: deploy-test
   tags:
     - docker
-  rules:
-    - if: '$CI_COMMIT_REF_NAME == "master"'
-      when: manual
+  only:
+    variables:
+      - $CI_COMMIT_REF_NAME != "master"
+  variables:
+    GIT_STRATEGY: none
+  before_script:
+    - eval $(ssh-agent -s)
+    - echo "$TEST_DEPLOY_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $TEST_SRV_IP > ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ssh $TEST_SRV_IP << EOF
+    - cd /ada/broAdmin
+    - docker pull hub.bropay.ru/$IMAGE:latest
+    - docker-compose down
+    - docker-compose up -d
+    - docker image prune -f
+    - EOF
+
+deploy-prod:
+  image: hub.bropay.ru/deploy:latest
+  stage: deploy-prod
+  tags:
+    - docker
+  only:
+    variables:
+      - $CI_COMMIT_REF_NAME == "master"
+  when: manual
   variables:
     GIT_STRATEGY: none
   before_script:
