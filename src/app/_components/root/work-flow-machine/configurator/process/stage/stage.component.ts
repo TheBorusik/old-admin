@@ -86,6 +86,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
+          // TODO: Set event autocomplete
           break;
         }
       }
@@ -156,6 +157,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.adapterInfo.GetAdaptersInfo().then(result => {
       result.forEach(item => {
         this.Commands = this.Commands.concat(item.Commands);
+        // this.Events = this.Events.concat(item.Events);
       });
       this.filteredOptions = this.CommandForm.get('CommandName').valueChanges
         .pipe(
