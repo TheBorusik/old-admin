@@ -1,8 +1,9 @@
 image: node
 
 stages:
-  - build
-  - build-image
+#  - build
+#  - build-image
+  - test
 
 variables:
   IMAGE: bro-admin
@@ -36,4 +37,25 @@ build-imgae:
     - docker push hub.bropay.ru/$IMAGE:$VERSION
     - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
 
+test:
+  image: hub.bropay.ru/bro-admin:latest
+  stage: test
+  tags:
+    - docker
+  variables:
+    GIT_STRATEGY: none
+  before_script:
+    - eval $(ssh-agent -s)
+    - echo "$TEST_DEPLOY_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $TEST_SRV_IP >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ssh $TEST_SRV_IP < EOF
+    - cd /ada/brop-admin/
+    - docker docker pull hub.bropay.ru/$IMAGE:latest
+    - docker-compose down
+    - docker-compose up -d
+    - EOF
 
