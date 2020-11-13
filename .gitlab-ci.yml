@@ -38,7 +38,7 @@ cache:
 #    - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
 
 test:
-  image: hub.bropay.ru/bro-admin:latest
+  image: hub.bropay.ru/deploy:latest
   stage: test
   tags:
     - docker
