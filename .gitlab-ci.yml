@@ -3,7 +3,7 @@ image: node
 stages:
   - build
   - build-image
-  - test
+  - deploy-test
 
 variables:
   IMAGE: bro-admin
@@ -39,9 +39,9 @@ build-imgae:
     - docker push hub.bropay.ru/$IMAGE:$VERSION
     - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
 
-test:
+deploy-test:
   image: hub.bropay.ru/deploy:latest
-  stage: test
+  stage: deploy-test
   tags:
     - docker
   variables:
