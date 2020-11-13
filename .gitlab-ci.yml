@@ -1,7 +1,7 @@
 image: node
 
 stages:
-  - build
+  - build-app
   - build-image
   - deploy-test
 
@@ -14,7 +14,7 @@ cache:
     - .npm/
 
 build-app:
-  stage: build
+  stage: build-app
   tags:
     - docker
   script:
@@ -44,6 +44,9 @@ deploy-test:
   stage: deploy-test
   tags:
     - docker
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "master"'
+      when: manual
   variables:
     GIT_STRATEGY: none
   before_script:
