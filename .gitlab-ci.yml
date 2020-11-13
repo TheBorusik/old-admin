@@ -33,6 +33,7 @@ build-imgae:
     - docker
   script:
     - docker build -t hub.bropay.ru/$IMAGE .
+    - docker login hub.bropay.ru -u="bropay" -p="$HUB_BROPAY"
     - docker push hub.bropay.ru/$IMAGE
     - docker tag hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
     - docker push hub.bropay.ru/$IMAGE:$VERSION
