@@ -4,31 +4,22 @@ import {distinctUntilChanged, share, takeWhile} from 'rxjs/operators';
 import {interval, Observable, Observer, Subject, SubscriptionLike} from 'rxjs';
 import {AppService} from '../app/app.service';
 
+export enum MessageTypes {
+  Auth = 'Auth',
+  ReAuth = 'ReAuth',
+  Logout = 'Logout',
+  Request = 'Request',
+  Response = 'Response',
+  Event = 'Event',
+  Error = 'Error'
+}
+
 export interface Payload {
-  /// Тип сообщения
-  /// Допустимые типы
-  /// Request -
-  /// Response -
-  /// Event -
-  /// Error -
-  Type: string;
-  /// уникальный идентификатор сообщения
+  Type: MessageTypes;
   CorrelationId: string;
-  /// Время сообщения в формате ISO 8601 "2012-03-21T05:40Z"
   TimeStamp: string;
-  /// Необязательный параметр может присутствовать только в сообщениях типа Request
-  /// время жизни сообщения если оно попадает в очередь.
-  /// формат [d.]h:mm:ss[.{7}]
-  /// d - Необязательное число дней
-  /// h - Количество часов в диапазоне от "0" до "23"
-  /// mm - Количество минут в диапазоне от "00" до "59"
-  /// ss -  Количество секунд в диапазоне от "00" до "59"
-  /// {7} - Необязательная доля секунды
   TTL: string;
-  /// Необязательный параметр может присутствовать только в сообщениях типа Response
-  /// Время выполнения запроса
   ExecutionDuration: string;
-  /// Типизированное сообщение
   Payload: object;
 }
 
@@ -51,6 +42,7 @@ export class WebSocketService {
   websocket: WebSocketSubject<any>;
   webCheckInterval;
   public message: Subject<any> = new Subject<any>();
+  public event: Subject<any> = new Subject<any>();
   public errorMessage: Subject<any> = new Subject<any>();
   public isConnected: boolean;
 
@@ -60,6 +52,7 @@ export class WebSocketService {
   public serverTime: string;
   private config: WebSocketSubjectConfig<any>;
   private websocketSub: SubscriptionLike;
+  private eventsSub: SubscriptionLike;
   private statusSub: SubscriptionLike;
   private reconnection: Observable<number>;
   private connection: Observer<boolean>;
@@ -100,11 +93,19 @@ export class WebSocketService {
         if (data.Encrypted) {
           this.app.decryptAES(data.Payload, data.Nonce).then(result => {
             const response = JSON.parse(this.app.textDecode(new Uint8Array(result)));
-            this.message.next(response);
+            if (response.Type === MessageTypes.Event) {
+              this.event.next(response);
+            } else {
+              this.message.next(response);
+            }
           });
         } else {
           const response = JSON.parse(this.app.b64DecodeUnicode(data.Payload));
-          this.message.next(response);
+          if (response.Type === MessageTypes.Event) {
+            this.event.next(response);
+          } else {
+            this.message.next(response);
+          }
         }
       },
       (error: Event) => this.message.error(error)
@@ -115,6 +116,7 @@ export class WebSocketService {
     // data.CorrelationId = this.generateCorrelationId(data.Payload['Type'] ? data.Payload['Type'] : data.Type);
     if (this.isConnected) {
       let sendMessage;
+      data.TTL = this.app.settings.commandTimeOut ? this.app.settings.commandTimeOut : '00:00:10';
       if (data.Type !== 'Auth') {
         if (encrypted) {
           this.app.getMessageKey(this.app.HOTPKey).then(messageKey => {
@@ -189,7 +191,7 @@ export class WebSocketService {
       const authMessage = {} as Payload;
       authMessage.CorrelationId = 'Auth_' + ((Math.random() * (999)).toString());
       authMessage.TimeStamp = new Date().toJSON();
-      authMessage.Type = 'Auth';
+      authMessage.Type = MessageTypes.Auth;
       authMessage.Payload = {
         Login: login,
         Password: this.app.b64EncodeUnicode(password),
@@ -237,7 +239,7 @@ export class WebSocketService {
           const reAuthMessage = {} as Payload;
           reAuthMessage.CorrelationId = 'ReAuth_' + ((Math.random() * (999)).toString());
           reAuthMessage.TimeStamp = new Date().toJSON();
-          reAuthMessage.Type = 'ReAuth';
+          reAuthMessage.Type = MessageTypes.ReAuth;
           reAuthMessage.Payload = {
             TokenId: this.app.TokenId,
             Encrypted: this.app.settings.encrypted,
@@ -275,7 +277,7 @@ export class WebSocketService {
     const logOutMessage = {} as Payload;
     logOutMessage.CorrelationId = 'LogOut_' + ((Math.random() * (999)).toString());
     logOutMessage.TimeStamp = new Date().toJSON();
-    logOutMessage.Type = 'Logout';
+    logOutMessage.Type = MessageTypes.Logout;
     logOutMessage.Payload = {};
     const sub = this.message.subscribe(result => {
       if (result.CorrelationId === logOutMessage.CorrelationId) {
@@ -337,6 +339,15 @@ export class WebSocketService {
       },
       complete: () => {
         this.app.log('warn', 'WebSocket_COMPLETE!');
+      }
+    });
+    this.eventsSub = this.event.subscribe({
+      next: (data: any) => {
+        this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
+        this.app.log('res', 'EVENT:', data);
+      },
+      complete: () => {
+        this.app.log('warn', 'Event_COMPLETE!');
       }
     });
   }

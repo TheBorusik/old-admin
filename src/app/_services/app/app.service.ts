@@ -23,7 +23,7 @@ export interface AppSettings {
     reconnectAttempts: number
   };
   state: string;
-  commandTimeOut: number;
+  commandTimeOut: string;
   encrypted: boolean;
   console_log: boolean;
   console_warn: boolean;
@@ -433,12 +433,12 @@ export class AppService implements OnDestroy {
   }
 
   // Получить дату начала месяца
-  getFirstDayOfMonth(date): Date {
-    const timezoneOffset = new Date().getTimezoneOffset();
-    const year = new Date(date).getUTCFullYear();
-    const month = new Date(date).getUTCMonth();
-    return new Date(year, month, 1, timezoneOffset / -60, 0, 0, 0);
-  }
+  // getFirstDayOfMonth(date): Date {
+  //   const timezoneOffset = new Date().getTimezoneOffset();
+  //   const year = new Date(date).getUTCFullYear();
+  //   const month = new Date(date).getUTCMonth();
+  //   return new Date(year, month, 1, timezoneOffset / -60, 0, 0, 0);
+  // }
 
 
   // region Crypto
