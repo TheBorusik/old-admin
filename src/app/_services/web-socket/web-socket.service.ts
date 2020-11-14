@@ -116,7 +116,7 @@ export class WebSocketService {
     // data.CorrelationId = this.generateCorrelationId(data.Payload['Type'] ? data.Payload['Type'] : data.Type);
     if (this.isConnected) {
       let sendMessage;
-      data.TTL = this.app.settings.commandTimeOut ? this.app.settings.commandTimeOut : '00:00:10';
+      data.TTL = this.app.settings.commandTimeOut ? this.app.settings.commandTimeOut : data.TTL;
       if (data.Type !== 'Auth') {
         if (encrypted) {
           this.app.getMessageKey(this.app.HOTPKey).then(messageKey => {
@@ -335,6 +335,7 @@ export class WebSocketService {
           this.reconnect();
         } else {
           this.app.log('error', 'WebSocket_ERROR!', error);
+          this.app.say('warn', 'Connection error, retry later...', 10000, null, null, 'OK');
         }
       },
       complete: () => {
