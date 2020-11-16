@@ -87,9 +87,11 @@ deploy-prod:
   script:
     - ssh $TEST_SRV_IP << EOF
     - cd /ada/broAdmin
-    - docker pull hub.bropay.ru/$IMAGE:latest
+    - docker pull hub.bropay.ru/$IMAGE:$VERSION
     - docker-compose down
+    - sed -i "s/\(image.*:\).*/\1$VERSION/" docker-compose.yml
     - docker-compose up -d
-    - docker image prune -f
+    - docker image prune -af
     - EOF
+
 
