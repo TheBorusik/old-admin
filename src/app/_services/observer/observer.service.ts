@@ -5,6 +5,8 @@ import {AppService} from '../app/app.service';
 export interface AdapterHealth {
   Name: string;
   Type: string;
+  AdapterVersion: string;
+  SalVersion: number;
   State: string;
   Contour: string;
   StartTime?: string;

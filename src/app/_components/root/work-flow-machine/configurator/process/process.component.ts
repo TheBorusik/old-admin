@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnDestroy} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
 import {WfmService} from '../../../../../_services/wfm/wfm.service';
 
@@ -7,26 +7,34 @@ import {WfmService} from '../../../../../_services/wfm/wfm.service';
   templateUrl: './process.component.html',
   styleUrls: ['./process.component.scss']
 })
+
 export class ProcessComponent implements AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
+  wrapper: any;
+
+  @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
+    this.wrapper = wrapper;
+  }
 
   constructor(public app: AppService, public wfm: WfmService) {
-    if (this.app.wrapper) {
-      this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
-        this.wfm.linesUpdate();
-      });
-    }
+
   }
 
   ngAfterViewInit() {
+    if (this.wrapper) {
+      console.log(this.wrapper.nativeElement);
+      this.wrapper.nativeElement.addEventListener('scroll', () => {
+        this.wfm.linesUpdate();
+      });
+    }
     if (this.wfm.ProcessConfigure) {
       this.wfm.ProcessConfigure['Saved'] = true;
-      const offsetX = document.getElementById('boundary').offsetWidth - 220;
-      Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
-        if (this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
-          this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
-        }
-      });
+      // const offsetX = document.getElementById('boundary').offsetWidth - 220;
+      // Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
+      //   if (this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
+      //     this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
+      //   }
+      // });
       this.wfm.lineCreate();
     }
   }

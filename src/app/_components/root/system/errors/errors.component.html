@@ -27,9 +27,22 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('WFM', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('WFM', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
@@ -225,9 +238,22 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('Command', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('Command', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
@@ -422,9 +448,22 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('Event', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('Event', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
@@ -620,9 +659,22 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('Result', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('Result', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
@@ -818,9 +870,22 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('Other', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('Other', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>

@@ -24,7 +24,7 @@
             mat-button
             matTooltip="Get Services"
             matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>save_alt</mat-icon>
+      <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <span class="delimiter"></span>
@@ -50,6 +50,20 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Type']}} ({{element['Name']}})
           </td>
+        </ng-container>
+        <!-- AdapterVersion Column -->
+        <ng-container matColumnDef="AdapterVersion">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Version</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['AdapterVersion']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['AdapterVersion']}}</td>
+        </ng-container>
+        <!-- SalVersion Column -->
+        <ng-container matColumnDef="SalVersion">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>SAL</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['SalVersion']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['SalVersion']}}</td>
         </ng-container>
         <!-- StartTime Column -->
         <ng-container matColumnDef="StartTime">

@@ -19,7 +19,7 @@ import {AdapterHealth, ObserverService} from '../../../../_services/observer/obs
 })
 
 export class AdaptersComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Contour', 'Type', 'StartTime', 'DownTime', 'LastStateUpdateTime', 'State', 'Action'];
+  displayedColumns: string[] = ['Contour', 'Type', 'AdapterVersion', 'SalVersion', 'StartTime', 'DownTime', 'LastStateUpdateTime', 'State', 'Action'];
   dataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
