@@ -20,7 +20,8 @@ build-app:
     - docker
   script:
     - npm ci --cache .npm --prefer-offline
-    - npm version 3.0.$VERSION,
+    - npm version 3.0.$VERSION
+    - npm -v
     - npm run build -- --base-href={BASE_URL}
     - mv ./dist/assets/config.json ./dist/config.json
   artifacts:
