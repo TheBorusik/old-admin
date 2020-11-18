@@ -1184,10 +1184,10 @@ export class WfmService {
                   let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
                   stage.Elapsed = this.elapse(elapsed);
                 }
-                if (NextStage !== stage.Index) {
-                  stage['Older'] = true;
-                  old.push(stage);
-                } else if (NextStage === stage.Index) {
+                // if (NextStage !== stage.Index) {
+                //   stage['Older'] = true;
+                //   old.push(stage);
+                // } else if (NextStage === stage.Index) {
                   if (!stage.ParentIndex) {
                     NextStage = stage.SubStartIndex ? stage.SubStartIndex : stage.NextStageIndex;
                     Stages.push(stage);
@@ -1205,7 +1205,7 @@ export class WfmService {
                       }
                     });
                   }
-                }
+                // }
               });
               old.forEach((stage: StageData) => {
                 if (!stage.ParentIndex) {
