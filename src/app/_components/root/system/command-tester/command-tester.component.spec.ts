@@ -1,4 +1,4 @@
-import {async, ComponentFixture, TestBed} from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import {CommandTesterComponent} from './command-tester.component';
 import {HttpClientTestingModule} from '@angular/common/http/testing';
@@ -25,7 +25,7 @@ describe('CommandTesterComponent', () => {
   let component: CommandTesterComponent;
   let fixture: ComponentFixture<CommandTesterComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes([
         {

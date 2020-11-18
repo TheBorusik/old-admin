@@ -1,4 +1,4 @@
-import {async, ComponentFixture, TestBed} from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import {AdaptersComponent} from './adapters.component';
 import {RouterTestingModule} from '@angular/router/testing';
@@ -25,7 +25,7 @@ describe('AdaptersComponent', () => {
   let component: AdaptersComponent;
   let fixture: ComponentFixture<AdaptersComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes([
         {

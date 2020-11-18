@@ -1,4 +1,4 @@
-import {async, ComponentFixture, TestBed} from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import {ProcessInfoComponent} from './process-info.component';
 import {HttpClientTestingModule} from '@angular/common/http/testing';
@@ -26,7 +26,7 @@ describe('ProcessInfoComponent', () => {
   let component: ProcessInfoComponent;
   let fixture: ComponentFixture<ProcessInfoComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes([
         {
