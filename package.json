@@ -1,6 +1,6 @@
 {
   "name": "bro-admin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scripts": {
     "ng": "ng",
     "startHost": "ng serve --open --port 4050 --host 192.168.31.117",
