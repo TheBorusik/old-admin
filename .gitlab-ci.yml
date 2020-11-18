@@ -20,7 +20,7 @@ build-app:
     - docker
   script:
     - npm ci --cache .npm --prefer-offline
-    - npm $CI_PIPELINE_ID version patch,
+    - npm version '3.0.$CI_PIPELINE_ID',
     - npm run build -- --base-href={BASE_URL}
     - mv ./dist/assets/config.json ./dist/config.json
   artifacts:
