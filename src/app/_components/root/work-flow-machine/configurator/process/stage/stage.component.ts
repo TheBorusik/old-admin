@@ -170,7 +170,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private _filter(name: string): Command[] {
     const filterValue = name.toLowerCase();
-    return this.Commands.filter(command => command.Name.toLowerCase().indexOf(filterValue) === 0);
+    return this.Commands.filter(command => command.Name.toLowerCase().includes(filterValue));
   }
 
   setMakePayload(event) {

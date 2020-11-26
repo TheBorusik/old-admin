@@ -1067,7 +1067,12 @@ $BroAdmin-dark: mat-dark-theme((
                 @include FlexBox(row, center, center, nowrap);
                 position: absolute;
                 bottom: 0;
-                width: 200px;
+                max-width: 350px;
+                min-height: 35px;
+                height: 35px;
+                max-height: 70px;
+                line-height: 16px;
+                font-size: 10px;
                 background: $background;
                 border-radius: 4px;
                 margin: 15px;

@@ -937,6 +937,7 @@ export class WfmService {
                   endPlugColor: endColor,
                   gradient: true,
                   startPlug: 'disc',
+                  size: 2,
                   startSocket: lineOut ? lineOut : 'auto',
                   endSocket: lineIn ? lineIn : 'auto',
                   positionByWindowResize: false,
