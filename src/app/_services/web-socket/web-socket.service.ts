@@ -210,9 +210,14 @@ export class WebSocketService {
               this.app.Login = login;
               this.app.TokenId = data.Payload.TokenId;
               this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-              this.app.setSession('Login', login);
-              this.app.setSession('TokenId', data.Payload.TokenId);
-              this.app.setStorage('HOTP', this.app.HOTPKey);
+              this.app.setStorage('Admin', JSON.stringify({
+                Login: login,
+                TokenId: data.Payload.TokenId,
+                HOTP: this.app.HOTPKey
+              }));
+              // this.app.setStorage('Login', login);
+              // this.app.setStorage('TokenId', data.Payload.TokenId);
+              // this.app.setStorage('HOTP', this.app.HOTPKey);
               this.app.Authorized = true;
               setTimeout(() => {
                 this.app.navigate('/home');
@@ -256,8 +261,13 @@ export class WebSocketService {
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
                   this.app.TokenId = data.Payload.TokenId;
                   this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-                  this.app.setSession('TokenId', data.Payload.TokenId);
-                  this.app.setStorage('HOTP', this.app.HOTPKey);
+                  this.app.setStorage('Admin', JSON.stringify({
+                    Login: this.app.Login,
+                    TokenId: data.Payload.TokenId,
+                    HOTP: this.app.HOTPKey
+                  }));
+                  // this.app.setStorage('TokenId', data.Payload.TokenId);
+                  // this.app.setStorage('HOTP', this.app.HOTPKey);
                   this.app.Authorized = true;
                 });
                 this.webChecked();

@@ -24,7 +24,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Submit: boolean;
   content = '';
 
-  // @ViewChild('codeMirror') private codeEditor;
   @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
 
@@ -49,7 +48,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     switch (this.type) {
       case 'CodeMirror': {
         this.codeReader.codeMirror.setValue(this.additional['CodeMirror']);

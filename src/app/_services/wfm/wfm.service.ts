@@ -121,7 +121,7 @@ export class WfmService {
   public ProcessConfigureName: string;
   public Stage: object;
   public StageConfigure: string;
-  public Lines = new Array<LeaderLine>();
+  public Lines = new Array<{ Element: any, Line: LeaderLine }>();
   public StageTypes = ['Transform', 'Command', 'SubStart', 'Event', 'Final'];
 
   // endregion
@@ -932,29 +932,29 @@ export class WfmService {
               const endObj = document.getElementById(end);
               if (startObj && endObj) {
                 const line = new LeaderLine(startObj, endObj, {
-                    hide: !this.ProcessConfigure.ProcessConfig.WebData.ShowLines,
-                    startPlugColor: startColor,
-                    endPlugColor: endColor,
-                    gradient: true,
-                    startPlug: 'disc',
-                    startSocket: lineOut ? lineOut : 'auto',
-                    endSocket: lineIn ? lineIn : 'auto',
-                    positionByWindowResize: false,
-                    dash: this.ProcessConfigure.ProcessConfig.Stages[end]['Type'] === 'Event' ? {animation: true} : false,
-                    path: this.ProcessConfigure.ProcessConfig.WebData.LineType,
-                    startLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
-                      {
-                        text: this.ProcessConfigure.ProcessConfig.Stages[key].Type,
-                        color: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color
-                      }) : null,
-                    endLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
-                      {
-                        text: this.ProcessConfigure.ProcessConfig.Stages[end].Type,
-                        color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color
-                      }) : null,
-                  }
-                );
-                this.Lines.push(line);
+                  hide: !this.ProcessConfigure.ProcessConfig.WebData.ShowLines,
+                  startPlugColor: startColor,
+                  endPlugColor: endColor,
+                  gradient: true,
+                  startPlug: 'disc',
+                  startSocket: lineOut ? lineOut : 'auto',
+                  endSocket: lineIn ? lineIn : 'auto',
+                  positionByWindowResize: false,
+                  dash: this.ProcessConfigure.ProcessConfig.Stages[end]['Type'] === 'Event' ? {animation: true} : false,
+                  path: this.ProcessConfigure.ProcessConfig.WebData.LineType,
+                  startLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                    {
+                      text: this.ProcessConfigure.ProcessConfig.Stages[key].Type,
+                      color: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color
+                    }) : null,
+                  endLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                    {
+                      text: this.ProcessConfigure.ProcessConfig.Stages[end].Type,
+                      color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color
+                    }) : null,
+                });
+                const element = document.querySelector('.leader-line:last-of-type');
+                this.Lines.push({Element: element, Line: line});
               }
             }
           });
@@ -962,32 +962,36 @@ export class WfmService {
       });
     }
     setTimeout(() => {
+      // this.Lines.forEach(item => {
+      //   document.getElementById('wrapper').appendChild(item.Element);
+      // })
       this.linesUpdate();
     }, 100);
   }
 
   // Обновить позиции всех линий
   linesUpdate() {
-    this.Lines.forEach(line => {
-      line.position();
+    this.Lines.forEach(item => {
+      item.Line.position();
     });
   }
 
   // Показать/Скрыть линии
   lineHideShow() {
-    this.Lines.forEach(line => {
+    this.Lines.forEach(item => {
       if (this.ProcessConfigure.ProcessConfig.WebData.ShowLines) {
-        line.show('draw');
+        item.Line.show('draw');
       } else {
-        line.hide('fade');
+        item.Line.hide('fade');
       }
     });
   }
 
   // Удалить все линии
   lineRemove() {
-    this.Lines.forEach(line => {
-      line.remove();
+    this.Lines.forEach(item => {
+      // document.body.appendChild(item.Element);
+      item.Line.remove();
     });
     this.Lines = new Array<any>();
   }
@@ -1184,10 +1188,10 @@ export class WfmService {
                   let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
                   stage.Elapsed = this.elapse(elapsed);
                 }
-                // if (NextStage !== stage.Index) {
-                //   stage['Older'] = true;
-                //   old.push(stage);
-                // } else if (NextStage === stage.Index) {
+                if (NextStage !== stage.Index) {
+                  stage['Older'] = true;
+                  old.push(stage);
+                } else if (NextStage === stage.Index) {
                   if (!stage.ParentIndex) {
                     NextStage = stage.SubStartIndex ? stage.SubStartIndex : stage.NextStageIndex;
                     Stages.push(stage);
@@ -1199,13 +1203,13 @@ export class WfmService {
                         }
                         NextStage = stage.NextStageIndex;
                         if (stage.ParentIndex === stage.NextStageIndex) {
-                          NextStage = Result.ProcessInfo.Stages[stage.ParentIndex -1].NextStageIndex;
+                          NextStage = Result.ProcessInfo.Stages[stage.ParentIndex - 1].NextStageIndex;
                         }
                         SubStage.Childes.push(stage);
                       }
                     });
                   }
-                // }
+                }
               });
               old.forEach((stage: StageData) => {
                 if (!stage.ParentIndex) {

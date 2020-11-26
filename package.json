@@ -1,11 +1,11 @@
 {
   "name": "bro-admin",
-  "version": "3.0.221",
+  "version": "3.0.0",
   "scripts": {
     "ng": "ng",
-    "startHost": "ng serve --open --port 4050 --host 192.168.31.117",
-    "startLocal": "ng serve --open --port 4050",
-    "build": "ng build --prod --aot --configuration=production --base-href=/ --output-hashing=all --sourceMap=false --extract-css=true --named-chunks=false --build-optimizer=true",
+    "startHost": "ng serve --hmr --open --port 4050 --host 192.168.31.117",
+    "startLocal": "ng serve --hmr --open --port 4050",
+    "build": "ng build --prod --aot --configuration=production --base-href=/ --output-hashing=all --sourceMap=false --named-chunks=false --build-optimizer=true",
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e"

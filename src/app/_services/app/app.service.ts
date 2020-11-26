@@ -74,15 +74,21 @@ export class AppService implements OnDestroy {
               public dialog: MatDialog, private snackBar: MatSnackBar) {
     this.settings = {} as AppSettings;
     this.getDeviceId();
-    this.getSession('Login').then(value => {
-      this.Login = value;
+    this.getStorage('Admin').then(value => {
+      const session = JSON.parse(value);
+      this.Login = session.Login;
+      this.TokenId = session.TokenId;
+      this.HOTPKey = session.HOTP;
     });
-    this.getSession('TokenId').then(value => {
-      this.TokenId = value;
-    });
-    this.getStorage('HOTP').then(value => {
-      this.HOTPKey = value;
-    });
+    // this.getStorage('Login').then(value => {
+    //   this.Login = value;
+    // });
+    // this.getStorage('TokenId').then(value => {
+    //   this.TokenId = value;
+    // });
+    // this.getStorage('HOTP').then(value => {
+    //   this.HOTPKey = value;
+    // });
     this.getStorage('Theme').then(value => {
       if (value) {
         this.html.className = value;
@@ -439,7 +445,6 @@ export class AppService implements OnDestroy {
   //   const month = new Date(date).getUTCMonth();
   //   return new Date(year, month, 1, timezoneOffset / -60, 0, 0, 0);
   // }
-
 
   // region Crypto
   generateRSAKey(): Promise<object> {

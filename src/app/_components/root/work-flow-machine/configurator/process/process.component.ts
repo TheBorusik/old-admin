@@ -11,30 +11,23 @@ import {WfmService} from '../../../../../_services/wfm/wfm.service';
 export class ProcessComponent implements AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
   wrapper: any;
+  scrollSub;
 
   @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
     this.wrapper = wrapper;
-  }
-
-  constructor(public app: AppService, public wfm: WfmService) {
-
-  }
-
-  ngAfterViewInit() {
-    if (this.wrapper) {
-      console.log(this.wrapper.nativeElement);
+    if(this.wrapper) {
       this.wrapper.nativeElement.addEventListener('scroll', () => {
         this.wfm.linesUpdate();
       });
     }
+  }
+
+  constructor(public app: AppService, public wfm: WfmService) {
+  }
+
+  ngAfterViewInit() {
     if (this.wfm.ProcessConfigure) {
       this.wfm.ProcessConfigure['Saved'] = true;
-      // const offsetX = document.getElementById('boundary').offsetWidth - 220;
-      // Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
-      //   if (this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
-      //     this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
-      //   }
-      // });
       this.wfm.lineCreate();
     }
   }

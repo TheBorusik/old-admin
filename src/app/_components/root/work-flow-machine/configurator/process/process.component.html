@@ -68,11 +68,12 @@
           </mat-select>
         </span>
       </div>
-      <div style="width: 1920px; height: 1080px;">
+      <div style="position: relative; width: 1920px; height: 1080px;">
         <div (cdkDragEnded)="wfm.setStagePosition(stage, wfm.ProcessConfigure)"
              (cdkDragMoved)="wfm.linesUpdate(); wfm.ProcessConfigure['Saved'] = false;"
              *ngFor="let stage of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages)"
-             [cdkDragFreeDragPosition]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Position']" [class]="wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage?
+             [cdkDragFreeDragPosition]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Position']"
+             [class]="wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage?
            'stageStartProcess stage' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type']
            : 'stage' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type']"
              cdkDrag
@@ -214,6 +215,7 @@
           </div>
         </div>
       </div>
+      <div id="wrapper" style=" width: 0; height: 0; position: fixed; top: 0; left: 0; z-index: 1"></div>
       <div class="boundary-action" style="position: sticky; bottom: 0; left: 0;">
         <span class="delimiter"></span>
         <button (click)="wfm.validateProcess(wfm.ProcessConfigure)" color="accent" mat-button>
