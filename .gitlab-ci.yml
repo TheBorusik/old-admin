@@ -10,13 +10,14 @@ variables:
   IMAGE: bro-admin
   VERSION: $CI_PIPELINE_ID
   DIR: /ada/broAdmin
-cache:
-  key: "npm"
-  paths:
-    - .npm/
 
 build-app:
   stage: build-app
+  image: node:14.15.0
+  cache:
+    key: "npm"
+    paths:
+      - .npm/
   tags:
     - docker
   script:
