@@ -42,6 +42,28 @@
             </mat-form-field>
           </div>
           <div (click)="$event.stopPropagation();" mat-menu-item>
+            <mat-form-field appearance="legacy">
+              <mat-label>Line size</mat-label>
+              <mat-select (selectionChange)="wfm.lineCreate(); wfm.ProcessConfigure['Saved'] = false;"
+                          [(ngModel)]="wfm.ProcessConfigure.ProcessConfig.WebData.LineSize">
+                <mat-option [value]="2">Light</mat-option>
+                <mat-option [value]="4">Average</mat-option>
+                <mat-option [value]="5">Height</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div (click)="$event.stopPropagation();" mat-menu-item>
+            <mat-form-field appearance="legacy">
+              <mat-label>Stage size</mat-label>
+              <mat-select (selectionChange)="wfm.lineCreate(); wfm.ProcessConfigure['Saved'] = false;"
+                          [(ngModel)]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize">
+                <mat-option value="mini">Mini</mat-option>
+                <mat-option value="middle">Middle</mat-option>
+                <mat-option value="maxi">Maxi</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div (click)="$event.stopPropagation();" mat-menu-item>
             <mat-checkbox (change)="wfm.lineHideShow(); wfm.ProcessConfigure['Saved'] = false;"
                           [(ngModel)]="wfm.ProcessConfigure.ProcessConfig.WebData.ShowLines">
               Show lines
@@ -79,6 +101,9 @@
              cdkDrag
              cdkDragBoundary=".boundary"
              class="stage"
+             [class.stage-mini]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'mini'"
+             [class.stage-middle]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'middle'"
+             [class.stage-maxi]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'maxi'"
              id="{{stage}}">
           <mat-icon *ngIf="wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage"
                     [style]="'color: ' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Color']"

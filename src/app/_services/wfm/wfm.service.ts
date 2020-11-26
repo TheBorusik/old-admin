@@ -26,10 +26,12 @@ export interface Process {
     Stages: object;
     WebData: {
       LineType: string;
+      LineSize: number;
       ShowLines: boolean;
       ShowLineLabels: boolean;
       LineIn?: string;
       LineOut?: string;
+      StageSize?: string;
     }
   }
 }
@@ -212,7 +214,9 @@ export class WfmService {
                 this.ProcessConfigure.ProcessConfig.WebData = {
                   LineType: 'grid',
                   ShowLines: true,
-                  ShowLineLabels: false
+                  ShowLineLabels: false,
+                  StageSize: 'middle',
+                  LineSize: 4,
                 };
               }
               this.getStageReturns();
@@ -397,7 +401,9 @@ export class WfmService {
                 this.ProcessConfigure.ProcessConfig.WebData = {
                   LineType: 'grid',
                   ShowLines: true,
-                  ShowLineLabels: false
+                  ShowLineLabels: false,
+                  StageSize: 'middle',
+                  LineSize: 4
                 };
               }
               this.getStageReturns();
@@ -937,7 +943,7 @@ export class WfmService {
                   endPlugColor: endColor,
                   gradient: true,
                   startPlug: 'disc',
-                  size: 2,
+                  size: this.ProcessConfigure.ProcessConfig.WebData.LineSize? this.ProcessConfigure.ProcessConfig.WebData.LineSize : 2,
                   startSocket: lineOut ? lineOut : 'auto',
                   endSocket: lineIn ? lineIn : 'auto',
                   positionByWindowResize: false,
@@ -962,12 +968,17 @@ export class WfmService {
         }
       });
     }
+    const updateInterval = setInterval(() => {
+      this.linesUpdate();
+    });
     setTimeout(() => {
       // this.Lines.forEach(item => {
       //   document.getElementById('wrapper').appendChild(item.Element);
       // })
-      this.linesUpdate();
-    }, 100);
+      clearInterval(updateInterval);
+      // this.linesUpdate();
+    }, 500);
+
   }
 
   // Обновить позиции всех линий
