@@ -146,7 +146,7 @@ export class AppService implements OnDestroy {
       if (fp) {
         id = fp.innerHTML;
         if (id) {
-          this.DeviceId = id;
+          this.DeviceId = id + '/admin';
           clearInterval(interval);
           this.log('bold', 'DeviceId: ' + this.DeviceId);
         }

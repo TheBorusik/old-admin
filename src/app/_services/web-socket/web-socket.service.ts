@@ -116,7 +116,7 @@ export class WebSocketService {
     // data.CorrelationId = this.generateCorrelationId(data.Payload['Type'] ? data.Payload['Type'] : data.Type);
     if (this.isConnected) {
       let sendMessage;
-      data.TTL = this.app.settings.commandTimeOut ? this.app.settings.commandTimeOut : data.TTL;
+      data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
       if (data.Type !== 'Auth') {
         if (encrypted) {
           this.app.getMessageKey(this.app.HOTPKey).then(messageKey => {
@@ -236,7 +236,6 @@ export class WebSocketService {
 
   reAuth() {
     clearInterval(this.webCheckInterval);
-
     const interval = setInterval(() => {
       if (!this.isConnected) {
         this.start();
