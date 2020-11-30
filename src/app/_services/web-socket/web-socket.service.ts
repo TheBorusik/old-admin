@@ -202,7 +202,10 @@ export class WebSocketService {
       const auth = this.message.subscribe(data => {
         if (data.CorrelationId === authMessage.CorrelationId) {
           if (data.Type === 'AuthResult') {
-            this.app.setStorage('MessageKeyCount', 0);
+            this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
+              MessageKeyCount: 0
+            }));
+            // this.app.setStorage('MessageKeyCount', 0);
             this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
               this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
             });
@@ -254,7 +257,10 @@ export class WebSocketService {
           const reAuth = this.message.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
               if (data.Type === 'ReAuthResult') {
-                this.app.setStorage('MessageKeyCount', 0);
+                this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
+                  MessageKeyCount: 0
+                }));
+                // this.app.setStorage('MessageKeyCount', 0);
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
                   this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
                 });
