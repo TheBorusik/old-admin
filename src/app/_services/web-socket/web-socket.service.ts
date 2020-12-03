@@ -27,7 +27,7 @@ export class Request {
   CorrelationId = 'Request_' + ((Math.random() * (999)).toString());
   TimeStamp = new Date().toJSON();
   Type = 'Request';
-  TTL = '00:00:10';
+  TTL = null;
   Payload = {
     Type: null,
     Payload: {},
