@@ -438,6 +438,14 @@ export class AppService implements OnDestroy {
     });
   }
 
+  // Убрать повторяющиеся значения в массиве по ключу
+  uniq_array(arr, key) {
+    const seen = {};
+    return arr.filter(function(item) {
+      const k = item[key];
+      return seen.hasOwnProperty(k) ? false : (seen[k] = true);
+    });
+  }
   // Получить дату начала месяца
   // getFirstDayOfMonth(date): Date {
   //   const timezoneOffset = new Date().getTimezoneOffset();

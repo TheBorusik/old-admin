@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 
@@ -17,9 +17,9 @@ export interface Command {
 }
 
 export interface Event {
-  Adapter: Info;
   Name: string;
-  Dto: string;
+  Adapter?: Info;
+  Dto?: string;
 }
 
 export interface AdapterInfo {

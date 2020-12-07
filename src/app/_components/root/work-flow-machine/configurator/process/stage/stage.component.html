@@ -20,7 +20,7 @@
                  id="CommandName"
                  matInput>
           <mat-autocomplete #commands="matAutocomplete" (optionSelected)="setMakePayload($event)">
-            <mat-option *ngFor="let option of filteredOptions | async" [value]="option.Name">
+            <mat-option *ngFor="let option of filteredCommand | async" [value]="option.Name">
               {{option.Name}}
             </mat-option>
           </mat-autocomplete>
@@ -80,10 +80,16 @@
           <mat-label>Event Name</mat-label>
           <label for="EventName"></label>
           <input autocapitalize="off"
-                 autocomplete="EventName"
+                 autocomplete="off"
                  formControlName="EventName"
+                 [matAutocomplete]="events"
                  id="EventName"
                  matInput>
+          <mat-autocomplete #events="matAutocomplete">
+            <mat-option *ngFor="let option of filteredEvent | async" [value]="option.Name">
+              {{option.Name}}
+            </mat-option>
+          </mat-autocomplete>
           <mat-error *ngIf="EventForm.get('EventName').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
@@ -116,10 +122,12 @@
           </mat-error>
         </mat-form-field>
       </form>
-      <span *ngIf="wfm.Stage['Type'] === 'Command'" class="code-title">Make Command Payload Script:</span>
-      <div *ngIf="wfm.Stage['Type'] === 'Command'" class="code-mirror">
-        <ngx-codemirror [(ngModel)]="wfm.Stage['MakeCommandPayloadScript']"
-                        [options]="{
+      <div class="scripts">
+        <div *ngIf="wfm.Stage['Type'] === 'Command'" class="code-mirror-container">
+          <span class="code-title">Make Command Payload Script:</span>
+          <div class="code-mirror">
+            <ngx-codemirror [(ngModel)]="wfm.Stage['MakeCommandPayloadScript']"
+                            [options]="{
                       theme: 'material',
                       mode: 'text/x-csharp',
                       lint: true,
@@ -140,19 +148,21 @@
                       readOnly: wfm.ProcessConfigure.Locked,
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }"
-                        id="MakeCommandPayloadScript">
-        </ngx-codemirror>
-      </div>
-      <div *ngIf="wfm.Stage['Type'] === 'Command'" class="script-action">
-        <button (click)="wfm.validateScript('MakeCommand',
+                            id="MakeCommandPayloadScript">
+            </ngx-codemirror>
+          </div>
+          <div class="script-action">
+            <button (click)="wfm.validateScript('MakeCommand',
                 wfm.Stage['MakeCommandPayloadScript'])" mat-button>
-          Validate
-        </button>
-      </div>
-      <span *ngIf="wfm.Stage['Type'] === 'SubStart'" class="code-title">Make Init Params Script:</span>
-      <div *ngIf="wfm.Stage['Type'] === 'SubStart'" class="code-mirror">
-        <ngx-codemirror [(ngModel)]="wfm.Stage['MakeInitParamsScript']"
-                        [options]="{
+              Validate
+            </button>
+          </div>
+        </div>
+        <div *ngIf="wfm.Stage['Type'] === 'SubStart'" class="code-mirror-container">
+          <span class="code-title">Make Init Params Script:</span>
+          <div class="code-mirror">
+            <ngx-codemirror [(ngModel)]="wfm.Stage['MakeInitParamsScript']"
+                            [options]="{
                       theme: 'material',
                       mode: 'text/x-csharp',
                       lint: true,
@@ -173,19 +183,21 @@
                       readOnly: wfm.ProcessConfigure.Locked,
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }"
-                        id="MakeInitParamsScript">
-        </ngx-codemirror>
-      </div>
-      <div *ngIf="wfm.Stage['Type'] === 'SubStart'" class="script-action">
-        <button (click)="wfm.validateScript('MakeSub',
+                            id="MakeInitParamsScript">
+            </ngx-codemirror>
+          </div>
+          <div class="script-action">
+            <button (click)="wfm.validateScript('MakeSub',
                 wfm.Stage['MakeInitParamsScript'])" mat-button>
-          Validate
-        </button>
-      </div>
-      <span *ngIf="wfm.Stage['Type'] === 'Event'" class="code-title">Make Event Payload Script:</span>
-      <div *ngIf="wfm.Stage['Type'] === 'Event'" class="code-mirror">
-        <ngx-codemirror [(ngModel)]="wfm.Stage['MakeEventPayloadScript']"
-                        [options]="{
+              Validate
+            </button>
+          </div>
+        </div>
+        <div *ngIf="wfm.Stage['Type'] === 'Event'" class="code-mirror-container">
+          <span class="code-title">Make Event Payload Script:</span>
+          <div class="code-mirror">
+            <ngx-codemirror [(ngModel)]="wfm.Stage['MakeEventPayloadScript']"
+                            [options]="{
                       theme: 'material',
                       mode: 'text/x-csharp',
                       lint: true,
@@ -206,19 +218,21 @@
                       readOnly: wfm.ProcessConfigure.Locked,
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }"
-                        id="MakeEventPayloadScript">
-        </ngx-codemirror>
-      </div>
-      <div *ngIf="wfm.Stage['Type'] === 'Event'" class="script-action">
-        <button (click)="wfm.validateScript('MakeEvent',
+                            id="MakeEventPayloadScript">
+            </ngx-codemirror>
+          </div>
+          <div class="script-action">
+            <button (click)="wfm.validateScript('MakeEvent',
                 wfm.Stage['MakeEventPayloadScript'])" mat-button>
-          Validate
-        </button>
-      </div>
-      <span *ngIf="wfm.Stage['Type'] === 'Final'" class="code-title">Make Result Payload Script:</span>
-      <div *ngIf="wfm.Stage['Type'] === 'Final'" class="code-mirror">
-        <ngx-codemirror [(ngModel)]="wfm.Stage['MakeResultPayloadScript']"
-                        [options]="{
+              Validate
+            </button>
+          </div>
+        </div>
+        <div *ngIf="wfm.Stage['Type'] === 'Final'" class="code-mirror-container">
+          <span class="code-title">Make Result Payload Script:</span>
+          <div class="code-mirror">
+            <ngx-codemirror [(ngModel)]="wfm.Stage['MakeResultPayloadScript']"
+                            [options]="{
                       theme: 'material',
                       mode: 'text/x-csharp',
                       lint: true,
@@ -239,45 +253,56 @@
                       readOnly: wfm.ProcessConfigure.Locked,
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }"
-                        id="MakeResultPayloadScript">
-        </ngx-codemirror>
-      </div>
-      <div *ngIf="wfm.Stage['Type'] === 'Final'" class="script-action">
-        <button (click)="wfm.validateScript('MakeResult',
+                            id="MakeResultPayloadScript">
+            </ngx-codemirror>
+          </div>
+          <div class="script-action">
+            <button (click)="wfm.validateScript('MakeResult',
                 wfm.Stage['MakeResultPayloadScript'])" mat-button>
-          Validate
-        </button>
-      </div>
-      <span *ngIf="wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Final'" class="code-title">Script:</span>
-      <div *ngIf="wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Final'" class="code-mirror">
-        <ngx-codemirror [(ngModel)]="wfm.Stage['Script']"
-                        [options]="{
+              Validate
+            </button>
+          </div>
+        </div>
+        <div *ngIf="wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Final'" class="code-mirror-container">
+          <span class="code-title">Script:</span>
+          <div class="code-mirror">
+            <ngx-codemirror [(ngModel)]="wfm.Stage['Script']"
+                            [options]="{
                       theme: 'material',
                       mode: 'text/x-csharp',
+                      lint: true,
                       spellcheck: true,
                       autocorrect: true,
                       autocapitalize: true,
                       autoCloseBrackets: true,
                       lineNumbers: true,
+                      showHint: true,
+                      enableCodeFormatting: true,
                       lineWrapping: true,
                       matchBrackets: true,
                       autoCloseTags: true,
+                      enableSearchTools: true,
+                      enableCodeFolding: true,
+                      highlightMatches: true,
+                      styleActiveLine: true,
                       readOnly: wfm.ProcessConfigure.Locked,
-                      showHint: true,
-                      hintOptions: {
-                        tables: dictionary
-                      },
                       extraKeys: {'Ctrl-Space': 'autocomplete'}
                     }"
-                        id="stageScript">
-        </ngx-codemirror>
-      </div>
-      <div *ngIf="wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Final'"
-           class="script-action">
-        <button (click)="wfm.validateScript(wfm.Stage['Type'] !== 'Transform' ?
+                            id="stageScript">
+            </ngx-codemirror>
+
+<!--            <ngx-monaco-editor style="height: 100%; width: 100%"-->
+<!--                               [options]="monacoOptions"-->
+<!--                               [(ngModel)]="wfm.Stage['Script']">-->
+<!--            </ngx-monaco-editor>-->
+          </div>
+          <div class="script-action">
+            <button (click)="wfm.validateScript(wfm.Stage['Type'] !== 'Transform' ?
                 'ProcessResult' : 'Script', wfm.Stage['Script'])" mat-button>
-          Validate
-        </button>
+              Validate
+            </button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="process-action">

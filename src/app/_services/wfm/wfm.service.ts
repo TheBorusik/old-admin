@@ -29,8 +29,7 @@ export interface Process {
       LineSize: number;
       ShowLines: boolean;
       ShowLineLabels: boolean;
-      LineIn?: string;
-      LineOut?: string;
+      Arrows?: object;
       StageSize?: string;
     }
   }
@@ -212,11 +211,11 @@ export class WfmService {
               this.ProcessConfigure.Versions = Process.Versions;
               if (Object.keys(this.ProcessConfigure.ProcessConfig.WebData).length <= 0) {
                 this.ProcessConfigure.ProcessConfig.WebData = {
-                  LineType: 'grid',
+                  LineType: 'fluid',
                   ShowLines: true,
                   ShowLineLabels: false,
                   StageSize: 'middle',
-                  LineSize: 4,
+                  LineSize: 4
                 };
               }
               this.getStageReturns();
@@ -478,6 +477,9 @@ export class WfmService {
       ProcessConfig: Process.ProcessConfig,
       LastModifyTimeStamp: Process.ModifyTimeStamp
     };
+    console.log(Process.ProcessConfig.Stages);
+    console.log(JSON.stringify(Process.ProcessConfig.Stages, null, 4));
+    // console.log(JSON.stringify(StoreWfmProcessVersion, null, 4));
     return new Promise<string>((resolve, reject) => {
       this.ws.sendMessage(StoreWfmProcessVersion, true);
       const sub = this.ws.message.subscribe(result => {
@@ -802,7 +804,7 @@ export class WfmService {
     });
   }
 
-  // Добавить шаг процесса
+  // Копировать шаг процесса
   copyStage(stageName: string, stage: object) {
     const dialog = this.app.dialogue('InputRequest', 'content_copy', 'Clone Stage ' + stageName, 'New Stage name');
     dialog.afterClosed().subscribe(() => {
@@ -836,7 +838,7 @@ export class WfmService {
     });
   }
 
-  // редактировать шаг проесса
+  // Редактировать шаг проесса
   editStage(stage: string) {
     this.StageConfigure = stage;
     this.Stage = this.ProcessConfigure.ProcessConfig.Stages[stage];
@@ -866,12 +868,6 @@ export class WfmService {
     Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(item => {
       if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Position) {
         this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Position = {x: 0, y: 0};
-      }
-      if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.LineIn) {
-        this.ProcessConfigure.ProcessConfig.Stages[item].WebData.LineIn = 'auto';
-      }
-      if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.LineOut) {
-        this.ProcessConfigure.ProcessConfig.Stages[item].WebData.LineOut = 'auto';
       }
       switch (this.ProcessConfigure.ProcessConfig.Stages[item].Type) {
         case 'Final' : {
@@ -918,6 +914,18 @@ export class WfmService {
         this.ProcessConfigure.ProcessConfig.Stages[item].Return = new Array<string>();
         this.ProcessConfigure.ProcessConfig.Stages[item].Return.push(this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName);
       }
+      if (this.ProcessConfigure.ProcessConfig.Stages[item].Return) {
+        if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows) {
+          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows = {};
+        }
+        this.ProcessConfigure.ProcessConfig.Stages[item].Return.forEach(Name => {
+          if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[Name]) {
+            this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[Name] = {LineIn: 'auto', LineOut: 'auto'};
+          }
+        });
+      }
+      console.log(item, this.ProcessConfigure.ProcessConfig.Stages[item].Return);
+      console.log(item, this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows);
     });
   }
 
@@ -932,8 +940,8 @@ export class WfmService {
             if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
               const startColor = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color;
               const endColor = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color;
-              const lineOut = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.LineOut;
-              const lineIn = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.LineIn;
+              const lineOut = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineOut;
+              const lineIn = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineIn;
               const startObj = document.getElementById(key);
               const endObj = document.getElementById(end);
               if (startObj && endObj) {
@@ -943,21 +951,34 @@ export class WfmService {
                   endPlugColor: endColor,
                   gradient: true,
                   startPlug: 'disc',
-                  size: this.ProcessConfigure.ProcessConfig.WebData.LineSize? this.ProcessConfigure.ProcessConfig.WebData.LineSize : 2,
+                  size: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineSize ?
+                    this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineSize : this.ProcessConfigure.ProcessConfig.WebData.LineSize,
                   startSocket: lineOut ? lineOut : 'auto',
                   endSocket: lineIn ? lineIn : 'auto',
                   positionByWindowResize: false,
-                  dash: this.ProcessConfigure.ProcessConfig.Stages[end]['Type'] === 'Event' ? {animation: true} : false,
-                  path: this.ProcessConfigure.ProcessConfig.WebData.LineType,
+                  dash: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].Dash ? {animation: true} : false,
+                  path: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineType ?
+                    this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineType : this.ProcessConfigure.ProcessConfig.WebData.LineType,
                   startLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
                     {
                       text: this.ProcessConfigure.ProcessConfig.Stages[key].Type,
-                      color: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color
+                      color: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color,
+                      outlineColor: '#ffffff00',
+                      fontSize: '12px'
+                    }) : null,
+                  middleLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                    {
+                      text: end,
+                      color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color,
+                      outlineColor: '#ffffff00',
+                      fontSize: '12px'
                     }) : null,
                   endLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
                     {
                       text: this.ProcessConfigure.ProcessConfig.Stages[end].Type,
-                      color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color
+                      color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color,
+                      outlineColor: '#ffffff00',
+                      fontSize: '12px'
                     }) : null,
                 });
                 const element = document.querySelector('.leader-line:last-of-type');

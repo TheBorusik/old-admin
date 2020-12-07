@@ -910,7 +910,7 @@ $BroAdmin-dark: mat-dark-theme((
 
             .stage-Event {
               background: #FCA6ED;
-              border-radius: 15px;
+              border-radius: 10px;
               box-shadow: 0 3px 1px -2px rgba(#FCA6ED, 0.2),
               0 2px 2px 0 rgba(#FCA6ED, 0.14),
               0 1px 5px 0 rgba(#FCA6ED, 0.12);
@@ -1171,7 +1171,7 @@ $BroAdmin-dark: mat-dark-theme((
 
               .stageEvent {
                 border: 3px solid #FCA6ED;
-                border-radius: 15px;
+                border-radius: 10px;
                 box-shadow: 0 3px 1px -2px rgba(#FCA6ED, 0.2),
                 0 2px 2px 0 rgba(#FCA6ED, 0.14),
                 0 1px 5px 0 rgba(#FCA6ED, 0.12);
@@ -1228,41 +1228,61 @@ $BroAdmin-dark: mat-dark-theme((
             }
 
             .stage-container {
-              @include FlexBox(column, flex-start, flex-start, nowrap);
+              @include FlexBox(column, flex-start, stretch, wrap);
               width: 100%;
               height: 100%;
-              overflow: auto;
+              //overflow: auto;
 
               .form {
                 width: calc(100% - 20px);
+                align-self: flex-start;
               }
 
-              .code-title {
-                padding-left: 10px;
-                background: #273338;
-                width: calc(100% - 10px);
-                color: white;
-                border-top: 1px solid black;
-              }
+              .scripts {
+                @include FlexBox(row, flex-start, stretch, wrap);
+                flex: 1;
+                border-top: 1px solid $background;
+                overflow: hidden;
 
-              .code-mirror {
-                width: 100%;
-                height: 100%;
-                position: relative;
-
-                .CodeMirror {
+                .code-mirror-container {
+                  @include FlexBox(column, flex-start, flex-start, nowrap);
+                  flex: 1;
                   height: 100%;
+                  overflow: auto;
+
+                  .code-title {
+                    padding-left: 10px;
+                    background: #263238;
+                    width: calc(100% - 10px);
+                    height: 25px;
+                    color: white;
+                  }
+
+                  .code-mirror {
+                    width: 100%;
+                    height: calc(100% - 61px);
+                    position: relative;
+
+                    .CodeMirror {
+                      height: 100%;
+                    }
+                  }
+
+                  .script-action {
+                    @include FlexBox(row, flex-end, center, nowrap);
+                    width: 100%;
+                    height: 36px;
+                    background: #263238;
+
+                    .mat-button {
+                      border-radius: 0;
+                      color: $accent;
+                    }
+                  }
                 }
-              }
 
-              .script-action {
-                @include FlexBox(row, flex-end, center, nowrap);
-                width: 100%;
-                background: #273338;
-
-                .mat-button {
-                  border-radius: 0;
-                  color: $accent;
+                .code-mirror-container:nth-child(1) {
+                  border-right: 1px solid $background;
                 }
               }
             }

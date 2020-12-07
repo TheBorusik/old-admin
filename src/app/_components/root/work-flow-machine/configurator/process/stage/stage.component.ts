@@ -6,7 +6,7 @@ import 'codemirror/addon/hint/show-hint';
 import {Observable} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
 import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
-import {AdapterInfoService, Command} from '../../../../../../_services/adapterInfo/adapter-info.service';
+import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapterInfo/adapter-info.service';
 
 @Component({
   selector: 'app-stage',
@@ -26,7 +26,19 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   filteredProcessVersion: Observable<ProcessVersion[]>;
 
   Commands = new Array<Command>();
-  filteredOptions: Observable<Command[]>;
+  filteredCommand: Observable<Command[]>;
+  Events = new Array<Event>();
+  filteredEvent: Observable<Event[]>;
+
+  monacoOptions = {
+    theme: 'vs-dark',
+    language: 'csharp',
+    autoIndent: true,
+    mouseWheelZoom: true,
+    contextmenu: true,
+    quickSuggestions: true,
+    showUnused: true
+  };
 
   constructor(public app: AppService, public wfm: WfmService, private adapterInfo: AdapterInfoService,
               private formBuilder: FormBuilder) {
@@ -86,7 +98,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
-          // TODO: Set event autocomplete
+          this.getEvents();
           break;
         }
       }
@@ -157,20 +169,29 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.adapterInfo.GetAdaptersInfo().then(result => {
       result.forEach(item => {
         this.Commands = this.Commands.concat(item.Commands);
-        // this.Events = this.Events.concat(item.Events);
       });
-      this.filteredOptions = this.CommandForm.get('CommandName').valueChanges
+      this.filteredCommand = this.CommandForm.get('CommandName').valueChanges
         .pipe(
           startWith(''),
           map(value => typeof value === 'string' ? value : value.Name),
-          map(Name => Name ? this._filter(Name) : this.Commands.slice())
+          map(Name => Name ? this._commandName(Name) : this.Commands.slice())
         );
     });
   }
 
-  private _filter(name: string): Command[] {
-    const filterValue = name.toLowerCase();
-    return this.Commands.filter(command => command.Name.toLowerCase().includes(filterValue));
+  getEvents() {
+    this.adapterInfo.GetAdaptersInfo().then(result => {
+      result.forEach(item => {
+        this.Events = this.Events.concat(item.Events);
+      });
+      this.Events = this.app.uniq_array(this.Events, 'Name');
+      this.filteredEvent = this.EventForm.get('EventName').valueChanges
+        .pipe(
+          startWith(''),
+          map(value => typeof value === 'string' ? value : value.Name),
+          map(Name => Name ? this._eventName(Name) : this.Events.slice())
+        );
+    });
   }
 
   setMakePayload(event) {
@@ -204,6 +225,17 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  // region Filtered
+  private _commandName(name: string): Command[] {
+    const filterValue = name.toLowerCase();
+    return this.Commands.filter(command => command.Name.toLowerCase().includes(filterValue));
+  }
+
+  private _eventName(name: string): Event[] {
+    const filterValue = name.toLowerCase();
+    return this.Events.filter(event => event.Name.toLowerCase().includes(filterValue));
+  }
+
   private _ProcessName(value: string): Process[] {
     const filterValue = value.toLowerCase();
     this.wfm.PROCESSES_DATA.forEach(item => {
@@ -217,11 +249,13 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
       map(version => version ? this._ProcessVersion(version) : this.Versions.slice())
     );
     this.ProcessForm.get('ProcessVersion').setValue('');
-    return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().indexOf(filterValue) === 0);
+    return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().includes(filterValue));
   }
 
   private _ProcessVersion(value: string): ProcessVersion[] {
     const filterValue = value.toLowerCase();
-    return this.Versions.filter(option => option.Version.toLowerCase().indexOf(filterValue) === 0);
+    return this.Versions.filter(option => option.Version.toLowerCase().includes(filterValue));
   }
+
+  // endregion
 }
