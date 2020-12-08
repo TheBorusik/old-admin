@@ -918,14 +918,15 @@ export class WfmService {
         if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows) {
           this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows = {};
         }
-        this.ProcessConfigure.ProcessConfig.Stages[item].Return.forEach(Name => {
-          if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[Name]) {
-            this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[Name] = {LineIn: 'auto', LineOut: 'auto'};
+        this.ProcessConfigure.ProcessConfig.Stages[item].Return.forEach(name => {
+          if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[name]) {
+            this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[name] = {LineIn: 'auto', LineOut: 'auto'};
           }
         });
+        const arrowRemove = Object.keys(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows).filter(i =>
+          !this.ProcessConfigure.ProcessConfig.Stages[item].Return.includes(i));
+        delete this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[arrowRemove];
       }
-      console.log(item, this.ProcessConfigure.ProcessConfig.Stages[item].Return);
-      console.log(item, this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows);
     });
   }
 
@@ -938,45 +939,63 @@ export class WfmService {
         if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {
           this.ProcessConfigure.ProcessConfig.Stages[key].Return.forEach(end => {
             if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
+              const showLabels = this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels;
               const startColor = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color;
               const endColor = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color;
               const lineOut = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineOut;
               const lineIn = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineIn;
+              const lineType = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineType;
+              const lineSize = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineSize;
+              const plugSize = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].PlugSize;
+              const dash = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].Dash;
+              const linePlug = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LinePlug;
               const startObj = document.getElementById(key);
               const endObj = document.getElementById(end);
+              let startPlug;
+              let endPlug;
+              if (linePlug === 'Excretion') {
+                startPlug = 'square';
+                endPlug = 'arrow2';
+              } else if (linePlug === 'Specify') {
+                startPlug = 'behind';
+                endPlug = 'hand';
+              }
               if (startObj && endObj) {
                 const line = new LeaderLine(startObj, endObj, {
                   hide: !this.ProcessConfigure.ProcessConfig.WebData.ShowLines,
                   startPlugColor: startColor,
                   endPlugColor: endColor,
                   gradient: true,
-                  startPlug: 'disc',
-                  size: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineSize ?
-                    this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineSize : this.ProcessConfigure.ProcessConfig.WebData.LineSize,
+                  // endPlugOutline: true,
+                  // endPlugOutlineColor: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color,
+                  startPlug: startPlug ? startPlug : 'disc',
+                  startPlugSize: plugSize ? plugSize : 0.8,
+                  endPlug: endPlug ? endPlug : 'arrow1',
+                  endPlugSize: plugSize ? plugSize : 0.8,
+                  path: lineType ? lineType : this.ProcessConfigure.ProcessConfig.WebData.LineType,
+                  size: lineSize ? lineSize : this.ProcessConfigure.ProcessConfig.WebData.LineSize,
                   startSocket: lineOut ? lineOut : 'auto',
                   endSocket: lineIn ? lineIn : 'auto',
+                  dash: dash ? {animation: true} : false,
                   positionByWindowResize: false,
-                  dash: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].Dash ? {animation: true} : false,
-                  path: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineType ?
-                    this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineType : this.ProcessConfigure.ProcessConfig.WebData.LineType,
-                  startLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                  startLabel: showLabels ? LeaderLine.pathLabel(
                     {
                       text: this.ProcessConfigure.ProcessConfig.Stages[key].Type,
-                      color: this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color,
+                      color: startColor,
                       outlineColor: '#ffffff00',
                       fontSize: '12px'
                     }) : null,
-                  middleLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                  middleLabel: showLabels ? LeaderLine.pathLabel(
                     {
                       text: end,
-                      color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color,
+                      color: endColor,
                       outlineColor: '#ffffff00',
                       fontSize: '12px'
                     }) : null,
-                  endLabel: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels ? LeaderLine.pathLabel(
+                  endLabel: showLabels ? LeaderLine.pathLabel(
                     {
                       text: this.ProcessConfigure.ProcessConfig.Stages[end].Type,
-                      color: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color,
+                      color: endColor,
                       outlineColor: '#ffffff00',
                       fontSize: '12px'
                     }) : null,
