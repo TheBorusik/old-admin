@@ -477,9 +477,6 @@ export class WfmService {
       ProcessConfig: Process.ProcessConfig,
       LastModifyTimeStamp: Process.ModifyTimeStamp
     };
-    console.log(Process.ProcessConfig.Stages);
-    console.log(JSON.stringify(Process.ProcessConfig.Stages, null, 4));
-    // console.log(JSON.stringify(StoreWfmProcessVersion, null, 4));
     return new Promise<string>((resolve, reject) => {
       this.ws.sendMessage(StoreWfmProcessVersion, true);
       const sub = this.ws.message.subscribe(result => {
@@ -966,8 +963,6 @@ export class WfmService {
                   startPlugColor: startColor,
                   endPlugColor: endColor,
                   gradient: true,
-                  // endPlugOutline: true,
-                  // endPlugOutlineColor: this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color,
                   startPlug: startPlug ? startPlug : 'disc',
                   startPlugSize: plugSize ? plugSize : 0.8,
                   endPlug: endPlug ? endPlug : 'arrow1',
