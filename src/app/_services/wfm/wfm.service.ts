@@ -124,7 +124,7 @@ export class WfmService {
   public StageConfigure: string;
   public Lines = new Array<{ Element: any, Line: LeaderLine }>();
   public StageTypes = ['Transform', 'Command', 'SubStart', 'Event', 'Final'];
-
+  ProcessTree = {};
   // endregion
 
   // region WFM Viewer
@@ -190,6 +190,95 @@ export class WfmService {
         }
       });
     });
+  }
+
+  updateProcessTree(Processes) {
+    this.ProcessTree = {};
+    let ProcessNodeTree = new Array<{ Name: string, Children?: Array<any>, Process?: Process }>();
+    Processes.forEach(process => {
+      const regexp = RegExp(/^([A-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~]*)([\\][A-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~]*)?([\\][A-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~]*)/, 'gm') as any;
+      [...process.Name.matchAll(regexp)].forEach(returns => {
+        if (returns[1]) {
+          //
+          let item = {
+            Name: returns[1],
+            Children: []
+          };
+          ProcessNodeTree.push(item);
+          ProcessNodeTree = this.app.uniq_array(ProcessNodeTree, 'Name');
+          //
+          if (!this.ProcessTree[returns[1]]) {
+            this.ProcessTree[returns[1]] = {};
+          }
+          if (returns[2]) {
+            returns[2] = returns[2].replace('\\', '');
+            //
+            ProcessNodeTree.forEach(item => {
+              if (item.Name === returns[1]) {
+                let child = {
+                  Name: returns[2],
+                  Children: []
+                };
+                item.Children.push(child);
+                item.Children = this.app.uniq_array(item.Children, 'Name');
+              }
+            });
+            //
+            if (!this.ProcessTree[returns[1]][returns[2]]) {
+              this.ProcessTree[returns[1]][returns[2]] = {};
+            }
+            if (returns[3]) {
+              returns[3] = returns[3].replace('\\', '');
+              //
+              ProcessNodeTree.forEach(item => {
+                item.Children.forEach(child => {
+                  if (item.Name === returns[1]) {
+                    if (child.Name === returns[2]) {
+                      let children = {
+                        Name: returns[3],
+                        Process: process
+                      };
+                      child.Children.push(children);
+                      child.Children = this.app.uniq_array(child.Children, 'Name');
+                    }
+                  }
+                });
+              });
+              //
+              this.ProcessTree[returns[1]][returns[2]][returns[3]] = process;
+            }
+          } else if (returns[3]) {
+            returns[3] = returns[3].replace('\\', '');
+            //
+            ProcessNodeTree.forEach(item => {
+              if (item.Name === returns[1]) {
+                let child = {
+                  Name: returns[3],
+                  Process: process
+                };
+                console.log(child);
+                item.Children.push(child);
+                item.Children = this.app.uniq_array(item.Children, 'Name');
+              }
+            });
+            //
+            this.ProcessTree[returns[1]][returns[3]] = process;
+          }
+        }
+      });
+      if (!this.ProcessTree[process.Name.split('\\')[0]]) {
+        this.ProcessTree[process.Name] = process;
+        // let item = {
+        //   Name: process.Name,
+        //   Process: process
+        // };
+        // ProcessNodeTree.push(item);
+        // ProcessNodeTree = this.app.uniq_array(ProcessNodeTree, 'Name');
+      }
+    });
+    console.log(ProcessNodeTree);
+    // console.log(JSON.stringify(ProcessNodeTree, null, 4));
+    console.log(this.ProcessTree);
   }
 
   // Получить конфигурацию процесса указанной версии
@@ -1231,6 +1320,7 @@ export class WfmService {
               Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp).toLocaleString();
               let NextStage = Result.ProcessInfo.StartupStageIndex;
               Result.ProcessInfo.Stages.forEach((stage: StageData) => {
+                console.log(NextStage);
                 if (!stage.Elapsed) {
                   let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
                   stage.Elapsed = this.elapse(elapsed);
@@ -1270,12 +1360,27 @@ export class WfmService {
                       SubStage.Childes.push(stage);
                     }
                   });
+                  Stages.forEach((Stage: StageData) => {
+                    if (Stage.Childes) {
+                      Stage.Childes.forEach((SubStage: StageData) => {
+                        if (stage.ParentIndex === SubStage.Index) {
+                          if (!SubStage.Childes) {
+                            SubStage.Childes = new Array<StageData>();
+                          }
+                          SubStage.Childes.push(stage);
+                        }
+                      });
+                    }
+                  });
                 }
               });
               older.Index = old.length;
               if (older.Childes.length > 0) {
                 Stages.unshift(older);
               }
+              console.log(older);
+              console.log(old);
+              console.log(Stages);
               Result.ProcessInfo.Stages = Stages;
               resolve(Result.ProcessInfo);
             } else {

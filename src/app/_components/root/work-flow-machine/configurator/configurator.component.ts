@@ -10,6 +10,7 @@ import {Process, ProcessVersion, WfmService} from '../../../../_services/wfm/wfm
   styleUrls: ['./configurator.component.scss']
 })
 export class ConfiguratorComponent implements OnInit {
+  objectKeys = Object.keys;
   dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
   @ViewChild(MatAccordion) accordion: MatAccordion;
 
@@ -38,6 +39,7 @@ export class ConfiguratorComponent implements OnInit {
       this.wfm.PROCESSES_DATA = result;
       this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
       this.message = null;
+      this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA);
     }).catch(reject => {
       this.message = 'Error: ' + reject;
     });
@@ -212,6 +214,7 @@ export class ConfiguratorComponent implements OnInit {
         }
       });
     });
+    this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA);
     this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
   }
 }
