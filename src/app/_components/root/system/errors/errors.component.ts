@@ -109,6 +109,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.wfmDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_WFM_DATA);
+            this.wfmSort.direction = 'desc';
+            this.wfmSort.active = 'TimeStamp';
             this.wfmDataSource.sort = this.wfmSort;
             this.message = null;
             break;
@@ -128,6 +130,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.commandDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_COMMAND_DATA);
+            this.commandSort.direction = 'desc';
+            this.commandSort.active = 'TimeStamp';
             this.commandDataSource.sort = this.commandSort;
             this.message = null;
             break;
@@ -147,6 +151,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.eventDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_EVENT_DATA);
+            this.eventSort.direction = 'desc';
+            this.eventSort.active = 'TimeStamp';
             this.eventDataSource.sort = this.eventSort;
             this.message = null;
             break;
@@ -166,6 +172,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.resultDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_RESULT_DATA);
+            this.resultSort.direction = 'desc';
+            this.resultSort.active = 'TimeStamp';
             this.resultDataSource.sort = this.resultSort;
             this.message = null;
             break;
@@ -185,6 +193,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.otherDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_OTHER_DATA);
+            this.otherSort.direction = 'desc';
+            this.otherSort.active = 'TimeStamp';
             this.otherDataSource.sort = this.otherSort;
             this.message = null;
             break;
