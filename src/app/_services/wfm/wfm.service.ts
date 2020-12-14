@@ -112,6 +112,12 @@ export interface ProcessFilter {
   Values: string[];
 }
 
+export interface ProcessTree {
+  Name: string,
+  Process: Process,
+  Child: [ProcessTree]
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -124,7 +130,7 @@ export class WfmService {
   public StageConfigure: string;
   public Lines = new Array<{ Element: any, Line: LeaderLine }>();
   public StageTypes = ['Transform', 'Command', 'SubStart', 'Event', 'Final'];
-  ProcessTree = {};
+  ProcessTree;
   // endregion
 
   // region WFM Viewer
@@ -192,93 +198,117 @@ export class WfmService {
     });
   }
 
-  updateProcessTree(Processes) {
-    this.ProcessTree = {};
-    let ProcessNodeTree = new Array<{ Name: string, Children?: Array<any>, Process?: Process }>();
-    Processes.forEach(process => {
-      const regexp = RegExp(/^([A-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~]*)([\\][A-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~]*)?([\\][A-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~]*)/, 'gm') as any;
-      [...process.Name.matchAll(regexp)].forEach(returns => {
-        if (returns[1]) {
-          //
-          let item = {
-            Name: returns[1],
-            Children: []
-          };
-          ProcessNodeTree.push(item);
-          ProcessNodeTree = this.app.uniq_array(ProcessNodeTree, 'Name');
-          //
-          if (!this.ProcessTree[returns[1]]) {
-            this.ProcessTree[returns[1]] = {};
+  // Построить дерево процессов
+  updateProcessTree(Processes): Promise<any> {
+    return new Promise<any>(resolve => {
+      this.ProcessTree = new Array<ProcessTree>();
+      let ProcessNodeTree = new Array<any>();
+      let count = 0;
+      Processes.forEach(process => {
+        const regexp = RegExp(/^([А-Яа-яA-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~\s]*)([\\][А-Яа-яA-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~\s]*)?([\\][А-Яа-яA-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~\s]*)?/, 'g') as any;
+        [...process.Name.matchAll(regexp)].forEach(returns => {
+          count++;
+          let j, k, h;
+          if (returns[3]) {
+            returns[3] = returns[3].replace('\\', '');
+            j = {
+              Name: returns[3],
+              Process: process
+            };
           }
           if (returns[2]) {
             returns[2] = returns[2].replace('\\', '');
-            //
-            ProcessNodeTree.forEach(item => {
-              if (item.Name === returns[1]) {
-                let child = {
-                  Name: returns[2],
-                  Children: []
-                };
-                item.Children.push(child);
-                item.Children = this.app.uniq_array(item.Children, 'Name');
-              }
-            });
-            //
-            if (!this.ProcessTree[returns[1]][returns[2]]) {
-              this.ProcessTree[returns[1]][returns[2]] = {};
+            k = {
+              Name: returns[2],
+              Process: process
+            };
+          }
+          if (returns[1]) {
+            returns[1] = returns[1].replace('\\', '');
+            h = {
+              Name: returns[1],
+              Process: process
+            };
+          } else if (returns.input) {
+            h = {
+              Name: returns.input,
+              Process: process
+            };
+          }
+          let node = {};
+          if (j) {
+            node[k.Name] = {[j.Name]: j.Process};
+          } else if (k) {
+            node[k.Name] = k.Process;
+          } else if (h) {
+            node[h.Name] = h.Process;
+          }
+          if (!ProcessNodeTree[returns[1]]) {
+            ProcessNodeTree[returns[1]] = [node];
+          } else {
+            ProcessNodeTree[returns[1]].push(node);
+          }
+        });
+      });
+      Object.keys(ProcessNodeTree).forEach(key => {
+        const i = {
+          Name: '',
+          Childes: []
+        };
+        i.Name = key.length > 0 ? key : 'Other';
+        ProcessNodeTree[key].forEach(item => {
+          Object.keys(item).forEach(itemKey => {
+            if (i.Name === 'Other') {
+              i.Childes.push({
+                Name: itemKey,
+                Process: item[itemKey]
+              });
+            } else {
+              i.Childes.push({
+                Name: itemKey,
+                Childes: []
+              });
             }
-            if (returns[3]) {
-              returns[3] = returns[3].replace('\\', '');
-              //
-              ProcessNodeTree.forEach(item => {
-                item.Children.forEach(child => {
-                  if (item.Name === returns[1]) {
-                    if (child.Name === returns[2]) {
-                      let children = {
-                        Name: returns[3],
-                        Process: process
-                      };
-                      child.Children.push(children);
-                      child.Children = this.app.uniq_array(child.Children, 'Name');
+            i.Childes = this.app.uniq_array(i.Childes, 'Name');
+          });
+        });
+        this.ProcessTree.push(i);
+      });
+      Object.keys(ProcessNodeTree).forEach(key => {
+        this.ProcessTree.forEach(folder => {
+          if (folder.Name === key) {
+            ProcessNodeTree[key].forEach(item => {
+              folder.Childes.forEach(child => {
+                Object.keys(item).forEach(itemKey => {
+                  if (child.Name === itemKey) {
+                    if (Object.keys(item[itemKey]).length > 1) {
+                      child['Process'] = item[itemKey];
+                    } else {
+                      Object.keys(item[itemKey]).forEach(l => {
+                        child.Childes.push({
+                          Name: l,
+                          Process: item[itemKey][l]
+                        });
+                      });
                     }
                   }
                 });
               });
-              //
-              this.ProcessTree[returns[1]][returns[2]][returns[3]] = process;
-            }
-          } else if (returns[3]) {
-            returns[3] = returns[3].replace('\\', '');
-            //
-            ProcessNodeTree.forEach(item => {
-              if (item.Name === returns[1]) {
-                let child = {
-                  Name: returns[3],
-                  Process: process
-                };
-                console.log(child);
-                item.Children.push(child);
-                item.Children = this.app.uniq_array(item.Children, 'Name');
-              }
             });
-            //
-            this.ProcessTree[returns[1]][returns[3]] = process;
           }
-        }
+        });
       });
-      if (!this.ProcessTree[process.Name.split('\\')[0]]) {
-        this.ProcessTree[process.Name] = process;
-        // let item = {
-        //   Name: process.Name,
-        //   Process: process
-        // };
-        // ProcessNodeTree.push(item);
-        // ProcessNodeTree = this.app.uniq_array(ProcessNodeTree, 'Name');
-      }
+      this.ProcessTree.forEach(item => {
+        item.Childes.sort(a => {
+          if (a.Process) {
+            return 1;
+          } else {
+            return -1;
+          }
+        });
+      });
+      resolve(this.ProcessTree);
     });
-    console.log(ProcessNodeTree);
-    // console.log(JSON.stringify(ProcessNodeTree, null, 4));
-    console.log(this.ProcessTree);
   }
 
   // Получить конфигурацию процесса указанной версии

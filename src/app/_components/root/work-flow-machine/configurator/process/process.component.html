@@ -120,6 +120,11 @@
                 <mat-icon color="primary">{{wfm.ProcessConfigure.Locked ? 'preview' : 'handyman'}}</mat-icon>
                 {{wfm.ProcessConfigure.Locked ? 'View Stage' : 'Configure Stage'}}
               </button>
+              <button *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] === 'SubStart'"
+                      (click)="configurator.showProcessConfigure(stage);" mat-menu-item disabled>
+                <mat-icon color="primary">memory</mat-icon>
+                Show Related Process
+              </button>
               <button (click)="wfm.setStartupStage(stage); wfm.ProcessConfigure['Saved'] = false;"
                       [disabled]="wfm.ProcessConfigure.Locked || wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage"
                       mat-menu-item>

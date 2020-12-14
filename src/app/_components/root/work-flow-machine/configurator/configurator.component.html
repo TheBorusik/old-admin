@@ -1,6 +1,18 @@
 <div *ngIf="!wfm.ProcessConfigureName" class="route-component">
-  <h1 class="component-title">Work Flow Machine - Configurator</h1>
-  <div class="tab-action">
+  <div class="component-action">
+    <h1 class="component-title">Work Flow Machine - Configurator</h1>
+    <mat-radio-group [(ngModel)]="ViewList" (ngModelChange)="app.setStorage('ViewList', ViewList)"
+                     class="component-action"
+                     style="width: auto; flex-wrap: wrap; justify-content: flex-end">
+      <mat-radio-button value="false">
+        <mat-icon>folder</mat-icon>
+      </mat-radio-button>
+      <mat-radio-button value="true">
+        <mat-icon>list</mat-icon>
+      </mat-radio-button>
+    </mat-radio-group>
+  </div>
+  <div class="tab-action" *ngIf="ViewList === 'true'">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search Process</mat-label>
       <label for="search"></label>
@@ -22,167 +34,269 @@
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <span class="delimiter"></span>
-    <button (click)="accordion.openAll()" [disabled]="dataSource.data.length <= 0"
+    <!--    <button (click)="treeControl.expandAll()" [disabled]="dataSource.data.length <= 0"-->
+    <!--            mat-button>-->
+    <!--      <mat-icon>folder_open</mat-icon>-->
+    <!--      Open All-->
+    <!--    </button>-->
+    <!--    <button (click)="treeControl.collapseAll();" [disabled]="dataSource.data.length <= 0"-->
+    <!--            mat-button>-->
+    <!--      <mat-icon>folder</mat-icon>-->
+    <!--      Close All-->
+    <!--    </button>-->
+    <button (click)="accordion.openAll();" [disabled]="dataSource.data.length <= 0"
             mat-button>
       <mat-icon>expand_more</mat-icon>
       Expand All
     </button>
-    <button (click)="accordion.closeAll()" [disabled]="dataSource.data.length <= 0"
+    <button (click)="accordion.closeAll();" [disabled]="dataSource.data.length <= 0"
             mat-button>
       <mat-icon>expand_less</mat-icon>
       Collapse All
     </button>
   </div>
-
   <mat-accordion class="expand-headers-align" multi>
-    <mat-expansion-panel *ngFor="let process of dataSource.filteredData" [(expanded)]="process['Expanded']">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          {{process.Name}}
-        </mat-panel-title>
-        <mat-panel-description>
-          <label for="ProcessDescription_ + {{process.Name}}"></label>
-          <input (click)="$event.stopPropagation()"
-                 (keydown)="$event.stopPropagation()"
-                 (keypress)="$event.stopPropagation()"
-                 (keyup)="$event.stopPropagation()"
-                 (ngModelChange)="wfm.setProcessDescription(process.Name, $event)"
-                 [(ngModel)]="process.Description"
-                 autocapitalize="off"
-                 id="ProcessDescription_ + {{process.Name}}"
-                 matInput>
-          <mat-icon>account_tree</mat-icon>
-        </mat-panel-description>
-      </mat-expansion-panel-header>
-      <span class="expand-title">Versions:</span>
-      <div *ngFor="let version of process.Versions"
-           [class]="version.Enable? 'expand-detail' : 'expand-detail expand-detail-disable'">
-        <button (click)="getProcessConfiguration(process, version)"
-                mat-icon-button
-                matTooltip="{{version.Locked? 'View' : 'Configure'}}"
-                matTooltipClass="full-content-tooltip primary-tooltip">
-          <mat-icon>{{version.Locked ? 'preview' : 'construction'}}</mat-icon>
-        </button>
-        <button (click)="setDefaultProcessVersion(process, version)" [class]="version.IsDefault ? 'accentColor' : ''"
-                mat-icon-button
-                matTooltip="{{version.IsDefault? 'This default version' : 'Set default'}}"
-                matTooltipClass="full-content-tooltip primary-tooltip">
-          <mat-icon>{{version.IsDefault ? 'flag' : 'outlined_flag'}}</mat-icon>
-        </button>
-        <span>{{version.Version}} (Priority:
-          <span *ngIf="version.MaxPriority === 3">Very low)</span>
-          <span *ngIf="version.MaxPriority === 4">Low)</span>
-          <span *ngIf="version.MaxPriority === 5">Normal)</span>
-          <span *ngIf="version.MaxPriority === 6">High)</span>
-          <span *ngIf="version.MaxPriority === 7">Very high)</span>
+    <div *ngIf="ViewList === 'true'">
+      <mat-expansion-panel *ngFor="let process of dataSource.filteredData" [(expanded)]="process['Expanded']">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            {{process.Name}}
+          </mat-panel-title>
+          <mat-panel-description>
+            <label style="width: 100%">
+              <input (click)="$event.stopPropagation()"
+                     (keydown)="$event.stopPropagation()"
+                     (keypress)="$event.stopPropagation()"
+                     (keyup)="$event.stopPropagation()"
+                     (ngModelChange)="wfm.setProcessDescription(process.Name, $event)"
+                     [(ngModel)]="process.Description"
+                     autocapitalize="off"
+                     matInput>
+            </label>
+            <mat-icon>account_tree</mat-icon>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <span class="expand-title">Versions:</span>
+        <div *ngFor="let version of process.Versions"
+             [class]="version.Enable? 'expand-detail' : 'expand-detail expand-detail-disable'">
+          <button (click)="getProcessConfiguration(process, version)"
+                  mat-icon-button
+                  matTooltip="{{version.Locked? 'View' : 'Configure'}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>{{version.Locked ? 'preview' : 'construction'}}</mat-icon>
+          </button>
+          <button (click)="setDefaultProcessVersion(process, version)" [class]="version.IsDefault ? 'accentColor' : ''"
+                  mat-icon-button
+                  matTooltip="{{version.IsDefault? 'This default version' : 'Set default'}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>{{version.IsDefault ? 'flag' : 'outlined_flag'}}</mat-icon>
+          </button>
+          <span>{{version.Version}} (Priority:
+              <span *ngIf="version.MaxPriority === 3">Very low)</span>
+              <span *ngIf="version.MaxPriority === 4">Low)</span>
+              <span *ngIf="version.MaxPriority === 5">Normal)</span>
+              <span *ngIf="version.MaxPriority === 6">High)</span>
+              <span *ngIf="version.MaxPriority === 7">Very high)</span>
+            </span>
+          <span class="delimiter"></span>
+          <button (click)="lockUnlockProcessVersion(process, version)"
+                  [class]="version.Locked ? 'accentColor' : ''"
+                  mat-icon-button
+                  matTooltip="{{version.Locked ? 'Lock' : 'Unlock'}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>{{version.Locked ? 'lock' : 'lock_open'}}</mat-icon>
+          </button>
+          <mat-slide-toggle (click)="enableDisableProcessVersion(process, version, version.Enable)"
+                            [checked]="version.Enable"
+                            matTooltip="{{version.Enable ? 'Enable' : 'Disable'}}"
+                            matTooltipClass="full-content-tooltip primary-tooltip">
+          </mat-slide-toggle>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="removeProcess(process.Name)" color="warn" mat-button>Delete Process</button>
+          <span class="delimiter"></span>
+          <button (click)="createProcessVersion(process)" color="primary" mat-mini-fab
+                  matTooltip="Add Version"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+      </mat-expansion-panel>
+    </div>
+    <div *ngIf="ViewList === 'false'">
+      <mat-tree [dataSource]="treeSource" [treeControl]="treeControl" class="process-tree">
+        <mat-tree-node *matTreeNodeDef="let nodes" class="tree-node">
+          <li class="mat-tree-node" *ngIf="nodes['Process']">
+            <mat-icon class="mat-tree-toggle" style="padding-left: 10px">memory</mat-icon>
+            <mat-expansion-panel [(expanded)]="nodes['Process']['Expanded']">
+              <button class="mat-tree-toggle" mat-icon-button
+                      matTreeNodeToggle>
+                <mat-icon class="mat-icon-rtl-mirror">
+                  {{treeControl.isExpanded(nodes) ? 'expand_more' : 'chevron_right'}}
+                </mat-icon>
+              </button>
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  {{nodes['Process']['Name']}}
+                </mat-panel-title>
+                <mat-panel-description>
+                  <label style="width: 100%">
+                    <input (click)="$event.stopPropagation()"
+                           (keydown)="$event.stopPropagation()"
+                           (keypress)="$event.stopPropagation()"
+                           (keyup)="$event.stopPropagation()"
+                           (ngModelChange)="wfm.setProcessDescription(nodes['Process']['Name'], $event)"
+                           [(ngModel)]="nodes['Process']['Description']"
+                           autocapitalize="off"
+                           matInput>
+                  </label>
+                  <mat-icon>account_tree</mat-icon>
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+              <span class="expand-title">Versions:</span>
+              <div *ngFor="let version of nodes['Process']['Versions']"
+                   [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'">
+                <button (click)="getProcessConfiguration(nodes['Process'], version)"
+                        mat-icon-button
+                        matTooltip="{{version['Locked']? 'View' : 'Configure'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>{{version['Locked'] ? 'preview' : 'construction'}}</mat-icon>
+                </button>
+                <button (click)="setDefaultProcessVersion(nodes['Process'], version)"
+                        [class]="version['IsDefault'] ? 'accentColor' : ''"
+                        mat-icon-button
+                        matTooltip="{{version['IsDefault']? 'This default version' : 'Set default'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>{{version['IsDefault'] ? 'flag' : 'outlined_flag'}}</mat-icon>
+                </button>
+                <span>{{version['Version']}} (Priority:
+          <span *ngIf="version['MaxPriority'] === 3">Very low)</span>
+          <span *ngIf="version['MaxPriority'] === 4">Low)</span>
+          <span *ngIf="version['MaxPriority'] === 5">Normal)</span>
+          <span *ngIf="version['MaxPriority'] === 6">High)</span>
+          <span *ngIf="version['MaxPriority'] === 7">Very high)</span>
         </span>
-        <span class="delimiter"></span>
-        <button (click)="lockUnlockProcessVersion(process, version)"
-                [class]="version.Locked ? 'accentColor' : ''"
-                mat-icon-button
-                matTooltip="{{version.Locked ? 'Lock' : 'Unlock'}}"
-                matTooltipClass="full-content-tooltip primary-tooltip">
-          <mat-icon>{{version.Locked ? 'lock' : 'lock_open'}}</mat-icon>
-        </button>
-        <mat-slide-toggle (click)="enableDisableProcessVersion(process, version, version.Enable)"
-                          [checked]="version.Enable"
-                          matTooltip="{{version.Enable ? 'Enable' : 'Disable'}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip">
-        </mat-slide-toggle>
-      </div>
-      <div class="expand-action-buttons">
-        <button (click)="removeProcess(process.Name)" color="warn" mat-button>Delete Process</button>
-        <span class="delimiter"></span>
-        <button (click)="createProcessVersion(process)" color="primary" mat-mini-fab
-                matTooltip="Add Version"
-                matTooltipClass="full-content-tooltip primary-tooltip">
-          <mat-icon>add</mat-icon>
-        </button>
-      </div>
-    </mat-expansion-panel>
-
-<!--    <mat-expansion-panel *ngFor="let j of objectKeys(wfm.ProcessTree)"  [(expanded)]="wfm.ProcessTree[j]['Expanded']">-->
-<!--        <mat-expansion-panel-header>-->
-<!--          <mat-panel-title>-->
-<!--            {{j}}-->
-<!--          </mat-panel-title>-->
-<!--        </mat-expansion-panel-header>-->
-<!--        <mat-expansion-panel *ngFor="let k of objectKeys(wfm.ProcessTree[j])" [(expanded)]="wfm.ProcessTree[j][k]['Expanded']">-->
-<!--            <mat-expansion-panel-header>-->
-<!--              <mat-panel-title>-->
-<!--                {{k}}-->
-<!--              </mat-panel-title>-->
-<!--            </mat-expansion-panel-header>-->
-<!--            <mat-expansion-panel *ngFor="let h of objectKeys(wfm.ProcessTree[j][k])" [(expanded)]="wfm.ProcessTree[j][k][h]['Expanded']">-->
-<!--                <mat-expansion-panel-header>-->
-<!--                  <mat-panel-title>-->
-<!--                    {{h}}-->
-<!--                  </mat-panel-title>-->
-<!--                  <mat-panel-description>-->
-<!--                    <label for="ProcessDescription_ + {{wfm.ProcessTree[j][k][h]['Name']}}"></label>-->
-<!--                    <input (click)="$event.stopPropagation()"-->
-<!--                           (keydown)="$event.stopPropagation()"-->
-<!--                           (keypress)="$event.stopPropagation()"-->
-<!--                           (keyup)="$event.stopPropagation()"-->
-<!--                           (ngModelChange)="wfm.setProcessDescription(wfm.ProcessTree[j][k][h]['Name'], $event)"-->
-<!--                           [(ngModel)]="wfm.ProcessTree[j][k][h]['Description']"-->
-<!--                           autocapitalize="off"-->
-<!--                           id="ProcessDescription_ + {{wfm.ProcessTree[j][k][h]['Name']}}"-->
-<!--                           matInput>-->
-<!--                    <mat-icon>account_tree</mat-icon>-->
-<!--                  </mat-panel-description>-->
-<!--                </mat-expansion-panel-header>-->
-<!--                <span class="expand-title">Versions:</span>-->
-<!--                <div *ngFor="let version of wfm.ProcessTree[j][k][h]['Versions']"-->
-<!--                     [class]="version.Enable? 'expand-detail' : 'expand-detail expand-detail-disable'">-->
-<!--                  <button (click)="getProcessConfiguration(wfm.ProcessTree[j][k][h], version)"-->
-<!--                          mat-icon-button-->
-<!--                          matTooltip="{{version.Locked? 'View' : 'Configure'}}"-->
-<!--                          matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--                    <mat-icon>{{version.Locked ? 'preview' : 'construction'}}</mat-icon>-->
-<!--                  </button>-->
-<!--                  <button (click)="setDefaultProcessVersion(wfm.ProcessTree[j][k][h], version)"-->
-<!--                          [class]="version.IsDefault ? 'accentColor' : ''"-->
-<!--                          mat-icon-button-->
-<!--                          matTooltip="{{version.IsDefault? 'This default version' : 'Set default'}}"-->
-<!--                          matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--                    <mat-icon>{{version.IsDefault ? 'flag' : 'outlined_flag'}}</mat-icon>-->
-<!--                  </button>-->
-<!--                  <span>{{version.Version}} (Priority:-->
-<!--          <span *ngIf="version.MaxPriority === 3">Very low)</span>-->
-<!--          <span *ngIf="version.MaxPriority === 4">Low)</span>-->
-<!--          <span *ngIf="version.MaxPriority === 5">Normal)</span>-->
-<!--          <span *ngIf="version.MaxPriority === 6">High)</span>-->
-<!--          <span *ngIf="version.MaxPriority === 7">Very high)</span>-->
-<!--        </span>-->
-<!--                  <span class="delimiter"></span>-->
-<!--                  <button (click)="lockUnlockProcessVersion(wfm.ProcessTree[j][k][h], version)"-->
-<!--                          [class]="version.Locked ? 'accentColor' : ''"-->
-<!--                          mat-icon-button-->
-<!--                          matTooltip="{{version.Locked ? 'Lock' : 'Unlock'}}"-->
-<!--                          matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--                    <mat-icon>{{version.Locked ? 'lock' : 'lock_open'}}</mat-icon>-->
-<!--                  </button>-->
-<!--                  <mat-slide-toggle (click)="enableDisableProcessVersion(wfm.ProcessTree[j][k][h], version, version.Enable)"-->
-<!--                                    [checked]="version.Enable"-->
-<!--                                    matTooltip="{{version.Enable ? 'Enable' : 'Disable'}}"-->
-<!--                                    matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--                  </mat-slide-toggle>-->
-<!--                </div>-->
-<!--                <div class="expand-action-buttons">-->
-<!--                  <button (click)="removeProcess(wfm.ProcessTree[j][k][h]['Name'])" color="warn" mat-button>Delete Process-->
-<!--                  </button>-->
-<!--                  <span class="delimiter"></span>-->
-<!--                  <button (click)="createProcessVersion(wfm.ProcessTree[j][k][h])" color="primary" mat-mini-fab-->
-<!--                          matTooltip="Add Version"-->
-<!--                          matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--                    <mat-icon>add</mat-icon>-->
-<!--                  </button>-->
-<!--                </div>-->
-<!--            </mat-expansion-panel>-->
-<!--        </mat-expansion-panel>-->
-<!--    </mat-expansion-panel>-->
-
+                <span class="delimiter"></span>
+                <button (click)="lockUnlockProcessVersion(nodes['Process'], version)"
+                        [class]="version['Locked'] ? 'accentColor' : ''"
+                        mat-icon-button
+                        matTooltip="{{version['Locked'] ? 'Lock' : 'Unlock'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>{{version['Locked'] ? 'lock' : 'lock_open'}}</mat-icon>
+                </button>
+                <mat-slide-toggle (click)="enableDisableProcessVersion(nodes['Process'], version, version['Enable'])"
+                                  [checked]="version['Enable']"
+                                  matTooltip="{{version['Enable'] ? 'Enable' : 'Disable'}}"
+                                  matTooltipClass="full-content-tooltip primary-tooltip">
+                </mat-slide-toggle>
+              </div>
+              <div class="expand-action-buttons">
+                <button (click)="removeProcess(nodes['Process']['Name'])" color="warn" mat-button>Delete Process
+                </button>
+                <span class="delimiter"></span>
+                <button (click)="createProcessVersion(nodes['Process'])" color="primary" mat-mini-fab
+                        matTooltip="Add Version"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>add</mat-icon>
+                </button>
+              </div>
+            </mat-expansion-panel>
+          </li>
+        </mat-tree-node>
+        <mat-nested-tree-node *matTreeNodeDef="let nodes; when: hasChild">
+          <li class="tree-list">
+            <div class="mat-tree-node">
+              <button [attr.aria-label]="'Toggle ' + nodes['Index']" class="mat-tree-toggle" mat-icon-button
+                      matTreeNodeToggle>
+                <mat-icon class="mat-icon-rtl-mirror">
+                  {{treeControl.isExpanded(nodes) ? 'expand_more' : 'chevron_right'}}
+                </mat-icon>
+              </button>
+              <div class="tree-content" matTreeNodeToggle style="min-width: 350px">
+              <span class="text">
+                 <mat-icon
+                   style="padding-right: 10px">{{treeControl.isExpanded(nodes) ? 'folder_open' : 'folder'}}</mat-icon>
+                {{nodes['Name']}}
+              </span>
+              </div>
+            </div>
+            <ul [class.tree-invisible]="!treeControl.isExpanded(nodes)">
+              <ng-container matTreeNodeOutlet></ng-container>
+            </ul>
+          </li>
+          <li class="mat-tree-node" *ngIf="nodes['Process']">
+            <mat-icon class="mat-tree-toggle" style="padding-left: 10px">memory</mat-icon>
+            <mat-expansion-panel [(expanded)]="nodes['Process']['Expanded']">
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  {{nodes['Process']['Name']}}
+                </mat-panel-title>
+                <mat-panel-description>
+                  <label style="width: 100%">
+                    <input (click)="$event.stopPropagation()"
+                           (keydown)="$event.stopPropagation()"
+                           (keypress)="$event.stopPropagation()"
+                           (keyup)="$event.stopPropagation()"
+                           (ngModelChange)="wfm.setProcessDescription(nodes['Process']['Name'], $event)"
+                           [(ngModel)]="nodes['Process']['Description']"
+                           autocapitalize="off"
+                           matInput>
+                  </label>
+                  <mat-icon>account_tree</mat-icon>
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+              <span class="expand-title">Versions:</span>
+              <div *ngFor="let version of nodes['Process']['Versions']"
+                   [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'">
+                <button (click)="getProcessConfiguration(nodes['Process'], version)"
+                        mat-icon-button
+                        matTooltip="{{version['Locked']? 'View' : 'Configure'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>{{version['Locked'] ? 'preview' : 'construction'}}</mat-icon>
+                </button>
+                <button (click)="setDefaultProcessVersion(nodes['Process'], version)"
+                        [class]="version['IsDefault'] ? 'accentColor' : ''"
+                        mat-icon-button
+                        matTooltip="{{version['IsDefault']? 'This default version' : 'Set default'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>{{version['IsDefault'] ? 'flag' : 'outlined_flag'}}</mat-icon>
+                </button>
+                <span>{{version['Version']}} (Priority:
+          <span *ngIf="version['MaxPriority'] === 3">Very low)</span>
+          <span *ngIf="version['MaxPriority'] === 4">Low)</span>
+          <span *ngIf="version['MaxPriority'] === 5">Normal)</span>
+          <span *ngIf="version['MaxPriority'] === 6">High)</span>
+          <span *ngIf="version['MaxPriority'] === 7">Very high)</span>
+        </span>
+                <span class="delimiter"></span>
+                <button (click)="lockUnlockProcessVersion(nodes['Process'], version)"
+                        [class]="version['Locked'] ? 'accentColor' : ''"
+                        mat-icon-button
+                        matTooltip="{{version['Locked'] ? 'Lock' : 'Unlock'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>{{version['Locked'] ? 'lock' : 'lock_open'}}</mat-icon>
+                </button>
+                <mat-slide-toggle (click)="enableDisableProcessVersion(nodes['Process'], version, version['Enable'])"
+                                  [checked]="version['Enable']"
+                                  matTooltip="{{version['Enable'] ? 'Enable' : 'Disable'}}"
+                                  matTooltipClass="full-content-tooltip primary-tooltip">
+                </mat-slide-toggle>
+              </div>
+              <div class="expand-action-buttons">
+                <button (click)="removeProcess(nodes['Process']['Name'])" color="warn" mat-button>Delete Process
+                </button>
+                <span class="delimiter"></span>
+                <button (click)="createProcessVersion(nodes['Process'])" color="primary" mat-mini-fab
+                        matTooltip="Add Version"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>add</mat-icon>
+                </button>
+              </div>
+            </mat-expansion-panel>
+          </li>
+        </mat-nested-tree-node>
+      </mat-tree>
+    </div>
     <div class="expand-action-buttons">
       <button (click)="createProcess()" [disabled]="message !== null" color="primary"
               mat-fab

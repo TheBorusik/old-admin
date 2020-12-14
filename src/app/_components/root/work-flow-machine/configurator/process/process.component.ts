@@ -1,6 +1,7 @@
 import {AfterViewInit, Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
 import {WfmService} from '../../../../../_services/wfm/wfm.service';
+import {ConfiguratorComponent} from '../configurator.component';
 
 @Component({
   selector: 'app-process',
@@ -22,7 +23,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  constructor(public app: AppService, public wfm: WfmService) {
+  constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService) {
   }
 
   ngAfterViewInit() {

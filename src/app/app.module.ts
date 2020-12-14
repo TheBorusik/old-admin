@@ -48,6 +48,7 @@ import {MatBadgeModule} from '@angular/material/badge';
 import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/view-filter/view-filter.component';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
+import {MONACO_PATH, MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
 
 @NgModule({
   declarations: [
@@ -101,9 +102,14 @@ import {MatTreeModule} from '@angular/material/tree';
     MatProgressSpinnerModule,
     MatBadgeModule,
     MatRadioModule,
-    MatTreeModule
+    MatTreeModule,
+    MonacoEditorModule,
   ],
-  providers: [],
+  providers: [{
+    provide: MONACO_PATH,
+    useValue: 'https://unpkg.com/monaco-editor/min/vs/'
+  }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {

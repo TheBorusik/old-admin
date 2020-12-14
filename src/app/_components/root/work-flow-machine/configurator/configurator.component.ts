@@ -2,7 +2,9 @@ import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatAccordion} from '@angular/material/expansion';
 import {AppService} from '../../../../_services/app/app.service';
-import {Process, ProcessVersion, WfmService} from '../../../../_services/wfm/wfm.service';
+import {Process, ProcessVersion, StageData, WfmService} from '../../../../_services/wfm/wfm.service';
+import {MatTreeNestedDataSource} from '@angular/material/tree';
+import {NestedTreeControl} from '@angular/cdk/tree';
 
 @Component({
   selector: 'app-configurator',
@@ -16,10 +18,29 @@ export class ConfiguratorComponent implements OnInit {
 
   message: string;
 
+  ViewList: string;
+  treeControl = new NestedTreeControl<{
+    Name: string,
+    Childes: [],
+    Processes: []
+  }>(node => node.Childes);
+  treeSource = new MatTreeNestedDataSource<{
+    Name: string,
+    Childes: [],
+    Processes: []
+  }>();
+
   constructor(public app: AppService, public wfm: WfmService) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
+    this.ViewList = 'true';
   }
+
+  hasChild = (_: number, node: {
+    Name: string,
+    Childes: [],
+    Processes: []
+  }) => !!node.Childes && node.Childes.length > 0;
 
   ngOnInit(): void {
     if (!this.wfm.ProcessConfigureName) {
@@ -39,8 +60,15 @@ export class ConfiguratorComponent implements OnInit {
       this.wfm.PROCESSES_DATA = result;
       this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
       this.message = null;
-      this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA);
+      this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA).then(resolve => {
+        this.treeSource.data = resolve;
+        this.treeControl.dataNodes = resolve;
+      });
+      this.app.getStorage('ViewList').then(result => {
+        this.ViewList = result? result : 'false';
+      });
     }).catch(reject => {
+      console.log(reject);
       this.message = 'Error: ' + reject;
     });
   }
@@ -48,6 +76,33 @@ export class ConfiguratorComponent implements OnInit {
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
+  }
+
+  showProcessConfigure(name) {
+    const stage = this.wfm.ProcessConfigure.ProcessConfig.Stages[name] as StageData;
+    this.wfm.PROCESSES_DATA.forEach(process => {
+      if (process.Name === stage.ProcessName) {
+        process.Versions.forEach(version => {
+          if (version.Version === stage.ProcessVersion) {
+            const self = this.wfm.ProcessView;
+            const process = {
+              Name: stage.ProcessName
+            } as Process;
+            this.wfm.lineRemove();
+            this.wfm.getProcessConfiguration(process, stage.ProcessVersion).then(result => {
+              const id = result.Name.replace(/\s/g, '') + '-' + stage.ProcessVersion;
+              this.wfm.ProcessConfigureName = result.Name + ' - ' + stage.ProcessVersion;
+              this.app.navigate('/home/wfm/configurator', id);
+              setTimeout(() => {
+                this.wfm.ProcessView = self;
+                this.wfm.lineCreate();
+              }, 100);
+            });
+          }
+        });
+      }
+    });
+
   }
 
   getProcessConfiguration(process: Process, version: ProcessVersion) {
@@ -214,7 +269,10 @@ export class ConfiguratorComponent implements OnInit {
         }
       });
     });
-    this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA);
+    this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA).then(resolve => {
+      this.treeSource.data = resolve;
+      this.treeControl.dataNodes = resolve;
+    });
     this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
   }
 }

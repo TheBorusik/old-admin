@@ -7,6 +7,7 @@ import {Observable} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
 import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
 import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapterInfo/adapter-info.service';
+import {ConfiguratorComponent} from '../../configurator.component';
 
 @Component({
   selector: 'app-stage',
@@ -40,7 +41,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     showUnused: true
   };
 
-  constructor(public app: AppService, public wfm: WfmService, private adapterInfo: AdapterInfoService,
+  constructor(public app: AppService, public wfm: WfmService, public configurator: ConfiguratorComponent, private adapterInfo: AdapterInfoService,
               private formBuilder: FormBuilder) {
     CodeMirror.registerHelper('hint', 'return ', (cm) => {
       return {
