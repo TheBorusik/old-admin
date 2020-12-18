@@ -30,6 +30,8 @@ export class ConfiguratorComponent implements OnInit {
     Processes: []
   }>();
 
+  PreviewProcesses = new Array<Process>();
+
   constructor(public app: AppService, public wfm: WfmService) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
@@ -65,7 +67,7 @@ export class ConfiguratorComponent implements OnInit {
         this.treeControl.dataNodes = resolve;
       });
       this.app.getStorage('ViewList').then(result => {
-        this.ViewList = result? result : 'false';
+        this.ViewList = result ? result : 'false';
       });
     }).catch(reject => {
       console.log(reject);
@@ -78,31 +80,49 @@ export class ConfiguratorComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
-  showProcessConfigure(name) {
+  subProcessConfigure(name: string) {
+    if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
+      const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+        'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          this.goConfigure(name);
+        }
+      });
+    } else {
+      this.goConfigure(name);
+    }
+  }
+
+  goConfigure(name: string) {
     const stage = this.wfm.ProcessConfigure.ProcessConfig.Stages[name] as StageData;
     this.wfm.PROCESSES_DATA.forEach(process => {
       if (process.Name === stage.ProcessName) {
+        this.PreviewProcesses.push(this.wfm.ProcessConfigure);
+        this.wfm.PreviewProcess = this.wfm.ProcessConfigure;
         process.Versions.forEach(version => {
-          if (version.Version === stage.ProcessVersion) {
-            const self = this.wfm.ProcessView;
-            const process = {
-              Name: stage.ProcessName
-            } as Process;
-            this.wfm.lineRemove();
-            this.wfm.getProcessConfiguration(process, stage.ProcessVersion).then(result => {
-              const id = result.Name.replace(/\s/g, '') + '-' + stage.ProcessVersion;
-              this.wfm.ProcessConfigureName = result.Name + ' - ' + stage.ProcessVersion;
-              this.app.navigate('/home/wfm/configurator', id);
-              setTimeout(() => {
-                this.wfm.ProcessView = self;
-                this.wfm.lineCreate();
-              }, 100);
-            });
+          if (this.wfm.ProcessConfigure.Name !== stage.ProcessName) {
+            if (version.Version === stage.ProcessVersion) {
+              const process = {
+                Name: stage.ProcessName
+              } as Process;
+              this.wfm.lineRemove();
+              this.wfm.getProcessConfiguration(process, stage.ProcessVersion).then(result => {
+                const id = result.Name.replace(/\s/g, '') + '-' + stage.ProcessVersion;
+                this.wfm.ProcessConfigureName = result.Name + ' - ' + stage.ProcessVersion;
+                this.app.navigate('/home/wfm/configurator', id);
+                this.wfm.ProcessConfigure['Saved'] = true;
+                setTimeout(() => {
+                  this.wfm.lineCreate();
+                }, 100);
+              });
+            }
+          } else {
+            this.app.say('primary', 'We are already in this process');
           }
         });
       }
     });
-
   }
 
   getProcessConfiguration(process: Process, version: ProcessVersion) {

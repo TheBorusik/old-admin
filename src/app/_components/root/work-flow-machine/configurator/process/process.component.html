@@ -1,5 +1,5 @@
 <div *ngIf="wfm.ProcessConfigureName && !wfm.StageConfigure" class="route-component wfm-configure">
-  <button (click)="goConfigure()" *ngIf="!wfm.ProcessView" mat-button>
+  <button (click)="goConfigure()" *ngIf="!wfm.ProcessView && !wfm.PreviewProcess" mat-button>
     <mat-icon>arrow_back_ios</mat-icon>
     Work Flow Machine - Configurator
   </button>
@@ -7,6 +7,16 @@
     <button (click)="goViewer()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - View process id: {{wfm.ProcessView.ProcessId}}
+    </button>
+    <button (click)="goConfigure()" mat-button>
+      Work Flow Machine - Configurator
+      <mat-icon>arrow_forward_ios</mat-icon>
+    </button>
+  </div>
+  <div *ngIf="wfm.PreviewProcess" class="component-action">
+    <button (click)="goPreview()" mat-button>
+      <mat-icon>arrow_back_ios</mat-icon>
+      Work Flow Machine - Process: {{wfm.PreviewProcess.Name}}
     </button>
     <button (click)="goConfigure()" mat-button>
       Work Flow Machine - Configurator
@@ -121,9 +131,10 @@
                 {{wfm.ProcessConfigure.Locked ? 'View Stage' : 'Configure Stage'}}
               </button>
               <button *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] === 'SubStart'"
-                      (click)="configurator.showProcessConfigure(stage);" mat-menu-item disabled>
+                      [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['ProcessName']"
+                      (click)="configurator.subProcessConfigure(stage);" mat-menu-item>
                 <mat-icon color="primary">memory</mat-icon>
-                Show Related Process
+                Show Sub Process
               </button>
               <button (click)="wfm.setStartupStage(stage); wfm.ProcessConfigure['Saved'] = false;"
                       [disabled]="wfm.ProcessConfigure.Locked || wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage"
@@ -251,7 +262,8 @@
                   <mat-menu #lineType="matMenu">
                     <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineType'] = null;
-                    wfm.lineCreate();" [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineType']"
+                    wfm.lineCreate();"
+                            [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineType']"
                             mat-menu-item>
                       Unset
                     </button>
@@ -294,25 +306,29 @@
                   <mat-menu #lineSize="matMenu">
                     <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] = null;
-                    wfm.lineCreate();" [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize']"
+                    wfm.lineCreate();"
+                            [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize']"
                             mat-menu-item>
                       Unset
                     </button>
                     <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] = 2;
-                    wfm.lineCreate();" [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] === 2"
+                    wfm.lineCreate();"
+                            [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] === 2"
                             mat-menu-item>
                       Light
                     </button>
                     <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] = 4;
-                    wfm.lineCreate();" [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] === 4"
+                    wfm.lineCreate();"
+                            [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] === 4"
                             mat-menu-item>
                       Average
                     </button>
                     <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] = 5;
-                    wfm.lineCreate();" [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] === 5"
+                    wfm.lineCreate();"
+                            [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LineSize'] === 5"
                             mat-menu-item>
                       Height
                     </button>
@@ -320,19 +336,22 @@
                   <mat-menu #linePlug="matMenu">
                     <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LinePlug'] = null;
-                    wfm.lineCreate();" [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LinePlug']"
+                    wfm.lineCreate();"
+                            [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LinePlug']"
                             mat-menu-item>
                       Default
                     </button>
                     <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LinePlug'] = 'Excretion';
-                    wfm.lineCreate();" [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LinePlug'] === 'Excretion'"
+                    wfm.lineCreate();"
+                            [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LinePlug'] === 'Excretion'"
                             mat-menu-item>
                       Excretion
                     </button>
                     <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LinePlug'] = 'Specify';
-                    wfm.lineCreate();" [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LinePlug'] === 'Specify'"
+                    wfm.lineCreate();"
+                            [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['LinePlug'] === 'Specify'"
                             mat-menu-item>
                       Specify
                     </button>
@@ -340,19 +359,22 @@
                     <mat-menu #plugSize="matMenu">
                       <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['PlugSize'] = null;
-                    wfm.lineCreate();" [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['PlugSize']"
+                    wfm.lineCreate();"
+                              [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['PlugSize']"
                               mat-menu-item>
                         Light
                       </button>
                       <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['PlugSize'] = 1.2;
-                    wfm.lineCreate();" [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['PlugSize'] === 1.2"
+                    wfm.lineCreate();"
+                              [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['PlugSize'] === 1.2"
                               mat-menu-item>
                         Average
                       </button>
                       <button (click)="$event.stopPropagation(); wfm.ProcessConfigure['Saved'] = false;
                     wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['PlugSize'] = 2.2;
-                    wfm.lineCreate();" [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['PlugSize'] === 2.2"
+                    wfm.lineCreate();"
+                              [disabled]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'][arrow]['PlugSize'] === 2.2"
                               mat-menu-item>
                         Height
                       </button>

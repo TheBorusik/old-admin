@@ -1,8 +1,14 @@
 <div *ngIf="wfm.StageConfigure" class="route-component wfm-configure">
-  <button (click)="goBack()" mat-button>
-    <mat-icon>arrow_back_ios</mat-icon>
-    {{wfm.ProcessConfigureName}}
-  </button>
+  <div class="component-action">
+    <button (click)="goBack()" mat-button>
+      <mat-icon>arrow_back_ios</mat-icon>
+      {{wfm.ProcessConfigureName}}
+    </button>
+    <button *ngIf="wfm.Stage['Type'] === 'SubStart' && wfm.Stage['ProcessName']" (click)="configurator.subProcessConfigure(wfm.StageConfigure);" mat-button>
+      Work Flow Machine - {{wfm.Stage['ProcessName']}}
+      <mat-icon>arrow_forward_ios</mat-icon>
+    </button>
+  </div>
   <h1 class="component-title">
     {{wfm.StageConfigure}}
   </h1>

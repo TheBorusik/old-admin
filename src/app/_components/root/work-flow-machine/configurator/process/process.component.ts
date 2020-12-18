@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
-import {WfmService} from '../../../../../_services/wfm/wfm.service';
+import {Process, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {ConfiguratorComponent} from '../configurator.component';
 
 @Component({
@@ -16,7 +16,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
 
   @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
     this.wrapper = wrapper;
-    if(this.wrapper) {
+    if (this.wrapper) {
       this.wrapper.nativeElement.addEventListener('scroll', () => {
         this.wfm.linesUpdate();
       });
@@ -87,6 +87,36 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  goPreview() {
+    if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
+      const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+        'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          this.goProcess();
+        }
+      });
+    } else {
+      this.goProcess();
+    }
+  }
+
+  goProcess() {
+    const previewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
+    this.wfm.lineRemove();
+    this.wfm.getProcessConfiguration(previewProcess, previewProcess.Version).then(result => {
+      const id = result.Name.replace(/\s/g, '') + '-' + previewProcess.Version;
+      this.wfm.ProcessConfigureName = result.Name + ' - ' + previewProcess.Version;
+      this.app.navigate('/home/wfm/configurator', id);
+      this.wfm.ProcessConfigure['Saved'] = true;
+      this.configurator.PreviewProcesses.splice(this.configurator.PreviewProcesses.length - 1, 1);
+      this.wfm.PreviewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
+      setTimeout(() => {
+        this.wfm.lineCreate();
+      }, 100);
+    });
+  }
+
   goViewer() {
     this.wfm.GetProcessDetail(this.wfm.ProcessType, this.wfm.ProcessView.ProcessId, this.wfm.ProcessView.TimeStamp).then(result => {
       if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
@@ -110,6 +140,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy() {
     this.wfm.ProcessConfigureName = null;
     this.wfm.ProcessConfigure = null;
+    this.configurator.PreviewProcesses = new Array<Process>();
     this.wfm.lineRemove();
   }
 }

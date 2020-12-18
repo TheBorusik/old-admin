@@ -130,7 +130,7 @@ export class WfmService {
   public StageConfigure: string;
   public Lines = new Array<{ Element: any, Line: LeaderLine }>();
   public StageTypes = ['Transform', 'Command', 'SubStart', 'Event', 'Final'];
-  ProcessTree;
+  public ProcessTree;
   // endregion
 
   // region WFM Viewer
@@ -148,6 +148,7 @@ export class WfmService {
   public ProcessFilters = new Array<ProcessFilter>();
   public viewerSelectTab: string;
   public viewerTabIndex: number;
+  public PreviewProcess: Process;
 
   // endregion
 
@@ -171,11 +172,12 @@ export class WfmService {
             if (ResultCode === 'Success') {
               Result.Processes.sort((a, b) => {
                 if (a.Name > b.Name) {
-                  return -1;
-                }
-                if (a.Name < b.Name) {
                   return 1;
                 }
+                if (a.Name < b.Name) {
+                  return -1;
+                }
+                return 0;
               });
               Result.Processes.forEach(process => {
                 process.Versions.sort((a, b) => {
@@ -306,6 +308,15 @@ export class WfmService {
             return -1;
           }
         });
+      });
+      this.ProcessTree.sort((a, b) => {
+        if (a.Name > b.Name) {
+          return 1;
+        }
+        if (a.Name < b.Name) {
+          return -1;
+        }
+        return 0;
       });
       resolve(this.ProcessTree);
     });
