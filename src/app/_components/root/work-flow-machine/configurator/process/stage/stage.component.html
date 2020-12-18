@@ -4,7 +4,8 @@
       <mat-icon>arrow_back_ios</mat-icon>
       {{wfm.ProcessConfigureName}}
     </button>
-    <button *ngIf="wfm.Stage['Type'] === 'SubStart' && wfm.Stage['ProcessName']" (click)="configurator.subProcessConfigure(wfm.StageConfigure);" mat-button>
+    <button *ngIf="wfm.Stage['Type'] === 'SubStart' && wfm.Stage['ProcessName']  && wfm.Stage['ProcessVersion']"
+            (click)="configurator.subProcessConfigure(wfm.Stage);" mat-button>
       Work Flow Machine - {{wfm.Stage['ProcessName']}}
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
@@ -297,10 +298,10 @@
                             id="stageScript">
             </ngx-codemirror>
 
-<!--            <ngx-monaco-editor style="height: 100%; width: 100%"-->
-<!--                               [options]="monacoOptions"-->
-<!--                               [(ngModel)]="wfm.Stage['Script']">-->
-<!--            </ngx-monaco-editor>-->
+            <!--            <ngx-monaco-editor style="height: 100%; width: 100%"-->
+            <!--                               [options]="monacoOptions"-->
+            <!--                               [(ngModel)]="wfm.Stage['Script']">-->
+            <!--            </ngx-monaco-editor>-->
           </div>
           <div class="script-action">
             <button (click)="wfm.validateScript(wfm.Stage['Type'] !== 'Transform' ?

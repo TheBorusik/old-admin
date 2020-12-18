@@ -86,6 +86,12 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
             map(value => typeof value === 'string' ? value : value.Name),
             map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
           );
+          this.ProcessForm.get('ProcessName').valueChanges.subscribe(() => {
+            this.wfm.Stage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
+          });
+          this.ProcessForm.get('ProcessVersion').valueChanges.subscribe(() => {
+            this.wfm.Stage['ProcessVersion'] = this.ProcessForm.get('ProcessVersion').value;
+          });
           break;
         }
         case 'Event': {

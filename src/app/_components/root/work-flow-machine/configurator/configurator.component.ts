@@ -80,36 +80,35 @@ export class ConfiguratorComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
-  subProcessConfigure(name: string) {
+  subProcessConfigure(Stage) {
     if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
       const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
         'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          this.goConfigure(name);
+          this.goConfigure(Stage);
         }
       });
     } else {
-      this.goConfigure(name);
+      this.goConfigure(Stage);
     }
   }
 
-  goConfigure(name: string) {
-    const stage = this.wfm.ProcessConfigure.ProcessConfig.Stages[name] as StageData;
+  goConfigure(Stage: StageData) {
     this.wfm.PROCESSES_DATA.forEach(process => {
-      if (process.Name === stage.ProcessName) {
+      if (process.Name === Stage.ProcessName) {
         process.Versions.forEach(version => {
-          if (this.wfm.ProcessConfigure.Name !== stage.ProcessName) {
+          if (this.wfm.ProcessConfigure.Name !== Stage.ProcessName) {
             this.PreviewProcesses.push(this.wfm.ProcessConfigure);
             this.wfm.PreviewProcess = this.wfm.ProcessConfigure;
-            if (version.Version === stage.ProcessVersion) {
+            if (version.Version === Stage.ProcessVersion) {
               const process = {
-                Name: stage.ProcessName
+                Name: Stage.ProcessName
               } as Process;
               this.wfm.lineRemove();
-              this.wfm.getProcessConfiguration(process, stage.ProcessVersion).then(result => {
-                const id = result.Name.replace(/\s/g, '') + '-' + stage.ProcessVersion;
-                this.wfm.ProcessConfigureName = result.Name + ' - ' + stage.ProcessVersion;
+              this.wfm.getProcessConfiguration(process, Stage.ProcessVersion).then(result => {
+                const id = result.Name.replace(/\s/g, '') + '-' + Stage.ProcessVersion;
+                this.wfm.ProcessConfigureName = result.Name + ' - ' + Stage.ProcessVersion;
                 this.app.navigate('/home/wfm/configurator', id);
                 this.wfm.ProcessConfigure['Saved'] = true;
                 setTimeout(() => {

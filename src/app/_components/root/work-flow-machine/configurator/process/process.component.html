@@ -132,7 +132,7 @@
               </button>
               <button *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] === 'SubStart'"
                       [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['ProcessName']"
-                      (click)="configurator.subProcessConfigure(stage);" mat-menu-item>
+                      (click)="configurator.subProcessConfigure(wfm.ProcessConfigure.ProcessConfig.Stages[stage]);" mat-menu-item>
                 <mat-icon color="primary">memory</mat-icon>
                 Show Sub Process
               </button>
