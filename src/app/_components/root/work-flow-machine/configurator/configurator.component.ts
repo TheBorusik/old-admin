@@ -95,12 +95,12 @@ export class ConfiguratorComponent implements OnInit {
   }
 
   goConfigure(Stage: StageData) {
+    this.PreviewProcesses.push(this.wfm.ProcessConfigure);
+    this.wfm.PreviewProcess = this.wfm.ProcessConfigure;
     this.wfm.PROCESSES_DATA.forEach(process => {
       if (process.Name === Stage.ProcessName) {
         process.Versions.forEach(version => {
           if (this.wfm.ProcessConfigure.Name !== Stage.ProcessName) {
-            this.PreviewProcesses.push(this.wfm.ProcessConfigure);
-            this.wfm.PreviewProcess = this.wfm.ProcessConfigure;
             if (version.Version === Stage.ProcessVersion) {
               const process = {
                 Name: Stage.ProcessName
