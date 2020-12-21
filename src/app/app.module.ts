@@ -49,6 +49,7 @@ import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/v
 import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
 import {MONACO_PATH, MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
+import { MerchantsComponent } from './_components/root/system/merchants/merchants.component';
 
 @NgModule({
   declarations: [
@@ -69,7 +70,8 @@ import {MONACO_PATH, MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
     CommandTesterComponent,
     ErrorsComponent,
     ProcessInfoComponent,
-    ViewFilterComponent
+    ViewFilterComponent,
+    MerchantsComponent
   ],
   imports: [
     BrowserModule,

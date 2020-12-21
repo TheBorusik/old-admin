@@ -16,6 +16,7 @@ import {CommandTesterComponent} from './_components/root/system/command-tester/c
 import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
 import {SystemComponent} from './_components/root/system/system.component';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
+import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
 // endregion
 
 const routes: Routes = [
@@ -57,6 +58,9 @@ const routes: Routes = [
       {
         path: 'system', component: SystemComponent,
         children: [
+          {
+            path: 'merchants', component: MerchantsComponent,
+          },
           {
             path: 'adapters', component: AdaptersComponent,
           },

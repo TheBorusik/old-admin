@@ -10,7 +10,14 @@
     </button>
     <div [class]="app.MenuActive === 'system' || app.MenuActiveItem === 'adapters' || app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'
           ? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 90px;">
+         style="max-height: 135px;">
+      <button (click)="navigation('/home/system/merchants', 'system', 'merchants')"
+              [class.active]="app.MenuActiveItem === 'merchants'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'merchants'" class="marker"></span>
+        <mat-icon>perm_contact_calendar</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Merchants</span>
+      </button>
       <button (click)="navigation('/home/system/adapters', 'system', 'adapters')"
               [class.active]="app.MenuActiveItem === 'adapters'" color="accent"
               mat-flat-button>

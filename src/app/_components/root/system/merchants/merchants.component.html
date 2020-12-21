@@ -1,0 +1,111 @@
+<div class="route-component">
+  <h1 class="component-title">System - Merchants</h1>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Merchant</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Merchants')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Merchants...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getMerchants()" [disabled]="message === 'Getting Merchants...'"
+            mat-button
+            matTooltip="Get Merchants"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <span class="delimiter"></span>
+  </div>
+  <div>
+    <div class="table-wrapper">
+<!--
+'MercID', 'Company', 'AgreementNumber', 'License', 'Action'
+-->
+      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                     [showFirstLastButtons]="true"
+                     style="height: 0; display: none;">
+      </mat-paginator>
+      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+        <!-- MercID Column -->
+        <ng-container matColumnDef="MercID">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['MercID']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['MercID']}} </td>
+        </ng-container>
+        <!-- Company Column -->
+        <ng-container matColumnDef="Company">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Company</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Company']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Company']}}
+          </td>
+        </ng-container>
+        <!-- AgreementNumber Column -->
+        <ng-container matColumnDef="AgreementNumber">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Agreement</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['AgreementNumber']}} ({{element['AgreementDate']}})"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['AgreementNumber']}} ({{element['AgreementDate']}})</td>
+        </ng-container>
+        <!-- License Column -->
+        <ng-container matColumnDef="License">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>License/INN</th>
+          <td *matCellDef="let element" mat-cell [matTooltip]="element['INN']? element['INN']: element['License']"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">{{element['INN'] ? element['INN'] : element['License']}}</td>
+        </ng-container>
+        <!-- DirectorName Column -->
+        <ng-container matColumnDef="DirectorName">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Director</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['DirectorName']}} {{element['DirectorSurname']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">{{element['DirectorName']}} {{element['DirectorSurname']}}</td>
+        </ng-container>
+        <!-- Contacts Column -->
+        <ng-container matColumnDef="Contacts">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Contacts</th>
+          <td *matCellDef="let element" mat-cell matTooltip="Phone: {{element['Phone']}} Email: {{element['Email']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">Phone: {{element['Phone']}} <br> Email: {{element['Email']}}</td>
+        </ng-container>
+        <!-- Action Column -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let element" mat-cell  style="height: 48px; justify-content: flex-end">
+            <button color="primary"
+                    mat-icon-button
+                    matTooltip="Edit"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>build</mat-icon>
+            </button>
+            <section>
+              <mat-slide-toggle
+                [(ngModel)]="element['IsActive']"
+                color="accent">
+              </mat-slide-toggle>
+            </section>
+          </td>
+        </ng-container>
+        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+        </tr>
+      </table>
+      <div class="tab-content-action">
+      </div>
+    </div>
+  </div>
+</div>
