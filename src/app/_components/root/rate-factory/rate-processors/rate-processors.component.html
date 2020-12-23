@@ -1,8 +1,8 @@
 <div class="route-component">
-  <h1 class="component-title">System - Users</h1>
+  <h1 class="component-title">Rate Factory - Processors</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search User</mat-label>
+      <mat-label>Search Processor</mat-label>
       <label for="search"></label>
       <mat-icon matPrefix>search</mat-icon>
       <input (keyup)="applyFilter($event)"
@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Users')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Users...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Processors')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Processors...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">
@@ -20,7 +20,7 @@
     </button>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getProcessors()" [disabled]="message === 'Getting Users...'"
+    <button (click)="getProcessors()" [disabled]="message === 'Getting Processors...'"
             mat-button
             matTooltip="Get Users"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -36,9 +36,6 @@
                      style="height: 0; display: none;">
       </mat-paginator>
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
-<!--
- 'Id', 'Module', 'Name', 'Scheme', 'Action'
- -->
         <!-- Id Column -->
         <ng-container matColumnDef="Id">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
