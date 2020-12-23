@@ -206,16 +206,6 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  showContext(context: object, title?: string, subtitle?: string) {
-    this.app.dialogue('CodeMirror', 'code',
-      title, subtitle, null, {
-        CodeMirror: context,
-        width: '70%',
-        height: '70%',
-        disableClose: false
-      });
-  }
-
   resend(element: ErrorOperation, source: MatTableDataSource<ErrorOperation>, dataElements: ErrorOperation[]) {
     element['Resend'] = true;
     this.observer.resendOperation(element.CorrelationId).then(result => {

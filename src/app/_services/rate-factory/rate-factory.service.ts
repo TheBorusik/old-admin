@@ -1,0 +1,120 @@
+import {Injectable} from '@angular/core';
+import {AdapterInfoService} from '../adapter-info/adapter-info.service';
+import * as process from 'process';
+
+export interface Type {
+  Id: number,
+  Name: string,
+  Description: string
+}
+
+export interface Processor {
+  Id: number,
+  Name: string,
+  Module: string,
+  Scheme: any
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class RateFactoryService {
+  public RATE_FACTORY_PROCESSORS_DATA: process[] = [];
+
+  constructor(private adapterInfo: AdapterInfoService) {
+  }
+
+  // Получить список типов комиссий
+  getFeeType(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('RateFactory', 'GetFeeType', {}).then(result => {
+        resolve(result.Result.Items);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список типов операций
+  getOperationType(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('RateFactory', 'GetOperType', {}).then(result => {
+        resolve(result.Result.Items);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список типов каналов
+  getChannelType(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('RateFactory', 'GetChannelType', {}).then(result => {
+        resolve(result.Result.Items);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список шлюзов
+  getGateType(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('RateFactory', 'GetGateType', {}).then(result => {
+        resolve(result.Result.Items);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список платежных систем
+  getPaymentSystemType(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('RateFactory', 'GetPaymentSystemType', {}).then(result => {
+        resolve(result.Result.Items);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список процессоров
+  getProcessors(): Promise<Processor[]> {
+    return new Promise<Processor[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('RateFactory', 'GetRateProcessor', {}).then(result => {
+        resolve(result.Result.Items);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+    //         "Scheme": {
+    //           "Rate": {
+    //             "required": true,
+    //             "type": "number",
+    //             "description": "?????????? ??????"
+    //           },
+    //           "FixRate": {
+    //             "required": false,
+    //             "type": "number",
+    //             "description": "????????????? ??????"
+    //           },
+    //           "MinSum": {
+    //             "required": false,
+    //             "type": "amount_rub",
+    //             "description": "????????, ??????????? ?????"
+    //           },
+    //           "MaxSum": {
+    //             "required": false,
+    //             "type": "amount_rub",
+    //             "description": "????????, ???????????? ?????"
+    //           },
+    //           "FixSum": {
+    //             "required": false,
+    //             "type": "amount_rub",
+    //             "description": "????????, ????????????? ?????"
+    //           }
+    //         }
+  }
+
+}

@@ -135,7 +135,7 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -145,7 +145,7 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -155,7 +155,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
@@ -345,7 +345,7 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -355,7 +355,7 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -365,7 +365,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
@@ -555,7 +555,7 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -565,7 +565,7 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -575,7 +575,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
@@ -766,7 +766,7 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -776,7 +776,7 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -786,7 +786,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
@@ -977,7 +977,7 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -987,7 +987,7 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -997,7 +997,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>

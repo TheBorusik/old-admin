@@ -6,7 +6,7 @@ import 'codemirror/addon/hint/show-hint';
 import {Observable} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
 import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
-import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapterInfo/adapter-info.service';
+import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
 import {ConfiguratorComponent} from '../../configurator.component';
 
 @Component({

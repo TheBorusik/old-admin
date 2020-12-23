@@ -1,6 +1,7 @@
 <mat-drawer-container class="content">
   <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" class="side-menu" mode="side" opened>
     <div (click)="navigation('/home', null, null)" class="side-menu-title"></div>
+    <!--    -->
     <button (click)="app.MenuActive = 'system'" [class.active]="app.MenuActive === 'system' || app.MenuActiveItem === 'adapters' ||
              app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'"
             color="accent"
@@ -8,16 +9,11 @@
       <mat-icon>architecture</mat-icon>
       <span *ngIf="!app.collapsedMenu">System</span>
     </button>
-    <div [class]="app.MenuActive === 'system' || app.MenuActiveItem === 'adapters' || app.MenuActiveItem === 'tester' || app.MenuActiveItem === 'errors'
+    <div [class]="app.MenuActive === 'system' || app.MenuActiveItem === 'adapters' || app.MenuActiveItem === 'errors'
+     || app.MenuActiveItem === 'merchants' || app.MenuActiveItem === 'users' || app.MenuActiveItem === 'operators'
+     || app.MenuActiveItem === 'terminals'
           ? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 135px;">
-      <button (click)="navigation('/home/system/merchants', 'system', 'merchants')"
-              [class.active]="app.MenuActiveItem === 'merchants'" color="accent"
-              mat-flat-button>
-        <span *ngIf="app.MenuActiveItem === 'merchants'" class="marker"></span>
-        <mat-icon>perm_contact_calendar</mat-icon>
-        <span *ngIf="!app.collapsedMenu">Merchants</span>
-      </button>
+         style="max-height: 270px; height: auto">
       <button (click)="navigation('/home/system/adapters', 'system', 'adapters')"
               [class.active]="app.MenuActiveItem === 'adapters'" color="accent"
               mat-flat-button>
@@ -25,14 +21,6 @@
         <mat-icon>miscellaneous_services</mat-icon>
         <span *ngIf="!app.collapsedMenu">Adapters</span>
       </button>
-      <!--      <button (click)="navigation('/home/system/command_tester', 'system', 'tester')"-->
-      <!--              [class.active]="app.MenuActiveItem === 'tester'"-->
-      <!--              color="accent"-->
-      <!--              mat-flat-button>-->
-      <!--        <span *ngIf="app.MenuActiveItem === 'tester'" class="marker"></span>-->
-      <!--        <mat-icon>nat</mat-icon>-->
-      <!--        <span *ngIf="!app.collapsedMenu">Command Tester</span>-->
-      <!--      </button>-->
       <button (click)="navigation('/home/system/errors', 'system', 'errors')"
               [class.active]="app.MenuActiveItem === 'errors'" color="accent"
               mat-flat-button>
@@ -40,7 +28,36 @@
         <mat-icon>report</mat-icon>
         <span *ngIf="!app.collapsedMenu">Errors</span>
       </button>
+      <button (click)="navigation('/home/system/merchants', 'system', 'merchants')"
+              [class.active]="app.MenuActiveItem === 'merchants'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'merchants'" class="marker"></span>
+        <mat-icon>perm_contact_calendar</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Merchants</span>
+      </button>
+      <button (click)="navigation('/home/system/users', 'system', 'users')"
+              [class.active]="app.MenuActiveItem === 'users'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'users'" class="marker"></span>
+        <mat-icon>api</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Users</span>
+      </button>
+      <button (click)="navigation('/home/system/operators', 'system', 'operators')"
+              [class.active]="app.MenuActiveItem === 'operators'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'operators'" class="marker"></span>
+        <mat-icon>groups</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Operators</span>
+      </button>
+      <button (click)="navigation('/home/system/terminals', 'system', 'terminals')"
+              [class.active]="app.MenuActiveItem === 'terminals'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'terminals'" class="marker"></span>
+        <mat-icon>local_atm</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Terminals</span>
+      </button>
     </div>
+    <!--    -->
     <button (click)="app.MenuActive = 'wfm'" [class.active]="app.MenuActive === 'wfm' || app.MenuActiveItem === 'configurator' ||
              app.MenuActiveItem === 'viewer'"
             color="accent"
@@ -67,10 +84,69 @@
         <span *ngIf="!app.collapsedMenu">Viewer</span>
       </button>
     </div>
-    <!--    <button color="accent" (click)="app.collapsedMenu =! app.collapsedMenu"-->
-    <!--            mat-flat-button>-->
-    <!--      <mat-icon>arrow_back_ios</mat-icon>-->
-    <!--    </button>-->
+    <!--    -->
+    <button (click)="app.MenuActive = 'rateFactory'" [class.active]="app.MenuActive === 'rateFactory'
+     || app.MenuActiveItem === 'processors' || app.MenuActiveItem === 'fee-type' || app.MenuActiveItem === 'payment-system-type'
+     || app.MenuActiveItem === 'operation-type' || app.MenuActiveItem === 'gate-type' || app.MenuActiveItem === 'channel-type'"
+            color="accent"
+            mat-flat-button>
+      <mat-icon>apartment</mat-icon>
+      <span *ngIf="!app.collapsedMenu">Rate Factory</span>
+    </button>
+    <div [class]="app.MenuActive === 'rateFactory'
+     || app.MenuActiveItem === 'processors' || app.MenuActiveItem === 'fee-type' || app.MenuActiveItem === 'payment-system-type'
+     || app.MenuActiveItem === 'operation-type' || app.MenuActiveItem === 'gate-type' || app.MenuActiveItem === 'channel-type'
+          ? 'show' : 'hidden'" class="side-menu-expandable"
+         style="max-height: 270px; height: auto">
+      <button (click)="navigation('/home/rate-factory/processors', 'rateFactory', 'processors')"
+              [class.active]="app.MenuActiveItem === 'processors'"
+              [disabled]="app.MenuActiveItem === 'processors'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'processors'" class="marker"></span>
+        <mat-icon>memory</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Processor</span>
+      </button>
+      <button (click)="navigation('/home/rate-factory/fee-type', 'rateFactory', 'fee-type')"
+              [class.active]="app.MenuActiveItem === 'fee-type'"
+              [disabled]="app.MenuActiveItem === 'fee-type'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'fee-type'" class="marker"></span>
+        <mat-icon>eco</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Fee Type</span>
+      </button>
+      <button (click)="navigation('/home/rate-factory/channel-type', 'rateFactory', 'channel-type')"
+              [class.active]="app.MenuActiveItem === 'channel-type'"
+              [disabled]="app.MenuActiveItem === 'channel-type'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'channel-type'" class="marker"></span>
+        <mat-icon>ondemand_video</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Channel Type</span>
+      </button>
+      <button (click)="navigation('/home/rate-factory/gate-type', 'rateFactory', 'gate-type')"
+              [class.active]="app.MenuActiveItem === 'gate-type'"
+              [disabled]="app.MenuActiveItem === 'gate-type'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'gate-type'" class="marker"></span>
+        <mat-icon>multiple_stop</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Gate Type</span>
+      </button>
+      <button (click)="navigation('/home/rate-factory/operation-type', 'rateFactory', 'operation-type')"
+              [class.active]="app.MenuActiveItem === 'operation-type'"
+              [disabled]="app.MenuActiveItem === 'operation-type'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'operation-type'" class="marker"></span>
+        <mat-icon>developer_board</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Operation Type</span>
+      </button>
+      <button (click)="navigation('/home/rate-factory/payment-system-type', 'rateFactory', 'payment-system-type')"
+              [class.active]="app.MenuActiveItem === 'payment-system-type'"
+              [disabled]="app.MenuActiveItem === 'payment-system-type'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'payment-system-type'" class="marker"></span>
+        <mat-icon>contactless</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Payment System Type</span>
+      </button>
+    </div>
   </mat-drawer>
   <mat-drawer-content #wrapper class="main-side-drawer">
     <!--    <button (click)="drawer.toggle()" mat-icon-button color="primary" class="drawer-toggle">-->

@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService} from '../../../../_services/adminArea/admin-area.service';
+import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 
 @Component({
   selector: 'app-command-tester',

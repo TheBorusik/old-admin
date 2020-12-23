@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
+import {SendCommandPayload} from '../admin-area/admin-area.service';
 
 export interface Info {
   Name: string,
@@ -57,6 +58,40 @@ export class AdapterInfoService {
             }
           } else if (result.Type === 'Error') {
             reject(JSON.stringify(result.Payload.Code, null, 4));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Отправка запроса к бэк адаптерам
+  sendCommand(Name, Command, Body): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      const SendCommand = new Request();
+      SendCommand.CorrelationId = 'SendCommand_' + ((Math.random() * (999)).toString());
+      SendCommand.Payload.Type = 'AdapterInfo.SendCommand';
+      SendCommand.Payload.Payload = {
+        CommandBody: JSON.stringify(Body, null, 4),
+        AdapterName: "eve",
+        AdapterType: Name,
+        CommandName: Name + '.' + Command,
+        CreateNewSession: false,
+        Level: "BACK",
+        SessionFields: new Array<{}>()
+      } as SendCommandPayload;
+      this.ws.sendMessage(SendCommand, true);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === SendCommand.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Result);
+            }
+          } else {
+            reject(result);
           }
           sub.unsubscribe();
         }

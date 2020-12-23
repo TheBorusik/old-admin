@@ -3,7 +3,8 @@ import {MatTableDataSource} from '@angular/material/table';
 import {AdapterHealth} from '../../../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Merchant} from '../../../../_services/adminArea/admin-area.service';
+import {AdminAreaService, Merchant} from '../../../../_services/admin-area/admin-area.service';
+import {AdapterInfoService} from '../../../../_services/adapter-info/adapter-info.service';
 
 @Component({
   selector: 'app-merchants',
@@ -26,7 +27,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     DirectorSurname: 'Уткин',
     Phone: '+79123456789',
     Email: 'example@mail.ru',
-    IsActive: true
+    Blocked: true,
+    AdditionalInfo: null
   };
 
   dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
@@ -34,12 +36,17 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService) {
+  constructor(public app: AppService, public admin: AdminAreaService, private adapterInfo: AdapterInfoService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'merchants';
   }
 
   ngOnInit(): void {
+    // this.adapterInfo.sendCommand('UsersManager', 'GetUsers', {}).then(resolve => {
+    //   console.log(resolve);
+    // }).catch(reject => {
+    //   console.log(reject);
+    // });
   }
 
   ngAfterViewInit() {

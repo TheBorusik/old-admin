@@ -346,6 +346,17 @@ export class AppService implements OnDestroy {
     }
   }
 
+  // Окрыть окно редактора кода
+  showContext(context: object, title?: string, subtitle?: string) {
+    this.dialogue('CodeMirror', 'code',
+      title, subtitle, null, {
+        CodeMirror: context,
+        width: '70%',
+        height: '70%',
+        disableClose: false
+      });
+  }
+
   // навигация по приложению
   navigate(destination: string, param?: any, outlet?: object) {
     this.ngZone.run(() => {

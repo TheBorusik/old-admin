@@ -12,11 +12,20 @@ import {ConfiguratorComponent} from './_components/root/work-flow-machine/config
 import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
 import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
 import {ErrorsComponent} from './_components/root/system/errors/errors.component';
-import {CommandTesterComponent} from './_components/root/system/command-tester/command-tester.component';
 import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
 import {SystemComponent} from './_components/root/system/system.component';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
 import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
+import {UsersComponent} from './_components/root/system/users/users.component';
+import {OperatorsComponent} from './_components/root/system/operators/operators.component';
+import {TerminalsComponent} from './_components/root/system/terminals/terminals.component';
+import {RateFactoryComponent} from './_components/root/rate-factory/rate-factory.component';
+import {RateProcessorsComponent} from './_components/root/rate-factory/rate-processors/rate-processors.component';
+import {FeeTypesComponent} from './_components/root/rate-factory/fee-types/fee-types.component';
+import {ChannelTypesComponent} from './_components/root/rate-factory/channel-types/channel-types.component';
+import {GateTypesComponent} from './_components/root/rate-factory/gate-types/gate-types.component';
+import {OperationTypesComponent} from './_components/root/rate-factory/operation-types/operation-types.component';
+import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payment-system-types/payment-system-types.component';
 // endregion
 
 const routes: Routes = [
@@ -28,6 +37,29 @@ const routes: Routes = [
     children: [
       {
         path: '', component: WelcomeComponent
+      },
+      {
+        path: 'system', component: SystemComponent,
+        children: [
+          {
+            path: 'adapters', component: AdaptersComponent,
+          },
+          {
+            path: 'errors', component: ErrorsComponent,
+          },
+          {
+            path: 'merchants', component: MerchantsComponent,
+          },
+          {
+            path: 'users', component: UsersComponent,
+          },
+          {
+            path: 'operators', component: OperatorsComponent,
+          },
+          {
+            path: 'terminals', component: TerminalsComponent,
+          },
+        ]
       },
       {
         path: 'wfm', component: WorkFlowMachineComponent,
@@ -55,21 +87,29 @@ const routes: Routes = [
           }
         ]
       },
+
       {
-        path: 'system', component: SystemComponent,
+        path: 'rate-factory', component: RateFactoryComponent,
         children: [
           {
-            path: 'merchants', component: MerchantsComponent,
+            path: 'processors', component: RateProcessorsComponent,
           },
           {
-            path: 'adapters', component: AdaptersComponent,
+            path: 'fee-type', component: FeeTypesComponent,
           },
           {
-            path: 'command_tester', component: CommandTesterComponent,
+            path: 'channel-type', component: ChannelTypesComponent,
           },
           {
-            path: 'errors', component: ErrorsComponent,
-          }
+            path: 'gate-type', component: GateTypesComponent,
+          },
+          {
+            path: 'operation-type', component: OperationTypesComponent,
+          },
+          {
+            path: 'payment-system-type', component: PaymentSystemTypesComponent,
+          },
+
         ]
       }
     ]
@@ -83,7 +123,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
+  imports: [RouterModule.forRoot(routes, {relativeLinkResolution: 'legacy'})],
   exports: [RouterModule]
 })
 export class AppRoutingModule {

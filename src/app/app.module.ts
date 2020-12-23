@@ -49,7 +49,18 @@ import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/v
 import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
 import {MONACO_PATH, MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
-import { MerchantsComponent } from './_components/root/system/merchants/merchants.component';
+import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
+import {UsersComponent} from './_components/root/system/users/users.component';
+import {OperatorsComponent} from './_components/root/system/operators/operators.component';
+import {TerminalsComponent} from './_components/root/system/terminals/terminals.component';
+import {RateFactoryComponent} from './_components/root/rate-factory/rate-factory.component';
+import {ChannelTypesComponent} from './_components/root/rate-factory/channel-types/channel-types.component';
+import {FeeTypesComponent} from './_components/root/rate-factory/fee-types/fee-types.component';
+import {GateTypesComponent} from './_components/root/rate-factory/gate-types/gate-types.component';
+import {OperationTypesComponent} from './_components/root/rate-factory/operation-types/operation-types.component';
+import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payment-system-types/payment-system-types.component';
+import {RateConfigureComponent} from './_components/root/rate-factory/rate-configure/rate-configure.component';
+import {RateProcessorsComponent} from './_components/root/rate-factory/rate-processors/rate-processors.component';
 
 @NgModule({
   declarations: [
@@ -71,7 +82,18 @@ import { MerchantsComponent } from './_components/root/system/merchants/merchant
     ErrorsComponent,
     ProcessInfoComponent,
     ViewFilterComponent,
-    MerchantsComponent
+    MerchantsComponent,
+    UsersComponent,
+    OperatorsComponent,
+    TerminalsComponent,
+    RateFactoryComponent,
+    ChannelTypesComponent,
+    FeeTypesComponent,
+    GateTypesComponent,
+    OperationTypesComponent,
+    PaymentSystemTypesComponent,
+    RateConfigureComponent,
+    RateProcessorsComponent
   ],
   imports: [
     BrowserModule,
