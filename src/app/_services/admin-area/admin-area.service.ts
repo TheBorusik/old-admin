@@ -54,6 +54,13 @@ export interface Operator {
   AdditionalData: object
 }
 
+export interface Terminal {
+  TerminalId: number,
+  Gate: string,
+  Currency: string,
+  Settings: object
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -63,6 +70,7 @@ export class AdminAreaService {
   public SYSTEM_MERCHANTS_DATA: Merchant[] = [];
   public SYSTEM_USERS_DATA: User[] = [];
   public SYSTEM_OPERATORS_DATA: Operator[] = [];
+  public SYSTEM_TERMINALS_DATA: Terminal[] = [];
 
   constructor(private ws: WebSocketService, public app: AppService, private adapterInfo: AdapterInfoService) {
   }
