@@ -48,6 +48,8 @@ import {MatBadgeModule} from '@angular/material/badge';
 import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/view-filter/view-filter.component';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatNativeDateModule} from '@angular/material/core';
 import {MONACO_PATH, MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
 import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
@@ -127,6 +129,8 @@ import {RateProcessorsComponent} from './_components/root/rate-factory/rate-proc
     MatBadgeModule,
     MatRadioModule,
     MatTreeModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
     MonacoEditorModule,
   ],
   providers: [{

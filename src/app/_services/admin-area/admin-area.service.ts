@@ -17,7 +17,7 @@ export interface SendCommandPayload {
 }
 
 export interface Merchant {
-  MercID: number,
+  MercId: number,
   Company: string,
   CompanyEng: string,
   AgreementNumber: string,
@@ -31,6 +31,8 @@ export interface Merchant {
   Phone: string,
   Email: string,
   Blocked: boolean,
+  Enabled: true
+  Name: string,
   AdditionalInfo: object
 }
 

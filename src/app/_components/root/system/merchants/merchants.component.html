@@ -31,20 +31,25 @@
   </div>
   <div>
     <div class="table-wrapper">
-<!--
-'MercID', 'Company', 'AgreementNumber', 'License', 'Action'
--->
       <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
                      [showFirstLastButtons]="true"
                      style="height: 0; display: none;">
       </mat-paginator>
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
-        <!-- MercID Column -->
-        <ng-container matColumnDef="MercID">
+        <!-- MercId Column -->
+        <ng-container matColumnDef="MercId">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['MercID']}}"
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['MercId']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['MercID']}} </td>
+              matTooltipPosition="left"> {{element['MercId']}} </td>
+        </ng-container>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Name']}}
+          </td>
         </ng-container>
         <!-- Company Column -->
         <ng-container matColumnDef="Company">
@@ -57,9 +62,11 @@
         <!-- AgreementNumber Column -->
         <ng-container matColumnDef="AgreementNumber">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Agreement</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['AgreementNumber']}} ({{element['AgreementDate']}})"
+          <td *matCellDef="let element" mat-cell
+              matTooltip="{{element['AgreementNumber']}} from {{element['AgreementDate']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['AgreementNumber']}} ({{element['AgreementDate']}})</td>
+              matTooltipPosition="left"> {{element['AgreementNumber']}} from {{element['AgreementDate']}}
+          </td>
         </ng-container>
         <!-- License Column -->
         <ng-container matColumnDef="License">
@@ -85,17 +92,17 @@
         <!-- Action Column -->
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
-          <td *matCellDef="let element" mat-cell  style="height: 48px; justify-content: flex-end">
-            <button color="primary"
+          <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">
+            <button color="primary" (click)="updateMerchant(element)"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>build</mat-icon>
             </button>
             <section>
-              <mat-slide-toggle
-                [(ngModel)]="element['Blocked']"
-                color="accent">
+              <mat-slide-toggle (toggleChange)="blockMerchant(element)"
+                                [ngModel]="element['Enabled']"
+                                color="accent">
               </mat-slide-toggle>
             </section>
           </td>
@@ -105,6 +112,13 @@
         </tr>
       </table>
       <div class="tab-content-action">
+        <span class="delimiter"></span>
+        <button (click)="addMerchant()" class="add-button" [disabled]="message !== null" color="primary"
+                mat-fab
+                matTooltip="Create New Merchant"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add</mat-icon>
+        </button>
       </div>
     </div>
   </div>

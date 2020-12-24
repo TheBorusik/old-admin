@@ -310,6 +310,28 @@ $BroAdmin-dark: mat-dark-theme((
       line-height: 55px;
     }
 
+    .field-container {
+      @include FlexBox(row, space-between, flex-start, wrap);
+      padding: 10px 0 0 0;
+      .field:nth-child(1) {
+        margin-right: 5px;
+      }
+      .field:nth-child(2) {
+        margin-left: 5px;
+      }
+      .field:nth-child(3) {
+        margin-left: 10px;
+      }
+    }
+
+    .field {
+      flex: 1;
+
+      .mat-form-field-flex {
+        border-radius: 0;
+      }
+    }
+
     .mat-form-field {
       width: 100%;
       line-height: 1.5;
@@ -718,7 +740,11 @@ $BroAdmin-dark: mat-dark-theme((
           }
 
           .mat-column-Action:not(.mat-header-cell) {
-            @include FlexBox(row, flex-start, center, nowrap);
+            @include FlexBox(row, flex-end, center, nowrap);
+
+            .mat-icon-button {
+              margin: 0 10px;
+            }
 
             .mat-button-wrapper {
               @include FlexBox(row, center, center, wrap);
@@ -825,8 +851,10 @@ $BroAdmin-dark: mat-dark-theme((
             .mat-expansion-panel {
               background: rgba($background, 1);
             }
+
             .tree-list {
               background-color: rgba($background, 0.2);
+
               .tree-content {
                 width: 100%;
                 height: 100%;
@@ -1022,6 +1050,7 @@ $BroAdmin-dark: mat-dark-theme((
                 padding: 0;
               }
             }
+
             .mat-radio-label-content {
               @include FlexBox(row, center, center, nowrap);
               padding-right: 10px;
@@ -1059,6 +1088,12 @@ $BroAdmin-dark: mat-dark-theme((
               position: absolute;
               top: 0;
               left: 0;
+            }
+
+            .add-button {
+              position: sticky;
+              bottom: 0;
+              right: 0;
             }
 
             .border-button {

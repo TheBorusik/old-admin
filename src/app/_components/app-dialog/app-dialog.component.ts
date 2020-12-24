@@ -19,6 +19,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
+  Merchant: FormGroup;
   InputRequest: string;
   CodeMirror: string;
   Submit: boolean;
@@ -42,6 +43,24 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.InputRequestTow = this.formBuilder.group({
           InputOne: ['', Validators.required],
           InputTow: ['', Validators.required],
+        });
+        break;
+      }
+      case 'Merchant': {
+        this.Merchant = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Company: ['', Validators.required],
+          CompanyEng: ['', Validators.required],
+          AgreementNumber: ['', Validators.required],
+          AgreementDate: [new Date(), Validators.required],
+          INN: ['', Validators.required],
+          OKPP: ['', Validators.required],
+          OGRN: ['', Validators.required],
+          License: ['', Validators.required],
+          DirectorName: ['', Validators.required],
+          DirectorSurname: ['', Validators.required],
+          Phone: ['', Validators.required],
+          Email: ['', Validators.required],
         });
         break;
       }
@@ -99,6 +118,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'InputRequestTow': {
         if (!this.InputRequestTow.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Merchant': {
+        if (!this.Merchant.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
