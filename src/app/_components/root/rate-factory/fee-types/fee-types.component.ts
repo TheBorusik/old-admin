@@ -29,6 +29,8 @@ export class FeeTypesComponent implements OnInit, AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getFeeType();
+        this.sort.direction = 'asc';
+        this.sort.active = 'Id';
         this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
@@ -40,6 +42,8 @@ export class FeeTypesComponent implements OnInit, AfterViewInit {
     this.rateFactory.getFeeType().then(resolve => {
       this.rateFactory.RATE_FACTORY_FEE_TYPE_DATA = resolve;
       this.dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_FEE_TYPE_DATA);
+      this.sort.direction = 'asc';
+      this.sort.active = 'Id';
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
