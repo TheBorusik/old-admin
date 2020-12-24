@@ -84,10 +84,10 @@ export class ObserverService {
               });
               resolve(Result.AdaptersHealth);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(result.Payload, null, 2));
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -114,10 +114,10 @@ export class ObserverService {
             if (ResultCode === 'Success') {
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(result.Payload, null, 2));
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -182,16 +182,16 @@ export class ObserverService {
             if (ResultCode === 'Success') {
               Result.ErrorOperations.forEach((item: ErrorOperation) => {
                 item['LocaleTime'] = new Date(item.TimeStamp).toLocaleString() + '.' + new Date(item.TimeStamp).getMilliseconds();
-                item.Headers = JSON.stringify(item.Headers, null, 4);
-                item.Payload = JSON.stringify(item.Payload, null, 4);
-                item.Exception = JSON.stringify(item.Exception, null, 4);
+                item.Headers = JSON.stringify(item.Headers, null, 2);
+                item.Payload = JSON.stringify(item.Payload, null, 2);
+                item.Exception = JSON.stringify(item.Exception, null, 2);
               });
               resolve(Result.ErrorOperations);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(result.Payload, null, 2));
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -217,10 +217,10 @@ export class ObserverService {
               this.app.say('primary', ResultCode);
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(Error.Code, null, 4));
+              reject(JSON.stringify(Error.Code, null, 2));
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -246,10 +246,10 @@ export class ObserverService {
               this.app.say('primary', ResultCode);
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(Error.Code, null, 4));
+              reject(JSON.stringify(Error.Code, null, 2));
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -279,10 +279,10 @@ export class ObserverService {
               this.app.say('primary', ResultCode);
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(Error.Code, null, 4));
+              reject(JSON.stringify(Error.Code, null, 2));
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -308,10 +308,10 @@ export class ObserverService {
               this.app.say('primary', 'Removed ' + Result.Count + ' error records');
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(result.Payload, null, 2));
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }

@@ -40,7 +40,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Users...';
     this.adapterInfo.sendCommand('UsersManager', 'GetUsers', {}).then(resolve => {
       resolve.Result.Users.forEach(user => {
-        user.AdditionalData = JSON.stringify(user.AdditionalData, null, 4);
+        user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
       });
       this.admin.SYSTEM_USERS_DATA = resolve.Result.Users;
       this.dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);

@@ -197,7 +197,7 @@ export class WebSocketService {
         Password: this.app.b64EncodeUnicode(password),
         DeviceId: this.app.DeviceId,
         Encrypted: this.app.settings.encrypted,
-        PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
+        PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
       };
       const auth = this.message.subscribe(data => {
         if (data.CorrelationId === authMessage.CorrelationId) {
@@ -251,7 +251,7 @@ export class WebSocketService {
             TokenId: this.app.TokenId,
             Encrypted: this.app.settings.encrypted,
             DeviceId: this.app.DeviceId,
-            PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 4))
+            PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
           };
           const reAuth = this.message.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {

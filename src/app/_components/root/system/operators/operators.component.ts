@@ -40,7 +40,7 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Operators...';
     this.adapterInfo.sendCommand('OperatorsManager', 'GetOperators', {}).then(resolve => {
       resolve.Result.Operators.forEach(operator => {
-        operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 4);
+        operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 2);
       });
       this.admin.SYSTEM_OPERATORS_DATA = resolve.Result.Operators;
       this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_OPERATORS_DATA);

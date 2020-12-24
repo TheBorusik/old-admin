@@ -42,8 +42,8 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Merchants...';
     this.adapterInfo.sendCommand('TerminalsManager', 'GetAllTerminals', {}).then(resolve => {
       resolve.Result.Terminals.forEach(item => {
-        item.Settings = JSON.stringify(item.Settings, null, 4);
-      })
+        item.Settings = JSON.stringify(item.Settings, null, 2);
+      });
       this.admin.SYSTEM_TERMINALS_DATA = resolve.Result.Terminals;
       this.dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
       this.sort.direction = 'asc';
@@ -71,7 +71,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
         };
         this.adapterInfo.sendCommand('TerminalsManager', 'AddTerminal', NewTerminal).then(resolve => {
           this.admin.SYSTEM_TERMINALS_DATA.push(resolve.Result.Terminal);
-          resolve.Result.Terminal.Settings = JSON.stringify(resolve.Result.Terminal.Settings, null, 4);
+          resolve.Result.Terminal.Settings = JSON.stringify(resolve.Result.Terminal.Settings, null, 2);
           this.dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
           this.sort.direction = 'asc';
           this.sort.active = 'TerminalId';
@@ -94,11 +94,11 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
       dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
-      dialog.componentInstance.Setting.codeMirror.setValue(terminal.Settings);
+      dialog.componentInstance.Setting.codeMirror.setValue(terminal.Settings.toString());
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const updateTerminal= {
+        const updateTerminal = {
           TerminalId: terminal.TerminalId,
           Gate: dialog.componentInstance.Terminal.get('Gate').value,
           Currency: dialog.componentInstance.Terminal.get('Currency').value,
@@ -107,6 +107,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
         this.adapterInfo.sendCommand('TerminalsManager', 'UpdateTerminal', {Terminal: updateTerminal}).then(resolve => {
           this.admin.SYSTEM_TERMINALS_DATA.forEach(item => {
             if (terminal.TerminalId === item.TerminalId) {
+              resolve.Result.Terminal.Settings = JSON.stringify(resolve.Result.Terminal.Settings, null, 2);
               Object.assign(item, resolve.Result.Terminal);
             }
           });

@@ -51,7 +51,7 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
   showContext(context: object, title?: string, subtitle?: string) {
     this.app.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
-        CodeMirror: JSON.stringify(context, null, 4),
+        CodeMirror: JSON.stringify(context, null, 2),
         width: '70%',
         height: '70%',
         disableClose: false

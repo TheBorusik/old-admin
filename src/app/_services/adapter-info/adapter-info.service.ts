@@ -54,10 +54,10 @@ export class AdapterInfoService {
             if (ResultCode === 'Success') {
               resolve(Result.Adapters);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(result.Payload, null, 2));
             }
           } else if (result.Type === 'Error') {
-            reject(JSON.stringify(result.Payload.Code, null, 4));
+            reject(JSON.stringify(result.Payload.Code, null, 2));
           }
           sub.unsubscribe();
         }
@@ -72,7 +72,7 @@ export class AdapterInfoService {
       SendCommand.CorrelationId = 'SendCommand_' + ((Math.random() * (999)).toString());
       SendCommand.Payload.Type = 'AdapterInfo.SendCommand';
       SendCommand.Payload.Payload = {
-        CommandBody: JSON.stringify(Body, null, 4),
+        CommandBody: JSON.stringify(Body, null, 2),
         AdapterName: "eve",
         AdapterType: Name,
         CommandName: Name + '.' + Command,

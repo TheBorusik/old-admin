@@ -192,7 +192,7 @@ export class WfmService {
               resolve(Result.Processes);
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -351,7 +351,7 @@ export class WfmService {
               this.getStageReturns();
               resolve(Result);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(result.Payload, null, 2));
             }
           }
           sub.unsubscribe();
@@ -376,7 +376,7 @@ export class WfmService {
             const {Payload: {ResultCode}} = result;
             resolve(ResultCode);
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -400,7 +400,7 @@ export class WfmService {
             const {Payload: {ResultCode}} = result;
             resolve(ResultCode);
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -424,7 +424,7 @@ export class WfmService {
             const {Payload: {ResultCode}} = result;
             resolve(ResultCode);
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -448,7 +448,7 @@ export class WfmService {
             const {Payload: {ResultCode}} = result;
             resolve(ResultCode);
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -472,7 +472,7 @@ export class WfmService {
             const {Payload: {ResultCode}} = result;
             resolve(ResultCode);
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -626,7 +626,7 @@ export class WfmService {
               resolve(ResultCode);
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -652,7 +652,7 @@ export class WfmService {
               this.app.say('primary', ResultCode);
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(result.Payload.Error, null, 4));
+              reject(JSON.stringify(result.Payload.Error, null, 2));
             }
           }
           sub.unsubscribe();
@@ -678,7 +678,7 @@ export class WfmService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(result.Payload, null, 2));
             }
           }
           sub.unsubscribe();
@@ -737,7 +737,7 @@ export class WfmService {
             const {Payload: {ResultCode}} = result;
             resolve(ResultCode);
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -761,7 +761,7 @@ export class WfmService {
             const {Payload: {ResultCode}} = result;
             resolve(ResultCode);
           } else {
-            reject(JSON.stringify(result.Payload, null, 4));
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
@@ -1300,10 +1300,10 @@ export class WfmService {
               });
               resolve(Result.Processes);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(result.Payload, null, 2));
             }
           } else if (result.Type === 'Error') {
-            reject(JSON.stringify(result.Payload.Code, null, 4));
+            reject(JSON.stringify(result.Payload.Code, null, 2));
           }
           sub.unsubscribe();
         }
@@ -1425,7 +1425,7 @@ export class WfmService {
               Result.ProcessInfo.Stages = Stages;
               resolve(Result.ProcessInfo);
             } else {
-              reject(JSON.stringify(result.Payload, null, 4));
+              reject(JSON.stringify(result.Payload, null, 2));
             }
           }
           sub.unsubscribe();
@@ -1451,7 +1451,7 @@ export class WfmService {
               this.app.say('primary', ResultCode);
               resolve(ResultCode);
             } else {
-              reject(JSON.stringify(result.Payload.Error, null, 4));
+              reject(JSON.stringify(result.Payload.Error, null, 2));
             }
           }
           sub.unsubscribe();
