@@ -20,6 +20,11 @@ export interface Processor {
 })
 export class RateFactoryService {
   public RATE_FACTORY_PROCESSORS_DATA: process[] = [];
+  public RATE_FACTORY_FEE_TYPE_DATA: Type[] = [];
+  public RATE_FACTORY_CHANNEL_TYPE_DATA: Type[] = [];
+  public RATE_FACTORY_GATE_TYPE_DATA: Type[] = [];
+  public RATE_FACTORY_OPERATION_TYPE_DATA: Type[] = [];
+  public RATE_FACTORY_PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
 
   constructor(private adapterInfo: AdapterInfoService) {
   }

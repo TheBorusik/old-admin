@@ -84,7 +84,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     // TODO: Create method for validators
   }
 
-
   // Копирование в буфер
   copyStringToClipboard(copyData: string) {
     const el = document.createElement('textarea');
