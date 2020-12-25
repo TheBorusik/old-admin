@@ -29,6 +29,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getUsers();
+        this.sort.direction = 'asc';
+        this.sort.active = 'AuthId';
         this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
@@ -43,6 +45,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
       });
       this.admin.SYSTEM_USERS_DATA = resolve;
       this.dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);
+      this.sort.direction = 'asc';
+      this.sort.active = 'AuthId';
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {

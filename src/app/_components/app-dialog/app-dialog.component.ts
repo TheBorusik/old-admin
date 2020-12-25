@@ -102,6 +102,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.Setting.codeMirror.setValue('{}');
         break;
       }
+      case 'User': {
+        this.AdditionalUserDate.codeMirror.setValue('{}');
+        break;
+      }
     }
   }
 
