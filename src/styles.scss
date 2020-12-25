@@ -313,12 +313,15 @@ $BroAdmin-dark: mat-dark-theme((
     .field-container {
       @include FlexBox(row, space-between, flex-start, wrap);
       padding: 10px 0 0 0;
+
       .field:nth-child(1) {
         margin-right: 5px;
       }
+
       .field:nth-child(2) {
         margin-left: 5px;
       }
+
       .field:nth-child(3) {
         margin-left: 10px;
       }
@@ -743,7 +746,7 @@ $BroAdmin-dark: mat-dark-theme((
             @include FlexBox(row, flex-end, center, nowrap);
 
             .mat-icon-button {
-              margin: 0 10px;
+              margin: 0 5px 0 0;
             }
 
             .mat-button-wrapper {
@@ -1054,6 +1057,10 @@ $BroAdmin-dark: mat-dark-theme((
             .mat-radio-label-content {
               @include FlexBox(row, center, center, nowrap);
               padding-right: 10px;
+            }
+
+            .column-data {
+              @include FlexBox(column, flex-start, flex-start, nowrap);
             }
           }
 

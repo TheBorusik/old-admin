@@ -1,4 +1,4 @@
-<div class="route-component">
+<div *ngIf="!admin.MerchantDetail" class="route-component">
   <h1 class="component-title">System - Merchants</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
@@ -63,9 +63,18 @@
         <ng-container matColumnDef="AgreementNumber">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Agreement</th>
           <td *matCellDef="let element" mat-cell
-              matTooltip="{{element['AgreementNumber']}} from {{element['AgreementDate']}}"
+              matTooltip="{{element['AgreementNumber']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['AgreementNumber']}} from {{element['AgreementDate']}}
+              matTooltipPosition="left"> {{element['AgreementNumber']}}
+          </td>
+        </ng-container>
+        <!-- AgreementDate Column -->
+        <ng-container matColumnDef="AgreementDate">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Agreement Date</th>
+          <td *matCellDef="let element" mat-cell
+              matTooltip="{{element['AgreementDate']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['AgreementDate']}}
           </td>
         </ng-container>
         <!-- License Column -->
@@ -93,11 +102,17 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">
+            <button color="primary" (click)="getMerchantDetail(element)"
+                    mat-icon-button
+                    matTooltip="Configure"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>build</mat-icon>
+            </button>
             <button color="primary" (click)="updateMerchant(element)"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>build</mat-icon>
+              <mat-icon>border_color</mat-icon>
             </button>
             <section>
               <mat-slide-toggle (toggleChange)="blockMerchant(element)"
@@ -123,3 +138,4 @@
     </div>
   </div>
 </div>
+<router-outlet></router-outlet>

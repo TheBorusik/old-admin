@@ -72,6 +72,11 @@ export class AdminAreaService {
   public SYSTEM_OPERATORS_DATA: Operator[] = [];
   public SYSTEM_TERMINALS_DATA: Terminal[] = [];
 
+  public MerchantName: string;
+  public MerchantDetail: Merchant;
+  public MerchantUsers = new Array<User>();
+  public MerchantOperators = new Array<Operator>();
+
   constructor(private ws: WebSocketService, public app: AppService, private adapterInfo: AdapterInfoService) {
   }
 

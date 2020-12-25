@@ -1,0 +1,36 @@
+<div *ngIf="admin.MerchantDetail" class="route-component">
+  <div class="component-action">
+    <button (click)="goBack()" mat-button>
+      <mat-icon>arrow_back_ios</mat-icon>
+      System - Merchants
+    </button>
+  </div>
+  <div class="component-action">
+    <h1 class="component-title">
+      Merchant - {{admin.MerchantDetail.Name}}
+    </h1>
+    <span class="delimiter"></span>
+    <div class="component-action" style="flex-wrap: wrap; justify-content: flex-end">
+<!--      <button (click)="showContext(wfm.ProcessView.Data.Context, wfm.ProcessView.Data.ProcessName, 'Context')"-->
+<!--              *ngIf="wfm.ProcessView.Data.Context" class="border-button"-->
+<!--              mat-button>-->
+<!--        <mat-icon class="icon">keyboard_arrow_left</mat-icon>-->
+<!--        Context-->
+<!--        <mat-icon class="icon">keyboard_arrow_right</mat-icon>-->
+<!--      </button>-->
+    </div>
+  </div>
+  <div class="component-action">
+    <div class="column-data">
+      <span>Company: {{admin.MerchantDetail.Company}}</span>
+      <span>Merchant ID: {{admin.MerchantDetail.MercId}}</span>
+    </div>
+  </div>
+  <div class="component-action">
+    <span class="delimiter"></span>
+  </div>
+  <h4 *ngIf="admin.MerchantUsers.length <= 0" class="data-message">No data on stages</h4>
+  <div class="tab-content-action">
+  </div>
+</div>
+

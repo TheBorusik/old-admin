@@ -11,9 +11,9 @@ import {AdapterInfoService} from '../../../../_services/adapter-info/adapter-inf
   styleUrls: ['./merchants.component.scss']
 })
 export class MerchantsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['MercId', 'Name', 'Company', 'AgreementNumber', 'License', 'DirectorName', 'Contacts', 'Action'];
+  displayedColumns: string[] = ['MercId', 'Name', 'Company', 'AgreementNumber', 'AgreementDate', 'License', 'DirectorName', 'Contacts', 'Action'];
   dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
+  @ViewChild(MatSort, {static: false}) sort: MatSort;
 
   message: string;
 
@@ -91,7 +91,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   updateMerchant(merchant: Merchant) {
-    const dialog = this.app.dialogue('Merchant', 'build',
+    const dialog = this.app.dialogue('Merchant', 'border_color',
       'Edit Merchant', null, null, {
         edit: false,
         width: '40%',
@@ -147,6 +147,36 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   blockMerchant(Merchant: Merchant) {
     this.adapterInfo.sendCommand('MerchantsManager', 'ChangeActivity', {MercId: Merchant.MercId}).then(resolve => {
       Merchant.Enabled = resolve.Result.Enabled;
+    }).catch(reject => {
+      this.message = 'Error: ' + reject;
+    });
+  }
+
+  getMerchantDetail(Merchant: Merchant) {
+    this.getUsersByMerchant(Merchant.MercId);
+    this.getOperatorsByMerchant(Merchant.MercId);
+    this.admin.MerchantDetail = Merchant;
+    this.app.navigate('home/system/merchants/' + Merchant.MercId);
+
+  }
+
+  getUsersByMerchant(MercId: number) {
+    this.adapterInfo.sendCommand('UsersManager', 'GetUsersForMerchant', {MercId}).then(resolve => {
+      resolve.Result.Users.forEach(user => {
+        user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
+      });
+      this.admin.MerchantUsers = resolve.Result.Users;
+    }).catch(reject => {
+      this.message = 'Error: ' + reject;
+    });
+  }
+
+  getOperatorsByMerchant(MercId: number) {
+    this.adapterInfo.sendCommand('OperatorsManager', 'GetOperatorsForMerchant', {MercId}).then(resolve => {
+      resolve.Result.Operators.forEach(operator => {
+        operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 2);
+      });
+      this.admin.MerchantOperators = resolve.Result.Operators;
     }).catch(reject => {
       this.message = 'Error: ' + reject;
     });
