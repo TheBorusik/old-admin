@@ -50,6 +50,13 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['MercId']}} </td>
         </ng-container>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Name']}} </td>
+        </ng-container>
         <!-- EcomAllowed Column -->
         <ng-container matColumnDef="EcomAllowed">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Ecom Allowed</th>
@@ -82,9 +89,10 @@
         <ng-container matColumnDef="AdditionalData">
           <th *matHeaderCellDef mat-header-cell>Additional Data</th>
           <td *matCellDef="let element" mat-cell>
-            <button (click)="app.showContext(element['AdditionalData'], 'Auth ID: ' + element['AuthId'], 'Additional Data')"
-                    class="border-button" style="width: 100%"
-                    mat-button>
+            <button
+              (click)="app.showContext(element['AdditionalData'], 'Auth ID: ' + element['AuthId'], 'Additional Data')"
+              class="border-button" style="width: 100%"
+              mat-button>
               <mat-icon>settings_ethernet</mat-icon>
             </button>
           </td>
@@ -93,16 +101,19 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">
-            <button color="primary"
+            <button color="primary" (click)="updateUser(element)"
                     mat-icon-button
                     matTooltip="Edit"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>build</mat-icon>
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    [disabled]="!element['Enabled']">
+              <mat-icon>border_color</mat-icon>
             </button>
             <section>
-              <mat-slide-toggle
-                [(ngModel)]="element['Blocked']"
-                color="accent">
+              <mat-slide-toggle (toggleChange)="blockUsers(element)"
+                                [ngModel]="element['Enabled']"
+                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                color="accent">
               </mat-slide-toggle>
             </section>
           </td>
@@ -112,6 +123,13 @@
         </tr>
       </table>
       <div class="tab-content-action">
+        <span class="delimiter"></span>
+        <button (click)="addUser()" class="add-button" [disabled]="message !== null" color="primary"
+                mat-fab
+                matTooltip="Create New User"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add</mat-icon>
+        </button>
       </div>
     </div>
   </div>

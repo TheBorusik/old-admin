@@ -327,6 +327,14 @@ $BroAdmin-dark: mat-dark-theme((
       }
     }
 
+    .checkbox-container {
+      @include FlexBox(row, flex-start, flex-start, wrap);
+
+      .checkbox {
+        margin: 5px 10px;
+      }
+    }
+
     .field {
       flex: 1;
 

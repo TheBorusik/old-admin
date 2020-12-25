@@ -70,8 +70,8 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
           Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
         };
         this.adapterInfo.sendCommand('TerminalsManager', 'AddTerminal', NewTerminal).then(resolve => {
-          this.admin.SYSTEM_TERMINALS_DATA.push(resolve.Result.Terminal);
           resolve.Result.Terminal.Settings = JSON.stringify(resolve.Result.Terminal.Settings, null, 2);
+          this.admin.SYSTEM_TERMINALS_DATA.push(resolve.Result.Terminal);
           this.dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
           this.sort.direction = 'asc';
           this.sort.active = 'TerminalId';

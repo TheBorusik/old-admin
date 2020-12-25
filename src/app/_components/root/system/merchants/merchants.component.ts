@@ -40,8 +40,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   getMerchants() {
     this.message = 'Getting Merchants...';
-    this.adapterInfo.sendCommand('MerchantsManager', 'GetAllMerchants', {}).then(resolve => {
-      this.admin.SYSTEM_MERCHANTS_DATA = resolve.Result.Merchants;
+    this.admin.getMerchants().then(resolve => {
+      this.admin.SYSTEM_MERCHANTS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'MercId';

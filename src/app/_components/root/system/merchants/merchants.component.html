@@ -117,6 +117,8 @@
             <section>
               <mat-slide-toggle (toggleChange)="blockMerchant(element)"
                                 [ngModel]="element['Enabled']"
+                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
                                 color="accent">
               </mat-slide-toggle>
             </section>

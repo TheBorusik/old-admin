@@ -3,7 +3,6 @@ import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService, User} from '../../../../_services/admin-area/admin-area.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdapterInfoService} from '../../../../_services/adapter-info/adapter-info.service';
 
 @Component({
   selector: 'app-users',
@@ -11,13 +10,13 @@ import {AdapterInfoService} from '../../../../_services/adapter-info/adapter-inf
   styleUrls: ['./users.component.scss']
 })
 export class UsersComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['AuthId', 'MercId', 'EcomAllowed', 'HybridAllowed', 'AdditionalData', 'Action'];
+  displayedColumns: string[] = ['AuthId', 'MercId', 'Name', 'EcomAllowed', 'HybridAllowed', 'AdditionalData', 'Action'];
   dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private adapterInfo: AdapterInfoService) {
+  constructor(public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'users';
   }
@@ -38,14 +37,94 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   getUsers() {
     this.message = 'Getting Users...';
-    this.adapterInfo.sendCommand('UsersManager', 'GetUsers', {}).then(resolve => {
-      resolve.Result.Users.forEach(user => {
+    this.admin.getUsers().then(resolve => {
+      resolve.forEach(user => {
         user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
       });
-      this.admin.SYSTEM_USERS_DATA = resolve.Result.Users;
+      this.admin.SYSTEM_USERS_DATA = resolve;
       this.dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);
       this.dataSource.sort = this.sort;
       this.message = null;
+    }).catch(reject => {
+      this.message = 'Error: ' + reject;
+    });
+  }
+
+  addUser() {
+    const dialog = this.app.dialogue('User', 'add_circle',
+      'Create User', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewUser = {
+          Name: dialog.componentInstance.User.get('Name').value,
+          AuthId: dialog.componentInstance.User.get('AuthId').value,
+          MercId: dialog.componentInstance.User.get('MercId').value,
+          EcomAllowed: dialog.componentInstance.User.get('EcomAllowed').value,
+          HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalUserDate.codeMirror.getValue())
+        } as User;
+        this.admin.createUser(NewUser).then(resolve => {
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          this.admin.SYSTEM_USERS_DATA.push(resolve);
+          this.dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);
+          this.sort.direction = 'asc';
+          this.sort.active = 'AuthId';
+          this.dataSource.sort = this.sort;
+          this.message = null;
+        }).catch(reject => {
+          this.message = 'Error: ' + reject;
+        });
+      }
+    });
+  }
+
+  updateUser(user: User) {
+    const dialog = this.app.dialogue('User', 'border_color',
+      'Edit User', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Save'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.User.get('Name').setValue(user.Name);
+      dialog.componentInstance.User.get('AuthId').setValue(user.AuthId);
+      dialog.componentInstance.User.get('MercId').setValue(user.MercId);
+      dialog.componentInstance.User.get('EcomAllowed').setValue(user.EcomAllowed);
+      dialog.componentInstance.User.get('HybridAllowed').setValue(user.HybridAllowed);
+      dialog.componentInstance.AdditionalUserDate.codeMirror.setValue(user.AdditionalData.toString());
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateUser = {
+          AuthId: user.AuthId,
+          Name: dialog.componentInstance.User.get('Name').value,
+          MercId: dialog.componentInstance.User.get('MercId').value,
+          EcomAllowed: dialog.componentInstance.User.get('EcomAllowed').value,
+          HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalUserDate.codeMirror.getValue()),
+        } as User;
+        this.admin.updateUser(updateUser).then(resolve => {
+          this.admin.SYSTEM_USERS_DATA.forEach(item => {
+            if (user.AuthId === item.AuthId) {
+              resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+              Object.assign(item, resolve);
+            }
+          });
+          this.message = null;
+        }).catch(reject => {
+          this.message = 'Error: ' + reject;
+        });
+      }
+    });
+  }
+
+  blockUsers(User: User) {
+    this.admin.blockedUser(User.AuthId).then(resolve => {
+      User.Enabled = resolve.Enabled;
     }).catch(reject => {
       this.message = 'Error: ' + reject;
     });

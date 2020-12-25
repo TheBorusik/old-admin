@@ -33,16 +33,17 @@ export interface Merchant {
   Blocked: boolean,
   Enabled: true
   Name: string,
-  AdditionalInfo: object
+  AdditionalInfo: string
 }
 
 export interface User {
+  Name: string,
   AuthId: number,
   MercId: number
-  Blocked: boolean,
+  Enabled: boolean,
   EcomAllowed: boolean,
   HybridAllowed: boolean,
-  AdditionalData: object
+  AdditionalData: string
 }
 
 export interface Operator {
@@ -51,14 +52,14 @@ export interface Operator {
   Name: string,
   Surname: string,
   Blocked: boolean,
-  AdditionalData: object
+  AdditionalData: string
 }
 
 export interface Terminal {
   TerminalId: number,
   Gate: string,
   Currency: string,
-  Settings: object
+  Settings: string
 }
 
 @Injectable({
@@ -72,7 +73,6 @@ export class AdminAreaService {
   public SYSTEM_OPERATORS_DATA: Operator[] = [];
   public SYSTEM_TERMINALS_DATA: Terminal[] = [];
 
-  public MerchantName: string;
   public MerchantDetail: Merchant;
   public MerchantUsers = new Array<User>();
   public MerchantOperators = new Array<Operator>();
@@ -82,31 +82,51 @@ export class AdminAreaService {
 
   // region Merchants
 
+  // this.adapterInfo.sendCommand('MerchantsManager', 'GetAllMerchants', {}).then(resolve => {
+  //       this.admin.SYSTEM_MERCHANTS_DATA = resolve.Result.Merchants;
+  //       this.dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
+  //       this.sort.direction = 'asc';
+  //       this.sort.active = 'MercId';
+  //       this.dataSource.sort = this.sort;
+  //       this.message = null;
+
+
   // Получить список мерчантов
   getMerchants(): Promise<Merchant[]> {
     return new Promise<Merchant[]>((resolve, reject) => {
-      const GetMerchants = new Request();
-      GetMerchants.CorrelationId = 'GetMerchants_' + ((Math.random() * (999)).toString());
-      GetMerchants.Payload.Type = 'AdminArea.GetMerchants';
-      GetMerchants.Payload.Payload = {};
-      this.ws.sendMessage(GetMerchants, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetMerchants.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('MerchantsManager', 'GetAllMerchants', {}).then(result => {
+        resolve(result.Result.Merchants);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
+
+  // Получить список мерчантов
+  // getMerchants(): Promise<Merchant[]> {
+  //   return new Promise<Merchant[]>((resolve, reject) => {
+  //     const GetMerchants = new Request();
+  //     GetMerchants.CorrelationId = 'GetMerchants_' + ((Math.random() * (999)).toString());
+  //     GetMerchants.Payload.Type = 'AdminArea.GetMerchants';
+  //     GetMerchants.Payload.Payload = {};
+  //     this.ws.sendMessage(GetMerchants, true);
+  //     const sub = this.ws.message.subscribe(result => {
+  //       if (result.CorrelationId === GetMerchants.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {Result, ResultCode}} = result;
+  //           if (ResultCode === 'Success') {
+  //             resolve(Result);
+  //           } else {
+  //             reject(Result);
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
 
   // Создать нового мерчанта
   createMerchant(): Promise<Merchant> {
@@ -193,103 +213,43 @@ export class AdminAreaService {
   // Получить список пользователей API
   getUsers(): Promise<User[]> {
     return new Promise<User[]>((resolve, reject) => {
-      const GetUsers = new Request();
-      GetUsers.CorrelationId = 'GetUsers_' + ((Math.random() * (999)).toString());
-      GetUsers.Payload.Type = 'AdminArea.GetUsers';
-      GetUsers.Payload.Payload = {};
-      this.ws.sendMessage(GetUsers, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetUsers.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('UsersManager', 'GetUsers', {}).then(result => {
+        resolve(result.Result.Users);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Создать нового пользователя API
-  createUser(): Promise<User> {
+  createUser(User: User): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      const CreateUser = new Request();
-      CreateUser.CorrelationId = 'CreateUser_' + ((Math.random() * (999)).toString());
-      CreateUser.Payload.Type = 'AdminArea.CreateUser';
-      CreateUser.Payload.Payload = {};
-      this.ws.sendMessage(CreateUser, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === CreateUser.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('UsersManager', 'AddUser', User).then(result => {
+        resolve(result.Result.User);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Обновить существующего пользователя API
-  updateUser(MercId: number): Promise<User> {
+  updateUser(User: User): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      const UpdateUser = new Request();
-      UpdateUser.CorrelationId = 'UpdateUser_' + ((Math.random() * (999)).toString());
-      UpdateUser.Payload.Type = 'AdminArea.UpdateUser';
-      UpdateUser.Payload.Payload = {};
-      this.ws.sendMessage(UpdateUser, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === UpdateUser.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('UsersManager', 'UpdateUser', User).then(result => {
+        resolve(result.Result.User);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Установить признак блокировки пользователя API
-  blockedUser(MercId: number): Promise<User> {
+  blockedUser(AuthId: number): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      const BlockedUser = new Request();
-      BlockedUser.CorrelationId = 'BlockedUser_' + ((Math.random() * (999)).toString());
-      BlockedUser.Payload.Type = 'AdminArea.BlockedUser';
-      BlockedUser.Payload.Payload = {};
-      this.ws.sendMessage(BlockedUser, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === BlockedUser.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('UsersManager', 'ChangeActivity', {AuthId}).then(result => {
+        resolve(result.Result);
+      }).catch(error => {
+        reject(error);
       });
     });
   }

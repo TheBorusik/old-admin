@@ -21,6 +21,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   InputRequestTow: FormGroup;
   Merchant: FormGroup;
   Terminal: FormGroup;
+  User: FormGroup;
   InputRequest: string;
   CodeMirror: string;
   Submit: boolean;
@@ -29,6 +30,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
   @ViewChild('Setting', {static: false}) Setting: CodemirrorComponent;
+  @ViewChild('AdditionalUserDate', {static: false}) AdditionalUserDate: CodemirrorComponent;
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar) {
   }
@@ -70,6 +72,16 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.Terminal = this.formBuilder.group({
           Gate: ['', Validators.required],
           Currency: ['', Validators.required]
+        });
+        break;
+      }
+      case 'User': {
+        this.User = this.formBuilder.group({
+          Name: ['', Validators.required],
+          AuthId: ['', Validators.required],
+          MercId: ['', Validators.required],
+          EcomAllowed: [false],
+          HybridAllowed: [false]
         });
         break;
       }
@@ -144,6 +156,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Terminal': {
         if (!this.Terminal.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'User': {
+        if (!this.User.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
