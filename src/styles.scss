@@ -731,6 +731,10 @@ $BroAdmin-dark: mat-dark-theme((
               box-sizing: border-box;
               font-weight: 600;
             }
+
+            .mat-checkbox-checked.mat-accent.mat-checkbox-disabled .mat-checkbox-background, .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {
+              background-color: $accent;
+            }
           }
 
           .mat-cell:not(.mat-column-Additional):not(.mat-column-Action) {

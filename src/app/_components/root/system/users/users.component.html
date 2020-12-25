@@ -65,7 +65,7 @@
               matTooltipPosition="left">
             <section>
               <mat-checkbox
-                [(ngModel)]="element['EcomAllowed']"
+                [checked]="element['EcomAllowed']"
                 disabled>
               </mat-checkbox>
             </section>
@@ -78,8 +78,8 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left">
             <section>
-              <mat-checkbox
-                [(ngModel)]="element['HybridAllowed']"
+              <mat-checkbox color="accent"
+                [checked]="element['HybridAllowed']"
                 disabled>
               </mat-checkbox>
             </section>
