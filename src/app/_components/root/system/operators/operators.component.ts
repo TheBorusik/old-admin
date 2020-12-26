@@ -3,7 +3,6 @@ import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, Operator} from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {AdapterInfoService} from '../../../../_services/adapter-info/adapter-info.service';
 
 @Component({
   selector: 'app-operators',
@@ -17,7 +16,7 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private adapterInfo: AdapterInfoService) {
+  constructor(public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'operators';
   }
@@ -38,14 +37,93 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
 
   getOperators() {
     this.message = 'Getting Operators...';
-    this.adapterInfo.sendCommand('OperatorsManager', 'GetOperators', {}).then(resolve => {
-      resolve.Result.Operators.forEach(operator => {
+    this.admin.getOperators().then(resolve => {
+      resolve.forEach(operator => {
         operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 2);
       });
-      this.admin.SYSTEM_OPERATORS_DATA = resolve.Result.Operators;
+      this.admin.SYSTEM_OPERATORS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_OPERATORS_DATA);
+      this.sort.direction = 'asc';
+      this.sort.active = 'AuthId';
       this.dataSource.sort = this.sort;
       this.message = null;
+    }).catch(reject => {
+      this.message = 'Error: ' + reject;
+    });
+  }
+
+  addOperator() {
+    const dialog = this.app.dialogue('Operator', 'add_circle',
+      'Create Operator', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewOperator = {
+          Name: dialog.componentInstance.Operator.get('Name').value,
+          Surname: dialog.componentInstance.Operator.get('Surname').value,
+          AuthId: dialog.componentInstance.Operator.get('AuthId').value,
+          MercId: dialog.componentInstance.Operator.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
+        } as Operator;
+        this.admin.createOperator(NewOperator).then(resolve => {
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          this.admin.SYSTEM_OPERATORS_DATA.push(resolve);
+          this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_OPERATORS_DATA);
+          this.sort.direction = 'asc';
+          this.sort.active = 'AuthId';
+          this.dataSource.sort = this.sort;
+          this.message = null;
+        }).catch(reject => {
+          this.message = 'Error: ' + reject;
+        });
+      }
+    });
+  }
+
+  updateOperator(operator: Operator) {
+    const dialog = this.app.dialogue('Operator', 'border_color',
+      'Edit Operator', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Save'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Operator.get('Name').setValue(operator.Name);
+      dialog.componentInstance.Operator.get('Surname').setValue(operator.Surname);
+      dialog.componentInstance.Operator.get('AuthId').setValue(operator.AuthId);
+      dialog.componentInstance.Operator.get('MercId').setValue(operator.MercId);
+      dialog.componentInstance.AdditionalData.codeMirror.setValue(operator.AdditionalData.toString());
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateOperator = {
+          AuthId: operator.AuthId,
+          Name: dialog.componentInstance.Operator.get('Name').value,
+          Surname: dialog.componentInstance.Operator.get('Surname').value,
+          MercId: dialog.componentInstance.Operator.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
+        } as Operator;
+        this.admin.updateOperator(updateOperator).then(resolve => {
+          this.admin.SYSTEM_OPERATORS_DATA.forEach(item => {
+            if (operator.AuthId === item.AuthId) {
+              resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+              Object.assign(item, resolve);
+            }
+          });
+          this.message = null;
+        }).catch(reject => {
+          this.message = 'Error: ' + reject;
+        });
+      }
+    });
+  }
+
+  blockOperator(Operator: Operator) {
+    this.admin.blockedOperator(Operator.AuthId).then(resolve => {
+      Operator.Enabled = resolve.Enabled;
     }).catch(reject => {
       this.message = 'Error: ' + reject;
     });

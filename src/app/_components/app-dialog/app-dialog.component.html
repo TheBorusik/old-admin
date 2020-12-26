@@ -333,7 +333,8 @@
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
-  <mat-form-field (click)="validation()" appearance="standard" class="field"
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Gate</mat-label>
     <label for="Gate"></label>
@@ -350,25 +351,26 @@
     <mat-error *ngIf="Terminal.get('Gate').hasError('invalid')">
       {{Terminal.get('Gate').errors['invalid']}}
     </mat-error>
-  </mat-form-field>
-  <mat-form-field (click)="validation()" appearance="standard" class="field"
-                  color="accent">
-    <mat-label>Currency</mat-label>
-    <label for="Currency"></label>
-    <input (keyup)="validation()"
-           (paste)="validation()"
-           autocapitalize="off"
-           autocomplete="Currency"
-           formControlName="Currency"
-           id="Currency"
-           matInput>
-    <mat-error *ngIf="Terminal.get('Currency').hasError('required')">
-      Field is <strong>required</strong>
-    </mat-error>
-    <mat-error *ngIf="Terminal.get('Currency').hasError('invalid')">
-      {{Terminal.get('Currency').errors['invalid']}}
-    </mat-error>
-  </mat-form-field>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Currency</mat-label>
+      <label for="Currency"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Currency"
+             formControlName="Currency"
+             id="Currency"
+             matInput>
+      <mat-error *ngIf="Terminal.get('Currency').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Terminal.get('Currency').hasError('invalid')">
+        {{Terminal.get('Currency').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
   <span class="code-title">
       Settings:
     </span>
@@ -463,7 +465,113 @@
       Additional Data:
     </span>
   <div class="code-mirror">
-    <ngx-codemirror #AdditionalUserDate
+    <ngx-codemirror #AdditionalData
+                    [options]="{
+                      theme: 'material',
+                      mode: {name: 'javascript', jsonld: true},
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      readOnly: false
+                    }">
+    </ngx-codemirror>
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
+<form *ngIf="type === 'Operator'" [formGroup]="Operator" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <label for="OperatorName"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             id="OperatorName"
+             matInput>
+      <mat-error *ngIf="Operator.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Operator.get('Name').hasError('invalid')">
+        {{Operator.get('Name').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Surname</mat-label>
+      <label for="OperatorSurname"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Surname"
+             formControlName="Surname"
+             id="OperatorSurname"
+             matInput>
+      <mat-error *ngIf="Operator.get('Surname').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Operator.get('Surname').hasError('invalid')">
+        {{Operator.get('Surname').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Auth ID</mat-label>
+      <label for="OperatorAuthId"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="AuthId"
+             formControlName="AuthId"
+             id="OperatorAuthId"
+             matInput>
+      <mat-error *ngIf="Operator.get('AuthId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Operator.get('AuthId').hasError('invalid')">
+        {{Operator.get('AuthId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Merchant ID</mat-label>
+      <label for="OperatorMercId"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="MercId"
+             formControlName="MercId"
+             id="OperatorMercId"
+             matInput>
+      <mat-error *ngIf="Operator.get('MercId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Operator.get('MercId').hasError('invalid')">
+        {{Operator.get('MercId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <span class="code-title">
+      Additional Data:
+    </span>
+  <div class="code-mirror">
+    <ngx-codemirror #AdditionalData
                     [options]="{
                       theme: 'material',
                       mode: {name: 'javascript', jsonld: true},

@@ -51,7 +51,7 @@ export interface Operator {
   MercId: number,
   Name: string,
   Surname: string,
-  Blocked: boolean,
+  Enabled: boolean,
   AdditionalData: string
 }
 
@@ -82,15 +82,6 @@ export class AdminAreaService {
 
   // region Merchants
 
-  // this.adapterInfo.sendCommand('MerchantsManager', 'GetAllMerchants', {}).then(resolve => {
-  //       this.admin.SYSTEM_MERCHANTS_DATA = resolve.Result.Merchants;
-  //       this.dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
-  //       this.sort.direction = 'asc';
-  //       this.sort.active = 'MercId';
-  //       this.dataSource.sort = this.sort;
-  //       this.message = null;
-
-
   // Получить список мерчантов
   getMerchants(): Promise<Merchant[]> {
     return new Promise<Merchant[]>((resolve, reject) => {
@@ -101,32 +92,6 @@ export class AdminAreaService {
       });
     });
   }
-
-  // Получить список мерчантов
-  // getMerchants(): Promise<Merchant[]> {
-  //   return new Promise<Merchant[]>((resolve, reject) => {
-  //     const GetMerchants = new Request();
-  //     GetMerchants.CorrelationId = 'GetMerchants_' + ((Math.random() * (999)).toString());
-  //     GetMerchants.Payload.Type = 'AdminArea.GetMerchants';
-  //     GetMerchants.Payload.Payload = {};
-  //     this.ws.sendMessage(GetMerchants, true);
-  //     const sub = this.ws.message.subscribe(result => {
-  //       if (result.CorrelationId === GetMerchants.CorrelationId) {
-  //         if (result.Type === 'Response') {
-  //           const {Payload: {Result, ResultCode}} = result;
-  //           if (ResultCode === 'Success') {
-  //             resolve(Result);
-  //           } else {
-  //             reject(Result);
-  //           }
-  //         } else {
-  //           reject(result);
-  //         }
-  //         sub.unsubscribe();
-  //       }
-  //     });
-  //   });
-  // }
 
   // Создать нового мерчанта
   createMerchant(): Promise<Merchant> {
@@ -261,103 +226,43 @@ export class AdminAreaService {
   // Получить список пользователей личного кабинета
   getOperators(): Promise<Operator[]> {
     return new Promise<Operator[]>((resolve, reject) => {
-      const GetOperators = new Request();
-      GetOperators.CorrelationId = 'GetOperators_' + ((Math.random() * (999)).toString());
-      GetOperators.Payload.Type = 'AdminArea.GetOperators';
-      GetOperators.Payload.Payload = {};
-      this.ws.sendMessage(GetOperators, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetOperators.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('OperatorsManager', 'GetOperators', {}).then(result => {
+        resolve(result.Result.Operators);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Создать нового пользователя личного кабинета
-  createOperator(): Promise<Operator> {
+  createOperator(Operator: Operator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      const CreateOperator = new Request();
-      CreateOperator.CorrelationId = 'CreateOperator_' + ((Math.random() * (999)).toString());
-      CreateOperator.Payload.Type = 'AdminArea.CreateOperator';
-      CreateOperator.Payload.Payload = {};
-      this.ws.sendMessage(CreateOperator, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === CreateOperator.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('OperatorsManager', 'AddOperator', Operator).then(result => {
+        resolve(result.Result.Operator);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Обновить существующего пользователя личного кабинета
-  updateOperator(MercId: number): Promise<Operator> {
+  updateOperator(Operator: Operator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      const UpdateOperator = new Request();
-      UpdateOperator.CorrelationId = 'UpdateOperator_' + ((Math.random() * (999)).toString());
-      UpdateOperator.Payload.Type = 'AdminArea.UpdateOperator';
-      UpdateOperator.Payload.Payload = {};
-      this.ws.sendMessage(UpdateOperator, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === UpdateOperator.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('OperatorsManager', 'UpdateOperator', Operator).then(result => {
+        resolve(result.Result.Operator);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Установить признак блокировки пользователя личного кабинета
-  blockedOperator(MercId: number): Promise<Operator> {
+  blockedOperator(AuthId: number): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      const BlockedOperator = new Request();
-      BlockedOperator.CorrelationId = 'BlockedOperator_' + ((Math.random() * (999)).toString());
-      BlockedOperator.Payload.Type = 'AdminArea.BlockedOperator';
-      BlockedOperator.Payload.Payload = {};
-      this.ws.sendMessage(BlockedOperator, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === BlockedOperator.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('OperatorsManager', 'ChangeActivity', {AuthId}).then(result => {
+        resolve(result.Result);
+      }).catch(error => {
+        reject(error);
       });
     });
   }

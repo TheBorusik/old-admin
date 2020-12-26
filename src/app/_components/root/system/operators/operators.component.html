@@ -73,16 +73,19 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-            <button color="primary"
+            <button color="primary" (click)="updateOperator(element)"
                     mat-icon-button
                     matTooltip="Edit"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>build</mat-icon>
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    [disabled]="!element['Enabled']">
+              <mat-icon>border_color</mat-icon>
             </button>
             <section>
-              <mat-slide-toggle
-                [(ngModel)]="element['Blocked']"
-                color="accent">
+              <mat-slide-toggle (toggleChange)="blockOperator(element)"
+                                [ngModel]="element['Enabled']"
+                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                color="accent">
               </mat-slide-toggle>
             </section>
           </td>
@@ -92,6 +95,13 @@
         </tr>
       </table>
       <div class="tab-content-action">
+        <span class="delimiter"></span>
+        <button (click)="addOperator()" class="add-button" [disabled]="message !== null" color="primary"
+                mat-fab
+                matTooltip="Create New Operator"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add</mat-icon>
+        </button>
       </div>
     </div>
   </div>

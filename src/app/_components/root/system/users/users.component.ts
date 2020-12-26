@@ -69,7 +69,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
           MercId: dialog.componentInstance.User.get('MercId').value,
           EcomAllowed: dialog.componentInstance.User.get('EcomAllowed').value,
           HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
-          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalUserDate.codeMirror.getValue())
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
         } as User;
         this.admin.createUser(NewUser).then(resolve => {
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
@@ -99,7 +99,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.User.get('MercId').setValue(user.MercId);
       dialog.componentInstance.User.get('EcomAllowed').setValue(user.EcomAllowed);
       dialog.componentInstance.User.get('HybridAllowed').setValue(user.HybridAllowed);
-      dialog.componentInstance.AdditionalUserDate.codeMirror.setValue(user.AdditionalData.toString());
+      dialog.componentInstance.AdditionalData.codeMirror.setValue(user.AdditionalData.toString());
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
@@ -109,7 +109,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
           MercId: dialog.componentInstance.User.get('MercId').value,
           EcomAllowed: dialog.componentInstance.User.get('EcomAllowed').value,
           HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
-          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalUserDate.codeMirror.getValue()),
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
         } as User;
         this.admin.updateUser(updateUser).then(resolve => {
           this.admin.SYSTEM_USERS_DATA.forEach(item => {

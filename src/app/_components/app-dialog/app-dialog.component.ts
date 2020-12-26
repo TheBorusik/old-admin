@@ -22,6 +22,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Merchant: FormGroup;
   Terminal: FormGroup;
   User: FormGroup;
+  Operator: FormGroup;
   InputRequest: string;
   CodeMirror: string;
   Submit: boolean;
@@ -30,7 +31,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
   @ViewChild('Setting', {static: false}) Setting: CodemirrorComponent;
-  @ViewChild('AdditionalUserDate', {static: false}) AdditionalUserDate: CodemirrorComponent;
+  @ViewChild('AdditionalData', {static: false}) AdditionalData: CodemirrorComponent;
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar) {
   }
@@ -85,6 +86,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
         break;
       }
+      case 'Operator': {
+        this.Operator = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Surname: ['', Validators.required],
+          AuthId: ['', Validators.required],
+          MercId: ['', Validators.required]
+        });
+        break;
+      }
     }
   }
 
@@ -103,7 +113,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'User': {
-        this.AdditionalUserDate.codeMirror.setValue('{}');
+        this.AdditionalData.codeMirror.setValue('{}');
+        break;
+      }
+      case 'Operator': {
+        this.AdditionalData.codeMirror.setValue('{}');
         break;
       }
     }
@@ -167,6 +181,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'User': {
         if (!this.User.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Operator': {
+        if (!this.Operator.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

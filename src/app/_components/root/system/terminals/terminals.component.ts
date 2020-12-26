@@ -39,7 +39,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
   }
 
   getMerchants() {
-    this.message = 'Getting Merchants...';
+    this.message = 'Getting Terminals...';
     this.adapterInfo.sendCommand('TerminalsManager', 'GetAllTerminals', {}).then(resolve => {
       resolve.Result.Terminals.forEach(item => {
         item.Settings = JSON.stringify(item.Settings, null, 2);
