@@ -50,7 +50,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
   }
 

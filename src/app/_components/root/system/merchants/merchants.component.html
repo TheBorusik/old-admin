@@ -72,9 +72,9 @@
         <ng-container matColumnDef="AgreementDate">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Agreement Date</th>
           <td *matCellDef="let element" mat-cell
-              matTooltip="{{element['AgreementDate']}}"
+              matTooltip="{{element['ViewAgreementDate']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['AgreementDate']}}
+              matTooltipPosition="left"> {{element['ViewAgreementDate']}}
           </td>
         </ng-container>
         <!-- License Column -->
@@ -98,6 +98,22 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left">Phone: {{element['Phone']}} <br> Email: {{element['Email']}}</td>
         </ng-container>
+        <!-- Created Column -->
+        <ng-container matColumnDef="Created">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Created</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Created']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Created']}}
+          </td>
+        </ng-container>
+        <!-- Updated Column -->
+        <ng-container matColumnDef="Updated">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Updated</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Updated']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Updated']}}
+          </td>
+        </ng-container>
         <!-- Action Column -->
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
@@ -105,7 +121,8 @@
             <button color="primary" (click)="getMerchantDetail(element)"
                     mat-icon-button
                     matTooltip="Configure"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    [disabled]="!element['Enabled']">
               <mat-icon>build</mat-icon>
             </button>
             <button color="primary" (click)="updateMerchant(element)"

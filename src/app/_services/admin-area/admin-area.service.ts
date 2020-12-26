@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {Request, WebSocketService} from '../web-socket/web-socket.service';
+import {WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {AdapterInfoService} from '../adapter-info/adapter-info.service';
 
@@ -18,6 +18,7 @@ export interface SendCommandPayload {
 
 export interface Merchant {
   MercId: number,
+  Name: string,
   Company: string,
   CompanyEng: string,
   AgreementNumber: string,
@@ -30,10 +31,11 @@ export interface Merchant {
   DirectorSurname: string,
   Phone: string,
   Email: string,
-  Blocked: boolean,
-  Enabled: true
-  Name: string,
-  AdditionalInfo: string
+  Enabled: boolean,
+  AdditionalInfo: string,
+  Created: string,
+  Updated: string,
+  ViewAgreementDate?: string
 }
 
 export interface User {
@@ -98,53 +100,23 @@ export class AdminAreaService {
   }
 
   // Создать нового мерчанта
-  createMerchant(): Promise<Merchant> {
+  createMerchant(Merchant: Merchant): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      const CreateMerchant = new Request();
-      CreateMerchant.CorrelationId = 'CreateMerchant_' + ((Math.random() * (999)).toString());
-      CreateMerchant.Payload.Type = 'AdminArea.CreateMerchant';
-      CreateMerchant.Payload.Payload = {};
-      this.ws.sendMessage(CreateMerchant, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === CreateMerchant.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('MerchantsManager', 'AddMerchant', Merchant).then(result => {
+        resolve(result.Result.Merchant);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Обновить существующего мерчанта
-  updateMerchant(MercId: number): Promise<Merchant> {
+  updateMerchant(Merchant: Merchant): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      const UpdateMerchant = new Request();
-      UpdateMerchant.CorrelationId = 'UpdateMerchant_' + ((Math.random() * (999)).toString());
-      UpdateMerchant.Payload.Type = 'AdminArea.UpdateMerchant';
-      UpdateMerchant.Payload.Payload = {};
-      this.ws.sendMessage(UpdateMerchant, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === UpdateMerchant.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('MerchantsManager', 'UpdateMerchant', Merchant).then(result => {
+        resolve(result.Result.Merchant);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
@@ -152,25 +124,10 @@ export class AdminAreaService {
   // Установить признак блокировки мерчанта
   blockedMerchant(MercId: number): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      const BlockedMerchant = new Request();
-      BlockedMerchant.CorrelationId = 'BlockedMerchant_' + ((Math.random() * (999)).toString());
-      BlockedMerchant.Payload.Type = 'AdminArea.BlockedMerchant';
-      BlockedMerchant.Payload.Payload = {};
-      this.ws.sendMessage(BlockedMerchant, true);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === BlockedMerchant.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Result);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.adapterInfo.sendCommand('MerchantsManager', 'ChangeActivity', {MercId}).then(result => {
+        resolve(result.Result);
+      }).catch(error => {
+        reject(error);
       });
     });
   }

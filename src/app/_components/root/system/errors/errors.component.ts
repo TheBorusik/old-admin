@@ -202,7 +202,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
         }
       }
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
   }
 

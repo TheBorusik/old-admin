@@ -11,7 +11,7 @@ import {AdapterInfoService} from '../../../../_services/adapter-info/adapter-inf
   styleUrls: ['./merchants.component.scss']
 })
 export class MerchantsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['MercId', 'Name', 'Company', 'AgreementNumber', 'AgreementDate', 'License', 'DirectorName', 'Contacts', 'Action'];
+  displayedColumns: string[] = ['MercId', 'Name', 'Company', 'AgreementNumber', 'AgreementDate', 'License', 'DirectorName', 'Contacts', 'Created', 'Updated', 'Action'];
   dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
@@ -41,6 +41,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   getMerchants() {
     this.message = 'Getting Merchants...';
     this.admin.getMerchants().then(resolve => {
+      resolve.forEach(item => {
+        item['ViewAgreementDate'] = new Date(item.AgreementDate).toLocaleString();
+        item.Created = new Date(item.Created).toLocaleString();
+        item.Updated = new Date(item.Updated).toLocaleString();
+      });
       this.admin.SYSTEM_MERCHANTS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
       this.sort.direction = 'asc';
@@ -48,7 +53,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
   }
 
@@ -75,9 +80,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
           Phone: dialog.componentInstance.Merchant.get('Phone').value,
           Email: dialog.componentInstance.Merchant.get('Email').value
-        };
-        this.adapterInfo.sendCommand('MerchantsManager', 'AddMerchant', NewMerchant).then(resolve => {
-          this.admin.SYSTEM_MERCHANTS_DATA.push(resolve.Result.Merchant);
+        } as Merchant;
+        this.admin.createMerchant(NewMerchant).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          this.admin.SYSTEM_MERCHANTS_DATA.push(resolve);
           this.dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
           this.sort.direction = 'asc';
           this.sort.active = 'MercId';
@@ -129,11 +136,13 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
           Phone: dialog.componentInstance.Merchant.get('Phone').value,
           Email: dialog.componentInstance.Merchant.get('Email').value
-        };
-        this.adapterInfo.sendCommand('MerchantsManager', 'UpdateMerchant', {Merchant: updateMerchant}).then(resolve => {
+        } as Merchant;
+        this.admin.updateMerchant(updateMerchant).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
           this.admin.SYSTEM_MERCHANTS_DATA.forEach(item => {
             if (merchant.MercId === item.MercId) {
-              Object.assign(item, resolve.Result.Merchant);
+              Object.assign(item, resolve);
             }
           });
           this.message = null;
@@ -145,10 +154,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   blockMerchant(Merchant: Merchant) {
-    this.adapterInfo.sendCommand('MerchantsManager', 'ChangeActivity', {MercId: Merchant.MercId}).then(resolve => {
-      Merchant.Enabled = resolve.Result.Enabled;
+    const enabled = Merchant.Enabled;
+    this.admin.blockedMerchant(Merchant.MercId).then(resolve => {
+      Merchant.Enabled = resolve.Enabled;
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      Merchant.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
   }
 
@@ -167,7 +178,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       });
       this.admin.MerchantUsers = resolve.Result.Users;
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
   }
 
@@ -178,7 +189,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       });
       this.admin.MerchantOperators = resolve.Result.Operators;
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
   }
 
