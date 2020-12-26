@@ -20,7 +20,7 @@
     </button>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getMerchants()" [disabled]="message === 'Getting Terminals...'"
+    <button (click)="getTerminals()" [disabled]="message === 'Getting Terminals...'"
             mat-button
             matTooltip="Get Merchants"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -37,14 +37,18 @@
       </mat-paginator>
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
         <!-- TerminalId Column -->
-        <!--
-        TerminalId', 'Gate', 'Currency', 'Settings', 'Action'
-        -->
         <ng-container matColumnDef="TerminalId">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Terminal ID</th>
           <td *matCellDef="let element" mat-cell matTooltip="{{element['TerminalId']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['TerminalId']}} </td>
+        </ng-container>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Name']}} </td>
         </ng-container>
         <!-- Gate Column -->
         <ng-container matColumnDef="Gate">
@@ -60,6 +64,22 @@
           <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Currency']}}
+          </td>
+        </ng-container>
+        <!-- Created Column -->
+        <ng-container matColumnDef="Created">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Created</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Created']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Created']}}
+          </td>
+        </ng-container>
+        <!-- Updated Column -->
+        <ng-container matColumnDef="Updated">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Updated</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Updated']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Updated']}}
           </td>
         </ng-container>
         <!-- Settings Column -->
@@ -80,15 +100,18 @@
             <button color="primary" (click)="updateTerminal(element)"
                     mat-icon-button
                     matTooltip="Edit"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>build</mat-icon>
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    [disabled]="!element['Enabled']">
+              <mat-icon>border_color</mat-icon>
             </button>
-            <!--            <section>-->
-            <!--              <mat-slide-toggle (toggleChange)="blockMerchant(element)"-->
-            <!--                                [ngModel]="element['Enabled']"-->
-            <!--                                color="accent">-->
-            <!--              </mat-slide-toggle>-->
-            <!--            </section>-->
+            <section>
+              <mat-slide-toggle (toggleChange)="blockTerminal(element)"
+                                [(ngModel)]="element['Enabled']"
+                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                color="accent">
+              </mat-slide-toggle>
+            </section>
           </td>
         </ng-container>
         <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>

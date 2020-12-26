@@ -110,7 +110,7 @@
             </button>
             <section>
               <mat-slide-toggle (toggleChange)="blockUsers(element)"
-                                [ngModel]="element['Enabled']"
+                                [(ngModel)]="element['Enabled']"
                                 [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
                                 matTooltipClass="full-content-tooltip primary-tooltip"
                                 color="accent">

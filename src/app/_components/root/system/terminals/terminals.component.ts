@@ -1,8 +1,7 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {AdminAreaService, Merchant, Terminal} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Terminal} from '../../../../_services/admin-area/admin-area.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdapterInfoService} from '../../../../_services/adapter-info/adapter-info.service';
 import {MatTableDataSource} from '@angular/material/table';
 
 @Component({
@@ -11,13 +10,13 @@ import {MatTableDataSource} from '@angular/material/table';
   styleUrls: ['./terminals.component.scss']
 })
 export class TerminalsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['TerminalId', 'Gate', 'Currency', 'Settings', 'Action'];
+  displayedColumns: string[] = ['TerminalId', 'Name', 'Gate', 'Currency', 'Created', 'Updated', 'Settings', 'Action'];
   dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private adapterInfo: AdapterInfoService) {
+  constructor(public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'terminals';
   }
@@ -29,7 +28,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/system/terminals');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getMerchants();
+        this.getTerminals();
         this.sort.direction = 'asc';
         this.sort.active = 'TerminalId';
         this.dataSource.sort = this.sort;
@@ -38,13 +37,15 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getMerchants() {
+  getTerminals() {
     this.message = 'Getting Terminals...';
-    this.adapterInfo.sendCommand('TerminalsManager', 'GetAllTerminals', {}).then(resolve => {
-      resolve.Result.Terminals.forEach(item => {
+    this.admin.getTerminals().then(resolve => {
+      resolve.forEach(item => {
         item.Settings = JSON.stringify(item.Settings, null, 2);
+        item.Created = new Date(item.Created).toLocaleString();
+        item.Updated = new Date(item.Updated).toLocaleString();
       });
-      this.admin.SYSTEM_TERMINALS_DATA = resolve.Result.Terminals;
+      this.admin.SYSTEM_TERMINALS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'TerminalId';
@@ -65,20 +66,23 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const NewTerminal = {
+          Name: dialog.componentInstance.Terminal.get('Name').value,
           Gate: dialog.componentInstance.Terminal.get('Gate').value,
           Currency: dialog.componentInstance.Terminal.get('Currency').value,
           Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
-        };
-        this.adapterInfo.sendCommand('TerminalsManager', 'AddTerminal', NewTerminal).then(resolve => {
-          resolve.Result.Terminal.Settings = JSON.stringify(resolve.Result.Terminal.Settings, null, 2);
-          this.admin.SYSTEM_TERMINALS_DATA.push(resolve.Result.Terminal);
+        } as Terminal;
+        this.admin.createTerminal(NewTerminal).then(resolve => {
+          resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          this.admin.SYSTEM_TERMINALS_DATA.push(resolve);
           this.dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
           this.sort.direction = 'asc';
           this.sort.active = 'TerminalId';
           this.dataSource.sort = this.sort;
           this.message = null;
         }).catch(reject => {
-          this.message = 'Error: ' + reject;
+          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
         });
       }
     });
@@ -92,6 +96,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
         Submit: 'Save'
       });
     dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
       dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
       dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
       dialog.componentInstance.Setting.codeMirror.setValue(terminal.Settings.toString());
@@ -100,30 +105,36 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
       if (dialog.componentInstance.Submit) {
         const updateTerminal = {
           TerminalId: terminal.TerminalId,
+          Name: dialog.componentInstance.Terminal.get('Name').value,
           Gate: dialog.componentInstance.Terminal.get('Gate').value,
           Currency: dialog.componentInstance.Terminal.get('Currency').value,
           Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
-        };
-        this.adapterInfo.sendCommand('TerminalsManager', 'UpdateTerminal', {Terminal: updateTerminal}).then(resolve => {
+        } as Terminal;
+        this.admin.updateTerminal(updateTerminal).then(resolve => {
           this.admin.SYSTEM_TERMINALS_DATA.forEach(item => {
             if (terminal.TerminalId === item.TerminalId) {
-              resolve.Result.Terminal.Settings = JSON.stringify(resolve.Result.Terminal.Settings, null, 2);
-              Object.assign(item, resolve.Result.Terminal);
+              resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+              resolve.Created = new Date(resolve.Created).toLocaleString();
+              resolve.Updated = new Date(resolve.Updated).toLocaleString();
+              Object.assign(item, resolve);
             }
           });
           this.message = null;
         }).catch(reject => {
-          this.message = 'Error: ' + reject;
+          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.updateTerminal(updateTerminal);
         });
       }
     });
   }
 
-  blockMerchant(Merchant: Merchant) {
-    this.adapterInfo.sendCommand('MerchantsManager', 'ChangeActivity', {MercId: Merchant.MercId}).then(resolve => {
-      Merchant.Enabled = resolve.Result.Enabled;
+  blockTerminal(Terminal: Terminal) {
+    const enabled = Terminal.Enabled;
+    this.admin.blockedTerminal(Terminal.TerminalId).then(resolve => {
+      Terminal.Enabled = resolve.Enabled;
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      Terminal.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
   }
 

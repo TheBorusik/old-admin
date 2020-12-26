@@ -80,7 +80,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
           this.dataSource.sort = this.sort;
           this.message = null;
         }).catch(reject => {
-          this.message = 'Error: ' + reject;
+          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
         });
       }
     });
@@ -120,17 +120,20 @@ export class UsersComponent implements OnInit, AfterViewInit {
           });
           this.message = null;
         }).catch(reject => {
-          this.message = 'Error: ' + reject;
+          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.updateUser(updateUser);
         });
       }
     });
   }
 
   blockUsers(User: User) {
+    const enabled = User.Enabled;
     this.admin.blockedUser(User.AuthId).then(resolve => {
       User.Enabled = resolve.Enabled;
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      User.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
   }
 

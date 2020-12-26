@@ -71,6 +71,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Terminal': {
         this.Terminal = this.formBuilder.group({
+          Name: ['', Validators.required],
           Gate: ['', Validators.required],
           Currency: ['', Validators.required]
         });

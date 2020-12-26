@@ -84,8 +84,8 @@ export class AdapterInfoService {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === SendCommand.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
+            const {Payload: {Result}} = result;
+            if (Result.ResultCode === 'Success') {
               resolve(Result);
             } else {
               reject(Result);

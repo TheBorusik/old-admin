@@ -333,24 +333,42 @@
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
-  <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
-    <mat-label>Gate</mat-label>
-    <label for="Gate"></label>
+    <mat-label>Name</mat-label>
+    <label for="TerminalName"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
-           autocomplete="Gate"
-           formControlName="Gate"
-           id="Gate"
+           autocomplete="Name"
+           formControlName="Name"
+           id="TerminalName"
            matInput>
-    <mat-error *ngIf="Terminal.get('Gate').hasError('required')">
+    <mat-error *ngIf="Terminal.get('Name').hasError('required')">
       Field is <strong>required</strong>
     </mat-error>
-    <mat-error *ngIf="Terminal.get('Gate').hasError('invalid')">
-      {{Terminal.get('Gate').errors['invalid']}}
+    <mat-error *ngIf="Terminal.get('Name').hasError('invalid')">
+      {{Terminal.get('Name').errors['invalid']}}
     </mat-error>
+  </mat-form-field>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Gate</mat-label>
+      <label for="Gate"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Gate"
+             formControlName="Gate"
+             id="Gate"
+             matInput>
+      <mat-error *ngIf="Terminal.get('Gate').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Terminal.get('Gate').hasError('invalid')">
+        {{Terminal.get('Gate').errors['invalid']}}
+      </mat-error>
     </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">

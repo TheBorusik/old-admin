@@ -57,9 +57,13 @@ export interface Operator {
 
 export interface Terminal {
   TerminalId: number,
+  Name: string,
+  Created: string,
+  Updated: string,
   Gate: string,
   Currency: string,
-  Settings: string
+  Settings: string,
+  Enabled: boolean
 }
 
 @Injectable({
@@ -260,6 +264,54 @@ export class AdminAreaService {
   blockedOperator(AuthId: number): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
       this.adapterInfo.sendCommand('OperatorsManager', 'ChangeActivity', {AuthId}).then(result => {
+        resolve(result.Result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+  // region Terminals
+
+  // Получить список терминалов
+  getTerminals(): Promise<Terminal[]> {
+    return new Promise<Terminal[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('TerminalsManager', 'GetAllTerminals', {}).then(result => {
+        resolve(result.Result.Terminals);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Создать новый терминал
+  createTerminal(Terminal: Terminal): Promise<Terminal> {
+    return new Promise<Terminal>((resolve, reject) => {
+      this.adapterInfo.sendCommand('TerminalsManager', 'AddTerminal', Terminal).then(result => {
+        resolve(result.Result.Terminal);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Обновить существующий терминал
+  updateTerminal(Terminal: Terminal): Promise<Terminal> {
+    return new Promise<Terminal>((resolve, reject) => {
+      this.adapterInfo.sendCommand('TerminalsManager', 'UpdateTerminal', Terminal).then(result => {
+        resolve(result.Result.Terminal);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Установить признак блокировки терминала
+  blockedTerminal(TerminalId: number): Promise<Terminal> {
+    return new Promise<Terminal>((resolve, reject) => {
+      this.adapterInfo.sendCommand('TerminalsManager', 'ChangeActivity', {TerminalId}).then(result => {
         resolve(result.Result);
       }).catch(error => {
         reject(error);

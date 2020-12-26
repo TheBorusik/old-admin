@@ -77,7 +77,7 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
           this.dataSource.sort = this.sort;
           this.message = null;
         }).catch(reject => {
-          this.message = 'Error: ' + reject;
+          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
         });
       }
     });
@@ -115,17 +115,20 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
           });
           this.message = null;
         }).catch(reject => {
-          this.message = 'Error: ' + reject;
+          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.updateOperator(updateOperator);
         });
       }
     });
   }
 
   blockOperator(Operator: Operator) {
+    const enabled = Operator.Enabled;
     this.admin.blockedOperator(Operator.AuthId).then(resolve => {
       Operator.Enabled = resolve.Enabled;
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      Operator.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
   }
 
