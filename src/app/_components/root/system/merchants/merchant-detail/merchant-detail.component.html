@@ -5,21 +5,9 @@
       System - Merchants
     </button>
   </div>
-  <div class="component-action">
-    <h1 class="component-title">
-      Merchant - {{admin.MerchantDetail.Name}}
-    </h1>
-    <span class="delimiter"></span>
-    <div class="component-action" style="flex-wrap: wrap; justify-content: flex-end">
-<!--      <button (click)="showContext(wfm.ProcessView.Data.Context, wfm.ProcessView.Data.ProcessName, 'Context')"-->
-<!--              *ngIf="wfm.ProcessView.Data.Context" class="border-button"-->
-<!--              mat-button>-->
-<!--        <mat-icon class="icon">keyboard_arrow_left</mat-icon>-->
-<!--        Context-->
-<!--        <mat-icon class="icon">keyboard_arrow_right</mat-icon>-->
-<!--      </button>-->
-    </div>
-  </div>
+  <h1 class="component-title">
+    Merchant - {{admin.MerchantDetail.Name}}
+  </h1>
   <div class="component-action">
     <div class="column-data">
       <span>Company: {{admin.MerchantDetail.Company}}</span>
@@ -29,7 +17,109 @@
   <div class="component-action">
     <span class="delimiter"></span>
   </div>
-  <h4 *ngIf="admin.MerchantUsers.length <= 0" class="data-message">No data on stages</h4>
+
+  <div>
+    <h1>
+      Users:
+    </h1>
+    <div class="table-wrapper">
+      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                     [showFirstLastButtons]="true"
+                     style="height: 0; display: none;">
+      </mat-paginator>
+      <table [dataSource]="userDataSource" mat-table matSort multiTemplateDataRows>
+        <!-- AuthId Column -->
+        <ng-container matColumnDef="AuthId">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Auth ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthId']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['AuthId']}} </td>
+        </ng-container>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Name']}} </td>
+        </ng-container>
+        <!-- EcomAllowed Column -->
+        <ng-container matColumnDef="EcomAllowed">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Ecom Allowed</th>
+          <td *matCellDef="let element" mat-cell matTooltip="Ecom Allowed: {{element['EcomAllowed']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            <section>
+              <mat-checkbox
+                [checked]="element['EcomAllowed']"
+                disabled>
+              </mat-checkbox>
+            </section>
+          </td>
+        </ng-container>
+        <!-- HybridAllowed Column -->
+        <ng-container matColumnDef="HybridAllowed">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Hybrid Allowed</th>
+          <td *matCellDef="let element" mat-cell matTooltip="Hybrid Allowed: {{element['HybridAllowed']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            <section>
+              <mat-checkbox color="accent"
+                            [checked]="element['HybridAllowed']"
+                            disabled>
+              </mat-checkbox>
+            </section>
+          </td>
+        </ng-container>
+        <!-- AdditionalData Column -->
+        <ng-container matColumnDef="AdditionalData">
+          <th *matHeaderCellDef mat-header-cell>Additional Data</th>
+          <td *matCellDef="let element" mat-cell>
+            <button
+              (click)="app.showContext(element['AdditionalData'], 'Auth ID: ' + element['AuthId'], 'Additional Data')"
+              class="border-button" style="width: 100%"
+              mat-button>
+              <mat-icon>settings_ethernet</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <!-- Action Column -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">
+            <button color="primary" (click)="updateUser(element)"
+                    mat-icon-button
+                    matTooltip="Edit"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    [disabled]="!element['Enabled']">
+              <mat-icon>border_color</mat-icon>
+            </button>
+            <section>
+              <mat-slide-toggle (toggleChange)="blockUsers(element)"
+                                [(ngModel)]="element['Enabled']"
+                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                color="accent">
+              </mat-slide-toggle>
+            </section>
+          </td>
+        </ng-container>
+        <tr *matHeaderRowDef="userDisplayedColumns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: userDisplayedColumns;" mat-row>
+        </tr>
+      </table>
+      <h4 *ngIf="admin.MerchantUsers.length <= 0" class="data-message">No users on merchant</h4>
+      <div class="tab-content-action">
+        <span class="delimiter"></span>
+        <button (click)="addUser()" class="add-button" color="primary"
+                mat-fab
+                matTooltip="Create New User"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="tab-content-action">
   </div>
 </div>

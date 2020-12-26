@@ -3,7 +3,6 @@ import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, Merchant} from '../../../../_services/admin-area/admin-area.service';
-import {AdapterInfoService} from '../../../../_services/adapter-info/adapter-info.service';
 
 @Component({
   selector: 'app-merchants',
@@ -17,7 +16,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private adapterInfo: AdapterInfoService) {
+  constructor(public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'merchants';
   }
@@ -164,33 +163,9 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   getMerchantDetail(Merchant: Merchant) {
-    this.getUsersByMerchant(Merchant.MercId);
-    this.getOperatorsByMerchant(Merchant.MercId);
     this.admin.MerchantDetail = Merchant;
     this.app.navigate('home/system/merchants/' + Merchant.MercId);
 
-  }
-
-  getUsersByMerchant(MercId: number) {
-    this.adapterInfo.sendCommand('UsersManager', 'GetUsersForMerchant', {MercId}).then(resolve => {
-      resolve.Result.Users.forEach(user => {
-        user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
-      });
-      this.admin.MerchantUsers = resolve.Result.Users;
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
-    });
-  }
-
-  getOperatorsByMerchant(MercId: number) {
-    this.adapterInfo.sendCommand('OperatorsManager', 'GetOperatorsForMerchant', {MercId}).then(resolve => {
-      resolve.Result.Operators.forEach(operator => {
-        operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 2);
-      });
-      this.admin.MerchantOperators = resolve.Result.Operators;
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
-    });
   }
 
   applyFilter(event: Event) {
