@@ -1,9 +1,10 @@
 import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {AdminAreaService, User} from '../../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Merchant, Operator, User} from '../../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AdapterInfoService} from '../../../../../_services/adapter-info/adapter-info.service';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-merchant-detail',
@@ -13,14 +14,38 @@ import {AdapterInfoService} from '../../../../../_services/adapter-info/adapter-
 export class MerchantDetailComponent implements OnInit, OnDestroy {
   userDisplayedColumns: string[] = ['AuthId', 'Name', 'EcomAllowed', 'HybridAllowed', 'AdditionalData', 'Action'];
   userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
+  operatorDisplayedColumns: string[] = ['AuthId', 'Name', 'AdditionalData', 'Action'];
+  operatorDataSource = new MatTableDataSource<Operator>(this.admin.MerchantOperators);
 
-  @ViewChild(MatSort, {static: false}) userSort: MatSort;
-  constructor(public admin: AdminAreaService, public app: AppService, public adapterInfo: AdapterInfoService) { }
+  Merchant: FormGroup;
+  editMerchant: boolean;
+
+  @ViewChild('userSort', {static: false}) userSort: MatSort;
+  @ViewChild('operatorSort', {static: false}) operatorSort: MatSort;
+
+  constructor(private formBuilder: FormBuilder, public admin: AdminAreaService, public app: AppService, public adapterInfo: AdapterInfoService) {
+  }
 
   ngOnInit(): void {
     if (this.admin.MerchantDetail) {
       this.getUsersByMerchant(this.admin.MerchantDetail.MercId);
-      // this.getOperatorsByMerchant(this.admin.MerchantDetail.MercId);
+      this.getOperatorsByMerchant(this.admin.MerchantDetail.MercId);
+      this.Merchant = this.formBuilder.group({
+        Name: [this.admin.MerchantDetail.Name, Validators.required],
+        Company: [this.admin.MerchantDetail.Company, Validators.required],
+        CompanyEng: [this.admin.MerchantDetail.CompanyEng, Validators.required],
+        AgreementNumber: [this.admin.MerchantDetail.AgreementNumber, Validators.required],
+        AgreementDate: [this.admin.MerchantDetail.AgreementDate, Validators.required],
+        INN: [this.admin.MerchantDetail.INN, Validators.required],
+        OKPP: [this.admin.MerchantDetail.OKPP, Validators.required],
+        OGRN: [this.admin.MerchantDetail.OGRN, Validators.required],
+        License: [this.admin.MerchantDetail.License, Validators.required],
+        DirectorName: [this.admin.MerchantDetail.DirectorName, Validators.required],
+        DirectorSurname: [this.admin.MerchantDetail.DirectorSurname, Validators.required],
+        Phone: [this.admin.MerchantDetail.Phone, Validators.required],
+        Email: [this.admin.MerchantDetail.Email, Validators.required],
+      });
+      this.Merchant.disable();
     }
   }
 
@@ -29,13 +54,12 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
     this.admin.MerchantDetail = null;
   }
 
-
   getUsersByMerchant(MercId: number) {
-    this.adapterInfo.sendCommand('UsersManager', 'GetUsersForMerchant', {MercId}).then(resolve => {
-      resolve.Result.Users.forEach(user => {
+    this.admin.getMerchantUsers(MercId).then(resolve => {
+      resolve.forEach(user => {
         user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
       });
-      this.admin.MerchantUsers = resolve.Result.Users;
+      this.admin.MerchantUsers = resolve;
       this.userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
       this.userSort.direction = 'asc';
       this.userSort.active = 'AuthId';
@@ -46,11 +70,15 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
   }
 
   getOperatorsByMerchant(MercId: number) {
-    this.adapterInfo.sendCommand('OperatorsManager', 'GetOperatorsForMerchant', {MercId}).then(resolve => {
-      resolve.Result.Operators.forEach(operator => {
+    this.admin.getMerchantOperators(MercId).then(resolve => {
+      resolve.forEach(operator => {
         operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 2);
       });
-      this.admin.MerchantOperators = resolve.Result.Operators;
+      this.admin.MerchantOperators = resolve;
+      this.operatorDataSource = new MatTableDataSource<Operator>(this.admin.MerchantOperators);
+      this.operatorSort.direction = 'asc';
+      this.operatorSort.active = 'AuthId';
+      this.operatorDataSource.sort = this.operatorSort;
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
@@ -141,6 +169,153 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
       User.Enabled = enabled;
       this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
+  }
+
+  addOperator() {
+    const dialog = this.app.dialogue('Operator', 'add_circle',
+      'Create Operator', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Operator.get('MercId').setValue(this.admin.MerchantDetail.MercId);
+      dialog.componentInstance.Operator.get('MercId').disable();
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewOperator = {
+          Name: dialog.componentInstance.Operator.get('Name').value,
+          Surname: dialog.componentInstance.Operator.get('Surname').value,
+          AuthId: dialog.componentInstance.Operator.get('AuthId').value,
+          MercId: dialog.componentInstance.Operator.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
+        } as Operator;
+        this.admin.createOperator(NewOperator).then(resolve => {
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          this.admin.MerchantOperators.push(resolve);
+          this.operatorDataSource = new MatTableDataSource<Operator>(this.admin.MerchantOperators);
+          this.operatorSort.direction = 'asc';
+          this.operatorSort.active = 'AuthId';
+          this.operatorDataSource.sort = this.operatorSort;
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  updateOperator(operator: Operator) {
+    const dialog = this.app.dialogue('Operator', 'border_color',
+      'Edit Operator', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Save'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Operator.get('Name').setValue(operator.Name);
+      dialog.componentInstance.Operator.get('Surname').setValue(operator.Surname);
+      dialog.componentInstance.Operator.get('AuthId').setValue(operator.AuthId);
+      dialog.componentInstance.Operator.get('AuthId').disable();
+      dialog.componentInstance.Operator.get('MercId').setValue(this.admin.MerchantDetail.MercId);
+      dialog.componentInstance.Operator.get('MercId').disable();
+      dialog.componentInstance.AdditionalData.codeMirror.setValue(operator.AdditionalData.toString());
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateOperator = {
+          AuthId: operator.AuthId,
+          Name: dialog.componentInstance.Operator.get('Name').value,
+          Surname: dialog.componentInstance.Operator.get('Surname').value,
+          MercId: dialog.componentInstance.Operator.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
+        } as Operator;
+        this.admin.updateOperator(updateOperator).then(resolve => {
+          this.admin.MerchantOperators.forEach(item => {
+            if (operator.AuthId === item.AuthId) {
+              resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+              Object.assign(item, resolve);
+            }
+          });
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.updateOperator(updateOperator);
+        });
+      }
+    });
+  }
+
+  blockOperator(Operator: Operator) {
+    const enabled = Operator.Enabled;
+    this.admin.blockedOperator(Operator.AuthId).then(resolve => {
+      Operator.Enabled = resolve.Enabled;
+    }).catch(reject => {
+      Operator.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+    });
+  }
+
+  validation() {
+
+  }
+
+  edit() {
+    this.Merchant.enable();
+    this.editMerchant = true;
+  }
+
+  save() {
+    const updateMerchant = {
+      MercId: this.admin.MerchantDetail.MercId,
+      Name: this.Merchant.get('Name').value,
+      Company: this.Merchant.get('Company').value,
+      CompanyEng: this.Merchant.get('CompanyEng').value,
+      AgreementNumber: this.Merchant.get('AgreementNumber').value,
+      AgreementDate: this.Merchant.get('AgreementDate').value,
+      INN: this.Merchant.get('INN').value,
+      OKPP: this.Merchant.get('OKPP').value,
+      OGRN: this.Merchant.get('OGRN').value,
+      License: this.Merchant.get('License').value,
+      DirectorName: this.Merchant.get('DirectorName').value,
+      DirectorSurname: this.Merchant.get('DirectorSurname').value,
+      Phone: this.Merchant.get('Phone').value,
+      Email: this.Merchant.get('Email').value
+    } as Merchant;
+    this.admin.updateMerchant(updateMerchant).then(resolve => {
+      resolve.Created = new Date(resolve.Created).toLocaleString();
+      resolve.Updated = new Date(resolve.Updated).toLocaleString();
+      this.admin.SYSTEM_MERCHANTS_DATA.forEach(item => {
+        if (updateMerchant.MercId === item.MercId) {
+          Object.assign(item, resolve);
+          Object.assign(this.admin.MerchantDetail, resolve);
+          this.Merchant.disable();
+          this.editMerchant = false;
+        }
+      });
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+    });
+  }
+
+  applyFilter(event: Event, type: string) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    switch (type) {
+      case 'users': {
+        this.userDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.userDataSource.paginator) {
+          this.userDataSource.paginator.firstPage();
+        }
+        break;
+      }
+      case 'operators': {
+        this.operatorDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.operatorDataSource.paginator) {
+          this.operatorDataSource.paginator.firstPage();
+        }
+        break;
+      }
+    }
+
   }
 
   ngOnDestroy() {

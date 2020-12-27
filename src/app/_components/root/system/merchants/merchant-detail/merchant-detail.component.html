@@ -5,121 +5,482 @@
       System - Merchants
     </button>
   </div>
-  <h1 class="component-title">
-    Merchant - {{admin.MerchantDetail.Name}}
-  </h1>
   <div class="component-action">
-    <div class="column-data">
-      <span>Company: {{admin.MerchantDetail.Company}}</span>
-      <span>Merchant ID: {{admin.MerchantDetail.MercId}}</span>
-    </div>
-  </div>
-  <div class="component-action">
-    <span class="delimiter"></span>
-  </div>
-
-  <div>
-    <h1>
-      Users:
+    <h1 class="component-title">
+      Merchant ID - {{admin.MerchantDetail.MercId}}
     </h1>
-    <div class="table-wrapper">
-      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
-                     [showFirstLastButtons]="true"
-                     style="height: 0; display: none;">
-      </mat-paginator>
-      <table [dataSource]="userDataSource" mat-table matSort multiTemplateDataRows>
-        <!-- AuthId Column -->
-        <ng-container matColumnDef="AuthId">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Auth ID</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthId']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['AuthId']}} </td>
-        </ng-container>
-        <!-- Name Column -->
-        <ng-container matColumnDef="Name">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Name']}} </td>
-        </ng-container>
-        <!-- EcomAllowed Column -->
-        <ng-container matColumnDef="EcomAllowed">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Ecom Allowed</th>
-          <td *matCellDef="let element" mat-cell matTooltip="Ecom Allowed: {{element['EcomAllowed']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left">
-            <section>
-              <mat-checkbox
-                [checked]="element['EcomAllowed']"
-                disabled>
-              </mat-checkbox>
-            </section>
-          </td>
-        </ng-container>
-        <!-- HybridAllowed Column -->
-        <ng-container matColumnDef="HybridAllowed">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Hybrid Allowed</th>
-          <td *matCellDef="let element" mat-cell matTooltip="Hybrid Allowed: {{element['HybridAllowed']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left">
-            <section>
-              <mat-checkbox color="accent"
-                            [checked]="element['HybridAllowed']"
-                            disabled>
-              </mat-checkbox>
-            </section>
-          </td>
-        </ng-container>
-        <!-- AdditionalData Column -->
-        <ng-container matColumnDef="AdditionalData">
-          <th *matHeaderCellDef mat-header-cell>Additional Data</th>
-          <td *matCellDef="let element" mat-cell>
-            <button
-              (click)="app.showContext(element['AdditionalData'], 'Auth ID: ' + element['AuthId'], 'Additional Data')"
-              class="border-button" style="width: 100%"
-              mat-button>
-              <mat-icon>settings_ethernet</mat-icon>
-            </button>
-          </td>
-        </ng-container>
-        <!-- Action Column -->
-        <ng-container matColumnDef="Action">
-          <th *matHeaderCellDef mat-header-cell></th>
-          <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">
-            <button color="primary" (click)="updateUser(element)"
-                    mat-icon-button
-                    matTooltip="Edit"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    [disabled]="!element['Enabled']">
-              <mat-icon>border_color</mat-icon>
-            </button>
-            <section>
-              <mat-slide-toggle (toggleChange)="blockUsers(element)"
-                                [(ngModel)]="element['Enabled']"
-                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                color="accent">
-              </mat-slide-toggle>
-            </section>
-          </td>
-        </ng-container>
-        <tr *matHeaderRowDef="userDisplayedColumns" mat-header-row></tr>
-        <tr *matRowDef="let row; columns: userDisplayedColumns;" mat-row>
-        </tr>
-      </table>
-      <h4 *ngIf="admin.MerchantUsers.length <= 0" class="data-message">No users on merchant</h4>
-      <div class="tab-content-action">
-        <span class="delimiter"></span>
-        <button (click)="addUser()" class="add-button" color="primary"
-                mat-fab
-                matTooltip="Create New User"
-                matTooltipClass="full-content-tooltip primary-tooltip">
-          <mat-icon>add</mat-icon>
-        </button>
-      </div>
-    </div>
+    <span class="delimiter"></span>
+    <button *ngIf="!editMerchant" (click)="edit()" mat-button>
+      <mat-icon>border_color</mat-icon>
+      Edit Merchant
+    </button>
+    <button *ngIf="editMerchant" (click)="save()" mat-button>
+      <mat-icon>save</mat-icon>
+      Save Merchant
+    </button>
   </div>
+  <form [formGroup]="Merchant" class="form">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <label for="Name"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             id="Name"
+             matInput>
+      <mat-error *ngIf="Merchant.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Merchant.get('Name').hasError('invalid')">
+        {{Merchant.get('Name').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <div class="field-container">
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>Company</mat-label>
+        <label for="Company"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="Company"
+               formControlName="Company"
+               id="Company"
+               matInput>
+        <mat-error *ngIf="Merchant.get('Company').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('Company').hasError('invalid')">
+          {{Merchant.get('Company').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>Company Eng</mat-label>
+        <label for="CompanyEng"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="CompanyEng"
+               formControlName="CompanyEng"
+               id="CompanyEng"
+               matInput>
+        <mat-error *ngIf="Merchant.get('CompanyEng').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('CompanyEng').hasError('invalid')">
+          {{Merchant.get('CompanyEng').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+    <div class="field-container">
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>Agreement Number</mat-label>
+        <label for="AgreementNumber"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="AgreementNumber"
+               formControlName="AgreementNumber"
+               id="AgreementNumber"
+               matInput>
+        <mat-error *ngIf="Merchant.get('AgreementNumber').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('AgreementNumber').hasError('invalid')">
+          {{Merchant.get('AgreementNumber').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>Agreement Date</mat-label>
+        <label for="AgreementDate"></label>
+        <input matInput [matDatepicker]="picker" formControlName="AgreementDate" id="AgreementDate">
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+    </div>
+    <div class="field-container">
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>INN</mat-label>
+        <label for="INN"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="INN"
+               formControlName="INN"
+               id="INN"
+               matInput>
+        <mat-error *ngIf="Merchant.get('INN').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('INN').hasError('invalid')">
+          {{Merchant.get('INN').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>OKPP</mat-label>
+        <label for="OKPP"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="OKPP"
+               formControlName="OKPP"
+               id="OKPP"
+               matInput>
+        <mat-error *ngIf="Merchant.get('OKPP').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('OKPP').hasError('invalid')">
+          {{Merchant.get('OKPP').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>OGRN</mat-label>
+        <label for="OGRN"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="OGRN"
+               formControlName="OGRN"
+               id="OGRN"
+               matInput>
+        <mat-error *ngIf="Merchant.get('OGRN').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('OGRN').hasError('invalid')">
+          {{Merchant.get('OGRN').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>License</mat-label>
+      <label for="License"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="License"
+             formControlName="License"
+             id="License"
+             matInput>
+      <mat-error *ngIf="Merchant.get('License').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Merchant.get('License').hasError('invalid')">
+        {{Merchant.get('License').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <div class="field-container">
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>Director Name</mat-label>
+        <label for="DirectorName"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="DirectorName"
+               formControlName="DirectorName"
+               id="DirectorName"
+               matInput>
+        <mat-error *ngIf="Merchant.get('DirectorName').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('DirectorName').hasError('invalid')">
+          {{Merchant.get('DirectorName').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>Director Surname</mat-label>
+        <label for="DirectorSurname"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="DirectorSurname"
+               formControlName="DirectorSurname"
+               id="DirectorSurname"
+               matInput>
+        <mat-error *ngIf="Merchant.get('DirectorSurname').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('DirectorSurname').hasError('invalid')">
+          {{Merchant.get('DirectorSurname').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+    <div class="field-container">
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>Phone</mat-label>
+        <label for="Phone"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="Phone"
+               formControlName="Phone"
+               id="Phone"
+               matInput>
+        <mat-error *ngIf="Merchant.get('Phone').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('Phone').hasError('invalid')">
+          {{Merchant.get('Phone').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field (click)="validation()" appearance="standard" class="field"
+                      color="accent">
+        <mat-label>Email</mat-label>
+        <label for="Email"></label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="Email"
+               formControlName="Email"
+               id="Email"
+               matInput>
+        <mat-error *ngIf="Merchant.get('Email').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="Merchant.get('Email').hasError('invalid')">
+          {{Merchant.get('Email').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+  </form>
 
+  <mat-tab-group animationDuration="500ms" color="primary">
+    <mat-tab label="Users">
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search User</mat-label>
+            <label for="searchWfm"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event, 'users')"
+                   [disabled]="userDataSource.data.length <= 0"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="searchWfm"
+                   matInput>
+          </mat-form-field>
+          <button
+            (click)="this.app.exportAsExcelFile(userDataSource.data, 'Merchant ' + admin.MerchantDetail.MercId + ' - Users')"
+            [disabled]="userDataSource.data.length <= 0"
+            class="export-button"
+            mat-button>
+            <img alt="" src="assets/icons/export.svg">
+            Export data
+          </button>
+        </div>
+        <div class="table-wrapper">
+          <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                         [showFirstLastButtons]="true"
+                         style="height: 0; display: none;">
+          </mat-paginator>
+          <table [dataSource]="userDataSource" mat-table #userSort="matSort" matSort multiTemplateDataRows>
+            <!-- AuthId Column -->
+            <ng-container matColumnDef="AuthId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Auth ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AuthId']}} </td>
+            </ng-container>
+            <!-- Name Column -->
+            <ng-container matColumnDef="Name">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Name']}} </td>
+            </ng-container>
+            <!-- EcomAllowed Column -->
+            <ng-container matColumnDef="EcomAllowed">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Ecom Allowed</th>
+              <td *matCellDef="let element" mat-cell matTooltip="Ecom Allowed: {{element['EcomAllowed']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left">
+                <section>
+                  <mat-checkbox
+                    [checked]="element['EcomAllowed']"
+                    disabled>
+                  </mat-checkbox>
+                </section>
+              </td>
+            </ng-container>
+            <!-- HybridAllowed Column -->
+            <ng-container matColumnDef="HybridAllowed">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Hybrid Allowed</th>
+              <td *matCellDef="let element" mat-cell matTooltip="Hybrid Allowed: {{element['HybridAllowed']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left">
+                <section>
+                  <mat-checkbox color="accent"
+                                [checked]="element['HybridAllowed']"
+                                disabled>
+                  </mat-checkbox>
+                </section>
+              </td>
+            </ng-container>
+            <!-- AdditionalData Column -->
+            <ng-container matColumnDef="AdditionalData">
+              <th *matHeaderCellDef mat-header-cell>Additional Data</th>
+              <td *matCellDef="let element" mat-cell>
+                <button
+                  (click)="app.showContext(element['AdditionalData'], 'Auth ID: ' + element['AuthId'], 'Additional Data')"
+                  class="border-button" style="width: 100%"
+                  mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td *matCellDef="let element" mat-cell
+                  style="padding-right: 15px; height: 48px; justify-content: flex-end">
+                <button color="primary" (click)="updateUser(element)"
+                        mat-icon-button
+                        matTooltip="Edit"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        [disabled]="!element['Enabled']">
+                  <mat-icon>border_color</mat-icon>
+                </button>
+                <section>
+                  <mat-slide-toggle (toggleChange)="blockUsers(element)"
+                                    [(ngModel)]="element['Enabled']"
+                                    [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                    matTooltipClass="full-content-tooltip primary-tooltip"
+                                    color="accent">
+                  </mat-slide-toggle>
+                </section>
+              </td>
+            </ng-container>
+            <tr *matHeaderRowDef="userDisplayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: userDisplayedColumns;" mat-row>
+            </tr>
+          </table>
+          <h4 *ngIf="admin.MerchantUsers.length <= 0" class="data-message">No users</h4>
+          <div class="tab-content-action">
+            <span class="delimiter"></span>
+            <button (click)="addUser()" class="add-button" color="primary"
+                    mat-fab
+                    matTooltip="Create New User"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+    <mat-tab label="Operators">
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search Operator</mat-label>
+            <label for="searchCommand"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event, 'operators')"
+                   [disabled]="operatorDataSource.data.length <= 0"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="searchCommand"
+                   matInput>
+          </mat-form-field>
+          <button
+            (click)="this.app.exportAsExcelFile(operatorDataSource.data, 'Merchant ' + admin.MerchantDetail.MercId + ' - Operators')"
+            [disabled]="operatorDataSource.data.length <= 0"
+            class="export-button"
+            mat-button>
+            <img alt="" src="assets/icons/export.svg">
+            Export data
+          </button>
+        </div>
+        <div class="table-wrapper">
+          <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                         [showFirstLastButtons]="true"
+                         style="height: 0; display: none;">
+          </mat-paginator>
+          <table [dataSource]="operatorDataSource" mat-table #operatorSort="matSort" matSort multiTemplateDataRows>
+            <!-- AuthId Column -->
+            <ng-container matColumnDef="AuthId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Auth ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AuthId']}} </td>
+            </ng-container>
+            <!-- MercId Column -->
+            <ng-container matColumnDef="MercId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['MercId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['MercId']}} </td>
+            </ng-container>
+            <!-- Name Column -->
+            <ng-container matColumnDef="Name">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}} {{element['Surname']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left">{{element['Name']}} {{element['Surname']}}</td>
+            </ng-container>
+            <!-- AdditionalData Column -->
+            <ng-container matColumnDef="AdditionalData">
+              <th *matHeaderCellDef mat-header-cell>Additional Data</th>
+              <td *matCellDef="let element" mat-cell>
+                <button
+                  (click)="app.showContext(element['AdditionalData'], 'Auth ID: ' + element['AuthId'], 'Additional Data')"
+                  class="border-button" style="width: 100%"
+                  mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+                <button color="primary" (click)="updateOperator(element)"
+                        mat-icon-button
+                        matTooltip="Edit"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        [disabled]="!element['Enabled']">
+                  <mat-icon>border_color</mat-icon>
+                </button>
+                <section>
+                  <mat-slide-toggle (toggleChange)="blockOperator(element)"
+                                    [(ngModel)]="element['Enabled']"
+                                    [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                    matTooltipClass="full-content-tooltip primary-tooltip"
+                                    color="accent">
+                  </mat-slide-toggle>
+                </section>
+              </td>
+            </ng-container>
+            <tr *matHeaderRowDef="operatorDisplayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: operatorDisplayedColumns;" mat-row>
+            </tr>
+          </table>
+
+          <h4 *ngIf="admin.MerchantOperators.length <= 0" class="data-message">No operators</h4>
+          <div class="tab-content-action">
+            <span class="delimiter"></span>
+            <button (click)="addOperator()" class="add-button" color="primary"
+                    mat-fab
+                    matTooltip="Create New Operator"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
   <div class="tab-content-action">
   </div>
 </div>

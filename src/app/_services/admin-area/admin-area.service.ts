@@ -68,6 +68,21 @@ export interface Terminal {
   Enabled: boolean
 }
 
+export interface UserSetting {
+  AuthId: number;
+  GateTerminalId: number;
+  Mps: string;
+  Channel: string;
+  OperType: string;
+  Currency: string;
+  Account: string;
+  OnlineEcomEnabled: boolean;
+  OnlineP2PEnabled: boolean;
+  OnlineDirectEnabled: boolean;
+  AdditionalData: string;
+  Name: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -91,8 +106,30 @@ export class AdminAreaService {
   // Получить список мерчантов
   getMerchants(): Promise<Merchant[]> {
     return new Promise<Merchant[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('MerchantsManager', 'GetAllMerchants', {}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.GetAll', {}).then(result => {
         resolve(result.Result.Merchants);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список пользователей мерчанта
+  getMerchantUsers(MercId: number): Promise<User[]> {
+    return new Promise<User[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.GetMerchantUsers', {MercId}).then(result => {
+        resolve(result.Result.Users);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список операторов мерчанта
+  getMerchantOperators(MercId: number): Promise<Operator[]> {
+    return new Promise<Operator[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.GetMerchantOperators', {MercId}).then(result => {
+        resolve(result.Result.Operators);
       }).catch(error => {
         reject(error);
       });
@@ -102,7 +139,7 @@ export class AdminAreaService {
   // Создать нового мерчанта
   createMerchant(Merchant: Merchant): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      this.adapterInfo.sendCommand('MerchantsManager', 'AddMerchant', Merchant).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.Add', Merchant).then(result => {
         resolve(result.Result.Merchant);
       }).catch(error => {
         reject(error);
@@ -113,7 +150,10 @@ export class AdminAreaService {
   // Обновить существующего мерчанта
   updateMerchant(Merchant: Merchant): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      this.adapterInfo.sendCommand('MerchantsManager', 'UpdateMerchant', Merchant).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.Update', {
+        Merchant: Merchant,
+        CreateHistory: true
+      }).then(result => {
         resolve(result.Result.Merchant);
       }).catch(error => {
         reject(error);
@@ -124,7 +164,7 @@ export class AdminAreaService {
   // Установить признак блокировки мерчанта
   blockedMerchant(MercId: number): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      this.adapterInfo.sendCommand('MerchantsManager', 'ChangeActivity', {MercId}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.ChangeActivity', {MercId}).then(result => {
         resolve(result.Result);
       }).catch(error => {
         reject(error);
@@ -139,7 +179,7 @@ export class AdminAreaService {
   // Получить список пользователей API
   getUsers(): Promise<User[]> {
     return new Promise<User[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('UsersManager', 'GetUsers', {}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.GetAll', {}).then(result => {
         resolve(result.Result.Users);
       }).catch(error => {
         reject(error);
@@ -150,7 +190,7 @@ export class AdminAreaService {
   // Создать нового пользователя API
   createUser(User: User): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('UsersManager', 'AddUser', User).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.Add', User).then(result => {
         resolve(result.Result.User);
       }).catch(error => {
         reject(error);
@@ -161,7 +201,7 @@ export class AdminAreaService {
   // Обновить существующего пользователя API
   updateUser(User: User): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('UsersManager', 'UpdateUser', User).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.Update', {User: User, CreateHistory: true}).then(result => {
         resolve(result.Result.User);
       }).catch(error => {
         reject(error);
@@ -172,7 +212,7 @@ export class AdminAreaService {
   // Установить признак блокировки пользователя API
   blockedUser(AuthId: number): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('UsersManager', 'ChangeActivity', {AuthId}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.ChangeActivity', {AuthId}).then(result => {
         resolve(result.Result);
       }).catch(error => {
         reject(error);
@@ -187,7 +227,7 @@ export class AdminAreaService {
   // Получить список пользователей личного кабинета
   getOperators(): Promise<Operator[]> {
     return new Promise<Operator[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('OperatorsManager', 'GetOperators', {}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.GetAll', {}).then(result => {
         resolve(result.Result.Operators);
       }).catch(error => {
         reject(error);
@@ -198,7 +238,7 @@ export class AdminAreaService {
   // Создать нового пользователя личного кабинета
   createOperator(Operator: Operator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.adapterInfo.sendCommand('OperatorsManager', 'AddOperator', Operator).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.Add', Operator).then(result => {
         resolve(result.Result.Operator);
       }).catch(error => {
         reject(error);
@@ -209,7 +249,10 @@ export class AdminAreaService {
   // Обновить существующего пользователя личного кабинета
   updateOperator(Operator: Operator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.adapterInfo.sendCommand('OperatorsManager', 'UpdateOperator', Operator).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.Update', {
+        Operator: Operator,
+        CreateHistory: true
+      }).then(result => {
         resolve(result.Result.Operator);
       }).catch(error => {
         reject(error);
@@ -220,7 +263,7 @@ export class AdminAreaService {
   // Установить признак блокировки пользователя личного кабинета
   blockedOperator(AuthId: number): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.adapterInfo.sendCommand('OperatorsManager', 'ChangeActivity', {AuthId}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.ChangeActivity', {AuthId}).then(result => {
         resolve(result.Result);
       }).catch(error => {
         reject(error);
@@ -235,7 +278,7 @@ export class AdminAreaService {
   // Получить список терминалов
   getTerminals(): Promise<Terminal[]> {
     return new Promise<Terminal[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('TerminalsManager', 'GetAllTerminals', {}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.GetAll', {}).then(result => {
         resolve(result.Result.Terminals);
       }).catch(error => {
         reject(error);
@@ -246,7 +289,7 @@ export class AdminAreaService {
   // Создать новый терминал
   createTerminal(Terminal: Terminal): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
-      this.adapterInfo.sendCommand('TerminalsManager', 'AddTerminal', Terminal).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.Add', Terminal).then(result => {
         resolve(result.Result.Terminal);
       }).catch(error => {
         reject(error);
@@ -257,7 +300,10 @@ export class AdminAreaService {
   // Обновить существующий терминал
   updateTerminal(Terminal: Terminal): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
-      this.adapterInfo.sendCommand('TerminalsManager', 'UpdateTerminal', Terminal).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.Update', {
+        Terminal: Terminal,
+        CreateHistory: true
+      }).then(result => {
         resolve(result.Result.Terminal);
       }).catch(error => {
         reject(error);
@@ -268,7 +314,7 @@ export class AdminAreaService {
   // Установить признак блокировки терминала
   blockedTerminal(TerminalId: number): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
-      this.adapterInfo.sendCommand('TerminalsManager', 'ChangeActivity', {TerminalId}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.ChangeActivity', {TerminalId}).then(result => {
         resolve(result.Result);
       }).catch(error => {
         reject(error);

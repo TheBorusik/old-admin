@@ -75,7 +75,7 @@ export class AdapterInfoService {
         CommandBody: JSON.stringify(Body, null, 2),
         AdapterName: "eve",
         AdapterType: Name,
-        CommandName: Name + '.' + Command,
+        CommandName: Command,
         CreateNewSession: false,
         Level: "BACK",
         SessionFields: new Array<{}>()
