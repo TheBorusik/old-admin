@@ -32,7 +32,7 @@ export class RateFactoryService {
   // Получить список типов комиссий
   getFeeType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('RateFactory', 'GetFeeType', {}).then(result => {
+      this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetFeeType', {}).then(result => {
         resolve(result.Result.Items);
       }).catch(error => {
         reject(error);
@@ -43,7 +43,7 @@ export class RateFactoryService {
   // Получить список типов операций
   getOperationType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('RateFactory', 'GetOperType', {}).then(result => {
+      this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetOperType', {}).then(result => {
         resolve(result.Result.Items);
       }).catch(error => {
         reject(error);
@@ -54,7 +54,7 @@ export class RateFactoryService {
   // Получить список типов каналов
   getChannelType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('RateFactory', 'GetChannelType', {}).then(result => {
+      this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetChannelType', {}).then(result => {
         resolve(result.Result.Items);
       }).catch(error => {
         reject(error);
@@ -65,7 +65,7 @@ export class RateFactoryService {
   // Получить список шлюзов
   getGateType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('RateFactory', 'GetGateType', {}).then(result => {
+      this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetGateType', {}).then(result => {
         resolve(result.Result.Items);
       }).catch(error => {
         reject(error);
@@ -76,7 +76,7 @@ export class RateFactoryService {
   // Получить список платежных систем
   getPaymentSystemType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('RateFactory', 'GetPaymentSystemType', {}).then(result => {
+      this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetPaymentSystemType', {}).then(result => {
         resolve(result.Result.Items);
       }).catch(error => {
         reject(error);
@@ -87,7 +87,7 @@ export class RateFactoryService {
   // Получить список процессоров
   getProcessors(): Promise<Processor[]> {
     return new Promise<Processor[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('RateFactory', 'GetRateProcessor', {}).then(result => {
+      this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetRateProcessor', {}).then(result => {
         resolve(result.Result.Items);
       }).catch(error => {
         reject(error);
