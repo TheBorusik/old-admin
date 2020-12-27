@@ -117,8 +117,8 @@ export class AdminAreaService {
   // Получить список пользователей мерчанта
   getMerchantUsers(MercId: number): Promise<User[]> {
     return new Promise<User[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.GetMerchantUsers', {MercId}).then(result => {
-        resolve(result.Result.Users);
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.GetMerchantAuths', {MercId}).then(result => {
+        resolve(result.Result.Auths);
       }).catch(error => {
         reject(error);
       });
@@ -179,8 +179,8 @@ export class AdminAreaService {
   // Получить список пользователей API
   getUsers(): Promise<User[]> {
     return new Promise<User[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.GetAll', {}).then(result => {
-        resolve(result.Result.Users);
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.GetAll', {}).then(result => {
+        resolve(result.Result.Auths);
       }).catch(error => {
         reject(error);
       });
@@ -190,8 +190,8 @@ export class AdminAreaService {
   // Создать нового пользователя API
   createUser(User: User): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.Add', User).then(result => {
-        resolve(result.Result.User);
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.Add', User).then(result => {
+        resolve(result.Result.Auth);
       }).catch(error => {
         reject(error);
       });
@@ -201,8 +201,8 @@ export class AdminAreaService {
   // Обновить существующего пользователя API
   updateUser(User: User): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.Update', {User: User, CreateHistory: true}).then(result => {
-        resolve(result.Result.User);
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.Update', {User: User, CreateHistory: true}).then(result => {
+        resolve(result.Result.Auth);
       }).catch(error => {
         reject(error);
       });
@@ -212,7 +212,7 @@ export class AdminAreaService {
   // Установить признак блокировки пользователя API
   blockedUser(AuthId: number): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Users.ChangeActivity', {AuthId}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.ChangeActivity', {AuthId}).then(result => {
         resolve(result.Result);
       }).catch(error => {
         reject(error);
