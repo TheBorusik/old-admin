@@ -54,9 +54,9 @@
         <!-- Company Column -->
         <ng-container matColumnDef="Company">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Company</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Company']}}"
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Company']}} (Eng: {{element['CompanyEng']}})"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Company']}}
+              matTooltipPosition="left"> {{element['Company']? element['Company'] : element['CompanyEng']}}
           </td>
         </ng-container>
         <!-- AgreementNumber Column -->
@@ -80,7 +80,7 @@
         <!-- License Column -->
         <ng-container matColumnDef="License">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>License/INN</th>
-          <td *matCellDef="let element" mat-cell [matTooltip]="element['INN']? element['INN']: element['License']"
+          <td *matCellDef="let element" mat-cell [matTooltip]="element['INN']? element['INN'] : element['License']"
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left">{{element['INN'] ? element['INN'] : element['License']}}</td>
         </ng-container>

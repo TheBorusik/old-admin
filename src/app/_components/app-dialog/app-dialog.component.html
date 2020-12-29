@@ -355,14 +355,9 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Gate</mat-label>
-      <label for="Gate"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Gate"
-             formControlName="Gate"
-             id="Gate"
-             matInput>
+      <mat-select formControlName="Gate" id="Gate">
+        <mat-option *ngFor="let Gate of GateTypes" [value]="Gate.Name">{{Gate.Name}}</mat-option>
+      </mat-select>
       <mat-error *ngIf="Terminal.get('Gate').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -373,14 +368,11 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Currency</mat-label>
-      <label for="Currency"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Currency"
-             formControlName="Currency"
-             id="Currency"
-             matInput>
+      <mat-select formControlName="Currency" id="Currency">
+        <mat-option value="RUB">RUB</mat-option>
+        <mat-option value="USD">USD</mat-option>
+        <mat-option value="EUR">EUR</mat-option>
+      </mat-select>
       <mat-error *ngIf="Terminal.get('Currency').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -481,7 +473,7 @@
   </section>
   <span class="code-title">
       Additional Data:
-    </span>
+  </span>
   <div class="code-mirror">
     <ngx-codemirror #AdditionalData
                     [options]="{

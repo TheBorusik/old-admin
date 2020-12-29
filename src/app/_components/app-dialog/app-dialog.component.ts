@@ -3,6 +3,7 @@ import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {Type} from '../../_services/rate-factory/rate-factory.service';
 
 @Component({
   selector: 'app-app-dialog',
@@ -21,6 +22,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   InputRequestTow: FormGroup;
   Merchant: FormGroup;
   Terminal: FormGroup;
+  GateTypes: Type[];
   User: FormGroup;
   Operator: FormGroup;
   InputRequest: string;

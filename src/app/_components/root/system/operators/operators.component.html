@@ -57,6 +57,20 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left">{{element['Name']}} {{element['Surname']}}</td>
         </ng-container>
+        <!-- Created Column -->
+        <ng-container matColumnDef="Created">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Created</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Created']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Created']}} </td>
+        </ng-container>
+        <!-- Updated Column -->
+        <ng-container matColumnDef="Updated">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Updated</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Updated']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Updated']}} </td>
+        </ng-container>
         <!-- AdditionalData Column -->
         <ng-container matColumnDef="AdditionalData">
           <th *matHeaderCellDef mat-header-cell>Additional Data</th>

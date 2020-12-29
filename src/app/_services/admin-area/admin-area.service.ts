@@ -5,72 +5,78 @@ import {AdapterInfoService} from '../adapter-info/adapter-info.service';
 
 export interface SendCommandPayload {
   SessionFields: [{
-    Name: string,
-    Value: string
+    Name: string;
+    Value: string;
   }],
-  CreateNewSession: boolean,
-  Level: string,
-  CommandName: string,
-  CommandBody: string,
-  AdapterName: string,
-  AdapterType: string,
+  CreateNewSession: boolean;
+  Level: string;
+  CommandName: string;
+  CommandBody: string;
+  AdapterName: string;
+  AdapterType: string;
 }
 
 export interface Merchant {
-  MercId: number,
-  Name: string,
-  Company: string,
-  CompanyEng: string,
-  AgreementNumber: string,
-  AgreementDate: string,
-  INN: string,
-  OKPP: string,
-  OGRN: string,
-  License: string,
-  DirectorName: string,
-  DirectorSurname: string,
-  Phone: string,
-  Email: string,
-  Enabled: boolean,
-  AdditionalInfo: string,
-  Created: string,
-  Updated: string,
-  ViewAgreementDate?: string
+  MercId: number;
+  Name: string;
+  Company: string;
+  CompanyEng: string;
+  AgreementNumber: string;
+  AgreementDate: string;
+  INN: string;
+  OKPP: string;
+  OGRN: string;
+  License: string;
+  DirectorName: string;
+  DirectorSurname: string;
+  Phone: string;
+  Email: string;
+  Enabled: boolean;
+  AdditionalInfo: string;
+  Created: string;
+  Updated: string;
+  ViewAgreementDate?: string;
 }
 
 export interface User {
-  Name: string,
-  AuthId: number,
-  MercId: number
-  Enabled: boolean,
-  EcomAllowed: boolean,
-  HybridAllowed: boolean,
-  AdditionalData: string
+  Name: string;
+  AuthId: number;
+  MercId: number;
+  Enabled: boolean;
+  EcomAllowed: boolean;
+  HybridAllowed: boolean;
+  AdditionalData: string;
+  Created: string;
+  Updated: string;
 }
 
 export interface Operator {
-  AuthId: number,
-  MercId: number,
-  Name: string,
-  Surname: string,
-  Enabled: boolean,
-  AdditionalData: string
+  AuthId: number;
+  MercId: number;
+  Name: string;
+  Surname: string;
+  Enabled: boolean;
+  AdditionalData: string;
+  Created: string;
+  Updated: string;
 }
 
 export interface Terminal {
-  TerminalId: number,
-  Name: string,
-  Created: string,
-  Updated: string,
-  Gate: string,
-  Currency: string,
-  Settings: string,
-  Enabled: boolean
+  TerminalId: number;
+  Name: string;
+  Created: string;
+  Updated: string;
+  Gate: string;
+  Currency: string;
+  Settings: string;
+  Enabled: boolean;
 }
 
 export interface UserSetting {
+  SettingId: number;
+  Name: string;
   AuthId: number;
-  GateTerminalId: number;
+  TerminalId: number;
   Mps: string;
   Channel: string;
   OperType: string;
@@ -80,7 +86,9 @@ export interface UserSetting {
   OnlineP2PEnabled: boolean;
   OnlineDirectEnabled: boolean;
   AdditionalData: string;
-  Name: string;
+  Enabled: boolean;
+  Created: string;
+  Updated: string;
 }
 
 @Injectable({
@@ -95,8 +103,10 @@ export class AdminAreaService {
   public SYSTEM_TERMINALS_DATA: Terminal[] = [];
 
   public MerchantDetail: Merchant;
+  public UserDetail: User;
   public MerchantUsers = new Array<User>();
   public MerchantOperators = new Array<Operator>();
+  public UserSettings = new Array<UserSetting>();
 
   constructor(private ws: WebSocketService, public app: AppService, private adapterInfo: AdapterInfoService) {
   }
@@ -109,7 +119,7 @@ export class AdminAreaService {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.GetAll', {}).then(result => {
         resolve(result.Result.Merchants);
       }).catch(error => {
-        reject(error);
+        reject(error.Error.Message);
       });
     });
   }
@@ -120,7 +130,7 @@ export class AdminAreaService {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.GetMerchantAuths', {MercId}).then(result => {
         resolve(result.Result.Auths);
       }).catch(error => {
-        reject(error);
+        reject(error.Error.Message);
       });
     });
   }
@@ -131,7 +141,7 @@ export class AdminAreaService {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.GetMerchantOperators', {MercId}).then(result => {
         resolve(result.Result.Operators);
       }).catch(error => {
-        reject(error);
+        reject(error.Error.Message);
       });
     });
   }
@@ -142,7 +152,7 @@ export class AdminAreaService {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.Add', Merchant).then(result => {
         resolve(result.Result.Merchant);
       }).catch(error => {
-        reject(error);
+        reject(error.Error.Message);
       });
     });
   }
@@ -156,7 +166,7 @@ export class AdminAreaService {
       }).then(result => {
         resolve(result.Result.Merchant);
       }).catch(error => {
-        reject(error);
+        reject(error.Error.Message);
       });
     });
   }
@@ -167,7 +177,7 @@ export class AdminAreaService {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.ChangeActivity', {MercId}).then(result => {
         resolve(result.Result);
       }).catch(error => {
-        reject(error);
+        reject(error.Error.Message);
       });
     });
   }
@@ -182,7 +192,7 @@ export class AdminAreaService {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.GetAll', {}).then(result => {
         resolve(result.Result.Auths);
       }).catch(error => {
-        reject(error);
+        reject(error.Error.Message);
       });
     });
   }
@@ -193,7 +203,7 @@ export class AdminAreaService {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.Add', User).then(result => {
         resolve(result.Result.Auth);
       }).catch(error => {
-        reject(error);
+        reject(error.Error.Message);
       });
     });
   }
@@ -201,10 +211,10 @@ export class AdminAreaService {
   // Обновить существующего пользователя API
   updateUser(User: User): Promise<User> {
     return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.Update', {User: User, CreateHistory: true}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.Update', {Auth: User, CreateHistory: true}).then(result => {
         resolve(result.Result.Auth);
       }).catch(error => {
-        reject(error);
+        reject(error.Error.Message);
       });
     });
   }
@@ -213,6 +223,65 @@ export class AdminAreaService {
   blockedUser(AuthId: number): Promise<User> {
     return new Promise<User>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.ChangeActivity', {AuthId}).then(result => {
+        resolve(result.Result);
+      }).catch(error => {
+        reject(error.Error.Message);
+      });
+    });
+  }
+
+  // endregion
+
+  // region Settings
+
+  // Получить список пользователей API
+  getAllSettings(): Promise<UserSetting[]> {
+    return new Promise<UserSetting[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Setting.GetAll', {}).then(result => {
+        resolve(result.Result.Auths);
+      }).catch(error => {
+        reject(error.Error.Message);
+      });
+    });
+  }
+
+  // Получить список пользователей мерчанта
+  getUserSettings(AuthId: number): Promise<UserSetting[]> {
+    return new Promise<UserSetting[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAuthSettings', {AuthId}).then(result => {
+        resolve(result.Result.Settings);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Создать нового пользователя API
+  createSetting(UserSetting: UserSetting): Promise<UserSetting> {
+    return new Promise<UserSetting>((resolve, reject) => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Setting.Add', UserSetting).then(result => {
+        resolve(result.Result.Setting);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Обновить существующего пользователя API
+  updateSetting(UserSetting: UserSetting): Promise<UserSetting> {
+    return new Promise<UserSetting>((resolve, reject) => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Setting.Update', {Setting: UserSetting, CreateHistory: true}).then(result => {
+        resolve(result.Result.Setting);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Установить признак блокировки пользователя API
+  blockedSetting(SettingId: number): Promise<UserSetting> {
+    return new Promise<UserSetting>((resolve, reject) => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Setting.ChangeActivity', {SettingId}).then(result => {
         resolve(result.Result);
       }).catch(error => {
         reject(error);

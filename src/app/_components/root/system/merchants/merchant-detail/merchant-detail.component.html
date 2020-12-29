@@ -1,4 +1,4 @@
-<div *ngIf="admin.MerchantDetail" class="route-component">
+<div *ngIf="admin.MerchantDetail && !admin.UserDetail" class="route-component">
   <div class="component-action">
     <button (click)="goBack()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
@@ -11,14 +11,14 @@
     </h1>
     <span class="delimiter"></span>
   </div>
-    <mat-accordion>
+  <mat-accordion>
     <mat-expansion-panel>
       <mat-expansion-panel-header>
         <mat-panel-title>
-          Detail data
+          Merchant detail data
         </mat-panel-title>
         <mat-panel-description>
-<!--          {{admin.MerchantDetail.CompanyEng}}-->
+          <!--          {{admin.MerchantDetail.CompanyEng}}-->
         </mat-panel-description>
       </mat-expansion-panel-header>
       <form [formGroup]="Merchant" class="form">
@@ -271,7 +271,7 @@
   </mat-accordion>
   <mat-tab-group animationDuration="500ms" color="primary">
     <mat-tab label="Users">
-      <div class="secondary-router">
+      <div class="secondary-router" *ngIf="userDataSource.data">
         <div class="tab-action">
           <mat-form-field appearance="fill" class="field" color="accent">
             <mat-label>Search User</mat-label>
@@ -341,6 +341,20 @@
                 </section>
               </td>
             </ng-container>
+            <!-- Created Column -->
+            <ng-container matColumnDef="Created">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Created</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Created']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Created']}} </td>
+            </ng-container>
+            <!-- Updated Column -->
+            <ng-container matColumnDef="Updated">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Updated</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Updated']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Updated']}} </td>
+            </ng-container>
             <!-- AdditionalData Column -->
             <ng-container matColumnDef="AdditionalData">
               <th *matHeaderCellDef mat-header-cell>Additional Data</th>
@@ -358,6 +372,13 @@
               <th *matHeaderCellDef mat-header-cell></th>
               <td *matCellDef="let element" mat-cell
                   style="padding-right: 15px; height: 48px; justify-content: flex-end">
+                <button color="primary" (click)="getUserSettings(element)"
+                        mat-icon-button
+                        matTooltip="Settings"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        [disabled]="!element['Enabled']">
+                  <mat-icon>engineering</mat-icon>
+                </button>
                 <button color="primary" (click)="updateUser(element)"
                         mat-icon-button
                         matTooltip="Edit"
@@ -379,7 +400,7 @@
             <tr *matRowDef="let row; columns: userDisplayedColumns;" mat-row>
             </tr>
           </table>
-          <h4 *ngIf="admin.MerchantUsers.length <= 0" class="data-message">No users</h4>
+          <h4 *ngIf="admin.MerchantUsers && admin.MerchantUsers.length <= 0" class="data-message">No users</h4>
           <div class="tab-content-action">
             <span class="delimiter"></span>
             <button (click)="addUser()" class="add-button" color="primary"
@@ -393,7 +414,7 @@
       </div>
     </mat-tab>
     <mat-tab label="Operators">
-      <div class="secondary-router">
+      <div class="secondary-router" *ngIf="operatorDataSource.data">
         <div class="tab-action">
           <mat-form-field appearance="fill" class="field" color="accent">
             <mat-label>Search Operator</mat-label>
@@ -442,6 +463,20 @@
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="left">{{element['Name']}} {{element['Surname']}}</td>
             </ng-container>
+            <!-- Created Column -->
+            <ng-container matColumnDef="Created">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Created</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Created']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Created']}} </td>
+            </ng-container>
+            <!-- Updated Column -->
+            <ng-container matColumnDef="Updated">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Updated</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Updated']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Updated']}} </td>
+            </ng-container>
             <!-- AdditionalData Column -->
             <ng-container matColumnDef="AdditionalData">
               <th *matHeaderCellDef mat-header-cell>Additional Data</th>
@@ -480,7 +515,8 @@
             </tr>
           </table>
 
-          <h4 *ngIf="admin.MerchantOperators.length <= 0" class="data-message">No operators</h4>
+          <h4 *ngIf="admin.MerchantOperators && admin.MerchantOperators.length <= 0" class="data-message">No
+            operators</h4>
           <div class="tab-content-action">
             <span class="delimiter"></span>
             <button (click)="addOperator()" class="add-button" color="primary"
@@ -497,4 +533,5 @@
   <div class="tab-content-action">
   </div>
 </div>
+<router-outlet></router-outlet>
 

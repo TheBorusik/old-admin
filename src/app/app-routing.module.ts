@@ -27,6 +27,7 @@ import {GateTypesComponent} from './_components/root/rate-factory/gate-types/gat
 import {OperationTypesComponent} from './_components/root/rate-factory/operation-types/operation-types.component';
 import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payment-system-types/payment-system-types.component';
 import {MerchantDetailComponent} from './_components/root/system/merchants/merchant-detail/merchant-detail.component';
+import {UserSettingsComponent} from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
 // endregion
 
 const routes: Routes = [
@@ -52,7 +53,12 @@ const routes: Routes = [
             path: 'merchants', component: MerchantsComponent,
             children: [
               {
-                path: ':id', component: MerchantDetailComponent
+                path: ':id', component: MerchantDetailComponent,
+                children: [
+                  {
+                    path: ':id', component: UserSettingsComponent,
+                  }
+                ]
               }
             ]
           },

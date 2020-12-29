@@ -52,7 +52,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
@@ -90,7 +90,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           this.dataSource.sort = this.sort;
           this.message = null;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }
     });
@@ -146,7 +146,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           });
           this.message = null;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }
     });
@@ -158,14 +158,13 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       Merchant.Enabled = resolve.Enabled;
     }).catch(reject => {
       Merchant.Enabled = enabled;
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
   getMerchantDetail(Merchant: Merchant) {
     this.admin.MerchantDetail = Merchant;
     this.app.navigate('home/system/merchants/' + Merchant.MercId);
-
   }
 
   applyFilter(event: Event) {

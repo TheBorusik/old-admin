@@ -64,6 +64,7 @@ import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payme
 import {RateConfigureComponent} from './_components/root/rate-factory/rate-configure/rate-configure.component';
 import {RateProcessorsComponent} from './_components/root/rate-factory/rate-processors/rate-processors.component';
 import { MerchantDetailComponent } from './_components/root/system/merchants/merchant-detail/merchant-detail.component';
+import { UserSettingsComponent } from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
 
 @NgModule({
   declarations: [
@@ -97,7 +98,8 @@ import { MerchantDetailComponent } from './_components/root/system/merchants/mer
     PaymentSystemTypesComponent,
     RateConfigureComponent,
     RateProcessorsComponent,
-    MerchantDetailComponent
+    MerchantDetailComponent,
+    UserSettingsComponent
   ],
   imports: [
     BrowserModule,

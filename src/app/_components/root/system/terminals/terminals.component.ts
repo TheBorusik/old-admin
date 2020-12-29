@@ -3,6 +3,7 @@ import {AdminAreaService, Terminal} from '../../../../_services/admin-area/admin
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
+import {RateFactoryService} from '../../../../_services/rate-factory/rate-factory.service';
 
 @Component({
   selector: 'app-terminals',
@@ -16,7 +17,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService) {
+  constructor(public app: AppService, public admin: AdminAreaService, private rateFactory: RateFactoryService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'terminals';
   }
@@ -52,7 +53,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
@@ -63,6 +64,14 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
         width: '40%',
         Submit: 'Create'
       });
+    dialog.afterOpened().subscribe(() => {
+      this.rateFactory.getGateType().then(resolve => {
+        dialog.componentInstance.GateTypes = resolve;
+        console.log(dialog.componentInstance.GateTypes);
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      });
+    });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const NewTerminal = {
@@ -82,7 +91,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
           this.dataSource.sort = this.sort;
           this.message = null;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }
     });
@@ -96,6 +105,12 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
         Submit: 'Save'
       });
     dialog.afterOpened().subscribe(() => {
+      this.rateFactory.getGateType().then(resolve => {
+        dialog.componentInstance.GateTypes = resolve;
+        console.log(dialog.componentInstance.GateTypes);
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      });
       dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
       dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
       dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
@@ -121,7 +136,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
           });
           this.message = null;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
           this.updateTerminal(updateTerminal);
         });
       }
@@ -134,7 +149,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
       Terminal.Enabled = resolve.Enabled;
     }).catch(reject => {
       Terminal.Enabled = enabled;
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 

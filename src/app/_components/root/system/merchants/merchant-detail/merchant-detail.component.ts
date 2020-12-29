@@ -1,32 +1,53 @@
-import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {AdminAreaService, Merchant, Operator, User} from '../../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
-import {AdapterInfoService} from '../../../../../_services/adapter-info/adapter-info.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {animate, state, style, transition, trigger} from '@angular/animations';
 
 @Component({
   selector: 'app-merchant-detail',
   templateUrl: './merchant-detail.component.html',
-  styleUrls: ['./merchant-detail.component.scss']
+  styleUrls: ['./merchant-detail.component.scss'],
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
 })
-export class MerchantDetailComponent implements OnInit, OnDestroy {
-  userDisplayedColumns: string[] = ['AuthId', 'Name', 'EcomAllowed', 'HybridAllowed', 'AdditionalData', 'Action'];
+export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy {
+  userDisplayedColumns: string[] = ['AuthId', 'Name', 'EcomAllowed', 'HybridAllowed', 'Created', 'Updated', 'AdditionalData', 'Action'];
   userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
-  operatorDisplayedColumns: string[] = ['AuthId', 'Name', 'AdditionalData', 'Action'];
+  operatorDisplayedColumns: string[] = ['AuthId', 'Name', 'Created', 'Updated', 'AdditionalData', 'Action'];
   operatorDataSource = new MatTableDataSource<Operator>(this.admin.MerchantOperators);
-
+  expandedElement: User | null;
   Merchant: FormGroup;
   editMerchant: boolean;
+  userSort: MatSort;
+  operatorSort: MatSort;
 
-  @ViewChild('userSort', {static: false}) userSort: MatSort;
-  @ViewChild('operatorSort', {static: false}) operatorSort: MatSort;
+  @ViewChild('userSort', {static: false}) set sortUsers(userSort: MatSort) {
+    this.userSort = userSort;
+    // this.userSort.direction = 'asc';
+    // this.userSort.active = 'AuthId';
+    // this.userDataSource.sort = this.userSort;
+  }
 
-  constructor(private formBuilder: FormBuilder, public admin: AdminAreaService, public app: AppService, public adapterInfo: AdapterInfoService) {
+  @ViewChild('operatorSort', {static: false}) set sortOperators(operatorSort: MatSort) {
+    this.operatorSort = operatorSort;
+    // this.operatorSort.direction = 'asc';
+    // this.operatorSort.active = 'AuthId';
+    // this.operatorDataSource.sort = this.operatorSort;
+  }
+
+  constructor(private formBuilder: FormBuilder, public admin: AdminAreaService, public app: AppService) {
   }
 
   ngOnInit(): void {
+    this.admin.UserDetail = null;
     if (this.admin.MerchantDetail) {
       this.getUsersByMerchant(this.admin.MerchantDetail.MercId);
       this.getOperatorsByMerchant(this.admin.MerchantDetail.MercId);
@@ -49,6 +70,21 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  ngAfterViewInit() {
+    setTimeout(() => {
+      if (this.userSort) {
+        this.userSort.direction = 'asc';
+        this.userSort.active = 'AuthId';
+        this.userDataSource.sort = this.userSort;
+      }
+      if (this.operatorSort) {
+        this.operatorSort.direction = 'asc';
+        this.operatorSort.active = 'AuthId';
+        this.operatorDataSource.sort = this.operatorSort;
+      }
+    }, 100);
+  }
+
   goBack() {
     this.app.navigate('home/system/merchants');
     this.admin.MerchantDetail = null;
@@ -57,30 +93,28 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
   getUsersByMerchant(MercId: number) {
     this.admin.getMerchantUsers(MercId).then(resolve => {
       resolve.forEach(user => {
+        user.Created = new Date(user.Created).toLocaleString();
+        user.Updated = new Date(user.Updated).toLocaleString();
         user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
       });
       this.admin.MerchantUsers = resolve;
       this.userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
-      this.userSort.direction = 'asc';
-      this.userSort.active = 'AuthId';
-      this.userDataSource.sort = this.userSort;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
   getOperatorsByMerchant(MercId: number) {
     this.admin.getMerchantOperators(MercId).then(resolve => {
       resolve.forEach(operator => {
+        operator.Created = new Date(operator.Created).toLocaleString();
+        operator.Updated = new Date(operator.Updated).toLocaleString();
         operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 2);
       });
       this.admin.MerchantOperators = resolve;
       this.operatorDataSource = new MatTableDataSource<Operator>(this.admin.MerchantOperators);
-      this.operatorSort.direction = 'asc';
-      this.operatorSort.active = 'AuthId';
-      this.operatorDataSource.sort = this.operatorSort;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
@@ -106,6 +140,8 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
         } as User;
         this.admin.createUser(NewUser).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.MerchantUsers.push(resolve);
           this.userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
@@ -113,7 +149,7 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
           this.userSort.active = 'AuthId';
           this.userDataSource.sort = this.userSort;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }
     });
@@ -147,14 +183,16 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
         } as User;
         this.admin.updateUser(updateUser).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.MerchantUsers.forEach(item => {
-            if (user.AuthId === item.AuthId) {
-              resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+            if (resolve.AuthId === item.AuthId) {
               Object.assign(item, resolve);
             }
           });
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
           this.updateUser(updateUser);
         });
       }
@@ -167,7 +205,7 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
       User.Enabled = resolve.Enabled;
     }).catch(reject => {
       User.Enabled = enabled;
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
@@ -192,6 +230,8 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
         } as Operator;
         this.admin.createOperator(NewOperator).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.MerchantOperators.push(resolve);
           this.operatorDataSource = new MatTableDataSource<Operator>(this.admin.MerchantOperators);
@@ -199,7 +239,7 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
           this.operatorSort.active = 'AuthId';
           this.operatorDataSource.sort = this.operatorSort;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }
     });
@@ -231,14 +271,16 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
         } as Operator;
         this.admin.updateOperator(updateOperator).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.MerchantOperators.forEach(item => {
             if (operator.AuthId === item.AuthId) {
-              resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
               Object.assign(item, resolve);
             }
           });
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
           this.updateOperator(updateOperator);
         });
       }
@@ -251,7 +293,7 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
       Operator.Enabled = resolve.Enabled;
     }).catch(reject => {
       Operator.Enabled = enabled;
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
@@ -293,8 +335,13 @@ export class MerchantDetailComponent implements OnInit, OnDestroy {
         }
       });
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
+  }
+
+  getUserSettings(User: User) {
+    this.admin.UserDetail = User;
+    this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/user_' + User.AuthId);
   }
 
   applyFilter(event: Event, type: string) {

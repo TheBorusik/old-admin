@@ -10,7 +10,7 @@ import {MatTableDataSource} from '@angular/material/table';
   styleUrls: ['./operators.component.scss']
 })
 export class OperatorsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['AuthId', 'MercId', 'Name', 'AdditionalData', 'Action'];
+  displayedColumns: string[] = ['AuthId', 'MercId', 'Name', 'Created', 'Updated', 'AdditionalData', 'Action'];
   dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_OPERATORS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -39,6 +39,8 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Operators...';
     this.admin.getOperators().then(resolve => {
       resolve.forEach(operator => {
+        operator.Created = new Date(operator.Created).toLocaleString();
+        operator.Updated = new Date(operator.Updated).toLocaleString();
         operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 2);
       });
       this.admin.SYSTEM_OPERATORS_DATA = resolve;
@@ -48,7 +50,7 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
@@ -69,6 +71,8 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
         } as Operator;
         this.admin.createOperator(NewOperator).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.SYSTEM_OPERATORS_DATA.push(resolve);
           this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_OPERATORS_DATA);
@@ -77,7 +81,7 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
           this.dataSource.sort = this.sort;
           this.message = null;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }
     });
@@ -107,15 +111,17 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
         } as Operator;
         this.admin.updateOperator(updateOperator).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.SYSTEM_OPERATORS_DATA.forEach(item => {
             if (operator.AuthId === item.AuthId) {
-              resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
               Object.assign(item, resolve);
             }
           });
           this.message = null;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
           this.updateOperator(updateOperator);
         });
       }
@@ -128,7 +134,7 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
       Operator.Enabled = resolve.Enabled;
     }).catch(reject => {
       Operator.Enabled = enabled;
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 

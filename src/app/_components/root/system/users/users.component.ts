@@ -10,7 +10,7 @@ import {AppService} from '../../../../_services/app/app.service';
   styleUrls: ['./users.component.scss']
 })
 export class UsersComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['AuthId', 'MercId', 'Name', 'EcomAllowed', 'HybridAllowed', 'AdditionalData', 'Action'];
+  displayedColumns: string[] = ['AuthId', 'Name', 'EcomAllowed', 'HybridAllowed', 'Created', 'Updated', 'AdditionalData', 'Action'];
   dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -41,6 +41,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Users...';
     this.admin.getUsers().then(resolve => {
       resolve.forEach(user => {
+        user.Created = new Date(user.Created).toLocaleString();
+        user.Updated = new Date(user.Updated).toLocaleString();
         user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
       });
       this.admin.SYSTEM_USERS_DATA = resolve;
@@ -50,7 +52,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
@@ -72,6 +74,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
         } as User;
         this.admin.createUser(NewUser).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.SYSTEM_USERS_DATA.push(resolve);
           this.dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);
@@ -80,7 +84,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
           this.dataSource.sort = this.sort;
           this.message = null;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }
     });
@@ -112,15 +116,17 @@ export class UsersComponent implements OnInit, AfterViewInit {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
         } as User;
         this.admin.updateUser(updateUser).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.SYSTEM_USERS_DATA.forEach(item => {
             if (user.AuthId === item.AuthId) {
-              resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
               Object.assign(item, resolve);
             }
           });
           this.message = null;
         }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
           this.updateUser(updateUser);
         });
       }
@@ -133,7 +139,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       User.Enabled = resolve.Enabled;
     }).catch(reject => {
       User.Enabled = enabled;
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 

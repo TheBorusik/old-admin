@@ -1,0 +1,270 @@
+<div *ngIf="admin.UserDetail" class="route-component">
+  <div class="component-action">
+    <button (click)="goBack()" mat-button>
+      <mat-icon>arrow_back_ios</mat-icon>
+      Merchants - Merchant ID {{admin.MerchantDetail.MercId}}
+    </button>
+  </div>
+  <div class="component-action">
+    <h1 class="component-title">
+      User Settings - {{admin.UserDetail.AuthId}}
+    </h1>
+    <span class="delimiter"></span>
+  </div>
+  <mat-accordion>
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          User detail data
+        </mat-panel-title>
+        <mat-panel-description>
+          <!--          {{admin.MerchantDetail.CompanyEng}}-->
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+
+      <form [formGroup]="User" class="form">
+        <mat-form-field (click)="validation()" appearance="standard" class="field"
+                        color="accent">
+          <mat-label>Name</mat-label>
+          <label for="UserName"></label>
+          <input (keyup)="validation()"
+                 (paste)="validation()"
+                 autocapitalize="off"
+                 autocomplete="Name"
+                 formControlName="Name"
+                 id="UserName"
+                 matInput>
+          <mat-error *ngIf="User.get('Name').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="User.get('Name').hasError('invalid')">
+            {{User.get('Name').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <div class="field-container">
+          <mat-form-field (click)="validation()" appearance="standard" class="field"
+                          color="accent">
+            <mat-label>Auth ID</mat-label>
+            <label for="AuthId"></label>
+            <input (keyup)="validation()"
+                   (paste)="validation()"
+                   autocapitalize="off"
+                   autocomplete="AuthId"
+                   formControlName="AuthId"
+                   id="AuthId"
+                   matInput>
+            <mat-error *ngIf="User.get('AuthId').hasError('required')">
+              Field is <strong>required</strong>
+            </mat-error>
+            <mat-error *ngIf="User.get('AuthId').hasError('invalid')">
+              {{User.get('AuthId').errors['invalid']}}
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field (click)="validation()" appearance="standard" class="field"
+                          color="accent">
+            <mat-label>Merchant ID</mat-label>
+            <label for="MercId"></label>
+            <input (keyup)="validation()"
+                   (paste)="validation()"
+                   autocapitalize="off"
+                   autocomplete="MercId"
+                   formControlName="MercId"
+                   id="MercId"
+                   matInput>
+            <mat-error *ngIf="User.get('MercId').hasError('required')">
+              Field is <strong>required</strong>
+            </mat-error>
+            <mat-error *ngIf="User.get('MercId').hasError('invalid')">
+              {{User.get('MercId').errors['invalid']}}
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <section class="checkbox-container">
+          <mat-checkbox class="checkbox" formControlName="EcomAllowed">Ecom Allowed</mat-checkbox>
+          <mat-checkbox class="checkbox" formControlName="HybridAllowed">Hybrid Allowed</mat-checkbox>
+        </section>
+        <span class="code-title">
+      Additional Data:
+        </span>
+        <div class="code-mirror">
+          <ngx-codemirror #AdditionalData
+                          [options]="{
+                      theme: 'material',
+                      mode: {name: 'javascript', jsonld: true},
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      readOnly: !editUser
+                    }">
+          </ngx-codemirror>
+        </div>
+      </form>
+      <mat-action-row>
+        <button *ngIf="!editUser" (click)="edit()" mat-button>
+          <mat-icon>border_color</mat-icon>
+          Edit
+        </button>
+        <button *ngIf="editUser" (click)="save()" mat-button>
+          <mat-icon>save</mat-icon>
+          Save
+        </button>
+      </mat-action-row>
+    </mat-expansion-panel>
+  </mat-accordion>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Setting</mat-label>
+      <label for="searchWfm"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event, 'setting')"
+             [disabled]="userSettingSource.data.length <= 0"
+             autocapitalize="off"
+             autocomplete="search"
+             id="searchWfm"
+             matInput>
+    </mat-form-field>
+    <button
+      (click)="this.app.exportAsExcelFile(userSettingSource.data, 'User Settings - ' + admin.UserDetail.AuthId)"
+      [disabled]="userSettingSource.data.length <= 0"
+      class="export-button"
+      mat-button>
+      <img alt="" src="assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="table-wrapper">
+    <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                   [showFirstLastButtons]="true"
+                   style="height: 0; display: none;">
+    </mat-paginator>
+    <table [dataSource]="userSettingSource" mat-table #userSetting="matSort" matSort multiTemplateDataRows>
+      <!-- SettingId Column -->
+      <ng-container matColumnDef="SettingId">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Setting ID</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['SettingId']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['SettingId']}} </td>
+      </ng-container>
+      <!-- Name Column -->
+      <ng-container matColumnDef="Name">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Name']}} </td>
+      </ng-container>
+      <!-- TerminalId Column -->
+      <ng-container matColumnDef="TerminalId">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Terminal ID</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['TerminalId']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['TerminalId']}} </td>
+      </ng-container>
+      <!-- Mps Column -->
+      <ng-container matColumnDef="Mps">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>MPS</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Mps']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Mps']}} </td>
+      </ng-container>
+      <!-- Channel Column -->
+      <ng-container matColumnDef="Channel">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Channel</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Channel']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Channel']}} </td>
+      </ng-container>
+      <!-- OperType Column -->
+      <ng-container matColumnDef="OperType">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['OperType']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['OperType']}} </td>
+      </ng-container>
+      <!-- Currency Column -->
+      <ng-container matColumnDef="Currency">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Currency</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Currency']}} </td>
+      </ng-container>
+      <!-- Account Column -->
+      <ng-container matColumnDef="Account">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Account</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Account']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Account']}} </td>
+      </ng-container>
+      <!-- Created Column -->
+      <ng-container matColumnDef="Created">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Created</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Created']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Created']}} </td>
+      </ng-container>
+      <!-- Updated Column -->
+      <ng-container matColumnDef="Updated">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Updated</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Updated']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Updated']}} </td>
+      </ng-container>
+      <!-- AdditionalData Column -->
+      <ng-container matColumnDef="AdditionalData">
+        <th *matHeaderCellDef mat-header-cell>Additional Data</th>
+        <td *matCellDef="let element" mat-cell>
+          <button
+            (click)="app.showContext(element['AdditionalData'], 'Auth ID: ' + element['AuthId'], 'Additional Data')"
+            class="border-button" style="width: 100%"
+            mat-button>
+            <mat-icon>settings_ethernet</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <!-- Action Column -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell></th>
+        <td *matCellDef="let element" mat-cell
+            style="padding-right: 15px; height: 48px; justify-content: flex-end">
+          <button color="primary" (click)="getCommission(element)"
+                  mat-icon-button
+                  matTooltip="Commission"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  [disabled]="!element['Enabled']">
+            <mat-icon>eco</mat-icon>
+          </button>
+          <button color="primary" (click)="updateSetting(element)"
+                  mat-icon-button
+                  matTooltip="Edit"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  [disabled]="!element['Enabled']">
+            <mat-icon>border_color</mat-icon>
+          </button>
+          <section>
+            <mat-slide-toggle (toggleChange)="blockSetting(element)"
+                              [(ngModel)]="element['Enabled']"
+                              [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                              matTooltipClass="full-content-tooltip primary-tooltip"
+                              color="accent">
+            </mat-slide-toggle>
+          </section>
+        </td>
+      </ng-container>
+      <tr *matHeaderRowDef="userSettingDisplayedColumns" mat-header-row></tr>
+      <tr *matRowDef="let row; columns: userSettingDisplayedColumns;" mat-row>
+      </tr>
+    </table>
+    <h4 *ngIf="admin.UserSettings && admin.UserSettings.length <= 0" class="data-message">No settings</h4>
+    <div class="tab-content-action">
+      <span class="delimiter"></span>
+      <button (click)="addSetting()" class="add-button" color="primary"
+              mat-fab
+              matTooltip="Add Setting"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+  </div>
+  <div class="tab-content-action">
+  </div>
+</div>
