@@ -221,8 +221,8 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getCommission(Setting: UserSetting) {
     this.admin.SettingDetail = Setting;
-    this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/user_setting/' +
-      this.admin.UserDetail.AuthId + '/rates/' + Setting.SettingId);
+    this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/users/' +
+      this.admin.UserDetail.AuthId + '/settings/' + Setting.SettingId);
   }
 
   applyFilter(event: Event, type: string) {

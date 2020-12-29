@@ -57,9 +57,9 @@ const routes: Routes = [
                 path: ':id', component: MerchantDetailComponent,
                 children: [
                   {
-                    path: 'user_setting/:id', component: UserSettingsComponent,
+                    path: 'users/:id', component: UserSettingsComponent,
                     children: [{
-                      path: 'rates/:id', component: SettingRatesComponent
+                      path: 'settings/:id', component: SettingRatesComponent
                     }]
                   }
                 ]

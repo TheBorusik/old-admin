@@ -75,7 +75,7 @@ export class SettingRatesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   goBack() {
-    this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/user_setting/' + this.admin.UserDetail.AuthId);
+    this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/users/' + this.admin.UserDetail.AuthId);
     this.admin.SettingDetail = null;
   }
 
