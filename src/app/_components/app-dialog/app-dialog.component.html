@@ -602,6 +602,210 @@
   </div>
 </form>
 
+<form *ngIf="type === 'Settings'" [formGroup]="Settings" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+<!--                    color="accent">-->
+<!--      <mat-label>Setting ID</mat-label>-->
+<!--      <label for="SettingId"></label>-->
+<!--      <input (keyup)="validation()"-->
+<!--             (paste)="validation()"-->
+<!--             autocapitalize="off"-->
+<!--             autocomplete="SettingId"-->
+<!--             formControlName="SettingId"-->
+<!--             id="SettingId"-->
+<!--             matInput>-->
+<!--      <mat-error *ngIf="Settings.get('SettingId').hasError('required')">-->
+<!--        Field is <strong>required</strong>-->
+<!--      </mat-error>-->
+<!--      <mat-error *ngIf="Settings.get('SettingId').hasError('invalid')">-->
+<!--        {{Settings.get('SettingId').errors['invalid']}}-->
+<!--      </mat-error>-->
+<!--    </mat-form-field>-->
+
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <label for="SettingName"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             id="SettingName"
+             matInput>
+      <mat-error *ngIf="Settings.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('Name').hasError('invalid')">
+        {{Settings.get('Name').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Auth ID</mat-label>
+      <label for="SettingAuthId"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="AuthId"
+             formControlName="AuthId"
+             id="SettingAuthId"
+             matInput>
+      <mat-error *ngIf="Settings.get('AuthId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('AuthId').hasError('invalid')">
+        {{Settings.get('AuthId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Terminal ID</mat-label>
+      <label for="SettingTerminalId"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="TerminalId"
+             formControlName="TerminalId"
+             id="SettingTerminalId"
+             matInput>
+      <mat-error *ngIf="Settings.get('TerminalId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('TerminalId').hasError('invalid')">
+        {{Settings.get('TerminalId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>MPS</mat-label>
+      <label for="Mps"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Mps"
+             formControlName="Mps"
+             id="Mps"
+             matInput>
+      <mat-error *ngIf="Settings.get('Mps').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('Mps').hasError('invalid')">
+        {{Settings.get('Mps').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Channel</mat-label>
+      <label for="Channel"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Channel"
+             formControlName="Channel"
+             id="Channel"
+             matInput>
+      <mat-error *ngIf="Settings.get('Channel').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('Channel').hasError('invalid')">
+        {{Settings.get('Channel').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>OperType</mat-label>
+      <label for="OperType"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="OperType"
+             formControlName="OperType"
+             id="OperType"
+             matInput>
+      <mat-error *ngIf="Settings.get('OperType').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('OperType').hasError('invalid')">
+        {{Settings.get('OperType').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Currency</mat-label>
+      <label for="SettingCurrency"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Currency"
+             formControlName="Currency"
+             id="SettingCurrency"
+             matInput>
+      <mat-error *ngIf="Settings.get('Currency').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('Currency').hasError('invalid')">
+        {{Settings.get('Currency').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Account</mat-label>
+      <label for="Account"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Account"
+             formControlName="Account"
+             id="Account"
+             matInput>
+      <mat-error *ngIf="Settings.get('Account').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('Account').hasError('invalid')">
+        {{Settings.get('Account').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <section class="checkbox-container">
+    <mat-checkbox class="checkbox" formControlName="OnlineEcomEnabled">Online Ecom</mat-checkbox>
+    <mat-checkbox class="checkbox" formControlName="OnlineP2PEnabled">Online P2P</mat-checkbox>
+    <mat-checkbox class="checkbox" formControlName="OnlineDirectEnabled">Online Direct</mat-checkbox>
+  </section>
+  <span class="code-title">
+      Additional Data:
+    </span>
+  <div class="code-mirror">
+    <ngx-codemirror #AdditionalData
+                    [options]="{
+                      theme: 'material',
+                      mode: {name: 'javascript', jsonld: true},
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      readOnly: false
+                    }">
+    </ngx-codemirror>
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <form *ngIf="type === 'SubmitWarn'" class="form">
   <h2 class="form-title">
     <mat-icon class="icon" color="warn">{{icon}}</mat-icon>

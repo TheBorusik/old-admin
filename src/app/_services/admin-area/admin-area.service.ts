@@ -234,10 +234,10 @@ export class AdminAreaService {
 
   // region Settings
 
-  // Получить список пользователей API
+  // Получить список настроек
   getAllSettings(): Promise<UserSetting[]> {
     return new Promise<UserSetting[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Setting.GetAll', {}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAll', {}).then(result => {
         resolve(result.Result.Auths);
       }).catch(error => {
         reject(error.Error.Message);
@@ -245,7 +245,7 @@ export class AdminAreaService {
     });
   }
 
-  // Получить список пользователей мерчанта
+  // Получить список настроек пользователя
   getUserSettings(AuthId: number): Promise<UserSetting[]> {
     return new Promise<UserSetting[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAuthSettings', {AuthId}).then(result => {
@@ -256,10 +256,10 @@ export class AdminAreaService {
     });
   }
 
-  // Создать нового пользователя API
+  // Создать новую настройку
   createSetting(UserSetting: UserSetting): Promise<UserSetting> {
     return new Promise<UserSetting>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Setting.Add', UserSetting).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Add', UserSetting).then(result => {
         resolve(result.Result.Setting);
       }).catch(error => {
         reject(error);
@@ -267,10 +267,10 @@ export class AdminAreaService {
     });
   }
 
-  // Обновить существующего пользователя API
+  // Обновить существующую настройку
   updateSetting(UserSetting: UserSetting): Promise<UserSetting> {
     return new Promise<UserSetting>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Setting.Update', {Setting: UserSetting, CreateHistory: true}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Update', {Setting: UserSetting, CreateHistory: true}).then(result => {
         resolve(result.Result.Setting);
       }).catch(error => {
         reject(error);
@@ -278,10 +278,10 @@ export class AdminAreaService {
     });
   }
 
-  // Установить признак блокировки пользователя API
+  // Установить признак блокировки настройки
   blockedSetting(SettingId: number): Promise<UserSetting> {
     return new Promise<UserSetting>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Setting.ChangeActivity', {SettingId}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.ChangeActivity', {SettingId}).then(result => {
         resolve(result.Result);
       }).catch(error => {
         reject(error);

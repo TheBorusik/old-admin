@@ -122,7 +122,6 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
           this.message = null;
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-          this.updateOperator(updateOperator);
         });
       }
     });

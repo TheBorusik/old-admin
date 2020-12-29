@@ -281,7 +281,6 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
           });
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-          this.updateOperator(updateOperator);
         });
       }
     });

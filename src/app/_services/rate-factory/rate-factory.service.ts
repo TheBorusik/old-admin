@@ -122,4 +122,15 @@ export class RateFactoryService {
     //         }
   }
 
+  // Получить список комиссий пользователя
+  getSettingCommission(UserSettingId): Promise<Processor[]> {
+    return new Promise<Processor[]>((resolve, reject) => {
+      this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetUserRateConfigure', {UserSettingId: UserSettingId}).then(result => {
+        resolve(result.Result.Items);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
 }

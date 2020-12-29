@@ -22,6 +22,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   InputRequestTow: FormGroup;
   Merchant: FormGroup;
   Terminal: FormGroup;
+  Settings: FormGroup;
   GateTypes: Type[];
   User: FormGroup;
   Operator: FormGroup;
@@ -98,6 +99,23 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
         break;
       }
+      case 'Settings': {
+        this.Settings = this.formBuilder.group({
+          // SettingId: ['', Validators.required],
+          Name: ['', Validators.required],
+          AuthId: ['', Validators.required],
+          TerminalId: ['', Validators.required],
+          Mps: ['', Validators.required],
+          Channel: ['', Validators.required],
+          OperType: ['', Validators.required],
+          Currency: ['', Validators.required],
+          Account: ['', Validators.required],
+          OnlineEcomEnabled: [false, Validators.required],
+          OnlineP2PEnabled: [false, Validators.required],
+          OnlineDirectEnabled: [false, Validators.required],
+        });
+        break;
+      }
     }
   }
 
@@ -120,6 +138,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Operator': {
+        this.AdditionalData.codeMirror.setValue('{}');
+        break;
+      }
+      case 'Settings': {
         this.AdditionalData.codeMirror.setValue('{}');
         break;
       }
@@ -191,6 +213,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Operator': {
         if (!this.Operator.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Settings': {
+        if (!this.Settings.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
