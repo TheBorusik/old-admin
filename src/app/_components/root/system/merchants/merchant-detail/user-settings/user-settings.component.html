@@ -125,7 +125,7 @@
              matInput>
     </mat-form-field>
     <button
-      (click)="this.app.exportAsExcelFile(userSettingSource.data, 'User Settings - ' + admin.UserDetail.AuthId)"
+      (click)="this.app.exportAsExcelFile(userSettingSource.data, 'User ' + admin.UserDetail.AuthId + ' - Settings')"
       [disabled]="userSettingSource.data.length <= 0"
       class="export-button"
       mat-button>

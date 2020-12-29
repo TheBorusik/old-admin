@@ -5,7 +5,6 @@ import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
-import {RateFactoryService} from '../../../../../../_services/rate-factory/rate-factory.service';
 
 @Component({
   selector: 'app-user-settings',
@@ -28,12 +27,12 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('AdditionalData', {static: false}) set codeMirror(AdditionalData: CodemirrorComponent) {
     this.AdditionalData = AdditionalData;
-    if (this.admin.UserDetail) {
+    if (this.admin.UserDetail && this.AdditionalData) {
       this.AdditionalData.codeMirror.setValue(this.admin.UserDetail.AdditionalData);
     }
   }
 
-  constructor(private formBuilder: FormBuilder, public admin: AdminAreaService, public app: AppService, private rateFactory: RateFactoryService) {
+  constructor(private formBuilder: FormBuilder, public admin: AdminAreaService, public app: AppService) {
   }
 
   ngOnInit(): void {
@@ -46,9 +45,6 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
         });
         this.admin.UserSettings = resolve;
         this.userSettingSource = new MatTableDataSource<UserSetting>(this.admin.UserSettings);
-        // this.settingSort.direction = 'asc';
-        // this.settingSort.active = 'SettingId';
-        // this.userSettingSource.sort = this.settingSort;
       });
       this.User = this.formBuilder.group({
         Name: [this.admin.UserDetail.Name, Validators.required],
@@ -58,7 +54,6 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
         HybridAllowed: [this.admin.UserDetail.HybridAllowed]
       });
       this.User.disable();
-
     }
   }
 
@@ -225,14 +220,9 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getCommission(Setting: UserSetting) {
-    this.rateFactory.getSettingCommission(Setting.SettingId).then(resolve => {
-      this.rateFactory.RATE_FACTORY_SETTING_RATE_DATA = resolve;
-      this.admin.SettingDetail = Setting;
-      this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/user_setting/' +
-        this.admin.UserDetail.AuthId + '/rates/' + Setting.SettingId);
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
+    this.admin.SettingDetail = Setting;
+    this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/user_setting/' +
+      this.admin.UserDetail.AuthId + '/rates/' + Setting.SettingId);
   }
 
   applyFilter(event: Event, type: string) {
@@ -246,7 +236,6 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
         break;
       }
     }
-
   }
 
   ngOnDestroy() {

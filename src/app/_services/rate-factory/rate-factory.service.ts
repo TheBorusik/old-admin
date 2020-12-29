@@ -23,7 +23,7 @@ export interface Rate {
   DateBegin: string;
   DateEnd: string;
   Processor: string;
-  Context: object;
+  Context: string;
 }
 
 @Injectable({
