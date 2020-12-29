@@ -340,7 +340,7 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
 
   getUserSettings(User: User) {
     this.admin.UserDetail = User;
-    this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/user_' + User.AuthId);
+    this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/user_setting/' + User.AuthId);
   }
 
   applyFilter(event: Event, type: string) {

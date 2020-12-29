@@ -65,6 +65,7 @@ import {RateConfigureComponent} from './_components/root/rate-factory/rate-confi
 import {RateProcessorsComponent} from './_components/root/rate-factory/rate-processors/rate-processors.component';
 import { MerchantDetailComponent } from './_components/root/system/merchants/merchant-detail/merchant-detail.component';
 import { UserSettingsComponent } from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
+import { SettingRatesComponent } from './_components/root/system/merchants/merchant-detail/user-settings/setting-rates/setting-rates.component';
 
 @NgModule({
   declarations: [
@@ -99,7 +100,8 @@ import { UserSettingsComponent } from './_components/root/system/merchants/merch
     RateConfigureComponent,
     RateProcessorsComponent,
     MerchantDetailComponent,
-    UserSettingsComponent
+    UserSettingsComponent,
+    SettingRatesComponent
   ],
   imports: [
     BrowserModule,

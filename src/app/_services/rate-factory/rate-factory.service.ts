@@ -15,6 +15,17 @@ export interface Processor {
   Scheme: any
 }
 
+export interface Rate {
+  ParentId: number;
+  RateId: number;
+  UserSettingId: number;
+  FeeName: string;
+  DateBegin: string;
+  DateEnd: string;
+  Processor: string;
+  Context: object;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -25,6 +36,7 @@ export class RateFactoryService {
   public RATE_FACTORY_GATE_TYPE_DATA: Type[] = [];
   public RATE_FACTORY_OPERATION_TYPE_DATA: Type[] = [];
   public RATE_FACTORY_PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
+  public RATE_FACTORY_SETTING_RATE_DATA: Rate[] = [];
 
   constructor(private adapterInfo: AdapterInfoService) {
   }
@@ -123,8 +135,8 @@ export class RateFactoryService {
   }
 
   // Получить список комиссий пользователя
-  getSettingCommission(UserSettingId): Promise<Processor[]> {
-    return new Promise<Processor[]>((resolve, reject) => {
+  getSettingCommission(UserSettingId): Promise<Rate[]> {
+    return new Promise<Rate[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetUserRateConfigure', {UserSettingId: UserSettingId}).then(result => {
         resolve(result.Result.Items);
       }).catch(error => {

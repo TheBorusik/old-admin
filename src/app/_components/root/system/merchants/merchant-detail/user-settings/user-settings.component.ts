@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {AdminAreaService, User, UserSetting} from '../../../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
@@ -12,15 +12,19 @@ import {RateFactoryService} from '../../../../../../_services/rate-factory/rate-
   templateUrl: './user-settings.component.html',
   styleUrls: ['./user-settings.component.scss']
 })
-export class UserSettingsComponent implements OnInit, OnDestroy {
+export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
   userSettings;
   User: FormGroup;
+  settingSort: MatSort;
   editUser: boolean;
   userSettingDisplayedColumns: string[] = ['SettingId', 'Name', 'TerminalId', 'Mps', 'Channel', 'OperType', 'Currency', 'Account', 'OnlineAllowed',
     'Created', 'Updated', 'AdditionalData', 'Action'];
   userSettingSource = new MatTableDataSource<UserSetting>(this.admin.UserSettings);
   AdditionalData: CodemirrorComponent;
-  @ViewChild('userSetting', {static: false}) userSetting: MatSort;
+
+  @ViewChild('settingSort', {static: false}) set sortSettings(settingSort: MatSort) {
+    this.settingSort = settingSort;
+  }
 
   @ViewChild('AdditionalData', {static: false}) set codeMirror(AdditionalData: CodemirrorComponent) {
     this.AdditionalData = AdditionalData;
@@ -42,9 +46,9 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
         });
         this.admin.UserSettings = resolve;
         this.userSettingSource = new MatTableDataSource<UserSetting>(this.admin.UserSettings);
-        this.userSetting.direction = 'asc';
-        this.userSetting.active = 'SettingId';
-        this.userSettingSource.sort = this.userSetting;
+        // this.settingSort.direction = 'asc';
+        // this.settingSort.active = 'SettingId';
+        // this.userSettingSource.sort = this.settingSort;
       });
       this.User = this.formBuilder.group({
         Name: [this.admin.UserDetail.Name, Validators.required],
@@ -56,6 +60,16 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
       this.User.disable();
 
     }
+  }
+
+  ngAfterViewInit() {
+    setTimeout(() => {
+      if (this.settingSort) {
+        this.settingSort.direction = 'asc';
+        this.settingSort.active = 'SettingId';
+        this.userSettingSource.sort = this.settingSort;
+      }
+    }, 100);
   }
 
   goBack() {
@@ -133,9 +147,9 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.UserSettings.push(resolve);
           this.userSettingSource = new MatTableDataSource<UserSetting>(this.admin.UserSettings);
-          this.userSetting.direction = 'asc';
-          this.userSetting.active = 'AuthId';
-          this.userSettingSource.sort = this.userSetting;
+          // this.userSetting.direction = 'asc';
+          // this.userSetting.active = 'AuthId';
+          // this.userSettingSource.sort = this.userSetting;
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
@@ -212,10 +226,13 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   getCommission(Setting: UserSetting) {
     this.rateFactory.getSettingCommission(Setting.SettingId).then(resolve => {
-      console.log(resolve);
+      this.rateFactory.RATE_FACTORY_SETTING_RATE_DATA = resolve;
+      this.admin.SettingDetail = Setting;
+      this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/user_setting/' +
+        this.admin.UserDetail.AuthId + '/rates/' + Setting.SettingId);
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    })
+    });
   }
 
   applyFilter(event: Event, type: string) {
@@ -233,7 +250,6 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    // this.admin.MerchantDetail = null;
-    this.admin.MerchantUsers = null;
+    this.admin.SettingDetail = null;
   }
 }

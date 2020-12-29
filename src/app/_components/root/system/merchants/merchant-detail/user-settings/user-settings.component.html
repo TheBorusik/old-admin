@@ -1,4 +1,4 @@
-<div *ngIf="admin.UserDetail" class="route-component">
+<div *ngIf="admin.UserDetail && !admin.SettingDetail" class="route-component">
   <div class="component-action">
     <button (click)="goBack()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
@@ -7,7 +7,7 @@
   </div>
   <div class="component-action">
     <h1 class="component-title">
-      User Settings - {{admin.UserDetail.AuthId}}
+      User - {{admin.UserDetail.AuthId}}
     </h1>
     <span class="delimiter"></span>
   </div>
@@ -15,7 +15,7 @@
     <mat-expansion-panel>
       <mat-expansion-panel-header>
         <mat-panel-title>
-          User detail data
+          Setting detail data
         </mat-panel-title>
         <mat-panel-description>
           <!--          {{admin.MerchantDetail.CompanyEng}}-->
@@ -138,7 +138,7 @@
                    [showFirstLastButtons]="true"
                    style="height: 0; display: none;">
     </mat-paginator>
-    <table [dataSource]="userSettingSource" mat-table #userSetting="matSort" matSort multiTemplateDataRows>
+    <table [dataSource]="userSettingSource" mat-table #settingSort="matSort" matSort multiTemplateDataRows>
       <!-- SettingId Column -->
       <ng-container matColumnDef="SettingId">
         <th *matHeaderCellDef mat-header-cell mat-sort-header>Setting ID</th>
@@ -297,3 +297,4 @@
   <div class="tab-content-action">
   </div>
 </div>
+<router-outlet></router-outlet>

@@ -104,6 +104,7 @@ export class AdminAreaService {
 
   public MerchantDetail: Merchant;
   public UserDetail: User;
+  public SettingDetail: UserSetting;
   public MerchantUsers = new Array<User>();
   public MerchantOperators = new Array<Operator>();
   public UserSettings = new Array<UserSetting>();
