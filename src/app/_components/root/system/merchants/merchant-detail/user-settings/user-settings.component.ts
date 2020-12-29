@@ -16,7 +16,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   userSettings;
   User: FormGroup;
   editUser: boolean;
-  userSettingDisplayedColumns: string[] = ['SettingId', 'Name', 'TerminalId', 'Mps', 'Channel', 'OperType', 'Currency', 'Account',
+  userSettingDisplayedColumns: string[] = ['SettingId', 'Name', 'TerminalId', 'Mps', 'Channel', 'OperType', 'Currency', 'Account', 'OnlineAllowed',
     'Created', 'Updated', 'AdditionalData', 'Action'];
   userSettingSource = new MatTableDataSource<UserSetting>(this.admin.UserSettings);
   AdditionalData: CodemirrorComponent;
