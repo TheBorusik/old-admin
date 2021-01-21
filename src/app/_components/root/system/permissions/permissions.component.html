@@ -1,0 +1,113 @@
+<div class="route-component">
+  <h1 class="component-title">System - Permissions</h1>
+  <!--  <div class="tab-action">-->
+  <!--    <mat-form-field appearance="fill" class="field" color="accent">-->
+  <!--      <mat-label>Search</mat-label>-->
+  <!--      <label for="search"></label>-->
+  <!--      <mat-icon matPrefix>search</mat-icon>-->
+  <!--      <input (keyup)="applyFilter($event)"-->
+  <!--             autocapitalize="off"-->
+  <!--             autocomplete="search"-->
+  <!--             id="search"-->
+  <!--             matInput>-->
+  <!--    </mat-form-field>-->
+  <!--    <button (click)="this.app.exportAsExcelFile(permissions.PermissionTree, 'PermissionsTree')"-->
+  <!--            [disabled]="dataSource.data.length <= 0 || message === 'Getting Permissions...'"-->
+  <!--            class="export-button"-->
+  <!--            mat-button>-->
+  <!--      <img alt="" src="assets/icons/export.svg">-->
+  <!--      Export data-->
+  <!--    </button>-->
+  <!--  </div>-->
+  <div class="expand-action-buttons">
+    <button (click)="getTree()" [disabled]="message === 'Getting Permissions...'"
+            mat-button
+            matTooltip="Get Users"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <span class="delimiter"></span>
+    <button (click)="getTree()" [disabled]="message === 'Getting Permissions...'"
+            mat-button
+            matTooltip="Get Users"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">create_new_folder</mat-icon>
+      New catalog
+    </button>
+    <button (click)="getTree()" [disabled]="message === 'Getting Permissions...'"
+            mat-button
+            matTooltip="Get Users"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_task</mat-icon>
+      New permission
+    </button>
+  </div>
+  <mat-tree [dataSource]="dataSource" [treeControl]="treeControl" class="permissions-tree">
+    <mat-tree-node class="tree-node" *matTreeNodeDef="let node" matTreeNodePadding>
+      <div *ngIf="node['Type'] === 'Catalog'">
+        <button mat-icon-button matTreeNodeToggle disabled
+                [attr.aria-label]="'Toggle ' + node.Name">
+          <mat-icon>
+            {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}
+          </mat-icon>
+        </button>
+        <span>{{node['CatalogId']}}</span>
+        -
+        <span>{{node['Name']}}{{'\n'}}</span>
+        <span *ngIf="node['Description']">({{node['Description']}})</span>
+      </div>
+
+      <div *ngIf="node['Type'] === 'Permission'">
+        <button mat-icon-button matTreeNodeToggle disabled
+                [attr.aria-label]="'Toggle ' + node.Name">
+          <mat-icon>
+            task_alt
+          </mat-icon>
+        </button>
+        <span>{{node['PermissionId']}}</span>
+        -
+        <span>{{node['Name']}}{{'\n'}}</span>
+        <span *ngIf="node['Description']">({{node['Description']}})</span>
+      </div>
+    </mat-tree-node>
+
+    <mat-tree-node class="tree-node" *matTreeNodeDef="let node;when: hasChild" matTreeNodePadding matTreeNodeToggle>
+      <div *ngIf="node['Type'] === 'Catalog'">
+        <button mat-icon-button matTreeNodeToggle
+                [attr.aria-label]="'Toggle ' + node.Name">
+          <mat-icon>
+            {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}
+          </mat-icon>
+        </button>
+        <span>{{node['CatalogId']}}</span>
+        -
+        <span>{{node['Name']}}{{'\n'}}</span>
+        <span *ngIf="node['Description']">({{node['Description']}})</span>
+      </div>
+      <div *ngIf="node['Type'] === 'Permission'">
+        <button mat-icon-button matTreeNodeToggle
+                [attr.aria-label]="'Toggle ' + node.Name">
+          <mat-icon>
+            task_alt
+          </mat-icon>
+        </button>
+        <span>{{node['PermissionId']}}</span>
+        -
+        <span>{{node['Name']}}{{'\n'}}</span>
+        <span *ngIf="node['Description']">({{node['Description']}})</span>
+      </div>
+      <!--          {{node['PermissionId']}}-->
+      <!--          {{node['CatalogId']}}-->
+      <!--          - -->
+      <!--          {{node['Name']}}-->
+      <!--          {{node['Description']}}-->
+      <!--          {{node['StrId']}}-->
+      <!--          {{node['PermissionSettings']}}-->
+    </mat-tree-node>
+  </mat-tree>
+  <div class="tab-content-action">
+    <span class="delimiter"></span>
+  </div>
+</div>
+

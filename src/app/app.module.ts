@@ -49,7 +49,7 @@ import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/v
 import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
 import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatNativeDateModule} from '@angular/material/core';
+import {MatNativeDateModule, MatRippleModule} from '@angular/material/core';
 import {MONACO_PATH, MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
 import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
@@ -63,9 +63,10 @@ import {OperationTypesComponent} from './_components/root/rate-factory/operation
 import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payment-system-types/payment-system-types.component';
 import {RateConfigureComponent} from './_components/root/rate-factory/rate-configure/rate-configure.component';
 import {RateProcessorsComponent} from './_components/root/rate-factory/rate-processors/rate-processors.component';
-import { MerchantDetailComponent } from './_components/root/system/merchants/merchant-detail/merchant-detail.component';
-import { UserSettingsComponent } from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
-import { SettingRatesComponent } from './_components/root/system/merchants/merchant-detail/user-settings/setting-rates/setting-rates.component';
+import {MerchantDetailComponent} from './_components/root/system/merchants/merchant-detail/merchant-detail.component';
+import {UserSettingsComponent} from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
+import {SettingRatesComponent} from './_components/root/system/merchants/merchant-detail/user-settings/setting-rates/setting-rates.component';
+import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 
 @NgModule({
   declarations: [
@@ -101,7 +102,8 @@ import { SettingRatesComponent } from './_components/root/system/merchants/merch
     RateProcessorsComponent,
     MerchantDetailComponent,
     UserSettingsComponent,
-    SettingRatesComponent
+    SettingRatesComponent,
+    PermissionsComponent
   ],
   imports: [
     BrowserModule,
@@ -138,6 +140,7 @@ import { SettingRatesComponent } from './_components/root/system/merchants/merch
     MatDatepickerModule,
     MatNativeDateModule,
     MonacoEditorModule,
+    MatRippleModule,
   ],
   providers: [{
     provide: MONACO_PATH,

@@ -29,6 +29,7 @@ import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payme
 import {MerchantDetailComponent} from './_components/root/system/merchants/merchant-detail/merchant-detail.component';
 import {UserSettingsComponent} from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
 import {SettingRatesComponent} from './_components/root/system/merchants/merchant-detail/user-settings/setting-rates/setting-rates.component';
+import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 // endregion
 
 const routes: Routes = [
@@ -74,6 +75,9 @@ const routes: Routes = [
           },
           {
             path: 'terminals', component: TerminalsComponent,
+          },
+          {
+            path: 'permissions', component: PermissionsComponent,
           },
         ]
       },

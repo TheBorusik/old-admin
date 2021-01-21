@@ -271,7 +271,10 @@ export class AdminAreaService {
   // Обновить существующую настройку
   updateSetting(UserSetting: UserSetting): Promise<UserSetting> {
     return new Promise<UserSetting>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Update', {Setting: UserSetting, CreateHistory: true}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Update', {
+        Setting: UserSetting,
+        CreateHistory: true
+      }).then(result => {
         resolve(result.Result.Setting);
       }).catch(error => {
         reject(error);
@@ -391,6 +394,10 @@ export class AdminAreaService {
       });
     });
   }
+
+  // endregion
+
+  // region tests
 
   // endregion
 }

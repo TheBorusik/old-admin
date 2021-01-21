@@ -824,6 +824,7 @@ $BroAdmin-dark: mat-dark-theme((
         .expand-headers-align .mat-expansion-panel-header-title,
         .expand-headers-align .mat-expansion-panel-header-description {
           flex-basis: 0;
+          align-items: center;
         }
 
         .expand-headers-align .mat-expansion-panel-header-description {
@@ -891,6 +892,15 @@ $BroAdmin-dark: mat-dark-theme((
 
             .tree-node:nth-child(2n - 1):not(.tree-list) {
               background: inherit;
+            }
+          }
+
+          .mat-tree.permissions-tree {
+            .tree-node, .tree-node:nth-child(2n - 1):not(.tree-list) {
+              &:hover {
+                cursor: pointer;
+                background: rgb($primary, 0.1);
+              }
             }
           }
 

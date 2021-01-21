@@ -13,7 +13,7 @@
      || app.MenuActiveItem === 'merchants' || app.MenuActiveItem === 'users' || app.MenuActiveItem === 'operators'
      || app.MenuActiveItem === 'terminals'
           ? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 270px; height: auto">
+         style="max-height: 315px; height: auto">
       <button (click)="navigation('/home/system/adapters', 'system', 'adapters')"
               [class.active]="app.MenuActiveItem === 'adapters'" color="accent"
               mat-flat-button>
@@ -55,6 +55,13 @@
         <span *ngIf="app.MenuActiveItem === 'terminals'" class="marker"></span>
         <mat-icon>local_atm</mat-icon>
         <span *ngIf="!app.collapsedMenu">Terminals</span>
+      </button>
+      <button (click)="navigation('/home/system/permissions', 'system', 'permissions')"
+              [class.active]="app.MenuActiveItem === 'permissions'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'permissions'" class="marker"></span>
+        <mat-icon>admin_panel_settings</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Permissions</span>
       </button>
     </div>
     <!--    -->
