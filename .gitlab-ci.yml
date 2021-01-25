@@ -9,7 +9,7 @@ stages:
 variables:
   IMAGE: bro-admin
   VERSION: $CI_PIPELINE_ID
-  DIR: /ada/broAdmin
+  DIR: /ada/configs/www/broAdmin
 
 build-app:
   stage: build-app
@@ -47,55 +47,37 @@ deploy-test:
   image: hub.bropay.ru/deploy:latest
   stage: deploy-test
   tags:
-    - docker
+    - eve
   only:
     variables:
       - $CI_COMMIT_REF_NAME != "master"
   variables:
     GIT_STRATEGY: none
-  before_script:
-    - eval $(ssh-agent -s)
-    - echo "$TEST_DEPLOY_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - ssh-keyscan $TEST_SRV_IP > ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
   script:
-    - ssh $TEST_SRV_IP << EOF
     - cd $DIR
     - docker pull hub.bropay.ru/$IMAGE:$VERSION
     - docker-compose down
     - sed -i "s/\(image.*:\).*/\1$VERSION/" docker-compose.yml
     - docker-compose up -d
     - docker image prune -af
-    - EOF
 
 deploy-prod:
   image: hub.bropay.ru/deploy:latest
   stage: deploy-prod
   tags:
-    - docker
+    - eve
   only:
     variables:
       - $CI_COMMIT_REF_NAME == "master"
   when: manual
   variables:
     GIT_STRATEGY: none
-  before_script:
-    - eval $(ssh-agent -s)
-    - echo "$TEST_DEPLOY_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - ssh-keyscan $TEST_SRV_IP > ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
   script:
-    - ssh $TEST_SRV_IP << EOF
     - cd $DIR
     - docker pull hub.bropay.ru/$IMAGE:$VERSION
     - docker-compose down
     - sed -i "s/\(image.*:\).*/\1$VERSION/" docker-compose.yml
     - docker-compose up -d
     - docker image prune -af
-    - EOF
 
 

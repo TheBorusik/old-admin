@@ -4,6 +4,7 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AdapterHealth, ObserverService} from '../../../../_services/observer/observer.service';
+import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 
 @Component({
   selector: 'app-services',
@@ -25,7 +26,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  constructor(public app: AppService, public observer: ObserverService) {
+  constructor(public app: AppService, public observer: ObserverService, public authAdapter: AuthAdapterService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'adapters';
   }

@@ -72,6 +72,7 @@
     </mat-error>
   </mat-form-field>
   <div class="form-action">
+    <span style="opacity: 0.5;">{{subtitle}}</span>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>Confirm

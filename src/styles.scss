@@ -896,10 +896,34 @@ $BroAdmin-dark: mat-dark-theme((
           }
 
           .mat-tree.permissions-tree {
+            .tree-list {
+              background-color: rgba(#0089ED, 0.1);
+
+              .mat-tree-node {
+                &:hover {
+                  cursor: pointer;
+                  background: rgba($primary, 0.1);
+                }
+              }
+            }
+
             .tree-node, .tree-node:nth-child(2n - 1):not(.tree-list) {
+              .node {
+                @include FlexBox(row, flex-start, center, nowrap);
+                width: 100%;
+
+                //.node-action {
+                //  margin: 0 10px;
+                //
+                //  button {
+                //    margin: 0 5px;
+                //  }
+                //}
+              }
+
               &:hover {
                 cursor: pointer;
-                background: rgb($primary, 0.1);
+                background: rgba($primary, 0.1);
               }
             }
           }

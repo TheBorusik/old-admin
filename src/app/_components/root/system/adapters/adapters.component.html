@@ -28,6 +28,13 @@
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <span class="delimiter"></span>
+    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Services...'"
+            mat-button
+            matTooltip="Auth Server Reset Cache"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>settings_backup_restore</mat-icon>
+      Reset Cache
+    </button>
   </div>
   <div>
     <div class="table-wrapper">

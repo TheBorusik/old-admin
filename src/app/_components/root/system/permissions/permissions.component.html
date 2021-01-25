@@ -22,90 +22,379 @@
   <div class="expand-action-buttons">
     <button (click)="getTree()" [disabled]="message === 'Getting Permissions...'"
             mat-button
-            matTooltip="Get Users"
+            matTooltip="Get Permissions tree"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <span class="delimiter"></span>
-    <button (click)="getTree()" [disabled]="message === 'Getting Permissions...'"
+
+    <button (click)="addCatalog()" [disabled]="message === 'Getting Permissions...'"
             mat-button
-            matTooltip="Get Users"
+            matTooltip="Add new Catalog"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">create_new_folder</mat-icon>
-      New catalog
+      <!--      New catalog-->
     </button>
-    <button (click)="getTree()" [disabled]="message === 'Getting Permissions...'"
+    <button (click)="addPermission()" [disabled]="message === 'Getting Permissions...'"
             mat-button
-            matTooltip="Get Users"
+            matTooltip="Add new Permission"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_task</mat-icon>
-      New permission
+      <!--      New permission-->
     </button>
+    <span class="delimiter"></span>
   </div>
+  <!--  <mat-tree [dataSource]="dataSource" [treeControl]="treeControl" class="permissions-tree">-->
+  <!--    <mat-tree-node class="tree-node " *matTreeNodeDef="let node" matTreeNodePadding>-->
+  <!--      <div *ngIf="node['Type'] === 'Catalog'" class="node">-->
+  <!--        <button mat-icon-button matTreeNodeToggle disabled-->
+  <!--                [attr.aria-label]="'Toggle ' + node.Name">-->
+  <!--          <mat-icon>-->
+  <!--            {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}-->
+  <!--          </mat-icon>-->
+  <!--        </button>-->
+  <!--        <span>{{node['CatalogId']}}</span>-->
+  <!--        - -->
+  <!--        <span>{{node['Name']}}&nbsp;</span>-->
+  <!--        <span *ngIf="node['Description']">({{node['Description']}})</span>-->
+  <!--        <span class="delimiter"></span>-->
+  <!--        <div class="node-action">-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation(); addCatalog(node)">-->
+  <!--            <mat-icon>create_new_folder</mat-icon>-->
+  <!--          </button>-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation(); addPermission(node)">-->
+  <!--            <mat-icon>add_task</mat-icon>-->
+  <!--          </button>-->
+  <!--        </div>-->
+  <!--        <div class="node-action">-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation();">-->
+  <!--            <mat-icon color="primary">border_color</mat-icon>-->
+  <!--          </button>-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation(); deleteCatalog(node)">-->
+  <!--            <mat-icon color="warn">delete_forever</mat-icon>-->
+  <!--          </button>-->
+  <!--        </div>-->
+  <!--      </div>-->
+
+  <!--      <div *ngIf="node['Type'] === 'Permission'" class="node">-->
+  <!--        <button mat-icon-button matTreeNodeToggle disabled-->
+  <!--                [attr.aria-label]="'Toggle ' + node.Name">-->
+  <!--          <mat-icon>-->
+  <!--            task_alt-->
+  <!--          </mat-icon>-->
+  <!--        </button>-->
+  <!--        <span>{{node['PermissionId']}}</span>-->
+  <!--        - -->
+  <!--        <span>{{node['Name']}}&nbsp;</span>-->
+  <!--        <span *ngIf="node['Description']">({{node['Description']}})</span>-->
+  <!--        <span class="delimiter"></span>-->
+  <!--        <div class="node-action">-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation();">-->
+  <!--            <mat-icon color="primary">border_color</mat-icon>-->
+  <!--          </button>-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation(); deletePermission(node)">-->
+  <!--            <mat-icon color="warn">delete_forever</mat-icon>-->
+  <!--          </button>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--    </mat-tree-node>-->
+
+  <!--    <mat-tree-node class="tree-node tree-list" *matTreeNodeDef="let node;when: hasChild" matTreeNodePadding-->
+  <!--                   matTreeNodeToggle>-->
+  <!--      <div *ngIf="node['Type'] === 'Catalog'" class="node">-->
+  <!--        <button mat-icon-button matTreeNodeToggle-->
+  <!--                [attr.aria-label]="'Toggle ' + node.Name">-->
+  <!--          <mat-icon>-->
+  <!--            {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}-->
+  <!--          </mat-icon>-->
+  <!--        </button>-->
+  <!--        <span>{{node['CatalogId']}}</span>-->
+  <!--        - -->
+  <!--        <span>{{node['Name']}}&nbsp;</span>-->
+  <!--        <span *ngIf="node['Description']">({{node['Description']}})</span>-->
+  <!--        <span class="delimiter"></span>-->
+  <!--        <div class="node-action">-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation(); addCatalog(node)">-->
+  <!--            <mat-icon>create_new_folder</mat-icon>-->
+  <!--          </button>-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation(); addPermission(node)">-->
+  <!--            <mat-icon>add_task</mat-icon>-->
+  <!--          </button>-->
+  <!--        </div>-->
+  <!--        <div class="node-action">-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation();">-->
+  <!--            <mat-icon color="primary">border_color</mat-icon>-->
+  <!--          </button>-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation(); deleteCatalog(node)">-->
+  <!--            <mat-icon color="warn">delete_forever</mat-icon>-->
+  <!--          </button>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--      <div *ngIf="node['Type'] === 'Permission'" class="node">-->
+  <!--        <button mat-icon-button matTreeNodeToggle-->
+  <!--                [attr.aria-label]="'Toggle ' + node.Name">-->
+  <!--          <mat-icon>-->
+  <!--            task_alt-->
+  <!--          </mat-icon>-->
+  <!--        </button>-->
+  <!--        <span>{{node['PermissionId']}}</span>-->
+  <!--        - -->
+  <!--        <span>{{node['Name']}}&nbsp;</span>-->
+  <!--        <span *ngIf="node['Description']">({{node['Description']}})</span>-->
+  <!--        <span class="delimiter"></span>-->
+  <!--        <div class="node-action">-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation();">-->
+  <!--            <mat-icon color="primary">border_color</mat-icon>-->
+  <!--          </button>-->
+  <!--          <button mat-icon-button (click)="$event.stopPropagation(); deletePermission(node)">-->
+  <!--            <mat-icon color="warn">delete_forever</mat-icon>-->
+  <!--          </button>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--      &lt;!&ndash;          {{node['PermissionId']}}&ndash;&gt;-->
+  <!--      &lt;!&ndash;          {{node['CatalogId']}}&ndash;&gt;-->
+  <!--      &lt;!&ndash;          - &ndash;&gt;-->
+  <!--      &lt;!&ndash;          {{node['Name']}}&ndash;&gt;-->
+  <!--      &lt;!&ndash;          {{node['Description']}}&ndash;&gt;-->
+  <!--      &lt;!&ndash;          {{node['StrId']}}&ndash;&gt;-->
+  <!--      &lt;!&ndash;          {{node['PermissionSettings']}}&ndash;&gt;-->
+  <!--    </mat-tree-node>-->
+  <!--  </mat-tree>-->
   <mat-tree [dataSource]="dataSource" [treeControl]="treeControl" class="permissions-tree">
-    <mat-tree-node class="tree-node" *matTreeNodeDef="let node" matTreeNodePadding>
-      <div *ngIf="node['Type'] === 'Catalog'">
-        <button mat-icon-button matTreeNodeToggle disabled
-                [attr.aria-label]="'Toggle ' + node.Name">
-          <mat-icon>
-            {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}
-          </mat-icon>
-        </button>
-        <span>{{node['CatalogId']}}</span>
-        -
-        <span>{{node['Name']}}{{'\n'}}</span>
-        <span *ngIf="node['Description']">({{node['Description']}})</span>
-      </div>
-
-      <div *ngIf="node['Type'] === 'Permission'">
-        <button mat-icon-button matTreeNodeToggle disabled
-                [attr.aria-label]="'Toggle ' + node.Name">
-          <mat-icon>
-            task_alt
-          </mat-icon>
-        </button>
-        <span>{{node['PermissionId']}}</span>
-        -
-        <span>{{node['Name']}}{{'\n'}}</span>
-        <span *ngIf="node['Description']">({{node['Description']}})</span>
-      </div>
+    <mat-tree-node *matTreeNodeDef="let node" class="tree-node" matTreeNodePadding (click)="$event.stopPropagation()">
+      <li class="mat-tree-node">
+        <div *ngIf="node['Type'] === 'Catalog'" class="node">
+          <button mat-icon-button [attr.aria-label]="'Toggle ' + node.Name">
+            <mat-icon>
+              folder_open
+            </mat-icon>
+          </button>
+          <span>{{node['CatalogId']}}</span>
+          -
+          <span>{{node['Name']}}&nbsp;</span>
+          <span *ngIf="node['Description']">({{node['Description']}})</span>
+          <span class="delimiter"></span>
+          <div class="node-action">
+            <button mat-icon-button (click)="$event.stopPropagation(); addCatalog(node)">
+              <mat-icon>create_new_folder</mat-icon>
+            </button>
+            <button mat-icon-button (click)="$event.stopPropagation(); addPermission(node)">
+              <mat-icon>add_task</mat-icon>
+            </button>
+          </div>
+          <div class="node-action">
+            <button mat-icon-button (click)="$event.stopPropagation();">
+              <mat-icon color="primary">border_color</mat-icon>
+            </button>
+            <button mat-icon-button (click)="$event.stopPropagation(); deleteCatalog(node)">
+              <mat-icon color="warn">delete_forever</mat-icon>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="node['Type'] === 'Permission'" class="node">
+          <button mat-icon-button matTreeNodeToggle disabled
+                  [attr.aria-label]="'Toggle ' + node.Name">
+            <mat-icon>
+              task_alt
+            </mat-icon>
+          </button>
+          <span>{{node['PermissionId']}}</span>
+          -
+          <span>{{node['Name']}}&nbsp;</span>
+          <span *ngIf="node['Description']">({{node['Description']}})</span>
+          <span class="delimiter"></span>
+          <div class="node-action">
+            <button mat-icon-button (click)="$event.stopPropagation();">
+              <mat-icon color="primary">border_color</mat-icon>
+            </button>
+            <button mat-icon-button (click)="$event.stopPropagation(); deletePermission(node)">
+              <mat-icon color="warn">delete_forever</mat-icon>
+            </button>
+          </div>
+        </div>
+      </li>
     </mat-tree-node>
 
-    <mat-tree-node class="tree-node" *matTreeNodeDef="let node;when: hasChild" matTreeNodePadding matTreeNodeToggle>
-      <div *ngIf="node['Type'] === 'Catalog'">
-        <button mat-icon-button matTreeNodeToggle
-                [attr.aria-label]="'Toggle ' + node.Name">
-          <mat-icon>
-            {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}
-          </mat-icon>
-        </button>
-        <span>{{node['CatalogId']}}</span>
-        -
-        <span>{{node['Name']}}{{'\n'}}</span>
-        <span *ngIf="node['Description']">({{node['Description']}})</span>
-      </div>
-      <div *ngIf="node['Type'] === 'Permission'">
-        <button mat-icon-button matTreeNodeToggle
-                [attr.aria-label]="'Toggle ' + node.Name">
-          <mat-icon>
-            task_alt
-          </mat-icon>
-        </button>
-        <span>{{node['PermissionId']}}</span>
-        -
-        <span>{{node['Name']}}{{'\n'}}</span>
-        <span *ngIf="node['Description']">({{node['Description']}})</span>
-      </div>
-      <!--          {{node['PermissionId']}}-->
-      <!--          {{node['CatalogId']}}-->
-      <!--          - -->
-      <!--          {{node['Name']}}-->
-      <!--          {{node['Description']}}-->
-      <!--          {{node['StrId']}}-->
-      <!--          {{node['PermissionSettings']}}-->
-    </mat-tree-node>
+    <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding matTreeNodeToggle>
+      <li class="tree-list">
+        <div *ngIf="node['Type'] === 'Catalog'" class="mat-tree-node node">
+          <button mat-icon-button matTreeNodeToggle
+                  [attr.aria-label]="'Toggle ' + node.Name">
+            <mat-icon>
+              {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}
+            </mat-icon>
+          </button>
+          <span>{{node['CatalogId']}}</span>
+          -
+          <span>{{node['Name']}}&nbsp;</span>
+          <span *ngIf="node['Description']">({{node['Description']}})</span>
+          <span class="delimiter"></span>
+          <div class="node-action">
+            <button mat-icon-button (click)="$event.stopPropagation(); addCatalog(node)">
+              <mat-icon>create_new_folder</mat-icon>
+            </button>
+            <button mat-icon-button (click)="$event.stopPropagation(); addPermission(node)">
+              <mat-icon>add_task</mat-icon>
+            </button>
+          </div>
+          <div class="node-action">
+            <button mat-icon-button (click)="$event.stopPropagation();">
+              <mat-icon color="primary">border_color</mat-icon>
+            </button>
+            <button mat-icon-button (click)="$event.stopPropagation(); deleteCatalog(node)">
+              <mat-icon color="warn">delete_forever</mat-icon>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="node['Type'] === 'Permission'" class="mat-tree-node node">
+          <button mat-icon-button matTreeNodeToggle
+                  [attr.aria-label]="'Toggle ' + node.Name">
+            <mat-icon>
+              task_alt
+            </mat-icon>
+          </button>
+          <span>{{node['PermissionId']}}</span>
+          -
+          <span>{{node['Name']}}&nbsp;</span>
+          <span *ngIf="node['Description']">({{node['Description']}})</span>
+          <span class="delimiter"></span>
+          <div class="node-action">
+            <button mat-icon-button (click)="$event.stopPropagation();">
+              <mat-icon color="primary">border_color</mat-icon>
+            </button>
+            <button mat-icon-button (click)="$event.stopPropagation(); deletePermission(node)">
+              <mat-icon color="warn">delete_forever</mat-icon>
+            </button>
+          </div>
+        </div>
+        <ul [class.tree-invisible]="!treeControl.isExpanded(node)">
+          <ng-container matTreeNodeOutlet></ng-container>
+        </ul>
+      </li>
+    </mat-nested-tree-node>
   </mat-tree>
+
+<!--  <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">-->
+<!--    <mat-tree-node *matTreeNodeDef="let node" class="tree-node" matTreeNodeToggle>-->
+<!--      <li class="mat-tree-node">-->
+<!--        <div *ngIf="node['Type'] === 'Catalog'" class="node">-->
+<!--          <button mat-icon-button matTreeNodeToggle disabled-->
+<!--                  [attr.aria-label]="'Toggle ' + node.Name">-->
+<!--            <mat-icon>-->
+<!--              {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}-->
+<!--            </mat-icon>-->
+<!--          </button>-->
+<!--          <span>{{node['CatalogId']}}</span>-->
+<!--          - -->
+<!--          <span>{{node['Name']}}&nbsp;</span>-->
+<!--          <span *ngIf="node['Description']">({{node['Description']}})</span>-->
+<!--          <span class="delimiter"></span>-->
+<!--          <div class="node-action">-->
+<!--            <button mat-icon-button (click)="$event.stopPropagation(); addCatalog(node)">-->
+<!--              <mat-icon>create_new_folder</mat-icon>-->
+<!--            </button>-->
+<!--            <button mat-icon-button (click)="$event.stopPropagation(); addPermission(node)">-->
+<!--              <mat-icon>add_task</mat-icon>-->
+<!--            </button>-->
+<!--          </div>-->
+<!--          <div class="node-action">-->
+<!--            <button mat-icon-button (click)="$event.stopPropagation();">-->
+<!--              <mat-icon color="primary">border_color</mat-icon>-->
+<!--            </button>-->
+<!--            <button mat-icon-button (click)="$event.stopPropagation(); deleteCatalog(node)">-->
+<!--              <mat-icon color="warn">delete_forever</mat-icon>-->
+<!--            </button>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--        <div *ngIf="node['Type'] === 'Permission'" class="node">-->
+<!--          <button mat-icon-button matTreeNodeToggle disabled-->
+<!--                  [attr.aria-label]="'Toggle ' + node.Name">-->
+<!--            <mat-icon>-->
+<!--              task_alt-->
+<!--            </mat-icon>-->
+<!--          </button>-->
+<!--          <span>{{node['PermissionId']}}</span>-->
+<!--          - -->
+<!--          <span>{{node['Name']}}&nbsp;</span>-->
+<!--          <span *ngIf="node['Description']">({{node['Description']}})</span>-->
+<!--          <span class="delimiter"></span>-->
+<!--          <div class="node-action">-->
+<!--            <button mat-icon-button (click)="$event.stopPropagation();">-->
+<!--              <mat-icon color="primary">border_color</mat-icon>-->
+<!--            </button>-->
+<!--            <button mat-icon-button (click)="$event.stopPropagation(); deletePermission(node)">-->
+<!--              <mat-icon color="warn">delete_forever</mat-icon>-->
+<!--            </button>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </li>-->
+<!--    </mat-tree-node>-->
+<!--    <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild">-->
+<!--      <li class="tree-list">-->
+<!--        <div class="mat-tree-node">-->
+<!--          <button [attr.aria-label]="'Toggle ' + node['Index']" class="mat-tree-toggle" mat-icon-button-->
+<!--                  matTreeNodeToggle>-->
+<!--            <mat-icon class="mat-icon-rtl-mirror">-->
+<!--              {{treeControl.isExpanded(node) ? 'expand_more' : 'chevron_right'}}-->
+<!--            </mat-icon>-->
+<!--          </button>-->
+<!--          <div *ngIf="node['Type'] === 'Catalog'" class="mat-tree-node node">-->
+<!--            <button mat-icon-button matTreeNodeToggle-->
+<!--                    [attr.aria-label]="'Toggle ' + node.Name">-->
+<!--              <mat-icon>-->
+<!--                {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}-->
+<!--              </mat-icon>-->
+<!--            </button>-->
+<!--            <span>{{node['CatalogId']}}</span>-->
+<!--            - -->
+<!--            <span>{{node['Name']}}&nbsp;</span>-->
+<!--            <span *ngIf="node['Description']">({{node['Description']}})</span>-->
+<!--            <span class="delimiter"></span>-->
+<!--            <div class="node-action">-->
+<!--              <button mat-icon-button (click)="$event.stopPropagation(); addCatalog(node)">-->
+<!--                <mat-icon>create_new_folder</mat-icon>-->
+<!--              </button>-->
+<!--              <button mat-icon-button (click)="$event.stopPropagation(); addPermission(node)">-->
+<!--                <mat-icon>add_task</mat-icon>-->
+<!--              </button>-->
+<!--            </div>-->
+<!--            <div class="node-action">-->
+<!--              <button mat-icon-button (click)="$event.stopPropagation();">-->
+<!--                <mat-icon color="primary">border_color</mat-icon>-->
+<!--              </button>-->
+<!--              <button mat-icon-button (click)="$event.stopPropagation(); deleteCatalog(node)">-->
+<!--                <mat-icon color="warn">delete_forever</mat-icon>-->
+<!--              </button>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--          <div *ngIf="node['Type'] === 'Permission'" class="mat-tree-node node">-->
+<!--            <button mat-icon-button matTreeNodeToggle-->
+<!--                    [attr.aria-label]="'Toggle ' + node.Name">-->
+<!--              <mat-icon>-->
+<!--                task_alt-->
+<!--              </mat-icon>-->
+<!--            </button>-->
+<!--            <span>{{node['PermissionId']}}</span>-->
+<!--            - -->
+<!--            <span>{{node['Name']}}&nbsp;</span>-->
+<!--            <span *ngIf="node['Description']">({{node['Description']}})</span>-->
+<!--            <span class="delimiter"></span>-->
+<!--            <div class="node-action">-->
+<!--              <button mat-icon-button (click)="$event.stopPropagation();">-->
+<!--                <mat-icon color="primary">border_color</mat-icon>-->
+<!--              </button>-->
+<!--              <button mat-icon-button (click)="$event.stopPropagation(); deletePermission(node)">-->
+<!--                <mat-icon color="warn">delete_forever</mat-icon>-->
+<!--              </button>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--        <ul [class.tree-invisible]="!treeControl.isExpanded(node)">-->
+<!--          <ng-container matTreeNodeOutlet></ng-container>-->
+<!--        </ul>-->
+<!--      </li>-->
+<!--    </mat-nested-tree-node>-->
+<!--  </mat-tree>-->
   <div class="tab-content-action">
     <span class="delimiter"></span>
   </div>
