@@ -50,7 +50,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'InputRequestTow': {
         this.InputRequestTow = this.formBuilder.group({
           InputOne: ['', Validators.required],
-          InputTow: ['', Validators.required],
+          InputTow: [''],
         });
         break;
       }

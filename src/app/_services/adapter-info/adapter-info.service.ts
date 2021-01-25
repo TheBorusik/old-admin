@@ -35,9 +35,7 @@ export interface AdapterInfo {
 })
 export class AdapterInfoService {
 
-  constructor(private ws: WebSocketService, public app: AppService) {
-    // AdapterInfo.GetAdaptersInfo
-  }
+  constructor(private ws: WebSocketService, public app: AppService) { }
 
   // Получить список мануальных процессов WFM
   GetAdaptersInfo(): Promise<AdapterInfo[]> {
