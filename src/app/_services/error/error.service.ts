@@ -56,6 +56,11 @@ export class ErrorService implements OnDestroy {
                   this.app.clearSession();
                   break;
                 }
+                case 'InsufficientPermission': {
+                  this.app.say('warn', 'Error: Insufficient Permission',
+                    10, undefined, undefined, 'OK');
+                  break;
+                }
                 default: {
                   this.app.log('Error', 'Произошла ошибка: ', data.Payload);
                   this.app.say('warn', 'Error: ' + data.Payload.Code + ' ' + data.Payload.Message,

@@ -199,8 +199,6 @@ export class AuthAdapterService {
             } else {
               reject(Result);
             }
-          } else {
-            reject(result);
           }
           sub.unsubscribe();
         }
@@ -227,8 +225,6 @@ export class AuthAdapterService {
             } else {
               reject(Result);
             }
-          } else {
-            reject(result);
           }
           sub.unsubscribe();
         }
@@ -255,8 +251,6 @@ export class AuthAdapterService {
             } else {
               reject(Result);
             }
-          } else {
-            reject(result);
           }
           sub.unsubscribe();
         }

@@ -114,8 +114,6 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
           if (resolve === 'Success') {
             this.getTree();
           }
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
         });
       }
     });
@@ -126,12 +124,10 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
       'Delete Permission Id ' + Permission.PermissionId + ' ?', null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.authAdapter.removeCatalog(Permission.PermissionId).then(resolve => {
+        this.authAdapter.removePermission(Permission.PermissionId).then(resolve => {
           if (resolve === 'Success') {
             this.getTree();
           }
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
         });
       }
     });
