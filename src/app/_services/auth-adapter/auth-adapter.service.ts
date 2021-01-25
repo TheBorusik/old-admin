@@ -195,7 +195,7 @@ export class AuthAdapterService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result);
+              resolve(ResultCode);
             } else {
               reject(Result);
             }
@@ -247,7 +247,7 @@ export class AuthAdapterService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result);
+              resolve(ResultCode);
             } else {
               reject(Result);
             }
