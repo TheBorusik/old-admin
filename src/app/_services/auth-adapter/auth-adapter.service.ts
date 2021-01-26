@@ -32,6 +32,20 @@ export interface Permission {
   }
 }
 
+export interface Role {
+  RoleId: number,
+  Name: string,
+  SessionSettings: {
+    TTL: string,
+    AutoProlongation: boolean,
+    ManualProlongation: boolean,
+    EncryptionRequired: boolean,
+    ReAuthEnable: boolean
+  },
+  SessionData: object,
+  Permissions: any[]
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -63,28 +77,6 @@ export class AuthAdapterService {
     // });
   }
 
-  // Получить дерево прав доступа
-  getPermissionTree(): Promise<PermissionTree[]> {
-    const GetPermissionTree = new Request();
-    GetPermissionTree.CorrelationId = 'GetPermissionTree_' + ((Math.random() * (999)).toString());
-    GetPermissionTree.Payload.Type = 'Auth.GetPermissionTree';
-    GetPermissionTree.Payload.Payload = {};
-    this.ws.sendMessage(GetPermissionTree, true);
-    return new Promise<PermissionTree[]>(resolve => {
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetPermissionTree.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.PermissionTree);
-            }
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
-
   // Получение следующего доступного идентификатора для права
   getId(): Promise<number> {
     const GetPermissionId = new Request();
@@ -107,7 +99,29 @@ export class AuthAdapterService {
     });
   }
 
-  // получения списка каталогов
+  // Получить дерево прав доступа
+  getPermissionTree(): Promise<PermissionTree[]> {
+    const GetPermissionTree = new Request();
+    GetPermissionTree.CorrelationId = 'GetPermissionTree_' + ((Math.random() * (999)).toString());
+    GetPermissionTree.Payload.Type = 'Auth.GetPermissionTree';
+    GetPermissionTree.Payload.Payload = {};
+    this.ws.sendMessage(GetPermissionTree, true);
+    return new Promise<PermissionTree[]>(resolve => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetPermissionTree.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.PermissionTree);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получение списка каталогов
   getPermissionCatalogs(): Promise<PermissionCatalog[]> {
     const GetPermissionCatalogs = new Request();
     GetPermissionCatalogs.CorrelationId = 'GetPermissionCatalogs_' + ((Math.random() * (999)).toString());
@@ -129,7 +143,7 @@ export class AuthAdapterService {
     });
   }
 
-  // получение списка прав
+  // Получение списка прав
   getPermissions(): Promise<Permission[]> {
     const GetPermissions = new Request();
     GetPermissions.CorrelationId = 'GetPermissions_' + ((Math.random() * (999)).toString());
@@ -151,7 +165,51 @@ export class AuthAdapterService {
     });
   }
 
-  // добавление или изменение каталога
+  // Получение списка ролей
+  getRoles(): Promise<Role[]> {
+    const GetRoles = new Request();
+    GetRoles.CorrelationId = 'GetRoles_' + ((Math.random() * (999)).toString());
+    GetRoles.Payload.Type = 'Auth.GetRoles';
+    GetRoles.Payload.Payload = {};
+    this.ws.sendMessage(GetRoles, true);
+    return new Promise<Role[]>(resolve => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetRoles.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Roles);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получение списка прав роли
+  getRolePermissions(RoleId): Promise<Permission[]> {
+    const GetRolePermissions = new Request();
+    GetRolePermissions.CorrelationId = 'GetRolePermissions_' + ((Math.random() * (999)).toString());
+    GetRolePermissions.Payload.Type = 'Auth.GetRolePermissions';
+    GetRolePermissions.Payload.Payload = {RoleId};
+    this.ws.sendMessage(GetRolePermissions, true);
+    return new Promise<Permission[]>(resolve => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetRolePermissions.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Permissions);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Добавление или изменение каталога
   upsertCatalog(CatalogId, Name, Description, ParentId?): Promise<any> {
     const UpsertCatalog = new Request();
     UpsertCatalog.CorrelationId = 'UpsertPermissionCatalog_' + ((Math.random() * (999)).toString());
@@ -179,7 +237,7 @@ export class AuthAdapterService {
     });
   }
 
-  // удаление каталога
+  // Удаление каталога
   removeCatalog(CatalogId): Promise<any> {
     const RemoveCatalog = new Request();
     RemoveCatalog.CorrelationId = 'RemovePermissionCatalog_' + ((Math.random() * (999)).toString());
@@ -205,7 +263,7 @@ export class AuthAdapterService {
     });
   }
 
-  // добавление или изменение права
+  // Добавление или изменение права
   upsertPermission(PermissionId, StrId, Name, Description, PermissionSettings, CatalogId?): Promise<any> {
     const UpsertPermission = new Request();
     UpsertPermission.CorrelationId = 'UpsertPermission_' + ((Math.random() * (999)).toString());
@@ -231,7 +289,7 @@ export class AuthAdapterService {
     });
   }
 
-  // удаление права
+  // Удаление права
   removePermission(PermissionId): Promise<any> {
     const RemovePermission = new Request();
     RemovePermission.CorrelationId = 'RemovePermission_' + ((Math.random() * (999)).toString());
@@ -257,13 +315,95 @@ export class AuthAdapterService {
     });
   }
 
-  // добавление или изменение роли
-  // Внешний метод Auth.UpsertRole
+  // Добавление или изменение роли
+  upsertRole(RoleId, Name, Description, SessionSettings, SessionData): Promise<any> {
+    const UpsertRole = new Request();
+    UpsertRole.CorrelationId = 'UpsertRole_' + ((Math.random() * (999)).toString());
+    UpsertRole.Payload.Type = 'Auth.UpsertRole';
+    UpsertRole.Payload.Payload = {
+      RoleId, Name, Description, SessionSettings, SessionData
+    };
+    this.ws.sendMessage(UpsertRole, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === UpsertRole.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Result);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
 
-  // удаление роли
-  // Внешний метод Auth.RemoveRole
+  // Удаление роли
+  removeRole(RoleId): Promise<any> {
+    const RemoveRole = new Request();
+    RemoveRole.CorrelationId = 'RemoveRole_' + ((Math.random() * (999)).toString());
+    RemoveRole.Payload.Type = 'Auth.RemoveRole';
+    RemoveRole.Payload.Payload = {
+      RoleId
+    };
+    this.ws.sendMessage(RemoveRole, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === RemoveRole.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Result);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
 
-  // добавление права в каталог
+
+
+  // добавление разрешающего права к роли
+  // Внешний метод Auth.AssignPermissionsToRole
+  //
+  //     public class AssignPermissionsToRoleCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long RoleId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
+  // удаление права у роли
+  // Внешний метод Auth.RemovePermissionsFromRole
+  //
+  //     public class RemovePermissionsFromRoleCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long RoleId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
+  // добавление роли к пользователю
+  // Внешний метод Auth.AddRolesToAuthId
+  //
+  //     public class AddRolesToAuthIdCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long[] RoleIds { get; set; }
+  //     }
+
+
+  // добавление массива прав в каталог
   // Внешний метод Auth.AddPermissionsToPermissionCatalog
 
   // получение списка прав принадлежащих пользователю
@@ -302,4 +442,108 @@ export class AuthAdapterService {
   //     [Required]
   //     public long AuthId { get; set; }
   // }
+
+
+  // добавление разрешающего права к пользователю
+  // Внешний метод Auth.AssignPermissionsToAuthId
+  // —
+  //     public class AssignPermissionsToAuthIdCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
+
+  // добавление запрещающего права к пользователю
+  // Внешний метод Auth.DenyPermissionsForAuthId
+  //
+  //     public class DenyPermissionsForAuthIdCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
+  // добавление запрещающего права к роли
+  // Внешний метод Auth.DenyPermissionsForRole
+  //
+  //     public class DenyPermissionsForRoleCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long RoleId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
+
+  // удаление права у пользователя
+  // Внешний метод Auth.RemovePermissionsFromAuthId
+  //
+  //     public class RemovePermissionsFromAuthIdCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
+  // удаление роли у пользователя
+  // Внешний метод Auth.RemoveRolesFromAuthId
+  //
+  //     public class RemoveRolesFromAuthIdCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long[] RoleIds { get; set; }
+  //     }
+
+
+  // дать право раздовать права
+  // Внешний метод Auth.GrantPermission
+  //
+  //     public class GrantPermissionCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long PermissionId { get; set; }
+  //     }
+
+  // дать право раздовать роли
+  // Внешний метод Auth.GrantRole
+  //
+  //     public class GrantRoleCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long RoleId { get; set; }
+  //     }
+
+  // убрать право раздовать права
+  // Внешний метод Auth.RevokePermission
+  //
+  //     public class RevokePermissionCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long PermissionId { get; set; }
+  //     }
+
+  // убрать право раздовать роли
+  // Внешний метод Auth.RevokeRole
+  //
+  //     public class RevokeRoleCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long RoleId { get; set; }
+  //     }
+
 }

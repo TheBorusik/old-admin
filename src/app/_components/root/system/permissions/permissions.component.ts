@@ -1,5 +1,10 @@
 import {AfterViewInit, Component, OnInit} from '@angular/core';
-import {AuthAdapterService, Permission, PermissionCatalog, PermissionTree} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {
+  AuthAdapterService,
+  Permission,
+  PermissionCatalog,
+  PermissionTree
+} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
@@ -14,6 +19,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
   treeControl = new NestedTreeControl<PermissionTree>(
     node => node.PermissionTree);
   dataSource = new MatTableDataSource<PermissionTree>([]);
+
   permissionIds = [];
 
   message: string;
