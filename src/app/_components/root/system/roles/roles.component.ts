@@ -130,8 +130,39 @@ export class RolesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  assignPermission() {
-
+  assignPermission(Role: Role) {
+    this.authAdapter.getPermissions().then(resolve => {
+      resolve.forEach(item => {
+        item['Selected'] = false;
+        if (Role.Permissions) {
+          Role.Permissions.forEach(permission => {
+            if (permission.PermissionId === item.PermissionId) {
+              item['Disabled'] = true;
+              item['Selected'] = true;
+            }
+          });
+        }
+      });
+      const dialog = this.app.dialogue('Permissions', 'create_new_folder', 'Add Permission To Role', 'Id ' + Role.RoleId, null, {
+        edit: false,
+        width: '40%',
+        height: '80%',
+        Submit: 'Create'
+      });
+      dialog.componentInstance.Permissions = resolve;
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const PermissionIds = dialog.componentInstance.PermissionIds;
+          this.authAdapter.assignPermissionsToRole(Role.RoleId, PermissionIds).then(() => {
+            this.authAdapter.getRolePermissions(Role.RoleId).then(result => {
+              if (result.length > 0) {
+                Role.Permissions = result;
+              }
+            });
+          });
+        }
+      });
+    });
   }
 
   deleteRole(RoleId: number) {

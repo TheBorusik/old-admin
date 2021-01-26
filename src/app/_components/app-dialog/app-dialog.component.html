@@ -609,24 +609,24 @@
     {{title}}
   </h2>
   <div class="field-container">
-<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-<!--                    color="accent">-->
-<!--      <mat-label>Setting ID</mat-label>-->
-<!--      <label for="SettingId"></label>-->
-<!--      <input (keyup)="validation()"-->
-<!--             (paste)="validation()"-->
-<!--             autocapitalize="off"-->
-<!--             autocomplete="SettingId"-->
-<!--             formControlName="SettingId"-->
-<!--             id="SettingId"-->
-<!--             matInput>-->
-<!--      <mat-error *ngIf="Settings.get('SettingId').hasError('required')">-->
-<!--        Field is <strong>required</strong>-->
-<!--      </mat-error>-->
-<!--      <mat-error *ngIf="Settings.get('SettingId').hasError('invalid')">-->
-<!--        {{Settings.get('SettingId').errors['invalid']}}-->
-<!--      </mat-error>-->
-<!--    </mat-form-field>-->
+    <!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+    <!--                    color="accent">-->
+    <!--      <mat-label>Setting ID</mat-label>-->
+    <!--      <label for="SettingId"></label>-->
+    <!--      <input (keyup)="validation()"-->
+    <!--             (paste)="validation()"-->
+    <!--             autocapitalize="off"-->
+    <!--             autocomplete="SettingId"-->
+    <!--             formControlName="SettingId"-->
+    <!--             id="SettingId"-->
+    <!--             matInput>-->
+    <!--      <mat-error *ngIf="Settings.get('SettingId').hasError('required')">-->
+    <!--        Field is <strong>required</strong>-->
+    <!--      </mat-error>-->
+    <!--      <mat-error *ngIf="Settings.get('SettingId').hasError('invalid')">-->
+    <!--        {{Settings.get('SettingId').errors['invalid']}}-->
+    <!--      </mat-error>-->
+    <!--    </mat-form-field>-->
 
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
@@ -806,6 +806,28 @@
     </button>
   </div>
 </form>
+
+<div *ngIf="type === 'Permissions'" class="form" style="margin: 0 10px">
+  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <section class="checkbox-container">
+    <div *ngFor="let Permission of Permissions" style="width: 100%">
+      <mat-checkbox class="checkbox" [disabled]="Permission['Disabled']"
+                    [(ngModel)]="Permission['Selected']" (ngModelChange)="addPermissionIds(Permission)">
+        {{Permission.PermissionId}} - {{Permission.Name}}
+      </mat-checkbox>
+    </div>
+  </section>
+  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button [disabled]="PermissionIds.length <= 0">Submit
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</div>
 
 <form *ngIf="type === 'SubmitWarn'" class="form">
   <h2 class="form-title">

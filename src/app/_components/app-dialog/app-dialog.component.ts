@@ -4,6 +4,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Type} from '../../_services/rate-factory/rate-factory.service';
+import {Permission} from '../../_services/auth-adapter/auth-adapter.service';
 
 @Component({
   selector: 'app-app-dialog',
@@ -26,10 +27,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   GateTypes: Type[];
   User: FormGroup;
   Operator: FormGroup;
+  Permissions: Permission[];
   InputRequest: string;
   CodeMirror: string;
   Submit: boolean;
   content = '';
+
+  PermissionIds = [];
 
   @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
@@ -152,6 +156,19 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     // TODO: Create method for validators
   }
 
+  addPermissionIds(Permission: Permission) {
+    if (Permission['Selected']) {
+      this.PermissionIds.push(Permission.PermissionId);
+    } else {
+      this.PermissionIds.forEach((id, i) => {
+        if (id === Permission.PermissionId) {
+          this.PermissionIds.splice(i, 1);
+        }
+      });
+    }
+    console.log(this.PermissionIds);
+  }
+
   // Копирование в буфер
   copyStringToClipboard(copyData: string) {
     const el = document.createElement('textarea');
@@ -218,11 +235,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
-      case 'Settings': {
-        if (!this.Settings.invalid) {
-          this.Submit = true;
-          this.dialog.getDialogById(this.type + '-dialog').close();
-        }
+      case 'Permissions': {
+        this.Submit = true;
+        this.dialog.getDialogById(this.type + '-dialog').close();
         break;
       }
     }
