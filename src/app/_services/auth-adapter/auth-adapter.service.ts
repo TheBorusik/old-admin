@@ -2,11 +2,10 @@ import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 
 export interface PermissionTree {
-  Expandable: boolean,
-  Level: number,
   Type: string,
   PermissionId?: number,
   CatalogId?: number,
+  ParentId?: number,
   Name: string,
   Description: string,
   StrId?: string,

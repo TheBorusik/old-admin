@@ -1,15 +1,8 @@
 import {AfterViewInit, Component, OnInit} from '@angular/core';
 import {AuthAdapterService, Permission, PermissionCatalog, PermissionTree} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {NestedTreeControl} from '@angular/cdk/tree';
-import {MatTreeFlattener} from '@angular/material/tree';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-
-// interface FlatNode {
-//   Expandable: boolean;
-//   Name: string;
-//   Level: number;
-// }
 
 @Component({
   selector: 'app-permissions',
@@ -18,35 +11,16 @@ import {MatTableDataSource} from '@angular/material/table';
 })
 
 export class PermissionsComponent implements OnInit, AfterViewInit {
-  private _transformer = (node: PermissionTree, level: number) => {
-    return {
-      Expandable: !!node.PermissionTree && node.PermissionTree.length > 0,
-      Level: level,
-      Name: node.Name,
-      Type: node.Type,
-      CatalogId: node.CatalogId,
-      Description: node.Description,
-      PermissionId: node.PermissionId,
-      PermissionSettings: node.PermissionSettings,
-      StrId: node.StrId,
-      PermissionTree: node.PermissionTree,
-    } as PermissionTree;
-  };
-
   treeControl = new NestedTreeControl<PermissionTree>(
     node => node.PermissionTree);
-
-  treeFlattener = new MatTreeFlattener(
-    this._transformer, node => node.Level, node => node.Expandable, node => node.PermissionTree);
-
   dataSource = new MatTableDataSource<PermissionTree>([]);
+  permissionIds = [];
 
   message: string;
 
   constructor(public app: AppService, public authAdapter: AuthAdapterService) {
   }
 
-  // hasChild = (_: number, node: FlatNode) => node.Expandable;
   hasChild = (_: number, node: PermissionTree) => !!node.PermissionTree && node.PermissionTree.length > 0;
 
   ngOnInit(): void {
@@ -68,10 +42,12 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
     this.authAdapter.getPermissionTree().then(resolve => {
       this.authAdapter.PermissionTree = resolve;
       this.dataSource.data = this.authAdapter.PermissionTree;
+      this.treeControl.dataNodes = this.authAdapter.PermissionTree;
     });
   }
 
-  addCatalog(Catalog?: PermissionCatalog) {
+  addCatalog(Catalog?: PermissionTree) {
+    console.log(Catalog.PermissionTree);
     this.authAdapter.getId().then(CatalogId => {
       const dialog = this.app.dialogue('InputRequestTow', 'create_new_folder', 'Add new Catalog', 'Id ' + CatalogId, null,
         {InputOne: 'Name', InputTow: 'Description'});
@@ -81,6 +57,14 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
           const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
           this.authAdapter.upsertCatalog(CatalogId, Name, Description, Catalog ? Catalog.CatalogId : null).then(() => {
             this.getTree();
+            // this.treeControl.trackBy(Catalog).PermissionTree.push({
+            //   CatalogId: CatalogId,
+            //   Name: Name,
+            //   Description: Description,
+            //   Type: 'Catalog',
+            //   PermissionTree: [],
+            //   ParentId: Catalog.CatalogId,
+            // });
           });
         }
       });
@@ -102,6 +86,44 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
           });
         }
       });
+    });
+  }
+
+  editCatalog(Catalog: PermissionCatalog) {
+    const dialog = this.app.dialogue('InputRequestTow', 'border_color', 'Edit Catalog', 'Id ' + Catalog.CatalogId, null,
+      {InputOne: 'Name', InputTow: 'Description'});
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.InputRequestTow.get('InputOne').setValue(Catalog.Name);
+      dialog.componentInstance.InputRequestTow.get('InputTow').setValue(Catalog.Description);
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
+        const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
+        this.authAdapter.upsertCatalog(Catalog.CatalogId, Name, Description, Catalog ? Catalog.CatalogId : null).then(() => {
+          this.getTree();
+        });
+      }
+    });
+  }
+
+  editPermission(Permission: Permission) {
+    const dialog = this.app.dialogue('InputRequestTow', 'border_color', 'Edit Permission', 'Id ' + Permission.PermissionId, null,
+      {InputOne: 'Name', InputTow: 'Description'});
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.InputRequestTow.get('InputOne').setValue(Permission.Name);
+      dialog.componentInstance.InputRequestTow.get('InputTow').setValue(Permission.Description);
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const StrId = dialog.componentInstance.InputRequestTow.get('InputOne').value;
+        const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
+        const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
+        const PermissionSettings = {Type: 'Unknown'};
+        this.authAdapter.upsertPermission(Permission.PermissionId, StrId, Name, Description, PermissionSettings, Permission.CatalogId).then(() => {
+          this.getTree();
+        });
+      }
     });
   }
 
@@ -131,5 +153,11 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
         });
       }
     });
+  }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = filterValue.trim().toLowerCase();
+    // this.treeControl.dataNodes.filter(d => d.Name.toLocaleLowerCase().indexOf(filterValue.toLocaleLowerCase()) > -1);
   }
 }
