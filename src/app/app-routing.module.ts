@@ -30,6 +30,7 @@ import {MerchantDetailComponent} from './_components/root/system/merchants/merch
 import {UserSettingsComponent} from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
 import {SettingRatesComponent} from './_components/root/system/merchants/merchant-detail/user-settings/setting-rates/setting-rates.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
+import {RolesComponent} from './_components/root/system/roles/roles.component';
 // endregion
 
 const routes: Routes = [
@@ -78,6 +79,9 @@ const routes: Routes = [
           },
           {
             path: 'permissions', component: PermissionsComponent,
+          },
+          {
+            path: 'roles', component: RolesComponent,
           },
         ]
       },

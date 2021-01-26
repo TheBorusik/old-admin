@@ -106,7 +106,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
       if (dialog.componentInstance.Submit) {
         const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
         const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
-        this.authAdapter.upsertCatalog(Catalog.CatalogId, Name, Description, Catalog ? Catalog.CatalogId : null).then(() => {
+        this.authAdapter.upsertCatalog(Catalog.CatalogId, Name, Description, Catalog.ParentId).then(() => {
           this.getTree();
         });
       }

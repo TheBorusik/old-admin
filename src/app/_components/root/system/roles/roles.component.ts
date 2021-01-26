@@ -1,0 +1,155 @@
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AuthAdapterService, Permission, Role} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {AppService} from '../../../../_services/app/app.service';
+import {MatTableDataSource} from '@angular/material/table';
+import {MatAccordion} from '@angular/material/expansion';
+
+@Component({
+  selector: 'app-roles',
+  templateUrl: './roles.component.html',
+  styleUrls: ['./roles.component.scss']
+})
+export class RolesComponent implements OnInit, AfterViewInit {
+  dataSource = new MatTableDataSource<Role>(this.authAdapter.Roles);
+  timeStamps = [
+    '00:01:00',
+    '00:05:00',
+    '00:10:00',
+    '00:30:00',
+    '01:00:00',
+    '24:00:00',
+  ];
+  @ViewChild(MatAccordion) accordion: MatAccordion;
+  message: string;
+
+  constructor(public app: AppService, public authAdapter: AuthAdapterService) {
+  }
+
+  ngOnInit(): void {
+    this.app.MenuActive = 'system';
+    this.app.MenuActiveItem = 'roles';
+  }
+
+  ngAfterViewInit() {
+    this.app.navigate('home/system/roles');
+    const interval = setInterval(() => {
+      if (this.app.Authorized) {
+        this.getRoles();
+        clearInterval(interval);
+      }
+    }, 100);
+  }
+
+  getRoles() {
+    this.message = 'Getting Roles...';
+    this.authAdapter.getRoles().then(resolve => {
+      resolve.sort((a, b) => {
+        if (a.RoleId > b.RoleId) {
+          return -1;
+        }
+        if (a.RoleId < b.RoleId) {
+          return 1;
+        }
+      });
+      this.authAdapter.Roles = resolve;
+      this.authAdapter.Roles.forEach(role => {
+        this.authAdapter.getRolePermissions(role.RoleId).then(result => {
+          if (result.length > 0) {
+            role.Permissions = result;
+          }
+          this.dataSource.data = this.authAdapter.Roles;
+        });
+        this.message = null;
+      });
+    });
+  }
+
+  addRole() {
+    this.authAdapter.getId().then(RoleId => {
+      const dialog = this.app.dialogue('InputRequestTow', 'create_new_folder', 'Add new Role', 'Id ' + RoleId, null,
+        {InputOne: 'Name', InputTow: 'Description'});
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
+          const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
+          const SessionSettings = {
+            TTL: '00:01:00',
+            AutoProlongation: false,
+            ManualProlongation: false,
+            EncryptionRequired: false,
+            ReAuthEnable: false
+          };
+          const SessionData = {};
+          this.authAdapter.upsertRole(RoleId, Name, Description? Description : '- - -', SessionSettings, SessionData).then(() => {
+            this.getRoles();
+          });
+        }
+      });
+    });
+  }
+
+  updateRole(Role: Role) {
+    this.authAdapter.upsertRole(Role.RoleId, Role.Name, Role.Description, Role.SessionSettings, Role.SessionData).then(() => {
+      this.app.log('bold', 'Role Updated');
+    });
+  }
+
+  showContext(role: Role, title?: string, subtitle?: string) {
+    const dialog = this.app.dialogue('EditCodeMirror', 'rule_folder',
+      title, 'Session Data', null, {
+        CodeMirror: JSON.stringify(role.SessionData, null, 2),
+        width: '70%',
+        height: '70%',
+        Submit: 'Save Data'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const SessionData = dialog.componentInstance.codeEditor.codeMirror.getValue();
+        this.app.prettyJson(SessionData).then(() => {
+          role.SessionData = JSON.parse(SessionData);
+          this.updateRole(role);
+        }).catch(reject => {
+          this.showContext(dialog.componentInstance.codeEditor.codeMirror.getValue(), title, subtitle);
+          this.app.say('warn', reject.name + ': ' + reject.message, 30, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  removePermission(Role: Role, Permission: Permission) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Remove Permission Id ' + Permission.PermissionId + ' ?', null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.authAdapter.removePermissionsFromRole(Role.RoleId, [Permission.PermissionId]).then(resolve => {
+          if (resolve === 'Success') {
+            this.getRoles();
+          }
+        });
+      }
+    });
+  }
+
+  assignPermission() {
+
+  }
+
+  deleteRole(RoleId: number) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete Role Id ' + RoleId + ' ?', null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.authAdapter.removeRole(RoleId).then(resolve => {
+          if (resolve === 'Success') {
+            this.getRoles();
+          }
+        });
+      }
+    });
+  }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = filterValue.trim().toLowerCase();
+  }
+}

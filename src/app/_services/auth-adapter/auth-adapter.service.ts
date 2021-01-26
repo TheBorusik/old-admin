@@ -35,6 +35,7 @@ export interface Permission {
 export interface Role {
   RoleId: number,
   Name: string,
+  Description: string,
   SessionSettings: {
     TTL: string,
     AutoProlongation: boolean,
@@ -43,7 +44,7 @@ export interface Role {
     ReAuthEnable: boolean
   },
   SessionData: object,
-  Permissions: any[]
+  Permissions: Permission[]
 }
 
 @Injectable({
@@ -51,6 +52,7 @@ export interface Role {
 })
 export class AuthAdapterService {
   PermissionTree: PermissionTree[];
+  Roles: Role[];
 
   constructor(private ws: WebSocketService) {
   }
@@ -341,8 +343,45 @@ export class AuthAdapterService {
     });
   }
 
+  // Добавление разрешающего права к роли
+  assignPermissionsToRole(RoleId: number, PermissionIds: number[]): Promise<any> {
+    const AssignPermissionsToRole = new Request();
+    AssignPermissionsToRole.CorrelationId = 'AssignPermissionsToRole_' + ((Math.random() * (999)).toString());
+    AssignPermissionsToRole.Payload.Type = 'Auth.AssignPermissionsToRole';
+    AssignPermissionsToRole.Payload.Payload = {
+      RoleId, PermissionIds
+    };
+    this.ws.sendMessage(AssignPermissionsToRole, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AssignPermissionsToRole.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Result);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // добавление запрещающего права к роли
+  // Внешний метод Auth.DenyPermissionsForRole
+  //
+  //     public class DenyPermissionsForRoleCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long RoleId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
   // Удаление роли
-  removeRole(RoleId): Promise<any> {
+  removeRole(RoleId: number): Promise<any> {
     const RemoveRole = new Request();
     RemoveRole.CorrelationId = 'RemoveRole_' + ((Math.random() * (999)).toString());
     RemoveRole.Payload.Type = 'Auth.RemoveRole';
@@ -367,34 +406,81 @@ export class AuthAdapterService {
     });
   }
 
-
-
-  // добавление разрешающего права к роли
-  // Внешний метод Auth.AssignPermissionsToRole
-  //
-  //     public class AssignPermissionsToRoleCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long RoleId { get; set; }
-  //         [Required]
-  //         public long[] PermissionIds { get; set; }
-  //     }
-
   // удаление права у роли
-  // Внешний метод Auth.RemovePermissionsFromRole
-  //
-  //     public class RemovePermissionsFromRoleCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long RoleId { get; set; }
-  //         [Required]
-  //         public long[] PermissionIds { get; set; }
-  //     }
+  removePermissionsFromRole(RoleId: number, PermissionIds: number[]): Promise<any> {
+    const RemovePermissionsFromRole = new Request();
+    RemovePermissionsFromRole.CorrelationId = 'RemovePermissionsFromRole_' + ((Math.random() * (999)).toString());
+    RemovePermissionsFromRole.Payload.Type = 'Auth.RemovePermissionsFromRole';
+    RemovePermissionsFromRole.Payload.Payload = {
+      RoleId, PermissionIds
+    };
+    this.ws.sendMessage(RemovePermissionsFromRole, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === RemovePermissionsFromRole.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Result);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
 
   // добавление роли к пользователю
   // Внешний метод Auth.AddRolesToAuthId
   //
   //     public class AddRolesToAuthIdCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long[] RoleIds { get; set; }
+  //     }
+
+  // добавление разрешающего права к пользователю
+  // Внешний метод Auth.AssignPermissionsToAuthId
+  // —
+  //     public class AssignPermissionsToAuthIdCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
+  // добавление запрещающего права к пользователю
+  // Внешний метод Auth.DenyPermissionsForAuthId
+  //
+  //     public class DenyPermissionsForAuthIdCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
+  // удаление права у пользователя
+  // Внешний метод Auth.RemovePermissionsFromAuthId
+  //
+  //     public class RemovePermissionsFromAuthIdCommand : IHaveResult<Nothing>
+  //     {
+  //         [Required]
+  //         public long AuthId { get; set; }
+  //         [Required]
+  //         public long[] PermissionIds { get; set; }
+  //     }
+
+  // удаление роли у пользователя
+  // Внешний метод Auth.RemoveRolesFromAuthId
+  //
+  //     public class RemoveRolesFromAuthIdCommand : IHaveResult<Nothing>
   //     {
   //         [Required]
   //         public long AuthId { get; set; }
@@ -442,64 +528,6 @@ export class AuthAdapterService {
   //     [Required]
   //     public long AuthId { get; set; }
   // }
-
-
-  // добавление разрешающего права к пользователю
-  // Внешний метод Auth.AssignPermissionsToAuthId
-  // —
-  //     public class AssignPermissionsToAuthIdCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long AuthId { get; set; }
-  //         [Required]
-  //         public long[] PermissionIds { get; set; }
-  //     }
-
-
-  // добавление запрещающего права к пользователю
-  // Внешний метод Auth.DenyPermissionsForAuthId
-  //
-  //     public class DenyPermissionsForAuthIdCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long AuthId { get; set; }
-  //         [Required]
-  //         public long[] PermissionIds { get; set; }
-  //     }
-
-  // добавление запрещающего права к роли
-  // Внешний метод Auth.DenyPermissionsForRole
-  //
-  //     public class DenyPermissionsForRoleCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long RoleId { get; set; }
-  //         [Required]
-  //         public long[] PermissionIds { get; set; }
-  //     }
-
-
-  // удаление права у пользователя
-  // Внешний метод Auth.RemovePermissionsFromAuthId
-  //
-  //     public class RemovePermissionsFromAuthIdCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long AuthId { get; set; }
-  //         [Required]
-  //         public long[] PermissionIds { get; set; }
-  //     }
-
-  // удаление роли у пользователя
-  // Внешний метод Auth.RemoveRolesFromAuthId
-  //
-  //     public class RemoveRolesFromAuthIdCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long AuthId { get; set; }
-  //         [Required]
-  //         public long[] RoleIds { get; set; }
-  //     }
 
 
   // дать право раздовать права
