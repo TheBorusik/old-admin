@@ -122,6 +122,11 @@
         <span>{{permission.PermissionId}} - {{permission.Name}} <span
           *ngIf="permission.Description">({{permission.Description}})</span></span>
         <span class="delimiter"></span>
+        <mat-slide-toggle (click)="enableDisablePermission(role, permission)"
+                          [checked]="permission.Action === 'Allow'? true: false"
+                          matTooltip="{{permission.Action}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip">
+        </mat-slide-toggle>
         <button (click)="removePermission(role, permission)" color="warn"
                 mat-icon-button
                 matTooltip="Remove Permission"

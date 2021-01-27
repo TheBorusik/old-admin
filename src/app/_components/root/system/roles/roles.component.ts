@@ -196,12 +196,17 @@ export class RolesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  // добавлять право к роли
-  // добавить право к пользователю
-  // заблокировать право у пользователя
-  // заблокировать право у роли
-  // удалить право у пользователя
-  // удалить право у роли
+  enableDisablePermission(Role: Role, Permission: Permission) {
+    if (Permission.Action === 'Allow') {
+      this.authAdapter.denyPermissionsForRole(Role.RoleId, [Permission.PermissionId]).then(() => {
+        this.getRolePermission(Role);
+      });
+    } else {
+      this.authAdapter.assignPermissionsToRole(Role.RoleId, [Permission.PermissionId]).then(() => {
+        this.getRolePermission(Role);
+      });
+    }
+  }
 
   deleteRole(RoleId: number) {
     const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',

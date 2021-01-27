@@ -369,16 +369,31 @@ export class AuthAdapterService {
     });
   }
 
-  // добавление запрещающего права к роли
-  // Внешний метод Auth.DenyPermissionsForRole
-  //
-  //     public class DenyPermissionsForRoleCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long RoleId { get; set; }
-  //         [Required]
-  //         public long[] PermissionIds { get; set; }
-  //     }
+  // Добавление запрещающего права к роли
+  denyPermissionsForRole(RoleId: number, PermissionIds: number[]): Promise<any> {
+    const DenyPermissionsForRole = new Request();
+    DenyPermissionsForRole.CorrelationId = 'DenyPermissionsForRole_' + ((Math.random() * (999)).toString());
+    DenyPermissionsForRole.Payload.Type = 'Auth.DenyPermissionsForRole';
+    DenyPermissionsForRole.Payload.Payload = {
+      RoleId, PermissionIds
+    };
+    this.ws.sendMessage(DenyPermissionsForRole, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === DenyPermissionsForRole.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Result);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
 
   // Удаление роли
   removeRole(RoleId: number): Promise<any> {
