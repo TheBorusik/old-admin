@@ -58,7 +58,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
         if (a.PermissionId < b.PermissionId) {
           return -1;
         }
-      })
+      });
       this.authAdapter.PermissionTree = resolve;
       this.treeControl = new NestedTreeControl<PermissionTree>(
         node => node.PermissionTree);
@@ -200,21 +200,27 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
       if (this.dragging.Type === 'Catalog') {
         this.authAdapter.upsertCatalog(this.dragging.CatalogId, this.dragging.Name, this.dragging.Description, this.dropped.CatalogId).then(() => {
           this.getTree();
+          this.dragging = null;
+          this.dropped = null;
         });
       } else {
         this.authAdapter.upsertPermission(this.dragging.PermissionId, this.dragging.StrId, this.dragging.Name, this.dragging.Description,
           this.dragging.PermissionSettings, this.dropped.CatalogId).then(() => {
           this.getTree();
+          this.dragging = null;
+          this.dropped = null;
         });
       }
     }
   }
 
   dragHover(node: PermissionTree) {
-    this.expandInterval = setTimeout(() => {
-      this.treeControl.expand(node);
-    }, 1000);
     if (node.Type === 'Catalog') {
+      if (this.dragging) {
+        this.expandInterval = setTimeout(() => {
+          this.treeControl.expand(node);
+        }, 1000);
+      }
       this.dropped = node;
     }
   }
