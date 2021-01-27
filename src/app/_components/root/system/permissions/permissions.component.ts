@@ -19,6 +19,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
 
   message: string;
 
+  expandInterval;
   dragging: PermissionTree;
   dropped: PermissionTree;
 
@@ -210,15 +211,18 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
   }
 
   dragHover(node: PermissionTree) {
+    this.expandInterval = setTimeout(() => {
+      this.treeControl.expand(node);
+    }, 1000);
     if (node.Type === 'Catalog') {
       this.dropped = node;
     }
   }
 
   dragHoverEnd(node: PermissionTree) {
+    clearTimeout(this.expandInterval);
     if (node.Type === 'Catalog') {
       this.dropped = null;
-      // console.log('Dropped Catalog is null');
     }
   }
 }
