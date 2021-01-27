@@ -195,19 +195,17 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
     });
     this.dataSource = new MatTableDataSource<PermissionTree>(this.authAdapter.PermissionTree);
     this.treeControl.dataNodes = this.authAdapter.PermissionTree;
-    this.dragging = node;
-    if (this.dragging && this.dropped) {
-      if (this.dragging.Type === 'Catalog') {
-        this.authAdapter.upsertCatalog(this.dragging.CatalogId, this.dragging.Name, this.dragging.Description, this.dropped.CatalogId).then(() => {
+    this.dragging = null;
+    if (node && this.dropped) {
+      if (node.Type === 'Catalog') {
+        this.authAdapter.upsertCatalog(node.CatalogId, node.Name, node.Description, this.dropped.CatalogId).then(() => {
           this.getTree();
-          this.dragging = null;
           this.dropped = null;
         });
       } else {
-        this.authAdapter.upsertPermission(this.dragging.PermissionId, this.dragging.StrId, this.dragging.Name, this.dragging.Description,
-          this.dragging.PermissionSettings, this.dropped.CatalogId).then(() => {
+        this.authAdapter.upsertPermission(node.PermissionId, node.StrId,node.Name, node.Description,
+          node.PermissionSettings, this.dropped.CatalogId).then(() => {
           this.getTree();
-          this.dragging = null;
           this.dropped = null;
         });
       }
@@ -215,7 +213,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
   }
 
   dragHover(node: PermissionTree) {
-    if (node.Type === 'Catalog') {
+    if (node.Type === 'Catalog' && node !== this.dropped) {
       if (this.dragging) {
         this.expandInterval = setTimeout(() => {
           this.treeControl.expand(node);
