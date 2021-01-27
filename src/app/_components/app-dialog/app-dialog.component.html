@@ -856,7 +856,7 @@
           matTooltipPosition="right"> {{element['Description']}} </td>
     </ng-container>
     <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="selection.toggle(row)"></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="!row['Disabled'] ? selection.toggle(row) : null"></tr>
   </table>
   <!--  <section class="checkbox-container">-->
   <!--    <div *ngFor="let Permission of Permissions" style="width: 100%">-->
