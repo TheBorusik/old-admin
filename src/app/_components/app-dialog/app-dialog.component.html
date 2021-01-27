@@ -81,6 +81,84 @@
   </div>
 </form>
 
+<form *ngIf="type === 'SubmitWarn'" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = true;" [mat-dialog-close]="true" class="warn-button"
+            mat-button>{{additional['Submit']}}</button>
+  </div>
+</form>
+
+<div *ngIf="type === 'CodeMirror'" class="code-container">
+  <span class="code-title">
+    {{title}}
+    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+    {{subtitle}}
+    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+  </span>
+  <div class="code-mirror">
+    <ngx-codemirror #codeReader
+                    [options]="{
+                      theme: 'material',
+                      mode: {name: 'javascript', jsonld: true},
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      readOnly: true
+                    }"
+                    id="codeReader">
+    </ngx-codemirror>
+  </div>
+  <div class="script-action">
+    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Close</button>
+  </div>
+</div>
+
+<form *ngIf="type === 'EditCodeMirror'" class="form" style="height: calc(100% - 20px)">
+  <h2 class="form-title">
+    <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="code-container" style="height: calc(100% - 115px)">
+    <span class="code-title">
+    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+      {{subtitle}}
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+  </span>
+    <div class="code-mirror">
+      <ngx-codemirror #codeEditor
+                      [options]="{
+                      theme: 'material',
+                      mode: {name: 'javascript', jsonld: true},
+                      autoCloseBrackets: true,
+                      lineNumbers: true,
+                      lineWrapping: true,
+                      matchBrackets: true,
+                      readOnly: false
+                    }" id="codeEditor">
+      </ngx-codemirror>
+    </div>
+    <div class="script-action">
+      <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
+      <span class="delimiter"></span>
+    </div>
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = true;" [mat-dialog-close]="true" class="warn-button"
+            mat-button>{{additional['Submit']}}</button>
+  </div>
+</form>
+
 <form *ngIf="type === 'Merchant'" [formGroup]="Merchant" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -856,16 +934,9 @@
           matTooltipPosition="right"> {{element['Description']}} </td>
     </ng-container>
     <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="!row['Disabled'] ? selection.toggle(row) : null"></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" mat-row
+        (click)="!row['Disabled'] ? selection.toggle(row) : null"></tr>
   </table>
-  <!--  <section class="checkbox-container">-->
-  <!--    <div *ngFor="let Permission of Permissions" style="width: 100%">-->
-  <!--      <mat-checkbox class="checkbox" [disabled]="Permission['Disabled']"-->
-  <!--                    [(ngModel)]="Permission['Selected']" (ngModelChange)="addPermissionIds(Permission)">-->
-  <!--        {{Permission.PermissionId}} - {{Permission.Name}}-->
-  <!--      </mat-checkbox>-->
-  <!--    </div>-->
-  <!--  </section>-->
   <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
@@ -874,82 +945,4 @@
     </button>
   </div>
 </div>
-
-<form *ngIf="type === 'SubmitWarn'" class="form">
-  <h2 class="form-title">
-    <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
-    {{title}}
-  </h2>
-  <div class="form-action">
-    <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="Submit = true;" [mat-dialog-close]="true" class="warn-button"
-            mat-button>{{additional['Submit']}}</button>
-  </div>
-</form>
-
-<div *ngIf="type === 'CodeMirror'" class="code-container">
-  <span class="code-title">
-    {{title}}
-    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-    {{subtitle}}
-    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-  </span>
-  <div class="code-mirror">
-    <ngx-codemirror #codeReader
-                    [options]="{
-                      theme: 'material',
-                      mode: {name: 'javascript', jsonld: true},
-                      autoCloseBrackets: true,
-                      lineNumbers: true,
-                      lineWrapping: true,
-                      matchBrackets: true,
-                      readOnly: true
-                    }"
-                    id="codeReader">
-    </ngx-codemirror>
-  </div>
-  <div class="script-action">
-    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
-    <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Close</button>
-  </div>
-</div>
-
-<form *ngIf="type === 'EditCodeMirror'" class="form" style="height: calc(100% - 20px)">
-  <h2 class="form-title">
-    <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
-    {{title}}
-  </h2>
-  <div class="code-container" style="height: calc(100% - 115px)">
-    <span class="code-title">
-    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-      {{subtitle}}
-      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-  </span>
-    <div class="code-mirror">
-      <ngx-codemirror #codeEditor
-                      [options]="{
-                      theme: 'material',
-                      mode: {name: 'javascript', jsonld: true},
-                      autoCloseBrackets: true,
-                      lineNumbers: true,
-                      lineWrapping: true,
-                      matchBrackets: true,
-                      readOnly: false
-                    }" id="codeEditor">
-      </ngx-codemirror>
-    </div>
-    <div class="script-action">
-      <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
-      <span class="delimiter"></span>
-    </div>
-  </div>
-  <div class="form-action">
-    <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="Submit = true;" [mat-dialog-close]="true" class="warn-button"
-            mat-button>{{additional['Submit']}}</button>
-  </div>
-</form>
 

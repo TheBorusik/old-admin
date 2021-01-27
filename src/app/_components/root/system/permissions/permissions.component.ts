@@ -1,10 +1,5 @@
 import {AfterViewInit, Component, OnInit} from '@angular/core';
-import {
-  AuthAdapterService,
-  Permission,
-  PermissionCatalog,
-  PermissionTree
-} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {AuthAdapterService, Permission, PermissionCatalog, PermissionTree} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
@@ -23,6 +18,9 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
   permissionIds = [];
 
   message: string;
+
+  dragging: PermissionTree;
+  dropped: PermissionTree;
 
   constructor(public app: AppService, public authAdapter: AuthAdapterService) {
   }
@@ -46,14 +44,30 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
 
   getTree() {
     this.authAdapter.getPermissionTree().then(resolve => {
+      resolve.sort((a, b) => {
+        if (a.CatalogId > b.CatalogId) {
+          return 1;
+        }
+        if (a.CatalogId < b.CatalogId) {
+          return -1;
+        }
+        if (a.PermissionId > b.PermissionId) {
+          return 1;
+        }
+        if (a.PermissionId < b.PermissionId) {
+          return -1;
+        }
+      })
       this.authAdapter.PermissionTree = resolve;
-      this.dataSource.data = this.authAdapter.PermissionTree;
+      this.treeControl = new NestedTreeControl<PermissionTree>(
+        node => node.PermissionTree);
+      this.dataSource = new MatTableDataSource<PermissionTree>(this.authAdapter.PermissionTree);
+
       this.treeControl.dataNodes = this.authAdapter.PermissionTree;
     });
   }
 
   addCatalog(Catalog?: PermissionTree) {
-    console.log(Catalog.PermissionTree);
     this.authAdapter.getId().then(CatalogId => {
       const dialog = this.app.dialogue('InputRequestTow', 'create_new_folder', 'Add New Catalog', 'Id ' + CatalogId, null,
         {InputOne: 'Name', InputTow: 'Description'});
@@ -63,14 +77,6 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
           const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
           this.authAdapter.upsertCatalog(CatalogId, Name, Description, Catalog ? Catalog.CatalogId : null).then(() => {
             this.getTree();
-            // this.treeControl.trackBy(Catalog).PermissionTree.push({
-            //   CatalogId: CatalogId,
-            //   Name: Name,
-            //   Description: Description,
-            //   Type: 'Catalog',
-            //   PermissionTree: [],
-            //   ParentId: Catalog.CatalogId,
-            // });
           });
         }
       });
@@ -165,5 +171,54 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
     // this.treeControl.dataNodes.filter(d => d.Name.toLocaleLowerCase().indexOf(filterValue.toLocaleLowerCase()) > -1);
+  }
+
+  dragStart(node: PermissionTree) {
+    const root = {
+      CatalogId: null,
+      Description: '',
+      Name: 'ROOT',
+      Type: 'Catalog'
+    } as PermissionTree;
+    this.authAdapter.PermissionTree.unshift(root);
+    this.dataSource = new MatTableDataSource<PermissionTree>(this.authAdapter.PermissionTree);
+    this.treeControl.dataNodes = this.authAdapter.PermissionTree;
+    this.dragging = node;
+  }
+
+  dragEnd(node: PermissionTree) {
+    this.authAdapter.PermissionTree.forEach((item, i) => {
+      if (item.Name === 'ROOT') {
+        this.authAdapter.PermissionTree.splice(i, 1);
+      }
+    });
+    this.dataSource = new MatTableDataSource<PermissionTree>(this.authAdapter.PermissionTree);
+    this.treeControl.dataNodes = this.authAdapter.PermissionTree;
+    this.dragging = node;
+    if (this.dragging && this.dropped) {
+      if (this.dragging.Type === 'Catalog') {
+        this.authAdapter.upsertCatalog(this.dragging.CatalogId, this.dragging.Name, this.dragging.Description, this.dropped.CatalogId).then(() => {
+          this.getTree();
+        });
+      } else {
+        this.authAdapter.upsertPermission(this.dragging.PermissionId, this.dragging.StrId, this.dragging.Name, this.dragging.Description,
+          this.dragging.PermissionSettings, this.dropped.CatalogId).then(() => {
+          this.getTree();
+        });
+      }
+    }
+  }
+
+  dragHover(node: PermissionTree) {
+    if (node.Type === 'Catalog') {
+      this.dropped = node;
+    }
+  }
+
+  dragHoverEnd(node: PermissionTree) {
+    if (node.Type === 'Catalog') {
+      this.dropped = null;
+      // console.log('Dropped Catalog is null');
+    }
   }
 }
