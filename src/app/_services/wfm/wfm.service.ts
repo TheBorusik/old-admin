@@ -844,7 +844,7 @@ export class WfmService {
 
   // Добавить шаг процесса
   addStage(type: string) {
-    const dialog = this.app.dialogue('InputRequest', 'add_circle', 'Add new Stage ' + type, 'Stage name');
+    const dialog = this.app.dialogue('InputRequest', 'add_circle', 'Add New Stage ' + type, 'Stage name');
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const name = dialog.componentInstance.InputRequest;

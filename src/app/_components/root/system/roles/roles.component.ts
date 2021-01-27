@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {AuthAdapterService, Permission, Role} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {AuthAdapterService, Permission, PermissionCatalog, Role} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatAccordion} from '@angular/material/expansion';
@@ -80,7 +80,7 @@ export class RolesComponent implements OnInit, AfterViewInit {
 
   addRole() {
     this.authAdapter.getId().then(RoleId => {
-      const dialog = this.app.dialogue('InputRequestTow', 'create_new_folder', 'Add new Role', 'Id ' + RoleId, null,
+      const dialog = this.app.dialogue('InputRequestTow', 'create_new_folder', 'Add New Role', 'Id ' + RoleId, null,
         {InputOne: 'Name', InputTow: 'Description'});
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
@@ -127,6 +127,26 @@ export class RolesComponent implements OnInit, AfterViewInit {
           this.app.say('warn', reject.name + ': ' + reject.message, 30, null, null, 'OK');
         });
       }
+    });
+  }
+
+  addNewPermission(Role: Role, Catalog?: PermissionCatalog) {
+    this.authAdapter.getId().then(PermissionId => {
+      const dialog = this.app.dialogue('InputRequestTow', 'add_task', 'Add New Permission', 'Id ' + PermissionId, null,
+        {InputOne: 'Name', InputTow: 'Description'});
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const StrId = dialog.componentInstance.InputRequestTow.get('InputOne').value;
+          const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
+          const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
+          const PermissionSettings = {Type: 'Unknown'};
+          this.authAdapter.upsertPermission(PermissionId, StrId, Name, Description, PermissionSettings, Catalog ? Catalog.CatalogId : null).then(() => {
+            this.authAdapter.assignPermissionsToRole(Role.RoleId, [PermissionId]).then(() => {
+              this.getRolePermission(Role);
+            });
+          });
+        }
+      });
     });
   }
 

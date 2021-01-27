@@ -133,7 +133,7 @@ export class ConfiguratorComponent implements OnInit {
   }
 
   createProcess(description?: string) {
-    const dialog = this.app.dialogue('InputRequestTow', 'add_circle', 'Add new Process', null, null,
+    const dialog = this.app.dialogue('InputRequestTow', 'add_circle', 'Add New Process', null, null,
       {InputOne: 'Name', InputTow: 'Description'});
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.InputRequestTow.get('InputTow').setValue(description);
@@ -170,7 +170,7 @@ export class ConfiguratorComponent implements OnInit {
   }
 
   createProcessVersion(Process: Process) {
-    const dialog = this.app.dialogue('InputRequest', 'add_circle', 'Add new Version', 'New version');
+    const dialog = this.app.dialogue('InputRequest', 'add_circle', 'Add New Version', 'New version');
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const version = dialog.componentInstance.InputRequest;

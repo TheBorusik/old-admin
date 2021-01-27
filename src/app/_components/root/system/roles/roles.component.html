@@ -1,5 +1,17 @@
 <div class="route-component">
-  <h1 class="component-title">System - Roles</h1>
+  <div class="component-action">
+    <h1 class="component-title">
+      System - Roles
+    </h1>
+    <span class="delimiter"></span>
+    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Roles...'"
+            mat-button
+            matTooltip="Auth Server Reset Cache"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>settings_backup_restore</mat-icon>
+      Reset Cache
+    </button>
+  </div>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search</mat-label>
@@ -9,6 +21,7 @@
              autocapitalize="off"
              autocomplete="search"
              id="search"
+             [disabled]="message === 'Getting Roles...'"
              matInput>
     </mat-form-field>
   </div>
@@ -124,6 +137,11 @@
       <div class="expand-action-buttons">
         <button (click)="deleteRole(role.RoleId)" color="warn" mat-button>Delete Role</button>
         <span class="delimiter"></span>
+        <button (click)="addNewPermission(role)" color="primary" mat-mini-fab
+                matTooltip="Add New Permission"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add_task</mat-icon>
+        </button>
         <button (click)="assignPermission(role)" color="primary" mat-mini-fab
                 matTooltip="Add Permission"
                 matTooltipClass="full-content-tooltip primary-tooltip">

@@ -55,7 +55,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
   addCatalog(Catalog?: PermissionTree) {
     console.log(Catalog.PermissionTree);
     this.authAdapter.getId().then(CatalogId => {
-      const dialog = this.app.dialogue('InputRequestTow', 'create_new_folder', 'Add new Catalog', 'Id ' + CatalogId, null,
+      const dialog = this.app.dialogue('InputRequestTow', 'create_new_folder', 'Add New Catalog', 'Id ' + CatalogId, null,
         {InputOne: 'Name', InputTow: 'Description'});
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
@@ -79,7 +79,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
 
   addPermission(Catalog?: PermissionCatalog) {
     this.authAdapter.getId().then(PermissionId => {
-      const dialog = this.app.dialogue('InputRequestTow', 'add_task', 'Add new Permission', 'Id ' + PermissionId, null,
+      const dialog = this.app.dialogue('InputRequestTow', 'add_task', 'Add New Permission', 'Id ' + PermissionId, null,
         {InputOne: 'Name', InputTow: 'Description'});
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {

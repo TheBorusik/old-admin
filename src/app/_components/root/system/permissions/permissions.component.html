@@ -29,14 +29,14 @@
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <button (click)="addCatalog()" [disabled]="message === 'Getting Permissions...'"
             mat-button
-            matTooltip="Add new Catalog"
+            matTooltip="Add New Catalog"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">create_new_folder</mat-icon>
       <!--      New catalog-->
     </button>
     <button (click)="addPermission()" [disabled]="message === 'Getting Permissions...'"
             mat-button
-            matTooltip="Add new Permission"
+            matTooltip="Add New Permission"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_task</mat-icon>
       <!--      New permission-->
@@ -68,12 +68,12 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
-            <button mat-icon-button matTooltip="Add new Catalog"
+            <button mat-icon-button matTooltip="Add New Catalog"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     (click)="$event.stopPropagation(); addCatalog(node)">
               <mat-icon>create_new_folder</mat-icon>
             </button>
-            <button mat-icon-button matTooltip="Add new Permission"
+            <button mat-icon-button matTooltip="Add New Permission"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     (click)="$event.stopPropagation(); addPermission(node)">
               <mat-icon>add_task</mat-icon>
@@ -134,12 +134,12 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
-            <button mat-icon-button matTooltip="Add new Catalog"
+            <button mat-icon-button matTooltip="Add New Catalog"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     (click)="$event.stopPropagation(); addCatalog(node)">
               <mat-icon>create_new_folder</mat-icon>
             </button>
-            <button mat-icon-button matTooltip="Add new Permission"
+            <button mat-icon-button matTooltip="Add New Permission"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     (click)="$event.stopPropagation(); addPermission(node)">
               <mat-icon>add_task</mat-icon>
