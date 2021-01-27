@@ -812,18 +812,64 @@
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
-  <section class="checkbox-container">
-    <div *ngFor="let Permission of Permissions" style="width: 100%">
-      <mat-checkbox class="checkbox" [disabled]="Permission['Disabled']"
-                    [(ngModel)]="Permission['Selected']" (ngModelChange)="addPermissionIds(Permission)">
-        {{Permission.PermissionId}} - {{Permission.Name}}
-      </mat-checkbox>
-    </div>
-  </section>
+  <mat-form-field appearance="fill" class="field" color="accent"
+                  style="width: 100%; background: #424242; position: sticky; top: 35px; z-index: 1">
+    <mat-label>Search</mat-label>
+    <label for="searchPermission"></label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input (keyup)="applyFilter($event, 'permission')"
+           [disabled]="permissionDataSource.data.length <= 0"
+           autocapitalize="off"
+           autocomplete="search"
+           id="searchPermission"
+           matInput>
+  </mat-form-field>
+  <table [dataSource]="permissionDataSource" mat-table style="width: 100%" class="dialog-table">
+    <!-- Checkbox Column -->
+    <ng-container matColumnDef="Select">
+      <th *matHeaderCellDef mat-header-cell>
+        <mat-checkbox (change)="$event ? masterToggle(permissionDataSource) : null"
+                      [aria-label]="checkboxLabel(permissionDataSource)"
+                      [checked]="selection.hasValue() && isAllSelected(permissionDataSource)"
+                      [indeterminate]="selection.hasValue() && !isAllSelected(permissionDataSource)">
+        </mat-checkbox>
+      </th>
+      <td *matCellDef="let element" mat-cell>
+        <mat-checkbox (change)="$event ? selection.toggle(element) : null"
+                      (click)="$event.stopPropagation()"
+                      [aria-label]="checkboxLabel(permissionDataSource, element)"
+                      [checked]="element['Selected']? element['Selected'] : selection.isSelected(element)"
+                      [disabled]="element['Disabled']">
+        </mat-checkbox>
+      </td>
+    </ng-container>
+    <!-- PermissionId Column -->
+    <ng-container matColumnDef="PermissionId">
+      <th *matHeaderCellDef mat-header-cell>Permission Id</th>
+      <td *matCellDef="let element" mat-cell> {{element['PermissionId']}} </td>
+    </ng-container>
+    <!-- Name Column -->
+    <ng-container matColumnDef="Name">
+      <th *matHeaderCellDef mat-header-cell>Name</th>
+      <td *matCellDef="let element" mat-cell matTooltip="Description: {{element['Description']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="right"> {{element['Description']}} </td>
+    </ng-container>
+    <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="selection.toggle(row)"></tr>
+  </table>
+  <!--  <section class="checkbox-container">-->
+  <!--    <div *ngFor="let Permission of Permissions" style="width: 100%">-->
+  <!--      <mat-checkbox class="checkbox" [disabled]="Permission['Disabled']"-->
+  <!--                    [(ngModel)]="Permission['Selected']" (ngModelChange)="addPermissionIds(Permission)">-->
+  <!--        {{Permission.PermissionId}} - {{Permission.Name}}-->
+  <!--      </mat-checkbox>-->
+  <!--    </div>-->
+  <!--  </section>-->
   <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="submit()" mat-button [disabled]="PermissionIds.length <= 0">Submit
+    <button (click)="submit()" mat-button [disabled]="selection.selected.length <= 0">Submit
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>

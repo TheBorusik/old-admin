@@ -17,7 +17,7 @@ export class RolesComponent implements OnInit, AfterViewInit {
     '00:10:00',
     '00:30:00',
     '01:00:00',
-    '24:00:00',
+    '23:59:59',
   ];
   @ViewChild(MatAccordion) accordion: MatAccordion;
   message: string;
@@ -52,15 +52,29 @@ export class RolesComponent implements OnInit, AfterViewInit {
         }
       });
       this.authAdapter.Roles = resolve;
-      this.authAdapter.Roles.forEach(role => {
-        this.authAdapter.getRolePermissions(role.RoleId).then(result => {
-          if (result.length > 0) {
-            role.Permissions = result;
-          }
-          this.dataSource.data = this.authAdapter.Roles;
-        });
+      this.authAdapter.Roles.forEach(Role => {
+        this.getRolePermission(Role);
         this.message = null;
       });
+    });
+  }
+
+  getRolePermission(Role: Role) {
+    this.authAdapter.getRolePermissions(Role.RoleId).then(result => {
+      if (result.length > 0) {
+        result.sort((a, b) => {
+          if (a.PermissionId > b.PermissionId) {
+            return -1;
+          }
+          if (a.PermissionId < b.PermissionId) {
+            return 1;
+          }
+        });
+        Role.Permissions = result;
+      } else {
+        Role.Permissions = null;
+      }
+      this.dataSource.data = this.authAdapter.Roles;
     });
   }
 
@@ -80,7 +94,7 @@ export class RolesComponent implements OnInit, AfterViewInit {
             ReAuthEnable: false
           };
           const SessionData = {};
-          this.authAdapter.upsertRole(RoleId, Name, Description? Description : '- - -', SessionSettings, SessionData).then(() => {
+          this.authAdapter.upsertRole(RoleId, Name, Description ? Description : '- - -', SessionSettings, SessionData).then(() => {
             this.getRoles();
           });
         }
@@ -116,20 +130,6 @@ export class RolesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  removePermission(Role: Role, Permission: Permission) {
-    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
-      'Remove Permission Id ' + Permission.PermissionId + ' ?', null, null, {Submit: 'Delete'});
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        this.authAdapter.removePermissionsFromRole(Role.RoleId, [Permission.PermissionId]).then(resolve => {
-          if (resolve === 'Success') {
-            this.getRoles();
-          }
-        });
-      }
-    });
-  }
-
   assignPermission(Role: Role) {
     this.authAdapter.getPermissions().then(resolve => {
       resolve.forEach(item => {
@@ -150,20 +150,38 @@ export class RolesComponent implements OnInit, AfterViewInit {
         Submit: 'Create'
       });
       dialog.componentInstance.Permissions = resolve;
+      dialog.componentInstance.permissionDataSource = new MatTableDataSource<Permission>(resolve);
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const PermissionIds = dialog.componentInstance.PermissionIds;
           this.authAdapter.assignPermissionsToRole(Role.RoleId, PermissionIds).then(() => {
-            this.authAdapter.getRolePermissions(Role.RoleId).then(result => {
-              if (result.length > 0) {
-                Role.Permissions = result;
-              }
-            });
+            this.getRolePermission(Role);
           });
         }
       });
     });
   }
+
+  removePermission(Role: Role, Permission: Permission) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Remove Permission Id ' + Permission.PermissionId + ' ?', null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.authAdapter.removePermissionsFromRole(Role.RoleId, [Permission.PermissionId]).then(resolve => {
+          if (resolve === 'Success') {
+            this.getRolePermission(Role);
+          }
+        });
+      }
+    });
+  }
+
+  // добавлять право к роли
+  // добавить право к пользователю
+  // заблокировать право у пользователя
+  // заблокировать право у роли
+  // удалить право у пользователя
+  // удалить право у роли
 
   deleteRole(RoleId: number) {
     const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',

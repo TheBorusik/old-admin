@@ -5,6 +5,8 @@ import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Type} from '../../_services/rate-factory/rate-factory.service';
 import {Permission} from '../../_services/auth-adapter/auth-adapter.service';
+import {MatTableDataSource} from '@angular/material/table';
+import {SelectionModel} from '@angular/cdk/collections';
 
 @Component({
   selector: 'app-app-dialog',
@@ -27,13 +29,16 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   GateTypes: Type[];
   User: FormGroup;
   Operator: FormGroup;
-  Permissions: Permission[];
   InputRequest: string;
   CodeMirror: string;
   Submit: boolean;
   content = '';
 
+  Permissions: Permission[] = [];
   PermissionIds = [];
+  permissionDataSource = new MatTableDataSource<Permission>(this.Permissions);
+  selection = new SelectionModel<Permission>(true, []);
+  displayedColumns: string[] = ['Select', 'PermissionId', 'Name'];
 
   @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
@@ -156,16 +161,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     // TODO: Create method for validators
   }
 
-  addPermissionIds(Permission: Permission) {
-    if (Permission['Selected']) {
-      this.PermissionIds.push(Permission.PermissionId);
-    } else {
-      this.PermissionIds.forEach((id, i) => {
-        if (id === Permission.PermissionId) {
-          this.PermissionIds.splice(i, 1);
-        }
-      });
-    }
+  addPermissionIds() {
+    this.selection.selected.forEach(permission => {
+      this.PermissionIds.push(permission.PermissionId);
+    });
     console.log(this.PermissionIds);
   }
 
@@ -236,10 +235,43 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Permissions': {
+        this.addPermissionIds();
         this.Submit = true;
         this.dialog.getDialogById(this.type + '-dialog').close();
         break;
       }
     }
+  }
+
+  applyFilter(event: Event, type: string) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    switch (type) {
+      case 'permission': {
+        this.permissionDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.permissionDataSource.paginator) {
+          this.permissionDataSource.paginator.firstPage();
+        }
+        break;
+      }
+    }
+  }
+
+  isAllSelected(source: MatTableDataSource<Permission>) {
+    const numSelected = this.selection.selected.length;
+    const numRows = source.filteredData.length;
+    return numSelected === numRows;
+  }
+
+  masterToggle(source: MatTableDataSource<Permission>) {
+    this.isAllSelected(source) ?
+      this.selection.clear() :
+      source.filteredData.forEach(row => this.selection.select(row));
+  }
+
+  checkboxLabel(source: MatTableDataSource<Permission>, row?: Permission): string {
+    if (!row) {
+      return `${this.isAllSelected(source) ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.PermissionId + 1}`;
   }
 }
