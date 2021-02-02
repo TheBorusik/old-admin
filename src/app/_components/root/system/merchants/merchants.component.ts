@@ -48,6 +48,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getMerchants();
+        // this.admin.getMerchantTree();
         clearInterval(interval);
       }
     }, 100);

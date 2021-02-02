@@ -114,6 +114,57 @@ export class AdminAreaService {
 
   // region Merchants
 
+  // Создание дерева мерчантов
+  getMerchantTree () {
+    const MerchantTree = [];
+    this.getMerchants().then(merchants => {
+      let count = merchants.length;
+      merchants.forEach(merchant => {
+        const Merchant = {
+          MercId: merchant.MercId,
+          Name: merchant.Name,
+          Children: [
+            {
+              Name: 'Auth',
+              Children: []
+            },
+            {
+              Name: 'Operators',
+              Children: []
+            }
+          ]
+        }
+        this.getMerchantUsers(merchant.MercId).then(users => {
+          users.forEach(user => {
+            const User = {
+              AuthId: user.AuthId,
+              Name: user.Name,
+              Children: []
+            }
+            Merchant.Children[0].Children.push(User);
+          });
+          this.getMerchantOperators(merchant.MercId).then(operators => {
+            operators.forEach(operator => {
+              const Operator = {
+                AuthId: operator.AuthId,
+                Name: operator.Name,
+                Children: []
+              }
+              Merchant.Children[1].Children.push(Operator);
+            });
+            MerchantTree.push(Merchant);
+            console.log(count);
+            console.log(Merchant);
+            count--;
+            if(count <= 0) {
+              console.log(MerchantTree);
+            }
+          });
+        });
+      });
+    });
+  }
+
   // Получить список мерчантов
   getMerchants(): Promise<Merchant[]> {
     const GetAllMerchants = new Request();
