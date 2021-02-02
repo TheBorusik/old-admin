@@ -1,16 +1,14 @@
 <div *ngIf="!wfm.ProcessConfigureName" class="route-component">
   <div class="component-action">
     <h1 class="component-title">Work Flow Machine - Configurator</h1>
-    <mat-radio-group [(ngModel)]="ViewList" (ngModelChange)="app.setStorage('ViewList', ViewList)"
-                     class="component-action"
-                     style="width: auto; flex-wrap: wrap; justify-content: flex-end">
-      <mat-radio-button value="false">
+    <mat-button-toggle-group [(ngModel)]="ViewList" (ngModelChange)="app.setStorage('ViewList', ViewList)">
+      <mat-button-toggle value="false" aria-label="Text align left">
         <mat-icon>folder</mat-icon>
-      </mat-radio-button>
-      <mat-radio-button value="true">
+      </mat-button-toggle>
+      <mat-button-toggle value="true" aria-label="Text align center">
         <mat-icon>list</mat-icon>
-      </mat-radio-button>
-    </mat-radio-group>
+      </mat-button-toggle>
+    </mat-button-toggle-group>
   </div>
   <div class="tab-action" *ngIf="ViewList === 'true'">
     <mat-form-field appearance="fill" class="field" color="accent">

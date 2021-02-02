@@ -68,17 +68,18 @@ export class ErrorService implements OnDestroy {
                   break;
                 }
               }
-            } else if (data.Type === 'Response' && data.Payload.ResultCode === 'Error') {
-              if (data.Payload.Error.Code === 'ScriptError') {
-                this.app.say('warn', data.Payload.Error.Message,
-                  100, undefined, undefined, 'OK');
-              } else {
-                this.app.log('Error', 'Произошла ошибка: ', data.Payload.Error);
-                this.app.say('warn', 'Error: ' + data.Payload.Error.Code + '; ' +
-                  (data.Payload.Error.Message ? 'Message: ' + data.Payload.Error.Message : ''),
-                  10, undefined, undefined, 'OK');
-              }
             }
+            // else if (data.Type === 'Response' && data.Payload.ResultCode === 'Error') {
+            //   if (data.Payload.Error.Code === 'ScriptError') {
+            //     this.app.say('warn', data.Payload.Error.Message,
+            //       100, undefined, undefined, 'OK');
+            //   } else {
+            //     this.app.log('Error', 'Произошла ошибка: ', data.Payload.Error);
+            //     this.app.say('warn', 'Error: ' + data.Payload.Error.Code + '; ' +
+            //       (data.Payload.Error.Message ? 'Message: ' + data.Payload.Error.Message : ''),
+            //       10, undefined, undefined, 'OK');
+            //   }
+            // }
           },
           complete: () => {
             this.app.log('warn', 'Message listen complete!');

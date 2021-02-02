@@ -13,6 +13,7 @@ import {MatSidenavModule} from '@angular/material/sidenav';
 import {MatInputModule} from '@angular/material/input';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
+import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {HttpClientModule} from '@angular/common/http';
 import {RootComponent} from './_components/root/root.component';
 import {WelcomeComponent} from './_components/root/welcome/welcome.component';
@@ -67,7 +68,7 @@ import {MerchantDetailComponent} from './_components/root/system/merchants/merch
 import {UserSettingsComponent} from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
 import {SettingRatesComponent} from './_components/root/system/merchants/merchant-detail/user-settings/setting-rates/setting-rates.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
-import { RolesComponent } from './_components/root/system/roles/roles.component';
+import {RolesComponent} from './_components/root/system/roles/roles.component';
 
 @NgModule({
   declarations: [
@@ -131,6 +132,7 @@ import { RolesComponent } from './_components/root/system/roles/roles.component'
     MatSlideToggleModule,
     DragDropModule,
     MatSelectModule,
+    MatButtonToggleModule,
     FormsModule,
     MatCardModule,
     CodemirrorModule,

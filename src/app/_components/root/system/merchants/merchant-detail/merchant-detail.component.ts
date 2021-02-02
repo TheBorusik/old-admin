@@ -23,7 +23,6 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
   userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
   operatorDisplayedColumns: string[] = ['AuthId', 'Name', 'Created', 'Updated', 'AdditionalData', 'Action'];
   operatorDataSource = new MatTableDataSource<Operator>(this.admin.MerchantOperators);
-  expandedElement: User | null;
   Merchant: FormGroup;
   editMerchant: boolean;
   userSort: MatSort;
@@ -31,16 +30,16 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
 
   @ViewChild('userSort', {static: false}) set sortUsers(userSort: MatSort) {
     this.userSort = userSort;
-    // this.userSort.direction = 'asc';
-    // this.userSort.active = 'AuthId';
-    // this.userDataSource.sort = this.userSort;
+    this.userSort.direction = 'asc';
+    this.userSort.active = 'AuthId';
+    this.userDataSource.sort = this.userSort;
   }
 
   @ViewChild('operatorSort', {static: false}) set sortOperators(operatorSort: MatSort) {
     this.operatorSort = operatorSort;
-    // this.operatorSort.direction = 'asc';
-    // this.operatorSort.active = 'AuthId';
-    // this.operatorDataSource.sort = this.operatorSort;
+    this.operatorSort.direction = 'asc';
+    this.operatorSort.active = 'AuthId';
+    this.operatorDataSource.sort = this.operatorSort;
   }
 
   constructor(private formBuilder: FormBuilder, public admin: AdminAreaService, public app: AppService) {
@@ -71,18 +70,7 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   ngAfterViewInit() {
-    setTimeout(() => {
-      if (this.userSort) {
-        this.userSort.direction = 'asc';
-        this.userSort.active = 'AuthId';
-        this.userDataSource.sort = this.userSort;
-      }
-      if (this.operatorSort) {
-        this.operatorSort.direction = 'asc';
-        this.operatorSort.active = 'AuthId';
-        this.operatorDataSource.sort = this.operatorSort;
-      }
-    }, 100);
+
   }
 
   goBack() {
@@ -97,8 +85,19 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
         user.Updated = new Date(user.Updated).toLocaleString();
         user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
       });
+      resolve.sort((a, b) => {
+        if (a.AuthId > b.AuthId) {
+          return 1;
+        }
+        if (a.AuthId < b.AuthId) {
+          return -1;
+        }
+      });
       this.admin.MerchantUsers = resolve;
       this.userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
+      this.userSort.direction = 'asc';
+      this.userSort.active = 'AuthId';
+      this.userDataSource.sort = this.userSort;
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
@@ -111,8 +110,19 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
         operator.Updated = new Date(operator.Updated).toLocaleString();
         operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 2);
       });
+      resolve.sort((a, b) => {
+        if (a.AuthId > b.AuthId) {
+          return 1;
+        }
+        if (a.AuthId < b.AuthId) {
+          return -1;
+        }
+      });
       this.admin.MerchantOperators = resolve;
       this.operatorDataSource = new MatTableDataSource<Operator>(this.admin.MerchantOperators);
+      this.operatorSort.direction = 'asc';
+      this.operatorSort.active = 'AuthId';
+      this.operatorDataSource.sort = this.operatorSort;
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });

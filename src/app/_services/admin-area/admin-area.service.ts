@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {WebSocketService} from '../web-socket/web-socket.service';
+import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {AdapterInfoService} from '../adapter-info/adapter-info.service';
 
@@ -116,69 +116,159 @@ export class AdminAreaService {
 
   // Получить список мерчантов
   getMerchants(): Promise<Merchant[]> {
+    const GetAllMerchants = new Request();
+    GetAllMerchants.CorrelationId = 'GetAllMerchants_' + ((Math.random() * (999)).toString());
+    GetAllMerchants.Payload.Type = 'Merchants.GetAll';
+    GetAllMerchants.Payload.Payload = {};
+    this.ws.sendMessage(GetAllMerchants, true);
     return new Promise<Merchant[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.GetAll', {}).then(result => {
-        resolve(result.Result.Merchants);
-      }).catch(error => {
-        reject(error.Error.Message);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAllMerchants.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Merchants);
+            } else {
+              reject(Result);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
 
   // Получить список пользователей мерчанта
   getMerchantUsers(MercId: number): Promise<User[]> {
+    const GetMerchantAuths = new Request();
+    GetMerchantAuths.CorrelationId = 'GetMerchantAuths_' + ((Math.random() * (999)).toString());
+    GetMerchantAuths.Payload.Type = 'Auths.GetMerchantAuths';
+    GetMerchantAuths.Payload.Payload = {MercId};
+    this.ws.sendMessage(GetMerchantAuths, true);
     return new Promise<User[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.GetMerchantAuths', {MercId}).then(result => {
-        resolve(result.Result.Auths);
-      }).catch(error => {
-        reject(error.Error.Message);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetMerchantAuths.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Auths);
+            } else {
+              reject(Result);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
 
   // Получить список операторов мерчанта
   getMerchantOperators(MercId: number): Promise<Operator[]> {
+    const GetMerchantOperators = new Request();
+    GetMerchantOperators.CorrelationId = 'GetMerchantOperators_' + ((Math.random() * (999)).toString());
+    GetMerchantOperators.Payload.Type = 'Operators.GetMerchantOperators';
+    GetMerchantOperators.Payload.Payload = {MercId};
+    this.ws.sendMessage(GetMerchantOperators, true);
     return new Promise<Operator[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.GetMerchantOperators', {MercId}).then(result => {
-        resolve(result.Result.Operators);
-      }).catch(error => {
-        reject(error.Error.Message);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetMerchantOperators.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Operators);
+            } else {
+              reject(Result);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
 
   // Создать нового мерчанта
   createMerchant(Merchant: Merchant): Promise<Merchant> {
+    const AddMerchants = new Request();
+    AddMerchants.CorrelationId = 'AddMerchants_' + ((Math.random() * (999)).toString());
+    AddMerchants.Payload.Type = 'Merchants.Add';
+    AddMerchants.Payload.Payload = {Merchant};
+    this.ws.sendMessage(AddMerchants, true);
     return new Promise<Merchant>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.Add', Merchant).then(result => {
-        resolve(result.Result.Merchant);
-      }).catch(error => {
-        reject(error.Error.Message);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddMerchants.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Merchant);
+            } else {
+              reject(Result);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
 
   // Обновить существующего мерчанта
   updateMerchant(Merchant: Merchant): Promise<Merchant> {
+    const UpdateMerchants = new Request();
+    UpdateMerchants.CorrelationId = 'UpdateMerchants_' + ((Math.random() * (999)).toString());
+    UpdateMerchants.Payload.Type = 'Merchants.Update';
+    UpdateMerchants.Payload.Payload = {
+      Merchant: Merchant,
+      CreateHistory: true
+    };
+    this.ws.sendMessage(UpdateMerchants, true);
     return new Promise<Merchant>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.Update', {
-        Merchant: Merchant,
-        CreateHistory: true
-      }).then(result => {
-        resolve(result.Result.Merchant);
-      }).catch(error => {
-        reject(error.Error.Message);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === UpdateMerchants.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Merchant);
+            } else {
+              reject(Result);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
 
   // Установить признак блокировки мерчанта
   blockedMerchant(MercId: number): Promise<Merchant> {
+    const MerchantChangeActivity = new Request();
+    MerchantChangeActivity.CorrelationId = 'MerchantChangeActivity_' + ((Math.random() * (999)).toString());
+    MerchantChangeActivity.Payload.Type = 'Merchants.ChangeActivity';
+    MerchantChangeActivity.Payload.Payload = {MercId};
+    this.ws.sendMessage(MerchantChangeActivity, true);
     return new Promise<Merchant>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Merchants.ChangeActivity', {MercId}).then(result => {
-        resolve(result.Result);
-      }).catch(error => {
-        reject(error.Error.Message);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === MerchantChangeActivity.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
@@ -249,7 +339,7 @@ export class AdminAreaService {
   // Получить список настроек пользователя
   getUserSettings(AuthId: number): Promise<UserSetting[]> {
     return new Promise<UserSetting[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAuthSettings', {AuthId}).then(result => {
+      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAuthSetting', {AuthId}).then(result => {
         resolve(result.Result.Settings);
       }).catch(error => {
         reject(error);

@@ -37,7 +37,7 @@ export class AdapterInfoService {
 
   constructor(private ws: WebSocketService, public app: AppService) { }
 
-  // Получить список мануальных процессов WFM
+  // Получить список доступных команд
   GetAdaptersInfo(): Promise<AdapterInfo[]> {
     const GetAdaptersInfo = new Request();
     GetAdaptersInfo.Payload.Payload = {};
