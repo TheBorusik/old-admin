@@ -149,7 +149,7 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
           HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
         } as User;
-        this.admin.createUser(NewUser).then(resolve => {
+        this.admin.createAuth(NewUser).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);

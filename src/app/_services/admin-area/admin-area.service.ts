@@ -18,6 +18,7 @@ export interface SendCommandPayload {
 
 export interface Merchant {
   MercId: number;
+  AdminId: number;
   Name: string;
   Company: string;
   CompanyEng: string;
@@ -115,51 +116,70 @@ export class AdminAreaService {
   // region Merchants
 
   // Создание дерева мерчантов
-  getMerchantTree () {
-    const MerchantTree = [];
-    this.getMerchants().then(merchants => {
-      let count = merchants.length;
-      merchants.forEach(merchant => {
-        const Merchant = {
-          MercId: merchant.MercId,
-          Name: merchant.Name,
-          Children: [
+  getMerchantTree (): Promise<any> {
+    return new Promise<any>(resolve => {
+      const MerchantTree = [];
+      this.getMerchants().then(merchants => {
+        let count = merchants.length;
+        // let userCount = 0;
+        merchants.forEach(merchant => {
+          merchant['Type'] = 'Merchant';
+          merchant['Children'] = [
             {
               Name: 'Auth',
+              Type: 'Folder',
               Children: []
             },
             {
               Name: 'Operators',
+              Type: 'Folder',
               Children: []
             }
-          ]
-        }
-        this.getMerchantUsers(merchant.MercId).then(users => {
-          users.forEach(user => {
-            const User = {
-              AuthId: user.AuthId,
-              Name: user.Name,
-              Children: []
-            }
-            Merchant.Children[0].Children.push(User);
-          });
-          this.getMerchantOperators(merchant.MercId).then(operators => {
-            operators.forEach(operator => {
-              const Operator = {
-                AuthId: operator.AuthId,
-                Name: operator.Name,
-                Children: []
-              }
-              Merchant.Children[1].Children.push(Operator);
+          ];
+          this.getMerchantUsers(merchant.MercId).then(users => {
+            let userCount = users.length;
+            users.forEach(user => {
+              this.getUserSettings(user.AuthId).then(settings => {
+                user['Type'] = 'User';
+                user['Children'] = [];
+                settings.forEach(setting => {
+                  setting['Type'] = 'Setting';
+                  user['Children'].push(setting)
+                });
+                merchant['Children'][0].Children.push(user);
+                userCount--;
+              });
             });
-            MerchantTree.push(Merchant);
-            console.log(count);
-            console.log(Merchant);
-            count--;
-            if(count <= 0) {
-              console.log(MerchantTree);
-            }
+            this.getMerchantOperators(merchant.MercId).then(operators => {
+              operators.forEach(operator => {
+                operator['Type'] = 'Operator';
+                merchant['Children'][1].Children.push(operator);
+              });
+              let interval = setInterval(() => {
+                // console.log('User - ', userCount);
+                if(userCount <= 0) {
+                  clearInterval(interval);
+                  MerchantTree.push(merchant);
+                  count--;
+                }
+              }, 1000);
+            });
           });
+          let interval = setInterval(() => {
+            // console.log(count);
+            if(count <= 0) {
+              clearInterval(interval);
+              MerchantTree.sort((a, b) => {
+                if (a.MercId > b.MercId) {
+                  return 1;
+                }
+                if (a.MercId < b.MercId) {
+                  return -1;
+                }
+              });
+              resolve(MerchantTree);
+            }
+          }, 1000);
         });
       });
     });
@@ -178,6 +198,14 @@ export class AdminAreaService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
+              Result.Merchants.sort((a, b) => {
+                if (a.MercId > b.MercId) {
+                  return 1;
+                }
+                if (a.MercId < b.MercId) {
+                  return -1;
+                }
+              });
               resolve(Result.Merchants);
             } else {
               reject(Result);
@@ -204,6 +232,14 @@ export class AdminAreaService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
+              Result.Auths.sort((a, b) => {
+                if (a.AuthId > b.AuthId) {
+                  return 1;
+                }
+                if (a.AuthId < b.AuthId) {
+                  return -1;
+                }
+              });
               resolve(Result.Auths);
             } else {
               reject(Result);
@@ -230,6 +266,14 @@ export class AdminAreaService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
+              Result.Operators.sort((a, b) => {
+                if (a.AuthId > b.AuthId) {
+                  return 1;
+                }
+                if (a.AuthId < b.AuthId) {
+                  return -1;
+                }
+              });
               resolve(Result.Operators);
             } else {
               reject(Result);
@@ -244,21 +288,21 @@ export class AdminAreaService {
   }
 
   // Создать нового мерчанта
-  createMerchant(Merchant: Merchant): Promise<Merchant> {
+  createMerchant(Merchant: Merchant): Promise<any> {
     const AddMerchants = new Request();
     AddMerchants.CorrelationId = 'AddMerchants_' + ((Math.random() * (999)).toString());
     AddMerchants.Payload.Type = 'Merchants.Add';
-    AddMerchants.Payload.Payload = {Merchant};
+    AddMerchants.Payload.Payload = Merchant;
     this.ws.sendMessage(AddMerchants, true);
-    return new Promise<Merchant>((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === AddMerchants.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
+            const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Merchant);
+              resolve(Result);
             } else {
-              reject(Result);
+              reject(Error.Code);
             }
           } else {
             reject(result);
@@ -299,7 +343,7 @@ export class AdminAreaService {
   }
 
   // Установить признак блокировки мерчанта
-  blockedMerchant(MercId: number): Promise<Merchant> {
+  merchantChangeActivity(MercId: number): Promise<Merchant> {
     const MerchantChangeActivity = new Request();
     MerchantChangeActivity.CorrelationId = 'MerchantChangeActivity_' + ((Math.random() * (999)).toString());
     MerchantChangeActivity.Payload.Type = 'Merchants.ChangeActivity';
@@ -311,7 +355,7 @@ export class AdminAreaService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Result);
+              resolve(Result);
             } else {
               reject(Error.Code);
             }
@@ -330,44 +374,104 @@ export class AdminAreaService {
 
   // Получить список пользователей API
   getUsers(): Promise<User[]> {
+    const GetAllAuths = new Request();
+    GetAllAuths.CorrelationId = 'GetAllAuths_' + ((Math.random() * (999)).toString());
+    GetAllAuths.Payload.Type = 'Auths.GetAll';
+    GetAllAuths.Payload.Payload = {};
+    this.ws.sendMessage(GetAllAuths, true);
     return new Promise<User[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.GetAll', {}).then(result => {
-        resolve(result.Result.Auths);
-      }).catch(error => {
-        reject(error.Error.Message);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAllAuths.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Auths);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
 
   // Создать нового пользователя API
-  createUser(User: User): Promise<User> {
-    return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.Add', User).then(result => {
-        resolve(result.Result.Auth);
-      }).catch(error => {
-        reject(error.Error.Message);
+  createAuth(User: User): Promise<any> {
+    const AddAuth = new Request();
+    AddAuth.CorrelationId = 'AddAuth_' + ((Math.random() * (999)).toString());
+    AddAuth.Payload.Type = 'Auths.Add';
+    AddAuth.Payload.Payload = User;
+    this.ws.sendMessage(AddAuth, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddAuth.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
 
   // Обновить существующего пользователя API
   updateUser(User: User): Promise<User> {
+    const UpdateAuth = new Request();
+    UpdateAuth.CorrelationId = 'UpdateAuth_' + ((Math.random() * (999)).toString());
+    UpdateAuth.Payload.Type = 'Auths.Update';
+    UpdateAuth.Payload.Payload = {Auth: User, CreateHistory: true};
+    this.ws.sendMessage(UpdateAuth, true);
     return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.Update', {Auth: User, CreateHistory: true}).then(result => {
-        resolve(result.Result.Auth);
-      }).catch(error => {
-        reject(error.Error.Message);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === UpdateAuth.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Auth);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
 
   // Установить признак блокировки пользователя API
   blockedUser(AuthId: number): Promise<User> {
+    const ChangeActivityAuth = new Request();
+    ChangeActivityAuth.CorrelationId = 'ChangeActivityAuth_' + ((Math.random() * (999)).toString());
+    ChangeActivityAuth.Payload.Type = 'Auths.ChangeActivity';
+    ChangeActivityAuth.Payload.Payload = {AuthId};
+    this.ws.sendMessage(ChangeActivityAuth, true);
     return new Promise<User>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Auths.ChangeActivity', {AuthId}).then(result => {
-        resolve(result.Result);
-      }).catch(error => {
-        reject(error.Error.Message);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ChangeActivityAuth.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
@@ -389,11 +493,34 @@ export class AdminAreaService {
 
   // Получить список настроек пользователя
   getUserSettings(AuthId: number): Promise<UserSetting[]> {
+    const GetAuthSetting = new Request();
+    GetAuthSetting.CorrelationId = 'GetAuthSetting_' + ((Math.random() * (999)).toString());
+    GetAuthSetting.Payload.Type = 'Settings.GetAuthSetting';
+    GetAuthSetting.Payload.Payload = {AuthId};
+    this.ws.sendMessage(GetAuthSetting, true);
     return new Promise<UserSetting[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAuthSetting', {AuthId}).then(result => {
-        resolve(result.Result.Settings);
-      }).catch(error => {
-        reject(error);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAuthSetting.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              Result.Settings.sort((a, b) => {
+                if (a.SettingId > b.SettingId) {
+                  return 1;
+                }
+                if (a.SettingId < b.SettingId) {
+                  return -1;
+                }
+              });
+              resolve(Result.Settings);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }
@@ -450,12 +577,27 @@ export class AdminAreaService {
   }
 
   // Создать нового пользователя личного кабинета
-  createOperator(Operator: Operator): Promise<Operator> {
-    return new Promise<Operator>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.Add', Operator).then(result => {
-        resolve(result.Result.Operator);
-      }).catch(error => {
-        reject(error);
+  createOperator(Operator: Operator): Promise<any> {
+    const AddOperator = new Request();
+    AddOperator.CorrelationId = 'AddOperator_' + ((Math.random() * (999)).toString());
+    AddOperator.Payload.Type = 'Operators.Add';
+    AddOperator.Payload.Payload = Operator;
+    this.ws.sendMessage(AddOperator, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddOperator.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }

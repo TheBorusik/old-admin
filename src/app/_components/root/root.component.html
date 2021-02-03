@@ -28,7 +28,7 @@
         <mat-icon>report</mat-icon>
         <span *ngIf="!app.collapsedMenu">Errors</span>
       </button>
-      <button (click)="navigation('/home/system/merchants', 'system', 'merchants')"
+      <button (click)="navigation('/home/system/merchants', 'system', 'merchants')" disabled
               [class.active]="app.MenuActiveItem === 'merchants'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'merchants'" class="marker"></span>

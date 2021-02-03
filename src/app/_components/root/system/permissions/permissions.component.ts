@@ -84,7 +84,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addPermission(Catalog?: PermissionCatalog) {
+  addPermission(Catalog?: PermissionTree) {
     this.authAdapter.getId().then(PermissionId => {
       const dialog = this.app.dialogue('InputRequestTow', 'add_task', 'Add New Permission', 'Id ' + PermissionId, null,
         {InputOne: 'Name', InputTow: 'Description'});
@@ -95,7 +95,14 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
           const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
           const PermissionSettings = {Type: 'Unknown'};
           this.authAdapter.upsertPermission(PermissionId, StrId, Name, Description, PermissionSettings, Catalog ? Catalog.CatalogId : null).then(() => {
-            this.getTree();
+            const Permission = {
+              PermissionId, StrId, Name, Description, PermissionSettings, CatalogId: Catalog.CatalogId,
+              Type: 'Permission',
+            } as PermissionTree;
+            Catalog.PermissionTree.push(Permission);
+            const data = this.dataSource.data;
+            this.dataSource.data = null;
+            this.dataSource.data = data;
           });
         }
       });
@@ -161,6 +168,10 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
       if (dialog.componentInstance.Submit) {
         this.authAdapter.removePermission(Permission.PermissionId).then(resolve => {
           if (resolve === 'Success') {
+
+            // const data = this.dataSource.data;
+            // this.dataSource.data = null;
+            // this.dataSource.data = data;
             this.getTree();
           }
         });
@@ -203,7 +214,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
           this.dropped = null;
         });
       } else {
-        this.authAdapter.upsertPermission(node.PermissionId, node.StrId,node.Name, node.Description,
+        this.authAdapter.upsertPermission(node.PermissionId, node.StrId, node.Name, node.Description,
           node.PermissionSettings, this.dropped.CatalogId).then(() => {
           this.getTree();
           this.dropped = null;

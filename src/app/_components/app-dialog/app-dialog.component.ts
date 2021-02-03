@@ -92,10 +92,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'User': {
         this.User = this.formBuilder.group({
           Name: ['', Validators.required],
-          AuthId: ['', Validators.required],
-          MercId: ['', Validators.required],
-          EcomAllowed: [false],
-          HybridAllowed: [false]
+          MercId: ['', Validators.required]
         });
         break;
       }
@@ -103,7 +100,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.Operator = this.formBuilder.group({
           Name: ['', Validators.required],
           Surname: ['', Validators.required],
-          AuthId: ['', Validators.required],
           MercId: ['', Validators.required]
         });
         break;

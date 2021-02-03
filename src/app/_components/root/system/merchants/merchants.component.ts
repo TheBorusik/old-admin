@@ -2,8 +2,10 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Merchant} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Merchant, Operator, User} from '../../../../_services/admin-area/admin-area.service';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
+import {NestedTreeControl} from '@angular/cdk/tree';
+import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
 
 @Component({
   selector: 'app-merchants',
@@ -15,6 +17,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
   MerchSort: MatSort;
 
+  treeControl = new NestedTreeControl<any>(
+    node => node.Children);
+  treeDataSource = new MatTreeNestedDataSource<any>();
+
   @ViewChild('MerchSort', {static: false}) set sort(sort: MatSort) {
     this.MerchSort = sort;
     if (this.dataSource.data.length > 0) {
@@ -24,6 +30,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     }
   }
 
+  @ViewChild('MerchantTree') tree: MatTree<any>;
   AdditionalData: CodemirrorComponent;
 
   @ViewChild('AdditionalData', {static: false}) set codeMirror(AdditionalData: CodemirrorComponent) {
@@ -34,6 +41,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   message: string;
+
+  hasChild = (_: number, node: any) => !!node.Children && node.Children.length > 0;
 
   constructor(public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'system';
@@ -48,7 +57,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getMerchants();
-        // this.admin.getMerchantTree();
         clearInterval(interval);
       }
     }, 100);
@@ -58,29 +66,39 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Merchants...';
     this.admin.MerchantDetail = null;
     this.admin.UserDetail = null;
-    this.admin.getMerchants().then(resolve => {
-      resolve.forEach(item => {
-        item['ViewAgreementDate'] = new Date(item.AgreementDate).toLocaleString();
-        item.Created = new Date(item.Created).toLocaleString();
-        item.Updated = new Date(item.Updated).toLocaleString();
-      });
-      resolve.sort((a, b) => {
-        if (a.MercId > b.MercId) {
-          return 1;
-        }
-        if (a.MercId < b.MercId) {
-          return -1;
-        }
-      });
-      this.admin.SYSTEM_MERCHANTS_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
-      this.MerchSort.direction = 'asc';
-      this.MerchSort.active = 'MercId';
-      this.dataSource.sort = this.MerchSort;
+    this.admin.getMerchantTree().then(result => {
+      console.log(JSON.stringify(result, null, 2));
+      this.treeDataSource.data = result;
+      this.treeControl.dataNodes = result;
       this.message = null;
+      console.log(result);
     }).catch(reject => {
+      this.message = null;
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
+    // this.admin.getMerchants().then(resolve => {
+    //   resolve.forEach(item => {
+    //     item['ViewAgreementDate'] = new Date(item.AgreementDate).toLocaleString();
+    //     item.Created = new Date(item.Created).toLocaleString();
+    //     item.Updated = new Date(item.Updated).toLocaleString();
+    //   });
+    //   resolve.sort((a, b) => {
+    //     if (a.MercId > b.MercId) {
+    //       return 1;
+    //     }
+    //     if (a.MercId < b.MercId) {
+    //       return -1;
+    //     }
+    //   });
+    //   this.admin.SYSTEM_MERCHANTS_DATA = resolve;
+    //   this.dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
+    //   this.MerchSort.direction = 'asc';
+    //   this.MerchSort.active = 'MercId';
+    //   this.dataSource.sort = this.MerchSort;
+    //   this.message = null;
+    // }).catch(reject => {
+    //   this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    // });
   }
 
   addMerchant() {
@@ -108,14 +126,101 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           Email: dialog.componentInstance.Merchant.get('Email').value
         } as Merchant;
         this.admin.createMerchant(NewMerchant).then(resolve => {
-          resolve.Created = new Date(resolve.Created).toLocaleString();
-          resolve.Updated = new Date(resolve.Updated).toLocaleString();
-          this.admin.SYSTEM_MERCHANTS_DATA.push(resolve);
-          this.dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
-          this.sort.direction = 'asc';
-          this.sort.active = 'MercId';
-          this.dataSource.sort = this.sort;
+          resolve.Merchant.Created = new Date(resolve.Merchant.Created).toLocaleString();
+          resolve.Merchant.Updated = new Date(resolve.Merchant.Updated).toLocaleString();
+          resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
+          resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
+          resolve.Merchant['Type'] = 'Merchant';
+          resolve.Operator['Type'] = 'Operator';
+          resolve.Merchant['Children'] = [
+            {
+              Name: 'Auth',
+              Type: 'Folder',
+              Children: []
+            },
+            {
+              Name: 'Operators',
+              Type: 'Folder',
+              Children: [resolve.Operator]
+            }
+          ];
+          this.treeDataSource.data.push(resolve.Merchant);
+          const data = this.treeDataSource.data;
+          this.treeDataSource.data = null;
+          this.treeDataSource.data = data;
           this.message = null;
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  addAuth(node) {
+    const dialog = this.app.dialogue('User', 'add_circle',
+      'Create User', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.User.get('MercId').setValue(node.MercId);
+      dialog.componentInstance.User.get('MercId').disable();
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewUser = {
+          Name: dialog.componentInstance.User.get('Name').value,
+          MercId: dialog.componentInstance.User.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
+        } as User;
+        this.admin.createAuth(NewUser).then(resolve => {
+          resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
+          resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
+          resolve.Website.AdditionalData = JSON.stringify(resolve.Website.AdditionalData, null, 2);
+          resolve.Website['Type'] = 'User';
+          node.Children.push(resolve.Website);
+          const data = this.treeDataSource.data;
+          this.treeDataSource.data = null;
+          this.treeDataSource.data = data;
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  addOperator(node) {
+    const dialog = this.app.dialogue('Operator', 'add_circle',
+      'Create Operator', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Operator.get('MercId').setValue(node.MercId);
+      dialog.componentInstance.Operator.get('MercId').disable();
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewOperator = {
+          Name: dialog.componentInstance.Operator.get('Name').value,
+          Surname: dialog.componentInstance.Operator.get('Surname').value,
+          //   Name = "",
+          //   Email = "",
+          //   Phone = "",
+          MercId: dialog.componentInstance.Operator.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
+        } as Operator;
+        this.admin.createOperator(NewOperator).then(resolve => {
+          resolve.Operator.Created = new Date(resolve.Operator.Created).toLocaleString();
+          resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
+          resolve.Operator.AdditionalData = JSON.stringify(resolve.Operator.AdditionalData, null, 2);
+          resolve.Operator['Type'] = 'Operator';
+          node.Children.push(resolve.Operator);
+          const data = this.treeDataSource.data;
+          this.treeDataSource.data = null;
+          this.treeDataSource.data = data;
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
@@ -179,10 +284,16 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  blockMerchant(Merchant: Merchant) {
+  merchantChangeActivity(Merchant: Merchant) {
     const enabled = Merchant.Enabled;
-    this.admin.blockedMerchant(Merchant.MercId).then(resolve => {
+    this.admin.merchantChangeActivity(Merchant.MercId).then(resolve => {
       Merchant.Enabled = resolve.Enabled;
+      Merchant['Children'][0].Children.forEach(item => {
+        item.Enabled = false;
+      });
+      Merchant['Children'][1].Children.forEach(item => {
+        item.Enabled = resolve.Enabled && item.AuthId === Merchant.AdminId;
+      });
     }).catch(reject => {
       Merchant.Enabled = enabled;
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
@@ -190,8 +301,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   getMerchantDetail(Merchant: Merchant) {
-    this.admin.MerchantDetail = Merchant;
-    this.app.navigate('home/system/merchants/' + Merchant.MercId);
+    Merchant['Children'].forEach(item => {
+      item['MercId'] = Merchant.MercId;
+    });
+    // this.admin.MerchantDetail = Merchant;
+    // this.app.navigate('home/system/merchants/' + Merchant.MercId);
   }
 
   applyFilter(event: Event, type: string) {

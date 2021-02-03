@@ -123,7 +123,7 @@
           *ngIf="permission.Description">({{permission.Description}})</span></span>
         <span class="delimiter"></span>
         <mat-slide-toggle (click)="enableDisablePermission(role, permission)"
-                          [checked]="permission.Action === 'Allow'? true: false"
+                          [checked]="permission.Action === 'Allow'"
                           matTooltip="{{permission.Action}}"
                           matTooltipClass="full-content-tooltip primary-tooltip">
         </mat-slide-toggle>
@@ -131,7 +131,7 @@
                 mat-icon-button
                 matTooltip="Remove Permission"
                 matTooltipClass="full-content-tooltip warn-tooltip">
-          <mat-icon>remove_circle_outline</mat-icon>
+          <mat-icon>remove_circle</mat-icon>
         </button>
       </div>
       <div *ngIf="!role.Permissions">
