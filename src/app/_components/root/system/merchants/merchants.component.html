@@ -116,20 +116,20 @@
             <span>{{node['Name']}} {{node['Surname']}}&nbsp;</span>
             <span *ngIf="node['Description']">({{node['Description']}})</span>
             <span class="delimiter"></span>
-            <button mat-icon-button>
+            <button mat-icon-button disabled>
               <mat-icon>
                 eco
               </mat-icon>
             </button>
-            <button color="primary" (click)="$event.stopPropagation(); updateAuth(node)"
+            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)" disabled
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
-            <section style="margin: 10px;">
-              <mat-slide-toggle (toggleChange)="merchantChangeActivity(node)" (click)="$event.stopPropagation();"
-                                [(ngModel)]="node['Enabled']"
+            <section style="margin: 10px;" >
+              <mat-slide-toggle (toggleChange)="settingChangeActivity(node)" (click)="$event.stopPropagation();"
+                                [(ngModel)]="node['Enabled']" disabled
                                 [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"
                                 matTooltipClass="full-content-tooltip primary-tooltip"
                                 color="accent">

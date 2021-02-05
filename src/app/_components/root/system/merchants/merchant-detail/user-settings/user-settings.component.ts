@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {AdminAreaService, Auth, UserSetting} from '../../../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Auth, AuthSetting} from '../../../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
@@ -18,7 +18,7 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
   editUser: boolean;
   userSettingDisplayedColumns: string[] = ['SettingId', 'Name', 'TerminalId', 'Mps', 'Channel', 'OperType', 'Currency', 'Account', 'OnlineAllowed',
     'Created', 'Updated', 'AdditionalData', 'Action'];
-  userSettingSource = new MatTableDataSource<UserSetting>(this.admin.UserSettings);
+  userSettingSource = new MatTableDataSource<AuthSetting>(this.admin.UserSettings);
   AdditionalData: CodemirrorComponent;
 
   @ViewChild('settingSort', {static: false}) set sortSettings(settingSort: MatSort) {
@@ -44,7 +44,7 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
           setting.AdditionalData = JSON.stringify(setting.AdditionalData, null, 2);
         });
         this.admin.UserSettings = resolve;
-        this.userSettingSource = new MatTableDataSource<UserSetting>(this.admin.UserSettings);
+        this.userSettingSource = new MatTableDataSource<AuthSetting>(this.admin.UserSettings);
       });
       this.User = this.formBuilder.group({
         Name: [this.admin.UserDetail.Name, Validators.required],
@@ -135,13 +135,13 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
           OnlineP2PEnabled: dialog.componentInstance.Settings.get('OnlineP2PEnabled').value,
           OnlineDirectEnabled: dialog.componentInstance.Settings.get('OnlineDirectEnabled').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
-        } as UserSetting;
+        } as AuthSetting;
         this.admin.createSetting(NewSetting).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.UserSettings.push(resolve);
-          this.userSettingSource = new MatTableDataSource<UserSetting>(this.admin.UserSettings);
+          this.userSettingSource = new MatTableDataSource<AuthSetting>(this.admin.UserSettings);
           // this.userSetting.direction = 'asc';
           // this.userSetting.active = 'AuthId';
           // this.userSettingSource.sort = this.userSetting;
@@ -152,7 +152,7 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  updateSetting(Setting: UserSetting) {
+  updateSetting(Setting: AuthSetting) {
     const dialog = this.app.dialogue('Settings', 'border_color',
       'Edit Settings', null, null, {
         edit: false,
@@ -192,7 +192,7 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
           OnlineP2PEnabled: dialog.componentInstance.Settings.get('OnlineP2PEnabled').value,
           OnlineDirectEnabled: dialog.componentInstance.Settings.get('OnlineDirectEnabled').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
-        } as UserSetting;
+        } as AuthSetting;
         this.admin.updateSetting(updateSetting).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
@@ -209,7 +209,7 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  blockSetting(Setting: UserSetting) {
+  blockSetting(Setting: AuthSetting) {
     const enabled = Setting.Enabled;
     this.admin.blockedSetting(Setting.SettingId).then(resolve => {
       Setting.Enabled = resolve.Enabled;
@@ -219,7 +219,7 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  getCommission(Setting: UserSetting) {
+  getCommission(Setting: AuthSetting) {
     this.admin.SettingDetail = Setting;
     this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/users/' +
       this.admin.UserDetail.AuthId + '/settings/' + Setting.SettingId);

@@ -75,7 +75,7 @@ export interface Terminal {
   Enabled: boolean;
 }
 
-export interface UserSetting {
+export interface AuthSetting {
   SettingId: number;
   Name: string;
   AuthId: number;
@@ -107,10 +107,10 @@ export class AdminAreaService {
 
   public MerchantDetail: Merchant;
   public UserDetail: Auth;
-  public SettingDetail: UserSetting;
+  public SettingDetail: AuthSetting;
   public MerchantUsers = new Array<Auth>();
   public MerchantOperators = new Array<Operator>();
-  public UserSettings = new Array<UserSetting>();
+  public UserSettings = new Array<AuthSetting>();
 
   constructor(private ws: WebSocketService, public app: AppService, private adapterInfo: AdapterInfoService) {
   }
@@ -119,14 +119,14 @@ export class AdminAreaService {
 
   // Создание дерева мерчантов
   getMerchantTree (): Promise<any> {
-    const GetAllMerchants = new Request();
-    GetAllMerchants.CorrelationId = 'GetAllMerchants_' + ((Math.random() * (999)).toString());
-    GetAllMerchants.Payload.Type = 'Merchants.GetTree';
-    GetAllMerchants.Payload.Payload = {};
-    this.ws.sendMessage(GetAllMerchants, true);
+    const GetMerchantsTree = new Request();
+    GetMerchantsTree.CorrelationId = 'GetMerchantsTree_' + ((Math.random() * (999)).toString());
+    GetMerchantsTree.Payload.Type = 'Merchants.GetTree';
+    GetMerchantsTree.Payload.Payload = {};
+    this.ws.sendMessage(GetMerchantsTree, true);
     return new Promise<any>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetAllMerchants.CorrelationId) {
+        if (result.CorrelationId === GetMerchantsTree.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
@@ -515,8 +515,8 @@ export class AdminAreaService {
   // region Settings
 
   // Получить список настроек
-  getAllSettings(): Promise<UserSetting[]> {
-    return new Promise<UserSetting[]>((resolve, reject) => {
+  getAllSettings(): Promise<AuthSetting[]> {
+    return new Promise<AuthSetting[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAll', {}).then(result => {
         resolve(result.Result.Auths);
       }).catch(error => {
@@ -526,13 +526,13 @@ export class AdminAreaService {
   }
 
   // Получить список настроек пользователя
-  getUserSettings(AuthId: number): Promise<UserSetting[]> {
+  getUserSettings(AuthId: number): Promise<AuthSetting[]> {
     const GetAuthSetting = new Request();
     GetAuthSetting.CorrelationId = 'GetAuthSetting_' + ((Math.random() * (999)).toString());
     GetAuthSetting.Payload.Type = 'Settings.GetAuthSetting';
     GetAuthSetting.Payload.Payload = {AuthId};
     this.ws.sendMessage(GetAuthSetting, true);
-    return new Promise<UserSetting[]>((resolve, reject) => {
+    return new Promise<AuthSetting[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetAuthSetting.CorrelationId) {
           if (result.Type === 'Response') {
@@ -560,8 +560,8 @@ export class AdminAreaService {
   }
 
   // Создать новую настройку
-  createSetting(UserSetting: UserSetting): Promise<UserSetting> {
-    return new Promise<UserSetting>((resolve, reject) => {
+  createSetting(UserSetting: AuthSetting): Promise<AuthSetting> {
+    return new Promise<AuthSetting>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Add', UserSetting).then(result => {
         resolve(result.Result.Setting);
       }).catch(error => {
@@ -571,8 +571,8 @@ export class AdminAreaService {
   }
 
   // Обновить существующую настройку
-  updateSetting(UserSetting: UserSetting): Promise<UserSetting> {
-    return new Promise<UserSetting>((resolve, reject) => {
+  updateSetting(UserSetting: AuthSetting): Promise<AuthSetting> {
+    return new Promise<AuthSetting>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Update', {
         Setting: UserSetting,
         CreateHistory: true
@@ -585,8 +585,8 @@ export class AdminAreaService {
   }
 
   // Установить признак блокировки настройки
-  blockedSetting(SettingId: number): Promise<UserSetting> {
-    return new Promise<UserSetting>((resolve, reject) => {
+  blockedSetting(SettingId: number): Promise<AuthSetting> {
+    return new Promise<AuthSetting>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.ChangeActivity', {SettingId}).then(result => {
         resolve(result.Result);
       }).catch(error => {

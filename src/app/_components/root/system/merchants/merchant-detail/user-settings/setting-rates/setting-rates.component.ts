@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {AdminAreaService, UserSetting} from '../../../../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, AuthSetting} from '../../../../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../../../../_services/app/app.service';
 import {Rate, RateFactoryService} from '../../../../../../../_services/rate-factory/rate-factory.service';
 import {MatTableDataSource} from '@angular/material/table';
@@ -104,7 +104,7 @@ export class SettingRatesComponent implements OnInit, AfterViewInit, OnDestroy {
       OnlineP2PEnabled: this.Setting.get('OnlineP2PEnabled').value,
       OnlineDirectEnabled: this.Setting.get('OnlineDirectEnabled').value,
       AdditionalData: JSON.parse(this.AdditionalData.codeMirror.getValue()),
-    } as UserSetting;
+    } as AuthSetting;
     this.admin.updateSetting(updateSetting).then(resolve => {
       resolve.Created = new Date(resolve.Created).toLocaleString();
       resolve.Updated = new Date(resolve.Updated).toLocaleString();

@@ -2,7 +2,7 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Auth, Merchant, Operator, UserSetting} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Auth, Merchant, Operator, AuthSetting} from '../../../../_services/admin-area/admin-area.service';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
@@ -75,29 +75,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       this.message = null;
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
-    // this.admin.getMerchants().then(resolve => {
-    //   resolve.forEach(item => {
-    //     item['ViewAgreementDate'] = new Date(item.AgreementDate).toLocaleString();
-    //     item.Created = new Date(item.Created).toLocaleString();
-    //     item.Updated = new Date(item.Updated).toLocaleString();
-    //   });
-    //   resolve.sort((a, b) => {
-    //     if (a.MercId > b.MercId) {
-    //       return 1;
-    //     }
-    //     if (a.MercId < b.MercId) {
-    //       return -1;
-    //     }
-    //   });
-    //   this.admin.SYSTEM_MERCHANTS_DATA = resolve;
-    //   this.dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
-    //   this.MerchSort.direction = 'asc';
-    //   this.MerchSort.active = 'MercId';
-    //   this.dataSource.sort = this.MerchSort;
-    //   this.message = null;
-    // }).catch(reject => {
-    //   this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    // });
   }
 
   addMerchant() {
@@ -215,7 +192,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           // OnlineP2PEnabled: dialog.componentInstance.Settings.get('OnlineP2PEnabled').value,
           // OnlineDirectEnabled: dialog.componentInstance.Settings.get('OnlineDirectEnabled').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
-        } as UserSetting;
+        } as AuthSetting;
         this.admin.createSetting(NewSetting).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
@@ -354,7 +331,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateSetting() {
+  updateSetting(Setting: AuthSetting) {
 
   }
 
