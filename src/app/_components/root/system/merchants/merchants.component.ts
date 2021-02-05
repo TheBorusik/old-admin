@@ -1,11 +1,10 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {MatTableDataSource} from '@angular/material/table';
-import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Auth, Merchant, Operator, AuthSetting} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Auth, AuthSetting, Merchant, Operator} from '../../../../_services/admin-area/admin-area.service';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
+import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 
 @Component({
   selector: 'app-merchants',
@@ -13,25 +12,15 @@ import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
   styleUrls: ['./merchants.component.scss']
 })
 export class MerchantsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['MercId', 'Name', 'Company', 'AgreementNumber', 'AgreementDate', 'License', 'DirectorName', 'Contacts', 'Created', 'Updated', 'Action'];
-  dataSource = new MatTableDataSource<Merchant>(this.admin.SYSTEM_MERCHANTS_DATA);
-  MerchSort: MatSort;
-
+  merchantTree;
   treeControl = new NestedTreeControl<any>(
     node => node.Children);
   treeDataSource = new MatTreeNestedDataSource<any>();
-
-  @ViewChild('MerchSort', {static: false}) set sort(sort: MatSort) {
-    this.MerchSort = sort;
-    if (this.dataSource.data.length > 0) {
-      this.MerchSort.direction = 'asc';
-      this.MerchSort.active = 'MercId';
-      this.dataSource.sort = this.MerchSort;
-    }
-  }
+  AdditionalData: CodemirrorComponent;
+  message: string;
+  FilterBy = 'Name';
 
   @ViewChild('MerchantTree') tree: MatTree<any>;
-  AdditionalData: CodemirrorComponent;
 
   @ViewChild('AdditionalData', {static: false}) set codeMirror(AdditionalData: CodemirrorComponent) {
     this.AdditionalData = AdditionalData;
@@ -40,11 +29,9 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  message: string;
-
   hasChild = (_: number, node: any) => !!node.Children && node.Children.length > 0;
 
-  constructor(public app: AppService, public admin: AdminAreaService) {
+  constructor(public app: AppService, public admin: AdminAreaService, private auth: AuthAdapterService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'merchants';
   }
@@ -67,12 +54,74 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     this.admin.MerchantDetail = null;
     this.admin.UserDetail = null;
     this.admin.getMerchantTree().then(result => {
-      this.treeDataSource.data = result;
-      this.treeControl.dataNodes = result;
+      result.forEach(merchant => {
+        merchant.Created = new Date(merchant.Created).toLocaleString();
+        merchant.Updated = new Date(merchant.Updated).toLocaleString();
+        if (merchant.Children) {
+          merchant.Children.forEach(folder => {
+            if (folder.Children) {
+              folder.Children.sort((a, b) => {
+                if (a.AuthId > b.AuthId) {
+                  return 1;
+                }
+                if (a.AuthId < b.AuthId) {
+                  return -1;
+                }
+              });
+              folder.Children.forEach(item => {
+                item.Created = new Date(item.Created).toLocaleString();
+                item.Updated = new Date(item.Updated).toLocaleString();
+                if (item.Children) {
+                  item.Children.sort((a, b) => {
+                    if (a.SettingId > b.SettingId) {
+                      return 1;
+                    }
+                    if (a.SettingId < b.SettingId) {
+                      return -1;
+                    }
+                  });
+                  item.Children.forEach(child => {
+                    child.Created = new Date(child.Created).toLocaleString();
+                    child.Updated = new Date(child.Updated).toLocaleString();
+                  });
+                }
+              });
+            }
+          });
+        }
+      });
+      this.merchantTree = result;
+      this.treeDataSource.data = this.merchantTree;
+      this.treeControl.dataNodes = this.merchantTree;
       this.message = null;
-      console.log(result);
     }).catch(reject => {
       this.message = null;
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  getAuthIdPermission(node) {
+    this.auth.getAuthIdPermissions(node.AuthId).then(result => {
+      const Permissions = {
+        Entity: 'Folder',
+        Name: 'Permissions',
+        Children: [result]
+      };
+      console.log(Permissions);
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  getAuthIdRole(node) {
+    this.auth.getAuthIdRoles(node.AuthId).then(result => {
+      const Roles = {
+        Entity: 'Folder',
+        Name: 'Roles',
+        Children: [result]
+      };
+      console.log(Roles);
+    }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
@@ -121,9 +170,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             }
           ];
           this.treeDataSource.data.push(resolve.Merchant);
-          const data = this.treeDataSource.data;
-          this.treeDataSource.data = null;
-          this.treeDataSource.data = data;
+          this.updateTree();
           this.message = null;
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
@@ -156,9 +203,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           resolve.Website.AdditionalData = JSON.stringify(resolve.Website.AdditionalData, null, 2);
           resolve.Website['Type'] = 'User';
           node.Children.push(resolve.Website);
-          const data = this.treeDataSource.data;
-          this.treeDataSource.data = null;
-          this.treeDataSource.data = data;
+          this.updateTree();
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
@@ -198,9 +243,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           node.Children.push(resolve);
-          const data = this.treeDataSource.data;
-          this.treeDataSource.data = null;
-          this.treeDataSource.data = data;
+          this.updateTree();
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
@@ -235,9 +278,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           resolve.Operator.AdditionalData = JSON.stringify(resolve.Operator.AdditionalData, null, 2);
           resolve.Operator['Type'] = 'Operator';
           node.Children.push(resolve.Operator);
-          const data = this.treeDataSource.data;
-          this.treeDataSource.data = null;
-          this.treeDataSource.data = data;
+          this.updateTree();
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
@@ -321,7 +362,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         } as Auth;
         this.admin.updateAuth(updateUser).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
-          resolve.Updated = new Date(resolve.Updated).toLocaleString()
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           Object.assign(Auth, resolve);
         }).catch(reject => {
@@ -402,6 +443,16 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  settingChangeActivity(Setting: AuthSetting) {
+    const enabled = Setting.Enabled;
+    this.admin.settingChangeActivity(Setting.AuthId).then(resolve => {
+      Setting.Enabled = resolve.Enabled;
+    }).catch(reject => {
+      Setting.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
   operatorChangeActivity(Operator: Operator) {
     const enabled = Operator.Enabled;
     this.admin.operatorChangeActivity(Operator.AuthId).then(resolve => {
@@ -418,25 +469,19 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  applyFilter(event: Event, type: string) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    switch (type) {
-      case 'merchant': {
-        this.dataSource.filter = filterValue.trim().toLowerCase();
-        if (this.dataSource.paginator) {
-          this.dataSource.paginator.firstPage();
-        }
-        break;
-      }
-    }
+  updateTree() {
+    const data = this.treeDataSource.data;
+    this.treeDataSource.data = null;
+    this.treeDataSource.data = data;
   }
 
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.toLowerCase();
+    this.treeDataSource.data = this.merchantTree;
+    this.treeDataSource.data = this.treeDataSource.data.filter(merchant => merchant[this.FilterBy].toString().toLowerCase().includes(filterValue));
+  }
 }
 
-//   addSetting() {
-
-//   }
-//
 //   updateSetting(Setting: UserSetting) {
 //     const dialog = this.app.dialogue('Settings', 'border_color',
 //       'Edit Settings', null, null, {
@@ -494,12 +539,4 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 //     });
 //   }
 //
-//   blockSetting(Setting: UserSetting) {
-//     const enabled = Setting.Enabled;
-//     this.admin.blockedSetting(Setting.SettingId).then(resolve => {
-//       Setting.Enabled = resolve.Enabled;
-//     }).catch(reject => {
-//       Setting.Enabled = enabled;
-//       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-//     });
-//   }
+

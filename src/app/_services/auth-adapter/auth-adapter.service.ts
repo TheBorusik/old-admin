@@ -167,6 +167,49 @@ export class AuthAdapterService {
     });
   }
 
+  // Получение списка прав пользователя
+  getAuthIdPermissions(AuthId: number): Promise<Permission[]> {
+    const GetAuthIdPermissions = new Request();
+    GetAuthIdPermissions.CorrelationId = 'GetAuthIdPermissions_' + ((Math.random() * (999)).toString());
+    GetAuthIdPermissions.Payload.Type = 'Auth.GetAuthIdPermissions';
+    GetAuthIdPermissions.Payload.Payload = {AuthId};
+    this.ws.sendMessage(GetAuthIdPermissions, true);
+    return new Promise<Permission[]>(resolve => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAuthIdPermissions.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Permissions);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+  // Получение списка ролей пользователя
+  getAuthIdRoles(AuthId: number): Promise<Role[]> {
+    const GetAuthIdRoles = new Request();
+    GetAuthIdRoles.CorrelationId = 'GetAuthIdRoles_' + ((Math.random() * (999)).toString());
+    GetAuthIdRoles.Payload.Type = 'Auth.GetAuthIdRoles';
+    GetAuthIdRoles.Payload.Payload = {AuthId};
+    this.ws.sendMessage(GetAuthIdRoles, true);
+    return new Promise<Role[]>(resolve => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAuthIdRoles.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Roles);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
   // Получение списка ролей
   getRoles(): Promise<Role[]> {
     const GetRoles = new Request();

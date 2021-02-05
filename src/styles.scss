@@ -908,12 +908,12 @@ $BroAdmin-dark: mat-dark-theme((
 
           .mat-tree.permissions-tree {
             .tree-list {
-              background-color: rgba(#0089ED, 0.1);
+              background-color: rgba($primary, 0.01);
 
               .mat-tree-node {
                 &:hover {
                   cursor: pointer;
-                  background: rgba($primary, 0.1);
+                  background: rgba($primary, 0.05);
                 }
               }
             }
@@ -923,19 +923,18 @@ $BroAdmin-dark: mat-dark-theme((
                 @include FlexBox(row, flex-start, center, nowrap);
                 width: 100%;
 
-                //.node-action {
-                //  margin: 0 10px;
-                //
-                //  button {
-                //    margin: 0 5px;
-                //  }
-                //}
               }
 
               &:hover {
                 cursor: pointer;
-                background: rgba($primary, 0.1);
+                background: rgba($secondary, 0.05);
               }
+            }
+
+            .add-button {
+              border-top-left-radius: 0;
+              border-bottom-left-radius: 0;
+              border-left: 1px solid $primary;
             }
           }
 

@@ -118,7 +118,7 @@ export class AdminAreaService {
   // region Merchants
 
   // Создание дерева мерчантов
-  getMerchantTree (): Promise<any> {
+  getMerchantTree(): Promise<any> {
     const GetMerchantsTree = new Request();
     GetMerchantsTree.CorrelationId = 'GetMerchantsTree_' + ((Math.random() * (999)).toString());
     GetMerchantsTree.Payload.Type = 'Merchants.GetTree';
@@ -585,12 +585,27 @@ export class AdminAreaService {
   }
 
   // Установить признак блокировки настройки
-  blockedSetting(SettingId: number): Promise<AuthSetting> {
+  settingChangeActivity(SettingId: number): Promise<AuthSetting> {
+    const ChangeActivitySetting = new Request();
+    ChangeActivitySetting.CorrelationId = 'ChangeActivitySetting_' + ((Math.random() * (999)).toString());
+    ChangeActivitySetting.Payload.Type = 'Settings.ChangeActivity';
+    ChangeActivitySetting.Payload.Payload = {SettingId};
+    this.ws.sendMessage(ChangeActivitySetting, true);
     return new Promise<AuthSetting>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.ChangeActivity', {SettingId}).then(result => {
-        resolve(result.Result);
-      }).catch(error => {
-        reject(error);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ChangeActivitySetting.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }

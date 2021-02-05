@@ -211,7 +211,7 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   blockSetting(Setting: AuthSetting) {
     const enabled = Setting.Enabled;
-    this.admin.blockedSetting(Setting.SettingId).then(resolve => {
+    this.admin.settingChangeActivity(Setting.SettingId).then(resolve => {
       Setting.Enabled = resolve.Enabled;
     }).catch(reject => {
       Setting.Enabled = enabled;
