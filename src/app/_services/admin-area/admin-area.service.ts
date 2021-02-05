@@ -39,7 +39,7 @@ export interface Merchant {
   ViewAgreementDate?: string;
 }
 
-export interface User {
+export interface Auth {
   Name: string;
   AuthId: number;
   MercId: number;
@@ -56,6 +56,8 @@ export interface Operator {
   MercId: number;
   Name: string;
   Surname: string;
+  Email: string;
+  Phone: string;
   Enabled: boolean;
   AdditionalData: string;
   Created: string;
@@ -99,14 +101,14 @@ export interface UserSetting {
 export class AdminAreaService {
 
   public SYSTEM_MERCHANTS_DATA: Merchant[] = [];
-  public SYSTEM_USERS_DATA: User[] = [];
+  public SYSTEM_USERS_DATA: Auth[] = [];
   public SYSTEM_OPERATORS_DATA: Operator[] = [];
   public SYSTEM_TERMINALS_DATA: Terminal[] = [];
 
   public MerchantDetail: Merchant;
-  public UserDetail: User;
+  public UserDetail: Auth;
   public SettingDetail: UserSetting;
-  public MerchantUsers = new Array<User>();
+  public MerchantUsers = new Array<Auth>();
   public MerchantOperators = new Array<Operator>();
   public UserSettings = new Array<UserSetting>();
 
@@ -117,59 +119,18 @@ export class AdminAreaService {
 
   // Создание дерева мерчантов
   getMerchantTree (): Promise<any> {
-    return new Promise<any>(resolve => {
-      const MerchantTree = [];
-      this.getMerchants().then(merchants => {
-        let count = merchants.length;
-        // let userCount = 0;
-        merchants.forEach(merchant => {
-          merchant['Type'] = 'Merchant';
-          merchant['Children'] = [
-            {
-              Name: 'Auth',
-              Type: 'Folder',
-              Children: []
-            },
-            {
-              Name: 'Operators',
-              Type: 'Folder',
-              Children: []
-            }
-          ];
-          this.getMerchantUsers(merchant.MercId).then(users => {
-            let userCount = users.length;
-            users.forEach(user => {
-              this.getUserSettings(user.AuthId).then(settings => {
-                user['Type'] = 'User';
-                user['Children'] = [];
-                settings.forEach(setting => {
-                  setting['Type'] = 'Setting';
-                  user['Children'].push(setting)
-                });
-                merchant['Children'][0].Children.push(user);
-                userCount--;
-              });
-            });
-            this.getMerchantOperators(merchant.MercId).then(operators => {
-              operators.forEach(operator => {
-                operator['Type'] = 'Operator';
-                merchant['Children'][1].Children.push(operator);
-              });
-              let interval = setInterval(() => {
-                // console.log('User - ', userCount);
-                if(userCount <= 0) {
-                  clearInterval(interval);
-                  MerchantTree.push(merchant);
-                  count--;
-                }
-              }, 1000);
-            });
-          });
-          let interval = setInterval(() => {
-            // console.log(count);
-            if(count <= 0) {
-              clearInterval(interval);
-              MerchantTree.sort((a, b) => {
+    const GetAllMerchants = new Request();
+    GetAllMerchants.CorrelationId = 'GetAllMerchants_' + ((Math.random() * (999)).toString());
+    GetAllMerchants.Payload.Type = 'Merchants.GetTree';
+    GetAllMerchants.Payload.Payload = {};
+    this.ws.sendMessage(GetAllMerchants, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAllMerchants.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              Result.Tree.sort((a, b) => {
                 if (a.MercId > b.MercId) {
                   return 1;
                 }
@@ -177,12 +138,85 @@ export class AdminAreaService {
                   return -1;
                 }
               });
-              resolve(MerchantTree);
+              resolve(Result.Tree);
+            } else {
+              reject(Result);
             }
-          }, 1000);
-        });
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
+
+    // return new Promise<any>(resolve => {
+    //   const MerchantTree = [];
+    //   this.getMerchants().then(merchants => {
+    //     let count = merchants.length;
+    //     // let userCount = 0;
+    //     merchants.forEach(merchant => {
+    //       merchant['Type'] = 'Merchant';
+    //       merchant['Children'] = [
+    //         {
+    //           Name: 'Auth',
+    //           Type: 'Folder',
+    //           Children: []
+    //         },
+    //         {
+    //           Name: 'Operators',
+    //           Type: 'Folder',
+    //           Children: []
+    //         }
+    //       ];
+    //       this.getMerchantUsers(merchant.MercId).then(users => {
+    //         let userCount = users.length;
+    //         users.forEach(user => {
+    //           this.getUserSettings(user.AuthId).then(settings => {
+    //             user['Type'] = 'User';
+    //             user['Children'] = [];
+    //             settings.forEach(setting => {
+    //               setting['Type'] = 'Setting';
+    //               user['Children'].push(setting)
+    //             });
+    //             merchant['Children'][0].Children.push(user);
+    //             userCount--;
+    //           });
+    //         });
+    //         this.getMerchantOperators(merchant.MercId).then(operators => {
+    //           operators.forEach(operator => {
+    //             operator['Type'] = 'Operator';
+    //             merchant['Children'][1].Children.push(operator);
+    //           });
+    //           let interval = setInterval(() => {
+    //             // console.log('User - ', userCount);
+    //             if(userCount <= 0) {
+    //               clearInterval(interval);
+    //               MerchantTree.push(merchant);
+    //               count--;
+    //             }
+    //           }, 1000);
+    //         });
+    //       });
+    //       let interval = setInterval(() => {
+    //         // console.log(count);
+    //         if(count <= 0) {
+    //           clearInterval(interval);
+    //           MerchantTree.sort((a, b) => {
+    //             if (a.MercId > b.MercId) {
+    //               return 1;
+    //             }
+    //             if (a.MercId < b.MercId) {
+    //               return -1;
+    //             }
+    //           });
+    //           resolve(MerchantTree);
+    //         }
+    //       }, 1000);
+    //     });
+    //   });
+    //
+    // });
   }
 
   // Получить список мерчантов
@@ -220,13 +254,13 @@ export class AdminAreaService {
   }
 
   // Получить список пользователей мерчанта
-  getMerchantUsers(MercId: number): Promise<User[]> {
+  getMerchantUsers(MercId: number): Promise<Auth[]> {
     const GetMerchantAuths = new Request();
     GetMerchantAuths.CorrelationId = 'GetMerchantAuths_' + ((Math.random() * (999)).toString());
     GetMerchantAuths.Payload.Type = 'Auths.GetMerchantAuths';
     GetMerchantAuths.Payload.Payload = {MercId};
     this.ws.sendMessage(GetMerchantAuths, true);
-    return new Promise<User[]>((resolve, reject) => {
+    return new Promise<Auth[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetMerchantAuths.CorrelationId) {
           if (result.Type === 'Response') {
@@ -373,13 +407,13 @@ export class AdminAreaService {
   // region Users
 
   // Получить список пользователей API
-  getUsers(): Promise<User[]> {
+  getUsers(): Promise<Auth[]> {
     const GetAllAuths = new Request();
     GetAllAuths.CorrelationId = 'GetAllAuths_' + ((Math.random() * (999)).toString());
     GetAllAuths.Payload.Type = 'Auths.GetAll';
     GetAllAuths.Payload.Payload = {};
     this.ws.sendMessage(GetAllAuths, true);
-    return new Promise<User[]>((resolve, reject) => {
+    return new Promise<Auth[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetAllAuths.CorrelationId) {
           if (result.Type === 'Response') {
@@ -399,7 +433,7 @@ export class AdminAreaService {
   }
 
   // Создать нового пользователя API
-  createAuth(User: User): Promise<any> {
+  createAuth(User: Auth): Promise<any> {
     const AddAuth = new Request();
     AddAuth.CorrelationId = 'AddAuth_' + ((Math.random() * (999)).toString());
     AddAuth.Payload.Type = 'Auths.Add';
@@ -425,13 +459,13 @@ export class AdminAreaService {
   }
 
   // Обновить существующего пользователя API
-  updateUser(User: User): Promise<User> {
+  updateAuth(User: Auth): Promise<Auth> {
     const UpdateAuth = new Request();
     UpdateAuth.CorrelationId = 'UpdateAuth_' + ((Math.random() * (999)).toString());
     UpdateAuth.Payload.Type = 'Auths.Update';
     UpdateAuth.Payload.Payload = {Auth: User, CreateHistory: true};
     this.ws.sendMessage(UpdateAuth, true);
-    return new Promise<User>((resolve, reject) => {
+    return new Promise<Auth>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === UpdateAuth.CorrelationId) {
           if (result.Type === 'Response') {
@@ -451,19 +485,19 @@ export class AdminAreaService {
   }
 
   // Установить признак блокировки пользователя API
-  blockedUser(AuthId: number): Promise<User> {
+  authChangeActivity(AuthId: number): Promise<Auth> {
     const ChangeActivityAuth = new Request();
     ChangeActivityAuth.CorrelationId = 'ChangeActivityAuth_' + ((Math.random() * (999)).toString());
     ChangeActivityAuth.Payload.Type = 'Auths.ChangeActivity';
     ChangeActivityAuth.Payload.Payload = {AuthId};
     this.ws.sendMessage(ChangeActivityAuth, true);
-    return new Promise<User>((resolve, reject) => {
+    return new Promise<Auth>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === ChangeActivityAuth.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Result);
+              resolve(Result);
             } else {
               reject(Error.Code);
             }
@@ -617,12 +651,27 @@ export class AdminAreaService {
   }
 
   // Установить признак блокировки пользователя личного кабинета
-  blockedOperator(AuthId: number): Promise<Operator> {
+  operatorChangeActivity(AuthId: number): Promise<Operator> {
+    const ChangeActivityOperator = new Request();
+    ChangeActivityOperator.CorrelationId = 'ChangeActivityOperator_' + ((Math.random() * (999)).toString());
+    ChangeActivityOperator.Payload.Type = 'Operators.ChangeActivity';
+    ChangeActivityOperator.Payload.Payload = {AuthId};
+    this.ws.sendMessage(ChangeActivityOperator, true);
     return new Promise<Operator>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.ChangeActivity', {AuthId}).then(result => {
-        resolve(result.Result);
-      }).catch(error => {
-        reject(error);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ChangeActivityOperator.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }

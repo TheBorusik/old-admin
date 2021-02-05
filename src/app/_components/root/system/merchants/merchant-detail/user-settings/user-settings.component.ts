@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {AdminAreaService, User, UserSetting} from '../../../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Auth, UserSetting} from '../../../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
@@ -91,8 +91,8 @@ export class UserSettingsComponent implements OnInit, AfterViewInit, OnDestroy {
       AdditionalData: JSON.parse(this.AdditionalData.codeMirror.getValue()),
       HybridAllowed: this.User.get('HybridAllowed').value,
       EcomAllowed: this.User.get('EcomAllowed').value
-    } as User;
-    this.admin.updateUser(updateUser).then(resolve => {
+    } as Auth;
+    this.admin.updateAuth(updateUser).then(resolve => {
       resolve.Created = new Date(resolve.Created).toLocaleString();
       resolve.Updated = new Date(resolve.Updated).toLocaleString();
       resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);

@@ -92,6 +92,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'User': {
         this.User = this.formBuilder.group({
           Name: ['', Validators.required],
+          AuthId: [''],
           MercId: ['', Validators.required]
         });
         break;
@@ -100,6 +101,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.Operator = this.formBuilder.group({
           Name: ['', Validators.required],
           Surname: ['', Validators.required],
+          Phone: ['', Validators.required],
+          Email: ['', Validators.required],
+          AuthId: [''],
           MercId: ['', Validators.required]
         });
         break;
@@ -115,9 +119,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           OperType: ['', Validators.required],
           Currency: ['', Validators.required],
           Account: ['', Validators.required],
-          OnlineEcomEnabled: [false, Validators.required],
-          OnlineP2PEnabled: [false, Validators.required],
-          OnlineDirectEnabled: [false, Validators.required],
+          // OnlineEcomEnabled: [false, Validators.required],
+          // OnlineP2PEnabled: [false, Validators.required],
+          // OnlineDirectEnabled: [false, Validators.required],
         });
         break;
       }

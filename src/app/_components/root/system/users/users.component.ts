@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {AdminAreaService, User} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Auth} from '../../../../_services/admin-area/admin-area.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 
@@ -11,7 +11,7 @@ import {AppService} from '../../../../_services/app/app.service';
 })
 export class UsersComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['AuthId', 'Name', 'EcomAllowed', 'HybridAllowed', 'Created', 'Updated', 'AdditionalData', 'Action'];
-  dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);
+  dataSource = new MatTableDataSource<Auth>(this.admin.SYSTEM_USERS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
@@ -46,7 +46,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
       });
       this.admin.SYSTEM_USERS_DATA = resolve;
-      this.dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);
+      this.dataSource = new MatTableDataSource<Auth>(this.admin.SYSTEM_USERS_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'AuthId';
       this.dataSource.sort = this.sort;
@@ -72,13 +72,13 @@ export class UsersComponent implements OnInit, AfterViewInit {
           EcomAllowed: dialog.componentInstance.User.get('EcomAllowed').value,
           HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
-        } as User;
+        } as Auth;
         this.admin.createAuth(NewUser).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.SYSTEM_USERS_DATA.push(resolve);
-          this.dataSource = new MatTableDataSource<User>(this.admin.SYSTEM_USERS_DATA);
+          this.dataSource = new MatTableDataSource<Auth>(this.admin.SYSTEM_USERS_DATA);
           this.sort.direction = 'asc';
           this.sort.active = 'AuthId';
           this.dataSource.sort = this.sort;
@@ -90,7 +90,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateUser(user: User) {
+  updateUser(user: Auth) {
     const dialog = this.app.dialogue('User', 'border_color',
       'Edit User', null, null, {
         edit: false,
@@ -114,8 +114,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
           EcomAllowed: dialog.componentInstance.User.get('EcomAllowed').value,
           HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
-        } as User;
-        this.admin.updateUser(updateUser).then(resolve => {
+        } as Auth;
+        this.admin.updateAuth(updateUser).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
@@ -133,9 +133,9 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  blockUsers(User: User) {
+  blockUsers(User: Auth) {
     const enabled = User.Enabled;
-    this.admin.blockedUser(User.AuthId).then(resolve => {
+    this.admin.authChangeActivity(User.AuthId).then(resolve => {
       User.Enabled = resolve.Enabled;
     }).catch(reject => {
       User.Enabled = enabled;

@@ -509,24 +509,24 @@
     </mat-error>
   </mat-form-field>
   <div class="field-container">
-<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-<!--                    color="accent">-->
-<!--      <mat-label>Auth ID</mat-label>-->
-<!--      <label for="AuthId"></label>-->
-<!--      <input (keyup)="validation()"-->
-<!--             (paste)="validation()"-->
-<!--             autocapitalize="off"-->
-<!--             autocomplete="AuthId"-->
-<!--             formControlName="AuthId"-->
-<!--             id="AuthId"-->
-<!--             matInput>-->
-<!--      <mat-error *ngIf="User.get('AuthId').hasError('required')">-->
-<!--        Field is <strong>required</strong>-->
-<!--      </mat-error>-->
-<!--      <mat-error *ngIf="User.get('AuthId').hasError('invalid')">-->
-<!--        {{User.get('AuthId').errors['invalid']}}-->
-<!--      </mat-error>-->
-<!--    </mat-form-field> -->
+    <mat-form-field *ngIf="User.get('AuthId').value" (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Auth ID</mat-label>
+      <label for="AuthId"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="AuthId"
+             formControlName="AuthId"
+             id="AuthId"
+             matInput>
+      <mat-error *ngIf="User.get('AuthId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="User.get('AuthId').hasError('invalid')">
+        {{User.get('AuthId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Merchant ID</mat-label>
@@ -619,6 +619,56 @@
     </mat-form-field>
   </div>
   <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Phone</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Phone"
+             formControlName="Phone"
+             matInput>
+      <mat-error *ngIf="Operator.get('Phone').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Operator.get('Phone').hasError('invalid')">
+        {{Operator.get('Phone').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Email</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Email"
+             formControlName="Email"
+             matInput>
+      <mat-error *ngIf="Operator.get('Email').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Operator.get('Email').hasError('invalid')">
+        {{Operator.get('Email').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field *ngIf="Operator.get('AuthId').value" (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Auth ID</mat-label>å
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="AuthId"
+             formControlName="AuthId"
+             matInput>
+      <mat-error *ngIf="Operator.get('AuthId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Operator.get('AuthId').hasError('invalid')">
+        {{Operator.get('AuthId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Merchant ID</mat-label>
@@ -837,11 +887,11 @@
       </mat-error>
     </mat-form-field>
   </div>
-  <section class="checkbox-container">
-    <mat-checkbox class="checkbox" formControlName="OnlineEcomEnabled">Online Ecom</mat-checkbox>
-    <mat-checkbox class="checkbox" formControlName="OnlineP2PEnabled">Online P2P</mat-checkbox>
-    <mat-checkbox class="checkbox" formControlName="OnlineDirectEnabled">Online Direct</mat-checkbox>
-  </section>
+<!--  <section class="checkbox-container">-->
+<!--    <mat-checkbox class="checkbox" formControlName="OnlineEcomEnabled">Online Ecom</mat-checkbox>-->
+<!--    <mat-checkbox class="checkbox" formControlName="OnlineP2PEnabled">Online P2P</mat-checkbox>-->
+<!--    <mat-checkbox class="checkbox" formControlName="OnlineDirectEnabled">Online Direct</mat-checkbox>-->
+<!--  </section>-->
   <span class="code-title">
       Additional Data:
     </span>

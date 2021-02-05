@@ -2,7 +2,7 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Merchant, Operator, User} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Auth, Merchant, Operator, UserSetting} from '../../../../_services/admin-area/admin-area.service';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
@@ -56,18 +56,17 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/system/merchants');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getMerchants();
+        this.getMerchantsTree();
         clearInterval(interval);
       }
     }, 100);
   }
 
-  getMerchants() {
+  getMerchantsTree() {
     this.message = 'Getting Merchants...';
     this.admin.MerchantDetail = null;
     this.admin.UserDetail = null;
     this.admin.getMerchantTree().then(result => {
-      console.log(JSON.stringify(result, null, 2));
       this.treeDataSource.data = result;
       this.treeControl.dataNodes = result;
       this.message = null;
@@ -173,13 +172,55 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           Name: dialog.componentInstance.User.get('Name').value,
           MercId: dialog.componentInstance.User.get('MercId').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
-        } as User;
+        } as Auth;
         this.admin.createAuth(NewUser).then(resolve => {
           resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
           resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
           resolve.Website.AdditionalData = JSON.stringify(resolve.Website.AdditionalData, null, 2);
           resolve.Website['Type'] = 'User';
           node.Children.push(resolve.Website);
+          const data = this.treeDataSource.data;
+          this.treeDataSource.data = null;
+          this.treeDataSource.data = data;
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  addSetting(node) {
+    const dialog = this.app.dialogue('Settings', 'add_circle',
+      'Create Setting', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Settings.get('AuthId').setValue(node.AuthId);
+      dialog.componentInstance.Settings.get('AuthId').disable();
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewSetting = {
+          Name: dialog.componentInstance.Settings.get('Name').value,
+          AuthId: dialog.componentInstance.Settings.get('AuthId').value,
+          TerminalId: dialog.componentInstance.Settings.get('TerminalId').value,
+          Mps: dialog.componentInstance.Settings.get('Mps').value,
+          Channel: dialog.componentInstance.Settings.get('Channel').value,
+          OperType: dialog.componentInstance.Settings.get('OperType').value,
+          Currency: dialog.componentInstance.Settings.get('Currency').value,
+          Account: dialog.componentInstance.Settings.get('Account').value,
+          // OnlineEcomEnabled: dialog.componentInstance.Settings.get('OnlineEcomEnabled').value,
+          // OnlineP2PEnabled: dialog.componentInstance.Settings.get('OnlineP2PEnabled').value,
+          // OnlineDirectEnabled: dialog.componentInstance.Settings.get('OnlineDirectEnabled').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
+        } as UserSetting;
+        this.admin.createSetting(NewSetting).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          node.Children.push(resolve);
           const data = this.treeDataSource.data;
           this.treeDataSource.data = null;
           this.treeDataSource.data = data;
@@ -206,9 +247,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         const NewOperator = {
           Name: dialog.componentInstance.Operator.get('Name').value,
           Surname: dialog.componentInstance.Operator.get('Surname').value,
-          //   Name = "",
-          //   Email = "",
-          //   Phone = "",
+          Email: dialog.componentInstance.Operator.get('Email').value,
+          Phone: dialog.componentInstance.Operator.get('Phone').value,
           MercId: dialog.componentInstance.Operator.get('MercId').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
         } as Operator;
@@ -228,7 +268,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateMerchant(merchant: Merchant) {
+  updateMerchant(Merchant: Merchant) {
     const dialog = this.app.dialogue('Merchant', 'border_color',
       'Edit Merchant', null, null, {
         edit: false,
@@ -236,24 +276,24 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         Submit: 'Save'
       });
     dialog.afterOpened().subscribe(() => {
-      dialog.componentInstance.Merchant.get('Name').setValue(merchant.Name);
-      dialog.componentInstance.Merchant.get('Company').setValue(merchant.Company);
-      dialog.componentInstance.Merchant.get('CompanyEng').setValue(merchant.CompanyEng);
-      dialog.componentInstance.Merchant.get('AgreementNumber').setValue(merchant.AgreementNumber);
-      dialog.componentInstance.Merchant.get('AgreementDate').setValue(merchant.AgreementDate);
-      dialog.componentInstance.Merchant.get('INN').setValue(merchant.INN);
-      dialog.componentInstance.Merchant.get('OKPP').setValue(merchant.OKPP);
-      dialog.componentInstance.Merchant.get('OGRN').setValue(merchant.OGRN);
-      dialog.componentInstance.Merchant.get('License').setValue(merchant.License);
-      dialog.componentInstance.Merchant.get('DirectorName').setValue(merchant.DirectorName);
-      dialog.componentInstance.Merchant.get('DirectorSurname').setValue(merchant.DirectorSurname);
-      dialog.componentInstance.Merchant.get('Phone').setValue(merchant.Phone);
-      dialog.componentInstance.Merchant.get('Email').setValue(merchant.Email);
+      dialog.componentInstance.Merchant.get('Name').setValue(Merchant.Name);
+      dialog.componentInstance.Merchant.get('Company').setValue(Merchant.Company);
+      dialog.componentInstance.Merchant.get('CompanyEng').setValue(Merchant.CompanyEng);
+      dialog.componentInstance.Merchant.get('AgreementNumber').setValue(Merchant.AgreementNumber);
+      dialog.componentInstance.Merchant.get('AgreementDate').setValue(Merchant.AgreementDate);
+      dialog.componentInstance.Merchant.get('INN').setValue(Merchant.INN);
+      dialog.componentInstance.Merchant.get('OKPP').setValue(Merchant.OKPP);
+      dialog.componentInstance.Merchant.get('OGRN').setValue(Merchant.OGRN);
+      dialog.componentInstance.Merchant.get('License').setValue(Merchant.License);
+      dialog.componentInstance.Merchant.get('DirectorName').setValue(Merchant.DirectorName);
+      dialog.componentInstance.Merchant.get('DirectorSurname').setValue(Merchant.DirectorSurname);
+      dialog.componentInstance.Merchant.get('Phone').setValue(Merchant.Phone);
+      dialog.componentInstance.Merchant.get('Email').setValue(Merchant.Email);
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const updateMerchant = {
-          MercId: merchant.MercId,
+          MercId: Merchant.MercId,
           Name: dialog.componentInstance.Merchant.get('Name').value,
           Company: dialog.componentInstance.Merchant.get('Company').value,
           CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,
@@ -271,12 +311,87 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         this.admin.updateMerchant(updateMerchant).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
-          this.admin.SYSTEM_MERCHANTS_DATA.forEach(item => {
-            if (merchant.MercId === item.MercId) {
-              Object.assign(item, resolve);
-            }
-          });
-          this.message = null;
+          Object.assign(Merchant, resolve);
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  updateAuth(Auth: Auth) {
+    const dialog = this.app.dialogue('User', 'border_color',
+      'Edit User', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Save'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.User.get('Name').setValue(Auth.Name);
+      dialog.componentInstance.User.get('AuthId').setValue(Auth.AuthId);
+      dialog.componentInstance.User.get('AuthId').disable();
+      dialog.componentInstance.User.get('MercId').setValue(Auth.MercId);
+      dialog.componentInstance.User.get('MercId').disable();
+      dialog.componentInstance.AdditionalData.codeMirror.setValue(JSON.stringify(Auth.AdditionalData, null, 2));
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateUser = {
+          AuthId: Auth.AuthId,
+          Name: dialog.componentInstance.User.get('Name').value,
+          MercId: dialog.componentInstance.User.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
+        } as Auth;
+        this.admin.updateAuth(updateUser).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString()
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          Object.assign(Auth, resolve);
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  updateSetting() {
+
+  }
+
+  updateOperator(Operator: Operator) {
+    const dialog = this.app.dialogue('Operator', 'border_color',
+      'Edit Operator', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Save'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Operator.get('Name').setValue(Operator.Name);
+      dialog.componentInstance.Operator.get('Surname').setValue(Operator.Surname);
+      dialog.componentInstance.Operator.get('Phone').setValue(Operator.Phone);
+      dialog.componentInstance.Operator.get('Email').setValue(Operator.Email);
+      dialog.componentInstance.Operator.get('AuthId').setValue(Operator.AuthId);
+      dialog.componentInstance.Operator.get('AuthId').disable();
+      dialog.componentInstance.Operator.get('MercId').setValue(Operator.MercId);
+      dialog.componentInstance.Operator.get('MercId').disable();
+      dialog.componentInstance.AdditionalData.codeMirror.setValue(JSON.stringify(Operator.AdditionalData, null, 2));
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateOperator = {
+          AuthId: Operator.AuthId,
+          Name: dialog.componentInstance.Operator.get('Name').value,
+          Phone: dialog.componentInstance.Operator.get('Phone').value,
+          Email: dialog.componentInstance.Operator.get('Email').value,
+          Surname: dialog.componentInstance.Operator.get('Surname').value,
+          MercId: dialog.componentInstance.Operator.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
+        } as Operator;
+        this.admin.updateOperator(updateOperator).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          Object.assign(Operator, resolve);
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
@@ -300,12 +415,30 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  authChangeActivity(Auth: Auth) {
+    const enabled = Auth.Enabled;
+    this.admin.authChangeActivity(Auth.AuthId).then(resolve => {
+      Auth.Enabled = resolve.Enabled;
+    }).catch(reject => {
+      Auth.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  operatorChangeActivity(Operator: Operator) {
+    const enabled = Operator.Enabled;
+    this.admin.operatorChangeActivity(Operator.AuthId).then(resolve => {
+      Operator.Enabled = resolve.Enabled;
+    }).catch(reject => {
+      Operator.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
   getMerchantDetail(Merchant: Merchant) {
     Merchant['Children'].forEach(item => {
       item['MercId'] = Merchant.MercId;
     });
-    // this.admin.MerchantDetail = Merchant;
-    // this.app.navigate('home/system/merchants/' + Merchant.MercId);
   }
 
   applyFilter(event: Event, type: string) {
@@ -322,3 +455,74 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
 }
+
+//   addSetting() {
+
+//   }
+//
+//   updateSetting(Setting: UserSetting) {
+//     const dialog = this.app.dialogue('Settings', 'border_color',
+//       'Edit Settings', null, null, {
+//         edit: false,
+//         width: '40%',
+//         Submit: 'Save'
+//       });
+//     dialog.afterOpened().subscribe(() => {
+//       // dialog.componentInstance.Settings.get('SettingId').setValue(Setting.SettingId);
+//       // dialog.componentInstance.Settings.get('SettingId').disable();
+//       dialog.componentInstance.Settings.get('Name').setValue(Setting.Name);
+//       dialog.componentInstance.Settings.get('AuthId').setValue(Setting.AuthId);
+//       dialog.componentInstance.Settings.get('AuthId').disable();
+//       dialog.componentInstance.Settings.get('TerminalId').setValue(Setting.TerminalId);
+//       dialog.componentInstance.Settings.get('Mps').setValue(Setting.Mps);
+//       dialog.componentInstance.Settings.get('Channel').setValue(Setting.Channel);
+//       dialog.componentInstance.Settings.get('OperType').setValue(Setting.OperType);
+//       dialog.componentInstance.Settings.get('Currency').setValue(Setting.Currency);
+//       dialog.componentInstance.Settings.get('Account').setValue(Setting.Account);
+//       dialog.componentInstance.Settings.get('OnlineEcomEnabled').setValue(Setting.OnlineEcomEnabled);
+//       dialog.componentInstance.Settings.get('OnlineP2PEnabled').setValue(Setting.OnlineP2PEnabled);
+//       dialog.componentInstance.Settings.get('OnlineDirectEnabled').setValue(Setting.OnlineDirectEnabled);
+//       dialog.componentInstance.AdditionalData.codeMirror.setValue(Setting.AdditionalData.toString());
+//     });
+//     dialog.afterClosed().subscribe(() => {
+//       if (dialog.componentInstance.Submit) {
+//         const updateSetting = {
+//           SettingId: Setting.SettingId,
+//           AuthId: Setting.AuthId,
+//           Name: dialog.componentInstance.Settings.get('Name').value,
+//           TerminalId: dialog.componentInstance.Settings.get('TerminalId').value,
+//           Mps: dialog.componentInstance.Settings.get('Mps').value,
+//           Channel: dialog.componentInstance.Settings.get('Channel').value,
+//           OperType: dialog.componentInstance.Settings.get('OperType').value,
+//           Currency: dialog.componentInstance.Settings.get('Currency').value,
+//           Account: dialog.componentInstance.Settings.get('Account').value,
+//           OnlineEcomEnabled: dialog.componentInstance.Settings.get('OnlineEcomEnabled').value,
+//           OnlineP2PEnabled: dialog.componentInstance.Settings.get('OnlineP2PEnabled').value,
+//           OnlineDirectEnabled: dialog.componentInstance.Settings.get('OnlineDirectEnabled').value,
+//           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
+//         } as UserSetting;
+//         this.admin.updateSetting(updateSetting).then(resolve => {
+//           resolve.Created = new Date(resolve.Created).toLocaleString();
+//           resolve.Updated = new Date(resolve.Updated).toLocaleString();
+//           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+//           this.admin.UserSettings.forEach(item => {
+//             if (resolve.SettingId === item.SettingId) {
+//               Object.assign(item, resolve);
+//             }
+//           });
+//         }).catch(reject => {
+//           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+//         });
+//       }
+//     });
+//   }
+//
+//   blockSetting(Setting: UserSetting) {
+//     const enabled = Setting.Enabled;
+//     this.admin.blockedSetting(Setting.SettingId).then(resolve => {
+//       Setting.Enabled = resolve.Enabled;
+//     }).catch(reject => {
+//       Setting.Enabled = enabled;
+//       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+//     });
+//   }

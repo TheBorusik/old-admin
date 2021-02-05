@@ -129,7 +129,7 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
 
   blockOperator(Operator: Operator) {
     const enabled = Operator.Enabled;
-    this.admin.blockedOperator(Operator.AuthId).then(resolve => {
+    this.admin.operatorChangeActivity(Operator.AuthId).then(resolve => {
       Operator.Enabled = resolve.Enabled;
     }).catch(reject => {
       Operator.Enabled = enabled;

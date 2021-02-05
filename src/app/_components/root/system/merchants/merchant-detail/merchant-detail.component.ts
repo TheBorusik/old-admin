@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {AdminAreaService, Merchant, Operator, User} from '../../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Merchant, Operator, Auth} from '../../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
@@ -20,7 +20,7 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 })
 export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy {
   userDisplayedColumns: string[] = ['AuthId', 'Name', 'EcomAllowed', 'HybridAllowed', 'Created', 'Updated', 'AdditionalData', 'Action'];
-  userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
+  userDataSource = new MatTableDataSource<Auth>(this.admin.MerchantUsers);
   operatorDisplayedColumns: string[] = ['AuthId', 'Name', 'Created', 'Updated', 'AdditionalData', 'Action'];
   operatorDataSource = new MatTableDataSource<Operator>(this.admin.MerchantOperators);
   Merchant: FormGroup;
@@ -94,7 +94,7 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
         }
       });
       this.admin.MerchantUsers = resolve;
-      this.userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
+      this.userDataSource = new MatTableDataSource<Auth>(this.admin.MerchantUsers);
       this.userSort.direction = 'asc';
       this.userSort.active = 'AuthId';
       this.userDataSource.sort = this.userSort;
@@ -148,13 +148,13 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
           EcomAllowed: dialog.componentInstance.User.get('EcomAllowed').value,
           HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
-        } as User;
+        } as Auth;
         this.admin.createAuth(NewUser).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           this.admin.MerchantUsers.push(resolve);
-          this.userDataSource = new MatTableDataSource<User>(this.admin.MerchantUsers);
+          this.userDataSource = new MatTableDataSource<Auth>(this.admin.MerchantUsers);
           this.userSort.direction = 'asc';
           this.userSort.active = 'AuthId';
           this.userDataSource.sort = this.userSort;
@@ -165,7 +165,7 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
     });
   }
 
-  updateUser(user: User) {
+  updateUser(user: Auth) {
     const dialog = this.app.dialogue('User', 'border_color',
       'Edit User', null, null, {
         edit: false,
@@ -191,8 +191,8 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
           EcomAllowed: dialog.componentInstance.User.get('EcomAllowed').value,
           HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
-        } as User;
-        this.admin.updateUser(updateUser).then(resolve => {
+        } as Auth;
+        this.admin.updateAuth(updateUser).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
@@ -209,9 +209,9 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
     });
   }
 
-  blockUsers(User: User) {
+  blockUsers(User: Auth) {
     const enabled = User.Enabled;
-    this.admin.blockedUser(User.AuthId).then(resolve => {
+    this.admin.authChangeActivity(User.AuthId).then(resolve => {
       User.Enabled = resolve.Enabled;
     }).catch(reject => {
       User.Enabled = enabled;
@@ -298,7 +298,7 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
 
   blockOperator(Operator: Operator) {
     const enabled = Operator.Enabled;
-    this.admin.blockedOperator(Operator.AuthId).then(resolve => {
+    this.admin.operatorChangeActivity(Operator.AuthId).then(resolve => {
       Operator.Enabled = resolve.Enabled;
     }).catch(reject => {
       Operator.Enabled = enabled;
@@ -348,7 +348,7 @@ export class MerchantDetailComponent implements OnInit, AfterViewInit, OnDestroy
     });
   }
 
-  getUserSettings(User: User) {
+  getUserSettings(User: Auth) {
     this.admin.UserDetail = User;
     this.app.navigate('home/system/merchants/' + this.admin.MerchantDetail.MercId + '/users/' + User.AuthId);
   }
