@@ -150,7 +150,7 @@
           <!--endregion-->
           <!--region Operator-->
           <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Operator'">
-            <button mat-icon-button disabled>
+            <button mat-icon-button disabled style="color: #0086e9">
               <mat-icon>
                 support_agent
               </mat-icon>
@@ -210,7 +210,13 @@
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
-            <button color="primary" (click)="$event.stopPropagation(); merchantTerminalAccess(node)"
+            <button (click)="$event.stopPropagation(); merchantAccountAccess(node)"
+                    mat-icon-button
+                    matTooltip="Account Access"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>credit_score</mat-icon>
+            </button>
+            <button (click)="$event.stopPropagation(); merchantTerminalAccess(node)"
                     mat-icon-button
                     matTooltip="Terminal Access"
                     matTooltipClass="full-content-tooltip primary-tooltip">

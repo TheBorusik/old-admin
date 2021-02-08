@@ -100,6 +100,52 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  merchantAccountAccess(Merchant: Merchant) {
+    this.admin.getTerminals().then(allTerminals => {
+      allTerminals.sort((a, b) => {
+        if (a.Gate > b.Gate) {
+          return 1;
+        }
+        if (a.Gate < b.Gate) {
+          return -1;
+        }
+      });
+      this.admin.getTerminalAccesses(Merchant.MercId).then(terminalAccess => {
+        terminalAccess.sort((a, b) => {
+          if (a.TerminalAccessId > b.TerminalAccessId) {
+            return 1;
+          }
+          if (a.TerminalAccessId < b.TerminalAccessId) {
+            return -1;
+          }
+        });
+        const dialog = this.app.dialogue('AccountAccess', 'credit_score',
+          'Account Access', 'Merchant ID: ' + Merchant.MercId, null, {
+            edit: false,
+            width: '60%',
+            height: '80%',
+            Submit: 'Confirm',
+            MerchantId: Merchant.MercId
+          });
+        dialog.afterOpened().subscribe(() => {
+          let availableTerminals = [];
+          Object.assign(availableTerminals, allTerminals);
+          terminalAccess.forEach(access => {
+            availableTerminals.forEach((terminal, i) => {
+              if (terminal.TerminalId === access.TerminalId) {
+                availableTerminals.splice(i, 1);
+              }
+            });
+          });
+          // dialog.componentInstance.AllTerminals = allTerminals;
+          // dialog.componentInstance.AvailableTerminals = availableTerminals;
+          // dialog.componentInstance.TerminalAccess = terminalAccess;
+        });
+      });
+    });
+
+  }
+
   merchantTerminalAccess(Merchant: Merchant) {
     this.admin.getTerminals().then(allTerminals => {
       allTerminals.sort((a, b) => {
@@ -182,10 +228,13 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         const dialog = this.app.dialogue('RolePermissions', 'admin_panel_settings',
           'Role / Permissions', node.AuthId, null, {
             edit: false,
-            width: '40%',
+            width: '60%',
+            height: '80%',
             Submit: 'Save'
           });
         dialog.afterOpened().subscribe(() => {
+          dialog.componentInstance.Roles = Roles;
+          dialog.componentInstance.Permissions = Permissions;
 
         });
         dialog.afterClosed().subscribe(() => {

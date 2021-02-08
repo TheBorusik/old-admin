@@ -4,7 +4,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Type} from '../../_services/rate-factory/rate-factory.service';
-import {Permission} from '../../_services/auth-adapter/auth-adapter.service';
+import {Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
@@ -36,11 +36,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Submit: boolean;
   content = '';
 
+  Roles: Role[] = [];
   Permissions: Permission[] = [];
   PermissionIds = [];
   permissionDataSource = new MatTableDataSource<Permission>(this.Permissions);
   selection = new SelectionModel<Permission>(true, []);
   displayedColumns: string[] = ['Select', 'PermissionId', 'Name'];
+
 
   AllTerminals: Terminal[] = [];
   AvailableTerminals: Terminal[] = [];
