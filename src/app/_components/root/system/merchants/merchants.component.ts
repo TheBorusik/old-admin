@@ -100,7 +100,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  getTerminalAccess(Merchant: Merchant) {
+  merchantTerminalAccess(Merchant: Merchant) {
     this.admin.getTerminals().then(allTerminals => {
       allTerminals.sort((a, b) => {
         if (a.Gate > b.Gate) {

@@ -243,11 +243,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.dialog.getDialogById(this.type + '-dialog').close();
         break;
       }
-      case 'TerminalAccess': {
-        this.Submit = true;
-        this.dialog.getDialogById(this.type + '-dialog').close();
-        break;
-      }
     }
   }
 
@@ -293,6 +288,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             this.AllTerminals.forEach(terminal => {
               if (terminal.TerminalId === item.TerminalId) {
                 this.AvailableTerminals.push(terminal);
+                this.AvailableTerminals.sort((a, b) => {
+                  if (a.Gate > b.Gate) {
+                    return 1;
+                  }
+                  if (a.Gate < b.Gate) {
+                    return -1;
+                  }
+                });
               }
             });
           });
@@ -314,14 +317,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
       });
     }
-    // if (event.previousContainer === event.container) {
-    //   moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
-    // } else {
-    //   transferArrayItem(event.previousContainer.data,
-    //     event.container.data,
-    //     event.previousIndex,
-    //     event.currentIndex);
-    // }
   }
 
   terminalAccessChangeActivity(Terminal: Terminal) {
