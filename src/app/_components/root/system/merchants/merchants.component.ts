@@ -120,10 +120,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           }
         });
         const dialog = this.app.dialogue('TerminalAccess', 'engineering',
-          'Merchant Terminal Access', null, null, {
+          'Terminal Access', 'Merchant ID: ' + Merchant.MercId, null, {
             edit: false,
-            width: '50%',
-            // height: '80%',
+            width: '60%',
+            height: '80%',
             Submit: 'Confirm',
             MerchantId: Merchant.MercId
           });
@@ -140,18 +140,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           dialog.componentInstance.AllTerminals = allTerminals;
           dialog.componentInstance.AvailableTerminals = availableTerminals;
           dialog.componentInstance.TerminalAccess = terminalAccess;
-        });
-        dialog.afterClosed().subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            const TerminalAccess = dialog.componentInstance.TerminalAccess;
-            console.log(terminalAccess);
-            console.log(TerminalAccess);
-            // TerminalAccess.forEach(terminal => {
-            //   this.admin.addTerminalAccesses(Merchant.MercId, terminal.TerminalId, terminal.Name).then(result => {
-            //     console.log(result);
-            //   });
-            // });
-          }
         });
       });
     });

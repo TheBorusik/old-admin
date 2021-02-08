@@ -1495,10 +1495,17 @@ $BroAdmin-dark: mat-dark-theme((
 
   .drag-drop-container {
     width: calc(50% - 10px);
-    //height: 100%;
+    height: calc(100% - 130px);
+    overflow: auto;
     margin: 5px;
     display: inline-block;
     vertical-align: top;
+    .drag-drop-container-title {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: $background;
+    }
   }
 
   .list {
@@ -1512,7 +1519,8 @@ $BroAdmin-dark: mat-dark-theme((
 
   .box {
     @include FlexBox(row, space-between, center, nowrap);
-    padding: 20px 10px;
+    height: 60px;
+    padding: 10px;
     border-bottom: solid 1px $primary;
     color: $text;
     box-sizing: border-box;
