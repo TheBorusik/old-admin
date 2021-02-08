@@ -103,10 +103,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   getTerminalAccess(Merchant: Merchant) {
     this.admin.getTerminals().then(allTerminals => {
       allTerminals.sort((a, b) => {
-        if (a.TerminalId > b.TerminalId) {
+        if (a.Gate > b.Gate) {
           return 1;
         }
-        if (a.TerminalId < b.TerminalId) {
+        if (a.Gate < b.Gate) {
           return -1;
         }
       });

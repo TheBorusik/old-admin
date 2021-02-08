@@ -774,24 +774,6 @@
         {{Settings.get('AuthId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Terminal ID</mat-label>
-      <label for="SettingTerminalId"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="TerminalId"
-             formControlName="TerminalId"
-             id="SettingTerminalId"
-             matInput>
-      <mat-error *ngIf="Settings.get('TerminalId').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="Settings.get('TerminalId').hasError('invalid')">
-        {{Settings.get('TerminalId').errors['invalid']}}
-      </mat-error>
-    </mat-form-field>
   </div>
   <div class="field-container">
     <mat-form-field (click)="validation()" appearance="standard" class="field"
@@ -870,22 +852,40 @@
     </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
-      <mat-label>Account</mat-label>
-      <label for="Account"></label>
+      <mat-label>Terminal ID</mat-label>
+      <label for="SettingTerminalId"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
-             autocomplete="Account"
-             formControlName="Account"
-             id="Account"
+             autocomplete="TerminalId"
+             formControlName="TerminalId"
+             id="SettingTerminalId"
              matInput>
-      <mat-error *ngIf="Settings.get('Account').hasError('required')">
+      <mat-error *ngIf="Settings.get('TerminalId').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="Settings.get('Account').hasError('invalid')">
-        {{Settings.get('Account').errors['invalid']}}
+      <mat-error *ngIf="Settings.get('TerminalId').hasError('invalid')">
+        {{Settings.get('TerminalId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
+<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+<!--                    color="accent">-->
+<!--      <mat-label>Account</mat-label>-->
+<!--      <label for="Account"></label>-->
+<!--      <input (keyup)="validation()"-->
+<!--             (paste)="validation()"-->
+<!--             autocapitalize="off"-->
+<!--             autocomplete="Account"-->
+<!--             formControlName="Account"-->
+<!--             id="Account"-->
+<!--             matInput>-->
+<!--      <mat-error *ngIf="Settings.get('Account').hasError('required')">-->
+<!--        Field is <strong>required</strong>-->
+<!--      </mat-error>-->
+<!--      <mat-error *ngIf="Settings.get('Account').hasError('invalid')">-->
+<!--        {{Settings.get('Account').errors['invalid']}}-->
+<!--      </mat-error>-->
+<!--    </mat-form-field>-->
   </div>
   <!--  <section class="checkbox-container">-->
   <!--    <mat-checkbox class="checkbox" formControlName="OnlineEcomEnabled">Online Ecom</mat-checkbox>-->
@@ -1069,6 +1069,15 @@
            matTooltip="Original Terminal ID: {{item.TerminalId}}" matTooltipPosition="after"
            matTooltipClass="full-content-tooltip primary-tooltip">
         <span>{{item.TerminalAccessId}} - {{item.Name}}</span>
+<!--        <mat-form-field appearance="standard" class="field"-->
+<!--                        color="accent">-->
+<!--          <mat-label>Account</mat-label>-->
+<!--          <mat-select>-->
+<!--            <mat-option value="RUB">RUB</mat-option>-->
+<!--            <mat-option value="USD">USD</mat-option>-->
+<!--            <mat-option value="EUR">EUR</mat-option>-->
+<!--          </mat-select>-->
+<!--        </mat-form-field>-->
         <section style="margin: 10px;">
           <mat-slide-toggle (toggleChange)="terminalAccessChangeActivity(item)" (click)="$event.stopPropagation();"
                             [(ngModel)]="item['Enabled']"
