@@ -4,7 +4,7 @@ import {AdminAreaService, Auth, AuthSetting, Merchant, Operator} from '../../../
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
-import {AuthAdapterService, Permission, Role} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 
 @Component({
   selector: 'app-merchants',
@@ -98,6 +98,64 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       this.message = null;
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
+  }
+
+  getTerminalAccess(Merchant: Merchant) {
+    this.admin.getTerminals().then(allTerminals => {
+      allTerminals.sort((a, b) => {
+        if (a.TerminalId > b.TerminalId) {
+          return 1;
+        }
+        if (a.TerminalId < b.TerminalId) {
+          return -1;
+        }
+      });
+      this.admin.getTerminalAccesses(Merchant.MercId).then(terminalAccess => {
+        terminalAccess.sort((a, b) => {
+          if (a.TerminalAccessId > b.TerminalAccessId) {
+            return 1;
+          }
+          if (a.TerminalAccessId < b.TerminalAccessId) {
+            return -1;
+          }
+        });
+        const dialog = this.app.dialogue('TerminalAccess', 'engineering',
+          'Merchant Terminal Access', null, null, {
+            edit: false,
+            width: '50%',
+            // height: '80%',
+            Submit: 'Confirm',
+            MerchantId: Merchant.MercId
+          });
+        dialog.afterOpened().subscribe(() => {
+          let availableTerminals = [];
+          Object.assign(availableTerminals, allTerminals);
+          terminalAccess.forEach(access => {
+            availableTerminals.forEach((terminal, i) => {
+              if (terminal.TerminalId === access.TerminalId) {
+                availableTerminals.splice(i, 1);
+              }
+            });
+          });
+          dialog.componentInstance.AllTerminals = allTerminals;
+          dialog.componentInstance.AvailableTerminals = availableTerminals;
+          dialog.componentInstance.TerminalAccess = terminalAccess;
+        });
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const TerminalAccess = dialog.componentInstance.TerminalAccess;
+            console.log(terminalAccess);
+            console.log(TerminalAccess);
+            // TerminalAccess.forEach(terminal => {
+            //   this.admin.addTerminalAccesses(Merchant.MercId, terminal.TerminalId, terminal.Name).then(result => {
+            //     console.log(result);
+            //   });
+            // });
+          }
+        });
+      });
+    });
+
   }
 
   getAuthIdPermission(node) {
@@ -415,6 +473,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.Operator.get('Surname').setValue(Operator.Surname);
       dialog.componentInstance.Operator.get('Phone').setValue(Operator.Phone);
       dialog.componentInstance.Operator.get('Email').setValue(Operator.Email);
+      dialog.componentInstance.Operator.get('Email').disable();
       dialog.componentInstance.Operator.get('AuthId').setValue(Operator.AuthId);
       dialog.componentInstance.Operator.get('AuthId').disable();
       dialog.componentInstance.Operator.get('MercId').setValue(Operator.MercId);

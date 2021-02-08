@@ -112,6 +112,19 @@
         </div>
       </div>
       <span class="expand-title">Permissions:</span>
+      <div class="expand-action-buttons">
+        <span class="delimiter"></span>
+        <button (click)="addNewPermission(role)" color="primary" mat-mini-fab
+                matTooltip="Add New Permission"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add_task</mat-icon>
+        </button>
+        <button (click)="assignPermission(role)" color="primary" mat-mini-fab
+                matTooltip="Add Permission"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
       <div *ngFor="let permission of role.Permissions"
            [class]="permission? 'expand-detail' : 'expand-detail expand-detail-disable'">
         <button mat-icon-button disabled>

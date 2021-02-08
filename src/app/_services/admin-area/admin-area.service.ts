@@ -66,6 +66,7 @@ export interface Operator {
 
 export interface Terminal {
   TerminalId: number;
+  TerminalAccessId: number;
   Name: string;
   Created: string;
   Updated: string;
@@ -697,11 +698,129 @@ export class AdminAreaService {
 
   // Получить список терминалов
   getTerminals(): Promise<Terminal[]> {
+    const GetAllTerminals = new Request();
+    GetAllTerminals.CorrelationId = 'GetAllTerminals_' + ((Math.random() * (999)).toString());
+    GetAllTerminals.Payload.Type = 'Terminals.GetAll';
+    GetAllTerminals.Payload.Payload = {};
+    this.ws.sendMessage(GetAllTerminals, true);
     return new Promise<Terminal[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.GetAll', {}).then(result => {
-        resolve(result.Result.Terminals);
-      }).catch(error => {
-        reject(error);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAllTerminals.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Terminals);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить список доступных мерчанту терминалов
+  getTerminalAccesses(MercId: number): Promise<Terminal[]> {
+    const GetTerminalAccesses = new Request();
+    GetTerminalAccesses.CorrelationId = 'GetTerminalAccesses_' + ((Math.random() * (999)).toString());
+    GetTerminalAccesses.Payload.Type = 'TerminalAccesses.GetByMerchant';
+    GetTerminalAccesses.Payload.Payload = {MercId};
+    this.ws.sendMessage(GetTerminalAccesses, true);
+    return new Promise<Terminal[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetTerminalAccesses.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.TerminalAccesses);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить список доступных мерчанту терминалов
+  addTerminalAccesses(MercId: number, TerminalId: number, Name: string): Promise<Terminal> {
+    const AddTerminalAccesses = new Request();
+    AddTerminalAccesses.CorrelationId = 'AddTerminalAccesses_' + ((Math.random() * (999)).toString());
+    AddTerminalAccesses.Payload.Type = 'TerminalAccesses.Add';
+    AddTerminalAccesses.Payload.Payload = {MercId, TerminalId, Name};
+    this.ws.sendMessage(AddTerminalAccesses, true);
+    return new Promise<Terminal>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddTerminalAccesses.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.TerminalAccess);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  terminalAccessChangeActivity(TerminalAccessId) {
+    const ChangeActivityTerminalAccess = new Request();
+    ChangeActivityTerminalAccess.CorrelationId = 'ChangeActivityTerminalAccess_' + ((Math.random() * (999)).toString());
+    ChangeActivityTerminalAccess.Payload.Type = 'TerminalAccesses.ChangeActivity';
+    ChangeActivityTerminalAccess.Payload.Payload = {TerminalAccessId};
+    this.ws.sendMessage(ChangeActivityTerminalAccess, true);
+    return new Promise<Operator>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ChangeActivityTerminalAccess.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить список доступных мерчанту терминалов
+  deleteTerminalAccesses(MercId: number, TerminalAccessId: number): Promise<Terminal> {
+    const DeleteTerminalAccesses = new Request();
+    DeleteTerminalAccesses.CorrelationId = 'DeleteTerminalAccesses_' + ((Math.random() * (999)).toString());
+    DeleteTerminalAccesses.Payload.Type = 'TerminalAccesses.Delete';
+    DeleteTerminalAccesses.Payload.Payload = {MercId, TerminalAccessId};
+    this.ws.sendMessage(DeleteTerminalAccesses, true);
+    return new Promise<Terminal>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === DeleteTerminalAccesses.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }

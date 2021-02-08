@@ -546,10 +546,10 @@
       </mat-error>
     </mat-form-field>
   </div>
-<!--  <section class="checkbox-container">-->
-<!--    <mat-checkbox class="checkbox" formControlName="EcomAllowed">Ecom Allowed</mat-checkbox>-->
-<!--    <mat-checkbox class="checkbox" formControlName="HybridAllowed">Hybrid Allowed</mat-checkbox>-->
-<!--  </section>-->
+  <!--  <section class="checkbox-container">-->
+  <!--    <mat-checkbox class="checkbox" formControlName="EcomAllowed">Ecom Allowed</mat-checkbox>-->
+  <!--    <mat-checkbox class="checkbox" formControlName="HybridAllowed">Hybrid Allowed</mat-checkbox>-->
+  <!--  </section>-->
   <span class="code-title">
       Additional Data:
   </span>
@@ -887,11 +887,11 @@
       </mat-error>
     </mat-form-field>
   </div>
-<!--  <section class="checkbox-container">-->
-<!--    <mat-checkbox class="checkbox" formControlName="OnlineEcomEnabled">Online Ecom</mat-checkbox>-->
-<!--    <mat-checkbox class="checkbox" formControlName="OnlineP2PEnabled">Online P2P</mat-checkbox>-->
-<!--    <mat-checkbox class="checkbox" formControlName="OnlineDirectEnabled">Online Direct</mat-checkbox>-->
-<!--  </section>-->
+  <!--  <section class="checkbox-container">-->
+  <!--    <mat-checkbox class="checkbox" formControlName="OnlineEcomEnabled">Online Ecom</mat-checkbox>-->
+  <!--    <mat-checkbox class="checkbox" formControlName="OnlineP2PEnabled">Online P2P</mat-checkbox>-->
+  <!--    <mat-checkbox class="checkbox" formControlName="OnlineDirectEnabled">Online Direct</mat-checkbox>-->
+  <!--  </section>-->
   <span class="code-title">
       Additional Data:
     </span>
@@ -983,18 +983,18 @@
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
-<!--  <mat-form-field appearance="fill" class="field" color="accent"-->
-<!--                  style="width: 100%; background: #424242; position: sticky; top: 35px; z-index: 1">-->
-<!--    <mat-label>Search</mat-label>-->
-<!--    <label for="searchPermission"></label>-->
-<!--    <mat-icon matPrefix>search</mat-icon>-->
-<!--    <input (keyup)="applyFilter($event, 'permission')"-->
-<!--           [disabled]="permissionDataSource.data.length <= 0"-->
-<!--           autocapitalize="off"-->
-<!--           autocomplete="search"-->
-<!--           id="searchPermission"-->
-<!--           matInput>-->
-<!--  </mat-form-field>-->
+  <!--  <mat-form-field appearance="fill" class="field" color="accent"-->
+  <!--                  style="width: 100%; background: #424242; position: sticky; top: 35px; z-index: 1">-->
+  <!--    <mat-label>Search</mat-label>-->
+  <!--    <label for="searchPermission"></label>-->
+  <!--    <mat-icon matPrefix>search</mat-icon>-->
+  <!--    <input (keyup)="applyFilter($event, 'permission')"-->
+  <!--           [disabled]="permissionDataSource.data.length <= 0"-->
+  <!--           autocapitalize="off"-->
+  <!--           autocomplete="search"-->
+  <!--           id="searchPermission"-->
+  <!--           matInput>-->
+  <!--  </mat-form-field>-->
   <table [dataSource]="permissionDataSource" mat-table style="width: 100%" class="dialog-table">
     <!-- Checkbox Column -->
     <ng-container matColumnDef="Select">
@@ -1036,6 +1036,53 @@
     <button (click)="submit()" mat-button [disabled]="selection.selected.length <= 0">Submit
       <mat-icon>arrow_forward</mat-icon>
     </button>
+  </div>
+</div>
+
+<div *ngIf="type === 'TerminalAccess'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
+  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="drag-drop-container">
+    <h2>Available Terminals</h2>
+    <div
+      cdkDropList
+      [cdkDropListData]="AvailableTerminals"
+      class="list"
+      (cdkDropListDropped)="removeTerminal($event)">
+      <div class="box" *ngFor="let item of AvailableTerminals" cdkDrag id="{{item.TerminalId}}">
+        <span>{{item.TerminalId}} - {{item.Name}}</span>
+        <span>{{item.Gate}} - {{item.Currency}}</span>
+      </div>
+    </div>
+  </div>
+  <div class="drag-drop-container">
+    <h2>Terminal Access</h2>
+    <div
+      cdkDropList
+      [cdkDropListData]="TerminalAccess"
+      class="list"
+      (cdkDropListDropped)="addTerminal($event)">
+      <div class="box" *ngFor="let item of TerminalAccess" cdkDrag id="{{item.TerminalAccessId}}"
+           style="padding: 9px"
+           matTooltip="Original Terminal ID: {{item.TerminalId}}" matTooltipPosition="after"
+           matTooltipClass="full-content-tooltip primary-tooltip">
+        <span>{{item.TerminalAccessId}} - {{item.Name}}</span>
+        <section style="margin: 10px;">
+          <mat-slide-toggle (toggleChange)="terminalAccessChangeActivity(item)" (click)="$event.stopPropagation();"
+                            [(ngModel)]="item['Enabled']"
+                            [matTooltip]="item['Enabled']? 'Enabled' : 'Disabled'"
+                            matTooltipClass="full-content-tooltip primary-tooltip"
+                            color="accent">
+          </mat-slide-toggle>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <button style="flex: 1; margin: 0" (click)="Submit = false;" [mat-dialog-close]="true"
+            mat-button>{{additional['Submit']}}</button>
   </div>
 </div>
 

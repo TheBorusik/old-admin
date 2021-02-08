@@ -15,7 +15,7 @@
 <!--  </h1>-->
   <label style="width: 100%; margin-bottom: 16px">
     <input style="font-weight: bold; font-size: 40px; line-height: 55px;"
-           (ngModelChange)="wfm.changeStageName(stageName, wfm.StageConfigure)"
+           (ngModelChange)="wfm.changeStageName($event, wfm.StageConfigure)"
            [(ngModel)]="stageName"
            autocapitalize="off"
            matInput>

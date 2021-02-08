@@ -973,6 +973,20 @@ export class WfmService {
       delete this.ProcessConfigure.ProcessConfig.Stages[oldName];
       this.StageConfigure = newName;
       this.ProcessConfigure['Saved'] = false;
+      Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(item => {
+        if (this.ProcessConfigure.ProcessConfig.Stages[item].Type === 'Event' && this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName === oldName) {
+          this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName = newName;
+        }
+        const regexp = RegExp('return\\s+"(.*)"', 'g') as any;
+        const script = this.ProcessConfigure.ProcessConfig.Stages[item].Script;
+        if (script !== undefined) {
+          [...script.matchAll(regexp)].forEach(returns => {
+            if (returns[1] === oldName) {
+              this.ProcessConfigure.ProcessConfig.Stages[item].Script = script.replace(returns[1], newName);
+            }
+          });
+        }
+      });
     }
   }
 

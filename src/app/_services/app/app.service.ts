@@ -324,13 +324,15 @@ export class AppService implements OnDestroy {
   }
 
   // Показать диалоговое окно
-  dialogue(type: string, icon: string, title: string, subtitle?: string, message?: string, additional?: any): MatDialogRef<any> {
+  dialogue(type: string, icon: string, title: string, subtitle?: any, message?: string, additional?: any): MatDialogRef<any> {
     if (!this.dialog.getDialogById(type + '-dialog')) {
       let dialog;
       dialog = this.dialog.open(AppDialogComponent, {
         id: type + '-dialog',
         width: additional && additional['width'] ? additional['width'] : '450px',
         height: additional && additional['height'] ? additional['height'] : 'auto',
+        minHeight: additional && additional['minHeight'] ? additional['minHeight'] : 'auto',
+        maxHeight: additional && additional['maxHeight'] ? additional['maxHeight'] : 'auto',
         autoFocus: false,
         disableClose: additional && additional['disableClose'] !== undefined ? additional['disableClose'] : true,
         hasBackdrop: true,

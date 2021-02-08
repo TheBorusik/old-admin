@@ -210,6 +210,12 @@
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
+            <button color="primary" (click)="$event.stopPropagation(); getTerminalAccess(node)"
+                    mat-icon-button
+                    matTooltip="Terminal Access"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>engineering</mat-icon>
+            </button>
             <section style="margin: 10px;">
               <mat-slide-toggle (toggleChange)="merchantChangeActivity(node)" (click)="$event.stopPropagation();"
                                 [(ngModel)]="node['Enabled']"

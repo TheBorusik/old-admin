@@ -7,6 +7,8 @@ import {Type} from '../../_services/rate-factory/rate-factory.service';
 import {Permission} from '../../_services/auth-adapter/auth-adapter.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
+import {CdkDragDrop} from '@angular/cdk/drag-drop';
+import {AdminAreaService, Terminal} from '../../_services/admin-area/admin-area.service';
 
 @Component({
   selector: 'app-app-dialog',
@@ -17,7 +19,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   type: string;
   icon: string;
   title: string;
-  subtitle?: string;
+  subtitle?: any;
   message?: string;
   additional?: any;
 
@@ -40,12 +42,16 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   selection = new SelectionModel<Permission>(true, []);
   displayedColumns: string[] = ['Select', 'PermissionId', 'Name'];
 
+  AllTerminals: Terminal[] = [];
+  AvailableTerminals: Terminal[] = [];
+  TerminalAccess: Terminal[] = [];
+
   @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
   @ViewChild('Setting', {static: false}) Setting: CodemirrorComponent;
   @ViewChild('AdditionalData', {static: false}) AdditionalData: CodemirrorComponent;
 
-  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar) {
+  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService) {
   }
 
   ngOnInit(): void {
@@ -237,6 +243,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.dialog.getDialogById(this.type + '-dialog').close();
         break;
       }
+      case 'TerminalAccess': {
+        this.Submit = true;
+        this.dialog.getDialogById(this.type + '-dialog').close();
+        break;
+      }
     }
   }
 
@@ -270,5 +281,55 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       return `${this.isAllSelected(source) ? 'select' : 'deselect'} all`;
     }
     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.PermissionId + 1}`;
+  }
+
+  removeTerminal(event: CdkDragDrop<Terminal[]>) {
+    if (event.previousContainer !== event.container) {
+      const id = Number(event.item.element.nativeElement.id);
+      this.TerminalAccess.forEach((item, i) => {
+        if (item.TerminalAccessId === id) {
+          this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.TerminalAccessId).then(result => {
+            this.TerminalAccess.splice(i, 1);
+            this.AllTerminals.forEach(terminal => {
+              if (terminal.TerminalId === item.TerminalId) {
+                this.AvailableTerminals.push(terminal);
+              }
+            });
+          });
+        }
+      });
+    }
+  }
+
+  addTerminal(event: CdkDragDrop<Terminal[]>) {
+    if (event.previousContainer !== event.container) {
+      const id = Number(event.item.element.nativeElement.id);
+      this.AvailableTerminals.forEach((item, i) => {
+        if (item.TerminalId === id) {
+          const Name = item.Name + `: ` + item.Gate + ' - ' + item.Currency;
+          this.admin.addTerminalAccesses(this.additional['MerchantId'], item.TerminalId, Name).then(result => {
+            this.TerminalAccess.push(result);
+            this.AvailableTerminals.splice(i, 1);
+          });
+        }
+      });
+    }
+    // if (event.previousContainer === event.container) {
+    //   moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+    // } else {
+    //   transferArrayItem(event.previousContainer.data,
+    //     event.container.data,
+    //     event.previousIndex,
+    //     event.currentIndex);
+    // }
+  }
+
+  terminalAccessChangeActivity(Terminal: Terminal) {
+    const enabled = Terminal.Enabled;
+    this.admin.terminalAccessChangeActivity(Terminal.TerminalAccessId).then(resolve => {
+      Terminal.Enabled = resolve.Enabled;
+    }).catch(() => {
+      Terminal.Enabled = enabled;
+    });
   }
 }
