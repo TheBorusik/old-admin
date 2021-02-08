@@ -10,9 +10,16 @@
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
   </div>
-  <h1 class="component-title">
-    {{wfm.StageConfigure}}
-  </h1>
+<!--  <h1 class="component-title">-->
+<!--    {{wfm.StageConfigure}}-->
+<!--  </h1>-->
+  <label style="width: 100%; margin-bottom: 16px">
+    <input style="font-weight: bold; font-size: 40px; line-height: 55px;"
+           (ngModelChange)="wfm.changeStageName(stageName, wfm.StageConfigure)"
+           [(ngModel)]="stageName"
+           autocapitalize="off"
+           matInput>
+  </label>
   <div [style]="'border: 3px solid ' + wfm.Stage['WebData']['Color']" class="process-container"
        id="stageContent">
     <div class="stage-container">

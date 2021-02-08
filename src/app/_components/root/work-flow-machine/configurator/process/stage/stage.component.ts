@@ -41,6 +41,8 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     showUnused: true
   };
 
+  stageName: string;
+
   constructor(public app: AppService, public wfm: WfmService, public configurator: ConfiguratorComponent, private adapterInfo: AdapterInfoService,
               private formBuilder: FormBuilder) {
     CodeMirror.registerHelper('hint', 'return ', (cm) => {
@@ -111,6 +113,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
     if (this.wfm.ProcessConfigure) {
+      this.stageName = this.wfm.StageConfigure;
       Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
         if (stage !== this.wfm.StageConfigure) {
           this.dictionary.return.push('\"' + stage + '\"');

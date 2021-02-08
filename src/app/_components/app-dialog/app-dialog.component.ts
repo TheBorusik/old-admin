@@ -118,10 +118,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Channel: ['', Validators.required],
           OperType: ['', Validators.required],
           Currency: ['', Validators.required],
-          Account: ['', Validators.required],
-          // OnlineEcomEnabled: [false, Validators.required],
-          // OnlineP2PEnabled: [false, Validators.required],
-          // OnlineDirectEnabled: [false, Validators.required],
+          Account: ['', Validators.required]
         });
         break;
       }

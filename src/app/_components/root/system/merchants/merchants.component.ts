@@ -4,7 +4,7 @@ import {AdminAreaService, Auth, AuthSetting, Merchant, Operator} from '../../../
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
-import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {AuthAdapterService, Permission, Role} from '../../../../_services/auth-adapter/auth-adapter.service';
 
 @Component({
   selector: 'app-merchants',
@@ -121,6 +121,33 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         Children: [result]
       };
       console.log(Roles);
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  getRolePermission(node) {
+    let Roles;
+    let Permissions;
+    this.auth.getAuthIdRoles(node.AuthId).then(result => {
+      Roles = result;
+      this.auth.getAuthIdPermissions(node.AuthId).then(result => {
+        Permissions = result;
+        const dialog = this.app.dialogue('RolePermissions', 'admin_panel_settings',
+          'Role / Permissions', node.AuthId, null, {
+            edit: false,
+            width: '40%',
+            Submit: 'Save'
+          });
+        dialog.afterOpened().subscribe(() => {
+
+        });
+        dialog.afterClosed().subscribe(() => {
+
+        });
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      });
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });

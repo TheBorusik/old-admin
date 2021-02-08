@@ -965,6 +965,17 @@ export class WfmService {
     });
   }
 
+  // Изменить имя шага процесса
+  changeStageName(newName: string, oldName: string) {
+    if (oldName !== newName) {
+      Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages, newName,
+        Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages, oldName));
+      delete this.ProcessConfigure.ProcessConfig.Stages[oldName];
+      this.StageConfigure = newName;
+      this.ProcessConfigure['Saved'] = false;
+    }
+  }
+
   // Редактировать шаг проесса
   editStage(stage: string) {
     this.StageConfigure = stage;
