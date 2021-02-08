@@ -976,6 +976,9 @@ export class WfmService {
       Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(item => {
         if (this.ProcessConfigure.ProcessConfig.Stages[item].Type === 'Event' && this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName === oldName) {
           this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName = newName;
+          Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, newName,
+            Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, oldName));
+          delete this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[oldName];
         }
         const regexp = RegExp('return\\s+"(.*)"', 'g') as any;
         const script = this.ProcessConfigure.ProcessConfig.Stages[item].Script;
@@ -983,6 +986,9 @@ export class WfmService {
           [...script.matchAll(regexp)].forEach(returns => {
             if (returns[1] === oldName) {
               this.ProcessConfigure.ProcessConfig.Stages[item].Script = script.replace(returns[1], newName);
+              Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, newName,
+                Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, oldName));
+              delete this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[oldName];
             }
           });
         }
