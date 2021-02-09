@@ -599,17 +599,6 @@ export class AuthAdapterService {
     });
   }
 
-  // добавление разрешающего права к пользователю
-  // Внешний метод Auth.AssignPermissionsToAuthId
-  // —
-  //     public class AssignPermissionsToAuthIdCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long AuthId { get; set; }
-  //         [Required]
-  //         public long[] PermissionIds { get; set; }
-  //     }
-
   // добавление запрещающего права к пользователю
   // Внешний метод Auth.DenyPermissionsForAuthId
   //
@@ -620,20 +609,6 @@ export class AuthAdapterService {
   //         [Required]
   //         public long[] PermissionIds { get; set; }
   //     }
-
-  // удаление права у пользователя
-  // Внешний метод Auth.RemovePermissionsFromAuthId
-  //
-  //     public class RemovePermissionsFromAuthIdCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long AuthId { get; set; }
-  //         [Required]
-  //         public long[] PermissionIds { get; set; }
-  //     }
-
-
-
 
   // добавление массива прав в каталог
   // Внешний метод Auth.AddPermissionsToPermissionCatalog

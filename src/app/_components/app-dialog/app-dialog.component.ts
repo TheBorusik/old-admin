@@ -8,7 +8,7 @@ import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {AdminAreaService, Terminal} from '../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
 
 @Component({
   selector: 'app-app-dialog',
@@ -27,6 +27,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   InputRequestTow: FormGroup;
   Merchant: FormGroup;
   Terminal: FormGroup;
+  Account: FormGroup;
   Settings: FormGroup;
   GateTypes: Type[];
   User: FormGroup;
@@ -36,6 +37,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Submit: boolean;
   content = '';
 
+  Merchants: Merchant[] = [];
   Roles: Role[] = [];
   Permissions: Permission[] = [];
   PermissionIds = [];
@@ -96,6 +98,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           DirectorSurname: [''],
           Phone: ['', Validators.required],
           Email: ['', Validators.required],
+        });
+        break;
+      }
+      case 'Account': {
+        this.Account = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Account: ['', Validators.required],
+          FundIso: ['', Validators.required],
+          MercId: ['', Validators.required]
         });
         break;
       }
@@ -223,6 +234,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Merchant': {
         if (!this.Merchant.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Account': {
+        if (!this.Account.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
@@ -393,7 +411,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       const id = Number(event.item.element.nativeElement.id);
       this.TerminalAccess.forEach((item, i) => {
         if (item.TerminalAccessId === id) {
-          this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.TerminalAccessId).then(result => {
+          this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.TerminalAccessId).then(() => {
             this.TerminalAccess.splice(i, 1);
             this.AllTerminals.forEach(terminal => {
               if (terminal.TerminalId === item.TerminalId) {
@@ -435,6 +453,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       Terminal.Enabled = resolve.Enabled;
     }).catch(() => {
       Terminal.Enabled = enabled;
+    });
+  }
+
+  updateTerminal(Terminal: Terminal) {
+    this.admin.updateTerminalAccess(Terminal).then(result => {
+      Terminal = result;
     });
   }
 }

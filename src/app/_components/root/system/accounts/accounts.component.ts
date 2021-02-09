@@ -1,6 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {AdminAreaService, Terminal} from '../../../../_services/admin-area/admin-area.service';
-import {RateFactoryService} from '../../../../_services/rate-factory/rate-factory.service';
+import {Account, AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
@@ -11,13 +10,14 @@ import {MatTableDataSource} from '@angular/material/table';
   styleUrls: ['./accounts.component.scss']
 })
 export class AccountsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['TerminalId', 'Name', 'Gate', 'Currency', 'Created', 'Updated', 'Action'];
-  dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
+  displayedColumns: string[] = ['AccountId', 'AccountImg', 'Acc', 'InstitutionId', 'RestAmount',
+    'ExecutiveAmount', 'FundIso', 'TypeAccount', 'Status'];
+  dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private rateFactory: RateFactoryService) {
+  constructor(public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'accounts';
   }
@@ -29,31 +29,22 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/system/accounts');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getTerminals();
-        this.sort.direction = 'asc';
-        this.sort.active = 'TerminalId';
+        this.getAccounts();
+        this.sort.direction = 'desc';
+        this.sort.active = 'AccountId';
         this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
   }
 
-  getTerminals() {
-    this.message = 'Getting Terminals...';
-    this.admin.getTerminals().then(resolve => {
-      resolve.forEach(item => {
-        // if (!item.Settings) {
-        //   item.Settings = JSON.stringify({}, null, 2);
-        // } else {
-        //   item.Settings = JSON.stringify(item.Settings, null, 2);
-        // }
-        item.Created = new Date(item.Created).toLocaleString();
-        item.Updated = new Date(item.Updated).toLocaleString();
-      });
-      this.admin.SYSTEM_TERMINALS_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
-      this.sort.direction = 'asc';
-      this.sort.active = 'TerminalId';
+  getAccounts() {
+    this.message = 'Getting Accounts...';
+    this.admin.getAccounts().then(resolve => {
+      this.admin.SYSTEM_ACCOUNTS_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
+      this.sort.direction = 'desc';
+      this.sort.active = 'AccountId';
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
@@ -61,101 +52,95 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addTerminal() {
-    const dialog = this.app.dialogue('Terminal', 'add_circle',
-      'Create Terminal', null, null, {
+  addAccount() {
+    const dialog = this.app.dialogue('Account', 'add_circle',
+      'Create Account', null, null, {
         edit: false,
         width: '40%',
         Submit: 'Create'
       });
     dialog.afterOpened().subscribe(() => {
-      this.rateFactory.getGateType().then(resolve => {
-        dialog.componentInstance.GateTypes = resolve;
-        console.log(dialog.componentInstance.GateTypes);
+      this.admin.getMerchants().then(resolve => {
+        dialog.componentInstance.Merchants = resolve;
       }).catch(reject => {
         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
       });
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const NewTerminal = {
-          Name: dialog.componentInstance.Terminal.get('Name').value,
-          Gate: dialog.componentInstance.Terminal.get('Gate').value,
-          Currency: dialog.componentInstance.Terminal.get('Currency').value,
-          // Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
-        } as Terminal;
-        this.admin.createTerminal(NewTerminal).then(resolve => {
-          // resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
-          resolve.Created = new Date(resolve.Created).toLocaleString();
-          resolve.Updated = new Date(resolve.Updated).toLocaleString();
-          this.admin.SYSTEM_TERMINALS_DATA.push(resolve);
-          this.dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
-          this.sort.direction = 'asc';
-          this.sort.active = 'TerminalId';
+        const NewAccount = {
+          Account: dialog.componentInstance.Account.get('Account').value,
+          Name: dialog.componentInstance.Account.get('Name').value,
+          FundIso: dialog.componentInstance.Account.get('FundIso').value,
+          MercId: dialog.componentInstance.Account.get('MercId').value
+        };
+        this.admin.addAccount(NewAccount).then(resolve => {
+          this.admin.SYSTEM_ACCOUNTS_DATA.push(resolve);
+          this.dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
+          this.sort.direction = 'desc';
+          this.sort.active = 'AccountId';
           this.dataSource.sort = this.sort;
           this.message = null;
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }
     });
   }
 
-  updateTerminal(terminal: Terminal) {
-    const dialog = this.app.dialogue('Terminal', 'build',
-      'Edit Terminal', null, null, {
-        edit: false,
-        width: '40%',
-        Submit: 'Save'
-      });
-    dialog.afterOpened().subscribe(() => {
-      this.rateFactory.getGateType().then(resolve => {
-        dialog.componentInstance.GateTypes = resolve;
-        console.log(dialog.componentInstance.GateTypes);
-      }).catch(reject => {
-        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-      });
-      dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
-      dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
-      dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
-      // dialog.componentInstance.Setting.codeMirror.setValue(terminal.Settings.toString());
-    });
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        const updateTerminal = {
-          TerminalId: terminal.TerminalId,
-          Name: dialog.componentInstance.Terminal.get('Name').value,
-          Gate: dialog.componentInstance.Terminal.get('Gate').value,
-          Currency: dialog.componentInstance.Terminal.get('Currency').value,
-          // Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
-        } as Terminal;
-        this.admin.updateTerminal(updateTerminal).then(resolve => {
-          this.admin.SYSTEM_TERMINALS_DATA.forEach(item => {
-            if (terminal.TerminalId === item.TerminalId) {
-              // resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
-              resolve.Created = new Date(resolve.Created).toLocaleString();
-              resolve.Updated = new Date(resolve.Updated).toLocaleString();
-              Object.assign(item, resolve);
-            }
-          });
-          this.message = null;
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-          this.updateTerminal(updateTerminal);
-        });
-      }
-    });
-  }
-
-  blockTerminal(Terminal: Terminal) {
-    const enabled = Terminal.Enabled;
-    this.admin.blockedTerminal(Terminal.TerminalId).then(resolve => {
-      Terminal.Enabled = resolve.Enabled;
-    }).catch(reject => {
-      Terminal.Enabled = enabled;
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
-  }
+  // updateAccount(Account: Account) {
+  //   const dialog = this.app.dialogue('Terminal', 'build',
+  //     'Edit Terminal', null, null, {
+  //       edit: false,
+  //       width: '40%',
+  //       Submit: 'Save'
+  //     });
+  //   dialog.afterOpened().subscribe(() => {
+  //     this.rateFactory.getGateType().then(resolve => {
+  //       dialog.componentInstance.GateTypes = resolve;
+  //       console.log(dialog.componentInstance.GateTypes);
+  //     }).catch(reject => {
+  //       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+  //     });
+  //     dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
+  //     dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
+  //     dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
+  //     // dialog.componentInstance.Setting.codeMirror.setValue(terminal.Settings.toString());
+  //   });
+  //   dialog.afterClosed().subscribe(() => {
+  //     if (dialog.componentInstance.Submit) {
+  //       const updateTerminal = {
+  //         TerminalId: terminal.TerminalId,
+  //         Name: dialog.componentInstance.Terminal.get('Name').value,
+  //         Gate: dialog.componentInstance.Terminal.get('Gate').value,
+  //         Currency: dialog.componentInstance.Terminal.get('Currency').value,
+  //         // Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
+  //       } as Terminal;
+  //       this.admin.updateTerminal(updateTerminal).then(resolve => {
+  //         this.admin.SYSTEM_TERMINALS_DATA.forEach(item => {
+  //           if (terminal.TerminalId === item.TerminalId) {
+  //             // resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+  //             resolve.Created = new Date(resolve.Created).toLocaleString();
+  //             resolve.Updated = new Date(resolve.Updated).toLocaleString();
+  //             Object.assign(item, resolve);
+  //           }
+  //         });
+  //         this.message = null;
+  //       }).catch(reject => {
+  //         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+  //         this.updateTerminal(updateTerminal);
+  //       });
+  //     }
+  //   });
+  // }
+  //
+  // blockAccount(Account: Account) {
+  //   const enabled = Terminal.Enabled;
+  //   this.admin.blockedTerminal(Terminal.TerminalId).then(resolve => {
+  //     Terminal.Enabled = resolve.Enabled;
+  //   }).catch(reject => {
+  //     Terminal.Enabled = enabled;
+  //     this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+  //   });
+  // }
 
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;

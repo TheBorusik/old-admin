@@ -485,6 +485,86 @@
   </div>
 </form>
 
+<form *ngIf="type === 'Account'" [formGroup]="Account" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <label for="AccountName"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             id="AccountName"
+             matInput>
+      <mat-error *ngIf="Account.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Account.get('Name').hasError('invalid')">
+        {{Account.get('Name').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Account</mat-label>
+      <label for="Account"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Account"
+             formControlName="Account"
+             id="Account"
+             matInput>
+      <mat-error *ngIf="Account.get('Account').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Account.get('Account').hasError('invalid')">
+        {{Account.get('Account').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Fund ISO</mat-label>
+      <mat-select formControlName="FundIso" id="FundIso">
+        <mat-option value="RUB">RUB</mat-option>
+        <mat-option value="USD">USD</mat-option>
+        <mat-option value="EUR">EUR</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Account.get('FundIso').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Account.get('FundIso').hasError('invalid')">
+        {{Account.get('FundIso').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Merchant ID</mat-label>
+    <mat-select formControlName="MercId" id="AccountMercId">
+      <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.MercId">{{Merchant.MercId}} - {{Merchant.Name}}</mat-option>
+    </mat-select>
+    <mat-error *ngIf="Account.get('MercId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="Account.get('MercId').hasError('invalid')">
+      {{Account.get('MercId').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <form *ngIf="type === 'User'" [formGroup]="User" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -622,12 +702,14 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Phone</mat-label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Phone"
-             formControlName="Phone"
-             matInput>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="Phone"
+               formControlName="Phone"
+               matInput>
+      </label>
       <mat-error *ngIf="Operator.get('Phone').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -638,12 +720,14 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Email</mat-label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Email"
-             formControlName="Email"
-             matInput>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="Email"
+               formControlName="Email"
+               matInput>
+      </label>
       <mat-error *ngIf="Operator.get('Email').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -656,12 +740,14 @@
     <mat-form-field *ngIf="Operator.get('AuthId').value" (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Auth ID</mat-label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="AuthId"
-             formControlName="AuthId"
-             matInput>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="AuthId"
+               formControlName="AuthId"
+               matInput>
+      </label>
       <mat-error *ngIf="Operator.get('AuthId').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1144,14 +1230,17 @@
           <mat-form-field appearance="outline" class="field"
                           color="accent">
             <mat-label>Account</mat-label>
-            <mat-select [(ngModel)]="item['Account']" [ngModelOptions]="{standalone: true}">
-              <mat-option value="---">---</mat-option>
+            <mat-select [(ngModel)]="item['Account']" (ngModelChange)="updateTerminal(item)" [ngModelOptions]="{standalone: true}">
+              <mat-option value="Test0">Test0</mat-option>
+              <mat-option value="Test1">Test1</mat-option>
+              <mat-option value="Test2">Test2</mat-option>
+              <mat-option value="Test3">Test3</mat-option>
             </mat-select>
           </mat-form-field>
         </form>
         <section style="margin: 10px;">
           <mat-slide-toggle (toggleChange)="terminalAccessChangeActivity(item)" (click)="$event.stopPropagation();"
-                            [(ngModel)]="item['Enabled']"
+                            [(ngModel)]="item['Enabled']" [disabled]="!item['Account']"
                             [matTooltip]="item['Enabled']? 'Enabled' : 'Disabled'"
                             matTooltipClass="full-content-tooltip primary-tooltip"
                             color="accent">

@@ -101,21 +101,21 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   merchantAccountAccess(Merchant: Merchant) {
-    this.admin.getTerminals().then(allTerminals => {
-      allTerminals.sort((a, b) => {
-        if (a.Gate > b.Gate) {
+    this.admin.getAccounts().then(allAccounts => {
+      allAccounts.sort((a, b) => {
+        if (a.AccountId > b.AccountId) {
           return 1;
         }
-        if (a.Gate < b.Gate) {
+        if (a.AccountId < b.AccountId) {
           return -1;
         }
       });
-      this.admin.getTerminalAccesses(Merchant.MercId).then(terminalAccess => {
-        terminalAccess.sort((a, b) => {
-          if (a.TerminalAccessId > b.TerminalAccessId) {
+      this.admin.getAccountAccesses(Merchant.MercId).then(accountAccess => {
+        accountAccess.sort((a, b) => {
+          if (a.AccountId > b.AccountId) {
             return 1;
           }
-          if (a.TerminalAccessId < b.TerminalAccessId) {
+          if (a.AccountId < b.AccountId) {
             return -1;
           }
         });
@@ -128,12 +128,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             MerchantId: Merchant.MercId
           });
         dialog.afterOpened().subscribe(() => {
-          let availableTerminals = [];
-          Object.assign(availableTerminals, allTerminals);
-          terminalAccess.forEach(access => {
-            availableTerminals.forEach((terminal, i) => {
-              if (terminal.TerminalId === access.TerminalId) {
-                availableTerminals.splice(i, 1);
+          let availableAccounts = [];
+          Object.assign(availableAccounts, allAccounts);
+          accountAccess.forEach(access => {
+            availableAccounts.forEach((account, i) => {
+              if (account.AccountId === access.AccountId) {
+                availableAccounts.splice(i, 1);
               }
             });
           });
@@ -213,13 +213,14 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           }
         });
         const dialog = this.app.dialogue('EntityRoles', 'rule_folder',
-          'Roles', 'Auth ID: ' + node.AuthId, null, {
+          'Roles', 'Merchant ID: ' + node.MercId + ' Auth ID: ' + node.AuthId, null, {
             edit: false,
             width: '60%',
             height: '80%',
             disableClose: false,
             Submit: 'Confirm',
-            AuthId: node.AuthId
+            AuthId: node.AuthId,
+            MerchantId: node.MerchantId
           });
         dialog.afterOpened().subscribe(() => {
           let availableRoles = [];
@@ -270,13 +271,14 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           }
         });
         const dialog = this.app.dialogue('EntityPermissions', 'admin_panel_settings',
-          'Permissions', 'Auth ID: ' + node.AuthId, null, {
+          'Permissions', 'Merchant ID: ' + node.MercId + ' Auth ID: ' + node.AuthId, null, {
             edit: false,
             width: '60%',
             height: '80%',
             disableClose: false,
             Submit: 'Confirm',
-            AuthId: node.AuthId
+            AuthId: node.AuthId,
+            MerchantId: node.MerchantId
           });
         dialog.afterOpened().subscribe(() => {
           let availablePermissions = [];
@@ -554,7 +556,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   updateSetting(Setting: AuthSetting) {
-
+    console.log(Setting);
   }
 
   updateOperator(Operator: Operator) {

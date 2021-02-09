@@ -64,6 +64,20 @@ export interface Operator {
   Updated: string;
 }
 
+export interface Account {
+  InstitutionId: number;
+  AccountId: number;
+  AccountAccessId: number;
+  Acc: string;
+  AccountImg: string;
+  RestAmount: number;
+  ExecutiveAmount: number;
+  Status: string;
+  TypeAccount: string;
+  FundIso: string;
+  Enabled: boolean;
+}
+
 export interface Terminal {
   TerminalId: number;
   TerminalAccessId: number;
@@ -73,6 +87,7 @@ export interface Terminal {
   Gate: string;
   Currency: string;
   Settings: string;
+  Account: string;
   Enabled: boolean;
 }
 
@@ -105,6 +120,7 @@ export class AdminAreaService {
   public SYSTEM_USERS_DATA: Auth[] = [];
   public SYSTEM_OPERATORS_DATA: Operator[] = [];
   public SYSTEM_TERMINALS_DATA: Terminal[] = [];
+  public SYSTEM_ACCOUNTS_DATA: Account[] = [];
 
   public MerchantDetail: Merchant;
   public UserDetail: Auth;
@@ -774,6 +790,7 @@ export class AdminAreaService {
     });
   }
 
+  // Установить признак блокировки доступного терминала
   terminalAccessChangeActivity(TerminalAccessId) {
     const ChangeActivityTerminalAccess = new Request();
     ChangeActivityTerminalAccess.CorrelationId = 'ChangeActivityTerminalAccess_' + ((Math.random() * (999)).toString());
@@ -799,7 +816,7 @@ export class AdminAreaService {
     });
   }
 
-  // Получить список доступных мерчанту терминалов
+  // Удалить доступный мерчанту терминал
   deleteTerminalAccesses(MercId: number, TerminalAccessId: number): Promise<Terminal> {
     const DeleteTerminalAccesses = new Request();
     DeleteTerminalAccesses.CorrelationId = 'DeleteTerminalAccesses_' + ((Math.random() * (999)).toString());
@@ -836,6 +853,32 @@ export class AdminAreaService {
     });
   }
 
+  // Обновить существующий терминал аксесс
+  updateTerminalAccess(TerminalAccess: Terminal): Promise<Terminal> {
+    const UpdateTerminalAccesses = new Request();
+    UpdateTerminalAccesses.CorrelationId = 'UpdateTerminalAccesses_' + ((Math.random() * (999)).toString());
+    UpdateTerminalAccesses.Payload.Type = 'TerminalAccesses.Update';
+    UpdateTerminalAccesses.Payload.Payload = {TerminalAccess};
+    this.ws.sendMessage(UpdateTerminalAccesses, true);
+    return new Promise<Terminal>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === UpdateTerminalAccesses.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
   // Обновить существующий терминал
   updateTerminal(Terminal: Terminal): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
@@ -863,7 +906,162 @@ export class AdminAreaService {
 
   // endregion
 
-  // region tests
+  // region Account
+
+  // Получить список всех аккаунтов
+  getAccounts(): Promise<Account[]> {
+    const GetAllAccount = new Request();
+    GetAllAccount.CorrelationId = 'GetAllAccount_' + ((Math.random() * (999)).toString());
+    GetAllAccount.Payload.Type = 'Accounts.GetAll';
+    GetAllAccount.Payload.Payload = {};
+    this.ws.sendMessage(GetAllAccount, true);
+    return new Promise<Account[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAllAccount.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Accounts);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить список аккаунтов мерчанта
+  getAccountByMerchant(MercId): Promise<Account[]> {
+    const GetAccountByMerchant = new Request();
+    GetAccountByMerchant.CorrelationId = 'GetAccountByMerchant_' + ((Math.random() * (999)).toString());
+    GetAccountByMerchant.Payload.Type = 'Accounts.GetByMerchant';
+    GetAccountByMerchant.Payload.Payload = {MercId};
+    this.ws.sendMessage(GetAccountByMerchant, true);
+    return new Promise<Account[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAccountByMerchant.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Accounts);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить список доступных мерчанту аккаунтов
+  getAccountAccesses(MercId: number): Promise<Account[]> {
+    const GetAccountAccesses = new Request();
+    GetAccountAccesses.CorrelationId = 'GetAccountAccesses_' + ((Math.random() * (999)).toString());
+    GetAccountAccesses.Payload.Type = 'AccountAccesses.GetByMerchant';
+    GetAccountAccesses.Payload.Payload = {MercId};
+    this.ws.sendMessage(GetAccountAccesses, true);
+    return new Promise<Account[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAccountAccesses.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.AccountAccesses);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Добавить новый аккаунт
+  addAccount(Account): Promise<Account> {
+    const AddAccount = new Request();
+    AddAccount.CorrelationId = 'AddAccount_' + ((Math.random() * (999)).toString());
+    AddAccount.Payload.Type = 'Accounts.Add';
+    AddAccount.Payload.Payload = Account;
+    this.ws.sendMessage(AddAccount, true);
+    return new Promise<Account>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddAccount.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Account);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+  //
+  // terminalAccessChangeActivity(TerminalAccessId) {
+  //   const ChangeActivityTerminalAccess = new Request();
+  //   ChangeActivityTerminalAccess.CorrelationId = 'ChangeActivityTerminalAccess_' + ((Math.random() * (999)).toString());
+  //   ChangeActivityTerminalAccess.Payload.Type = 'TerminalAccesses.ChangeActivity';
+  //   ChangeActivityTerminalAccess.Payload.Payload = {TerminalAccessId};
+  //   this.ws.sendMessage(ChangeActivityTerminalAccess, true);
+  //   return new Promise<Operator>((resolve, reject) => {
+  //     const sub = this.ws.message.subscribe(result => {
+  //       if (result.CorrelationId === ChangeActivityTerminalAccess.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {Result, ResultCode, Error}} = result;
+  //           if (ResultCode === 'Success') {
+  //             resolve(Result);
+  //           } else {
+  //             reject(Error.Code);
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
+  //
+  // // Получить список доступных мерчанту терминалов
+  // deleteTerminalAccesses(MercId: number, TerminalAccessId: number): Promise<Terminal> {
+  //   const DeleteTerminalAccesses = new Request();
+  //   DeleteTerminalAccesses.CorrelationId = 'DeleteTerminalAccesses_' + ((Math.random() * (999)).toString());
+  //   DeleteTerminalAccesses.Payload.Type = 'TerminalAccesses.Delete';
+  //   DeleteTerminalAccesses.Payload.Payload = {MercId, TerminalAccessId};
+  //   this.ws.sendMessage(DeleteTerminalAccesses, true);
+  //   return new Promise<Terminal>((resolve, reject) => {
+  //     const sub = this.ws.message.subscribe(result => {
+  //       if (result.CorrelationId === DeleteTerminalAccesses.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {ResultCode, Error}} = result;
+  //           if (ResultCode === 'Success') {
+  //             resolve(ResultCode);
+  //           } else {
+  //             reject(Error.Code);
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
 
   // endregion
 }
