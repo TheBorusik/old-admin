@@ -533,6 +533,32 @@ export class AdminAreaService {
 
   // region Settings
 
+  // Получить справочники для настроек
+  getSettingRelatedData(MercId?: Number): Promise<any> {
+    const GetSettingRelatedData = new Request();
+    GetSettingRelatedData.CorrelationId = 'GetSettingRelatedData_' + ((Math.random() * (999)).toString());
+    GetSettingRelatedData.Payload.Type = 'Settings.GetRelatedData';
+    GetSettingRelatedData.Payload.Payload = {MercId};
+    this.ws.sendMessage(GetSettingRelatedData, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetSettingRelatedData.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
   // Получить список настроек
   getAllSettings(): Promise<AuthSetting[]> {
     return new Promise<AuthSetting[]>((resolve, reject) => {

@@ -547,7 +547,8 @@
                   color="accent">
     <mat-label>Merchant ID</mat-label>
     <mat-select formControlName="MercId" id="AccountMercId">
-      <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.MercId">{{Merchant.MercId}} - {{Merchant.Name}}</mat-option>
+      <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.MercId">{{Merchant.MercId}}
+        - {{Merchant.Name}}</mat-option>
     </mat-select>
     <mat-error *ngIf="Account.get('MercId').hasError('required')">
       Field is <strong>required</strong>
@@ -805,25 +806,6 @@
     {{title}}
   </h2>
   <div class="field-container">
-    <!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-    <!--                    color="accent">-->
-    <!--      <mat-label>Setting ID</mat-label>-->
-    <!--      <label for="SettingId"></label>-->
-    <!--      <input (keyup)="validation()"-->
-    <!--             (paste)="validation()"-->
-    <!--             autocapitalize="off"-->
-    <!--             autocomplete="SettingId"-->
-    <!--             formControlName="SettingId"-->
-    <!--             id="SettingId"-->
-    <!--             matInput>-->
-    <!--      <mat-error *ngIf="Settings.get('SettingId').hasError('required')">-->
-    <!--        Field is <strong>required</strong>-->
-    <!--      </mat-error>-->
-    <!--      <mat-error *ngIf="Settings.get('SettingId').hasError('invalid')">-->
-    <!--        {{Settings.get('SettingId').errors['invalid']}}-->
-    <!--      </mat-error>-->
-    <!--    </mat-form-field>-->
-
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Name</mat-label>
@@ -865,14 +847,9 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Payment System</mat-label>
-      <label for="Mps"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Mps"
-             formControlName="Mps"
-             id="Mps"
-             matInput>
+      <mat-select formControlName="Mps" id="Mps">
+        <mat-option *ngFor="let mps of PaymentsSystems" [value]="mps">{{mps}}</mat-option>
+      </mat-select>
       <mat-error *ngIf="Settings.get('Mps').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -883,14 +860,9 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Channel</mat-label>
-      <label for="Channel"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Channel"
-             formControlName="Channel"
-             id="Channel"
-             matInput>
+      <mat-select formControlName="Channel" id="Channel">
+        <mat-option *ngFor="let channel of ChannelTypes" [value]="channel">{{channel}}</mat-option>
+      </mat-select>
       <mat-error *ngIf="Settings.get('Channel').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -901,14 +873,9 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Operation Type</mat-label>
-      <label for="OperType"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="OperType"
-             formControlName="OperType"
-             id="OperType"
-             matInput>
+      <mat-select formControlName="OperType" id="OperType">
+        <mat-option *ngFor="let operType of TransactionTypes" [value]="operType">{{operType}}</mat-option>
+      </mat-select>
       <mat-error *ngIf="Settings.get('OperType').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -921,14 +888,9 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Currency</mat-label>
-      <label for="SettingCurrency"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Currency"
-             formControlName="Currency"
-             id="SettingCurrency"
-             matInput>
+      <mat-select formControlName="Currency" id="SettingCurrency">
+        <mat-option *ngFor="let currency of Currency" [value]="currency">{{currency}}</mat-option>
+      </mat-select>
       <mat-error *ngIf="Settings.get('Currency').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -938,62 +900,49 @@
     </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
-      <mat-label>Terminal</mat-label>
-      <label for="SettingTerminalId"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="TerminalId"
-             formControlName="TerminalId"
-             id="SettingTerminalId"
-             matInput>
-      <mat-error *ngIf="Settings.get('TerminalId').hasError('required')">
+      <mat-label>Gate</mat-label>
+      <mat-select formControlName="Gate" id="SettingGate">
+        <mat-option *ngFor="let gate of Gate" [value]="gate">{{gate}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Settings.get('Gate').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="Settings.get('TerminalId').hasError('invalid')">
-        {{Settings.get('TerminalId').errors['invalid']}}
+      <mat-error *ngIf="Settings.get('Gate').hasError('invalid')">
+        {{Settings.get('Gate').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-    <!--                    color="accent">-->
-    <!--      <mat-label>Account</mat-label>-->
-    <!--      <label for="Account"></label>-->
-    <!--      <input (keyup)="validation()"-->
-    <!--             (paste)="validation()"-->
-    <!--             autocapitalize="off"-->
-    <!--             autocomplete="Account"-->
-    <!--             formControlName="Account"-->
-    <!--             id="Account"-->
-    <!--             matInput>-->
-    <!--      <mat-error *ngIf="Settings.get('Account').hasError('required')">-->
-    <!--        Field is <strong>required</strong>-->
-    <!--      </mat-error>-->
-    <!--      <mat-error *ngIf="Settings.get('Account').hasError('invalid')">-->
-    <!--        {{Settings.get('Account').errors['invalid']}}-->
-    <!--      </mat-error>-->
-    <!--    </mat-form-field>-->
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Terminal Access ID</mat-label>
+      <mat-select formControlName="TerminalAccessId" id="TerminalAccessId">
+        <mat-option *ngFor="let terminal of TerminalsAccess" [value]="terminal.TerminalAccessId">
+          {{terminal.TerminalAccessId}} - {{terminal.Account}} {{terminal.Gate}}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="Settings.get('TerminalAccessId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('TerminalAccessId').hasError('invalid')">
+        {{Settings.get('TerminalAccessId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
   </div>
-  <!--  <section class="checkbox-container">-->
-  <!--    <mat-checkbox class="checkbox" formControlName="OnlineEcomEnabled">Online Ecom</mat-checkbox>-->
-  <!--    <mat-checkbox class="checkbox" formControlName="OnlineP2PEnabled">Online P2P</mat-checkbox>-->
-  <!--    <mat-checkbox class="checkbox" formControlName="OnlineDirectEnabled">Online Direct</mat-checkbox>-->
-  <!--  </section>-->
-  <span class="code-title">
-      Additional Data:
-    </span>
-  <div class="code-mirror">
-    <ngx-codemirror #AdditionalData
-                    [options]="{
-                      theme: 'material',
-                      mode: {name: 'javascript', jsonld: true},
-                      autoCloseBrackets: true,
-                      lineNumbers: true,
-                      lineWrapping: true,
-                      matchBrackets: true,
-                      readOnly: false
-                    }">
-    </ngx-codemirror>
-  </div>
+<!--  <span class="code-title">-->
+<!--      Additional Data:-->
+<!--    </span>-->
+<!--  <div class="code-mirror">-->
+<!--    <ngx-codemirror #AdditionalData-->
+<!--                    [options]="{-->
+<!--                      theme: 'material',-->
+<!--                      mode: {name: 'javascript', jsonld: true},-->
+<!--                      autoCloseBrackets: true,-->
+<!--                      lineNumbers: true,-->
+<!--                      lineWrapping: true,-->
+<!--                      matchBrackets: true,-->
+<!--                      readOnly: false-->
+<!--                    }">-->
+<!--    </ngx-codemirror>-->
+<!--  </div>-->
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
@@ -1228,8 +1177,10 @@
           <mat-form-field appearance="outline" class="field"
                           color="accent">
             <mat-label>Account</mat-label>
-            <mat-select [(ngModel)]="item['Account']" (ngModelChange)="updateTerminal(item)" [ngModelOptions]="{standalone: true}">
-              <mat-option [value]="account.Account" *ngFor="let account of AccountsAccess" [disabled]="!account.Enabled">{{account.Name}}</mat-option>
+            <mat-select [(ngModel)]="item['Account']" (ngModelChange)="updateTerminal(item)"
+                        [ngModelOptions]="{standalone: true}">
+              <mat-option [value]="account.Account" *ngFor="let account of AccountsAccess"
+                          [disabled]="!account.Enabled">{{account.Name}}</mat-option>
             </mat-select>
           </mat-form-field>
         </form>

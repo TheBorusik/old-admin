@@ -29,9 +29,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Terminal: FormGroup;
   Account: FormGroup;
   Settings: FormGroup;
-  GateTypes: Type[];
   User: FormGroup;
   Operator: FormGroup;
+  GateTypes: Type[];
   InputRequest: string;
   CodeMirror: string;
   Submit: boolean;
@@ -45,6 +45,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   selection = new SelectionModel<Permission>(true, []);
   displayedColumns: string[] = ['Select', 'PermissionId', 'Name'];
 
+  ChannelTypes: string[] = [];
+  PaymentsSystems: string[] = [];
+  TransactionTypes: string[] = [];
+  Gate: string[];
+  Currency: string[];
 
   AllRoles: Role[] = [];
   AvailableRoles: Role[] = [];
@@ -53,7 +58,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AllPermissions: Permission[] = [];
   AvailablePermissions: Permission[] = [];
   ActivePermissions: Permission[] = [];
-
 
   AllAccounts: Account[] = [];
   AvailableAccounts: Account[] = [];
@@ -143,15 +147,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Settings': {
         this.Settings = this.formBuilder.group({
-          // SettingId: ['', Validators.required],
           Name: ['', Validators.required],
           AuthId: ['', Validators.required],
-          TerminalId: ['', Validators.required],
+          TerminalAccessId: ['', Validators.required],
           Mps: ['', Validators.required],
           Channel: ['', Validators.required],
+          Gate: ['', Validators.required],
           OperType: ['', Validators.required],
-          Currency: ['', Validators.required],
-          Account: ['', Validators.required]
+          Currency: ['', Validators.required]
         });
         break;
       }
@@ -181,7 +184,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Settings': {
-        this.AdditionalData.codeMirror.setValue('{}');
+        // this.AdditionalData.codeMirror.setValue('{}');
         break;
       }
     }

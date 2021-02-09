@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Auth, AuthSetting, Merchant, Operator} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Auth, AuthSetting, Merchant, Operator, Terminal} from '../../../../_services/admin-area/admin-area.service';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
@@ -407,43 +407,60 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   addSetting(node) {
-    // Settings.GetRelatedData
-    const dialog = this.app.dialogue('Settings', 'add_circle',
-      'Create Setting', null, null, {
-        edit: false,
-        width: '40%',
-        Submit: 'Create'
-      });
-    dialog.afterOpened().subscribe(() => {
-      dialog.componentInstance.Settings.get('AuthId').setValue(node.AuthId);
-      dialog.componentInstance.Settings.get('AuthId').disable();
-    });
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        const NewSetting = {
-          Name: dialog.componentInstance.Settings.get('Name').value,
-          AuthId: dialog.componentInstance.Settings.get('AuthId').value,
-          TerminalId: dialog.componentInstance.Settings.get('TerminalId').value,
-          Mps: dialog.componentInstance.Settings.get('Mps').value,
-          Channel: dialog.componentInstance.Settings.get('Channel').value,
-          OperType: dialog.componentInstance.Settings.get('OperType').value,
-          Currency: dialog.componentInstance.Settings.get('Currency').value,
-          Account: dialog.componentInstance.Settings.get('Account').value,
-          // OnlineEcomEnabled: dialog.componentInstance.Settings.get('OnlineEcomEnabled').value,
-          // OnlineP2PEnabled: dialog.componentInstance.Settings.get('OnlineP2PEnabled').value,
-          // OnlineDirectEnabled: dialog.componentInstance.Settings.get('OnlineDirectEnabled').value,
-          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
-        } as AuthSetting;
-        this.admin.createSetting(NewSetting).then(resolve => {
-          resolve.Created = new Date(resolve.Created).toLocaleString();
-          resolve.Updated = new Date(resolve.Updated).toLocaleString();
-          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
-          node.Children.push(resolve);
-          this.updateTree();
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    this.admin.getSettingRelatedData(node.MercId).then(relatedData => {
+      const dialog = this.app.dialogue('Settings', 'add_circle',
+        'Create Setting', null, null, {
+          edit: false,
+          width: '40%',
+          Submit: 'Create'
         });
-      }
+      dialog.afterOpened().subscribe(() => {
+        dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
+        dialog.componentInstance.PaymentsSystems = relatedData.PaymentsSysytems;
+        dialog.componentInstance.TransactionTypes = relatedData.TransactionTypes;
+        dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
+        let Gate = [];
+        let Currency = [];
+        relatedData.TerminalAccesses.forEach((terminal: Terminal) => {
+          if (Gate.indexOf(terminal.Gate) === -1) {
+            Gate.push(terminal.Gate);
+          }
+          if (Currency.indexOf(terminal.Currency) === -1) {
+            Currency.push(terminal.Currency);
+          }
+        });
+        dialog.componentInstance.Gate = Gate;
+        dialog.componentInstance.Currency = Currency;
+        dialog.componentInstance.Settings.get('AuthId').setValue(node.AuthId);
+        dialog.componentInstance.Settings.get('AuthId').disable();
+      });
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const NewSetting = {
+            Name: dialog.componentInstance.Settings.get('Name').value,
+            AuthId: dialog.componentInstance.Settings.get('AuthId').value,
+            TerminalId: dialog.componentInstance.Settings.get('TerminalId').value,
+            Mps: dialog.componentInstance.Settings.get('Mps').value,
+            Channel: dialog.componentInstance.Settings.get('Channel').value,
+            OperType: dialog.componentInstance.Settings.get('OperType').value,
+            Currency: dialog.componentInstance.Settings.get('Currency').value,
+            Account: dialog.componentInstance.Settings.get('Account').value,
+            // OnlineEcomEnabled: dialog.componentInstance.Settings.get('OnlineEcomEnabled').value,
+            // OnlineP2PEnabled: dialog.componentInstance.Settings.get('OnlineP2PEnabled').value,
+            // OnlineDirectEnabled: dialog.componentInstance.Settings.get('OnlineDirectEnabled').value,
+            AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
+          } as AuthSetting;
+          this.admin.createSetting(NewSetting).then(resolve => {
+            resolve.Created = new Date(resolve.Created).toLocaleString();
+            resolve.Updated = new Date(resolve.Updated).toLocaleString();
+            resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+            node.Children.push(resolve);
+            this.updateTree();
+          }).catch(reject => {
+            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+          });
+        }
+      });
     });
   }
 
