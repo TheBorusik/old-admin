@@ -967,7 +967,14 @@ export class WfmService {
 
   // Изменить имя шага процесса
   changeStageName(newName: string, oldName: string) {
-    if (oldName !== newName) {
+    let canRename = true;
+    Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(stageName => {
+      if (stageName === newName) {
+        canRename = false;
+        this.app.say('warn', 'Error: Name already exists');
+      }
+    });
+    if (oldName !== newName && newName.length > 0 && canRename) {
       Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages, newName,
         Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages, oldName));
       delete this.ProcessConfigure.ProcessConfig.Stages[oldName];
@@ -993,6 +1000,8 @@ export class WfmService {
           });
         }
       });
+    } else if (newName.length <= 0) {
+      this.app.say('warn', 'Error: Name cannot be null');
     }
   }
 
