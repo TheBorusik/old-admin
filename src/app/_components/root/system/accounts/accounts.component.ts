@@ -52,7 +52,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addAccount() {
+  addAccount(Account?) {
     const dialog = this.app.dialogue('Account', 'add_circle',
       'Create Account', null, null, {
         edit: false,
@@ -65,6 +65,12 @@ export class AccountsComponent implements OnInit, AfterViewInit {
       }).catch(reject => {
         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
       });
+      if (Account) {
+        dialog.componentInstance.Account.get('Account').setValue('');
+        dialog.componentInstance.Account.get('Name').setValue(Account.Name);
+        dialog.componentInstance.Account.get('FundIso').setValue(Account.FundIso);
+        dialog.componentInstance.Account.get('MercId').setValue(Account.MercId);
+      }
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
@@ -74,14 +80,26 @@ export class AccountsComponent implements OnInit, AfterViewInit {
           FundIso: dialog.componentInstance.Account.get('FundIso').value,
           MercId: dialog.componentInstance.Account.get('MercId').value
         };
-        this.admin.addAccount(NewAccount).then(resolve => {
-          this.admin.SYSTEM_ACCOUNTS_DATA.push(resolve);
-          this.dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
-          this.sort.direction = 'desc';
-          this.sort.active = 'AccountId';
-          this.dataSource.sort = this.sort;
-          this.message = null;
+        let canCreate = true;
+        this.admin.SYSTEM_ACCOUNTS_DATA.forEach(account => {
+          if (NewAccount.Account === account.Acc) {
+            canCreate = false;
+          }
         });
+        if (canCreate) {
+          this.admin.addAccount(NewAccount).then(resolve => {
+            this.admin.SYSTEM_ACCOUNTS_DATA.push(resolve);
+            this.dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
+            this.sort.direction = 'desc';
+            this.sort.active = 'AccountId';
+            this.dataSource.sort = this.sort;
+            this.message = null;
+          });
+        } else {
+          this.addAccount(NewAccount);
+          this.app.say('warn', 'Error: Account already exists');
+        }
+
       }
     });
   }
