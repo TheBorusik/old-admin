@@ -13,7 +13,7 @@
      || app.MenuActiveItem === 'merchants' || app.MenuActiveItem === 'users' || app.MenuActiveItem === 'operators'
      || app.MenuActiveItem === 'terminals'
           ? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 270px; height: auto">
+         style="max-height: 315px; height: auto">
       <button (click)="navigation('/home/system/adapters', 'system', 'adapters')"
               [class.active]="app.MenuActiveItem === 'adapters'" color="accent"
               mat-flat-button>
@@ -49,11 +49,18 @@
 <!--        <mat-icon>groups</mat-icon>-->
 <!--        <span *ngIf="!app.collapsedMenu">Operators</span>-->
 <!--      </button>-->
+      <button (click)="navigation('/home/system/accounts', 'system', 'accounts')"
+              [class.active]="app.MenuActiveItem === 'accounts'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'accounts'" class="marker"></span>
+        <mat-icon>credit_score</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Accounts</span>
+      </button>
       <button (click)="navigation('/home/system/terminals', 'system', 'terminals')"
               [class.active]="app.MenuActiveItem === 'terminals'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'terminals'" class="marker"></span>
-        <mat-icon>local_atm</mat-icon>
+        <mat-icon>engineering</mat-icon>
         <span *ngIf="!app.collapsedMenu">Terminals</span>
       </button>
       <button (click)="navigation('/home/system/permissions', 'system', 'permissions')"

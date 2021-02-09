@@ -26,11 +26,9 @@ import {ChannelTypesComponent} from './_components/root/rate-factory/channel-typ
 import {GateTypesComponent} from './_components/root/rate-factory/gate-types/gate-types.component';
 import {OperationTypesComponent} from './_components/root/rate-factory/operation-types/operation-types.component';
 import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payment-system-types/payment-system-types.component';
-import {MerchantDetailComponent} from './_components/root/system/merchants/merchant-detail/merchant-detail.component';
-import {UserSettingsComponent} from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
-import {SettingRatesComponent} from './_components/root/system/merchants/merchant-detail/user-settings/setting-rates/setting-rates.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
+import {AccountsComponent} from './_components/root/system/accounts/accounts.component';
 // endregion
 
 const routes: Routes = [
@@ -76,6 +74,9 @@ const routes: Routes = [
           },
           {
             path: 'terminals', component: TerminalsComponent,
+          },
+          {
+            path: 'accounts', component: AccountsComponent,
           },
           {
             path: 'permissions', component: PermissionsComponent,

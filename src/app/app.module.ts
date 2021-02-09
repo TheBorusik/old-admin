@@ -69,6 +69,7 @@ import {UserSettingsComponent} from './_components/root/system/merchants/merchan
 import {SettingRatesComponent} from './_components/root/system/merchants/merchant-detail/user-settings/setting-rates/setting-rates.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
+import { AccountsComponent } from './_components/root/system/accounts/accounts.component';
 
 @NgModule({
   declarations: [
@@ -106,7 +107,8 @@ import {RolesComponent} from './_components/root/system/roles/roles.component';
     UserSettingsComponent,
     SettingRatesComponent,
     PermissionsComponent,
-    RolesComponent
+    RolesComponent,
+    AccountsComponent
   ],
   imports: [
     BrowserModule,
