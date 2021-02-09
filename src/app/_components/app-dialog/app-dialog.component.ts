@@ -144,7 +144,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Terminal': {
-        this.Setting.codeMirror.setValue('{}');
+        // this.Setting.codeMirror.setValue('{}');
         break;
       }
       case 'User': {

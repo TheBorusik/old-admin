@@ -179,6 +179,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           terminalAccess.forEach(access => {
             availableTerminals.forEach((terminal, i) => {
               if (terminal.TerminalId === access.TerminalId) {
+                access['OriginalEnabled'] = terminal.Enabled;
                 availableTerminals.splice(i, 1);
               }
             });

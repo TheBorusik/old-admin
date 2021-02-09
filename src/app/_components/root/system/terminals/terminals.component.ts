@@ -11,7 +11,7 @@ import {RateFactoryService} from '../../../../_services/rate-factory/rate-factor
   styleUrls: ['./terminals.component.scss']
 })
 export class TerminalsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['TerminalId', 'Name', 'Gate', 'Currency', 'Created', 'Updated', 'Settings', 'Action'];
+  displayedColumns: string[] = ['TerminalId', 'Name', 'Gate', 'Currency', 'Created', 'Updated', 'Action'];
   dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -42,7 +42,11 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Terminals...';
     this.admin.getTerminals().then(resolve => {
       resolve.forEach(item => {
-        item.Settings = JSON.stringify(item.Settings, null, 2);
+        // if (!item.Settings) {
+        //   item.Settings = JSON.stringify({}, null, 2);
+        // } else {
+        //   item.Settings = JSON.stringify(item.Settings, null, 2);
+        // }
         item.Created = new Date(item.Created).toLocaleString();
         item.Updated = new Date(item.Updated).toLocaleString();
       });
@@ -78,10 +82,10 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
           Name: dialog.componentInstance.Terminal.get('Name').value,
           Gate: dialog.componentInstance.Terminal.get('Gate').value,
           Currency: dialog.componentInstance.Terminal.get('Currency').value,
-          Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
+          // Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
         } as Terminal;
         this.admin.createTerminal(NewTerminal).then(resolve => {
-          resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+          // resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
           this.admin.SYSTEM_TERMINALS_DATA.push(resolve);
@@ -114,7 +118,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
       dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
       dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
-      dialog.componentInstance.Setting.codeMirror.setValue(terminal.Settings.toString());
+      // dialog.componentInstance.Setting.codeMirror.setValue(terminal.Settings.toString());
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
@@ -123,12 +127,12 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
           Name: dialog.componentInstance.Terminal.get('Name').value,
           Gate: dialog.componentInstance.Terminal.get('Gate').value,
           Currency: dialog.componentInstance.Terminal.get('Currency').value,
-          Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
+          // Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
         } as Terminal;
         this.admin.updateTerminal(updateTerminal).then(resolve => {
           this.admin.SYSTEM_TERMINALS_DATA.forEach(item => {
             if (terminal.TerminalId === item.TerminalId) {
-              resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+              // resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
               resolve.Created = new Date(resolve.Created).toLocaleString();
               resolve.Updated = new Date(resolve.Updated).toLocaleString();
               Object.assign(item, resolve);

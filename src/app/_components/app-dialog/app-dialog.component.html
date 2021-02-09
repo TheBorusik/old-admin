@@ -460,22 +460,22 @@
       </mat-error>
     </mat-form-field>
   </div>
-  <span class="code-title">
-      Settings:
-    </span>
-  <div class="code-mirror">
-    <ngx-codemirror #Setting
-                    [options]="{
-                      theme: 'material',
-                      mode: {name: 'javascript', jsonld: true},
-                      autoCloseBrackets: true,
-                      lineNumbers: true,
-                      lineWrapping: true,
-                      matchBrackets: true,
-                      readOnly: false
-                    }">
-    </ngx-codemirror>
-  </div>
+  <!--  <span class="code-title">-->
+  <!--      Settings:-->
+  <!--    </span>-->
+  <!--  <div class="code-mirror">-->
+  <!--    <ngx-codemirror #Setting-->
+  <!--                    [options]="{-->
+  <!--                      theme: 'material',-->
+  <!--                      mode: {name: 'javascript', jsonld: true},-->
+  <!--                      autoCloseBrackets: true,-->
+  <!--                      lineNumbers: true,-->
+  <!--                      lineWrapping: true,-->
+  <!--                      matchBrackets: true,-->
+  <!--                      readOnly: false-->
+  <!--                    }">-->
+  <!--    </ngx-codemirror>-->
+  <!--  </div>-->
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
@@ -999,41 +999,41 @@
   <!--           id="searchPermission"-->
   <!--           matInput>-->
   <!--  </mat-form-field>-->
-<!--  <table [dataSource]="permissionDataSource" mat-table style="width: 100%" class="dialog-table">-->
-<!--    &lt;!&ndash; Checkbox Column &ndash;&gt;-->
-<!--    <ng-container matColumnDef="Select">-->
-<!--      <th *matHeaderCellDef mat-header-cell>-->
-<!--        <mat-checkbox (change)="$event ? masterToggle(permissionDataSource) : null"-->
-<!--                      [aria-label]="checkboxLabel(permissionDataSource)"-->
-<!--                      [checked]="selection.hasValue() && isAllSelected(permissionDataSource)"-->
-<!--                      [indeterminate]="selection.hasValue() && !isAllSelected(permissionDataSource)">-->
-<!--        </mat-checkbox>-->
-<!--      </th>-->
-<!--      <td *matCellDef="let element" mat-cell>-->
-<!--        <mat-checkbox (change)="$event ? selection.toggle(element) : null"-->
-<!--                      (click)="$event.stopPropagation()"-->
-<!--                      [aria-label]="checkboxLabel(permissionDataSource, element)"-->
-<!--                      [checked]="element['Selected']? element['Selected'] : selection.isSelected(element)"-->
-<!--                      [disabled]="element['Disabled']">-->
-<!--        </mat-checkbox>-->
-<!--      </td>-->
-<!--    </ng-container>-->
-<!--    &lt;!&ndash; PermissionId Column &ndash;&gt;-->
-<!--    <ng-container matColumnDef="PermissionId">-->
-<!--      <th *matHeaderCellDef mat-header-cell>Permission Id</th>-->
-<!--      <td *matCellDef="let element" mat-cell> {{element['PermissionId']}} </td>-->
-<!--    </ng-container>-->
-<!--    &lt;!&ndash; Name Column &ndash;&gt;-->
-<!--    <ng-container matColumnDef="Name">-->
-<!--      <th *matHeaderCellDef mat-header-cell>Name</th>-->
-<!--      <td *matCellDef="let element" mat-cell matTooltip="Description: {{element['Description']}}"-->
-<!--          matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--          matTooltipPosition="right"> {{element['Description']}} </td>-->
-<!--    </ng-container>-->
-<!--    <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>-->
-<!--    <tr *matRowDef="let row; columns: displayedColumns;" mat-row-->
-<!--        (click)="!row['Disabled'] ? selection.toggle(row) : null"></tr>-->
-<!--  </table>-->
+  <!--  <table [dataSource]="permissionDataSource" mat-table style="width: 100%" class="dialog-table">-->
+  <!--    &lt;!&ndash; Checkbox Column &ndash;&gt;-->
+  <!--    <ng-container matColumnDef="Select">-->
+  <!--      <th *matHeaderCellDef mat-header-cell>-->
+  <!--        <mat-checkbox (change)="$event ? masterToggle(permissionDataSource) : null"-->
+  <!--                      [aria-label]="checkboxLabel(permissionDataSource)"-->
+  <!--                      [checked]="selection.hasValue() && isAllSelected(permissionDataSource)"-->
+  <!--                      [indeterminate]="selection.hasValue() && !isAllSelected(permissionDataSource)">-->
+  <!--        </mat-checkbox>-->
+  <!--      </th>-->
+  <!--      <td *matCellDef="let element" mat-cell>-->
+  <!--        <mat-checkbox (change)="$event ? selection.toggle(element) : null"-->
+  <!--                      (click)="$event.stopPropagation()"-->
+  <!--                      [aria-label]="checkboxLabel(permissionDataSource, element)"-->
+  <!--                      [checked]="element['Selected']? element['Selected'] : selection.isSelected(element)"-->
+  <!--                      [disabled]="element['Disabled']">-->
+  <!--        </mat-checkbox>-->
+  <!--      </td>-->
+  <!--    </ng-container>-->
+  <!--    &lt;!&ndash; PermissionId Column &ndash;&gt;-->
+  <!--    <ng-container matColumnDef="PermissionId">-->
+  <!--      <th *matHeaderCellDef mat-header-cell>Permission Id</th>-->
+  <!--      <td *matCellDef="let element" mat-cell> {{element['PermissionId']}} </td>-->
+  <!--    </ng-container>-->
+  <!--    &lt;!&ndash; Name Column &ndash;&gt;-->
+  <!--    <ng-container matColumnDef="Name">-->
+  <!--      <th *matHeaderCellDef mat-header-cell>Name</th>-->
+  <!--      <td *matCellDef="let element" mat-cell matTooltip="Description: {{element['Description']}}"-->
+  <!--          matTooltipClass="full-content-tooltip primary-tooltip"-->
+  <!--          matTooltipPosition="right"> {{element['Description']}} </td>-->
+  <!--    </ng-container>-->
+  <!--    <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>-->
+  <!--    <tr *matRowDef="let row; columns: displayedColumns;" mat-row-->
+  <!--        (click)="!row['Disabled'] ? selection.toggle(row) : null"></tr>-->
+  <!--  </table>-->
   <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
@@ -1105,7 +1105,9 @@
       [cdkDropListData]="AvailableTerminals"
       class="list"
       (cdkDropListDropped)="removeTerminal($event)">
-      <div class="box" *ngFor="let item of AvailableTerminals" cdkDrag id="{{item.TerminalId}}">
+      <div class="box" *ngFor="let item of AvailableTerminals" cdkDrag id="{{item.TerminalId}}"
+           [style]="!item['Enabled']? 'opacity: 0.3' : ''"
+           [cdkDragDisabled]="!item['Enabled']">
         <span>{{item.TerminalId}} - {{item.Name}}</span>
         <span>{{item.Gate}} - {{item.Currency}}</span>
       </div>
@@ -1119,8 +1121,10 @@
       class="list"
       (cdkDropListDropped)="addTerminal($event)">
       <div class="box" *ngFor="let item of TerminalAccess" cdkDrag id="{{item.TerminalAccessId}}"
-           matTooltip="Original Terminal ID: {{item.TerminalId}}" matTooltipPosition="after"
-           matTooltipClass="full-content-tooltip primary-tooltip">
+           [style]="!item['OriginalEnabled']? 'color: red':''"
+           [matTooltip]="item['OriginalEnabled']? 'Original Terminal ID: ' + item['TerminalId'] : 'Original Terminal ID: ' + item['TerminalId'] + ' DISABLED'"
+           matTooltipPosition="after"
+           [matTooltipClass]="item['OriginalEnabled']?  'full-content-tooltip primary-tooltip' : 'full-content-tooltip warn-tooltip'">
         <span>{{item.TerminalAccessId}} - {{item.Name}}</span>
         <span class="delimiter"></span>
         <form style="font-size: 10px; height: 46px; margin: 0 5px;">
