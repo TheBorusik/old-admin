@@ -101,7 +101,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   merchantAccountAccess(Merchant: Merchant) {
-    this.admin.getAccounts().then(allAccounts => {
+    this.admin.getAccountByMerchant(Merchant.MercId).then(allAccounts => {
       allAccounts.sort((a, b) => {
         if (a.AccountId > b.AccountId) {
           return 1;
@@ -132,14 +132,14 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           Object.assign(availableAccounts, allAccounts);
           accountAccess.forEach(access => {
             availableAccounts.forEach((account, i) => {
-              if (account.AccountId === access.AccountId) {
+              if (account.Acc === access.Account) {
                 availableAccounts.splice(i, 1);
               }
             });
           });
-          // dialog.componentInstance.AllTerminals = allTerminals;
-          // dialog.componentInstance.AvailableTerminals = availableTerminals;
-          // dialog.componentInstance.TerminalAccess = terminalAccess;
+          dialog.componentInstance.AllAccounts = allAccounts;
+          dialog.componentInstance.AvailableAccounts = availableAccounts;
+          dialog.componentInstance.AccountsAccess = accountAccess;
         });
       });
     });
@@ -165,29 +165,40 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             return -1;
           }
         });
-        const dialog = this.app.dialogue('TerminalAccess', 'engineering',
-          'Terminal Access', 'Merchant ID: ' + Merchant.MercId, null, {
-            edit: false,
-            width: '60%',
-            height: '80%',
-            disableClose: false,
-            Submit: 'Confirm',
-            MerchantId: Merchant.MercId
+        this.admin.getAccountAccesses(Merchant.MercId).then(accountAccess => {
+          accountAccess.sort((a, b) => {
+            if (a.AccountAccessId > b.AccountAccessId) {
+              return 1;
+            }
+            if (a.AccountAccessId < b.AccountAccessId) {
+              return -1;
+            }
           });
-        dialog.afterOpened().subscribe(() => {
-          let availableTerminals = [];
-          Object.assign(availableTerminals, allTerminals);
-          terminalAccess.forEach(access => {
-            availableTerminals.forEach((terminal, i) => {
-              if (terminal.TerminalId === access.TerminalId) {
-                access['OriginalEnabled'] = terminal.Enabled;
-                availableTerminals.splice(i, 1);
-              }
+          const dialog = this.app.dialogue('TerminalAccess', 'engineering',
+            'Terminal Access', 'Merchant ID: ' + Merchant.MercId, null, {
+              edit: false,
+              width: '60%',
+              height: '80%',
+              disableClose: false,
+              Submit: 'Confirm',
+              MerchantId: Merchant.MercId
             });
+          dialog.afterOpened().subscribe(() => {
+            let availableTerminals = [];
+            Object.assign(availableTerminals, allTerminals);
+            terminalAccess.forEach(access => {
+              availableTerminals.forEach((terminal, i) => {
+                if (terminal.TerminalId === access.TerminalId) {
+                  access['OriginalEnabled'] = terminal.Enabled;
+                  availableTerminals.splice(i, 1);
+                }
+              });
+            });
+            dialog.componentInstance.AllTerminals = allTerminals;
+            dialog.componentInstance.AvailableTerminals = availableTerminals;
+            dialog.componentInstance.TerminalsAccess = terminalAccess;
+            dialog.componentInstance.AccountsAccess = accountAccess;
           });
-          dialog.componentInstance.AllTerminals = allTerminals;
-          dialog.componentInstance.AvailableTerminals = availableTerminals;
-          dialog.componentInstance.TerminalAccess = terminalAccess;
         });
       });
     });
@@ -395,6 +406,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   addSetting(node) {
+    // Settings.GetRelatedData
     const dialog = this.app.dialogue('Settings', 'add_circle',
       'Create Setting', null, null, {
         edit: false,

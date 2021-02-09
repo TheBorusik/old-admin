@@ -1153,12 +1153,12 @@
     <h2 class="drag-drop-container-title">Available Account</h2>
     <div
       cdkDropList
-      [cdkDropListData]="AvailableTerminals"
+      [cdkDropListData]="AvailableAccounts"
       class="list"
-      (cdkDropListDropped)="removeTerminal($event)">
-      <div class="box" *ngFor="let item of AvailableTerminals" cdkDrag id="{{item.TerminalId}}">
-        <span>{{item.TerminalId}} - {{item.Name}}</span>
-        <span>{{item.Gate}} - {{item.Currency}}</span>
+      (cdkDropListDropped)="removeAccount($event)">
+      <div class="box" *ngFor="let item of AvailableAccounts" cdkDrag id="{{item.AccountId}}">
+        <span>{{item.AccountId}} - {{item.AccountImg}}</span>
+        <span>{{item.Acc}} - {{item.FundIso}}</span>
       </div>
     </div>
   </div>
@@ -1166,15 +1166,15 @@
     <h2 class="drag-drop-container-title">Account Access</h2>
     <div
       cdkDropList
-      [cdkDropListData]="TerminalAccess"
+      [cdkDropListData]="AccountsAccess"
       class="list"
-      (cdkDropListDropped)="addTerminal($event)">
-      <div class="box" *ngFor="let item of TerminalAccess" cdkDrag id="{{item.TerminalAccessId}}"
-           matTooltip="Original Terminal ID: {{item.TerminalId}}" matTooltipPosition="after"
+      (cdkDropListDropped)="addAccount($event)">
+      <div class="box" *ngFor="let item of AccountsAccess" cdkDrag id="{{item.AccountAccessId}}"
+           matTooltip="Original Terminal ID: {{item.AccountId}}" matTooltipPosition="after"
            matTooltipClass="full-content-tooltip primary-tooltip">
-        <span>{{item.TerminalAccessId}} - {{item.Name}}</span>
+        <span>{{item.AccountAccessId}} - {{item.Name}}</span>
         <section style="margin: 10px;">
-          <mat-slide-toggle (toggleChange)="terminalAccessChangeActivity(item)" (click)="$event.stopPropagation();"
+          <mat-slide-toggle (toggleChange)="accountAccessChangeActivity(item)" (click)="$event.stopPropagation();"
                             [(ngModel)]="item['Enabled']"
                             [matTooltip]="item['Enabled']? 'Enabled' : 'Disabled'"
                             matTooltipClass="full-content-tooltip primary-tooltip"
@@ -1216,10 +1216,10 @@
     <h2 class="drag-drop-container-title">Terminal Access</h2>
     <div
       cdkDropList
-      [cdkDropListData]="TerminalAccess"
+      [cdkDropListData]="TerminalsAccess"
       class="list"
       (cdkDropListDropped)="addTerminal($event)">
-      <div class="box" *ngFor="let item of TerminalAccess" cdkDrag id="{{item.TerminalAccessId}}"
+      <div class="box" *ngFor="let item of TerminalsAccess" cdkDrag id="{{item.TerminalAccessId}}"
            [style]="!item['OriginalEnabled']? 'color: red':''"
            [matTooltip]="item['OriginalEnabled']? 'Original Terminal ID: ' + item['TerminalId'] : 'Original Terminal ID: ' + item['TerminalId'] + ' DISABLED'"
            matTooltipPosition="after"
@@ -1231,10 +1231,7 @@
                           color="accent">
             <mat-label>Account</mat-label>
             <mat-select [(ngModel)]="item['Account']" (ngModelChange)="updateTerminal(item)" [ngModelOptions]="{standalone: true}">
-              <mat-option value="Test0">Test0</mat-option>
-              <mat-option value="Test1">Test1</mat-option>
-              <mat-option value="Test2">Test2</mat-option>
-              <mat-option value="Test3">Test3</mat-option>
+              <mat-option [value]="account.Account" *ngFor="let account of AccountsAccess">{{account.Name}}</mat-option>
             </mat-select>
           </mat-form-field>
         </form>

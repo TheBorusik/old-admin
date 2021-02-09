@@ -8,7 +8,7 @@ import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {AdminAreaService, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {Account, AdminAreaService, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
 
 @Component({
   selector: 'app-app-dialog',
@@ -55,9 +55,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   ActivePermissions: Permission[] = [];
 
 
+  AllAccounts: Account[] = [];
+  AvailableAccounts: Account[] = [];
+  AccountsAccess: Account[] = [];
+
   AllTerminals: Terminal[] = [];
   AvailableTerminals: Terminal[] = [];
-  TerminalAccess: Terminal[] = [];
+  TerminalsAccess: Terminal[] = [];
 
   @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
@@ -406,13 +410,63 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
+  removeAccount(event: CdkDragDrop<Account[]>) {
+    if (event.previousContainer !== event.container) {
+      const id = Number(event.item.element.nativeElement.id);
+      this.AccountsAccess.forEach((item, i) => {
+        if (item.AccountAccessId === id) {
+          this.admin.deleteAccountAccesses(item.AccountAccessId).then(() => {
+            this.AccountsAccess.splice(i, 1);
+            this.AllAccounts.forEach(account => {
+              if (account.Acc === item.Account) {
+                this.AvailableAccounts.push(account);
+                this.AvailableAccounts.sort((a, b) => {
+                  if (a.AccountAccessId > b.AccountAccessId) {
+                    return 1;
+                  }
+                  if (a.AccountAccessId < b.AccountAccessId) {
+                    return -1;
+                  }
+                });
+              }
+            });
+          });
+        }
+      });
+    }
+  }
+
+  addAccount(event: CdkDragDrop<Account[]>) {
+    if (event.previousContainer !== event.container) {
+      const id = Number(event.item.element.nativeElement.id);
+      this.AvailableAccounts.forEach((item, i) => {
+        if (item.AccountId === id) {
+          const Name = item.AccountImg + `: ` + item.Acc + ' - ' + item.FundIso;
+          this.admin.addAccountAccesses(this.additional['MerchantId'], item.Acc, Name).then(result => {
+            this.AccountsAccess.push(result);
+            this.AvailableAccounts.splice(i, 1);
+          });
+        }
+      });
+    }
+  }
+
+  accountAccessChangeActivity(Account: Account) {
+    const enabled = Account.Enabled;
+    this.admin.accountAccessChangeActivity(Account.AccountAccessId).then(resolve => {
+      Account.Enabled = resolve.Enabled;
+    }).catch(() => {
+      Account.Enabled = enabled;
+    });
+  }
+
   removeTerminal(event: CdkDragDrop<Terminal[]>) {
     if (event.previousContainer !== event.container) {
       const id = Number(event.item.element.nativeElement.id);
-      this.TerminalAccess.forEach((item, i) => {
+      this.TerminalsAccess.forEach((item, i) => {
         if (item.TerminalAccessId === id) {
           this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.TerminalAccessId).then(() => {
-            this.TerminalAccess.splice(i, 1);
+            this.TerminalsAccess.splice(i, 1);
             this.AllTerminals.forEach(terminal => {
               if (terminal.TerminalId === item.TerminalId) {
                 this.AvailableTerminals.push(terminal);
@@ -440,7 +494,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           const Name = item.Name + `: ` + item.Gate + ' - ' + item.Currency;
           this.admin.addTerminalAccesses(this.additional['MerchantId'], item.TerminalId, Name).then(result => {
             result['OriginalEnabled'] = item.Enabled;
-            this.TerminalAccess.push(result);
+            this.TerminalsAccess.push(result);
             this.AvailableTerminals.splice(i, 1);
           });
         }

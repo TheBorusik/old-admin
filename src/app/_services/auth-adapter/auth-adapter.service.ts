@@ -174,13 +174,15 @@ export class AuthAdapterService {
     GetAuthIdPermissions.Payload.Type = 'Auth.GetAuthIdPermissions';
     GetAuthIdPermissions.Payload.Payload = {AuthId};
     this.ws.sendMessage(GetAuthIdPermissions, true);
-    return new Promise<Permission[]>(resolve => {
+    return new Promise<Permission[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetAuthIdPermissions.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
+            const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
               resolve(Result.Permissions);
+            } else {
+              reject(Error.Code);
             }
           }
           sub.unsubscribe();
@@ -196,13 +198,15 @@ export class AuthAdapterService {
     GetAuthIdRoles.Payload.Type = 'Auth.GetAuthIdRoles';
     GetAuthIdRoles.Payload.Payload = {AuthId};
     this.ws.sendMessage(GetAuthIdRoles, true);
-    return new Promise<Role[]>(resolve => {
+    return new Promise<Role[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetAuthIdRoles.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
+            const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
               resolve(Result.Roles);
+            } else {
+              reject(Error.Code);
             }
           }
           sub.unsubscribe();
