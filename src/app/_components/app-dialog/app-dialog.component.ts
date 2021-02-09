@@ -439,6 +439,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         if (item.TerminalId === id) {
           const Name = item.Name + `: ` + item.Gate + ' - ' + item.Currency;
           this.admin.addTerminalAccesses(this.additional['MerchantId'], item.TerminalId, Name).then(result => {
+            result['OriginalEnabled'] = item.Enabled;
             this.TerminalAccess.push(result);
             this.AvailableTerminals.splice(i, 1);
           });
