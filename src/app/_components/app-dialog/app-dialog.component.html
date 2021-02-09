@@ -1169,9 +1169,7 @@
       [cdkDropListData]="AccountsAccess"
       class="list"
       (cdkDropListDropped)="addAccount($event)">
-      <div class="box" *ngFor="let item of AccountsAccess" cdkDrag id="{{item.AccountAccessId}}"
-           matTooltip="Original Terminal ID: {{item.AccountId}}" matTooltipPosition="after"
-           matTooltipClass="full-content-tooltip primary-tooltip">
+      <div class="box" *ngFor="let item of AccountsAccess" cdkDrag id="{{item.AccountAccessId}}">
         <span>{{item.AccountAccessId}} - {{item.Name}}</span>
         <section style="margin: 10px;">
           <mat-slide-toggle (toggleChange)="accountAccessChangeActivity(item)" (click)="$event.stopPropagation();"
@@ -1231,7 +1229,7 @@
                           color="accent">
             <mat-label>Account</mat-label>
             <mat-select [(ngModel)]="item['Account']" (ngModelChange)="updateTerminal(item)" [ngModelOptions]="{standalone: true}">
-              <mat-option [value]="account.Account" *ngFor="let account of AccountsAccess">{{account.Name}}</mat-option>
+              <mat-option [value]="account.Account" *ngFor="let account of AccountsAccess" [disabled]="!account.Enabled">{{account.Name}}</mat-option>
             </mat-select>
           </mat-form-field>
         </form>
