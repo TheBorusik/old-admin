@@ -1000,6 +1000,9 @@ export class WfmService {
           });
         }
       });
+      if (this.ProcessConfigure.ProcessConfig.StartupStageName === oldName) {
+        this.ProcessConfigure.ProcessConfig.StartupStageName = newName;
+      }
     } else if (newName.length <= 0) {
       this.app.say('warn', 'Error: Name cannot be null');
     }
