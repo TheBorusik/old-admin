@@ -124,6 +124,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             edit: false,
             width: '60%',
             height: '80%',
+            disableClose: false,
             Submit: 'Confirm',
             MerchantId: Merchant.MercId
           });
