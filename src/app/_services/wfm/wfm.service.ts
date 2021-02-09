@@ -978,8 +978,6 @@ export class WfmService {
       Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages, newName,
         Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages, oldName));
       delete this.ProcessConfigure.ProcessConfig.Stages[oldName];
-      this.StageConfigure = newName;
-      this.ProcessConfigure['Saved'] = false;
       Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(item => {
         if (this.ProcessConfigure.ProcessConfig.Stages[item].Type === 'Event' && this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName === oldName) {
           this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName = newName;
@@ -1003,6 +1001,8 @@ export class WfmService {
       if (this.ProcessConfigure.ProcessConfig.StartupStageName === oldName) {
         this.ProcessConfigure.ProcessConfig.StartupStageName = newName;
       }
+      this.StageConfigure = newName;
+      this.ProcessConfigure['Saved'] = false;
     } else if (newName.length <= 0) {
       this.app.say('warn', 'Error: Name cannot be null');
     }
