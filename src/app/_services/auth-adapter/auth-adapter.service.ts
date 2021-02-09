@@ -188,6 +188,7 @@ export class AuthAdapterService {
       });
     });
   }
+
   // Получение списка ролей пользователя
   getAuthIdRoles(AuthId: number): Promise<Role[]> {
     const GetAuthIdRoles = new Request();
@@ -210,7 +211,7 @@ export class AuthAdapterService {
     });
   }
 
-  // Получение списка ролей
+  // Получение списка всех ролей
   getRoles(): Promise<Role[]> {
     const GetRoles = new Request();
     GetRoles.CorrelationId = 'GetRoles_' + ((Math.random() * (999)).toString());
@@ -490,17 +491,113 @@ export class AuthAdapterService {
     });
   }
 
+  // Добавление роли к пользователю
+  addRolesToAuthId(AuthId: number, RoleIds: number[]): Promise<any> {
+    const AddRolesToAuthId = new Request();
+    AddRolesToAuthId.CorrelationId = 'AddRolesToAuthId_' + ((Math.random() * (999)).toString());
+    AddRolesToAuthId.Payload.Type = 'Auth.AddRolesToAuthId';
+    AddRolesToAuthId.Payload.Payload = {
+      AuthId,
+      RoleIds
+    };
+    this.ws.sendMessage(AddRolesToAuthId, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddRolesToAuthId.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Result);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
 
-  // добавление роли к пользователю
-  // Внешний метод Auth.AddRolesToAuthId
-  //
-  //     public class AddRolesToAuthIdCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long AuthId { get; set; }
-  //         [Required]
-  //         public long[] RoleIds { get; set; }
-  //     }
+  // Удаление роли у пользователя
+  removeRolesFromAuthId(AuthId: number, RoleIds: number[]): Promise<any> {
+    const RemoveRolesToAuthId = new Request();
+    RemoveRolesToAuthId.CorrelationId = 'RemoveRolesToAuthId_' + ((Math.random() * (999)).toString());
+    RemoveRolesToAuthId.Payload.Type = 'Auth.RemoveRolesFromAuthId';
+    RemoveRolesToAuthId.Payload.Payload = {
+      AuthId,
+      RoleIds
+    };
+    this.ws.sendMessage(RemoveRolesToAuthId, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === RemoveRolesToAuthId.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Result);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Добавление разрешающего права к пользователю
+  assignPermissionsToAuthId(AuthId: number, PermissionIds: number[]): Promise<any> {
+    const AssignPermissionsToAuthId = new Request();
+    AssignPermissionsToAuthId.CorrelationId = 'AssignPermissionsToAuthId_' + ((Math.random() * (999)).toString());
+    AssignPermissionsToAuthId.Payload.Type = 'Auth.AssignPermissionsToAuthId';
+    AssignPermissionsToAuthId.Payload.Payload = {
+      AuthId,
+      PermissionIds
+    };
+    this.ws.sendMessage(AssignPermissionsToAuthId, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AssignPermissionsToAuthId.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Result);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Удаление права у пользователя
+  removePermissionsFromAuthId(AuthId: number, PermissionIds: number[]): Promise<any> {
+    const RemovePermissionsFromAuthId = new Request();
+    RemovePermissionsFromAuthId.CorrelationId = 'RemovePermissionsFromAuthId_' + ((Math.random() * (999)).toString());
+    RemovePermissionsFromAuthId.Payload.Type = 'Auth.RemovePermissionsFromAuthId';
+    RemovePermissionsFromAuthId.Payload.Payload = {
+      AuthId,
+      PermissionIds
+    };
+    this.ws.sendMessage(RemovePermissionsFromAuthId, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === RemovePermissionsFromAuthId.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Result);
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
 
   // добавление разрешающего права к пользователю
   // Внешний метод Auth.AssignPermissionsToAuthId
@@ -535,16 +632,7 @@ export class AuthAdapterService {
   //         public long[] PermissionIds { get; set; }
   //     }
 
-  // удаление роли у пользователя
-  // Внешний метод Auth.RemoveRolesFromAuthId
-  //
-  //     public class RemoveRolesFromAuthIdCommand : IHaveResult<Nothing>
-  //     {
-  //         [Required]
-  //         public long AuthId { get; set; }
-  //         [Required]
-  //         public long[] RoleIds { get; set; }
-  //     }
+
 
 
   // добавление массива прав в каталог

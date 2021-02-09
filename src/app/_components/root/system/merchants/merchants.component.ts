@@ -170,6 +170,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             edit: false,
             width: '60%',
             height: '80%',
+            disableClose: false,
             Submit: 'Confirm',
             MerchantId: Merchant.MercId
           });
@@ -190,62 +191,119 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         });
       });
     });
-
   }
 
-  getAuthIdPermission(node) {
-    this.auth.getAuthIdPermissions(node.AuthId).then(result => {
-      const Permissions = {
-        Entity: 'Folder',
-        Name: 'Permissions',
-        Children: [result]
-      };
-      console.log(Permissions);
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
-  }
-
-  getAuthIdRole(node) {
-    this.auth.getAuthIdRoles(node.AuthId).then(result => {
-      const Roles = {
-        Entity: 'Folder',
-        Name: 'Roles',
-        Children: [result]
-      };
-      console.log(Roles);
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
-  }
-
-  getRolePermission(node) {
-    let Roles;
-    let Permissions;
-    this.auth.getAuthIdRoles(node.AuthId).then(result => {
-      Roles = result;
-      this.auth.getAuthIdPermissions(node.AuthId).then(result => {
-        Permissions = result;
-        const dialog = this.app.dialogue('RolePermissions', 'admin_panel_settings',
-          'Role / Permissions', node.AuthId, null, {
+  getRoles(node) {
+    this.auth.getRoles().then(allRoles => {
+      allRoles.sort((a, b) => {
+        if (a.RoleId > b.RoleId) {
+          return 1;
+        }
+        if (a.RoleId < b.RoleId) {
+          return -1;
+        }
+      });
+      this.auth.getAuthIdRoles(node.AuthId).then(activeRoles => {
+        activeRoles.sort((a, b) => {
+          if (a.RoleId > b.RoleId) {
+            return 1;
+          }
+          if (a.RoleId < b.RoleId) {
+            return -1;
+          }
+        });
+        const dialog = this.app.dialogue('EntityRoles', 'rule_folder',
+          'Roles', 'Auth ID: ' + node.AuthId, null, {
             edit: false,
             width: '60%',
             height: '80%',
-            Submit: 'Save'
+            disableClose: false,
+            Submit: 'Confirm',
+            AuthId: node.AuthId
           });
         dialog.afterOpened().subscribe(() => {
-          dialog.componentInstance.Roles = Roles;
-          dialog.componentInstance.Permissions = Permissions;
-
-        });
-        dialog.afterClosed().subscribe(() => {
-
+          let availableRoles = [];
+          Object.assign(availableRoles, allRoles);
+          activeRoles.forEach(active => {
+            availableRoles.forEach((role, i) => {
+              if (role.RoleId === active.RoleId) {
+                active['OriginalEnabled'] = role.Enabled;
+                availableRoles.splice(i, 1);
+              }
+            });
+          });
+          availableRoles.sort((a, b) => {
+            if (a.RoleId > b.RoleId) {
+              return 1;
+            }
+            if (a.RoleId < b.RoleId) {
+              return -1;
+            }
+          });
+          dialog.componentInstance.AllRoles = allRoles;
+          dialog.componentInstance.AvailableRoles = availableRoles;
+          dialog.componentInstance.ActiveRoles = activeRoles;
         });
       }).catch(reject => {
         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
       });
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  getPermissions(node) {
+    this.auth.getPermissions().then(allPermissions => {
+      allPermissions.sort((a, b) => {
+        if (a.PermissionId > b.PermissionId) {
+          return 1;
+        }
+        if (a.PermissionId < b.PermissionId) {
+          return -1;
+        }
+      });
+      this.auth.getAuthIdPermissions(node.AuthId).then(activePermissions => {
+        activePermissions.sort((a, b) => {
+          if (a.PermissionId > b.PermissionId) {
+            return 1;
+          }
+          if (a.PermissionId < b.PermissionId) {
+            return -1;
+          }
+        });
+        const dialog = this.app.dialogue('EntityPermissions', 'admin_panel_settings',
+          'Permissions', 'Auth ID: ' + node.AuthId, null, {
+            edit: false,
+            width: '60%',
+            height: '80%',
+            disableClose: false,
+            Submit: 'Confirm',
+            AuthId: node.AuthId
+          });
+        dialog.afterOpened().subscribe(() => {
+          let availablePermissions = [];
+          Object.assign(availablePermissions, allPermissions);
+          activePermissions.forEach(active => {
+            availablePermissions.forEach((permission, i) => {
+              if (permission.PermissionId === active.PermissionId) {
+                active['OriginalEnabled'] = permission.Enabled;
+                availablePermissions.splice(i, 1);
+              }
+            });
+          });
+          availablePermissions.sort((a, b) => {
+            if (a.PermissionId > b.PermissionId) {
+              return 1;
+            }
+            if (a.PermissionId < b.PermissionId) {
+              return -1;
+            }
+          });
+          dialog.componentInstance.AllPermissions = allPermissions;
+          dialog.componentInstance.AvailablePermissions = availablePermissions;
+          dialog.componentInstance.ActivePermissions = activePermissions;
+        });
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      });
     });
   }
 

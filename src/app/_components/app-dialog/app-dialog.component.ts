@@ -4,7 +4,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Type} from '../../_services/rate-factory/rate-factory.service';
-import {Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
+import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
@@ -44,6 +44,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Select', 'PermissionId', 'Name'];
 
 
+  AllRoles: Role[] = [];
+  AvailableRoles: Role[] = [];
+  ActiveRoles: Role[] = [];
+
+  AllPermissions: Permission[] = [];
+  AvailablePermissions: Permission[] = [];
+  ActivePermissions: Permission[] = [];
+
+
   AllTerminals: Terminal[] = [];
   AvailableTerminals: Terminal[] = [];
   TerminalAccess: Terminal[] = [];
@@ -53,7 +62,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   @ViewChild('Setting', {static: false}) Setting: CodemirrorComponent;
   @ViewChild('AdditionalData', {static: false}) AdditionalData: CodemirrorComponent;
 
-  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService) {
+  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
+              private auth: AuthAdapterService) {
   }
 
   ngOnInit(): void {
@@ -278,6 +288,104 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       return `${this.isAllSelected(source) ? 'select' : 'deselect'} all`;
     }
     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.PermissionId + 1}`;
+  }
+
+  removeRole(event: CdkDragDrop<Role[]>) {
+    if (event.previousContainer !== event.container) {
+      const id = Number(event.item.element.nativeElement.id.slice(11));
+      this.ActiveRoles.forEach((item, i) => {
+        if (item.RoleId === id) {
+          this.auth.removeRolesFromAuthId(this.additional['AuthId'], [id]).then(() => {
+            this.ActiveRoles.splice(i, 1);
+            this.AllRoles.forEach(role => {
+              if (role.RoleId === item.RoleId) {
+                this.AvailableRoles.push(role);
+                this.AvailableRoles.sort((a, b) => {
+                  if (a.RoleId > b.RoleId) {
+                    return 1;
+                  }
+                  if (a.RoleId < b.RoleId) {
+                    return -1;
+                  }
+                });
+              }
+            });
+          });
+        }
+      });
+    }
+  }
+
+  addRole(event: CdkDragDrop<Role[]>) {
+    if (event.previousContainer !== event.container) {
+      const id = Number(event.item.element.nativeElement.id);
+      this.AvailableRoles.forEach((item, i) => {
+        if (item.RoleId === id) {
+          console.log(id);
+          this.auth.addRolesToAuthId(this.additional['AuthId'], [id]).then(() => {
+            this.ActiveRoles.push(item);
+            this.ActiveRoles.sort((a, b) => {
+              if (a.RoleId > b.RoleId) {
+                return 1;
+              }
+              if (a.RoleId < b.RoleId) {
+                return -1;
+              }
+            });
+            this.AvailableRoles.splice(i, 1);
+          });
+        }
+      });
+    }
+  }
+
+  removePermission(event: CdkDragDrop<Permission[]>) {
+    if (event.previousContainer !== event.container) {
+      const id = Number(event.item.element.nativeElement.id.slice(17));
+      this.ActivePermissions.forEach((item, i) => {
+        if (item.PermissionId === id) {
+          this.auth.removePermissionsFromAuthId(this.additional['AuthId'], [id]).then(() => {
+            this.ActivePermissions.splice(i, 1);
+            this.AllPermissions.forEach(permission => {
+              if (permission.PermissionId === item.PermissionId) {
+                this.AvailablePermissions.push(permission);
+                this.AvailablePermissions.sort((a, b) => {
+                  if (a.PermissionId > b.PermissionId) {
+                    return 1;
+                  }
+                  if (a.PermissionId < b.PermissionId) {
+                    return -1;
+                  }
+                });
+              }
+            });
+          });
+        }
+      });
+    }
+  }
+
+  addPermission(event: CdkDragDrop<Permission[]>) {
+    if (event.previousContainer !== event.container) {
+      const id = Number(event.item.element.nativeElement.id);
+      this.AvailablePermissions.forEach((item, i) => {
+        if (item.PermissionId === id) {
+          console.log(id);
+          this.auth.assignPermissionsToAuthId(this.additional['AuthId'], [id]).then(() => {
+            this.ActivePermissions.push(item);
+            this.ActivePermissions.sort((a, b) => {
+              if (a.PermissionId > b.PermissionId) {
+                return 1;
+              }
+              if (a.PermissionId < b.PermissionId) {
+                return -1;
+              }
+            });
+            this.AvailablePermissions.splice(i, 1);
+          });
+        }
+      });
+    }
   }
 
   removeTerminal(event: CdkDragDrop<Terminal[]>) {

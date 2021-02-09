@@ -978,68 +978,81 @@
   </div>
 </div>
 
-<div *ngIf="type === 'RolePermissions'" class="form" style="margin: 0 10px">
+<div *ngIf="type === 'EntityRoles'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
   <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
-  </h2>
-  <h3>Roles:</h3>
-  <div *ngFor="let role of Roles">{{role.Name}}</div>
-  <h3>Permissions:</h3>
-  <div *ngFor="let permission of Permissions">{{permission.Name}}</div>
-  <!--  <mat-form-field appearance="fill" class="field" color="accent"-->
-  <!--                  style="width: 100%; background: #424242; position: sticky; top: 35px; z-index: 1">-->
-  <!--    <mat-label>Search</mat-label>-->
-  <!--    <label for="searchPermission"></label>-->
-  <!--    <mat-icon matPrefix>search</mat-icon>-->
-  <!--    <input (keyup)="applyFilter($event, 'permission')"-->
-  <!--           [disabled]="permissionDataSource.data.length <= 0"-->
-  <!--           autocapitalize="off"-->
-  <!--           autocomplete="search"-->
-  <!--           id="searchPermission"-->
-  <!--           matInput>-->
-  <!--  </mat-form-field>-->
-  <!--  <table [dataSource]="permissionDataSource" mat-table style="width: 100%" class="dialog-table">-->
-  <!--    &lt;!&ndash; Checkbox Column &ndash;&gt;-->
-  <!--    <ng-container matColumnDef="Select">-->
-  <!--      <th *matHeaderCellDef mat-header-cell>-->
-  <!--        <mat-checkbox (change)="$event ? masterToggle(permissionDataSource) : null"-->
-  <!--                      [aria-label]="checkboxLabel(permissionDataSource)"-->
-  <!--                      [checked]="selection.hasValue() && isAllSelected(permissionDataSource)"-->
-  <!--                      [indeterminate]="selection.hasValue() && !isAllSelected(permissionDataSource)">-->
-  <!--        </mat-checkbox>-->
-  <!--      </th>-->
-  <!--      <td *matCellDef="let element" mat-cell>-->
-  <!--        <mat-checkbox (change)="$event ? selection.toggle(element) : null"-->
-  <!--                      (click)="$event.stopPropagation()"-->
-  <!--                      [aria-label]="checkboxLabel(permissionDataSource, element)"-->
-  <!--                      [checked]="element['Selected']? element['Selected'] : selection.isSelected(element)"-->
-  <!--                      [disabled]="element['Disabled']">-->
-  <!--        </mat-checkbox>-->
-  <!--      </td>-->
-  <!--    </ng-container>-->
-  <!--    &lt;!&ndash; PermissionId Column &ndash;&gt;-->
-  <!--    <ng-container matColumnDef="PermissionId">-->
-  <!--      <th *matHeaderCellDef mat-header-cell>Permission Id</th>-->
-  <!--      <td *matCellDef="let element" mat-cell> {{element['PermissionId']}} </td>-->
-  <!--    </ng-container>-->
-  <!--    &lt;!&ndash; Name Column &ndash;&gt;-->
-  <!--    <ng-container matColumnDef="Name">-->
-  <!--      <th *matHeaderCellDef mat-header-cell>Name</th>-->
-  <!--      <td *matCellDef="let element" mat-cell matTooltip="Description: {{element['Description']}}"-->
-  <!--          matTooltipClass="full-content-tooltip primary-tooltip"-->
-  <!--          matTooltipPosition="right"> {{element['Description']}} </td>-->
-  <!--    </ng-container>-->
-  <!--    <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>-->
-  <!--    <tr *matRowDef="let row; columns: displayedColumns;" mat-row-->
-  <!--        (click)="!row['Disabled'] ? selection.toggle(row) : null"></tr>-->
-  <!--  </table>-->
-  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="submit()" mat-button [disabled]="selection.selected.length <= 0">Submit
-      <mat-icon>arrow_forward</mat-icon>
-    </button>
+    <span style="padding: 0 14px;">{{subtitle}}</span>
+  </h2>
+  <div class="drag-drop-container">
+    <h2 class="drag-drop-container-title">Available Roles</h2>
+    <div
+      cdkDropList
+      [cdkDropListData]="AvailableRoles"
+      class="list"
+      (cdkDropListDropped)="removeRole($event)">
+      <div class="box" *ngFor="let item of AvailableRoles" cdkDrag id="{{item.RoleId}}">
+        <span>{{item.RoleId}} - {{item.Name}}</span>
+        <span>{{item.Description}}</span>
+      </div>
+    </div>
+  </div>
+  <div class="drag-drop-container">
+    <h2 class="drag-drop-container-title">Active Roles</h2>
+    <div
+      cdkDropList
+      [cdkDropListData]="ActiveRoles"
+      class="list"
+      (cdkDropListDropped)="addRole($event)">
+      <div class="box" *ngFor="let item of ActiveRoles" cdkDrag id="ActiveRole_{{item.RoleId}}">
+        <span>{{item.RoleId}} - {{item.Name}}</span>
+        <span>{{item.Description}}</span>
+      </div>
+    </div>
+  </div>
+  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <button style="flex: 1; margin: 0" (click)="Submit = false;" [mat-dialog-close]="true"
+            mat-button>{{additional['Submit']}}</button>
+  </div>
+</div>
+
+<div *ngIf="type === 'EntityPermissions'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
+  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+    <span class="delimiter"></span>
+    <span style="padding: 0 14px;">{{subtitle}}</span>
+  </h2>
+  <div class="drag-drop-container">
+    <h2 class="drag-drop-container-title">Available Permissions</h2>
+    <div
+      cdkDropList
+      [cdkDropListData]="AvailablePermissions"
+      class="list"
+      (cdkDropListDropped)="removePermission($event)">
+      <div class="box" *ngFor="let item of AvailablePermissions" cdkDrag id="{{item.PermissionId}}">
+        <span>{{item.PermissionId}} - {{item.Name}}</span>
+        <span>{{item.Description}}</span>
+      </div>
+    </div>
+  </div>
+  <div class="drag-drop-container">
+    <h2 class="drag-drop-container-title">Active Permissions</h2>
+    <div
+      cdkDropList
+      [cdkDropListData]="ActivePermissions"
+      class="list"
+      (cdkDropListDropped)="addPermission($event)">
+      <div class="box" *ngFor="let item of ActivePermissions" cdkDrag id="ActivePermission_{{item.PermissionId}}">
+        <span>{{item.PermissionId}} - {{item.Name}}</span>
+        <span>{{item.Description}}</span>
+      </div>
+    </div>
+  </div>
+  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <button style="flex: 1; margin: 0" (click)="Submit = false;" [mat-dialog-close]="true"
+            mat-button>{{additional['Submit']}}</button>
   </div>
 </div>
 
