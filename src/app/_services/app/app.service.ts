@@ -63,6 +63,7 @@ export class AppService implements OnDestroy {
     error: 'padding: 0 .5rem; background: red; font: 2em/1 Arial; color: black;'
   };
 
+  isLoaded: boolean;
   wrapper: MatDrawerContainer;
   collapsedMenu: boolean;
   MenuActive: string;

@@ -12,7 +12,7 @@
              matInput>
     </mat-form-field>
     <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search by </mat-label>
+      <mat-label>Search by</mat-label>
       <mat-select [(ngModel)]="FilterBy">
         <mat-option value="Name">Name</mat-option>
         <mat-option value="MercId">MercId</mat-option>
@@ -117,16 +117,16 @@
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     (click)="$event.stopPropagation(); addSetting(node)">
               <mat-icon>
-                bookmark_add
+                settings_suggest
               </mat-icon>
             </button>
           </div>
           <!--endregion-->
           <!--region Setting-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Setting'">
-            <button mat-icon-button disabled  style="color: #0086e9">
+          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Setting'" (click)="getRates(node)">
+            <button mat-icon-button>
               <mat-icon>
-                bookmark_added
+                manage_accounts
               </mat-icon>
             </button>
             <span>{{node['SettingId']}}</span>
@@ -141,11 +141,6 @@
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
-            <button mat-icon-button disabled>
-              <mat-icon>
-                eco
-              </mat-icon>
-            </button>
             <section style="margin: 10px;">
               <mat-slide-toggle (toggleChange)="settingChangeActivity(node)" (click)="$event.stopPropagation();"
                                 [(ngModel)]="node['Enabled']"
@@ -154,6 +149,49 @@
                                 color="accent">
               </mat-slide-toggle>
             </section>
+          </div>
+          <!--endregion-->
+          <!--region Rate-->
+          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Rate'">
+            <button mat-icon-button disabled style="color: #0086e9">
+              <mat-icon>
+                eco
+              </mat-icon>
+            </button>
+            <span style="width: 150px">{{node['FeeName']}}</span>
+            <span *ngIf="node['Context']" style="font-family: monospace; white-space: pre; margin: 0 10px;">
+              <span *ngIf="node['Context']['Rate']"
+                    style="margin: 0 10px;">Rate: {{node['Context']['Rate']}}</span>
+              <span *ngIf="node['Context']['FixRate']"
+                    style="margin: 0 10px;">Fix Rate: {{node['Context']['FixRate']}}</span>
+              <span *ngIf="node['Context']['FixSum']"
+                    style="margin: 0 10px;">Fix Sum: {{node['Context']['FixSum']}}</span>
+              <span *ngIf="node['Context']['MaxSum']"
+                    style="margin: 0 10px;">Max Sum: {{node['Context']['MaxSum']}}</span>
+              <span *ngIf="node['Context']['MinSum']"
+                    style="margin: 0 10px;">Min Sum: {{node['Context']['MinSum']}}</span>
+            </span>
+            <span class="delimiter"></span>
+            <span *ngIf="node['DateBegin']" style="margin-right: 10px;">Date Begin: {{node['DateBegin']}}</span>
+            <!--            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)" disabled-->
+            <!--                    mat-icon-button-->
+            <!--                    matTooltip="Edit"-->
+            <!--                    matTooltipClass="full-content-tooltip primary-tooltip">-->
+            <!--              <mat-icon>border_color</mat-icon>-->
+            <!--            </button>-->
+            <!--            <button mat-icon-button (click)="getRates(node)">-->
+            <!--              <mat-icon>-->
+            <!--                eco-->
+            <!--              </mat-icon>-->
+            <!--            </button>-->
+            <!--            <section style="margin: 10px;">-->
+            <!--              <mat-slide-toggle (toggleChange)="settingChangeActivity(node)" (click)="$event.stopPropagation();"-->
+            <!--                                [(ngModel)]="node['Enabled']"-->
+            <!--                                [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"-->
+            <!--                                matTooltipClass="full-content-tooltip primary-tooltip"-->
+            <!--                                color="accent">-->
+            <!--              </mat-slide-toggle>-->
+            <!--            </section>-->
           </div>
           <!--endregion-->
           <!--region Operator-->
@@ -296,9 +334,38 @@
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     (click)="$event.stopPropagation(); addSetting(node)">
               <mat-icon>
-                bookmark_add
+                settings_suggest
               </mat-icon>
             </button>
+          </div>
+          <!--endregion-->
+          <!--region Setting-->
+          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Setting'" (click)="getRates(node)">
+            <button mat-icon-button>
+              <mat-icon>
+                {{treeControl.isExpanded(node) ? 'expand_more' : 'manage_accounts'}}
+              </mat-icon>
+            </button>
+            <span>{{node['SettingId']}}</span>
+            &nbsp;-&nbsp;
+            <span>{{node['Name']}} {{node['Surname']}}&nbsp;</span>
+            <span *ngIf="node['Description']">({{node['Description']}})</span>
+            <span class="delimiter"></span>
+            <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
+            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)" disabled
+                    mat-icon-button
+                    matTooltip="Edit"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>border_color</mat-icon>
+            </button>
+            <section style="margin: 10px;">
+              <mat-slide-toggle (toggleChange)="settingChangeActivity(node)" (click)="$event.stopPropagation();"
+                                [(ngModel)]="node['Enabled']"
+                                [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                color="accent">
+              </mat-slide-toggle>
+            </section>
           </div>
           <!--endregion-->
           <!--region Folder-->

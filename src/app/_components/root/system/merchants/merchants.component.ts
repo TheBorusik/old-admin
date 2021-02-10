@@ -321,6 +321,29 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  getRates(node) {
+    if (!this.treeControl.isExpanded(node)) {
+      this.app.isLoaded = true;
+      this.admin.getRates(node.SettingId).then(rates => {
+        if (rates.length > 0) {
+          rates.forEach(rate => {
+            rate['Entity'] = 'Rate';
+            rate.DateBegin = new Date(rate.DateBegin).toLocaleString();
+          });
+          node['Children'] = rates;
+        } else {
+          node['Children'] = [{
+            FeeName: 'Rates Not Found',
+            Entity: 'Rate'
+          }];
+        }
+        this.updateTree();
+        this.treeControl.expand(node);
+        this.app.isLoaded = false;
+      });
+    }
+  }
+
   addMerchant() {
     const dialog = this.app.dialogue('Merchant', 'add_circle',
       'Create Merchant', null, null, {
@@ -408,7 +431,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   addSetting(node) {
     this.admin.getSettingRelatedData(node.MercId).then(relatedData => {
-      const dialog = this.app.dialogue('Settings', 'add_circle',
+      const dialog = this.app.dialogue('Settings', 'settings_suggest',
         'Create Setting', null, null, {
           edit: false,
           width: '40%',

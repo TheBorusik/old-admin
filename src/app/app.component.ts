@@ -1,5 +1,6 @@
 import {Component} from '@angular/core';
 import {version} from 'package.json';
+import {AppService} from './_services/app/app.service';
 
 @Component({
   selector: 'app-root',
@@ -10,7 +11,7 @@ export class AppComponent {
   title = 'BroAdmin';
   version = version;
 
-  constructor() {
+  constructor(public app: AppService) {
   }
 
 }

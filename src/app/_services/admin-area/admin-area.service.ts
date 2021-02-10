@@ -684,6 +684,32 @@ export class AdminAreaService {
     });
   }
 
+  // Получить список комиссий
+  getRates(SettingId: number): Promise<any> {
+    const GetRates = new Request();
+    GetRates.CorrelationId = 'GetRates_' + ((Math.random() * (999)).toString());
+    GetRates.Payload.Type = 'Rates.GetBySetting';
+    GetRates.Payload.Payload = {SettingId};
+    this.ws.sendMessage(GetRates, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetRates.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Rates);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
   // endregion
 
   // region Operators
