@@ -97,15 +97,11 @@ export interface AuthSetting {
   SettingId: number;
   Name: string;
   AuthId: number;
-  TerminalId: number;
+  TerminalAccessId: number;
   Mps: string;
   Channel: string;
   OperType: string;
   Currency: string;
-  Account: string;
-  OnlineEcomEnabled: boolean;
-  OnlineP2PEnabled: boolean;
-  OnlineDirectEnabled: boolean;
   AdditionalData: string;
   Enabled: boolean;
   Created: string;
@@ -618,13 +614,13 @@ export class AdminAreaService {
   }
 
   // Создать новую настройку
-  createSetting(UserSetting): Promise<AuthSetting> {
+  createSetting(UserSetting): Promise<any> {
     const AddSetting = new Request();
     AddSetting.CorrelationId = 'AddSetting_' + ((Math.random() * (999)).toString());
     AddSetting.Payload.Type = 'Settings.Add';
     AddSetting.Payload.Payload = UserSetting;
     this.ws.sendMessage(AddSetting, true);
-    return new Promise<AuthSetting>((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === AddSetting.CorrelationId) {
           if (result.Type === 'Response') {

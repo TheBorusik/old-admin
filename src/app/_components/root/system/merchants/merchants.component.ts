@@ -452,19 +452,28 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
               Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
               FeeName: dialog.componentInstance.Settings.get('FeeName').value,
               Context: {
-                Rate: dialog.componentInstance.Settings.get('Rate').value,
-                FixRate: dialog.componentInstance.Settings.get('FixRate').value,
-                FixSum: dialog.componentInstance.Settings.get('FixSum').value,
-                MaxSum: dialog.componentInstance.Settings.get('MaxSum').value,
-                MinSum: dialog.componentInstance.Settings.get('MinSum').value,
+                Rate: Number(dialog.componentInstance.Settings.get('Rate').value),
+                FixRate: Number(dialog.componentInstance.Settings.get('FixRate').value),
+                FixSum: Number(dialog.componentInstance.Settings.get('FixSum').value),
+                MaxSum: Number(dialog.componentInstance.Settings.get('MaxSum').value),
+                MinSum: Number(dialog.componentInstance.Settings.get('MinSum').value)
               }
             }]
           };
           this.admin.createSetting(NewSetting).then(resolve => {
-            resolve.Created = new Date(resolve.Created).toLocaleString();
-            resolve.Updated = new Date(resolve.Updated).toLocaleString();
-            resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
-            node.Children.push(resolve);
+            const setting = {
+              SettingId: resolve.Setting.SettingId,
+              Name: resolve.Setting.Name,
+              AuthId: resolve.Setting.AuthId,
+              TerminalAccessId: resolve.Setting.TerminalAccessId,
+              Mps: resolve.Setting.Mps,
+              Channel: resolve.Setting.Channel,
+              OperType: resolve.Setting.OperType,
+              Updated: new Date(resolve.Setting.Updated).toLocaleString(),
+              Entity: 'Setting',
+              Enabled: resolve.Setting.Enabled,
+            };
+            node.Children.push(setting);
             this.updateTree();
           }).catch(reject => {
             this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
