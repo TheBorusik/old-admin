@@ -371,17 +371,17 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           resolve.Merchant.Updated = new Date(resolve.Merchant.Updated).toLocaleString();
           resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
           resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
-          resolve.Merchant['Type'] = 'Merchant';
-          resolve.Operator['Type'] = 'Operator';
+          resolve.Merchant['Entity'] = 'Merchant';
+          resolve.Operator['Entity'] = 'Operator';
           resolve.Merchant['Children'] = [
             {
               Name: 'Auth',
-              Type: 'Folder',
+              Entity: 'Folder',
               Children: []
             },
             {
               Name: 'Operators',
-              Type: 'Folder',
+              Entity: 'Folder',
               Children: [resolve.Operator]
             }
           ];
@@ -393,6 +393,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         });
       }
     });
+  }
+
+  addTest(merc) {
+    this.treeDataSource.data.push(merc);
+    this.updateTree();
   }
 
   addAuth(node) {
@@ -485,20 +490,9 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             }]
           };
           this.admin.createSetting(NewSetting).then(resolve => {
-            const setting = {
-              SettingId: resolve.Setting.SettingId,
-              Name: resolve.Setting.Name,
-              AuthId: resolve.Setting.AuthId,
-              TerminalAccessId: resolve.Setting.TerminalAccessId,
-              Gate: resolve.Setting.Gate,
-              Mps: resolve.Setting.Mps,
-              Channel: resolve.Setting.Channel,
-              OperType: resolve.Setting.OperType,
-              Updated: new Date(resolve.Setting.Updated).toLocaleString(),
-              Entity: 'Setting',
-              Enabled: resolve.Setting.Enabled,
-            };
-            node.Children.push(setting);
+            resolve.Setting.Updated = new Date(resolve.Setting.Updated).toLocaleString();
+            resolve.Setting['Entity'] = 'Setting';
+            node.Children.push(resolve.Setting);
             this.updateTree();
           }).catch(reject => {
             this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
@@ -533,7 +527,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           resolve.Operator.Created = new Date(resolve.Operator.Created).toLocaleString();
           resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
           resolve.Operator.AdditionalData = JSON.stringify(resolve.Operator.AdditionalData, null, 2);
-          resolve.Operator['Type'] = 'Operator';
+          resolve.Operator['Entity'] = 'Operator';
           node.Children.push(resolve.Operator);
           this.updateTree();
         }).catch(reject => {
@@ -541,6 +535,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         });
       }
     });
+  }
+
+  addRate(node) {
+    console.log(node);
   }
 
   updateMerchant(Merchant: Merchant) {
@@ -635,6 +633,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   updateSetting(Setting: AuthSetting) {
     console.log(Setting);
+
   }
 
   updateOperator(Operator: Operator) {
@@ -729,6 +728,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     Merchant['Children'].forEach(item => {
       item['MercId'] = Merchant.MercId;
     });
+  }
+
+  deleteRate(node) {
+    console.log(node);
   }
 
   updateTree() {

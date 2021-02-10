@@ -131,8 +131,8 @@
                 manage_accounts
               </mat-icon>
             </button>
-            <span style="min-width: 150px">{{node['SettingId']}} - {{node['Name']}}</span>
-            <span style="font-family: monospace; white-space: pre; margin: 0 10px;">
+            <span style="flex: 1;">{{node['SettingId']}} - {{node['Name']}}</span>
+            <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
               <span *ngIf="node['Gate']"
                     style="margin: 0 10px;">{{node['Gate']}}</span>
               <span *ngIf="node['OperType']"
@@ -146,7 +146,7 @@
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
-            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)" disabled
+            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
@@ -160,6 +160,13 @@
                                 color="accent">
               </mat-slide-toggle>
             </section>
+            <button class="add-button" disabled
+                    mat-icon-button
+                    matTooltip="Create New Rate"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    (click)="$event.stopPropagation(); addRate(node)">
+              <mat-icon svgIcon="add_eco"></mat-icon>
+            </button>
           </div>
           <!--endregion-->
           <!--region Rate-->
@@ -169,8 +176,8 @@
                 eco
               </mat-icon>
             </button>
-            <span style="min-width: 150px">{{node['FeeName']}}</span>
-            <span *ngIf="node['Context']" style="font-family: monospace; white-space: pre; margin: 0 10px;">
+            <span style="flex: 1;">{{node['FeeName']}}</span>
+            <span *ngIf="node['Context']" style="flex: 4; font-family: monospace; white-space: pre; margin: 0 10px;">
               <span *ngIf="node['Context']['Rate']"
                     style="margin: 0 10px;">Rate: {{node['Context']['Rate']}}</span>
               <span *ngIf="node['Context']['FixRate']"
@@ -184,12 +191,13 @@
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['DateBegin']" style="margin-right: 10px;">Date Begin: {{node['DateBegin']}}</span>
-            <!--            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)" disabled-->
-            <!--                    mat-icon-button-->
-            <!--                    matTooltip="Edit"-->
-            <!--                    matTooltipClass="full-content-tooltip primary-tooltip">-->
-            <!--              <mat-icon>border_color</mat-icon>-->
-            <!--            </button>-->
+            <button color="warn" (click)="$event.stopPropagation(); deleteRate(node)" disabled
+                    mat-icon-button
+                    matTooltip="Delete Rate"
+                    matTooltipPosition="before"
+                    matTooltipClass="full-content-tooltip warn-tooltip">
+              <mat-icon>delete_forever</mat-icon>
+            </button>
             <!--            <button mat-icon-button (click)="getRates(node)">-->
             <!--              <mat-icon>-->
             <!--                eco-->
@@ -261,20 +269,13 @@
                 {{treeControl.isExpanded(node) ? 'assignment_returned' : 'assignment_ind'}}
               </mat-icon>
             </button>
-            <span>{{node['MercId']}}</span>
-            &nbsp;-&nbsp;
-            <span style="min-width: 150px">{{node['Name']}}
-              <span *ngIf="node['CompanyEng'] || node['Company']">
-                ({{node['CompanyEng'] ? node['CompanyEng'] : node['Company']}})</span>
-            </span>
-            <span style="font-family: monospace; white-space: pre; margin: 0 10px;">
+            <span style="flex: 1;">{{node['MercId']}} - {{node['Name']}} <span *ngIf="node['CompanyEng'] || node['Company']">({{node['CompanyEng'] ? node['CompanyEng'] : node['Company']}})</span></span>
+            <span style="flex: 1; font-family: monospace; white-space: pre; margin: 0 10px;">
               <span *ngIf="node['Phone']"
                     style="margin: 0 10px;">Phone: {{node['Phone']}}</span>
               <span *ngIf="node['Email']"
                     style="margin: 0 10px;">Email: {{node['Email']}}</span>
             </span>
-
-
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button color="primary" (click)="$event.stopPropagation(); updateMerchant(node)"
@@ -365,8 +366,8 @@
                 {{treeControl.isExpanded(node) ? 'expand_more' : 'manage_accounts'}}
               </mat-icon>
             </button>
-            <span style="min-width: 150px">{{node['SettingId']}} - {{node['Name']}}</span>
-            <span style="font-family: monospace; white-space: pre; margin: 0 10px;">
+            <span style="flex: 1;">{{node['SettingId']}} - {{node['Name']}}</span>
+            <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
               <span *ngIf="node['Gate']"
                     style="margin: 0 10px;">{{node['Gate']}}</span>
               <span *ngIf="node['OperType']"
@@ -380,7 +381,7 @@
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
-            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)" disabled
+            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
@@ -394,6 +395,13 @@
                                 color="accent">
               </mat-slide-toggle>
             </section>
+            <button class="add-button" disabled
+                    mat-icon-button
+                    matTooltip="Create New Rate"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    (click)="$event.stopPropagation(); addRate(node)">
+              <mat-icon svgIcon="add_eco"></mat-icon>
+            </button>
           </div>
           <!--endregion-->
           <!--region Folder-->
