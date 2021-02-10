@@ -48,6 +48,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   ChannelTypes: string[] = [];
   PaymentsSystems: string[] = [];
   TransactionTypes: string[] = [];
+  FeeTypes: string[] = [];
   Gate: string[];
   Currency: string[];
 
@@ -154,7 +155,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Channel: ['', Validators.required],
           Gate: ['', Validators.required],
           OperType: ['', Validators.required],
-          Currency: ['', Validators.required]
+          Currency: ['', Validators.required],
+          FeeName: ['', Validators.required],
+          Rate: ['', Validators.required],
+          FixRate: ['', Validators.required],
+          FixSum: [''],
+          MaxSum: [''],
+          MinSum: ['']
         });
         break;
       }
@@ -248,6 +255,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Account': {
         if (!this.Account.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Settings': {
+        if (!this.Settings.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
@@ -519,4 +533,62 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       Terminal = result;
     });
   }
+
+  selectValue(Type, Event) {
+    if (Type === 'Currency') {
+      const TerminalAccessId = this.Settings.get('TerminalAccessId').value;
+      const Gate = this.Settings.get('Gate').value;
+      this.TerminalsAccess.forEach(terminal => {
+        if (terminal.TerminalAccessId === TerminalAccessId) {
+          if (terminal.Currency !== Event.value) {
+            this.Settings.get('TerminalAccessId').setValue('');
+          }
+        }
+      });
+      this.TerminalsAccess = this.AvailableTerminals.filter(terminal => terminal['Currency'].toString().toLowerCase().includes(Event.value.toLowerCase()));
+      this.TerminalsAccess = this.TerminalsAccess.filter(terminal => terminal['Gate'].toString().toLowerCase().includes(Gate.toLowerCase()));
+    }
+    if (Type === 'Gate') {
+      const TerminalAccessId = this.Settings.get('TerminalAccessId').value;
+      const Currency = this.Settings.get('Currency').value;
+      this.TerminalsAccess.forEach(terminal => {
+        if (terminal.TerminalAccessId === TerminalAccessId) {
+          if (terminal.Gate !== Event.value) {
+            this.Settings.get('TerminalAccessId').setValue('');
+          }
+        }
+      });
+      this.TerminalsAccess = this.AvailableTerminals.filter(terminal => terminal['Gate'].toString().toLowerCase().includes(Event.value.toLowerCase()));
+      this.TerminalsAccess = this.TerminalsAccess.filter(terminal => terminal['Currency'].toString().toLowerCase().includes(Currency.toLowerCase()));
+    }
+    if (Type === 'Terminal') {
+      const TerminalAccessId = this.Settings.get('TerminalAccessId').value;
+      if (TerminalAccessId) {
+        this.TerminalsAccess.forEach(terminal => {
+          if (terminal.TerminalAccessId === TerminalAccessId) {
+            this.Settings.get('Gate').setValue(terminal.Gate);
+            this.Settings.get('Currency').setValue(terminal.Currency);
+          }
+        });
+        this.TerminalsAccess = this.AvailableTerminals.filter(terminal => terminal['Gate'].toString().toLowerCase().includes(this.Settings.get('Gate').value.toLowerCase()));
+        this.TerminalsAccess = this.TerminalsAccess.filter(terminal => terminal['Currency'].toString().toLowerCase().includes(this.Settings.get('Currency').value.toLowerCase()));
+      } else {
+        this.Settings.get('TerminalAccessId').setValue('');
+        this.Settings.get('Gate').setValue('');
+        this.Settings.get('Currency').setValue('');
+        this.TerminalsAccess = this.AvailableTerminals;
+      }
+    }
+    this.Gate = [];
+    this.Currency = [];
+    this.TerminalsAccess.forEach((terminal: Terminal) => {
+      if (this.Gate.indexOf(terminal.Gate) === -1) {
+        this.Gate.push(terminal.Gate);
+      }
+      if (this.Currency.indexOf(terminal.Currency) === -1) {
+        this.Currency.push(terminal.Currency);
+      }
+    });
+  }
+
 }

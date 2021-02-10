@@ -800,8 +800,8 @@
   </div>
 </form>
 
-<form *ngIf="type === 'Settings'" [formGroup]="Settings" class="form">
-  <h2 class="form-title">
+<form *ngIf="type === 'Settings'" [formGroup]="Settings" class="form" style="height: calc(100% - 20px);">
+  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
@@ -888,7 +888,8 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Currency</mat-label>
-      <mat-select formControlName="Currency" id="SettingCurrency">
+      <mat-select formControlName="Currency" id="SettingCurrency" (selectionChange)="selectValue('Currency', $event)">
+        <mat-option value="">- - -</mat-option>
         <mat-option *ngFor="let currency of Currency" [value]="currency">{{currency}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Settings.get('Currency').hasError('required')">
@@ -901,7 +902,8 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Gate</mat-label>
-      <mat-select formControlName="Gate" id="SettingGate">
+      <mat-select formControlName="Gate" id="SettingGate" (selectionChange)="selectValue('Gate', $event)">
+        <mat-option value="">- - -</mat-option>
         <mat-option *ngFor="let gate of Gate" [value]="gate">{{gate}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Settings.get('Gate').hasError('required')">
@@ -914,7 +916,9 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Terminal Access ID</mat-label>
-      <mat-select formControlName="TerminalAccessId" id="TerminalAccessId">
+      <mat-select formControlName="TerminalAccessId" id="TerminalAccessId"
+                  (selectionChange)="selectValue('Terminal', $event)">
+        <mat-option value="">- - -</mat-option>
         <mat-option *ngFor="let terminal of TerminalsAccess" [value]="terminal.TerminalAccessId">
           {{terminal.TerminalAccessId}} - {{terminal.Account}} {{terminal.Gate}}
         </mat-option>
@@ -927,23 +931,109 @@
       </mat-error>
     </mat-form-field>
   </div>
-<!--  <span class="code-title">-->
-<!--      Additional Data:-->
-<!--    </span>-->
-<!--  <div class="code-mirror">-->
-<!--    <ngx-codemirror #AdditionalData-->
-<!--                    [options]="{-->
-<!--                      theme: 'material',-->
-<!--                      mode: {name: 'javascript', jsonld: true},-->
-<!--                      autoCloseBrackets: true,-->
-<!--                      lineNumbers: true,-->
-<!--                      lineWrapping: true,-->
-<!--                      matchBrackets: true,-->
-<!--                      readOnly: false-->
-<!--                    }">-->
-<!--    </ngx-codemirror>-->
-<!--  </div>-->
-  <div class="form-action">
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Fee Type</mat-label>
+      <mat-select formControlName="FeeName">
+        <mat-option *ngFor="let FeeType of FeeTypes" [value]="FeeType">{{FeeType}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Settings.get('FeeName').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('FeeName').hasError('invalid')">
+        {{Settings.get('FeeName').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Rate</mat-label>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               formControlName="Rate"
+               matInput>
+      </label>
+      <mat-error *ngIf="Settings.get('Rate').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('Rate').hasError('invalid')">
+        {{Settings.get('Rate').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Fix Rate</mat-label>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               formControlName="FixRate"
+               matInput>
+      </label>
+      <mat-error *ngIf="Settings.get('FixRate').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('FixRate').hasError('invalid')">
+        {{Settings.get('FixRate').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Fix Sum</mat-label>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               formControlName="FixSum"
+               matInput>
+      </label>
+      <mat-error *ngIf="Settings.get('FixSum').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('FixSum').hasError('invalid')">
+        {{Settings.get('FixSum').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Min Sum</mat-label>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               formControlName="MinSum"
+               matInput>
+      </label>
+      <mat-error *ngIf="Settings.get('MinSum').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('MinSum').hasError('invalid')">
+        {{Settings.get('MinSum').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Max Sum</mat-label>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               formControlName="MaxSum"
+               matInput>
+      </label>
+      <mat-error *ngIf="Settings.get('MaxSum').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Settings.get('MaxSum').hasError('invalid')">
+        {{Settings.get('MaxSum').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}

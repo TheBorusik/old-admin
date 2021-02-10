@@ -112,6 +112,19 @@ export interface AuthSetting {
   Updated: string;
 }
 
+export interface Rate {
+  FeeName: string;
+  DateBegin: string;
+  Context: {
+    Rate: string;
+    FixRate: string;
+    MinSum: string;
+    MaxSum: string;
+    FixSum: string;
+  },
+  Processor: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -605,12 +618,27 @@ export class AdminAreaService {
   }
 
   // Создать новую настройку
-  createSetting(UserSetting: AuthSetting): Promise<AuthSetting> {
+  createSetting(UserSetting): Promise<AuthSetting> {
+    const AddSetting = new Request();
+    AddSetting.CorrelationId = 'AddSetting_' + ((Math.random() * (999)).toString());
+    AddSetting.Payload.Type = 'Settings.Add';
+    AddSetting.Payload.Payload = UserSetting;
+    this.ws.sendMessage(AddSetting, true);
     return new Promise<AuthSetting>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Add', UserSetting).then(result => {
-        resolve(result.Result.Setting);
-      }).catch(error => {
-        reject(error);
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddSetting.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code);
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
   }

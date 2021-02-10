@@ -412,13 +412,16 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         'Create Setting', null, null, {
           edit: false,
           width: '40%',
+          maxHeight: '600px',
           Submit: 'Create'
         });
       dialog.afterOpened().subscribe(() => {
         dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
         dialog.componentInstance.PaymentsSystems = relatedData.PaymentsSysytems;
         dialog.componentInstance.TransactionTypes = relatedData.TransactionTypes;
+        dialog.componentInstance.FeeTypes = relatedData.FeeTypes;
         dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
+        dialog.componentInstance.AvailableTerminals = relatedData.TerminalAccesses;
         let Gate = [];
         let Currency = [];
         relatedData.TerminalAccesses.forEach((terminal: Terminal) => {
@@ -439,17 +442,24 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           const NewSetting = {
             Name: dialog.componentInstance.Settings.get('Name').value,
             AuthId: dialog.componentInstance.Settings.get('AuthId').value,
-            TerminalId: dialog.componentInstance.Settings.get('TerminalId').value,
             Mps: dialog.componentInstance.Settings.get('Mps').value,
             Channel: dialog.componentInstance.Settings.get('Channel').value,
             OperType: dialog.componentInstance.Settings.get('OperType').value,
             Currency: dialog.componentInstance.Settings.get('Currency').value,
-            Account: dialog.componentInstance.Settings.get('Account').value,
-            // OnlineEcomEnabled: dialog.componentInstance.Settings.get('OnlineEcomEnabled').value,
-            // OnlineP2PEnabled: dialog.componentInstance.Settings.get('OnlineP2PEnabled').value,
-            // OnlineDirectEnabled: dialog.componentInstance.Settings.get('OnlineDirectEnabled').value,
-            AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
-          } as AuthSetting;
+            TerminalAccessId: dialog.componentInstance.Settings.get('TerminalAccessId').value,
+            Rates: [{
+              DateBegin: new Date().toJSON(),
+              Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
+              FeeName: dialog.componentInstance.Settings.get('FeeName').value,
+              Context: {
+                Rate: dialog.componentInstance.Settings.get('Rate').value,
+                FixRate: dialog.componentInstance.Settings.get('FixRate').value,
+                FixSum: dialog.componentInstance.Settings.get('FixSum').value,
+                MaxSum: dialog.componentInstance.Settings.get('MaxSum').value,
+                MinSum: dialog.componentInstance.Settings.get('MinSum').value,
+              }
+            }]
+          };
           this.admin.createSetting(NewSetting).then(resolve => {
             resolve.Created = new Date(resolve.Created).toLocaleString();
             resolve.Updated = new Date(resolve.Updated).toLocaleString();
