@@ -16,7 +16,7 @@ export class AppComponent {
   constructor(private matIconRegistry: MatIconRegistry, private domSanitizer: DomSanitizer, public app: AppService) {
     this.matIconRegistry.addSvgIcon(
       `add_eco`,
-      this.domSanitizer.bypassSecurityTrustResourceUrl('../assets/icons/add_eco.svg')
+      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/add_eco.svg')
     );
   }
 
