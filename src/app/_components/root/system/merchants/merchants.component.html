@@ -18,6 +18,8 @@
         <mat-option value="MercId">MercId</mat-option>
         <mat-option value="Company">Company</mat-option>
         <mat-option value="CompanyEng">CompanyEng</mat-option>
+        <mat-option value="Phone">Phone</mat-option>
+        <mat-option value="Email">Email</mat-option>
       </mat-select>
     </mat-form-field>
     <button (click)="this.app.exportAsExcelFile(treeDataSource.data, 'Merchants')"
@@ -131,8 +133,19 @@
             </button>
             <span>{{node['SettingId']}}</span>
             &nbsp;-&nbsp;
-            <span>{{node['Name']}} {{node['Surname']}}&nbsp;</span>
-            <span *ngIf="node['Description']">({{node['Description']}})</span>
+            <span style="min-width: 150px">{{node['Name']}}</span>
+            <span style="font-family: monospace; white-space: pre; margin: 0 10px;">
+              <span *ngIf="node['Gate']"
+                    style="margin: 0 10px;">Gate: {{node['Gate']}}</span>
+              <span *ngIf="node['Mps']"
+                    style="margin: 0 10px;">Mps: {{node['Mps']}}</span>
+              <span *ngIf="node['Channel']"
+                    style="margin: 0 10px;">Channel: {{node['Channel']}}</span>
+              <span *ngIf="node['OperType']"
+                    style="margin: 0 10px;">OperType: {{node['OperType']}}</span>
+              <span *ngIf="node['Currency']"
+                    style="margin: 0 10px;">Currency: {{node['Currency']}}</span>
+            </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)" disabled
@@ -158,7 +171,7 @@
                 eco
               </mat-icon>
             </button>
-            <span style="width: 150px">{{node['FeeName']}}</span>
+            <span style="min-width: 150px">{{node['FeeName']}}</span>
             <span *ngIf="node['Context']" style="font-family: monospace; white-space: pre; margin: 0 10px;">
               <span *ngIf="node['Context']['Rate']"
                     style="margin: 0 10px;">Rate: {{node['Context']['Rate']}}</span>
@@ -252,10 +265,18 @@
             </button>
             <span>{{node['MercId']}}</span>
             &nbsp;-&nbsp;
-            <span>{{node['Name']}}&nbsp;</span>
-            <span
-              *ngIf="node['CompanyEng'] || node['Company']">({{node['CompanyEng'] ? node['CompanyEng'] : node['Company']}}
-              )</span>
+            <span style="min-width: 150px">{{node['Name']}}
+              <span *ngIf="node['CompanyEng'] || node['Company']">
+                ({{node['CompanyEng'] ? node['CompanyEng'] : node['Company']}})</span>
+            </span>
+            <span style="font-family: monospace; white-space: pre; margin: 0 10px;">
+              <span *ngIf="node['Phone']"
+                    style="margin: 0 10px;">Phone: {{node['Phone']}}</span>
+              <span *ngIf="node['Email']"
+                    style="margin: 0 10px;">Email: {{node['Email']}}</span>
+            </span>
+
+
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button color="primary" (click)="$event.stopPropagation(); updateMerchant(node)"
@@ -348,8 +369,19 @@
             </button>
             <span>{{node['SettingId']}}</span>
             &nbsp;-&nbsp;
-            <span>{{node['Name']}} {{node['Surname']}}&nbsp;</span>
-            <span *ngIf="node['Description']">({{node['Description']}})</span>
+            <span style="min-width: 150px">{{node['Name']}}</span>
+            <span style="font-family: monospace; white-space: pre; margin: 0 10px;">
+              <span *ngIf="node['Gate']"
+                    style="margin: 0 10px;">Gate: {{node['Gate']}}</span>
+              <span *ngIf="node['Mps']"
+                    style="margin: 0 10px;">Mps: {{node['Mps']}}</span>
+              <span *ngIf="node['Channel']"
+                    style="margin: 0 10px;">Channel: {{node['Channel']}}</span>
+              <span *ngIf="node['OperType']"
+                    style="margin: 0 10px;">OperType: {{node['OperType']}}</span>
+              <span *ngIf="node['Currency']"
+                    style="margin: 0 10px;">Currency: {{node['Currency']}}</span>
+            </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)" disabled

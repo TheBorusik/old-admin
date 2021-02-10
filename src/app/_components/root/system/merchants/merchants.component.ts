@@ -469,6 +469,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             Channel: dialog.componentInstance.Settings.get('Channel').value,
             OperType: dialog.componentInstance.Settings.get('OperType').value,
             Currency: dialog.componentInstance.Settings.get('Currency').value,
+            Gate: dialog.componentInstance.Settings.get('Gate').value,
             TerminalAccessId: dialog.componentInstance.Settings.get('TerminalAccessId').value,
             Rates: [{
               DateBegin: new Date().toJSON(),
