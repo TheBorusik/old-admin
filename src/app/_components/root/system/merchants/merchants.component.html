@@ -148,7 +148,7 @@
             </button>
             <section style="margin: 10px;">
               <mat-slide-toggle (toggleChange)="settingChangeActivity(node)" (click)="$event.stopPropagation();"
-                                [(ngModel)]="node['Enabled']" disabled
+                                [(ngModel)]="node['Enabled']"
                                 [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"
                                 matTooltipClass="full-content-tooltip primary-tooltip"
                                 color="accent">

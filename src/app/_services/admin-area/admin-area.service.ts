@@ -97,11 +97,16 @@ export interface AuthSetting {
   SettingId: number;
   Name: string;
   AuthId: number;
+  TerminalId: number;
   TerminalAccessId: number;
   Mps: string;
   Channel: string;
   OperType: string;
   Currency: string;
+  Account: string;
+  OnlineEcomEnabled: boolean;
+  OnlineP2PEnabled: boolean;
+  OnlineDirectEnabled: boolean;
   AdditionalData: string;
   Enabled: boolean;
   Created: string;
