@@ -678,7 +678,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   settingChangeActivity(Setting: AuthSetting) {
     const enabled = Setting.Enabled;
-    this.admin.settingChangeActivity(Setting.AuthId).then(resolve => {
+    this.admin.settingChangeActivity(Setting.SettingId).then(resolve => {
       Setting.Enabled = resolve.Enabled;
     }).catch(reject => {
       Setting.Enabled = enabled;
