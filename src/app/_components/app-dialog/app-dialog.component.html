@@ -590,6 +590,44 @@
     </mat-error>
   </mat-form-field>
   <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Failed Url</mat-label>
+      <label for="FailedUrl"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="FailedUrl"
+             formControlName="FailedUrl"
+             id="FailedUrl"
+             matInput>
+      <mat-error *ngIf="User.get('FailedUrl').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="User.get('FailedUrl').hasError('invalid')">
+        {{User.get('FailedUrl').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Success Url</mat-label>
+      <label for="SuccessUrl"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="SuccessUrl"
+             formControlName="SuccessUrl"
+             id="SuccessUrl"
+             matInput>
+      <mat-error *ngIf="User.get('SuccessUrl').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="User.get('SuccessUrl').hasError('invalid')">
+        {{User.get('SuccessUrl').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
     <mat-form-field *ngIf="User.get('AuthId').value" (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Auth ID</mat-label>

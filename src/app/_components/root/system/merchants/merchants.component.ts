@@ -91,8 +91,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         }
       });
       this.merchantTree = result;
-      this.treeDataSource.data = this.merchantTree;
-      this.treeControl.dataNodes = this.merchantTree;
+      this.treeDataSource.data = this.merchantTree? this.merchantTree : [];
+      this.treeControl.dataNodes = this.merchantTree? this.merchantTree : [];
       this.message = null;
     }).catch(reject => {
       this.message = null;
@@ -412,6 +412,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       if (dialog.componentInstance.Submit) {
         const NewUser = {
           Name: dialog.componentInstance.User.get('Name').value,
+          FailedUrl: dialog.componentInstance.User.get('FailedUrl').value,
+          SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value,
           MercId: dialog.componentInstance.User.get('MercId').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
         } as Auth;
@@ -419,7 +421,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
           resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
           resolve.Website.AdditionalData = JSON.stringify(resolve.Website.AdditionalData, null, 2);
-          resolve.Website['Type'] = 'User';
+          resolve.Website['Entity'] = 'User';
           node.Children.push(resolve.Website);
           this.updateTree();
         }).catch(reject => {
@@ -490,6 +492,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
               Name: resolve.Setting.Name,
               AuthId: resolve.Setting.AuthId,
               TerminalAccessId: resolve.Setting.TerminalAccessId,
+              Gate: resolve.Setting.Gate,
               Mps: resolve.Setting.Mps,
               Channel: resolve.Setting.Channel,
               OperType: resolve.Setting.OperType,
@@ -602,6 +605,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       });
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.User.get('Name').setValue(Auth.Name);
+      dialog.componentInstance.User.get('FailedUrl').setValue(Auth.FailedUrl);
+      dialog.componentInstance.User.get('SuccessUrl').setValue(Auth.SuccessUrl);
       dialog.componentInstance.User.get('AuthId').setValue(Auth.AuthId);
       dialog.componentInstance.User.get('AuthId').disable();
       dialog.componentInstance.User.get('MercId').setValue(Auth.MercId);
@@ -614,6 +619,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           AuthId: Auth.AuthId,
           Name: dialog.componentInstance.User.get('Name').value,
           MercId: dialog.componentInstance.User.get('MercId').value,
+          FailedUrl: dialog.componentInstance.User.get('FailedUrl').value,
+          SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
         } as Auth;
         this.admin.updateAuth(updateUser).then(resolve => {

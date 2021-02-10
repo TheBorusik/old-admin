@@ -131,20 +131,18 @@
                 manage_accounts
               </mat-icon>
             </button>
-            <span>{{node['SettingId']}}</span>
-            &nbsp;-&nbsp;
-            <span style="min-width: 150px">{{node['Name']}}</span>
+            <span style="min-width: 150px">{{node['SettingId']}} - {{node['Name']}}</span>
             <span style="font-family: monospace; white-space: pre; margin: 0 10px;">
               <span *ngIf="node['Gate']"
-                    style="margin: 0 10px;">Gate: {{node['Gate']}}</span>
-              <span *ngIf="node['Mps']"
-                    style="margin: 0 10px;">Mps: {{node['Mps']}}</span>
-              <span *ngIf="node['Channel']"
-                    style="margin: 0 10px;">Channel: {{node['Channel']}}</span>
+                    style="margin: 0 10px;">{{node['Gate']}}</span>
               <span *ngIf="node['OperType']"
-                    style="margin: 0 10px;">OperType: {{node['OperType']}}</span>
+                    style="margin: 0 10px;">{{node['OperType']}}</span>
+              <span *ngIf="node['Mps']"
+                    style="margin: 0 10px;">{{node['Mps']}}</span>
+              <span *ngIf="node['Channel']"
+                    style="margin: 0 10px;">{{node['Channel']}}</span>
               <span *ngIf="node['Currency']"
-                    style="margin: 0 10px;">Currency: {{node['Currency']}}</span>
+                    style="margin: 0 10px;">{{node['Currency']}}</span>
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
@@ -367,20 +365,18 @@
                 {{treeControl.isExpanded(node) ? 'expand_more' : 'manage_accounts'}}
               </mat-icon>
             </button>
-            <span>{{node['SettingId']}}</span>
-            &nbsp;-&nbsp;
-            <span style="min-width: 150px">{{node['Name']}}</span>
+            <span style="min-width: 150px">{{node['SettingId']}} - {{node['Name']}}</span>
             <span style="font-family: monospace; white-space: pre; margin: 0 10px;">
               <span *ngIf="node['Gate']"
-                    style="margin: 0 10px;">Gate: {{node['Gate']}}</span>
-              <span *ngIf="node['Mps']"
-                    style="margin: 0 10px;">Mps: {{node['Mps']}}</span>
-              <span *ngIf="node['Channel']"
-                    style="margin: 0 10px;">Channel: {{node['Channel']}}</span>
+                    style="margin: 0 10px;">{{node['Gate']}}</span>
               <span *ngIf="node['OperType']"
-                    style="margin: 0 10px;">OperType: {{node['OperType']}}</span>
+                    style="margin: 0 10px;">{{node['OperType']}}</span>
+              <span *ngIf="node['Mps']"
+                    style="margin: 0 10px;">{{node['Mps']}}</span>
+              <span *ngIf="node['Channel']"
+                    style="margin: 0 10px;">{{node['Channel']}}</span>
               <span *ngIf="node['Currency']"
-                    style="margin: 0 10px;">Currency: {{node['Currency']}}</span>
+                    style="margin: 0 10px;">{{node['Currency']}}</span>
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>

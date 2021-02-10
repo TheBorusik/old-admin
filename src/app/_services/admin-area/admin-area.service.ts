@@ -41,6 +41,8 @@ export interface Merchant {
 
 export interface Auth {
   Name: string;
+  FailedUrl: string;
+  SuccessUrl: string;
   AuthId: number;
   MercId: number;
   Enabled: boolean;
@@ -99,6 +101,7 @@ export interface AuthSetting {
   AuthId: number;
   TerminalId: number;
   TerminalAccessId: number;
+  Gate: string;
   Mps: string;
   Channel: string;
   OperType: string;

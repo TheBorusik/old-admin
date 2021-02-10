@@ -130,6 +130,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'User': {
         this.User = this.formBuilder.group({
           Name: ['', Validators.required],
+          FailedUrl: ['', Validators.required],
+          SuccessUrl: ['', Validators.required],
           AuthId: [''],
           MercId: ['', Validators.required]
         });
