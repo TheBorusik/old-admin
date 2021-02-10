@@ -133,6 +133,7 @@ export class WebSocketService {
               };
               this.websocket.next(sendMessage);
               this.app.log('req', 'REQUEST:', data);
+              this.app.isLoaded = true;
             });
           });
         } else {
@@ -344,6 +345,7 @@ export class WebSocketService {
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
         this.app.log('res', 'RESPONSE:', data);
+        this.app.isLoaded = false;
       },
       error: (error: ErrorEvent) => {
         if (!this.websocket) {

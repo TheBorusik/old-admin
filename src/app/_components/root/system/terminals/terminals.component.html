@@ -97,13 +97,13 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">
-            <button color="primary" (click)="updateTerminal(element)"
-                    mat-icon-button
-                    matTooltip="Edit"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    [disabled]="!element['Enabled']">
-              <mat-icon>border_color</mat-icon>
-            </button>
+<!--            <button color="primary" (click)="updateTerminal(element)"-->
+<!--                    mat-icon-button-->
+<!--                    matTooltip="Edit"-->
+<!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
+<!--                    [disabled]="!element['Enabled']">-->
+<!--              <mat-icon>border_color</mat-icon>-->
+<!--            </button>-->
             <section>
               <mat-slide-toggle (toggleChange)="blockTerminal(element)"
                                 [(ngModel)]="element['Enabled']"

@@ -91,8 +91,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         }
       });
       this.merchantTree = result;
-      this.treeDataSource.data = this.merchantTree? this.merchantTree : [];
-      this.treeControl.dataNodes = this.merchantTree? this.merchantTree : [];
+      this.treeDataSource.data = this.merchantTree ? this.merchantTree : [];
+      this.treeControl.dataNodes = this.merchantTree ? this.merchantTree : [];
       this.message = null;
     }).catch(reject => {
       this.message = null;
@@ -323,7 +323,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   getRates(node) {
     if (!this.treeControl.isExpanded(node)) {
-      this.app.isLoaded = true;
       this.admin.getRates(node.SettingId).then(rates => {
         if (rates.length > 0) {
           rates.forEach(rate => {
@@ -339,7 +338,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         }
         this.updateTree();
         this.treeControl.expand(node);
-        this.app.isLoaded = false;
       });
     }
   }
