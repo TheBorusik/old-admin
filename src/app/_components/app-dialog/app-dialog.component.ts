@@ -158,9 +158,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Gate: ['', Validators.required],
           OperType: ['', Validators.required],
           Currency: ['', Validators.required],
-          FeeName: ['', Validators.required],
+          FeeName: ['TOTALFEE', Validators.required],
           Rate: ['', Validators.required],
-          FixRate: ['', Validators.required],
+          FixRate: [''],
           FixSum: [''],
           MaxSum: [''],
           MinSum: ['']

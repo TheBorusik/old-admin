@@ -78,10 +78,11 @@
                 api
               </mat-icon>
             </button>
-            <span>{{node['AuthId']}}</span>
-            &nbsp;-&nbsp;
-            <span>{{node['Name']}} {{node['Surname']}}&nbsp;</span>
-            <span *ngIf="node['Description']">({{node['Description']}})</span>
+            <span style="flex: 1;"><span>{{node['AuthId']}}</span> - {{node['Name']}}</span>
+            <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
+              <span style="margin: 0 10px;">Failed URL: {{node['FailedUrl']? node['FailedUrl'] : 'null'}}</span>
+              <span style="margin: 0 10px;">Success URL: {{node['SuccessUrl']? node['SuccessUrl'] : 'null'}}</span>
+            </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button color="primary" (click)="$event.stopPropagation(); updateAuth(node)"
@@ -269,7 +270,9 @@
                 {{treeControl.isExpanded(node) ? 'assignment_returned' : 'assignment_ind'}}
               </mat-icon>
             </button>
-            <span style="flex: 1;">{{node['MercId']}} - {{node['Name']}} <span *ngIf="node['CompanyEng'] || node['Company']">({{node['CompanyEng'] ? node['CompanyEng'] : node['Company']}})</span></span>
+            <span style="flex: 1;">{{node['MercId']}} - {{node['Name']}} <span
+              *ngIf="node['CompanyEng'] || node['Company']">({{node['CompanyEng'] ? node['CompanyEng'] : node['Company']}}
+              )</span></span>
             <span style="flex: 1; font-family: monospace; white-space: pre; margin: 0 10px;">
               <span *ngIf="node['Phone']"
                     style="margin: 0 10px;">Phone: {{node['Phone']}}</span>
@@ -313,10 +316,11 @@
                 {{treeControl.isExpanded(node) ? 'expand_more' : 'api'}}
               </mat-icon>
             </button>
-            <span>{{node['AuthId']}}</span>
-            &nbsp;-&nbsp;
-            <span>{{node['Name']}} {{node['Surname']}}&nbsp;</span>
-            <span *ngIf="node['Description']">({{node['Description']}})</span>
+            <span style="flex: 1;"><span>{{node['AuthId']}}</span> - {{node['Name']}}</span>
+            <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
+              <span style="margin: 0 10px;">Failed URL: {{node['FailedUrl']? node['FailedUrl'] : 'null'}}</span>
+              <span style="margin: 0 10px;">Success URL: {{node['SuccessUrl']? node['SuccessUrl'] : 'null'}}</span>
+            </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button color="primary" (click)="$event.stopPropagation(); updateAuth(node)"

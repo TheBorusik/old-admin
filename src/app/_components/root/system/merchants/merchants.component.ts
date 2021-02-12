@@ -356,7 +356,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           Company: dialog.componentInstance.Merchant.get('Company').value,
           CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,
           AgreementNumber: dialog.componentInstance.Merchant.get('AgreementNumber').value,
-          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value,
+          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value.toJSON(),
           INN: dialog.componentInstance.Merchant.get('INN').value,
           OKPP: dialog.componentInstance.Merchant.get('OKPP').value,
           OGRN: dialog.componentInstance.Merchant.get('OGRN').value,
@@ -423,7 +423,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         this.admin.createAuth(NewUser).then(resolve => {
           resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
           resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
-          resolve.Website.AdditionalData = JSON.stringify(resolve.Website.AdditionalData, null, 2);
+          // resolve.Website.AdditionalData = JSON.stringify(resolve.Website.AdditionalData, null, 2);
           resolve.Website['Entity'] = 'User';
           node.Children.push(resolve.Website);
           this.updateTree();

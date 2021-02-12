@@ -973,7 +973,7 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Fee Type</mat-label>
-      <mat-select formControlName="FeeName">
+      <mat-select formControlName="FeeName" disabled>
         <mat-option *ngFor="let FeeType of FeeTypes" [value]="FeeType">{{FeeType}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Settings.get('FeeName').hasError('required')">
