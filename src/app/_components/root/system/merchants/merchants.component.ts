@@ -886,10 +886,17 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         }
       });
     });
+    const nodes = this.treeControl.getDescendants(this.treeControl.dataNodes);
+    console.log(nodes);
   }
 
-  deleteRate(node) {
-    console.log(node);
+  deleteRate(Rate: Rate) {
+    this.admin.deleteRate(Rate.RateId).then(() => {
+      const nodes = this.treeControl.getChildren(this.treeControl.dataNodes);
+      console.log(nodes);
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
   }
 
   updateTree() {

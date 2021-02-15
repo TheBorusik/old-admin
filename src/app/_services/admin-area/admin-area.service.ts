@@ -750,6 +750,32 @@ export class AdminAreaService {
     });
   }
 
+  // Удалить новую комиссию
+  deleteRate(RateId): Promise<string> {
+    const DeleteRate = new Request();
+    DeleteRate.CorrelationId = 'DeleteRate_' + ((Math.random() * (999)).toString());
+    DeleteRate.Payload.Type = 'Rates.Delete';
+    DeleteRate.Payload.Payload = {RateId};
+    this.ws.sendMessage(DeleteRate, true);
+    return new Promise<string>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === DeleteRate.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
   // endregion
 
   // region Operators

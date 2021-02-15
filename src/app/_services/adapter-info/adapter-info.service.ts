@@ -72,7 +72,7 @@ export class AdapterInfoService {
       SendCommand.Payload.Type = 'AdapterInfo.SendCommand';
       SendCommand.Payload.Payload = {
         CommandBody: JSON.stringify(Body, null, 2),
-        AdapterName: local ? 'local' : 'eve',
+        AdapterName: local ? 'local' : 'Docker#1',
         AdapterType: Name,
         CommandName: Command,
         CreateNewSession: false,
