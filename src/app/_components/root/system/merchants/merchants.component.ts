@@ -5,6 +5,7 @@ import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {FormControl, FormGroup} from '@angular/forms';
 
 @Component({
   selector: 'app-merchants',
@@ -325,11 +326,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     if (!this.treeControl.isExpanded(node)) {
       this.admin.getRates(node.SettingId).then(rates => {
         if (rates.length > 0) {
-          // const counts = [];
           rates.forEach(rate => {
-            rate['Entity'] = 'Rate';
-            rate.DateBegin = new Date(rate.DateBegin).toLocaleString();
-            rate.DateEnd = new Date(rate.DateEnd).toLocaleString();
+            rate.Entity = 'Rate';
+            rate['TimeOfAction'] = new FormGroup({
+              start: new FormControl(new Date(rate.DateBegin)),
+              end: new FormControl(new Date(rate.DateEnd))
+            });
             // if (rate.ParentId !== rate.RateId) {
             //   rates.forEach(parent => {
             //     if (rate.ParentId === parent.RateId) {
@@ -574,8 +576,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             }
           };
           this.admin.createRate(NewRate).then(resolve => {
-            resolve.DateBegin = new Date(resolve.DateBegin).toLocaleString();
-            resolve.DateEnd = new Date(resolve.DateEnd).toLocaleString();
+            resolve['TimeOfAction'] = new FormGroup({
+              start: new FormControl(new Date(resolve.DateBegin)),
+              end: new FormControl(new Date(resolve.DateEnd))
+            });
             resolve.Entity = 'Rate';
             node.Children.push(resolve);
             this.updateTree();
@@ -886,14 +890,28 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         }
       });
     });
-    const nodes = this.treeControl.getDescendants(this.treeControl.dataNodes);
-    console.log(nodes);
   }
 
   deleteRate(Rate: Rate) {
     this.admin.deleteRate(Rate.RateId).then(() => {
-      const nodes = this.treeControl.getChildren(this.treeControl.dataNodes);
-      console.log(nodes);
+      this.treeControl.dataNodes.forEach(merchant => {
+        merchant.Children.forEach(folder => {
+          folder.Children.forEach(item => {
+            if (item.Children) {
+              item.Children.forEach(child => {
+                if (child.SettingId === Rate.UserSettingId) {
+                  child.Children.forEach((rate, i) => {
+                    if (rate.RateId === Rate.RateId) {
+                      child.Children.splice(i, 1);
+                      this.updateTree();
+                    }
+                  });
+                }
+              });
+            }
+          });
+        });
+      });
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });

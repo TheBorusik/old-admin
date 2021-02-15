@@ -191,7 +191,21 @@
                     style="margin: 0 10px;">Min Sum: {{node['Context']['MinSum']}}</span>
             </span>
             <span class="delimiter"></span>
-            <span *ngIf="node['DateBegin']" style="margin-right: 10px;">Date Begin: {{node['DateBegin']}}</span>
+            <!--            <span *ngIf="node['DateBegin']" style="margin-right: 10px;">Date Begin: {{node['DateBegin']}}</span>-->
+            <!--            <span *ngIf="node['DateEnd']" style="margin-right: 10px;">Date End: {{node['DateEnd']}}</span>-->
+            <mat-form-field appearance="standard" color="primary" class="field"
+                            style="font-size: 10px; width: 110px; height: 46px; margin: 0 5px;">
+              <mat-label>Time of action</mat-label>
+              <mat-date-range-input disabled
+                [formGroup]="node['TimeOfAction']"
+                [rangePicker]="campaignPicker"
+                [comparisonStart]="node['TimeOfAction'].value.start"
+                [comparisonEnd]="node['TimeOfAction'].value.end">
+                <input matStartDate placeholder="Start date" formControlName="start">
+                <input matEndDate placeholder="End date" formControlName="end">
+              </mat-date-range-input>
+              <mat-date-range-picker #campaignPicker disabled></mat-date-range-picker>
+            </mat-form-field>
             <button (click)="$event.stopPropagation(); deleteRate(node)" color="warn"
                     mat-icon-button
                     matTooltip="Delete Rate"
@@ -416,7 +430,24 @@
                     style="margin: 0 10px;">Min Sum: {{node['Context']['MinSum']}}</span>
             </span>
             <span class="delimiter"></span>
-            <span *ngIf="node['DateEnd']" style="margin-right: 10px;">Date End: {{node['DateEnd']}}</span>
+            <mat-form-field appearance="standard" class="field">
+              <mat-label>Time of action</mat-label>
+              <mat-date-range-input
+                [rangePicker]="campaignPicker"
+                [comparisonStart]="node['DateBegin']"
+                [comparisonEnd]="node['DateEnd']">
+                <label>
+                  <input matStartDate placeholder="Start date" formControlName="start">
+                </label>
+                <label>
+                  <input matEndDate placeholder="End date" formControlName="end">
+                </label>
+              </mat-date-range-input>
+              <!--              <mat-datepicker-toggle matSuffix [for]="campaignPicker">-->
+              <!--                <img matDatepickerToggleIcon src="assets/SVG/DatePicker.svg" width="24" alt="">-->
+              <!--              </mat-datepicker-toggle>-->
+              <mat-date-range-picker #campaignPicker></mat-date-range-picker>
+            </mat-form-field>
             <button (click)="$event.stopPropagation(); deleteRate(node)" color="warn"
                     mat-icon-button
                     matTooltip="Delete Rate"
