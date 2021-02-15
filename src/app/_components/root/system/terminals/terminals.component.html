@@ -82,34 +82,34 @@
               matTooltipPosition="left"> {{element['Updated']}}
           </td>
         </ng-container>
-<!--        &lt;!&ndash; Settings Column &ndash;&gt;-->
-<!--        <ng-container matColumnDef="Settings">-->
-<!--          <th *matHeaderCellDef mat-header-cell>Settings</th>-->
-<!--          <td *matCellDef="let element" mat-cell>-->
-<!--            <button (click)="app.showContext(element['Settings'], 'Terminal ID: ' + element['TerminalId'], 'Settings')"-->
-<!--                    class="border-button" style="width: 100%"-->
-<!--                    mat-button>-->
-<!--              <mat-icon>settings_ethernet</mat-icon>-->
-<!--            </button>-->
-<!--          </td>-->
-<!--        </ng-container>-->
+        <!-- Settings Column -->
+        <ng-container matColumnDef="Settings">
+          <th *matHeaderCellDef mat-header-cell>Settings</th>
+          <td *matCellDef="let element" mat-cell>
+            <button (click)="app.showContext(element['Settings'], 'Terminal ID: ' + element['TerminalId'], 'Settings')"
+                    class="border-button" style="width: 100%"
+                    mat-button>
+              <mat-icon>settings_ethernet</mat-icon>
+            </button>
+          </td>
+        </ng-container>
         <!-- Action Column -->
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">
-<!--            <button color="primary" (click)="updateTerminal(element)"-->
-<!--                    mat-icon-button-->
-<!--                    matTooltip="Edit"-->
-<!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                    [disabled]="!element['Enabled']">-->
-<!--              <mat-icon>border_color</mat-icon>-->
-<!--            </button>-->
+            <button color="primary" (click)="updateTerminal(element)"
+                    mat-icon-button
+                    matTooltip="Edit"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    [disabled]="!element['Enabled']">
+              <mat-icon>border_color</mat-icon>
+            </button>
             <section>
               <mat-slide-toggle (toggleChange)="blockTerminal(element)"
                                 [(ngModel)]="element['Enabled']"
                                 [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                color="accent">
+                                color="accent"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
               </mat-slide-toggle>
             </section>
           </td>
@@ -120,7 +120,7 @@
       </table>
       <div class="tab-content-action">
         <span class="delimiter"></span>
-        <button (click)="addTerminal()" class="add-button" [disabled]="message !== null" color="primary"
+        <button (click)="addTerminal()" [disabled]="message !== null" class="add-button" color="primary"
                 mat-fab
                 matTooltip="Create New Terminal"
                 matTooltipClass="full-content-tooltip primary-tooltip">

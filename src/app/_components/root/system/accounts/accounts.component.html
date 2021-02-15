@@ -112,39 +112,39 @@
               matTooltipPosition="left"> {{element['Status']}}
           </td>
         </ng-container>
-<!--        &lt;!&ndash; Action Column &ndash;&gt;-->
-<!--        <ng-container matColumnDef="Action">-->
-<!--          <th *matHeaderCellDef mat-header-cell></th>-->
-<!--          <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">-->
-<!--            <button color="primary" (click)="updateAccount(element)"-->
-<!--                    mat-icon-button-->
-<!--                    matTooltip="Edit"-->
-<!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                    [disabled]="!element['Enabled']">-->
-<!--              <mat-icon>border_color</mat-icon>-->
-<!--            </button>-->
-<!--            <section>-->
-<!--              <mat-slide-toggle (toggleChange)="blockAccount(element)"-->
-<!--                                [(ngModel)]="element['Enabled']"-->
-<!--                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"-->
-<!--                                matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                                color="accent">-->
-<!--              </mat-slide-toggle>-->
-<!--            </section>-->
-<!--          </td>-->
-<!--        </ng-container>-->
+        <!--        &lt;!&ndash; Action Column &ndash;&gt;-->
+        <!--        <ng-container matColumnDef="Action">-->
+        <!--          <th *matHeaderCellDef mat-header-cell></th>-->
+        <!--          <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">-->
+        <!--            <button color="primary" (click)="updateAccount(element)"-->
+        <!--                    mat-icon-button-->
+        <!--                    matTooltip="Edit"-->
+        <!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
+        <!--                    [disabled]="!element['Enabled']">-->
+        <!--              <mat-icon>border_color</mat-icon>-->
+        <!--            </button>-->
+        <!--            <section>-->
+        <!--              <mat-slide-toggle (toggleChange)="blockAccount(element)"-->
+        <!--                                [(ngModel)]="element['Enabled']"-->
+        <!--                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"-->
+        <!--                                matTooltipClass="full-content-tooltip primary-tooltip"-->
+        <!--                                color="accent">-->
+        <!--              </mat-slide-toggle>-->
+        <!--            </section>-->
+        <!--          </td>-->
+        <!--        </ng-container>-->
         <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
         <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
         </tr>
       </table>
       <div class="tab-content-action">
         <span class="delimiter"></span>
-<!--        <button (click)="addAccount()" class="add-button" [disabled]="message !== null" color="primary"-->
-<!--                mat-fab-->
-<!--                matTooltip="Create New Account"-->
-<!--                matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--          <mat-icon>add</mat-icon>-->
-<!--        </button>-->
+        <!--        <button (click)="addAccount()" class="add-button" [disabled]="message !== null" color="primary"-->
+        <!--                mat-fab-->
+        <!--                matTooltip="Create New Account"-->
+        <!--                matTooltipClass="full-content-tooltip primary-tooltip">-->
+        <!--          <mat-icon>add</mat-icon>-->
+        <!--        </button>-->
       </div>
     </div>
   </div>

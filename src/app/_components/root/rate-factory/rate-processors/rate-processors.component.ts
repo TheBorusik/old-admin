@@ -40,7 +40,7 @@ export class RateProcessorsComponent implements OnInit, AfterViewInit {
     this.rateFactory.getProcessors().then(resolve => {
       resolve.forEach(item => {
         item.Scheme = JSON.stringify(item.Scheme, null, 2);
-      })
+      });
       this.rateFactory.RATE_FACTORY_PROCESSORS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Processor>(this.rateFactory.RATE_FACTORY_PROCESSORS_DATA);
       this.dataSource.sort = this.sort;

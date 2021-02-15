@@ -53,19 +53,19 @@
       Collapse All
     </button>
   </div>
-  <mat-tree [dataSource]="dataSource" [treeControl]="treeControl" class="permissions-tree"
-            cdkDropList cdkDropListSortingDisabled>
-    <mat-tree-node *matTreeNodeDef="let node" class="tree-node" matTreeNodePadding (click)="$event.stopPropagation()">
+  <mat-tree [dataSource]="dataSource" [treeControl]="treeControl" cdkDropList
+            cdkDropListSortingDisabled class="permissions-tree">
+    <mat-tree-node (click)="$event.stopPropagation()" *matTreeNodeDef="let node" class="tree-node" matTreeNodePadding>
       <li class="mat-tree-node">
-        <div *ngIf="node['Type'] === 'Catalog' && node['Name'] === 'ROOT'" class="mat-tree-node node"
-             (mouseenter)="dragHover(node)"
-             (mouseleave)="dragHoverEnd(node)">
+        <div (mouseenter)="dragHover(node)" (mouseleave)="dragHoverEnd(node)"
+             *ngIf="node['Type'] === 'Catalog' && node['Name'] === 'ROOT'"
+             class="mat-tree-node node">
           <button mat-icon-button>
             <mat-icon>
               filter_none
             </mat-icon>
           </button>
-<!--          <span>{{node['Name']}}&nbsp;</span>-->
+          <!--          <span>{{node['Name']}}&nbsp;</span>-->
           <span class="delimiter"></span>
           <span>Drop it here to move to the root</span>
           <span class="delimiter"></span>
@@ -75,10 +75,11 @@
             </mat-icon>
           </button>
         </div>
-        <div *ngIf="node['Type'] === 'Catalog' && node['Name'] !== 'ROOT'" class="mat-tree-node node" cdkDrag [cdkDragData]="node" (mouseenter)="dragHover(node)"
-             (mouseleave)="dragHoverEnd(node)"
-             (cdkDragStarted)="dragStart(node)" (cdkDragReleased)="dragEnd(node)">
-          <button mat-icon-button [attr.aria-label]="'Toggle ' + node.Name" disabled>
+        <div (cdkDragReleased)="dragEnd(node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)"
+             (mouseleave)="dragHoverEnd(node)" *ngIf="node['Type'] === 'Catalog' && node['Name'] !== 'ROOT'"
+             [cdkDragData]="node"
+             cdkDrag class="mat-tree-node node">
+          <button [attr.aria-label]="'Toggle ' + node.Name" disabled mat-icon-button>
             <mat-icon>
               folder_open
             </mat-icon>
@@ -89,36 +90,37 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
-            <button mat-icon-button matTooltip="Add New Catalog"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); addCatalog(node)">
+            <button (click)="$event.stopPropagation(); addCatalog(node)" mat-icon-button
+                    matTooltip="Add New Catalog"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>create_new_folder</mat-icon>
             </button>
-            <button mat-icon-button matTooltip="Add New Permission"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); addPermission(node)">
+            <button (click)="$event.stopPropagation(); addPermission(node)" mat-icon-button
+                    matTooltip="Add New Permission"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>add_task</mat-icon>
             </button>
           </div>
           <div class="node-action">
-            <button mat-icon-button matTooltip="Edit Catalog"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); editCatalog(node)">
+            <button (click)="$event.stopPropagation(); editCatalog(node)" mat-icon-button
+                    matTooltip="Edit Catalog"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon color="primary">border_color</mat-icon>
             </button>
-            <button mat-icon-button matTooltip="Delete Catalog"
-                    matTooltipPosition="before"
+            <button (click)="$event.stopPropagation(); deleteCatalog(node)" mat-icon-button
+                    matTooltip="Delete Catalog"
                     matTooltipClass="full-content-tooltip warn-tooltip"
-                    (click)="$event.stopPropagation(); deleteCatalog(node)">
+                    matTooltipPosition="before">
               <mat-icon color="warn">delete_forever</mat-icon>
             </button>
           </div>
         </div>
-        <div *ngIf="node['Type'] === 'Permission'" class="mat-tree-node node" cdkDrag [cdkDragData]="node" (mouseenter)="dragHover(node)"
-             (mouseleave)="dragHoverEnd(node)"
-             (cdkDragStarted)="dragStart(node)" (cdkDragReleased)="dragEnd( node)">
-          <button mat-icon-button matTreeNodeToggle disabled
-                  [attr.aria-label]="'Toggle ' + node.Name">
+        <div (cdkDragReleased)="dragEnd( node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)" (mouseleave)="dragHoverEnd(node)"
+             *ngIf="node['Type'] === 'Permission'"
+             [cdkDragData]="node"
+             cdkDrag class="mat-tree-node node">
+          <button [attr.aria-label]="'Toggle ' + node.Name" disabled mat-icon-button
+                  matTreeNodeToggle>
             <mat-icon>
               task_alt
             </mat-icon>
@@ -129,15 +131,15 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
-            <button mat-icon-button matTooltip="Edit Permission"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); editPermission(node)">
+            <button (click)="$event.stopPropagation(); editPermission(node)" mat-icon-button
+                    matTooltip="Edit Permission"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon color="primary">border_color</mat-icon>
             </button>
-            <button mat-icon-button matTooltip="Delete Permission"
-                    matTooltipPosition="before"
+            <button (click)="$event.stopPropagation(); deletePermission(node)" mat-icon-button
+                    matTooltip="Delete Permission"
                     matTooltipClass="full-content-tooltip warn-tooltip"
-                    (click)="$event.stopPropagation(); deletePermission(node)">
+                    matTooltipPosition="before">
               <mat-icon color="warn">delete_forever</mat-icon>
             </button>
           </div>
@@ -146,11 +148,12 @@
     </mat-tree-node>
     <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding matTreeNodeToggle>
       <li class="tree-list">
-        <div *ngIf="node['Type'] === 'Catalog'" class="mat-tree-node node" cdkDrag [cdkDragData]="node" (mouseenter)="dragHover(node)"
-             (mouseleave)="dragHoverEnd(node)"
-             (cdkDragStarted)="dragStart(node)" (cdkDragReleased)="dragEnd(node)">
-          <button mat-icon-button matTreeNodeToggle
-                  [attr.aria-label]="'Toggle ' + node.Name">
+        <div (cdkDragReleased)="dragEnd(node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)" (mouseleave)="dragHoverEnd(node)"
+             *ngIf="node['Type'] === 'Catalog'"
+             [cdkDragData]="node"
+             cdkDrag class="mat-tree-node node">
+          <button [attr.aria-label]="'Toggle ' + node.Name" mat-icon-button
+                  matTreeNodeToggle>
             <mat-icon>
               {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}
             </mat-icon>
@@ -161,36 +164,37 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
-            <button mat-icon-button matTooltip="Add New Catalog"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); addCatalog(node)">
+            <button (click)="$event.stopPropagation(); addCatalog(node)" mat-icon-button
+                    matTooltip="Add New Catalog"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>create_new_folder</mat-icon>
             </button>
-            <button mat-icon-button matTooltip="Add New Permission"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); addPermission(node)">
+            <button (click)="$event.stopPropagation(); addPermission(node)" mat-icon-button
+                    matTooltip="Add New Permission"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>add_task</mat-icon>
             </button>
           </div>
           <div class="node-action">
-            <button mat-icon-button matTooltip="Edit Catalog"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); editCatalog(node)">
+            <button (click)="$event.stopPropagation(); editCatalog(node)" mat-icon-button
+                    matTooltip="Edit Catalog"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon color="primary">border_color</mat-icon>
             </button>
-            <button mat-icon-button matTooltip="Delete Catalog"
-                    matTooltipPosition="before"
+            <button (click)="$event.stopPropagation(); deleteCatalog(node)" mat-icon-button
+                    matTooltip="Delete Catalog"
                     matTooltipClass="full-content-tooltip warn-tooltip"
-                    (click)="$event.stopPropagation(); deleteCatalog(node)">
+                    matTooltipPosition="before">
               <mat-icon color="warn">delete_forever</mat-icon>
             </button>
           </div>
         </div>
-        <div *ngIf="node['Type'] === 'Permission'" class="mat-tree-node node" cdkDrag [cdkDragData]="node" (mouseenter)="dragHover(node)"
-             (mouseleave)="dragHoverEnd(node)"
-             (cdkDragStarted)="dragStart(node)" (cdkDragReleased)="dragEnd(node)">
-          <button mat-icon-button matTreeNodeToggle
-                  [attr.aria-label]="'Toggle ' + node.Name">
+        <div (cdkDragReleased)="dragEnd(node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)" (mouseleave)="dragHoverEnd(node)"
+             *ngIf="node['Type'] === 'Permission'"
+             [cdkDragData]="node"
+             cdkDrag class="mat-tree-node node">
+          <button [attr.aria-label]="'Toggle ' + node.Name" mat-icon-button
+                  matTreeNodeToggle>
             <mat-icon>
               task_alt
             </mat-icon>
@@ -201,15 +205,15 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
-            <button mat-icon-button matTooltip="Edit Permission"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); editPermission(node)">
+            <button (click)="$event.stopPropagation(); editPermission(node)" mat-icon-button
+                    matTooltip="Edit Permission"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon color="primary">border_color</mat-icon>
             </button>
-            <button mat-icon-button matTooltip="Delete Permission"
-                    matTooltipPosition="before"
+            <button (click)="$event.stopPropagation(); deletePermission(node)" mat-icon-button
+                    matTooltip="Delete Permission"
                     matTooltipClass="full-content-tooltip warn-tooltip"
-                    (click)="$event.stopPropagation(); deletePermission(node)">
+                    matTooltipPosition="before">
               <mat-icon color="warn">delete_forever</mat-icon>
             </button>
           </div>

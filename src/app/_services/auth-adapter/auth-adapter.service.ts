@@ -182,7 +182,7 @@ export class AuthAdapterService {
             if (ResultCode === 'Success') {
               resolve(Result.Permissions);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + ' ' + Error.Message);
             }
           }
           sub.unsubscribe();
@@ -206,7 +206,7 @@ export class AuthAdapterService {
             if (ResultCode === 'Success') {
               resolve(Result.Roles);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + ' ' + Error.Message);
             }
           }
           sub.unsubscribe();

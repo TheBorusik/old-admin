@@ -29,6 +29,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Terminal: FormGroup;
   Account: FormGroup;
   Settings: FormGroup;
+  Rate: FormGroup;
   User: FormGroup;
   Operator: FormGroup;
   GateTypes: Type[];
@@ -158,7 +159,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Gate: ['', Validators.required],
           OperType: ['', Validators.required],
           Currency: ['', Validators.required],
-          FeeName: ['TOTALFEE', Validators.required],
+          FeeName: ['TOTALFEE', this.additional.SettingRate ? Validators.required : ''],
+          Rate: ['', this.additional.SettingRate ? Validators.required : ''],
+          FixRate: [''],
+          FixSum: [''],
+          MaxSum: [''],
+          MinSum: ['']
+        });
+        break;
+      }
+      case 'Rate': {
+        this.Rate = this.formBuilder.group({
+          FeeName: ['', Validators.required],
           Rate: ['', Validators.required],
           FixRate: [''],
           FixSum: [''],
@@ -264,6 +276,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Settings': {
         if (!this.Settings.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Rate': {
+        if (!this.Rate.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

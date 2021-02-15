@@ -14,6 +14,9 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   wrapper: any;
   scrollSub;
 
+  constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService) {
+  }
+
   @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
     this.wrapper = wrapper;
     if (this.wrapper) {
@@ -21,9 +24,6 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
         this.wfm.linesUpdate();
       });
     }
-  }
-
-  constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService) {
   }
 
   ngAfterViewInit() {

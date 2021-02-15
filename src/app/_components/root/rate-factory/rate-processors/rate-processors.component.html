@@ -62,8 +62,8 @@
           <th *matHeaderCellDef mat-header-cell>Scheme</th>
           <td *matCellDef="let element" mat-cell>
             <button (click)="app.showContext(element['Scheme'], 'Processor ID: ' + element['Id'], 'Scheme')"
-                    class="border-button" style="width: 100%"
-                    mat-button>
+                    class="border-button" mat-button
+                    style="width: 100%">
               <mat-icon>settings_ethernet</mat-icon>
             </button>
           </td>
@@ -72,18 +72,18 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-<!--            <button color="primary"-->
-<!--                    mat-icon-button-->
-<!--                    matTooltip="Edit"-->
-<!--                    matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--              <mat-icon>build</mat-icon>-->
-<!--            </button>-->
-<!--            <section>-->
-<!--              <mat-slide-toggle-->
-<!--                [(ngModel)]="element['Blocked']"-->
-<!--                color="accent">-->
-<!--              </mat-slide-toggle>-->
-<!--            </section>-->
+            <!--            <button color="primary"-->
+            <!--                    mat-icon-button-->
+            <!--                    matTooltip="Edit"-->
+            <!--                    matTooltipClass="full-content-tooltip primary-tooltip">-->
+            <!--              <mat-icon>build</mat-icon>-->
+            <!--            </button>-->
+            <!--            <section>-->
+            <!--              <mat-slide-toggle-->
+            <!--                [(ngModel)]="element['Blocked']"-->
+            <!--                color="accent">-->
+            <!--              </mat-slide-toggle>-->
+            <!--            </section>-->
           </td>
         </ng-container>
         <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>

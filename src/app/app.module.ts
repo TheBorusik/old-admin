@@ -64,12 +64,9 @@ import {OperationTypesComponent} from './_components/root/rate-factory/operation
 import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payment-system-types/payment-system-types.component';
 import {RateConfigureComponent} from './_components/root/rate-factory/rate-configure/rate-configure.component';
 import {RateProcessorsComponent} from './_components/root/rate-factory/rate-processors/rate-processors.component';
-import {MerchantDetailComponent} from './_components/root/system/merchants/merchant-detail/merchant-detail.component';
-import {UserSettingsComponent} from './_components/root/system/merchants/merchant-detail/user-settings/user-settings.component';
-import {SettingRatesComponent} from './_components/root/system/merchants/merchant-detail/user-settings/setting-rates/setting-rates.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
-import { AccountsComponent } from './_components/root/system/accounts/accounts.component';
+import {AccountsComponent} from './_components/root/system/accounts/accounts.component';
 
 @NgModule({
   declarations: [
@@ -103,9 +100,6 @@ import { AccountsComponent } from './_components/root/system/accounts/accounts.c
     PaymentSystemTypesComponent,
     RateConfigureComponent,
     RateProcessorsComponent,
-    MerchantDetailComponent,
-    UserSettingsComponent,
-    SettingRatesComponent,
     PermissionsComponent,
     RolesComponent,
     AccountsComponent

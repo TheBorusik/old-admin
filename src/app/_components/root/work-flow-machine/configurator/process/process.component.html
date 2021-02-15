@@ -105,15 +105,15 @@
              (cdkDragMoved)="wfm.linesUpdate(); wfm.ProcessConfigure['Saved'] = false;"
              *ngFor="let stage of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages)"
              [cdkDragFreeDragPosition]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Position']"
+             [class.stage-maxi]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'maxi'"
+             [class.stage-middle]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'middle'"
+             [class.stage-mini]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'mini'"
              [class]="wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage?
            'stageStartProcess stage' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type']
            : 'stage' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type']"
              cdkDrag
              cdkDragBoundary=".boundary"
              class="stage"
-             [class.stage-mini]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'mini'"
-             [class.stage-middle]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'middle'"
-             [class.stage-maxi]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'maxi'"
              id="{{stage}}">
           <mat-icon *ngIf="wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage"
                     [style]="'color: ' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Color']"
@@ -130,9 +130,10 @@
                 <mat-icon color="primary">{{wfm.ProcessConfigure.Locked ? 'preview' : 'handyman'}}</mat-icon>
                 {{wfm.ProcessConfigure.Locked ? 'View Stage' : 'Configure Stage'}}
               </button>
-              <button *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] === 'SubStart'"
+              <button (click)="configurator.subProcessConfigure(wfm.ProcessConfigure.ProcessConfig.Stages[stage]);"
+                      *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] === 'SubStart'"
                       [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['ProcessName']"
-                      (click)="configurator.subProcessConfigure(wfm.ProcessConfigure.ProcessConfig.Stages[stage]);" mat-menu-item>
+                      mat-menu-item>
                 <mat-icon color="primary">memory</mat-icon>
                 Show Sub Process
               </button>
@@ -169,8 +170,8 @@
             <mat-menu #stageLine="matMenu">
               <div *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return']
               && wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return'].length > 0">
-                <button [matMenuTriggerFor]="returnLine"
-                        *ngFor="let arrow of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'])"
+                <button *ngFor="let arrow of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'])"
+                        [matMenuTriggerFor]="returnLine"
                         mat-menu-item>{{arrow}}
                   <mat-menu #returnLine="matMenu">
                     <button [matMenuTriggerFor]="lineOut" mat-menu-item>Start Position</button>

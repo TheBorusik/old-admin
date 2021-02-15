@@ -1,16 +1,16 @@
 <div *ngIf="!wfm.ProcessConfigureName" class="route-component">
   <div class="component-action">
     <h1 class="component-title">Work Flow Machine - Configurator</h1>
-    <mat-button-toggle-group [(ngModel)]="ViewList" (ngModelChange)="app.setStorage('ViewList', ViewList)">
-      <mat-button-toggle value="false" aria-label="Text align left">
+    <mat-button-toggle-group (ngModelChange)="app.setStorage('ViewList', ViewList)" [(ngModel)]="ViewList">
+      <mat-button-toggle aria-label="Text align left" value="false">
         <mat-icon>folder</mat-icon>
       </mat-button-toggle>
-      <mat-button-toggle value="true" aria-label="Text align center">
+      <mat-button-toggle aria-label="Text align center" value="true">
         <mat-icon>list</mat-icon>
       </mat-button-toggle>
     </mat-button-toggle-group>
   </div>
-  <div class="tab-action" *ngIf="ViewList === 'true'">
+  <div *ngIf="ViewList === 'true'" class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search Process</mat-label>
       <label for="search"></label>
@@ -124,7 +124,7 @@
     <div *ngIf="ViewList === 'false'">
       <mat-tree [dataSource]="treeSource" [treeControl]="treeControl" class="process-tree">
         <mat-tree-node *matTreeNodeDef="let nodes" class="tree-node">
-          <li class="mat-tree-node" *ngIf="nodes['Process']">
+          <li *ngIf="nodes['Process']" class="mat-tree-node">
             <mat-icon class="mat-tree-toggle" style="padding-left: 10px">memory</mat-icon>
             <mat-expansion-panel [(expanded)]="nodes['Process']['Expanded']">
               <button class="mat-tree-toggle" mat-icon-button
@@ -222,7 +222,7 @@
               <ng-container matTreeNodeOutlet></ng-container>
             </ul>
           </li>
-          <li class="mat-tree-node" *ngIf="nodes['Process']">
+          <li *ngIf="nodes['Process']" class="mat-tree-node">
             <mat-icon class="mat-tree-toggle" style="padding-left: 10px">memory</mat-icon>
             <mat-expansion-panel [(expanded)]="nodes['Process']['Expanded']">
               <mat-expansion-panel-header>

@@ -43,7 +43,8 @@
               "codemirror/addon/selection/active-line",
               "codemirror/mode/clike/clike",
               "codemirror/mode/javascript/javascript"
-            ]
+            ],
+            "showCircularDependencies": false
           },
           "configurations": {
             "production": {

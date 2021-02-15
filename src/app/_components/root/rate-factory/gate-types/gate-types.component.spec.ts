@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { GateTypesComponent } from './gate-types.component';
+import {GateTypesComponent} from './gate-types.component';
 
 describe('GateTypesComponent', () => {
   let component: GateTypesComponent;
@@ -8,9 +8,9 @@ describe('GateTypesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ GateTypesComponent ]
+      declarations: [GateTypesComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

@@ -460,6 +460,7 @@ export class AppService implements OnDestroy {
       return seen.hasOwnProperty(k) ? false : (seen[k] = true);
     });
   }
+
   // Получить дату начала месяца
   // getFirstDayOfMonth(date): Date {
   //   const timezoneOffset = new Date().getTimezoneOffset();

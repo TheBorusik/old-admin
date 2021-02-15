@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 
 import {ConfiguratorComponent} from './configurator.component';
 import {RouterTestingModule} from '@angular/router/testing';

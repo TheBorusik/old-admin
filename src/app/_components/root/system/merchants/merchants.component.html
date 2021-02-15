@@ -48,11 +48,11 @@
   </div>
   <div>
     <mat-tree #MerchantTree [dataSource]="treeDataSource" [treeControl]="treeControl" class="permissions-tree">
-      <mat-tree-node *matTreeNodeDef="let node" class="tree-node" matTreeNodePadding (click)="$event.stopPropagation()">
+      <mat-tree-node (click)="$event.stopPropagation()" *matTreeNodeDef="let node" class="tree-node" matTreeNodePadding>
         <li class="mat-tree-node">
           <!--region Folder-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Folder'">
-            <button mat-icon-button disabled>
+          <div *ngIf="node['Entity'] === 'Folder'" class="mat-tree-node node">
+            <button disabled mat-icon-button>
               <mat-icon>
                 folder_open
               </mat-icon>
@@ -60,11 +60,11 @@
             <span>{{node['Name']}}&nbsp;</span>
             <span>{{node['Name'] === 'Auth' ? '(Access API)' : '(Access Personal Area)'}}</span>
             <span class="delimiter"></span>
-            <button class="add-button"
-                    mat-icon-button
+            <button (click)="$event.stopPropagation(); node['Name'] === 'Auth' ?  addAuth(node) : addOperator(node)"
                     [matTooltip]="node['Name'] === 'Auth'? 'Create New User' : 'Create New Operator'"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); node['Name'] === 'Auth' ?  addAuth(node) : addOperator(node)">
+                    class="add-button"
+                    mat-icon-button
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 add_circle
               </mat-icon>
@@ -72,53 +72,53 @@
           </div>
           <!--endregion-->
           <!--region User-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'User'">
-            <button mat-icon-button disabled>
+          <div *ngIf="node['Entity'] === 'User'" class="mat-tree-node node">
+            <button disabled mat-icon-button>
               <mat-icon>
                 api
               </mat-icon>
             </button>
             <span style="flex: 1;"><span>{{node['AuthId']}}</span> - {{node['Name']}}</span>
             <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
-              <span style="margin: 0 10px;">Failed URL: {{node['FailedUrl']? node['FailedUrl'] : 'null'}}</span>
-              <span style="margin: 0 10px;">Success URL: {{node['SuccessUrl']? node['SuccessUrl'] : 'null'}}</span>
+              <span style="margin: 0 10px;">Failed URL: {{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}</span>
+              <span style="margin: 0 10px;">Success URL: {{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}</span>
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
-            <button color="primary" (click)="$event.stopPropagation(); updateAuth(node)"
+            <button (click)="$event.stopPropagation(); updateAuth(node)" color="primary"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
-            <button mat-icon-button
+            <button (click)="$event.stopPropagation(); getRoles(node)"
+                    mat-icon-button
                     matTooltip="Roles"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); getRoles(node)">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 rule_folder
               </mat-icon>
             </button>
-            <button mat-icon-button
+            <button (click)="$event.stopPropagation(); getPermissions(node)"
+                    mat-icon-button
                     matTooltip="Permissions"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); getPermissions(node)">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 admin_panel_settings
               </mat-icon>
             </button>
             <section style="margin: 10px;">
-              <mat-slide-toggle (toggleChange)="authChangeActivity(node)" (click)="$event.stopPropagation();"
+              <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="authChangeActivity(node)"
                                 [(ngModel)]="node['Enabled']"
                                 [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                color="accent">
+                                color="accent"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
               </mat-slide-toggle>
             </section>
-            <button class="add-button"
-                    mat-icon-button matTooltip="Create New Setting"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); addSetting(node)">
+            <button (click)="$event.stopPropagation(); addSetting(node)"
+                    class="add-button" mat-icon-button
+                    matTooltip="Create New Setting"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 settings_suggest
               </mat-icon>
@@ -126,7 +126,7 @@
           </div>
           <!--endregion-->
           <!--region Setting-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Setting'" (click)="getRates(node)">
+          <div (click)="getRates(node)" *ngIf="node['Entity'] === 'Setting'" class="mat-tree-node node">
             <button mat-icon-button>
               <mat-icon>
                 manage_accounts
@@ -147,32 +147,32 @@
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
-            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)"
+            <button (click)="$event.stopPropagation(); updateSetting(node)" color="primary"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
             <section style="margin: 10px;">
-              <mat-slide-toggle (toggleChange)="settingChangeActivity(node)" (click)="$event.stopPropagation();"
+              <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="settingChangeActivity(node)"
                                 [(ngModel)]="node['Enabled']"
                                 [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                color="accent">
+                                color="accent"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
               </mat-slide-toggle>
             </section>
-            <button class="add-button" disabled
+            <button (click)="$event.stopPropagation(); addRate(node)"
+                    class="add-button"
                     mat-icon-button
                     matTooltip="Create New Rate"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); addRate(node)">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon svgIcon="add_eco"></mat-icon>
             </button>
           </div>
           <!--endregion-->
           <!--region Rate-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Rate'">
-            <button mat-icon-button disabled style="color: #0086e9">
+          <div *ngIf="node['Entity'] === 'Rate'" class="mat-tree-node node">
+            <button disabled mat-icon-button style="color: #0086e9">
               <mat-icon>
                 eco
               </mat-icon>
@@ -192,31 +192,18 @@
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['DateBegin']" style="margin-right: 10px;">Date Begin: {{node['DateBegin']}}</span>
-            <button color="warn" (click)="$event.stopPropagation(); deleteRate(node)" disabled
+            <button (click)="$event.stopPropagation(); deleteRate(node)" color="warn" disabled
                     mat-icon-button
                     matTooltip="Delete Rate"
-                    matTooltipPosition="before"
-                    matTooltipClass="full-content-tooltip warn-tooltip">
+                    matTooltipClass="full-content-tooltip warn-tooltip"
+                    matTooltipPosition="before">
               <mat-icon>delete_forever</mat-icon>
             </button>
-            <!--            <button mat-icon-button (click)="getRates(node)">-->
-            <!--              <mat-icon>-->
-            <!--                eco-->
-            <!--              </mat-icon>-->
-            <!--            </button>-->
-            <!--            <section style="margin: 10px;">-->
-            <!--              <mat-slide-toggle (toggleChange)="settingChangeActivity(node)" (click)="$event.stopPropagation();"-->
-            <!--                                [(ngModel)]="node['Enabled']"-->
-            <!--                                [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"-->
-            <!--                                matTooltipClass="full-content-tooltip primary-tooltip"-->
-            <!--                                color="accent">-->
-            <!--              </mat-slide-toggle>-->
-            <!--            </section>-->
           </div>
           <!--endregion-->
           <!--region Operator-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Operator'">
-            <button mat-icon-button disabled style="color: #0086e9">
+          <div *ngIf="node['Entity'] === 'Operator'" class="mat-tree-node node">
+            <button disabled mat-icon-button style="color: #0086e9">
               <mat-icon>
                 support_agent
               </mat-icon>
@@ -227,34 +214,34 @@
             <span *ngIf="node['Description']">({{node['Description']}})</span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
-            <button color="primary" (click)="$event.stopPropagation(); updateOperator(node)"
+            <button (click)="$event.stopPropagation(); updateOperator(node)" color="primary"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
-            <button mat-icon-button
+            <button (click)="$event.stopPropagation(); getRoles(node)"
+                    mat-icon-button
                     matTooltip="Roles"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); getRoles(node)">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 rule_folder
               </mat-icon>
             </button>
-            <button mat-icon-button
+            <button (click)="$event.stopPropagation(); getPermissions(node)"
+                    mat-icon-button
                     matTooltip="Permissions"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); getPermissions(node)">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 admin_panel_settings
               </mat-icon>
             </button>
             <section style="margin: 10px;">
-              <mat-slide-toggle (toggleChange)="operatorChangeActivity(node)" (click)="$event.stopPropagation();"
+              <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="operatorChangeActivity(node)"
                                 [(ngModel)]="node['Enabled']"
                                 [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                color="accent">
+                                color="accent"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
               </mat-slide-toggle>
             </section>
           </div>
@@ -264,7 +251,7 @@
       <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding matTreeNodeToggle>
         <li class="tree-list">
           <!--region Merchant-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Merchant'" (click)="getMerchantDetail(node)">
+          <div (click)="getMerchantDetail(node)" *ngIf="node['Entity'] === 'Merchant'" class="mat-tree-node node">
             <button mat-icon-button>
               <mat-icon>
                 {{treeControl.isExpanded(node) ? 'assignment_returned' : 'assignment_ind'}}
@@ -281,7 +268,7 @@
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
-            <button color="primary" (click)="$event.stopPropagation(); updateMerchant(node)"
+            <button (click)="$event.stopPropagation(); updateMerchant(node)" color="primary"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
@@ -300,17 +287,17 @@
               <mat-icon>engineering</mat-icon>
             </button>
             <section style="margin: 10px;">
-              <mat-slide-toggle (toggleChange)="merchantChangeActivity(node)" (click)="$event.stopPropagation();"
+              <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="merchantChangeActivity(node)"
                                 [(ngModel)]="node['Enabled']"
                                 [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                color="accent">
+                                color="accent"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
               </mat-slide-toggle>
             </section>
           </div>
           <!--endregion-->
           <!--region User-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'User'">
+          <div *ngIf="node['Entity'] === 'User'" class="mat-tree-node node">
             <button mat-icon-button>
               <mat-icon>
                 {{treeControl.isExpanded(node) ? 'expand_more' : 'api'}}
@@ -318,45 +305,45 @@
             </button>
             <span style="flex: 1;"><span>{{node['AuthId']}}</span> - {{node['Name']}}</span>
             <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
-              <span style="margin: 0 10px;">Failed URL: {{node['FailedUrl']? node['FailedUrl'] : 'null'}}</span>
-              <span style="margin: 0 10px;">Success URL: {{node['SuccessUrl']? node['SuccessUrl'] : 'null'}}</span>
+              <span style="margin: 0 10px;">Failed URL: {{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}</span>
+              <span style="margin: 0 10px;">Success URL: {{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}</span>
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
-            <button color="primary" (click)="$event.stopPropagation(); updateAuth(node)"
+            <button (click)="$event.stopPropagation(); updateAuth(node)" color="primary"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
-            <button mat-icon-button
+            <button (click)="$event.stopPropagation(); getRoles(node)"
+                    mat-icon-button
                     matTooltip="Roles"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); getRoles(node)">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 rule_folder
               </mat-icon>
             </button>
-            <button mat-icon-button
+            <button (click)="$event.stopPropagation(); getPermissions(node)"
+                    mat-icon-button
                     matTooltip="Permissions"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); getPermissions(node)">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 admin_panel_settings
               </mat-icon>
             </button>
             <section style="margin: 10px;">
-              <mat-slide-toggle (toggleChange)="authChangeActivity(node)" (click)="$event.stopPropagation();"
+              <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="authChangeActivity(node)"
                                 [(ngModel)]="node['Enabled']"
                                 [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                color="accent">
+                                color="accent"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
               </mat-slide-toggle>
             </section>
-            <button class="add-button"
-                    mat-icon-button matTooltip="Create New Setting"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); addSetting(node)">
+            <button (click)="$event.stopPropagation(); addSetting(node)"
+                    class="add-button" mat-icon-button
+                    matTooltip="Create New Setting"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 settings_suggest
               </mat-icon>
@@ -364,7 +351,7 @@
           </div>
           <!--endregion-->
           <!--region Setting-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Setting'" (click)="getRates(node)">
+          <div (click)="getRates(node)" *ngIf="node['Entity'] === 'Setting'" class="mat-tree-node node">
             <button mat-icon-button>
               <mat-icon>
                 {{treeControl.isExpanded(node) ? 'expand_more' : 'manage_accounts'}}
@@ -385,31 +372,62 @@
             </span>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
-            <button color="primary" (click)="$event.stopPropagation(); updateSetting(node)"
+            <button (click)="$event.stopPropagation(); updateSetting(node)" color="primary"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
             <section style="margin: 10px;">
-              <mat-slide-toggle (toggleChange)="settingChangeActivity(node)" (click)="$event.stopPropagation();"
+              <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="settingChangeActivity(node)"
                                 [(ngModel)]="node['Enabled']"
                                 [matTooltip]="node['Enabled']? 'Enabled' : 'Disabled'"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                color="accent">
+                                color="accent"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
               </mat-slide-toggle>
             </section>
-            <button class="add-button" disabled
+            <button (click)="$event.stopPropagation(); addRate(node)"
+                    class="add-button"
                     mat-icon-button
                     matTooltip="Create New Rate"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); addRate(node)">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon svgIcon="add_eco"></mat-icon>
             </button>
           </div>
           <!--endregion-->
+          <!--region Rate-->
+          <div *ngIf="node['Entity'] === 'Rate'" class="mat-tree-node node">
+            <button mat-icon-button>
+              <mat-icon>
+                eco
+              </mat-icon>
+            </button>
+            <span style="flex: 1;">{{node['FeeName']}}</span>
+            <span *ngIf="node['Context']" style="flex: 4; font-family: monospace; white-space: pre; margin: 0 10px;">
+              <span *ngIf="node['Context']['Rate']"
+                    style="margin: 0 10px;">Rate: {{node['Context']['Rate']}}</span>
+              <span *ngIf="node['Context']['FixRate']"
+                    style="margin: 0 10px;">Fix Rate: {{node['Context']['FixRate']}}</span>
+              <span *ngIf="node['Context']['FixSum']"
+                    style="margin: 0 10px;">Fix Sum: {{node['Context']['FixSum']}}</span>
+              <span *ngIf="node['Context']['MaxSum']"
+                    style="margin: 0 10px;">Max Sum: {{node['Context']['MaxSum']}}</span>
+              <span *ngIf="node['Context']['MinSum']"
+                    style="margin: 0 10px;">Min Sum: {{node['Context']['MinSum']}}</span>
+            </span>
+            <span class="delimiter"></span>
+            <span *ngIf="node['DateEnd']" style="margin-right: 10px;">Date End: {{node['DateEnd']}}</span>
+            <button (click)="$event.stopPropagation(); deleteRate(node)" color="warn" disabled
+                    mat-icon-button
+                    matTooltip="Delete Rate"
+                    matTooltipClass="full-content-tooltip warn-tooltip"
+                    matTooltipPosition="before">
+              <mat-icon>delete_forever</mat-icon>
+            </button>
+          </div>
+          <!--endregion-->
           <!--region Folder-->
-          <div class="mat-tree-node node" *ngIf="node['Entity'] === 'Folder'">
+          <div *ngIf="node['Entity'] === 'Folder'" class="mat-tree-node node">
             <button mat-icon-button>
               <mat-icon>
                 {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}
@@ -418,11 +436,11 @@
             <span>{{node['Name']}}&nbsp;</span>
             <span>{{node['Name'] === 'Auth' ? '(Access API)' : '(Access Personal Area)'}}</span>
             <span class="delimiter"></span>
-            <button class="add-button"
-                    mat-icon-button
+            <button (click)="$event.stopPropagation(); node['Name'] === 'Auth' ?  addAuth(node) : addOperator(node)"
                     [matTooltip]="node['Name'] === 'Auth'? 'Create New User' : 'Create New Operator'"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="$event.stopPropagation(); node['Name'] === 'Auth' ?  addAuth(node) : addOperator(node)">
+                    class="add-button"
+                    mat-icon-button
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 add_circle
               </mat-icon>
@@ -435,124 +453,6 @@
         </li>
       </mat-nested-tree-node>
     </mat-tree>
-    <!--region Table-->
-    <!--    <div class="table-wrapper">-->
-    <!--      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"-->
-    <!--                     [showFirstLastButtons]="true"-->
-    <!--                     style="height: 0; display: none;">-->
-    <!--      </mat-paginator>-->
-    <!--      <table [dataSource]="dataSource" mat-table #MerchSort="matSort" matSort multiTemplateDataRows>-->
-    <!--        &lt;!&ndash; MercId Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="MercId">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>-->
-    <!--          <td *matCellDef="let element" mat-cell matTooltip="{{element['MercId']}}"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left"> {{element['MercId']}} </td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; Name Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="Name">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>-->
-    <!--          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left"> {{element['Name']}}-->
-    <!--          </td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; Company Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="Company">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Company</th>-->
-    <!--          <td *matCellDef="let element" mat-cell matTooltip="{{element['Company']}} (Eng: {{element['CompanyEng']}})"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left"> {{element['Company'] ? element['Company'] : element['CompanyEng']}}-->
-    <!--          </td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; AgreementNumber Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="AgreementNumber">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Agreement</th>-->
-    <!--          <td *matCellDef="let element" mat-cell-->
-    <!--              matTooltip="{{element['AgreementNumber']}}"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left"> {{element['AgreementNumber']}}-->
-    <!--          </td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; AgreementDate Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="AgreementDate">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Agreement Date</th>-->
-    <!--          <td *matCellDef="let element" mat-cell-->
-    <!--              matTooltip="{{element['ViewAgreementDate']}}"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left"> {{element['ViewAgreementDate']}}-->
-    <!--          </td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; License Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="License">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>License/INN</th>-->
-    <!--          <td *matCellDef="let element" mat-cell [matTooltip]="element['INN']? element['INN'] : element['License']"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left">{{element['INN'] ? element['INN'] : element['License']}}</td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; DirectorName Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="DirectorName">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Director</th>-->
-    <!--          <td *matCellDef="let element" mat-cell matTooltip="{{element['DirectorName']}} {{element['DirectorSurname']}}"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left">{{element['DirectorName']}} {{element['DirectorSurname']}}</td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; Contacts Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="Contacts">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Contacts</th>-->
-    <!--          <td *matCellDef="let element" mat-cell matTooltip="Phone: {{element['Phone']}} Email: {{element['Email']}}"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left">Phone: {{element['Phone']}} <br> Email: {{element['Email']}}</td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; Created Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="Created">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Created</th>-->
-    <!--          <td *matCellDef="let element" mat-cell matTooltip="{{element['Created']}}"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left"> {{element['Created']}}-->
-    <!--          </td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; Updated Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="Updated">-->
-    <!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Updated</th>-->
-    <!--          <td *matCellDef="let element" mat-cell matTooltip="{{element['Updated']}}"-->
-    <!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--              matTooltipPosition="left"> {{element['Updated']}}-->
-    <!--          </td>-->
-    <!--        </ng-container>-->
-    <!--        &lt;!&ndash; Action Column &ndash;&gt;-->
-    <!--        <ng-container matColumnDef="Action">-->
-    <!--          <th *matHeaderCellDef mat-header-cell></th>-->
-    <!--          <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">-->
-    <!--            <button color="primary" (click)="getMerchantDetail(element)"-->
-    <!--                    mat-icon-button-->
-    <!--                    matTooltip="Configure"-->
-    <!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--                    [disabled]="!element['Enabled']">-->
-    <!--              <mat-icon>build</mat-icon>-->
-    <!--            </button>-->
-    <!--            <button color="primary" (click)="updateMerchant(element)"-->
-    <!--                    mat-icon-button-->
-    <!--                    matTooltip="Edit"-->
-    <!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--                    [disabled]="!element['Enabled']">-->
-    <!--              <mat-icon>border_color</mat-icon>-->
-    <!--            </button>-->
-    <!--            <section>-->
-    <!--              <mat-slide-toggle (toggleChange)="blockMerchant(element)"-->
-    <!--                                [(ngModel)]="element['Enabled']"-->
-    <!--                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"-->
-    <!--                                matTooltipClass="full-content-tooltip primary-tooltip"-->
-    <!--                                color="accent">-->
-    <!--              </mat-slide-toggle>-->
-    <!--            </section>-->
-    <!--          </td>-->
-    <!--        </ng-container>-->
-    <!--        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>-->
-    <!--        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>-->
-    <!--        </tr>-->
-    <!--      </table>-->
-    <!--endregion-->
     <div class="tab-content-action">
       <span class="delimiter"></span>
       <!--      <button (click)="addMerchant()" class="add-button" [disabled]="message !== null" color="primary"-->

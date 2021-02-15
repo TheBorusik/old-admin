@@ -35,7 +35,8 @@ export interface AdapterInfo {
 })
 export class AdapterInfoService {
 
-  constructor(private ws: WebSocketService, public app: AppService) { }
+  constructor(private ws: WebSocketService, public app: AppService) {
+  }
 
   // Получить список доступных команд
   GetAdaptersInfo(): Promise<AdapterInfo[]> {
@@ -71,22 +72,22 @@ export class AdapterInfoService {
       SendCommand.Payload.Type = 'AdapterInfo.SendCommand';
       SendCommand.Payload.Payload = {
         CommandBody: JSON.stringify(Body, null, 2),
-        AdapterName: local? 'local': "eve",
+        AdapterName: local ? 'local' : 'eve',
         AdapterType: Name,
         CommandName: Command,
         CreateNewSession: false,
-        Level: "BACK",
+        Level: 'BACK',
         SessionFields: new Array<{}>()
       } as SendCommandPayload;
       this.ws.sendMessage(SendCommand, false);
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === SendCommand.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result}} = result;
+            const {Payload: {Result, Error}} = result;
             if (Result.ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Result);
+              reject(Error);
             }
           } else {
             reject(result);

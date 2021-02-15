@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { RateProcessorsComponent } from './rate-processors.component';
+import {RateProcessorsComponent} from './rate-processors.component';
 
 describe('RateProcessorsComponent', () => {
   let component: RateProcessorsComponent;
@@ -8,9 +8,9 @@ describe('RateProcessorsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ RateProcessorsComponent ]
+      declarations: [RateProcessorsComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 
-import { AdapterInfoService } from './adapter-info.service';
+import {AdapterInfoService} from './adapter-info.service';
 import {RouterTestingModule} from '@angular/router/testing';
 import {AuthComponent} from '../../_components/auth/auth.component';
 import {RootComponent} from '../../_components/root/root.component';

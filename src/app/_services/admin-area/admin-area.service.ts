@@ -97,6 +97,7 @@ export interface Terminal {
 
 export interface AuthSetting {
   SettingId: number;
+  MercId: number;
   Name: string;
   AuthId: number;
   TerminalId: number;
@@ -117,8 +118,12 @@ export interface AuthSetting {
 }
 
 export interface Rate {
+  ParentId: number;
+  RateId: number;
+  UserSettingId: number;
   FeeName: string;
   DateBegin: string;
+  DateEnd: string;
   Context: {
     Rate: string;
     FixRate: string;
@@ -127,6 +132,8 @@ export interface Rate {
     FixSum: string;
   },
   Processor: string;
+  Entity: 'Rate'
+
 }
 
 @Injectable({
@@ -164,7 +171,7 @@ export class AdminAreaService {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetMerchantsTree.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
+            const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
               Result.Tree.sort((a, b) => {
                 if (a.MercId > b.MercId) {
@@ -176,7 +183,7 @@ export class AdminAreaService {
               });
               resolve(Result.Tree);
             } else {
-              reject(Result);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -372,7 +379,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -427,7 +434,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -457,7 +464,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.Auths);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -483,7 +490,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -509,7 +516,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.Auth);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -535,7 +542,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -565,7 +572,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -576,16 +583,16 @@ export class AdminAreaService {
     });
   }
 
-  // Получить список настроек
-  getAllSettings(): Promise<AuthSetting[]> {
-    return new Promise<AuthSetting[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAll', {}).then(result => {
-        resolve(result.Result.Auths);
-      }).catch(error => {
-        reject(error.Error.Message);
-      });
-    });
-  }
+  // // Получить список настроек
+  // getAllSettings(): Promise<AuthSetting[]> {
+  //   return new Promise<AuthSetting[]>((resolve, reject) => {
+  //     this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAll', {}).then(result => {
+  //       resolve(result.Result.Auths);
+  //     }).catch(error => {
+  //       reject(error.Error.Message);
+  //     });
+  //   });
+  // }
 
   // Получить список настроек пользователя
   getUserSettings(AuthId: number): Promise<AuthSetting[]> {
@@ -610,7 +617,7 @@ export class AdminAreaService {
               });
               resolve(Result.Settings);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -636,7 +643,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -648,15 +655,15 @@ export class AdminAreaService {
   }
 
   // Обновить существующую настройку
-  updateSetting(UserSetting: AuthSetting): Promise<AuthSetting> {
+  updateSetting(UserSetting): Promise<AuthSetting> {
     return new Promise<AuthSetting>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Update', {
         Setting: UserSetting,
         CreateHistory: true
       }).then(result => {
         resolve(result.Result.Setting);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -676,7 +683,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -687,14 +694,18 @@ export class AdminAreaService {
     });
   }
 
+  // endregion
+
+  // region Rates
+
   // Получить список комиссий
-  getRates(SettingId: number): Promise<any> {
+  getRates(SettingId: number): Promise<Rate[]> {
     const GetRates = new Request();
     GetRates.CorrelationId = 'GetRates_' + ((Math.random() * (999)).toString());
     GetRates.Payload.Type = 'Rates.GetBySetting';
     GetRates.Payload.Payload = {SettingId};
     this.ws.sendMessage(GetRates, true);
-    return new Promise<any>((resolve, reject) => {
+    return new Promise<Rate[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetRates.CorrelationId) {
           if (result.Type === 'Response') {
@@ -702,7 +713,33 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.Rates);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Создать новую комиссию
+  createRate(Rate): Promise<Rate> {
+    const AddRates = new Request();
+    AddRates.CorrelationId = 'AddRates_' + ((Math.random() * (999)).toString());
+    AddRates.Payload.Type = 'Rates.Add';
+    AddRates.Payload.Payload = Rate;
+    this.ws.sendMessage(AddRates, true);
+    return new Promise<Rate>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddRates.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Rate);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -722,8 +759,8 @@ export class AdminAreaService {
     return new Promise<Operator[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.GetAll', {}).then(result => {
         resolve(result.Result.Operators);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -743,7 +780,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -762,8 +799,8 @@ export class AdminAreaService {
         CreateHistory: true
       }).then(result => {
         resolve(result.Result.Operator);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -783,7 +820,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -813,7 +850,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.Terminals);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -839,7 +876,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.TerminalAccesses);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -865,7 +902,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.TerminalAccess);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -891,7 +928,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -917,7 +954,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(ResultCode);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -933,8 +970,8 @@ export class AdminAreaService {
     return new Promise<Terminal>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.Add', Terminal).then(result => {
         resolve(result.Result.Terminal);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -954,7 +991,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -973,8 +1010,8 @@ export class AdminAreaService {
         CreateHistory: true
       }).then(result => {
         resolve(result.Result.Terminal);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -984,8 +1021,8 @@ export class AdminAreaService {
     return new Promise<Terminal>((resolve, reject) => {
       this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.ChangeActivity', {TerminalId}).then(result => {
         resolve(result.Result);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -1009,7 +1046,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.Accounts);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -1035,7 +1072,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.Accounts);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -1061,7 +1098,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.AccountAccesses);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -1087,7 +1124,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.Account);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -1113,7 +1150,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result.AccountAccess);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -1139,7 +1176,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);
@@ -1165,7 +1202,7 @@ export class AdminAreaService {
             if (ResultCode === 'Success') {
               resolve(ResultCode);
             } else {
-              reject(Error.Code);
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
           } else {
             reject(result);

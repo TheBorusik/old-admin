@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 
 import {WorkFlowMachineComponent} from './work-flow-machine.component';
 import {RouterTestingModule} from '@angular/router/testing';

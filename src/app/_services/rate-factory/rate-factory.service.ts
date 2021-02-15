@@ -46,8 +46,8 @@ export class RateFactoryService {
     return new Promise<Type[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetFeeType', {}).then(result => {
         resolve(result.Result.Items);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -57,8 +57,8 @@ export class RateFactoryService {
     return new Promise<Type[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetOperType', {}).then(result => {
         resolve(result.Result.Items);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -68,8 +68,8 @@ export class RateFactoryService {
     return new Promise<Type[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetChannelType', {}).then(result => {
         resolve(result.Result.Items);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -79,8 +79,8 @@ export class RateFactoryService {
     return new Promise<Type[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetGateType', {}).then(result => {
         resolve(result.Result.Items);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -90,8 +90,8 @@ export class RateFactoryService {
     return new Promise<Type[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetPaymentSystemType', {}).then(result => {
         resolve(result.Result.Items);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
@@ -101,8 +101,8 @@ export class RateFactoryService {
     return new Promise<Processor[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetRateProcessor', {}).then(result => {
         resolve(result.Result.Items);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
     //         "Scheme": {
@@ -139,8 +139,8 @@ export class RateFactoryService {
     return new Promise<Rate[]>((resolve, reject) => {
       this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetUserRateConfigure', {UserSettingId: UserSettingId}).then(result => {
         resolve(result.Result.Items);
-      }).catch(error => {
-        reject(error);
+      }).catch(Error => {
+        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
       });
     });
   }
