@@ -679,7 +679,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   updateSetting(Setting: AuthSetting) {
     this.admin.getSettingRelatedData(Setting.MercId).then(relatedData => {
-      const dialog = this.app.dialogue('EditSettings', 'border_color',
+      const dialog = this.app.dialogue('Settings', 'border_color',
         'Edit Setting', null, null, {
           edit: false,
           width: '40%',
