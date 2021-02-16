@@ -57,7 +57,7 @@
     <div *ngIf="ViewList === 'true'">
       <mat-expansion-panel *ngFor="let process of dataSource.filteredData" [(expanded)]="process['Expanded']">
         <mat-expansion-panel-header>
-          <mat-panel-title>
+          <mat-panel-title style="user-select: text">
             {{process.Name}}
           </mat-panel-title>
           <mat-panel-description>
@@ -134,7 +134,7 @@
                 </mat-icon>
               </button>
               <mat-expansion-panel-header>
-                <mat-panel-title>
+                <mat-panel-title style="user-select: text">
                   {{nodes['Process']['Name']}}
                 </mat-panel-title>
                 <mat-panel-description>
@@ -226,7 +226,7 @@
             <mat-icon class="mat-tree-toggle" style="padding-left: 10px">memory</mat-icon>
             <mat-expansion-panel [(expanded)]="nodes['Process']['Expanded']">
               <mat-expansion-panel-header>
-                <mat-panel-title>
+                <mat-panel-title style="user-select: text">
                   {{nodes['Process']['Name']}}
                 </mat-panel-title>
                 <mat-panel-description>
