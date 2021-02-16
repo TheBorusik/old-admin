@@ -8,8 +8,8 @@ stages:
 
 variables:
   IMAGE: bro-admin
-  BUILD: $CI_BUILD_ID
-  VERSION: $CI_PIPELINE_IID
+  BUILD: $CI_PIPELINE_IID
+  VERSION: $CI_PIPELINE_ID
   DIR: /ada/configs/www/broAdmin
 
 build-app:
@@ -24,7 +24,7 @@ build-app:
   script:
     - npm ci --cache .npm --prefer-offline
     - git config user.email "zavulon34@gmail.com"
-    - npm version 3.$BUILD.VERSION
+    - npm version 3.1.$BUILD
     - npm run build -- --base-href={BASE_URL}
     - mv ./dist/assets/config.json ./dist/config.json
   artifacts:
