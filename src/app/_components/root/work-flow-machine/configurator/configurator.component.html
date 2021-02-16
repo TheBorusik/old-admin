@@ -1,7 +1,7 @@
 <div *ngIf="!wfm.ProcessConfigureName" class="route-component">
   <div class="component-action">
     <h1 class="component-title">Work Flow Machine - Configurator</h1>
-    <mat-button-toggle-group (ngModelChange)="app.setStorage('ViewList', ViewList)" [(ngModel)]="ViewList">
+    <mat-button-toggle-group (ngModelChange)="app.setStorage('ViewList', $event)" [(ngModel)]="ViewList">
       <mat-button-toggle aria-label="Text align left" value="false">
         <mat-icon>folder</mat-icon>
       </mat-button-toggle>
@@ -32,25 +32,26 @@
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <span class="delimiter"></span>
-    <!--    <button (click)="treeControl.expandAll()" [disabled]="dataSource.data.length <= 0"-->
-    <!--            mat-button>-->
-    <!--      <mat-icon>folder_open</mat-icon>-->
-    <!--      Open All-->
-    <!--    </button>-->
-    <!--    <button (click)="treeControl.collapseAll();" [disabled]="dataSource.data.length <= 0"-->
-    <!--            mat-button>-->
-    <!--      <mat-icon>folder</mat-icon>-->
-    <!--      Close All-->
-    <!--    </button>-->
+    <button *ngIf="ViewList === 'false'" (click)="treeControl.expandAll();" [disabled]="dataSource.data.length <= 0"
+            mat-button>
+      <mat-icon>expand_more</mat-icon>
+      Expand All Tree
+    </button>
+    <button *ngIf="ViewList === 'false'" (click)="treeControl.collapseAll();" [disabled]="dataSource.data.length <= 0"
+            mat-button>
+      <mat-icon>expand_less</mat-icon>
+      Collapse All Tree
+    </button>
+
     <button (click)="accordion.openAll();" [disabled]="dataSource.data.length <= 0"
             mat-button>
       <mat-icon>expand_more</mat-icon>
-      Expand All
+      Expand All Process
     </button>
     <button (click)="accordion.closeAll();" [disabled]="dataSource.data.length <= 0"
             mat-button>
       <mat-icon>expand_less</mat-icon>
-      Collapse All
+      Collapse All Process
     </button>
   </div>
   <mat-accordion class="expand-headers-align" multi>

@@ -35,7 +35,7 @@ export class ConfiguratorComponent implements OnInit {
   constructor(public app: AppService, public wfm: WfmService) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
-    this.ViewList = 'true';
+    this.ViewList = 'false';
   }
 
   hasChild = (_: number, node: {
