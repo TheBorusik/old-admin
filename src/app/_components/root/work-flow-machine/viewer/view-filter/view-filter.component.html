@@ -13,7 +13,7 @@
           <mat-icon>add</mat-icon>
         </ng-template>
         <div class="filter-fields">
-          <button (click)="viewer.addFilterTab(fieldName)" *ngFor="let fieldName of viewer.fields" class="field-button"
+          <button (click)="viewer.addFilterTab(fieldName, 'Contains')" *ngFor="let fieldName of viewer.fields" class="field-button"
                   mat-button>
             {{fieldName}}
           </button>
