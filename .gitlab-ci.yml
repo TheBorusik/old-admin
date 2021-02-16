@@ -24,7 +24,9 @@ build-app:
   script:
     - npm ci --cache .npm --prefer-offline
     - git config user.email "zavulon34@gmail.com"
-    - npm version 3.$BUILD.$VERSION
+    - npm version major 3
+    - npm version minor $BUILD
+    - npm version patch $VERSION
     - npm run build -- --base-href={BASE_URL}
     - mv ./dist/assets/config.json ./dist/config.json
   artifacts:
