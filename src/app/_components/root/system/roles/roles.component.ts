@@ -102,8 +102,16 @@ export class RolesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateRole(Role: Role) {
-    this.authAdapter.upsertRole(Role.RoleId, Role.Name, Role.Description, Role.SessionSettings, Role.SessionData).then(() => {
+  updateRole(Role: Role, Event?, Type?) {
+    let Name = Role.Name;
+    let Description = Role.Description;
+    if (Type === 'Name') {
+      Name = Event;
+    }
+    if (Type === 'Description') {
+      Description = Event;
+    }
+    this.authAdapter.upsertRole(Role.RoleId, Name, Description, Role.SessionSettings, Role.SessionData).then(() => {
       this.app.log('bold', 'Role Updated');
     });
   }

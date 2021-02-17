@@ -50,12 +50,12 @@
       <mat-expansion-panel-header>
         <mat-panel-title>
           <mat-icon style="margin-right: 10px">rule_folder</mat-icon>
-          <label>
+          <label class="delimiter">
             <input (click)="$event.stopPropagation()"
                    (keydown)="$event.stopPropagation()"
                    (keypress)="$event.stopPropagation()"
                    (keyup)="$event.stopPropagation()"
-                   (ngModelChange)="updateRole(role)"
+                   (ngModelChange)="updateRole(role, $event, 'Name')"
                    [(ngModel)]="role.Name"
                    autocapitalize="off"
                    matInput>
@@ -68,7 +68,7 @@
                    (keydown)="$event.stopPropagation()"
                    (keypress)="$event.stopPropagation()"
                    (keyup)="$event.stopPropagation()"
-                   (ngModelChange)="updateRole(role)"
+                   (ngModelChange)="updateRole(role, $event, 'Description')"
                    [(ngModel)]="role.Description"
                    autocapitalize="off"
                    matInput>
