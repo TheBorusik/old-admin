@@ -4,23 +4,25 @@ import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import * as CodeMirror from 'codemirror';
 import 'codemirror/addon/hint/show-hint';
 import {Observable} from 'rxjs';
-import {map, startWith} from 'rxjs/operators';
+import {filter, map, startWith, take} from 'rxjs/operators';
 import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
 import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
 import {ConfiguratorComponent} from '../../configurator.component';
+import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 
 @Component({
   selector: 'app-stage',
   templateUrl: './stage.component.html',
   styleUrls: ['./stage.component.scss']
 })
+
 export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
 
   CommandForm: FormGroup;
   ProcessForm: FormGroup;
   EventForm: FormGroup;
-  dictionary = {return: new Array<string>()};
+  dictionary = new Array<string>();
 
   filteredProcessName: Observable<Process[]>;
   Versions: ProcessVersion[] = [];
@@ -32,19 +34,15 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   filteredEvent: Observable<Event[]>;
 
   monacoOptions = {
-    theme: 'vs-dark',
+    theme: this.app.AppMode === 'light-theme'? 'vs' : 'vs-dark',
     language: 'csharp',
-    autoIndent: true,
-    mouseWheelZoom: true,
-    contextmenu: true,
-    quickSuggestions: true,
-    showUnused: true
   };
 
   stageName: string;
+  registerCompletionItemProvider;
 
   constructor(public app: AppService, public wfm: WfmService, public configurator: ConfiguratorComponent, private adapterInfo: AdapterInfoService,
-              private formBuilder: FormBuilder) {
+              private formBuilder: FormBuilder, private monacoLoaderService: MonacoEditorLoaderService) {
     CodeMirror.registerHelper('hint', 'return ', (cm) => {
       return {
         from: cm.getDoc().getCursor(),
@@ -116,7 +114,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
       this.stageName = this.wfm.StageConfigure;
       Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
         if (stage !== this.wfm.StageConfigure) {
-          this.dictionary.return.push('\"' + stage + '\"');
+          this.dictionary.push('\"' + stage + '\"');
         }
       });
     }
@@ -129,7 +127,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
             return {
               from: cm.getDoc().getCursor(),
               to: cm.getDoc().getCursor(),
-              list: hints.return
+              list: hints
             };
           }
         };
@@ -139,6 +137,96 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         CodeMirror.showHint(cm, getHints, options);
       }
     };
+    // const hints = this.dictionary;
+    this.monacoLoaderService.isMonacoLoaded$
+      .pipe(
+        filter(isLoaded => isLoaded),
+        take(1)
+      )
+      .subscribe(() => {
+        this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider('csharp', {
+          provideCompletionItems: function(model, position) {
+            const word = model.getWordUntilPosition(position);
+            const range = {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: word.startColumn,
+              endColumn: word.endColumn
+            };
+            const suggestions = hints.map(item => ({
+              label: 'return ' + item,
+              kind: monaco.languages.CompletionItemKind.Function,
+              documentation: 'Next stage',
+              insertText: 'return ' + item,
+              range: range
+            }));
+            suggestions.push({
+                label: 'switch',
+                kind: monaco.languages.CompletionItemKind.Function,
+                documentation: 'Switch',
+                insertText:
+                  'switch ((string)ResultCode) {\n' +
+                  '\tcase ResultCodes.Success : \n' +
+                  '\t\treturn;\n' +
+                  '\tdefault : \n' +
+                  '\t\treturn;\n' +
+                  '}\n',
+                range: range
+              }
+            );
+            return {
+              suggestions: suggestions
+            };
+          }
+        });
+      });
+  }
+
+  changeMonacoLang() {
+    if (this.registerCompletionItemProvider) {
+      this.registerCompletionItemProvider.dispose();
+    }
+    const language = this.monacoOptions.language === 'typescript'? 'csharp' : 'typescript';
+    this.monacoOptions = {
+      theme: this.app.AppMode === 'light-theme'? 'vs' : 'vs-dark',
+      language: language,
+    };
+    const hints = this.dictionary;
+    this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
+      provideCompletionItems: function(model, position) {
+        const word = model.getWordUntilPosition(position);
+        const range = {
+          startLineNumber: position.lineNumber,
+          endLineNumber: position.lineNumber,
+          startColumn: word.startColumn,
+          endColumn: word.endColumn
+        };
+        const suggestions = hints.map(item => ({
+          label: 'return ' + item,
+          kind: monaco.languages.CompletionItemKind.Function,
+          documentation: 'Next stage',
+          insertText: 'return ' + item,
+          range: range
+        }));
+        suggestions.push({
+            label: 'switch',
+            kind: monaco.languages.CompletionItemKind.Function,
+            documentation: 'Switch',
+            insertText:
+              'switch ((string)ResultCode) {\n' +
+              '\tcase ResultCodes.Success : \n' +
+              '\t\treturn;\n' +
+              '\tdefault : \n' +
+              '\t\treturn;\n' +
+              '}\n',
+            range: range
+          }
+        );
+        return {
+          suggestions: suggestions
+        };
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -232,6 +320,9 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
       setTimeout(() => {
         this.wfm.lineCreate();
       }, 100);
+      if (this.registerCompletionItemProvider) {
+        this.registerCompletionItemProvider.dispose();
+      }
     }
   }
 

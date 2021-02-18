@@ -82,7 +82,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
           Name: dialog.componentInstance.Terminal.get('Name').value,
           Gate: dialog.componentInstance.Terminal.get('Gate').value,
           Currency: dialog.componentInstance.Terminal.get('Currency').value,
-          Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
+          Settings: JSON.parse(dialog.componentInstance.Setting? dialog.componentInstance.Setting : '{}'),
         } as Terminal;
         this.admin.createTerminal(NewTerminal).then(resolve => {
           resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
@@ -118,7 +118,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
       dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
       dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
-      dialog.componentInstance.Setting.codeMirror.setValue(terminal.Settings.toString());
+      dialog.componentInstance.Setting = terminal.Settings;
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
@@ -127,7 +127,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
           Name: dialog.componentInstance.Terminal.get('Name').value,
           Gate: dialog.componentInstance.Terminal.get('Gate').value,
           Currency: dialog.componentInstance.Terminal.get('Currency').value,
-          Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
+          Settings: JSON.parse(dialog.componentInstance.Setting? dialog.componentInstance.Setting : '{}'),
         } as Terminal;
         this.admin.updateTerminal(updateTerminal).then(resolve => {
           this.admin.SYSTEM_TERMINALS_DATA.forEach(item => {

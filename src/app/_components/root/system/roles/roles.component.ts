@@ -126,12 +126,12 @@ export class RolesComponent implements OnInit, AfterViewInit {
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const SessionData = dialog.componentInstance.codeEditor.codeMirror.getValue();
+        const SessionData = dialog.componentInstance.codeEditor;
         this.app.prettyJson(SessionData).then(() => {
           role.SessionData = JSON.parse(SessionData);
           this.updateRole(role);
         }).catch(reject => {
-          this.showContext(dialog.componentInstance.codeEditor.codeMirror.getValue(), title, subtitle);
+          this.showContext(dialog.componentInstance.codeEditor, title, subtitle);
           this.app.say('warn', reject.name + ': ' + reject.message, 30, null, null, 'OK');
         });
       }

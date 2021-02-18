@@ -51,7 +51,7 @@ import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatNativeDateModule, MatRippleModule} from '@angular/material/core';
-import {MONACO_PATH, MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
+import {MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
 import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
 import {OperatorsComponent} from './_components/root/system/operators/operators.component';
@@ -141,11 +141,13 @@ import {AccountsComponent} from './_components/root/system/accounts/accounts.com
     MatNativeDateModule,
     MonacoEditorModule,
     MatRippleModule,
+    MonacoEditorModule,
   ],
-  providers: [{
-    provide: MONACO_PATH,
-    useValue: 'https://unpkg.com/monaco-editor/min/vs/'
-  }
+  providers: [
+  //   {
+  //   provide: MONACO_PATH,
+  //   useValue: 'https://unpkg.com/monaco-editor@0.22.3/min/vs'
+  // }
   ],
   bootstrap: [AppComponent]
 })

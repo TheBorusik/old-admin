@@ -1,7 +1,6 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
-import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Type} from '../../_services/rate-factory/rate-factory.service';
 import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
@@ -9,6 +8,7 @@ import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
 import {Account, AdminAreaService, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {AppService} from '../../_services/app/app.service';
 
 @Component({
   selector: 'app-app-dialog',
@@ -69,13 +69,22 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AvailableTerminals: Terminal[] = [];
   TerminalsAccess: Terminal[] = [];
 
-  @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
-  @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
-  @ViewChild('Setting', {static: false}) Setting: CodemirrorComponent;
-  @ViewChild('AdditionalData', {static: false}) AdditionalData: CodemirrorComponent;
+  monacoOption = {
+    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+    language: 'json',
+    readOnly: false
+  };
+  codeReader = '{}';
+  codeEditor = '{}';
+  Setting = '{}';
+  AdditionalData = '{}';
+  // @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
+  // @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
+  // @ViewChild('Setting', {static: false}) Setting: CodemirrorComponent;
+  // @ViewChild('AdditionalData', {static: false}) AdditionalData: CodemirrorComponent;
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
-              private auth: AuthAdapterService) {
+              private auth: AuthAdapterService, public app: AppService) {
   }
 
   ngOnInit(): void {
@@ -159,7 +168,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Gate: ['', Validators.required],
           OperType: ['', Validators.required],
           Currency: ['', Validators.required],
-          FeeName: ['TOTALFEE', this.additional.SettingRate ? Validators.required : ''],
+          FeeName: ['', this.additional.SettingRate ? Validators.required : ''],
           Rate: ['', this.additional.SettingRate ? Validators.required : ''],
           FixRate: [''],
           FixSum: [''],
@@ -185,23 +194,40 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     switch (this.type) {
       case 'CodeMirror': {
-        this.codeReader.codeMirror.setValue(this.additional['CodeMirror']);
+        // this.codeReader.codeMirror.setValue(this.additional['CodeMirror']);
+        this.codeReader = this.additional['CodeMirror'];
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: true
+        };
         break;
       }
       case 'EditCodeMirror': {
-        this.codeEditor.codeMirror.setValue(this.additional['CodeMirror']);
+        // this.codeEditor.codeMirror.setValue(this.additional['CodeMirror']);
+        this.codeEditor = this.additional['CodeMirror'];
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: false,
+        };
         break;
       }
       case 'Terminal': {
         // this.Setting.codeMirror.setValue('{}');
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: false,
+        };
         break;
       }
       case 'User': {
-        this.AdditionalData.codeMirror.setValue('{}');
+        // this.AdditionalData.codeMirror.setValue('{}');
         break;
       }
       case 'Operator': {
-        this.AdditionalData.codeMirror.setValue('{}');
+        // this.AdditionalData.codeMirror.setValue('{}');
         break;
       }
       case 'Settings': {

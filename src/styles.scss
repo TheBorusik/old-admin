@@ -426,9 +426,9 @@ $BroAdmin-dark: mat-dark-theme((
     .code-title {
       @include FlexBox(row, flex-start, center, nowrap);
       padding: 10px;
-      background: #273338;
+      background: $background; //  #1f1f1f; //#fffffe
       width: calc(100% - 20px);
-      color: white;
+      color: $text;
       //border-top: 1px solid black;
     }
 
@@ -445,11 +445,11 @@ $BroAdmin-dark: mat-dark-theme((
     .script-action {
       @include FlexBox(row, flex-end, center, nowrap);
       width: 100%;
-      background: #273338;
+      background:  $background; //#1f1f1f;
 
       .mat-button {
         border-radius: 0;
-        color: white;
+        color: $text;
       }
     }
   }
@@ -1423,10 +1423,10 @@ $BroAdmin-dark: mat-dark-theme((
 
                   .code-title {
                     padding-left: 10px;
-                    background: #263238;
+                    background:  $background; // #1e1e1e;
                     width: calc(100% - 10px);
                     height: 25px;
-                    color: white;
+                    color: $text;
                   }
 
                   .code-mirror {
@@ -1443,7 +1443,7 @@ $BroAdmin-dark: mat-dark-theme((
                     @include FlexBox(row, flex-end, center, nowrap);
                     width: 100%;
                     height: 36px;
-                    background: #263238;
+                    background:  $background; // #1e1e1e;
 
                     .mat-button {
                       border-radius: 0;

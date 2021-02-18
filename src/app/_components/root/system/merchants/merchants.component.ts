@@ -28,12 +28,13 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     this.app.MenuActiveItem = 'merchants';
   }
 
-  @ViewChild('AdditionalData', {static: false}) set codeMirror(AdditionalData: CodemirrorComponent) {
-    this.AdditionalData = AdditionalData;
-    if (this.admin.UserDetail && this.AdditionalData) {
-      this.AdditionalData.codeMirror.setValue(this.admin.UserDetail.AdditionalData);
-    }
-  }
+  // @ViewChild('AdditionalData', {static: false}) set codeMirror(AdditionalData: CodemirrorComponent) {
+  //   this.AdditionalData = AdditionalData;
+  //   if (this.admin.UserDetail && this.AdditionalData) {
+  //     // this.AdditionalData.codeMirror.setValue(this.admin.UserDetail.AdditionalData);
+  //     this.AdditionalData = this.admin.UserDetail.AdditionalData.toString();
+  //   }
+  // }
 
   hasChild = (_: number, node: any) => !!node.Children && node.Children.length > 0;
 
@@ -428,7 +429,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           FailedUrl: dialog.componentInstance.User.get('FailedUrl').value,
           SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value,
           MercId: dialog.componentInstance.User.get('MercId').value,
-          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         } as Auth;
         this.admin.createAuth(NewUser).then(resolve => {
           resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
@@ -475,6 +476,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         dialog.componentInstance.Currency = Currency;
         dialog.componentInstance.Settings.get('AuthId').setValue(node.AuthId);
         dialog.componentInstance.Settings.get('AuthId').disable();
+        dialog.componentInstance.Settings.get('FeeName').setValue('TOTALFEE');
+        dialog.componentInstance.Settings.get('FeeName').disable();
       });
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
@@ -532,7 +535,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           Email: dialog.componentInstance.Operator.get('Email').value,
           Phone: dialog.componentInstance.Operator.get('Phone').value,
           MercId: dialog.componentInstance.Operator.get('MercId').value,
-          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         } as Operator;
         this.admin.createOperator(NewOperator).then(resolve => {
           resolve.Operator.Created = new Date(resolve.Operator.Created).toLocaleString();
@@ -657,7 +660,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.User.get('AuthId').disable();
       dialog.componentInstance.User.get('MercId').setValue(Auth.MercId);
       dialog.componentInstance.User.get('MercId').disable();
-      dialog.componentInstance.AdditionalData.codeMirror.setValue(JSON.stringify(Auth.AdditionalData, null, 2));
+      dialog.componentInstance.AdditionalData = JSON.stringify(Auth.AdditionalData, null, 2);
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
@@ -667,12 +670,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           MercId: dialog.componentInstance.User.get('MercId').value,
           FailedUrl: dialog.componentInstance.User.get('FailedUrl').value,
           SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value,
-          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData),
         } as Auth;
         this.admin.updateAuth(updateUser).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
-          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          // resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           Object.assign(Auth, resolve);
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
@@ -807,7 +810,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.Operator.get('AuthId').disable();
       dialog.componentInstance.Operator.get('MercId').setValue(Operator.MercId);
       dialog.componentInstance.Operator.get('MercId').disable();
-      dialog.componentInstance.AdditionalData.codeMirror.setValue(JSON.stringify(Operator.AdditionalData, null, 2));
+      dialog.componentInstance.AdditionalData = JSON.stringify(Operator.AdditionalData, null, 2);
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
@@ -818,12 +821,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           Email: dialog.componentInstance.Operator.get('Email').value,
           Surname: dialog.componentInstance.Operator.get('Surname').value,
           MercId: dialog.componentInstance.Operator.get('MercId').value,
-          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData),
         } as Operator;
         this.admin.updateOperator(updateOperator).then(resolve => {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
-          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          // resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           Object.assign(Operator, resolve);
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');

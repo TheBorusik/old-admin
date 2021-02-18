@@ -235,7 +235,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const Payload = dialog.componentInstance.codeEditor.codeMirror.getValue();
+        const Payload = dialog.componentInstance.codeEditor;
         this.app.prettyJson(Payload).then(() => {
           this.observer.resendOperationWithNewData(element.CorrelationId, JSON.parse(Payload)).then(result => {
             if (result === 'Success') {
@@ -272,7 +272,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const CommandResult = dialog.componentInstance.codeEditor.codeMirror.getValue();
+        const CommandResult = dialog.componentInstance.codeEditor;
         this.app.prettyJson(CommandResult).then(() => {
           this.observer.sendCommandResult(element.CorrelationId, JSON.parse(CommandResult)).then(result => {
             if (result === 'Success') {
