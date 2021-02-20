@@ -153,6 +153,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
             rules: [
               {token: 'Context', foreground: 'efba00'},
               {token: 'Command', foreground: '019aee'},
+              {token: 'InitCommand', foreground: '019aee'},
               {token: 'Error', foreground: 'ff0000'},
               {token: 'Success', foreground: '44ff00'},
               {token: 'InitObject', foreground: 'a400fd'},

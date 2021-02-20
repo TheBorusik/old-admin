@@ -58,6 +58,7 @@ export default {
   tokenizer: {
     root: [
       ['InitObject', 'InitObject'],
+      ['InitCommand', 'InitCommand'],
       ['CommandResult', 'CommandResult'],
       ['ResultCodes', 'ResultCodes'],
       ['ResultCode', 'ResultCode'],
