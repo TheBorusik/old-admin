@@ -9,6 +9,8 @@ import {Process, ProcessVersion, WfmService} from '../../../../../../_services/w
 import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
 import {ConfiguratorComponent} from '../../configurator.component';
 import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
+import IMonarchLanguageRule = monaco.languages.IMonarchLanguageRule;
+import ITokenThemeRule = monaco.editor.ITokenThemeRule;
 
 @Component({
   selector: 'app-stage',
@@ -162,6 +164,37 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
       this.registerCompletionItemProvider.dispose();
     }
     const hints = this.dictionary;
+    const keys: IMonarchLanguageRule[] = this.getKeyWors().map(x => ([x, x]));
+    monaco.languages.setMonarchTokensProvider('csharp', {
+      tokenizer: {
+        root: [
+          ['Context', 'Context'],
+          ['Command', 'Command'],
+          ['JObject', 'JObject'],
+          ['Error', 'Error'],
+          ['ResultCodes', 'ResultCodes'],
+          ['ResultCode', 'ResultCode'],
+          ['Result', 'Result'],
+          ...keys
+        ]
+      }
+    });
+    const rules: ITokenThemeRule[] = this.getKeyWors().map(x => ({token: x, foreground: '4a9cd6'}));
+    monaco.editor.defineTheme('vs-dark', {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [
+        {token: 'Context', foreground: 'efba00'},
+        {token: 'Command', foreground: '019aee'},
+        {token: 'Error', foreground: 'ff0000'},
+        {token: 'Result', foreground: '44ff00'},
+        {token: 'ResultCode', foreground: 'ff8400'},
+        {token: 'ResultCodes', foreground: 'ff8400'},
+        {token: 'JObject', foreground: '3dc990'},
+        ...rules
+      ],
+      colors: {}
+    });
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
       provideCompletionItems: function(model, position) {
         const word = model.getWordUntilPosition(position);
@@ -176,6 +209,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           kind: monaco.languages.CompletionItemKind.Keyword,
           documentation: 'Next stage',
           insertText: 'return ' + item + ';',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
           range: range
         }));
         suggestions.push({
@@ -189,6 +223,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
             '\tdefault : \n' +
             '\t\treturn;\n' +
             '}\n',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
           range: range
         });
         suggestions.push({
@@ -198,6 +233,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           insertText:
             'JObject.FromObject(new {\n' +
             '\t$0\n}\n',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
           range: range
         });
         suggestions.push({
@@ -205,6 +241,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           kind: monaco.languages.CompletionItemKind.Keyword,
           documentation: 'AsDynamic',
           insertText: '((object)Context.${1:condition}).AsDynamic()',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
           range: range
         });
         suggestions.push({
@@ -212,6 +249,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           kind: monaco.languages.CompletionItemKind.Keyword,
           documentation: 'Join',
           insertText: 'Join(${1:arr}, x => x.${2:leftId}, y => y.${3:rightId}, (x, y) => ((JObject)x).AddOrUpdate("${4:prop}", (${5:type})${6:value}))',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
           range: range
         });
         return {
@@ -316,6 +354,199 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         this.registerCompletionItemProvider.dispose();
       }
     }
+  }
+
+  getKeyWors() {
+    return [
+      'extern', 'alias', 'using', 'bool', 'decimal', 'sbyte', 'byte', 'short',
+      'ushort', 'int', 'uint', 'long', 'ulong', 'char', 'float', 'double',
+      'object', 'dynamic', 'string', 'assembly', 'is', 'as', 'ref',
+      'out', 'this', 'base', 'new', 'typeof', 'void', 'checked', 'unchecked',
+      'default', 'delegate', 'var', 'const', 'if', 'else', 'switch', 'case',
+      'while', 'do', 'for', 'foreach', 'in', 'break', 'continue', 'goto',
+      'return', 'throw', 'try', 'catch', 'finally', 'lock', 'yield', 'from',
+      'let', 'where', 'join', 'on', 'equals', 'into', 'orderby', 'ascending',
+      'descending', 'select', 'group', 'by', 'namespace', 'partial', 'class',
+      'field', 'event', 'method', 'param', 'property', 'public', 'protected',
+      'internal', 'private', 'abstract', 'sealed', 'static', 'struct', 'readonly',
+      'volatile', 'virtual', 'override', 'params', 'get', 'set', 'add', 'remove',
+      'operator', 'true', 'false', 'implicit', 'explicit', 'interface', 'enum',
+      'null', 'async', 'await', 'fixed', 'sizeof', 'stackalloc', 'unsafe', 'nameof',
+      'when'
+    ];
+  }
+
+  getCsharp() {
+    return {
+      defaultToken: '',
+      tokenPostfix: '.cs',
+
+      brackets: [
+        {open: '{', close: '}', token: 'delimiter.curly'},
+        {open: '[', close: ']', token: 'delimiter.square'},
+        {open: '(', close: ')', token: 'delimiter.parenthesis'},
+        {open: '<', close: '>', token: 'delimiter.angle'}
+      ],
+
+      keywords: [
+        'extern', 'alias', 'using', 'bool', 'decimal', 'sbyte', 'byte', 'short',
+        'ushort', 'int', 'uint', 'long', 'ulong', 'char', 'float', 'double',
+        'object', 'dynamic', 'string', 'assembly', 'is', 'as', 'ref',
+        'out', 'this', 'base', 'new', 'typeof', 'void', 'checked', 'unchecked',
+        'default', 'delegate', 'var', 'const', 'if', 'else', 'switch', 'case',
+        'while', 'do', 'for', 'foreach', 'in', 'break', 'continue', 'goto',
+        'return', 'throw', 'try', 'catch', 'finally', 'lock', 'yield', 'from',
+        'let', 'where', 'join', 'on', 'equals', 'into', 'orderby', 'ascending',
+        'descending', 'select', 'group', 'by', 'namespace', 'partial', 'class',
+        'field', 'event', 'method', 'param', 'property', 'public', 'protected',
+        'internal', 'private', 'abstract', 'sealed', 'static', 'struct', 'readonly',
+        'volatile', 'virtual', 'override', 'params', 'get', 'set', 'add', 'remove',
+        'operator', 'true', 'false', 'implicit', 'explicit', 'interface', 'enum',
+        'null', 'async', 'await', 'fixed', 'sizeof', 'stackalloc', 'unsafe', 'nameof',
+        'when'
+      ],
+
+      namespaceFollows: [
+        'namespace', 'using',
+      ],
+
+      parenFollows: [
+        'if', 'for', 'while', 'switch', 'foreach', 'using', 'catch', 'when'
+      ],
+
+      operators: [
+        '=', '??', '||', '&&', '|', '^', '&', '==', '!=', '<=', '>=', '<<',
+        '+', '-', '*', '/', '%', '!', '~', '++', '--', '+=',
+        '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '>>', '=>'
+      ],
+
+      symbols: /[=><!~?:&|+\-*\/\^%]+/,
+
+      // escape sequences
+      escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
+
+      // The main tokenizer for our languages
+      tokenizer: {
+        root: [
+
+          // identifiers and keywords
+          [/\@?[a-zA-Z_]\w*/, {
+            cases: {
+              '@namespaceFollows': {token: 'keyword.$0', next: '@namespace'},
+              '@keywords': {token: 'keyword.$0', next: '@qualified'},
+              '@default': {token: 'identifier', next: '@qualified'}
+            }
+          }],
+
+          // whitespace
+          {include: '@whitespace'},
+
+          // delimiters and operators
+          [/}/, {
+            cases: {
+              '$S2==interpolatedstring': {token: 'string.quote', next: '@pop'},
+              '$S2==litinterpstring': {token: 'string.quote', next: '@pop'},
+              '@default': '@brackets'
+            }
+          }],
+          [/[{}()\[\]]/, '@brackets'],
+          [/[<>](?!@symbols)/, '@brackets'],
+          [/@symbols/, {
+            cases: {
+              '@operators': 'delimiter',
+              '@default': ''
+            }
+          }],
+
+
+          // numbers
+          [/[0-9_]*\.[0-9_]+([eE][\-+]?\d+)?[fFdD]?/, 'number.float'],
+          [/0[xX][0-9a-fA-F_]+/, 'number.hex'],
+          [/0[bB][01_]+/, 'number.hex'], // binary: use same theme style as hex
+          [/[0-9_]+/, 'number'],
+
+          // delimiter: after number because of .\d floats
+          [/[;,.]/, 'delimiter'],
+
+          // strings
+          [/"([^"\\]|\\.)*$/, 'string.invalid'],  // non-teminated string
+          [/"/, {token: 'string.quote', next: '@string'}],
+          [/\$\@"/, {token: 'string.quote', next: '@litinterpstring'}],
+          [/\@"/, {token: 'string.quote', next: '@litstring'}],
+          [/\$"/, {token: 'string.quote', next: '@interpolatedstring'}],
+
+          // characters
+          [/'[^\\']'/, 'string'],
+          [/(')(@escapes)(')/, ['string', 'string.escape', 'string']],
+          [/'/, 'string.invalid']
+        ],
+
+        qualified: [
+          [/[a-zA-Z_][\w]*/, {
+            cases: {
+              '@keywords': {token: 'keyword.$0'},
+              '@default': 'identifier'
+            }
+          }],
+          [/\./, 'delimiter'],
+          ['', '', '@pop'],
+        ],
+
+        namespace: [
+          {include: '@whitespace'},
+          [/[A-Z]\w*/, 'namespace'],
+          [/[\.=]/, 'delimiter'],
+          ['', '', '@pop'],
+        ],
+
+        comment: [
+          [/[^\/*]+/, 'comment'],
+          // [/\/\*/,    'comment', '@push' ],    // no nested comments :-(
+          ['\\*/', 'comment', '@pop'],
+          [/[\/*]/, 'comment']
+        ],
+
+        string: [
+          [/[^\\"]+/, 'string'],
+          [/@escapes/, 'string.escape'],
+          [/\\./, 'string.escape.invalid'],
+          [/"/, {token: 'string.quote', next: '@pop'}]
+        ],
+
+        litstring: [
+          [/[^"]+/, 'string'],
+          [/""/, 'string.escape'],
+          [/"/, {token: 'string.quote', next: '@pop'}]
+        ],
+
+        litinterpstring: [
+          [/[^"{]+/, 'string'],
+          [/""/, 'string.escape'],
+          [/{{/, 'string.escape'],
+          [/}}/, 'string.escape'],
+          [/{/, {token: 'string.quote', next: 'root.litinterpstring'}],
+          [/"/, {token: 'string.quote', next: '@pop'}]
+        ],
+
+        interpolatedstring: [
+          [/[^\\"{]+/, 'string'],
+          [/@escapes/, 'string.escape'],
+          [/\\./, 'string.escape.invalid'],
+          [/{{/, 'string.escape'],
+          [/}}/, 'string.escape'],
+          [/{/, {token: 'string.quote', next: 'root.interpolatedstring'}],
+          [/"/, {token: 'string.quote', next: '@pop'}]
+        ],
+
+        whitespace: [
+          [/^[ \t\v\f]*#((r)|(load))(?=\s)/, 'directive.csx'],
+          [/^[ \t\v\f]*#\w.*$/, 'namespace.cpp'],
+          [/[ \t\v\f\r\n]+/, ''],
+          [/\/\*/, 'comment', '@comment'],
+          [/\/\/.*$/, 'comment'],
+        ],
+      },
+    };
   }
 
   // region Filtered
