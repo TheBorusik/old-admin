@@ -34,7 +34,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   filteredEvent: Observable<Event[]>;
 
   monacoOptions = {
-    theme: this.app.AppMode === 'light-theme'? 'vs' : 'vs-dark',
+    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
     language: 'csharp',
   };
 
@@ -144,53 +144,23 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider('csharp', {
-          provideCompletionItems: function(model, position) {
-            const word = model.getWordUntilPosition(position);
-            const range = {
-              startLineNumber: position.lineNumber,
-              endLineNumber: position.lineNumber,
-              startColumn: word.startColumn,
-              endColumn: word.endColumn
-            };
-            const suggestions = hints.map(item => ({
-              label: 'return ' + item,
-              kind: monaco.languages.CompletionItemKind.Function,
-              documentation: 'Next stage',
-              insertText: 'return ' + item,
-              range: range
-            }));
-            suggestions.push({
-                label: 'switch',
-                kind: monaco.languages.CompletionItemKind.Function,
-                documentation: 'Switch',
-                insertText:
-                  'switch ((string)ResultCode) {\n' +
-                  '\tcase ResultCodes.Success : \n' +
-                  '\t\treturn;\n' +
-                  '\tdefault : \n' +
-                  '\t\treturn;\n' +
-                  '}\n',
-                range: range
-              }
-            );
-            return {
-              suggestions: suggestions
-            };
-          }
-        });
+        this.updateMonaco('csharp');
       });
   }
 
   changeMonacoLang() {
+    const language = this.monacoOptions.language === 'typescript' ? 'csharp' : 'typescript';
+    this.monacoOptions = {
+      theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+      language: language,
+    };
+    this.updateMonaco(language);
+  }
+
+  updateMonaco(language) {
     if (this.registerCompletionItemProvider) {
       this.registerCompletionItemProvider.dispose();
     }
-    const language = this.monacoOptions.language === 'typescript'? 'csharp' : 'typescript';
-    this.monacoOptions = {
-      theme: this.app.AppMode === 'light-theme'? 'vs' : 'vs-dark',
-      language: language,
-    };
     const hints = this.dictionary;
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
       provideCompletionItems: function(model, position) {
@@ -203,25 +173,47 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         };
         const suggestions = hints.map(item => ({
           label: 'return ' + item,
-          kind: monaco.languages.CompletionItemKind.Function,
+          kind: monaco.languages.CompletionItemKind.Keyword,
           documentation: 'Next stage',
-          insertText: 'return ' + item,
+          insertText: 'return ' + item + ';',
           range: range
         }));
         suggestions.push({
-            label: 'switch',
-            kind: monaco.languages.CompletionItemKind.Function,
-            documentation: 'Switch',
-            insertText:
-              'switch ((string)ResultCode) {\n' +
-              '\tcase ResultCodes.Success : \n' +
-              '\t\treturn;\n' +
-              '\tdefault : \n' +
-              '\t\treturn;\n' +
-              '}\n',
-            range: range
-          }
-        );
+          label: 'sw',
+          kind: monaco.languages.CompletionItemKind.Snippet,
+          documentation: 'switch ((string)ResultCode)',
+          insertText:
+            'switch ((string)ResultCode) {\n' +
+            '\tcase ResultCodes.Success : \n' +
+            '\t\treturn;\n' +
+            '\tdefault : \n' +
+            '\t\treturn;\n' +
+            '}\n',
+          range: range
+        });
+        suggestions.push({
+          label: 'jo',
+          kind: monaco.languages.CompletionItemKind.Snippet,
+          documentation: 'JObject.FromObject',
+          insertText:
+            'JObject.FromObject(new {\n' +
+            '\t$0\n}\n',
+          range: range
+        });
+        suggestions.push({
+          label: 'asd',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'AsDynamic',
+          insertText: '((object)Context.${1:condition}).AsDynamic()',
+          range: range
+        });
+        suggestions.push({
+          label: 'join',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'Join',
+          insertText: 'Join(${1:arr}, x => x.${2:leftId}, y => y.${3:rightId}, (x, y) => ((JObject)x).AddOrUpdate("${4:prop}", (${5:type})${6:value}))',
+          range: range
+        });
         return {
           suggestions: suggestions
         };
