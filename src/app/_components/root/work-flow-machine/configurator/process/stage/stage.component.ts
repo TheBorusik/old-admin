@@ -1,8 +1,8 @@
 import {AfterViewInit, Component, OnDestroy, OnInit} from '@angular/core';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import * as CodeMirror from 'codemirror';
-import 'codemirror/addon/hint/show-hint';
+// import * as CodeMirror from 'codemirror';
+// import 'codemirror/addon/hint/show-hint';
 import {Observable} from 'rxjs';
 import {filter, map, startWith, take} from 'rxjs/operators';
 import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
@@ -11,7 +11,7 @@ import {ConfiguratorComponent} from '../../configurator.component';
 import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 import IMonarchLanguageRule = monaco.languages.IMonarchLanguageRule;
 import ITokenThemeRule = monaco.editor.ITokenThemeRule;
-
+import vCode from './custon-lang.js';
 @Component({
   selector: 'app-stage',
   templateUrl: './stage.component.html',
@@ -45,13 +45,13 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(public app: AppService, public wfm: WfmService, public configurator: ConfiguratorComponent, private adapterInfo: AdapterInfoService,
               private formBuilder: FormBuilder, private monacoLoaderService: MonacoEditorLoaderService) {
-    CodeMirror.registerHelper('hint', 'return ', (cm) => {
-      return {
-        from: cm.getDoc().getCursor(),
-        to: cm.getDoc().getCursor(),
-        list: ['hints.return']
-      };
-    });
+    // CodeMirror.registerHelper('hint', 'return ', (cm) => {
+    //   return {
+    //     from: cm.getDoc().getCursor(),
+    //     to: cm.getDoc().getCursor(),
+    //     list: ['hints.return']
+    //   };
+    // });
   }
 
   ngOnInit(): void {
@@ -120,25 +120,25 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       });
     }
-    const hints = this.dictionary;
-    CodeMirror.commands['autocomplete'] = function(cm, getHints, options) {
-      const value = cm.getDoc().getLine(cm.getDoc().getCursor().line);
-      if (value.match('return\\s+$')) {
-        options = {
-          hint: () => {
-            return {
-              from: cm.getDoc().getCursor(),
-              to: cm.getDoc().getCursor(),
-              list: hints
-            };
-          }
-        };
-        CodeMirror.showHint(cm, getHints, options);
-      } else {
-        options = undefined;
-        CodeMirror.showHint(cm, getHints, options);
-      }
-    };
+    // const hints = this.dictionary;
+    // CodeMirror.commands['autocomplete'] = function(cm, getHints, options) {
+    //   const value = cm.getDoc().getLine(cm.getDoc().getCursor().line);
+    //   if (value.match('return\\s+$')) {
+    //     options = {
+    //       hint: () => {
+    //         return {
+    //           from: cm.getDoc().getCursor(),
+    //           to: cm.getDoc().getCursor(),
+    //           list: hints
+    //         };
+    //       }
+    //     };
+    //     CodeMirror.showHint(cm, getHints, options);
+    //   } else {
+    //     options = undefined;
+    //     CodeMirror.showHint(cm, getHints, options);
+    //   }
+    // };
     // const hints = this.dictionary;
     this.monacoLoaderService.isMonacoLoaded$
       .pipe(
@@ -146,6 +146,21 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         take(1)
       )
       .subscribe(() => {
+        monaco.editor.defineTheme(this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          {
+            base: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+            inherit: true,
+            rules: [
+              {token: 'Context', foreground: 'efba00'},
+              {token: 'Command', foreground: '019aee'},
+              {token: 'Error', foreground: 'ff0000'},
+              {token: 'Result', foreground: '44ff00'},
+              {token: 'ResultCode', foreground: 'ff8400'},
+              {token: 'ResultCodes', foreground: 'ff8400'},
+              {token: 'JObject', foreground: '3dc990'}
+            ],
+            colors: {}
+          });
         this.updateMonaco('csharp');
       });
   }
@@ -163,38 +178,11 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.registerCompletionItemProvider) {
       this.registerCompletionItemProvider.dispose();
     }
+    // const keys: IMonarchLanguageRule[] = this.getKeyWords().map(x => ([x, x]));
+    monaco.languages.setMonarchTokensProvider(language, vCode);
+    // const rules: ITokenThemeRule[] = this.getKeyWords().map(x => ({token: x, foreground: '4a9cd6'}));
+
     const hints = this.dictionary;
-    const keys: IMonarchLanguageRule[] = this.getKeyWors().map(x => ([x, x]));
-    monaco.languages.setMonarchTokensProvider('csharp', {
-      tokenizer: {
-        root: [
-          ['Context', 'Context'],
-          ['Command', 'Command'],
-          ['JObject', 'JObject'],
-          ['Error', 'Error'],
-          ['ResultCodes', 'ResultCodes'],
-          ['ResultCode', 'ResultCode'],
-          ['Result', 'Result'],
-          ...keys
-        ]
-      }
-    });
-    const rules: ITokenThemeRule[] = this.getKeyWors().map(x => ({token: x, foreground: '4a9cd6'}));
-    monaco.editor.defineTheme('vs-dark', {
-      base: 'vs-dark',
-      inherit: true,
-      rules: [
-        {token: 'Context', foreground: 'efba00'},
-        {token: 'Command', foreground: '019aee'},
-        {token: 'Error', foreground: 'ff0000'},
-        {token: 'Result', foreground: '44ff00'},
-        {token: 'ResultCode', foreground: 'ff8400'},
-        {token: 'ResultCodes', foreground: 'ff8400'},
-        {token: 'JObject', foreground: '3dc990'},
-        ...rules
-      ],
-      colors: {}
-    });
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
       provideCompletionItems: function(model, position) {
         const word = model.getWordUntilPosition(position);
@@ -257,6 +245,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         };
       }
     });
+    monaco.editor.setTheme(this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark');
   }
 
   ngAfterViewInit() {
@@ -356,7 +345,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getKeyWors() {
+  getKeyWords() {
     return [
       'extern', 'alias', 'using', 'bool', 'decimal', 'sbyte', 'byte', 'short',
       'ushort', 'int', 'uint', 'long', 'ulong', 'char', 'float', 'double',
