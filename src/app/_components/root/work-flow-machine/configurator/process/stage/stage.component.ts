@@ -154,10 +154,13 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
               {token: 'Context', foreground: 'efba00'},
               {token: 'Command', foreground: '019aee'},
               {token: 'Error', foreground: 'ff0000'},
+              {token: 'Success', foreground: '44ff00'},
+              {token: 'InitObject', foreground: 'a400fd'},
+              {token: 'JObject', foreground: '3dc990'},
               {token: 'Result', foreground: '44ff00'},
               {token: 'ResultCode', foreground: 'ff8400'},
               {token: 'ResultCodes', foreground: 'ff8400'},
-              {token: 'JObject', foreground: '3dc990'}
+              {token: 'CommandResult', foreground: '44ff00'},
             ],
             colors: {}
           });

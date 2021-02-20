@@ -57,13 +57,16 @@ export default {
   // The main tokenizer for our languages
   tokenizer: {
     root: [
+      ['InitObject', 'InitObject'],
+      ['CommandResult', 'CommandResult'],
+      ['ResultCodes', 'ResultCodes'],
+      ['ResultCode', 'ResultCode'],
       ['Context', 'Context'],
       ['Command', 'Command'],
       ['JObject', 'JObject'],
-      ['Error', 'Error'],
-      ['ResultCodes', 'ResultCodes'],
-      ['ResultCode', 'ResultCode'],
       ['Result', 'Result'],
+      ['Success', 'Success'],
+      ['Error', 'Error'],
       // identifiers and keywords
       [/\@?[a-zA-Z_]\w*/, {
         cases: {
