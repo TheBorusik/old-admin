@@ -41,6 +41,136 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   stageName: string;
+  suggestions = [
+    //         suggestions.push({
+    //           label: 'sw',
+    //           kind: monaco.languages.CompletionItemKind.Snippet,
+    //           documentation: 'switch ((string)ResultCode)',
+    //           insertText:
+    //             'switch ((string)ResultCode) {\n' +
+    //             '\tcase ResultCodes.Success : \n' +
+    //             '\t\treturn;\n' +
+    //             '\tdefault : \n' +
+    //             '\t\treturn;\n' +
+    //             '}\n',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'jo',
+    //           kind: monaco.languages.CompletionItemKind.Snippet,
+    //           documentation: 'JObject.FromObject',
+    //           insertText:
+    //             'JObject.FromObject(new {\n' +
+    //             '\t$0\n}\n',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'asd',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'AsDynamic',
+    //           insertText: '((object)Context.${1:condition}).AsDynamic()',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'Context',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'Context',
+    //           insertText: 'Context',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'Command',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'Command',
+    //           insertText: 'Command',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'InitCommand',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'InitCommand',
+    //           insertText: 'InitCommand',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'Error',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'Error',
+    //           insertText: 'Error',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'Success',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'Success',
+    //           insertText: 'Success',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'InitObject',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'InitObject',
+    //           insertText: 'InitObject',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'JObject',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'JObject',
+    //           insertText: 'JObject',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'Result',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'Result',
+    //           insertText: 'Result',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'ResultCode',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'ResultCode',
+    //           insertText: 'ResultCode',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'ResultCodes',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'ResultCodes',
+    //           insertText: 'ResultCodes',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'CommandResult',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'CommandResult',
+    //           insertText: 'CommandResult',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+    //         suggestions.push({
+    //           label: 'join',
+    //           kind: monaco.languages.CompletionItemKind.Keyword,
+    //           documentation: 'Join',
+    //           insertText: 'Join(${1:arr}, x => x.${2:leftId}, y => y.${3:rightId}, (x, y) => ((JObject)x).AddOrUpdate("${4:prop}", (${5:type})${6:value}))',
+    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+    //           range: range
+    //         });
+  ]
   registerCompletionItemProvider;
 
   constructor(public app: AppService, public wfm: WfmService, public configurator: ConfiguratorComponent, private adapterInfo: AdapterInfoService,
@@ -237,6 +367,94 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           range: range
         });
         suggestions.push({
+          label: 'Context',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'Context',
+          insertText: 'Context',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'Command',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'Command',
+          insertText: 'Command',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'InitCommand',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'InitCommand',
+          insertText: 'InitCommand',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'Error',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'Error',
+          insertText: 'Error',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'Success',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'Success',
+          insertText: 'Success',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'InitObject',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'InitObject',
+          insertText: 'InitObject',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'JObject',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'JObject',
+          insertText: 'JObject',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'Result',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'Result',
+          insertText: 'Result',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'ResultCode',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'ResultCode',
+          insertText: 'ResultCode',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'ResultCodes',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'ResultCodes',
+          insertText: 'ResultCodes',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
+          label: 'CommandResult',
+          kind: monaco.languages.CompletionItemKind.Keyword,
+          documentation: 'CommandResult',
+          insertText: 'CommandResult',
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range: range
+        });
+        suggestions.push({
           label: 'join',
           kind: monaco.languages.CompletionItemKind.Keyword,
           documentation: 'Join',
@@ -245,7 +463,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           range: range
         });
         return {
-          suggestions: suggestions
+          suggestions
         };
       }
     });
