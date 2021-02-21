@@ -10,7 +10,7 @@ import { AdapterInfoService, Command, Event } from '../../../../../../_services/
 import { ConfiguratorComponent } from '../../configurator.component';
 import { MonacoEditorLoaderService } from '@materia-ui/ngx-monaco-editor';
 import vCode from './custom-lang.js';
-import rules from "./custom-rules";
+import { rules } from "./custom-rules";
 import { getKeyWords, getSnippet, getSnippets } from "./custom-snippets";
 
 @Component({

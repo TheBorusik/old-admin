@@ -7,23 +7,9 @@
 // Todo: support unicode identifiers
 // Todo: special color for documentation comments and attributes
 
-const customTokens = [
-  'InitObject',
-  'Sub',
-  'InitCommand',
-  'CommandResult',
-  'ResultCodes',
-  'ResultCode',
-  'Context',
-  'Command',
-  'JObject',
-  'JArray',
-  'Result',
-  'Event',
-  'Success',
-  'ErrorResult',
-  'Error'
-].map(x => ([x, x]))
+
+
+import {customTokens} from "./custom-rules";
 
 export const csharp = {
   operators: [

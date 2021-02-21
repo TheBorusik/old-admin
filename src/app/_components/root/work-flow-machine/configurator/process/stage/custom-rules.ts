@@ -7,8 +7,25 @@ const colors = {
   Error: 'ff0000',
   Enum: 'ff8400',
 }
+export const customTokens = [
+  'InitObject',
+  'Sub',
+  'InitCommand',
+  'CommandResult',
+  'ResultCodes',
+  'ResultCode',
+  'Context',
+  'Command',
+  'JObject',
+  'JArray',
+  'Result',
+  'Event',
+  'Success',
+  'ErrorResult',
+  'Error'
+].map(x => ([x, x]));
 
-const rules = [
+export const rules = [
   {token: 'Context', foreground: colors.Context},
   {token: 'Command', foreground: colors.Command},
   {token: 'InitCommand', foreground: colors.Command},
@@ -29,4 +46,6 @@ const rules = [
 
 ]
 
-export default rules ;
+
+
+
