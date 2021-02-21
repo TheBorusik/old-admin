@@ -1,17 +1,18 @@
-import {AfterViewInit, Component, OnDestroy, OnInit} from '@angular/core';
-import {AppService} from '../../../../../../_services/app/app.service';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { AppService } from '../../../../../../_services/app/app.service';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 // import * as CodeMirror from 'codemirror';
 // import 'codemirror/addon/hint/show-hint';
-import {Observable} from 'rxjs';
-import {filter, map, startWith, take} from 'rxjs/operators';
-import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
-import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
-import {ConfiguratorComponent} from '../../configurator.component';
-import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
-import IMonarchLanguageRule = monaco.languages.IMonarchLanguageRule;
-import ITokenThemeRule = monaco.editor.ITokenThemeRule;
-import vCode from './custon-lang.js';
+import { Observable } from 'rxjs';
+import { filter, map, startWith, take } from 'rxjs/operators';
+import { Process, ProcessVersion, WfmService } from '../../../../../../_services/wfm/wfm.service';
+import { AdapterInfoService, Command, Event } from '../../../../../../_services/adapter-info/adapter-info.service';
+import { ConfiguratorComponent } from '../../configurator.component';
+import { MonacoEditorLoaderService } from '@materia-ui/ngx-monaco-editor';
+import vCode from './custom-lang.js';
+import rules from "./custom-rules";
+import { getKeyWords, getSnippet, getSnippets } from "./custom-snippets";
+
 @Component({
   selector: 'app-stage',
   templateUrl: './stage.component.html',
@@ -41,136 +42,6 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   stageName: string;
-  suggestions = [
-    //         suggestions.push({
-    //           label: 'sw',
-    //           kind: monaco.languages.CompletionItemKind.Snippet,
-    //           documentation: 'switch ((string)ResultCode)',
-    //           insertText:
-    //             'switch ((string)ResultCode) {\n' +
-    //             '\tcase ResultCodes.Success : \n' +
-    //             '\t\treturn;\n' +
-    //             '\tdefault : \n' +
-    //             '\t\treturn;\n' +
-    //             '}\n',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'jo',
-    //           kind: monaco.languages.CompletionItemKind.Snippet,
-    //           documentation: 'JObject.FromObject',
-    //           insertText:
-    //             'JObject.FromObject(new {\n' +
-    //             '\t$0\n}\n',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'asd',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'AsDynamic',
-    //           insertText: '((object)Context.${1:condition}).AsDynamic()',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'Context',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'Context',
-    //           insertText: 'Context',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'Command',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'Command',
-    //           insertText: 'Command',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'InitCommand',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'InitCommand',
-    //           insertText: 'InitCommand',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'Error',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'Error',
-    //           insertText: 'Error',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'Success',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'Success',
-    //           insertText: 'Success',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'InitObject',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'InitObject',
-    //           insertText: 'InitObject',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'JObject',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'JObject',
-    //           insertText: 'JObject',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'Result',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'Result',
-    //           insertText: 'Result',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'ResultCode',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'ResultCode',
-    //           insertText: 'ResultCode',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'ResultCodes',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'ResultCodes',
-    //           insertText: 'ResultCodes',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'CommandResult',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'CommandResult',
-    //           insertText: 'CommandResult',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-    //         suggestions.push({
-    //           label: 'join',
-    //           kind: monaco.languages.CompletionItemKind.Keyword,
-    //           documentation: 'Join',
-    //           insertText: 'Join(${1:arr}, x => x.${2:leftId}, y => y.${3:rightId}, (x, y) => ((JObject)x).AddOrUpdate("${4:prop}", (${5:type})${6:value}))',
-    //           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-    //           range: range
-    //         });
-  ]
   registerCompletionItemProvider;
 
   constructor(public app: AppService, public wfm: WfmService, public configurator: ConfiguratorComponent, private adapterInfo: AdapterInfoService,
@@ -250,59 +121,30 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       });
     }
-    // const hints = this.dictionary;
-    // CodeMirror.commands['autocomplete'] = function(cm, getHints, options) {
-    //   const value = cm.getDoc().getLine(cm.getDoc().getCursor().line);
-    //   if (value.match('return\\s+$')) {
-    //     options = {
-    //       hint: () => {
-    //         return {
-    //           from: cm.getDoc().getCursor(),
-    //           to: cm.getDoc().getCursor(),
-    //           list: hints
-    //         };
-    //       }
-    //     };
-    //     CodeMirror.showHint(cm, getHints, options);
-    //   } else {
-    //     options = undefined;
-    //     CodeMirror.showHint(cm, getHints, options);
-    //   }
-    // };
-    // const hints = this.dictionary;
+
     this.monacoLoaderService.isMonacoLoaded$
       .pipe(
-        filter(isLoaded => isLoaded),
+        filter((isLoaded: boolean) => isLoaded),
         take(1)
       )
       .subscribe(() => {
-        monaco.editor.defineTheme(this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+        monaco.editor.defineTheme(this.getTheme(),
           {
-            base: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+            base: this.getTheme(),
             inherit: true,
-            rules: [
-              {token: 'Context', foreground: 'efba00'},
-              {token: 'Command', foreground: '019aee'},
-              {token: 'InitCommand', foreground: '019aee'},
-              {token: 'Error', foreground: 'ff0000'},
-              {token: 'Success', foreground: '44ff00'},
-              {token: 'InitObject', foreground: 'a400fd'},
-              {token: 'JObject', foreground: '3dc990'},
-              {token: 'Result', foreground: '44ff00'},
-              {token: 'ResultCode', foreground: 'ff8400'},
-              {token: 'ResultCodes', foreground: 'ff8400'},
-              {token: 'CommandResult', foreground: '44ff00'},
-            ],
+            rules: rules,
             colors: {}
           });
         this.updateMonaco('csharp');
       });
   }
 
+  getTheme = () => this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark';
+
   changeMonacoLang() {
     const language = this.monacoOptions.language === 'typescript' ? 'csharp' : 'typescript';
     this.monacoOptions = {
-      theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+      theme: this.getTheme(),
       language: language,
     };
     this.updateMonaco(language);
@@ -312,13 +154,10 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.registerCompletionItemProvider) {
       this.registerCompletionItemProvider.dispose();
     }
-    // const keys: IMonarchLanguageRule[] = this.getKeyWords().map(x => ([x, x]));
     monaco.languages.setMonarchTokensProvider(language, vCode);
-    // const rules: ITokenThemeRule[] = this.getKeyWords().map(x => ({token: x, foreground: '4a9cd6'}));
-
     const hints = this.dictionary;
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
-      provideCompletionItems: function(model, position) {
+      provideCompletionItems: function (model, position) {
         const word = model.getWordUntilPosition(position);
         const range = {
           startLineNumber: position.lineNumber,
@@ -326,148 +165,18 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           startColumn: word.startColumn,
           endColumn: word.endColumn
         };
-        const suggestions = hints.map(item => ({
-          label: 'return ' + item,
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'Next stage',
-          insertText: 'return ' + item + ';',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        }));
-        suggestions.push({
-          label: 'sw',
-          kind: monaco.languages.CompletionItemKind.Snippet,
-          documentation: 'switch ((string)ResultCode)',
-          insertText:
-            'switch ((string)ResultCode) {\n' +
-            '\tcase ResultCodes.Success : \n' +
-            '\t\treturn;\n' +
-            '\tdefault : \n' +
-            '\t\treturn;\n' +
-            '}\n',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'jo',
-          kind: monaco.languages.CompletionItemKind.Snippet,
-          documentation: 'JObject.FromObject',
-          insertText:
-            'JObject.FromObject(new {\n' +
-            '\t$0\n}\n',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'asd',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'AsDynamic',
-          insertText: '((object)Context.${1:condition}).AsDynamic()',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'Context',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'Context',
-          insertText: 'Context',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'Command',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'Command',
-          insertText: 'Command',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'InitCommand',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'InitCommand',
-          insertText: 'InitCommand',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'Error',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'Error',
-          insertText: 'Error',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'Success',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'Success',
-          insertText: 'Success',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'InitObject',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'InitObject',
-          insertText: 'InitObject',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'JObject',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'JObject',
-          insertText: 'JObject',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'Result',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'Result',
-          insertText: 'Result',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'ResultCode',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'ResultCode',
-          insertText: 'ResultCode',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'ResultCodes',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'ResultCodes',
-          insertText: 'ResultCodes',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'CommandResult',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'CommandResult',
-          insertText: 'CommandResult',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
-        suggestions.push({
-          label: 'join',
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: 'Join',
-          insertText: 'Join(${1:arr}, x => x.${2:leftId}, y => y.${3:rightId}, (x, y) => ((JObject)x).AddOrUpdate("${4:prop}", (${5:type})${6:value}))',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          range: range
-        });
+        const returns = hints.map(x => getSnippet(`return ${x}`, `return ${x};`, 'Next Stage', range));
+
         return {
-          suggestions
+          suggestions: [
+            ...returns,
+            ...getSnippets(range),
+            ...getKeyWords(range)
+          ]
         };
       }
     });
-    monaco.editor.setTheme(this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark');
+    monaco.editor.setTheme(this.getTheme());
   }
 
   ngAfterViewInit() {
@@ -565,199 +274,6 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         this.registerCompletionItemProvider.dispose();
       }
     }
-  }
-
-  getKeyWords() {
-    return [
-      'extern', 'alias', 'using', 'bool', 'decimal', 'sbyte', 'byte', 'short',
-      'ushort', 'int', 'uint', 'long', 'ulong', 'char', 'float', 'double',
-      'object', 'dynamic', 'string', 'assembly', 'is', 'as', 'ref',
-      'out', 'this', 'base', 'new', 'typeof', 'void', 'checked', 'unchecked',
-      'default', 'delegate', 'var', 'const', 'if', 'else', 'switch', 'case',
-      'while', 'do', 'for', 'foreach', 'in', 'break', 'continue', 'goto',
-      'return', 'throw', 'try', 'catch', 'finally', 'lock', 'yield', 'from',
-      'let', 'where', 'join', 'on', 'equals', 'into', 'orderby', 'ascending',
-      'descending', 'select', 'group', 'by', 'namespace', 'partial', 'class',
-      'field', 'event', 'method', 'param', 'property', 'public', 'protected',
-      'internal', 'private', 'abstract', 'sealed', 'static', 'struct', 'readonly',
-      'volatile', 'virtual', 'override', 'params', 'get', 'set', 'add', 'remove',
-      'operator', 'true', 'false', 'implicit', 'explicit', 'interface', 'enum',
-      'null', 'async', 'await', 'fixed', 'sizeof', 'stackalloc', 'unsafe', 'nameof',
-      'when'
-    ];
-  }
-
-  getCsharp() {
-    return {
-      defaultToken: '',
-      tokenPostfix: '.cs',
-
-      brackets: [
-        {open: '{', close: '}', token: 'delimiter.curly'},
-        {open: '[', close: ']', token: 'delimiter.square'},
-        {open: '(', close: ')', token: 'delimiter.parenthesis'},
-        {open: '<', close: '>', token: 'delimiter.angle'}
-      ],
-
-      keywords: [
-        'extern', 'alias', 'using', 'bool', 'decimal', 'sbyte', 'byte', 'short',
-        'ushort', 'int', 'uint', 'long', 'ulong', 'char', 'float', 'double',
-        'object', 'dynamic', 'string', 'assembly', 'is', 'as', 'ref',
-        'out', 'this', 'base', 'new', 'typeof', 'void', 'checked', 'unchecked',
-        'default', 'delegate', 'var', 'const', 'if', 'else', 'switch', 'case',
-        'while', 'do', 'for', 'foreach', 'in', 'break', 'continue', 'goto',
-        'return', 'throw', 'try', 'catch', 'finally', 'lock', 'yield', 'from',
-        'let', 'where', 'join', 'on', 'equals', 'into', 'orderby', 'ascending',
-        'descending', 'select', 'group', 'by', 'namespace', 'partial', 'class',
-        'field', 'event', 'method', 'param', 'property', 'public', 'protected',
-        'internal', 'private', 'abstract', 'sealed', 'static', 'struct', 'readonly',
-        'volatile', 'virtual', 'override', 'params', 'get', 'set', 'add', 'remove',
-        'operator', 'true', 'false', 'implicit', 'explicit', 'interface', 'enum',
-        'null', 'async', 'await', 'fixed', 'sizeof', 'stackalloc', 'unsafe', 'nameof',
-        'when'
-      ],
-
-      namespaceFollows: [
-        'namespace', 'using',
-      ],
-
-      parenFollows: [
-        'if', 'for', 'while', 'switch', 'foreach', 'using', 'catch', 'when'
-      ],
-
-      operators: [
-        '=', '??', '||', '&&', '|', '^', '&', '==', '!=', '<=', '>=', '<<',
-        '+', '-', '*', '/', '%', '!', '~', '++', '--', '+=',
-        '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '>>', '=>'
-      ],
-
-      symbols: /[=><!~?:&|+\-*\/\^%]+/,
-
-      // escape sequences
-      escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
-
-      // The main tokenizer for our languages
-      tokenizer: {
-        root: [
-
-          // identifiers and keywords
-          [/\@?[a-zA-Z_]\w*/, {
-            cases: {
-              '@namespaceFollows': {token: 'keyword.$0', next: '@namespace'},
-              '@keywords': {token: 'keyword.$0', next: '@qualified'},
-              '@default': {token: 'identifier', next: '@qualified'}
-            }
-          }],
-
-          // whitespace
-          {include: '@whitespace'},
-
-          // delimiters and operators
-          [/}/, {
-            cases: {
-              '$S2==interpolatedstring': {token: 'string.quote', next: '@pop'},
-              '$S2==litinterpstring': {token: 'string.quote', next: '@pop'},
-              '@default': '@brackets'
-            }
-          }],
-          [/[{}()\[\]]/, '@brackets'],
-          [/[<>](?!@symbols)/, '@brackets'],
-          [/@symbols/, {
-            cases: {
-              '@operators': 'delimiter',
-              '@default': ''
-            }
-          }],
-
-
-          // numbers
-          [/[0-9_]*\.[0-9_]+([eE][\-+]?\d+)?[fFdD]?/, 'number.float'],
-          [/0[xX][0-9a-fA-F_]+/, 'number.hex'],
-          [/0[bB][01_]+/, 'number.hex'], // binary: use same theme style as hex
-          [/[0-9_]+/, 'number'],
-
-          // delimiter: after number because of .\d floats
-          [/[;,.]/, 'delimiter'],
-
-          // strings
-          [/"([^"\\]|\\.)*$/, 'string.invalid'],  // non-teminated string
-          [/"/, {token: 'string.quote', next: '@string'}],
-          [/\$\@"/, {token: 'string.quote', next: '@litinterpstring'}],
-          [/\@"/, {token: 'string.quote', next: '@litstring'}],
-          [/\$"/, {token: 'string.quote', next: '@interpolatedstring'}],
-
-          // characters
-          [/'[^\\']'/, 'string'],
-          [/(')(@escapes)(')/, ['string', 'string.escape', 'string']],
-          [/'/, 'string.invalid']
-        ],
-
-        qualified: [
-          [/[a-zA-Z_][\w]*/, {
-            cases: {
-              '@keywords': {token: 'keyword.$0'},
-              '@default': 'identifier'
-            }
-          }],
-          [/\./, 'delimiter'],
-          ['', '', '@pop'],
-        ],
-
-        namespace: [
-          {include: '@whitespace'},
-          [/[A-Z]\w*/, 'namespace'],
-          [/[\.=]/, 'delimiter'],
-          ['', '', '@pop'],
-        ],
-
-        comment: [
-          [/[^\/*]+/, 'comment'],
-          // [/\/\*/,    'comment', '@push' ],    // no nested comments :-(
-          ['\\*/', 'comment', '@pop'],
-          [/[\/*]/, 'comment']
-        ],
-
-        string: [
-          [/[^\\"]+/, 'string'],
-          [/@escapes/, 'string.escape'],
-          [/\\./, 'string.escape.invalid'],
-          [/"/, {token: 'string.quote', next: '@pop'}]
-        ],
-
-        litstring: [
-          [/[^"]+/, 'string'],
-          [/""/, 'string.escape'],
-          [/"/, {token: 'string.quote', next: '@pop'}]
-        ],
-
-        litinterpstring: [
-          [/[^"{]+/, 'string'],
-          [/""/, 'string.escape'],
-          [/{{/, 'string.escape'],
-          [/}}/, 'string.escape'],
-          [/{/, {token: 'string.quote', next: 'root.litinterpstring'}],
-          [/"/, {token: 'string.quote', next: '@pop'}]
-        ],
-
-        interpolatedstring: [
-          [/[^\\"{]+/, 'string'],
-          [/@escapes/, 'string.escape'],
-          [/\\./, 'string.escape.invalid'],
-          [/{{/, 'string.escape'],
-          [/}}/, 'string.escape'],
-          [/{/, {token: 'string.quote', next: 'root.interpolatedstring'}],
-          [/"/, {token: 'string.quote', next: '@pop'}]
-        ],
-
-        whitespace: [
-          [/^[ \t\v\f]*#((r)|(load))(?=\s)/, 'directive.csx'],
-          [/^[ \t\v\f]*#\w.*$/, 'namespace.cpp'],
-          [/[ \t\v\f\r\n]+/, ''],
-          [/\/\*/, 'comment', '@comment'],
-          [/\/\/.*$/, 'comment'],
-        ],
-      },
-    };
   }
 
   // region Filtered

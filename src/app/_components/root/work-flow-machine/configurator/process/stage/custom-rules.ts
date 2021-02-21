@@ -1,0 +1,32 @@
+const colors = {
+  Context: 'efba00',
+  Init: 'a400fd',
+  Type: '3dc990',
+  Command: '019aee',
+  Result: '44ff00',
+  Error: 'ff0000',
+  Enum: 'ff8400',
+}
+
+const rules = [
+  {token: 'Context', foreground: colors.Context},
+  {token: 'Command', foreground: colors.Command},
+  {token: 'InitCommand', foreground: colors.Command},
+  {token: 'ErrorResult', foreground: colors.Error},
+  {token: 'Error', foreground: colors.Error},
+  {token: 'Success', foreground: colors.Result},
+  {token: 'InitObject', foreground: colors.Init},
+  {token: 'Sub', foreground: colors.Init},
+  {token: 'JObject', foreground: colors.Type},
+  {token: 'JArray', foreground: colors.Type},
+  {token: 'Session', foreground: colors.Type},
+  {token: 'Event', foreground: colors.Result},
+  {token: 'Result', foreground: colors.Result},
+  {token: 'ResultCode', foreground: colors.Enum},
+  {token: 'ResultCodes', foreground: colors.Enum},
+  {token: 'CommandResult', foreground: colors.Result},
+  {token: 'CommandResult', foreground: colors.Result},
+
+]
+
+export default rules ;

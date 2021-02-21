@@ -6,17 +6,34 @@
 //
 // Todo: support unicode identifiers
 // Todo: special color for documentation comments and attributes
-export default {
-  defaultToken: '',
-  tokenPostfix: '.cs',
 
-  brackets: [
-    {open: '{', close: '}', token: 'delimiter.curly'},
-    {open: '[', close: ']', token: 'delimiter.square'},
-    {open: '(', close: ')', token: 'delimiter.parenthesis'},
-    {open: '<', close: '>', token: 'delimiter.angle'}
+const customTokens = [
+  'InitObject',
+  'Sub',
+  'InitCommand',
+  'CommandResult',
+  'ResultCodes',
+  'ResultCode',
+  'Context',
+  'Command',
+  'JObject',
+  'JArray',
+  'Result',
+  'Event',
+  'Success',
+  'ErrorResult',
+  'Error'
+].map(x => ([x, x]))
+
+export const csharp = {
+  operators: [
+    '=', '??', '||', '&&', '|', '^', '&', '==', '!=', '<=', '>=', '<<',
+    '+', '-', '*', '/', '%', '!', '~', '++', '--', '+=',
+    '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '>>', '=>'
   ],
-
+  parenFollows: [
+    'if', 'for', 'while', 'switch', 'foreach', 'using', 'catch', 'when'
+  ],
   keywords: [
     'extern', 'alias', 'using', 'bool', 'decimal', 'sbyte', 'byte', 'short',
     'ushort', 'int', 'uint', 'long', 'ulong', 'char', 'float', 'double',
@@ -33,21 +50,30 @@ export default {
     'operator', 'true', 'false', 'implicit', 'explicit', 'interface', 'enum',
     'null', 'async', 'await', 'fixed', 'sizeof', 'stackalloc', 'unsafe', 'nameof',
     'when'
+  ]
+}
+
+
+export default {
+  defaultToken: '',
+  tokenPostfix: '.cs',
+
+  brackets: [
+    {open: '{', close: '}', token: 'delimiter.curly'},
+    {open: '[', close: ']', token: 'delimiter.square'},
+    {open: '(', close: ')', token: 'delimiter.parenthesis'},
+    {open: '<', close: '>', token: 'delimiter.angle'}
   ],
+
+  keywords: csharp.keywords,
 
   namespaceFollows: [
     'namespace', 'using',
   ],
 
-  parenFollows: [
-    'if', 'for', 'while', 'switch', 'foreach', 'using', 'catch', 'when'
-  ],
+  parenFollows: csharp.parenFollows,
 
-  operators: [
-    '=', '??', '||', '&&', '|', '^', '&', '==', '!=', '<=', '>=', '<<',
-    '+', '-', '*', '/', '%', '!', '~', '++', '--', '+=',
-    '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '>>', '=>'
-  ],
+  operators: csharp.operators,
 
   symbols: /[=><!~?:&|+\-*\/\^%]+/,
 
@@ -57,17 +83,7 @@ export default {
   // The main tokenizer for our languages
   tokenizer: {
     root: [
-      ['InitObject', 'InitObject'],
-      ['InitCommand', 'InitCommand'],
-      ['CommandResult', 'CommandResult'],
-      ['ResultCodes', 'ResultCodes'],
-      ['ResultCode', 'ResultCode'],
-      ['Context', 'Context'],
-      ['Command', 'Command'],
-      ['JObject', 'JObject'],
-      ['Result', 'Result'],
-      ['Success', 'Success'],
-      ['Error', 'Error'],
+      ...customTokens,
       // identifiers and keywords
       [/\@?[a-zA-Z_]\w*/, {
         cases: {
