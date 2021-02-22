@@ -11,7 +11,7 @@ export const getSnippet = (name, text, doc, range) => ({
   kind: monaco.languages.CompletionItemKind.Snippet,
   insertText: text,
   documentation: doc,
-  insertTextRules: monaco.languages.CompletionItemInsertTextRule.KeepWhitespace,
+  insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
   range: range
 });
 export const getKeyWords = (range) => keyWords.map(x => getKeyword(x, range));
