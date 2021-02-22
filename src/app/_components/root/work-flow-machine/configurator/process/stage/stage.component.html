@@ -141,33 +141,9 @@
         <div *ngIf="wfm.Stage['Type'] === 'Command'" class="code-mirror-container">
           <span class="code-title">Make Command Payload Script:</span>
           <div class="code-mirror">
-            <!--            <ngx-codemirror [(ngModel)]="wfm.Stage['MakeCommandPayloadScript']"-->
-            <!--                            [options]="{-->
-            <!--                      theme: 'material',-->
-            <!--                      mode: 'text/x-csharp',-->
-            <!--                      lint: true,-->
-            <!--                      spellcheck: true,-->
-            <!--                      autocorrect: true,-->
-            <!--                      autocapitalize: true,-->
-            <!--                      autoCloseBrackets: true,-->
-            <!--                      lineNumbers: true,-->
-            <!--                      showHint: true,-->
-            <!--                      enableCodeFormatting: true,-->
-            <!--                      lineWrapping: true,-->
-            <!--                      matchBrackets: true,-->
-            <!--                      autoCloseTags: true,-->
-            <!--                      enableSearchTools: true,-->
-            <!--                      enableCodeFolding: true,-->
-            <!--                      highlightMatches: true,-->
-            <!--                      styleActiveLine: true,-->
-            <!--                      readOnly: wfm.ProcessConfigure.Locked,-->
-            <!--                      extraKeys: {'Ctrl-Space': 'autocomplete'}-->
-            <!--                    }"-->
-            <!--                            id="MakeCommandPayloadScript">-->
-            <!--            </ngx-codemirror>-->
-            <ngx-monaco-editor style="height: 100%; width: 100%"
+            <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeCommandPayloadScript']"
                                [options]="monacoOptions"
-                               [(ngModel)]="wfm.Stage['MakeCommandPayloadScript']">
+                               style="height: 100%; width: 100%">
             </ngx-monaco-editor>
           </div>
           <div class="script-action">
@@ -180,33 +156,9 @@
         <div *ngIf="wfm.Stage['Type'] === 'SubStart'" class="code-mirror-container">
           <span class="code-title">Make Init Params Script:</span>
           <div class="code-mirror">
-            <!--            <ngx-codemirror [(ngModel)]="wfm.Stage['MakeInitParamsScript']"-->
-            <!--                            [options]="{-->
-            <!--                      theme: 'material',-->
-            <!--                      mode: 'text/x-csharp',-->
-            <!--                      lint: true,-->
-            <!--                      spellcheck: true,-->
-            <!--                      autocorrect: true,-->
-            <!--                      autocapitalize: true,-->
-            <!--                      autoCloseBrackets: true,-->
-            <!--                      lineNumbers: true,-->
-            <!--                      showHint: true,-->
-            <!--                      enableCodeFormatting: true,-->
-            <!--                      lineWrapping: true,-->
-            <!--                      matchBrackets: true,-->
-            <!--                      autoCloseTags: true,-->
-            <!--                      enableSearchTools: true,-->
-            <!--                      enableCodeFolding: true,-->
-            <!--                      highlightMatches: true,-->
-            <!--                      styleActiveLine: true,-->
-            <!--                      readOnly: wfm.ProcessConfigure.Locked,-->
-            <!--                      extraKeys: {'Ctrl-Space': 'autocomplete'}-->
-            <!--                    }"-->
-            <!--                            id="MakeInitParamsScript">-->
-            <!--            </ngx-codemirror>-->
-            <ngx-monaco-editor style="height: 100%; width: 100%"
+            <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeInitParamsScript']"
                                [options]="monacoOptions"
-                               [(ngModel)]="wfm.Stage['MakeInitParamsScript']">
+                               style="height: 100%; width: 100%">
             </ngx-monaco-editor>
           </div>
           <div class="script-action">
@@ -219,33 +171,9 @@
         <div *ngIf="wfm.Stage['Type'] === 'Event'" class="code-mirror-container">
           <span class="code-title">Make Event Payload Script:</span>
           <div class="code-mirror">
-            <!--            <ngx-codemirror [(ngModel)]="wfm.Stage['MakeEventPayloadScript']"-->
-            <!--                            [options]="{-->
-            <!--                      theme: 'material',-->
-            <!--                      mode: 'text/x-csharp',-->
-            <!--                      lint: true,-->
-            <!--                      spellcheck: true,-->
-            <!--                      autocorrect: true,-->
-            <!--                      autocapitalize: true,-->
-            <!--                      autoCloseBrackets: true,-->
-            <!--                      lineNumbers: true,-->
-            <!--                      showHint: true,-->
-            <!--                      enableCodeFormatting: true,-->
-            <!--                      lineWrapping: true,-->
-            <!--                      matchBrackets: true,-->
-            <!--                      autoCloseTags: true,-->
-            <!--                      enableSearchTools: true,-->
-            <!--                      enableCodeFolding: true,-->
-            <!--                      highlightMatches: true,-->
-            <!--                      styleActiveLine: true,-->
-            <!--                      readOnly: wfm.ProcessConfigure.Locked,-->
-            <!--                      extraKeys: {'Ctrl-Space': 'autocomplete'}-->
-            <!--                    }"-->
-            <!--                            id="MakeEventPayloadScript">-->
-            <!--            </ngx-codemirror>-->
-            <ngx-monaco-editor style="height: 100%; width: 100%"
+            <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeEventPayloadScript']"
                                [options]="monacoOptions"
-                               [(ngModel)]="wfm.Stage['MakeEventPayloadScript']">
+                               style="height: 100%; width: 100%">
             </ngx-monaco-editor>
           </div>
           <div class="script-action">
@@ -258,33 +186,9 @@
         <div *ngIf="wfm.Stage['Type'] === 'Final'" class="code-mirror-container">
           <span class="code-title">Make Result Payload Script:</span>
           <div class="code-mirror">
-            <!--            <ngx-codemirror [(ngModel)]="wfm.Stage['MakeResultPayloadScript']"-->
-            <!--                            [options]="{-->
-            <!--                      theme: 'material',-->
-            <!--                      mode: 'text/x-csharp',-->
-            <!--                      lint: true,-->
-            <!--                      spellcheck: true,-->
-            <!--                      autocorrect: true,-->
-            <!--                      autocapitalize: true,-->
-            <!--                      autoCloseBrackets: true,-->
-            <!--                      lineNumbers: true,-->
-            <!--                      showHint: true,-->
-            <!--                      enableCodeFormatting: true,-->
-            <!--                      lineWrapping: true,-->
-            <!--                      matchBrackets: true,-->
-            <!--                      autoCloseTags: true,-->
-            <!--                      enableSearchTools: true,-->
-            <!--                      enableCodeFolding: true,-->
-            <!--                      highlightMatches: true,-->
-            <!--                      styleActiveLine: true,-->
-            <!--                      readOnly: wfm.ProcessConfigure.Locked,-->
-            <!--                      extraKeys: {'Ctrl-Space': 'autocomplete'}-->
-            <!--                    }"-->
-            <!--                            id="MakeResultPayloadScript">-->
-            <!--            </ngx-codemirror>-->
-            <ngx-monaco-editor style="height: 100%; width: 100%"
+            <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeResultPayloadScript']"
                                [options]="monacoOptions"
-                               [(ngModel)]="wfm.Stage['MakeResultPayloadScript']">
+                               style="height: 100%; width: 100%">
             </ngx-monaco-editor>
           </div>
           <div class="script-action">
@@ -297,35 +201,9 @@
         <div *ngIf="wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Final'" class="code-mirror-container">
           <span class="code-title">Script:</span>
           <div class="code-mirror">
-            <!--            <ngx-codemirror [(ngModel)]="wfm.Stage['Script']"-->
-            <!--                            [options]="{-->
-            <!--                      theme: 'material',-->
-            <!--                      mode: 'text/x-csharp',-->
-            <!--                      lint: true,-->
-            <!--                      spellcheck: true,-->
-            <!--                      autocorrect: true,-->
-            <!--                      autocapitalize: true,-->
-            <!--                      autoCloseBrackets: true,-->
-            <!--                      lineNumbers: true,-->
-            <!--                      showHint: true,-->
-            <!--                      enableCodeFormatting: true,-->
-            <!--                      lineWrapping: true,-->
-            <!--                      matchBrackets: true,-->
-            <!--                      autoCloseTags: true,-->
-            <!--                      enableSearchTools: true,-->
-            <!--                      enableCodeFolding: true,-->
-            <!--                      highlightMatches: true,-->
-            <!--                      styleActiveLine: true,-->
-            <!--                      readOnly: wfm.ProcessConfigure.Locked,-->
-            <!--                      extraKeys: {'Ctrl-Space': 'autocomplete'}-->
-            <!--                    }"-->
-            <!--                            id="stageScript">-->
-            <!--            </ngx-codemirror>-->
-            <!--            <div id="container" style="height: 100%; width: 100%"></div>-->
-
-            <ngx-monaco-editor style="height: 100%; width: 100%" id="monaco"
+            <ngx-monaco-editor [(ngModel)]="wfm.Stage['Script']"
                                [options]="monacoOptions"
-                               [(ngModel)]="wfm.Stage['Script']">
+                               style="height: 100%; width: 100%">
             </ngx-monaco-editor>
           </div>
           <div class="script-action">
@@ -357,10 +235,10 @@
         <mat-icon color="primary">content_copy</mat-icon>
       </button>
       <span class="delimiter"></span>
-      <button (click)="changeMonacoLang()" mat-button color="primary"
-              style="font-weight: bold; font-family: sans-serif;"
+      <button (click)="changeMonacoLang()" color="primary" mat-button
               matTooltip="Editor language - {{monacoOptions.language === 'typescript' ? 'typescript' : 'csharp'}}"
-              matTooltipClass="full-content-tooltip primary-tooltip">
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              style="font-weight: bold; font-family: sans-serif;">
         {{monacoOptions.language === 'typescript' ? 'TS' : 'C#'}}
       </button>
     </div>

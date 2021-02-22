@@ -6,7 +6,8 @@ const colors = {
   Result: '44ff00',
   Error: 'ff0000',
   Enum: 'ff8400',
-}
+};
+
 export const customTokens = [
   'InitObject',
   'Sub',
@@ -42,9 +43,8 @@ export const rules = [
   {token: 'ResultCode', foreground: colors.Enum},
   {token: 'ResultCodes', foreground: colors.Enum},
   {token: 'CommandResult', foreground: colors.Result},
-  {token: 'CommandResult', foreground: colors.Result},
-
-]
+  // {token: 'CommandResult', foreground: colors.Result}, // Дубликат
+];
 
 
 

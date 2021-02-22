@@ -1,27 +1,21 @@
-import { csharp } from "./custom-lang";
-
+import {csharp} from './custom-lang';
 
 export const getKeyword = (name, range) => ({
   label: name,
   kind: monaco.languages.CompletionItemKind.Keyword,
   insertText: name,
-  insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
   range: range
-})
-
+});
 export const getSnippet = (name, text, doc, range) => ({
   label: name,
   kind: monaco.languages.CompletionItemKind.Snippet,
   insertText: text,
   documentation: doc,
-  insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+  insertTextRules: monaco.languages.CompletionItemInsertTextRule.KeepWhitespace,
   range: range
-})
-
-
-export const getKeyWords = (range) => keyWords.map(x => getKeyword(x, range))
-export const getSnippets = (range) => snippets.map(x => getSnippet(x.name, x.text, x.doc, range))
-
+});
+export const getKeyWords = (range) => keyWords.map(x => getKeyword(x, range));
+export const getSnippets = (range) => snippets.map(x => getSnippet(x.name, x.text, x.doc, range));
 
 const snippets = [
   {
@@ -99,10 +93,7 @@ const snippets = [
       '}\n',
     doc: 'switch'
   },
-
-
-]
-
+];
 const keyWords = [
   'Context',
   'Command',
@@ -201,7 +192,6 @@ const keyWords = [
   'BindingId',
   'Card',
   ...csharp.keywords,
-  ...csharp.parenFollows,
-  ...csharp.operators
-
+  // ...csharp.parenFollows, // вызывает дубли в посказках.
+  // ...csharp.operators // не дает подсказок при начальном значении ввода, возможно излишни.
 ];

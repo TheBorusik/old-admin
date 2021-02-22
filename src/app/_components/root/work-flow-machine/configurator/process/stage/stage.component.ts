@@ -1,17 +1,15 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
-import { AppService } from '../../../../../../_services/app/app.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-// import * as CodeMirror from 'codemirror';
-// import 'codemirror/addon/hint/show-hint';
-import { Observable } from 'rxjs';
-import { filter, map, startWith, take } from 'rxjs/operators';
-import { Process, ProcessVersion, WfmService } from '../../../../../../_services/wfm/wfm.service';
-import { AdapterInfoService, Command, Event } from '../../../../../../_services/adapter-info/adapter-info.service';
-import { ConfiguratorComponent } from '../../configurator.component';
-import { MonacoEditorLoaderService } from '@materia-ui/ngx-monaco-editor';
-import vCode from './custom-lang.js';
-import { rules } from "./custom-rules";
-import { getKeyWords, getSnippet, getSnippets } from "./custom-snippets";
+import {AfterViewInit, Component, OnDestroy, OnInit} from '@angular/core';
+import {AppService} from '../../../../../../_services/app/app.service';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {Observable} from 'rxjs';
+import {filter, map, startWith, take} from 'rxjs/operators';
+import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
+import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
+import {ConfiguratorComponent} from '../../configurator.component';
+import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
+import CustomLanguage from './monaco-editor-conf/custom-lang.js';
+import {rules} from './monaco-editor-conf/custom-rules';
+import {getKeyWords, getSnippet, getSnippets} from './monaco-editor-conf/custom-snippets';
 
 @Component({
   selector: 'app-stage',
@@ -36,24 +34,19 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   Events = new Array<Event>();
   filteredEvent: Observable<Event[]>;
 
-  monacoOptions = {
-    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
-    language: 'csharp',
-  };
-
   stageName: string;
   registerCompletionItemProvider;
 
   constructor(public app: AppService, public wfm: WfmService, public configurator: ConfiguratorComponent, private adapterInfo: AdapterInfoService,
               private formBuilder: FormBuilder, private monacoLoaderService: MonacoEditorLoaderService) {
-    // CodeMirror.registerHelper('hint', 'return ', (cm) => {
-    //   return {
-    //     from: cm.getDoc().getCursor(),
-    //     to: cm.getDoc().getCursor(),
-    //     list: ['hints.return']
-    //   };
-    // });
   }
+
+  getTheme = () => this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark';
+
+  monacoOptions = {
+    theme: this.getTheme(),
+    language: 'csharp',
+  };
 
   ngOnInit(): void {
     if (this.wfm.Stage) {
@@ -120,44 +113,34 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           this.dictionary.push('\"' + stage + '\"');
         }
       });
-    }
-
-    this.monacoLoaderService.isMonacoLoaded$
-      .pipe(
-        filter((isLoaded: boolean) => isLoaded),
-        take(1)
-      )
-      .subscribe(() => {
+      this.monacoLoaderService.isMonacoLoaded$.pipe(filter((isLoaded: boolean) => isLoaded), take(1)).subscribe(() => {
         monaco.editor.defineTheme(this.getTheme(),
           {
             base: this.getTheme(),
             inherit: true,
-            rules: rules,
+            rules,
             colors: {}
           });
-        this.updateMonaco('csharp');
+        setTimeout(() => {
+          this.updateMonaco('csharp');
+        }, 500);
+        // TODO: do not apply custom theme for typescript or includes TS theme.
       });
+    }
   }
-
-  getTheme = () => this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark';
 
   changeMonacoLang() {
     const language = this.monacoOptions.language === 'typescript' ? 'csharp' : 'typescript';
-    this.monacoOptions = {
-      theme: this.getTheme(),
-      language: language,
-    };
-    this.updateMonaco(language);
+    setTimeout(() => {
+      this.updateMonaco(language);
+    }, 500);
   }
 
   updateMonaco(language) {
-    if (this.registerCompletionItemProvider) {
-      this.registerCompletionItemProvider.dispose();
-    }
-    monaco.languages.setMonarchTokensProvider(language, vCode);
+    monaco.languages.setMonarchTokensProvider(language, CustomLanguage);
     const hints = this.dictionary;
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
-      provideCompletionItems: function (model, position) {
+      provideCompletionItems: function(model, position) {
         const word = model.getWordUntilPosition(position);
         const range = {
           startLineNumber: position.lineNumber,
@@ -166,7 +149,6 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           endColumn: word.endColumn
         };
         const returns = hints.map(x => getSnippet(`return ${x}`, `return ${x};`, 'Next Stage', range));
-
         return {
           suggestions: [
             ...returns,
@@ -176,7 +158,10 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         };
       }
     });
-    monaco.editor.setTheme(this.getTheme());
+    this.monacoOptions = {
+      theme: this.getTheme(),
+      language: language,
+    };
   }
 
   ngAfterViewInit() {
@@ -270,9 +255,9 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
       setTimeout(() => {
         this.wfm.lineCreate();
       }, 100);
-      if (this.registerCompletionItemProvider) {
-        this.registerCompletionItemProvider.dispose();
-      }
+    }
+    if (this.registerCompletionItemProvider) {
+      this.registerCompletionItemProvider.dispose();
     }
   }
 

@@ -1,14 +1,3 @@
-// Difficulty: Moderate
-// CSharp language definition
-// Takes special care to color types and namespaces nicely.
-// (note: this can't be done completely accurately though on a lexical level,
-//  but we are getting quite close :-) )
-//
-// Todo: support unicode identifiers
-// Todo: special color for documentation comments and attributes
-
-
-
 import {customTokens} from "./custom-rules";
 
 export const csharp = {
@@ -39,33 +28,24 @@ export const csharp = {
   ]
 }
 
-
 export default {
   defaultToken: '',
   tokenPostfix: '.cs',
-
   brackets: [
     {open: '{', close: '}', token: 'delimiter.curly'},
     {open: '[', close: ']', token: 'delimiter.square'},
     {open: '(', close: ')', token: 'delimiter.parenthesis'},
     {open: '<', close: '>', token: 'delimiter.angle'}
   ],
-
   keywords: csharp.keywords,
-
   namespaceFollows: [
     'namespace', 'using',
   ],
-
   parenFollows: csharp.parenFollows,
-
   operators: csharp.operators,
-
   symbols: /[=><!~?:&|+\-*\/\^%]+/,
-
   // escape sequences
   escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
-
   // The main tokenizer for our languages
   tokenizer: {
     root: [
@@ -99,7 +79,6 @@ export default {
         }
       }],
 
-
       // numbers
       [/[0-9_]*\.[0-9_]+([eE][\-+]?\d+)?[fFdD]?/, 'number.float'],
       [/0[xX][0-9a-fA-F_]+/, 'number.hex'],
@@ -121,7 +100,6 @@ export default {
       [/(')(@escapes)(')/, ['string', 'string.escape', 'string']],
       [/'/, 'string.invalid']
     ],
-
     qualified: [
       [/[a-zA-Z_][\w]*/, {
         cases: {
@@ -132,34 +110,29 @@ export default {
       [/\./, 'delimiter'],
       ['', '', '@pop'],
     ],
-
     namespace: [
       {include: '@whitespace'},
       [/[A-Z]\w*/, 'namespace'],
       [/[\.=]/, 'delimiter'],
       ['', '', '@pop'],
     ],
-
     comment: [
       [/[^\/*]+/, 'comment'],
       // [/\/\*/,    'comment', '@push' ],    // no nested comments :-(
       ['\\*/', 'comment', '@pop'],
       [/[\/*]/, 'comment']
     ],
-
     string: [
       [/[^\\"]+/, 'string'],
       [/@escapes/, 'string.escape'],
       [/\\./, 'string.escape.invalid'],
       [/"/, {token: 'string.quote', next: '@pop'}]
     ],
-
     litstring: [
       [/[^"]+/, 'string'],
       [/""/, 'string.escape'],
       [/"/, {token: 'string.quote', next: '@pop'}]
     ],
-
     litinterpstring: [
       [/[^"{]+/, 'string'],
       [/""/, 'string.escape'],
@@ -168,7 +141,6 @@ export default {
       [/{/, {token: 'string.quote', next: 'root.litinterpstring'}],
       [/"/, {token: 'string.quote', next: '@pop'}]
     ],
-
     interpolatedstring: [
       [/[^\\"{]+/, 'string'],
       [/@escapes/, 'string.escape'],
@@ -178,7 +150,6 @@ export default {
       [/{/, {token: 'string.quote', next: 'root.interpolatedstring'}],
       [/"/, {token: 'string.quote', next: '@pop'}]
     ],
-
     whitespace: [
       [/^[ \t\v\f]*#((r)|(load))(?=\s)/, 'directive.csx'],
       [/^[ \t\v\f]*#\w.*$/, 'namespace.cpp'],
