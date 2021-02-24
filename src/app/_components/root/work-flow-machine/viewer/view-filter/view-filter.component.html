@@ -1,5 +1,5 @@
 <div [class]="viewer.showFilters? 'slideInUp' : 'slideOutDown'" class="filter-menu">
-  <div (click)="viewer.showFilters = !viewer.showFilters;" class="filter-title">
+  <div (click)="viewer.showFilters = !viewer.showFilters; viewer.processFilterFormGroup.get('Count').setValue(100)" class="filter-title">
     <span matBadge="{{viewer.wfm.ProcessFilters.length <= 0 ? null : viewer.wfm.ProcessFilters.length}}"
           matBadgeColor="primary"
           matBadgeOverlap="false">Filters</span>

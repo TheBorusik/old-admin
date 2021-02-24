@@ -83,7 +83,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     this.processFilterFormGroup = this.formBuilder.group({
       ProcessFilter: this.formBuilder.array([]),
-      Count: [10, Validators.required]
+      Count: [100, Validators.required]
     });
     this.wfm.ProcessFilters.forEach(item => {
       this.addFilterTab(item.FieldName, item.ComparisonOperator, item.Values.join());
