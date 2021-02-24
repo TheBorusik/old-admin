@@ -1091,9 +1091,8 @@ export class WfmService {
         this.ProcessConfigure.ProcessConfig.Stages[item].Return.forEach(name => {
           if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[name]) {
             this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[name] = {
-              LineIn: this.ProcessConfigure.ProcessConfig.Stages[name]['Type'] === 'Final' ? 'top' : 'auto',
-              LineOut: 'auto',
-              LineType: this.ProcessConfigure.ProcessConfig.Stages[name]['Type'] === 'Final' ? 'grid' : null
+              LineIn: 'top',
+              LineOut: 'auto'
             };
           }
         });
