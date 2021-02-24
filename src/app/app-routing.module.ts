@@ -52,25 +52,6 @@ const routes: Routes = [
           },
           {
             path: 'merchants', component: MerchantsComponent,
-            // children: [
-            //   {
-            //     path: ':id', component: MerchantDetailComponent,
-            //     children: [
-            //       {
-            //         path: 'users/:id', component: UserSettingsComponent,
-            //         children: [{
-            //           path: 'settings/:id', component: SettingRatesComponent
-            //         }]
-            //       }
-            //     ]
-            //   }
-            // ]
-          },
-          {
-            path: 'users', component: UsersComponent,
-          },
-          {
-            path: 'operators', component: OperatorsComponent,
           },
           {
             path: 'terminals', component: TerminalsComponent,

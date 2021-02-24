@@ -143,12 +143,7 @@ import {AccountsComponent} from './_components/root/system/accounts/accounts.com
     MatRippleModule,
     MonacoEditorModule,
   ],
-  providers: [
-  //   {
-  //   provide: MONACO_PATH,
-  //   useValue: 'https://unpkg.com/monaco-editor@0.22.3/min/vs'
-  // }
-  ],
+  providers: [],
   bootstrap: [AppComponent]
 })
 export class AppModule {
