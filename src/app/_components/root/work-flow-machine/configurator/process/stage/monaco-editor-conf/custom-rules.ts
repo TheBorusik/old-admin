@@ -1,11 +1,11 @@
 const colors = {
-  Context: 'efba00',
-  Init: 'a400fd',
+  Context: 'f9d147',
+  Init: 'c165f3',
   Type: '3dc990',
   Command: '019aee',
-  Result: '44ff00',
-  Error: 'ff0000',
-  Enum: 'ff8400',
+  Result: '8ce26c',
+  Error: 'ea4d4d',
+  Enum: '74e04c',
 };
 
 export const customTokens = [

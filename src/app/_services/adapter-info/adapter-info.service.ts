@@ -14,7 +14,7 @@ export interface Command {
   Name: string;
   Dto: string;
   ResultDto: string;
-  Json: object;
+  Json: string;
 }
 
 export interface Event {

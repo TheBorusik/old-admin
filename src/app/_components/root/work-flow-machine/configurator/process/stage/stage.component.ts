@@ -231,10 +231,63 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.Commands.forEach(command => {
       if (command.Name === event.option.value) {
         if (!this.wfm.Stage['MakeCommandPayloadScript']) {
-          this.wfm.Stage['MakeCommandPayloadScript'] = command.Json;
+          const commandScript = JSON.parse(command.Json);
+          // const commandScript = {
+          //   ProcessName: "String",
+          //   Version: "String",
+          //   SaveCompleted: "Boolean",
+          //   SaveManual: "Boolean",
+          //   InitObject: {
+          //     test: '',
+          //     InitCommand: {
+          //       Extid: "fdsf",
+          //       CardInfo: {
+          //         Number: 1,
+          //         object: {
+          //           test: 1
+          //         }
+          //       }
+          //     }
+          //   }
+          // };
+          let script = '';
+          Object.keys(commandScript).forEach(key => {
+            if (typeof commandScript[key] === 'object') {
+              script += this.newJObject(key, commandScript[key]);
+            } else {
+              script += 'Command.' + key + ' = ;\n';
+            }
+          });
+          this.wfm.Stage['MakeCommandPayloadScript'] = script.toString();
         }
       }
     });
+  }
+
+  newJObject(key, JObject): string {
+    let script = 'Command.' + key + ' = JObject.FromObject(new {\n';
+    Object.keys(JObject).forEach(object => {
+      if (typeof JObject[object] === 'object') {
+        script += this.newObject(object, JObject[object]);
+      } else {
+        script += '\t' + object + ' = ,\n';
+      }
+    });
+    script += '\n}\n';
+    return script;
+  }
+
+  newObject(key, object): string {
+    let script = key + ' = new {\n';
+    Object.keys(object).forEach(value => {
+      if (typeof object[value] === 'object') {
+        script += '\t' + this.newObject(value, object[value]) + '\n';
+      } else {
+        script += '\t\t' + value + ' = ,\n';
+      }
+    });
+    script += '\t}';
+    return '\t' + script;
   }
 
   remove() {
