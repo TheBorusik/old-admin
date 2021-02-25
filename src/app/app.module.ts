@@ -67,6 +67,7 @@ import {RateProcessorsComponent} from './_components/root/rate-factory/rate-proc
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/system/accounts/accounts.component';
+import { ApiConfigureComponent } from './_components/root/system/api-configure/api-configure.component';
 
 @NgModule({
   declarations: [
@@ -102,7 +103,8 @@ import {AccountsComponent} from './_components/root/system/accounts/accounts.com
     RateProcessorsComponent,
     PermissionsComponent,
     RolesComponent,
-    AccountsComponent
+    AccountsComponent,
+    ApiConfigureComponent
   ],
   imports: [
     BrowserModule,

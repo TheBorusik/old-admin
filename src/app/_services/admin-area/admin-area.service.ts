@@ -136,6 +136,11 @@ export interface Rate {
 
 }
 
+export interface Api {
+  Id: number;
+  Json: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -1232,6 +1237,34 @@ export class AdminAreaService {
             }
           } else {
             reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // endregion
+
+  // region Configuration
+
+  // Получить список API
+  getApis(): Promise<Api[]> {
+    const ConfigurationGetApis = new Request();
+    ConfigurationGetApis.CorrelationId = 'ConfigurationGetApis_' + ((Math.random() * (999)).toString());
+    ConfigurationGetApis.Payload.Type = 'Configuration.GetApis';
+    ConfigurationGetApis.Payload.Payload = {};
+    this.ws.sendMessage(ConfigurationGetApis, true);
+    return new Promise<Api[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ConfigurationGetApis.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Apis);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
           }
           sub.unsubscribe();
         }

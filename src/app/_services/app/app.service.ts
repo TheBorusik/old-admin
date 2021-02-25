@@ -219,7 +219,7 @@ export class AppService implements OnDestroy {
       this.textareaResize('senderMessage');
       try {
         const obj = JSON.parse(object);
-        object = JSON.stringify(obj, undefined, 4);
+        object = JSON.stringify(obj, undefined, 2);
         resolve('Success');
       } catch (e) {
         if (e instanceof SyntaxError) {
