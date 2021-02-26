@@ -1076,7 +1076,7 @@ export class AdminAreaService {
   createTerminal(Terminal: Terminal): Promise<Terminal> {
     const AddTerminal = new Request();
     AddTerminal.CorrelationId = 'AddTerminal_' + ((Math.random() * (999)).toString());
-    AddTerminal.Payload.Type = 'Terminal.Add';
+    AddTerminal.Payload.Type = 'Terminals.Add';
     AddTerminal.Payload.Payload = Terminal;
     this.ws.sendMessage(AddTerminal, true);
     return new Promise<Terminal>((resolve, reject) => {
@@ -1110,7 +1110,7 @@ export class AdminAreaService {
   updateTerminal(Terminal: Terminal): Promise<Terminal> {
     const UpdateTerminal = new Request();
     UpdateTerminal.CorrelationId = 'UpdateTerminal_' + ((Math.random() * (999)).toString());
-    UpdateTerminal.Payload.Type = 'Terminal.Update';
+    UpdateTerminal.Payload.Type = 'Terminals.Update';
     UpdateTerminal.Payload.Payload = {
       Terminal: Terminal,
       CreateHistory: true
@@ -1150,7 +1150,7 @@ export class AdminAreaService {
   blockedTerminal(TerminalId: number): Promise<Terminal> {
     const ChangeActivityTerminal = new Request();
     ChangeActivityTerminal.CorrelationId = 'ChangeActivityTerminal_' + ((Math.random() * (999)).toString());
-    ChangeActivityTerminal.Payload.Type = 'Terminal.ChangeActivity';
+    ChangeActivityTerminal.Payload.Type = 'Terminals.ChangeActivity';
     ChangeActivityTerminal.Payload.Payload = {TerminalId};
     this.ws.sendMessage(ChangeActivityTerminal, true);
     return new Promise<Terminal>((resolve, reject) => {
