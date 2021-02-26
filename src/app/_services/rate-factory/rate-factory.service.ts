@@ -16,16 +16,16 @@ export interface Processor {
   Scheme: any
 }
 
-export interface Rate {
-  ParentId: number;
-  RateId: number;
-  UserSettingId: number;
-  FeeName: string;
-  DateBegin: string;
-  DateEnd: string;
-  Processor: string;
-  Context: string;
-}
+// export interface Rate {
+//   ParentId: number;
+//   RateId: number;
+//   UserSettingId: number;
+//   FeeName: string;
+//   DateBegin: string;
+//   DateEnd: string;
+//   Processor: string;
+//   Context: string;
+// }
 
 @Injectable({
   providedIn: 'root'
@@ -37,7 +37,7 @@ export class RateFactoryService {
   public RATE_FACTORY_GATE_TYPE_DATA: Type[] = [];
   public RATE_FACTORY_OPERATION_TYPE_DATA: Type[] = [];
   public RATE_FACTORY_PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
-  public RATE_FACTORY_SETTING_RATE_DATA: Rate[] = [];
+  // public RATE_FACTORY_SETTING_RATE_DATA: Rate[] = [];
 
   constructor(private adapterInfo: AdapterInfoService, private ws: WebSocketService) {
   }
@@ -47,7 +47,7 @@ export class RateFactoryService {
     const GetFeeType = new Request();
     GetFeeType.Payload.Payload = {};
     GetFeeType.CorrelationId = 'GetFeeType_' + ((Math.random() * (999)).toString());
-    GetFeeType.Payload.Type = 'RateFactory.GetFeeType';
+    GetFeeType.Payload.Type = 'References.FeeTypes.GetAll';
     this.ws.sendMessage(GetFeeType, true);
     return new Promise<Type[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -55,7 +55,7 @@ export class RateFactoryService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Items);
+              resolve(Result.Views);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
@@ -80,7 +80,7 @@ export class RateFactoryService {
     const GetOperType = new Request();
     GetOperType.Payload.Payload = {};
     GetOperType.CorrelationId = 'GetOperType_' + ((Math.random() * (999)).toString());
-    GetOperType.Payload.Type = 'RateFactory.GetOperType';
+    GetOperType.Payload.Type = 'References.OperTypes.GetAll';
     this.ws.sendMessage(GetOperType, true);
     return new Promise<Type[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -88,7 +88,7 @@ export class RateFactoryService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Items);
+              resolve(Result.Views);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
@@ -113,7 +113,7 @@ export class RateFactoryService {
     const GetChannelType = new Request();
     GetChannelType.Payload.Payload = {};
     GetChannelType.CorrelationId = 'GetChannelType_' + ((Math.random() * (999)).toString());
-    GetChannelType.Payload.Type = 'RateFactory.GetChannelType';
+    GetChannelType.Payload.Type = 'References.ChannelTypes.GetAll';
     this.ws.sendMessage(GetChannelType, true);
     return new Promise<Type[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -121,7 +121,7 @@ export class RateFactoryService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Items);
+              resolve(Result.Views);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
@@ -146,7 +146,7 @@ export class RateFactoryService {
     const GetGateType = new Request();
     GetGateType.Payload.Payload = {};
     GetGateType.CorrelationId = 'GetGateType_' + ((Math.random() * (999)).toString());
-    GetGateType.Payload.Type = 'RateFactory.GetGateType';
+    GetGateType.Payload.Type = 'References.GateTypes.GetAll';
     this.ws.sendMessage(GetGateType, true);
     return new Promise<Type[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -154,7 +154,7 @@ export class RateFactoryService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Items);
+              resolve(Result.Views);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
@@ -179,7 +179,7 @@ export class RateFactoryService {
     const GetPaymentSystemType = new Request();
     GetPaymentSystemType.Payload.Payload = {};
     GetPaymentSystemType.CorrelationId = 'GetPaymentSystemType_' + ((Math.random() * (999)).toString());
-    GetPaymentSystemType.Payload.Type = 'RateFactory.GetPaymentSystemType';
+    GetPaymentSystemType.Payload.Type = 'References.PaymentSystemTypes.GetAll';
     this.ws.sendMessage(GetPaymentSystemType, true);
     return new Promise<Type[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -187,7 +187,7 @@ export class RateFactoryService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Items);
+              resolve(Result.Views);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
@@ -212,7 +212,7 @@ export class RateFactoryService {
     const GetRateProcessor = new Request();
     GetRateProcessor.Payload.Payload = {};
     GetRateProcessor.CorrelationId = 'GetRateProcessor_' + ((Math.random() * (999)).toString());
-    GetRateProcessor.Payload.Type = 'Reference.GetRateProcessor';
+    GetRateProcessor.Payload.Type = 'References.RateProcessorTypes.GetAll';
     this.ws.sendMessage(GetRateProcessor, true);
     return new Promise<Processor[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
@@ -220,7 +220,7 @@ export class RateFactoryService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Items);
+              resolve(Result.Views);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
@@ -266,16 +266,5 @@ export class RateFactoryService {
     //           }
     //         }
   }
-
-  // Получить список комиссий пользователя
-  // getSettingCommission(UserSettingId): Promise<Rate[]> {
-  //   return new Promise<Rate[]>((resolve, reject) => {
-  //     this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetUserRateConfigure', {UserSettingId: UserSettingId}).then(result => {
-  //       resolve(result.Result.Items);
-  //     }).catch(Error => {
-  //       reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-  //     });
-  //   });
-  // }
 
 }

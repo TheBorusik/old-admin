@@ -23,11 +23,12 @@ export class RolesComponent implements OnInit, AfterViewInit {
   message: string;
 
   constructor(public app: AppService, public authAdapter: AuthAdapterService) {
+    this.app.MenuActive = 'system';
+    this.app.MenuActiveItem = 'roles';
   }
 
   ngOnInit(): void {
-    this.app.MenuActive = 'system';
-    this.app.MenuActiveItem = 'roles';
+
   }
 
   ngAfterViewInit() {

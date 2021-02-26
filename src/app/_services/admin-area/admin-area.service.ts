@@ -133,7 +133,6 @@ export interface Rate {
   },
   Processor: string;
   Entity: 'Rate'
-
 }
 
 export interface Api {

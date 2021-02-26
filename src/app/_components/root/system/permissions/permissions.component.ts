@@ -24,13 +24,14 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
   dropped: PermissionTree;
 
   constructor(public app: AppService, public authAdapter: AuthAdapterService) {
+    this.app.MenuActive = 'system';
+    this.app.MenuActiveItem = 'permissions';
   }
 
   hasChild = (_: number, node: PermissionTree) => !!node.PermissionTree && node.PermissionTree.length > 0;
 
   ngOnInit(): void {
-    this.app.MenuActive = 'system';
-    this.app.MenuActiveItem = 'permissions';
+
   }
 
   ngAfterViewInit() {
@@ -141,7 +142,12 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
         const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
         const PermissionSettings = {Type: 'Unknown'};
         this.authAdapter.upsertPermission(Permission.PermissionId, StrId, Name, Description, PermissionSettings, Permission.CatalogId).then(() => {
-          this.getTree();
+          Permission.StrId = StrId;
+          Permission.Name = Name;
+          Permission.Description = Description;
+          const data = this.dataSource.data;
+          this.dataSource.data = null;
+          this.dataSource.data = data;
         });
       }
     });
