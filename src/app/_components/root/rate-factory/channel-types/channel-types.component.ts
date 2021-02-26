@@ -28,7 +28,7 @@ export class ChannelTypesComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/rate-factory/channel-type');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getFeeType();
+        this.getChannelType();
         this.sort.direction = 'asc';
         this.sort.active = 'Id';
         this.dataSource.sort = this.sort;
@@ -37,7 +37,7 @@ export class ChannelTypesComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getFeeType() {
+  getChannelType() {
     this.message = 'Getting Channel Type...';
     this.rateFactory.getChannelType().then(resolve => {
       this.rateFactory.RATE_FACTORY_CHANNEL_TYPE_DATA = resolve;
@@ -47,7 +47,10 @@ export class ChannelTypesComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.message = 'Error';
+      if (reject) {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      }
     });
   }
 

@@ -661,16 +661,42 @@ export class AdminAreaService {
 
   // Обновить существующую настройку
   updateSetting(UserSetting): Promise<AuthSetting> {
-    return new Promise<AuthSetting>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Update', {
-        Setting: UserSetting,
-        CreateHistory: true
-      }).then(result => {
-        resolve(result.Result.Setting);
-      }).catch(Error => {
-        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+    const UpdateSetting = new Request();
+    UpdateSetting.CorrelationId = 'UpdateSetting_' + ((Math.random() * (999)).toString());
+    UpdateSetting.Payload.Type = 'Settings.Update';
+    UpdateSetting.Payload.Payload = {
+      Setting: UserSetting,
+      CreateHistory: true
+    };
+    this.ws.sendMessage(UpdateSetting, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === UpdateSetting.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Setting);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
+
+    // return new Promise<AuthSetting>((resolve, reject) => {
+    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Update', {
+    //     Setting: UserSetting,
+    //     CreateHistory: true
+    //   }).then(result => {
+    //     resolve(result.Result.Setting);
+    //   }).catch(Error => {
+    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+    //   });
+    // });
   }
 
   // Установить признак блокировки настройки
@@ -785,16 +811,16 @@ export class AdminAreaService {
 
   // region Operators
 
-  // Получить список пользователей личного кабинета
-  getOperators(): Promise<Operator[]> {
-    return new Promise<Operator[]>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.GetAll', {}).then(result => {
-        resolve(result.Result.Operators);
-      }).catch(Error => {
-        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-      });
-    });
-  }
+  // // Получить список пользователей личного кабинета
+  // getOperators(): Promise<Operator[]> {
+  //   return new Promise<Operator[]>((resolve, reject) => {
+  //     this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.GetAll', {}).then(result => {
+  //       resolve(result.Result.Operators);
+  //     }).catch(Error => {
+  //       reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+  //     });
+  //   });
+  // }
 
   // Создать нового пользователя личного кабинета
   createOperator(Operator: Operator): Promise<any> {
@@ -824,16 +850,41 @@ export class AdminAreaService {
 
   // Обновить существующего пользователя личного кабинета
   updateOperator(Operator: Operator): Promise<Operator> {
-    return new Promise<Operator>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.Update', {
-        Operator: Operator,
-        CreateHistory: true
-      }).then(result => {
-        resolve(result.Result.Operator);
-      }).catch(Error => {
-        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+    const UpdateOperator = new Request();
+    UpdateOperator.CorrelationId = 'UpdateOperator_' + ((Math.random() * (999)).toString());
+    UpdateOperator.Payload.Type = 'Operators.Update';
+    UpdateOperator.Payload.Payload = {
+      Operator: Operator,
+      CreateHistory: true
+    };
+    this.ws.sendMessage(UpdateOperator, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === UpdateOperator.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Operator);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
+    // return new Promise<Operator>((resolve, reject) => {
+    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.Update', {
+    //     Operator: Operator,
+    //     CreateHistory: true
+    //   }).then(result => {
+    //     resolve(result.Result.Operator);
+    //   }).catch(Error => {
+    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+    //   });
+    // });
   }
 
   // Установить признак блокировки пользователя личного кабинета
@@ -996,17 +1047,6 @@ export class AdminAreaService {
     });
   }
 
-  // Создать новый терминал
-  createTerminal(Terminal: Terminal): Promise<Terminal> {
-    return new Promise<Terminal>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.Add', Terminal).then(result => {
-        resolve(result.Result.Terminal);
-      }).catch(Error => {
-        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-      });
-    });
-  }
-
   // Обновить существующий терминал аксесс
   updateTerminalAccess(TerminalAccess: Terminal): Promise<Terminal> {
     const UpdateTerminalAccesses = new Request();
@@ -1033,29 +1073,112 @@ export class AdminAreaService {
     });
   }
 
-  // Обновить существующий терминал
-  updateTerminal(Terminal: Terminal): Promise<Terminal> {
+  // Создать новый терминал
+  createTerminal(Terminal: Terminal): Promise<Terminal> {
+    const AddTerminal = new Request();
+    AddTerminal.CorrelationId = 'AddTerminal_' + ((Math.random() * (999)).toString());
+    AddTerminal.Payload.Type = 'Terminal.Add';
+    AddTerminal.Payload.Payload = Terminal;
+    this.ws.sendMessage(AddTerminal, true);
     return new Promise<Terminal>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.Update', {
-        Terminal: Terminal,
-        CreateHistory: true
-      }).then(result => {
-        resolve(result.Result.Terminal);
-      }).catch(Error => {
-        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddTerminal.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Terminal);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
+
+    // return new Promise<Terminal>((resolve, reject) => {
+    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.Add', Terminal).then(result => {
+    //     resolve(result.Result.Terminal);
+    //   }).catch(Error => {
+    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+    //   });
+    // });
+  }
+
+  // Обновить существующий терминал
+  updateTerminal(Terminal: Terminal): Promise<Terminal> {
+    const UpdateTerminal = new Request();
+    UpdateTerminal.CorrelationId = 'UpdateTerminal_' + ((Math.random() * (999)).toString());
+    UpdateTerminal.Payload.Type = 'Terminal.Update';
+    UpdateTerminal.Payload.Payload = {
+      Terminal: Terminal,
+      CreateHistory: true
+    };
+    this.ws.sendMessage(UpdateTerminal, true);
+    return new Promise<Terminal>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === UpdateTerminal.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Terminal);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+
+    // return new Promise<Terminal>((resolve, reject) => {
+    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.Update', {
+    //     Terminal: Terminal,
+    //     CreateHistory: true
+    //   }).then(result => {
+    //     resolve(result.Result.Terminal);
+    //   }).catch(Error => {
+    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+    //   });
+    // });
   }
 
   // Установить признак блокировки терминала
   blockedTerminal(TerminalId: number): Promise<Terminal> {
+    const ChangeActivityTerminal = new Request();
+    ChangeActivityTerminal.CorrelationId = 'ChangeActivityTerminal_' + ((Math.random() * (999)).toString());
+    ChangeActivityTerminal.Payload.Type = 'Terminal.ChangeActivity';
+    ChangeActivityTerminal.Payload.Payload = {TerminalId};
+    this.ws.sendMessage(ChangeActivityTerminal, true);
     return new Promise<Terminal>((resolve, reject) => {
-      this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.ChangeActivity', {TerminalId}).then(result => {
-        resolve(result.Result);
-      }).catch(Error => {
-        reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ChangeActivityTerminal.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Result);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
       });
     });
+
+    // return new Promise<Terminal>((resolve, reject) => {
+    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.ChangeActivity', {TerminalId}).then(result => {
+    //     resolve(result.Result);
+    //   }).catch(Error => {
+    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+    //   });
+    // });
   }
 
   // endregion

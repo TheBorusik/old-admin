@@ -64,38 +64,39 @@ export class AdapterInfoService {
     });
   }
 
-  // Отправка запроса к бэк адаптерам
-  sendCommand(Name, Command, Body, local?): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      const SendCommand = new Request();
-      SendCommand.CorrelationId = 'SendCommand_' + ((Math.random() * (999)).toString());
-      SendCommand.Payload.Type = 'AdapterInfo.SendCommand';
-      SendCommand.Payload.Payload = {
-        CommandBody: JSON.stringify(Body, null, 2),
-        AdapterName: local ? 'local' : 'Docker#1',
-        AdapterType: Name,
-        CommandName: Command,
-        CreateNewSession: false,
-        Level: 'BACK',
-        SessionFields: new Array<{}>()
-      } as SendCommandPayload;
-      this.ws.sendMessage(SendCommand, false);
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === SendCommand.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, Error}} = result;
-            if (Result.ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error);
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
+  // Deprecated
+  // // Отправка запроса к бэк адаптерам
+  // sendCommand(Name, Command, Body, local?): Promise<any> {
+  //   return new Promise<any>((resolve, reject) => {
+  //     const SendCommand = new Request();
+  //     SendCommand.CorrelationId = 'SendCommand_' + ((Math.random() * (999)).toString());
+  //     SendCommand.Payload.Type = 'AdapterInfo.SendCommand';
+  //     SendCommand.Payload.Payload = {
+  //       CommandBody: JSON.stringify(Body, null, 2),
+  //       AdapterName: local ? 'local' : 'Docker#1',
+  //       AdapterType: Name,
+  //       CommandName: Command,
+  //       CreateNewSession: false,
+  //       Level: 'BACK',
+  //       SessionFields: new Array<{}>()
+  //     } as SendCommandPayload;
+  //     this.ws.sendMessage(SendCommand, false);
+  //     const sub = this.ws.message.subscribe(result => {
+  //       if (result.CorrelationId === SendCommand.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {Result, Error}} = result;
+  //           if (Result.ResultCode === 'Success') {
+  //             resolve(Result);
+  //           } else {
+  //             reject(Error);
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
 
 }

@@ -47,7 +47,10 @@ export class FeeTypesComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.message = 'Error';
+      if (reject) {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      }
     });
   }
 

@@ -244,7 +244,16 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           //       CardInfo: {
           //         Number: 1,
           //         object: {
-          //           test: 1
+          //           test: 1,
+          //           object: {
+          //             test: 1,
+          //             object: {
+          //               test: 1,
+          //               object: {
+          //                 test: 1
+          //               }
+          //             }
+          //           }
           //         }
           //       }
           //     }

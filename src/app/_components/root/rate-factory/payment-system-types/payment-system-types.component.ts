@@ -28,7 +28,7 @@ export class PaymentSystemTypesComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/rate-factory/payment-system-type');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getFeeType();
+        this.getPaymentSystemType();
         this.sort.direction = 'asc';
         this.sort.active = 'Id';
         this.dataSource.sort = this.sort;
@@ -37,7 +37,7 @@ export class PaymentSystemTypesComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getFeeType() {
+  getPaymentSystemType() {
     this.message = 'Getting Operation Type...';
     this.rateFactory.getPaymentSystemType().then(resolve => {
       this.rateFactory.RATE_FACTORY_PAYMENT_SYSTEM_TYPE_DATA = resolve;
@@ -47,7 +47,10 @@ export class PaymentSystemTypesComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+      this.message = 'Error';
+      if (reject) {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      }
     });
   }
 

@@ -46,7 +46,7 @@
     </button>
   </div>
   <mat-accordion class="expand-headers-align" multi>
-    <mat-expansion-panel *ngFor="let role of dataSource.filteredData" [(expanded)]="role['Expanded']">
+    <mat-expansion-panel *ngFor="let role of dataSource.filteredData" [(expanded)]="role['Expanded']" (opened)="getRolePermission(role)">
       <mat-expansion-panel-header>
         <mat-panel-title>
           <mat-icon style="margin-right: 10px">rule_folder</mat-icon>

@@ -1635,6 +1635,11 @@ h1 {
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }
 
+.monaco-aria-container {
+  width: 0;
+  height: 0;
+}
+
 .loader {
   position: absolute;
   top: 0;

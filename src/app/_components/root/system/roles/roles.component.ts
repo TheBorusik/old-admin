@@ -52,10 +52,12 @@ export class RolesComponent implements OnInit, AfterViewInit {
         }
       });
       this.authAdapter.Roles = resolve;
-      this.authAdapter.Roles.forEach(Role => {
-        this.getRolePermission(Role);
-        this.message = null;
-      });
+      // this.authAdapter.Roles.forEach(Role => {
+      //   this.getRolePermission(Role);
+      //
+      // });
+      this.dataSource.data = this.authAdapter.Roles;
+      this.message = null;
     });
   }
 
@@ -74,7 +76,7 @@ export class RolesComponent implements OnInit, AfterViewInit {
       } else {
         Role.Permissions = null;
       }
-      this.dataSource.data = this.authAdapter.Roles;
+      // this.dataSource.data = this.authAdapter.Roles;
     });
   }
 
