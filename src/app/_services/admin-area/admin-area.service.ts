@@ -1,7 +1,6 @@
 import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
-import {AdapterInfoService} from '../adapter-info/adapter-info.service';
 
 export interface SendCommandPayload {
   SessionFields: [{
@@ -146,20 +145,20 @@ export interface Api {
 
 export class AdminAreaService {
 
-  public SYSTEM_MERCHANTS_DATA: Merchant[] = [];
-  public SYSTEM_USERS_DATA: Auth[] = [];
-  public SYSTEM_OPERATORS_DATA: Operator[] = [];
+  // public SYSTEM_MERCHANTS_DATA: Merchant[] = [];
+  // public SYSTEM_USERS_DATA: Auth[] = [];
+  // public SYSTEM_OPERATORS_DATA: Operator[] = [];
   public SYSTEM_TERMINALS_DATA: Terminal[] = [];
   public SYSTEM_ACCOUNTS_DATA: Account[] = [];
 
   public MerchantDetail: Merchant;
   public UserDetail: Auth;
-  public SettingDetail: AuthSetting;
-  public MerchantUsers = new Array<Auth>();
-  public MerchantOperators = new Array<Operator>();
-  public UserSettings = new Array<AuthSetting>();
+  // public SettingDetail: AuthSetting;
+  // public MerchantUsers = new Array<Auth>();
+  // public MerchantOperators = new Array<Operator>();
+  // public UserSettings = new Array<AuthSetting>();
 
-  constructor(private ws: WebSocketService, public app: AppService, private adapterInfo: AdapterInfoService) {
+  constructor(private ws: WebSocketService, public app: AppService) {
   }
 
   // region Merchants
@@ -1159,7 +1158,7 @@ export class AdminAreaService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Result);
+              resolve(Result);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }

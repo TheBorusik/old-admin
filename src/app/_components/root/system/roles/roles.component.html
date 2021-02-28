@@ -33,6 +33,12 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addRole()" [disabled]="message === 'Getting Roles...'"
+            mat-button
+            matTooltip="Add New Role"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
     <span class="delimiter"></span>
     <button (click)="accordion.openAll();" [disabled]="dataSource.data.length <= 0"
             mat-button>
@@ -170,11 +176,11 @@
   </mat-accordion>
   <div class="tab-content-action">
     <span class="delimiter"></span>
-    <button (click)="addRole()" [disabled]="message !== null" color="primary"
-            mat-fab
-            matTooltip="Add Role"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>add</mat-icon>
-    </button>
+<!--    <button (click)="addRole()" [disabled]="message !== null" color="primary"-->
+<!--            mat-fab-->
+<!--            matTooltip="Add Role"-->
+<!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+<!--      <mat-icon>add</mat-icon>-->
+<!--    </button>-->
   </div>
 </div>
