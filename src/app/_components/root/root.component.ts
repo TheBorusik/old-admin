@@ -1,9 +1,8 @@
-import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../_services/app/app.service';
 import {MatMenu} from '@angular/material/menu';
 import {MatDrawerContainer} from '@angular/material/sidenav';
 import {WfmService} from '../../_services/wfm/wfm.service';
-import {ErrorService} from '../../_services/error/error.service';
 import {WebSocketService} from '../../_services/web-socket/web-socket.service';
 
 @Component({
@@ -11,21 +10,16 @@ import {WebSocketService} from '../../_services/web-socket/web-socket.service';
   templateUrl: './root.component.html',
   styleUrls: ['./root.component.scss']
 })
-export class RootComponent implements OnInit, OnDestroy {
+export class RootComponent implements OnDestroy {
   UserMenuTrigger: boolean;
 
   @ViewChild(MatMenu, {static: false}) UserMenu: MatMenu;
 
-  constructor(public app: AppService, private wfm: WfmService, private error: ErrorService, public ws: WebSocketService) {
-    this.error.init();
+  constructor(public app: AppService, private wfm: WfmService, public ws: WebSocketService) {
   }
 
   @ViewChild('wrapper', {static: false}) set Wrapper(wrapper: MatDrawerContainer) {
     this.app.wrapper = wrapper;
-  }
-
-
-  ngOnInit(): void {
   }
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {
