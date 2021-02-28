@@ -10,7 +10,7 @@ import {MatTableDataSource} from '@angular/material/table';
   styleUrls: ['./operation-types.component.scss']
 })
 export class OperationTypesComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
+  displayedColumns: string[] = ['Name', 'Description', 'Action'];
   dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_OPERATION_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 

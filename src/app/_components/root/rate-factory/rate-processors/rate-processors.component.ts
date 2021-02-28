@@ -10,7 +10,7 @@ import {AppService} from '../../../../_services/app/app.service';
   styleUrls: ['./rate-processors.component.scss']
 })
 export class RateProcessorsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Module', 'Name', 'Scheme', 'Action'];
+  displayedColumns: string[] = ['Module', 'Name', 'Scheme', 'Action'];
   dataSource = new MatTableDataSource<Processor>(this.rateFactory.RATE_FACTORY_PROCESSORS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -39,7 +39,7 @@ export class RateProcessorsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Processors...';
     this.rateFactory.getProcessors().then(resolve => {
       resolve.forEach(item => {
-        item.Scheme = JSON.stringify(JSON.parse(item.Scheme), null, 2);
+        item.Scheme = JSON.stringify(item.Scheme, null, 2);
       });
       this.rateFactory.RATE_FACTORY_PROCESSORS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Processor>(this.rateFactory.RATE_FACTORY_PROCESSORS_DATA);

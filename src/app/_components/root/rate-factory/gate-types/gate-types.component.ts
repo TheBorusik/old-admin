@@ -10,7 +10,7 @@ import {MatTableDataSource} from '@angular/material/table';
   styleUrls: ['./gate-types.component.scss']
 })
 export class GateTypesComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
+  displayedColumns: string[] = ['Name', 'Description', 'Action'];
   dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_GATE_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 

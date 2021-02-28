@@ -43,7 +43,6 @@ export class WebSocketService {
   webCheckInterval;
   public message: Subject<any> = new Subject<any>();
   public event: Subject<any> = new Subject<any>();
-  public errorMessage: Subject<any> = new Subject<any>();
   public isConnected: boolean;
 
   public status: Observable<boolean>;
@@ -160,12 +159,12 @@ export class WebSocketService {
       this.app.log('warn', 'REQUEST DON\'T SEND', data);
       const webSocketError = {
         CorrelationId: null,
-        Payload: {Code: 'WebSocket_ERROR!'},
+        Payload: {Code: 'REQUEST DON\'T SEND'},
         Type: 'Error',
         SessionInfo: null,
         TimeStamp: null,
       } as any;
-      this.errorMessage.next(webSocketError);
+      this.message.next(webSocketError);
     }
   }
 
@@ -345,6 +344,66 @@ export class WebSocketService {
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
         this.app.log('res', 'RESPONSE:', data);
+        if (data.Type === 'Error') {
+          switch (data.Payload.Code) {
+            case 'SessionAlreadyAnonymous': {
+              this.app.clearSession();
+              break;
+            }
+            case 'NotImplemented': {
+              this.app.log('Warn', 'Функция по запросу "' + data.CorrelationId + '" не реализована. Сессия закрыта');
+              this.app.clearSession();
+              break;
+            }
+            case 'InvalidRequest': {
+              this.app.log('Warn', data.Payload.Message);
+              //  Message: "Encrypted Message not supported now"
+              break;
+            }
+            case 'InvalidUserNameOrPassword': {
+              this.app.say('warn', 'Invalid Login Or Password', 5, undefined, 'right');
+              break;
+            }
+            case 'UserNotFound': {
+              this.app.say('warn', 'User not found', 5, undefined, 'right');
+              break;
+            }
+            case 'UserAlreadyAuthenticated': {
+              this.app.Authorized = true;
+              break;
+            }
+            case 'InvalidMessageCode': {
+              this.app.clearSession();
+              break;
+            }
+            case 'TokenNotFound': {
+              this.app.clearSession();
+              break;
+            }
+            case 'InsufficientPermission': {
+              this.app.say('warn', 'Error: Insufficient Permission',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            default: {
+              this.app.log('Error', 'Произошла ошибка: ', data.Payload);
+              this.app.say('warn', 'Error: ' + data.Payload.Code + ' ' + data.Payload.Message,
+                10, undefined, undefined, 'OK');
+              break;
+            }
+          }
+        }
+        // else if (data.Type === 'Response' && data.Payload.ResultCode === 'Error') {
+        //   if (data.Payload.Error.Code === 'ScriptError') {
+        //     this.app.say('warn', data.Payload.Error.Message,
+        //       100, undefined, undefined, 'OK');
+        //   } else {
+        //     this.app.log('Error', 'Произошла ошибка: ', data.Payload.Error);
+        //     this.app.say('warn', 'Error: ' + data.Payload.Error.Code + '; ' +
+        //       (data.Payload.Error.Message ? 'Message: ' + data.Payload.Error.Message : ''),
+        //       10, undefined, undefined, 'OK');
+        //   }
+        // }
         this.app.isLoaded = false;
       },
       error: (error: ErrorEvent) => {

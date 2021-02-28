@@ -77,9 +77,11 @@ export class AppService implements OnDestroy {
     this.getDeviceId();
     this.getStorage('Admin').then(value => {
       const session = JSON.parse(value);
-      this.Login = session.Login;
-      this.TokenId = session.TokenId;
-      this.HOTPKey = session.HOTP;
+      if (session) {
+        this.Login = session.Login;
+        this.TokenId = session.TokenId;
+        this.HOTPKey = session.HOTP;
+      }
     });
     // this.getStorage('Login').then(value => {
     //   this.Login = value;
@@ -555,8 +557,9 @@ export class AppService implements OnDestroy {
 
   getMessageKey(b64u): Promise<any> {
     return new Promise<any>(resolve => {
-      this.MessageKeyCount = JSON.parse(localStorage.getItem('AdminMessageKeyCount')).MessageKeyCount;
-      // this.MessageKeyCount = Number(localStorage.getItem('MessageKeyCount'));
+      if (localStorage.getItem('AdminMessageKeyCount')) {
+        this.MessageKeyCount = JSON.parse(localStorage.getItem('AdminMessageKeyCount')).MessageKeyCount;
+      }
       if (this.MessageKeyCount === undefined) {
         this.MessageKeyCount = 0;
       } else {
@@ -564,7 +567,6 @@ export class AppService implements OnDestroy {
         this.setStorage('AdminMessageKeyCount', JSON.stringify({
           MessageKeyCount: this.MessageKeyCount
         }));
-        // this.setStorage('MessageKeyCount', this.MessageKeyCount);
       }
       const counter = this.intToBytes(this.MessageKeyCount);
       window.crypto.subtle.importKey(

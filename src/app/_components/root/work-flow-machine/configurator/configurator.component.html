@@ -31,6 +31,12 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="createProcess()" [disabled]="message === 'Getting Processes...'"
+            mat-button
+            matTooltip="Add New Process"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
     <span class="delimiter"></span>
     <button *ngIf="ViewList === 'false'" (click)="treeControl.expandAll();" [disabled]="dataSource.data.length <= 0"
             mat-button>
@@ -297,12 +303,12 @@
       </mat-tree>
     </div>
     <div class="expand-action-buttons">
-      <button (click)="createProcess()" [disabled]="message !== null" color="primary"
-              mat-fab
-              matTooltip="Add Process"
-              matTooltipClass="full-content-tooltip primary-tooltip">
-        <mat-icon>add</mat-icon>
-      </button>
+<!--      <button (click)="createProcess()" [disabled]="message !== null" color="primary"-->
+<!--              mat-fab-->
+<!--              matTooltip="Add Process"-->
+<!--              matTooltipClass="full-content-tooltip primary-tooltip">-->
+<!--        <mat-icon>add</mat-icon>-->
+<!--      </button>-->
     </div>
   </mat-accordion>
 </div>

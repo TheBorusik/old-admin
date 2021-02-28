@@ -10,7 +10,7 @@ import {MatTableDataSource} from '@angular/material/table';
   styleUrls: ['./fee-types.component.scss']
 })
 export class FeeTypesComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
+  displayedColumns: string[] = ['Name', 'Description', 'Action'];
   dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_FEE_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
