@@ -41,6 +41,10 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   getAccounts() {
     this.message = 'Getting Accounts...';
     this.admin.getAccounts().then(resolve => {
+      resolve.forEach(item => {
+        item.RestAmount = item.RestAmount / 100;
+        item.ExecutiveAmount = item.ExecutiveAmount / 100;
+      });
       this.admin.SYSTEM_ACCOUNTS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
       this.sort.direction = 'desc';
