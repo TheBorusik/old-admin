@@ -40,9 +40,9 @@ build-imgae:
     - docker build -t hub.bropay.ru/$IMAGE .
     - docker login hub.bropay.ru -u="bropay" -p="$HUB_BROPAY"
     - docker push hub.bropay.ru/$IMAGE
-    - docker tag hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
-    - docker push hub.bropay.ru/$IMAGE:$VERSION
-    - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
+    - docker tag hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$BUILD
+    - docker push hub.bropay.ru/$IMAGE:$BUILD
+    - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$BUILD
 
 deploy-test:
   image: hub.bropay.ru/deploy:latest
@@ -56,9 +56,9 @@ deploy-test:
     GIT_STRATEGY: none
   script:
     - cd $DIR
-    - docker pull hub.bropay.ru/$IMAGE:$VERSION
+    - docker pull hub.bropay.ru/$IMAGE:$BUILD
     - docker-compose down
-    - sed -i "s/\(image.*:\).*/\1$VERSION/" docker-compose.yml
+    - sed -i "s/\(image.*:\).*/\1$BUILD/" docker-compose.yml
     - docker-compose up -d
     - docker image prune -af
 
@@ -75,9 +75,9 @@ deploy-prod:
     GIT_STRATEGY: none
   script:
     - cd $DIR
-    - docker pull hub.bropay.ru/$IMAGE:$VERSION
+    - docker pull hub.bropay.ru/$IMAGE:$BUILD
     - docker-compose down
-    - sed -i "s/\(image.*:\).*/\1$VERSION/" docker-compose.yml
+    - sed -i "s/\(image.*:\).*/\1$BUILD/" docker-compose.yml
     - docker-compose up -d
     - docker image prune -af
 
