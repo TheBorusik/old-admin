@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {AdapterInfo, AdapterInfoService} from '../adapter-info/adapter-info.service';
+import {AdapterInfoService} from '../adapter-info/adapter-info.service';
 import * as process from 'process';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 
@@ -37,6 +37,7 @@ export class RateFactoryService {
   public RATE_FACTORY_GATE_TYPE_DATA: Type[] = [];
   public RATE_FACTORY_OPERATION_TYPE_DATA: Type[] = [];
   public RATE_FACTORY_PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
+
   // public RATE_FACTORY_SETTING_RATE_DATA: Rate[] = [];
 
   constructor(private adapterInfo: AdapterInfoService, private ws: WebSocketService) {

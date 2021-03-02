@@ -1,5 +1,6 @@
 <div [class]="viewer.showFilters? 'slideInUp' : 'slideOutDown'" class="filter-menu">
-  <div (click)="viewer.showFilters = !viewer.showFilters; viewer.processFilterFormGroup.get('Count').setValue(100)" class="filter-title">
+  <div (click)="viewer.showFilters = !viewer.showFilters; viewer.processFilterFormGroup.get('Count').setValue(100)"
+       class="filter-title">
     <span matBadge="{{viewer.wfm.ProcessFilters.length <= 0 ? null : viewer.wfm.ProcessFilters.length}}"
           matBadgeColor="primary"
           matBadgeOverlap="false">Filters</span>
@@ -13,7 +14,8 @@
           <mat-icon>add</mat-icon>
         </ng-template>
         <div class="filter-fields">
-          <button (click)="viewer.addFilterTab(fieldName, 'Contains')" *ngFor="let fieldName of viewer.fields" class="field-button"
+          <button (click)="viewer.addFilterTab(fieldName, 'Contains')" *ngFor="let fieldName of viewer.fields"
+                  class="field-button"
                   mat-button>
             {{fieldName}}
           </button>

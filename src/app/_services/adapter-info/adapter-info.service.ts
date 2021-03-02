@@ -1,7 +1,6 @@
 import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
-import {SendCommandPayload} from '../admin-area/admin-area.service';
 
 export interface Info {
   Name: string,

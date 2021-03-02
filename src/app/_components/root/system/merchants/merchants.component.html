@@ -93,16 +93,16 @@
             </button>
             <button (click)="$event.stopPropagation(); getRoles(node)"
                     mat-icon-button
-                    matTooltip="Roles" style="color: #dce018b5"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+                    matTooltip="Roles" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #ffc107!important">
               <mat-icon>
                 rule_folder
               </mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); getPermissions(node)"
                     mat-icon-button
-                    matTooltip="Permissions" style="color: #d22b2bc7"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+                    matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #dc3545!important">
               <mat-icon>
                 admin_panel_settings
               </mat-icon>
@@ -174,7 +174,7 @@
           <!--endregion-->
           <!--region Rate-->
           <div *ngIf="node['Entity'] === 'Rate'" class="mat-tree-node node">
-            <button disabled mat-icon-button style="color: #ff5722">
+            <button disabled mat-icon-button style="color: #2183f3">
               <mat-icon>
                 eco
               </mat-icon>
@@ -195,20 +195,20 @@
             <span class="delimiter"></span>
             <!--            <span *ngIf="node['DateBegin']" style="margin-right: 10px;">Date Begin: {{node['DateBegin']}}</span>-->
             <!--            <span *ngIf="node['DateEnd']" style="margin-right: 10px;">Date End: {{node['DateEnd']}}</span>-->
-            <mat-form-field appearance="standard" color="primary" class="field"
+            <mat-form-field *ngIf="node['TimeOfAction']" appearance="standard" class="field" color="primary"
                             style="font-size: 10px; width: 110px; height: 46px; margin: 0 5px;">
               <mat-label>Time of action</mat-label>
-              <mat-date-range-input disabled
+              <mat-date-range-input [comparisonEnd]="node['TimeOfAction'].value.end"
+                                    [comparisonStart]="node['TimeOfAction'].value.start"
                                     [formGroup]="node['TimeOfAction']"
                                     [rangePicker]="campaignPicker"
-                                    [comparisonStart]="node['TimeOfAction'].value.start"
-                                    [comparisonEnd]="node['TimeOfAction'].value.end">
-                <input matStartDate placeholder="Start date" formControlName="start">
-                <input matEndDate placeholder="End date" formControlName="end">
+                                    disabled>
+                <input formControlName="start" matStartDate placeholder="Start date">
+                <input formControlName="end" matEndDate placeholder="End date">
               </mat-date-range-input>
               <mat-date-range-picker #campaignPicker disabled></mat-date-range-picker>
             </mat-form-field>
-            <button (click)="$event.stopPropagation(); deleteRate(node)" color="warn"
+            <button *ngIf="node['TimeOfAction']" (click)="$event.stopPropagation(); deleteRate(node)" color="warn"
                     mat-icon-button
                     matTooltip="Delete Rate"
                     matTooltipClass="full-content-tooltip warn-tooltip"
@@ -219,7 +219,7 @@
           <!--endregion-->
           <!--region Operator-->
           <div *ngIf="node['Entity'] === 'Operator'" class="mat-tree-node node">
-            <button disabled mat-icon-button style="color: #ff5722">
+            <button disabled mat-icon-button style="color: #2183f3">
               <mat-icon>
                 support_agent
               </mat-icon>
@@ -238,16 +238,16 @@
             </button>
             <button (click)="$event.stopPropagation(); getRoles(node)"
                     mat-icon-button
-                    matTooltip="Roles" style="color: #dce018b5"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+                    matTooltip="Roles" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #ffc107!important">
               <mat-icon>
                 rule_folder
               </mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); getPermissions(node)"
                     mat-icon-button
-                    matTooltip="Permissions" style="color: #d22b2bc7"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+                    matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #dc3545!important">
               <mat-icon>
                 admin_panel_settings
               </mat-icon>
@@ -268,7 +268,7 @@
         <li class="tree-list">
           <!--region Merchant-->
           <div (click)="getMerchantDetail(node)" *ngIf="node['Entity'] === 'Merchant'" class="mat-tree-node node">
-            <button mat-icon-button [style]="treeControl.isExpanded(node) ? 'color: #ff5722' : ''">
+            <button [style]="treeControl.isExpanded(node) ? 'color: #2183f3' : ''" mat-icon-button>
               <mat-icon>
                 {{treeControl.isExpanded(node) ? 'assignment_returned' : 'assignment_ind'}}
               </mat-icon>
@@ -292,14 +292,14 @@
             </button>
             <button (click)="$event.stopPropagation(); merchantAccountAccess(node)"
                     mat-icon-button
-                    matTooltip="Account Access" style="color: #20b378"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+                    matTooltip="Account Access" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #17a2b8!important">
               <mat-icon>credit_score</mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); merchantTerminalAccess(node)"
                     mat-icon-button
-                    matTooltip="Terminal Access" style="color: #dea127"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+                    matTooltip="Terminal Access" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #28a745!important">
               <mat-icon>engineering</mat-icon>
             </button>
             <section style="margin: 10px;">
@@ -314,10 +314,10 @@
           <!--endregion-->
           <!--region User-->
           <div *ngIf="node['Entity'] === 'User'" class="mat-tree-node node">
-            <button mat-icon-button [style]="treeControl.isExpanded(node) ? 'color: #ff5722' : ''">
+            <button [style]="treeControl.isExpanded(node) ? 'color: #2183f3' : ''" mat-icon-button>
               <mat-icon>
                 api
-<!--                {{treeControl.isExpanded(node) ? 'expand_more' : 'api'}}-->
+                <!--                {{treeControl.isExpanded(node) ? 'expand_more' : 'api'}}-->
               </mat-icon>
             </button>
             <span style="flex: 1;"><span>{{node['AuthId']}}</span> - {{node['Name']}}</span>
@@ -335,16 +335,16 @@
             </button>
             <button (click)="$event.stopPropagation(); getRoles(node)"
                     mat-icon-button
-                    matTooltip="Roles" style="color: #dce018b5"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+                    matTooltip="Roles" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #ffc107!important">
               <mat-icon>
                 rule_folder
               </mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); getPermissions(node)"
                     mat-icon-button
-                    matTooltip="Permissions" style="color: #d22b2bc7"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+                    matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #dc3545!important">
               <mat-icon>
                 admin_panel_settings
               </mat-icon>
@@ -370,9 +370,9 @@
           <!--region Setting-->
           <div (click)="getRates(node)" *ngIf="node['Entity'] === 'Setting'" class="mat-tree-node node">
             <button mat-icon-button>
-              <mat-icon [style]="treeControl.isExpanded(node) ? 'color: #ff5722' : ''">
+              <mat-icon [style]="treeControl.isExpanded(node) ? 'color: #2183f3' : ''">
                 manage_accounts
-<!--                {{treeControl.isExpanded(node) ? 'expand_more' : 'manage_accounts'}}-->
+                <!--                {{treeControl.isExpanded(node) ? 'expand_more' : 'manage_accounts'}}-->
               </mat-icon>
             </button>
             <span style="flex: 1;">{{node['SettingId']}} - {{node['Name']}}</span>
@@ -439,14 +439,14 @@
             <mat-form-field appearance="standard" class="field">
               <mat-label>Time of action</mat-label>
               <mat-date-range-input
-                [rangePicker]="campaignPicker"
+                [comparisonEnd]="node['DateEnd']"
                 [comparisonStart]="node['DateBegin']"
-                [comparisonEnd]="node['DateEnd']">
+                [rangePicker]="campaignPicker">
                 <label>
-                  <input matStartDate placeholder="Start date" formControlName="start">
+                  <input formControlName="start" matStartDate placeholder="Start date">
                 </label>
                 <label>
-                  <input matEndDate placeholder="End date" formControlName="end">
+                  <input formControlName="end" matEndDate placeholder="End date">
                 </label>
               </mat-date-range-input>
               <!--              <mat-datepicker-toggle matSuffix [for]="campaignPicker">-->
@@ -465,7 +465,7 @@
           <!--endregion-->
           <!--region Folder-->
           <div *ngIf="node['Entity'] === 'Folder'" class="mat-tree-node node">
-            <button mat-icon-button [style]="treeControl.isExpanded(node) ? 'color: #ff5722' : ''">
+            <button [style]="treeControl.isExpanded(node) ? 'color: #2183f3' : ''" mat-icon-button>
               <mat-icon>
                 {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}
               </mat-icon>

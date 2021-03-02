@@ -23,14 +23,14 @@ $custom-typography: mat-typography-config(
 $BroAdmin-light: mat-light-theme((
   color: (
     primary: mat-palette($mat-grey, 900),
-    accent: mat-palette($mat-deep-orange),
+    accent: mat-palette($mat-blue, 800),
     warn: mat-palette($mat-red),
   )
 ));
 $BroAdmin-dark: mat-dark-theme((
   color: (
     primary: mat-palette($mat-blue-grey, 400),
-    accent: mat-palette($mat-deep-orange),
+    accent: mat-palette($mat-blue, 800),
     warn: mat-palette($mat-red),
   )
 ));
@@ -69,7 +69,25 @@ $BroAdmin-dark: mat-dark-theme((
   }
 }
 
-@mixin Global($background, $card, $text, $primary, $secondary, $accent, $warn) {
+@mixin mat-slide-toggle($palette) {
+  .mat-slide-toggle {
+    &.mat-checked {
+      .mat-slide-toggle-thumb {
+        background-color: $palette;
+      }
+
+      .mat-slide-toggle-bar {
+        background-color: rgba($palette, 0.54);
+      }
+
+      .mat-ripple-element {
+        background-color: $palette;
+      }
+    }
+  }
+}
+
+@mixin Global($background, $card, $text, $primary, $secondary, $accent, $warn, $info) {
   .primaryColor {
     color: $primary;
   }
@@ -445,7 +463,7 @@ $BroAdmin-dark: mat-dark-theme((
     .script-action {
       @include FlexBox(row, flex-end, center, nowrap);
       width: 100%;
-      background:  $background; //#1f1f1f;
+      background: $background; //#1f1f1f;
 
       .mat-button {
         border-radius: 0;
@@ -557,12 +575,13 @@ $BroAdmin-dark: mat-dark-theme((
         background-size: auto;
 
         .side-bar-title {
-          background-image: url(assets/SVG/BroPay.svg);
+          background-image: url(assets/SVG/logo.svg);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
           height: 55px;
-          margin: 15px;
+          margin: 15px 80px;
+          text-align: center;
           background-color: black;
           color: white;
         }
@@ -579,11 +598,11 @@ $BroAdmin-dark: mat-dark-theme((
         border-right-color: black;
 
         .side-menu-title {
-          background-image: url(assets/SVG/BroPay.svg);
+          background-image: url(assets/SVG/logo.svg);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
-          height: 55px;
+          height: 25px;
           margin: 15px;
           background-color: black;
           color: white;
@@ -632,7 +651,7 @@ $BroAdmin-dark: mat-dark-theme((
             top: 0;
             width: 10px;
             height: 45px;
-            background: rgba(white, 0.7);
+            background: rgba($accent, 0.7);
           }
 
         }
@@ -826,15 +845,15 @@ $BroAdmin-dark: mat-dark-theme((
           }
 
           .line-accent {
-            background: rgba($accent, 0.5);
+            background: rgba($info, 0.5);
 
             &:nth-child(2n-1) {
-              background: rgba($accent, 0.7);
+              background: rgba($info, 0.7);
             }
 
             &:hover {
               cursor: pointer;
-              background: rgba($accent, 0.8);
+              background: rgba($info, 0.8);
             }
           }
         }
@@ -962,7 +981,7 @@ $BroAdmin-dark: mat-dark-theme((
 
               &:hover {
                 cursor: pointer;
-                background: rgba($secondary, 0.05);
+                background: rgba(white, 0.05);
               }
             }
 
@@ -970,7 +989,7 @@ $BroAdmin-dark: mat-dark-theme((
               border-top-left-radius: 0;
               border-bottom-left-radius: 0;
               border-left: 1px solid $primary;
-              color: #0086e9;
+              color: $secondary;
             }
           }
 
@@ -1106,27 +1125,35 @@ $BroAdmin-dark: mat-dark-theme((
             }
           }
 
-          .mat-radio-group {
-            @include FlexBox(row, space-between, center, nowrap);
+          .radio-group {
 
-            .theme-select {
-              @include FlexBox(column, center, center, nowrap);
-              flex: 1;
-              margin: 5px;
-              cursor: pointer;
+            @include FlexBox(column, flex-start, center, nowrap);
 
-              img {
-                margin-bottom: 10px;
-                border-radius: 8px;
-                border: 2px solid $background;
-                transition: 0.2s;
-              }
+            .mat-radio-group {
+              @include FlexBox(row, flex-start, center, nowrap);
 
-              .theme-active {
-                border: 2px solid $primary;
-                box-shadow: 0 0 3px $primary;
+              .theme-select {
+                @include FlexBox(column, center, center, nowrap);
+                //flex: 1;
+                width: 350px;
+                margin: 5px;
+                cursor: pointer;
+
+                img {
+                  max-width: 350px;
+                  margin-bottom: 10px;
+                  border-radius: 8px;
+                  border: 2px solid $background;
+                  transition: 0.2s;
+                }
+
+                .theme-active {
+                  border: 2px solid $primary;
+                  box-shadow: 0 0 3px $primary;
+                }
               }
             }
+
           }
 
           .component-action {
@@ -1160,6 +1187,14 @@ $BroAdmin-dark: mat-dark-theme((
             font-weight: bold;
             font-size: 40px;
             line-height: 55px;
+          }
+
+          .link {
+            @include FlexBox(row, flex-start, center, wrap);
+            color: $accent;
+            a {
+              color: $accent;
+            }
           }
 
           .mat-tab-label:not(.mat-tab-disabled) {
@@ -1424,7 +1459,7 @@ $BroAdmin-dark: mat-dark-theme((
 
                   .code-title {
                     padding-left: 10px;
-                    background:  $background; // #1e1e1e;
+                    background: $background; // #1e1e1e;
                     width: calc(100% - 10px);
                     height: 25px;
                     color: $text;
@@ -1444,11 +1479,11 @@ $BroAdmin-dark: mat-dark-theme((
                     @include FlexBox(row, flex-end, center, nowrap);
                     width: 100%;
                     height: 36px;
-                    background:  $background; // #1e1e1e;
+                    background: $background; // #1e1e1e;
 
                     .mat-button {
                       border-radius: 0;
-                      color: $accent;
+                      color: $warn;
                     }
                   }
                 }
@@ -1562,10 +1597,12 @@ $BroAdmin-dark: mat-dark-theme((
   $card: mat-color(map-get($BroAdmin-dark, background), tooltip);
   $text: mat-color(map-get($BroAdmin-dark, foreground), text);
   $primary: mat-color(map-get($BroAdmin-dark, primary));
-  $secondary: mat-color(mat-palette($mat-teal));
+  $secondary: mat-color(mat-palette($mat-blue));
+  $info: mat-color(mat-palette($mat-deep-orange));
   $accent: mat-color(map-get($BroAdmin-dark, accent));
   $warn: mat-color(map-get($BroAdmin-dark, warn));
-  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn);
+  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn, $info);
+  @include mat-slide-toggle($info);
 }
 
 .light-theme {
@@ -1574,10 +1611,12 @@ $BroAdmin-dark: mat-dark-theme((
   $card: mat-color(map-get($BroAdmin-light, background), tooltip);
   $text: mat-color(map-get($BroAdmin-light, foreground), text);
   $primary: mat-color(map-get($BroAdmin-light, primary));
-  $secondary: mat-color(mat-palette($mat-teal));
+  $secondary: mat-color(mat-palette($mat-blue));
+  $info: mat-color(mat-palette($mat-deep-orange));
   $accent: mat-color(map-get($BroAdmin-light, accent));
   $warn: mat-color(map-get($BroAdmin-light, warn));
-  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn);
+  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn, $info);
+  @include mat-slide-toggle($info);
 }
 
 * {

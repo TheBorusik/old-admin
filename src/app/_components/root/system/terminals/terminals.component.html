@@ -93,8 +93,8 @@
           <th *matHeaderCellDef mat-header-cell>Settings</th>
           <td *matCellDef="let element" mat-cell>
             <button (click)="app.showContext(element['Settings'], 'Terminal ID: ' + element['TerminalId'], 'Settings')"
-                    class="border-button" style="width: 100%"
-                    mat-button>
+                    class="border-button" mat-button
+                    style="width: 100%">
               <mat-icon>settings_ethernet</mat-icon>
             </button>
           </td>
@@ -103,11 +103,11 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">
-            <button color="primary" (click)="updateTerminal(element)"
+            <button (click)="updateTerminal(element)" [disabled]="!element['Enabled']"
+                    color="primary"
                     mat-icon-button
                     matTooltip="Edit"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    [disabled]="!element['Enabled']">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
             <section>
@@ -126,12 +126,12 @@
       </table>
       <div class="tab-content-action">
         <span class="delimiter"></span>
-<!--        <button (click)="addTerminal()" [disabled]="message !== null" class="add-button" color="primary"-->
-<!--                mat-fab-->
-<!--                matTooltip="Create New Terminal"-->
-<!--                matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--          <mat-icon>add</mat-icon>-->
-<!--        </button>-->
+        <!--        <button (click)="addTerminal()" [disabled]="message !== null" class="add-button" color="primary"-->
+        <!--                mat-fab-->
+        <!--                matTooltip="Create New Terminal"-->
+        <!--                matTooltipClass="full-content-tooltip primary-tooltip">-->
+        <!--          <mat-icon>add</mat-icon>-->
+        <!--        </button>-->
       </div>
     </div>
   </div>

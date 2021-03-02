@@ -52,7 +52,8 @@
     </button>
   </div>
   <mat-accordion class="expand-headers-align" multi>
-    <mat-expansion-panel *ngFor="let role of dataSource.filteredData" [(expanded)]="role['Expanded']" (opened)="getRolePermission(role)">
+    <mat-expansion-panel (opened)="getRolePermission(role)" *ngFor="let role of dataSource.filteredData"
+                         [(expanded)]="role['Expanded']">
       <mat-expansion-panel-header>
         <mat-panel-title>
           <mat-icon style="margin-right: 10px">rule_folder</mat-icon>
@@ -176,11 +177,11 @@
   </mat-accordion>
   <div class="tab-content-action">
     <span class="delimiter"></span>
-<!--    <button (click)="addRole()" [disabled]="message !== null" color="primary"-->
-<!--            mat-fab-->
-<!--            matTooltip="Add Role"-->
-<!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--      <mat-icon>add</mat-icon>-->
-<!--    </button>-->
+    <!--    <button (click)="addRole()" [disabled]="message !== null" color="primary"-->
+    <!--            mat-fab-->
+    <!--            matTooltip="Add Role"-->
+    <!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--      <mat-icon>add</mat-icon>-->
+    <!--    </button>-->
   </div>
 </div>

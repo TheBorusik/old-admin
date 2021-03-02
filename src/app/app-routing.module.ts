@@ -16,8 +16,6 @@ import {AdaptersComponent} from './_components/root/system/adapters/adapters.com
 import {SystemComponent} from './_components/root/system/system.component';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
 import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
-import {UsersComponent} from './_components/root/system/users/users.component';
-import {OperatorsComponent} from './_components/root/system/operators/operators.component';
 import {TerminalsComponent} from './_components/root/system/terminals/terminals.component';
 import {RateFactoryComponent} from './_components/root/rate-factory/rate-factory.component';
 import {RateProcessorsComponent} from './_components/root/rate-factory/rate-processors/rate-processors.component';

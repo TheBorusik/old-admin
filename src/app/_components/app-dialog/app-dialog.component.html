@@ -114,9 +114,9 @@
     <!--                    }"-->
     <!--                    id="codeReader">-->
     <!--    </ngx-codemirror>-->
-    <ngx-monaco-editor style="height: 100%; width: 100%"
+    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
                        [options]="monacoOption"
-                       [(ngModel)]="additional['CodeMirror']">
+                       style="height: 100%; width: 100%">
     </ngx-monaco-editor>
   </div>
   <div class="script-action">
@@ -146,17 +146,17 @@
     <!--                      readOnly: false-->
     <!--                    }" id="codeEditor">-->
     <!--      </ngx-codemirror>-->
-    <ngx-monaco-editor style="height: 100%; width: 100%"
-                       [options]="monacoOption"
-                       [(ngModel)]="additional['CodeMirror']" [ngModelOptions]="{standalone: true}">
+    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
     </ngx-monaco-editor>
   </div>
   <div class="script-action">
     <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="Submit = true;" [mat-dialog-close]="true" color="warn" style="color: red"
-            mat-button>{{additional['Submit']}}
+    <button (click)="Submit = true;" [mat-dialog-close]="true" color="warn" mat-button
+            style="color: red">{{additional['Submit']}}
       <mat-icon>send</mat-icon>
     </button>
   </div>
@@ -479,9 +479,9 @@
     <!--                      }">-->
     <!--    </ngx-codemirror>-->
 
-    <ngx-monaco-editor style="height: 100%; width: 100%"
-                       [options]="monacoOption"
-                       [(ngModel)]="Setting" [ngModelOptions]="{standalone: true}">
+    <ngx-monaco-editor [(ngModel)]="Setting"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
     </ngx-monaco-editor>
   </div>
   <div class="form-action">
@@ -692,9 +692,9 @@
     <!--                      readOnly: false-->
     <!--                    }">-->
     <!--    </ngx-codemirror>-->
-    <ngx-monaco-editor style="height: 100%; width: 100%"
-                       [options]="monacoOption"
-                       [(ngModel)]="AdditionalData" [ngModelOptions]="{standalone: true}">
+    <ngx-monaco-editor [(ngModel)]="AdditionalData"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
     </ngx-monaco-editor>
   </div>
   <div class="form-action">
@@ -829,20 +829,20 @@
       Additional Data:
     </span>
   <div class="code-mirror" style="height: 150px">
-<!--    <ngx-codemirror #AdditionalData-->
-<!--                    [options]="{-->
-<!--                      theme: 'material',-->
-<!--                      mode: {name: 'javascript', jsonld: true},-->
-<!--                      autoCloseBrackets: true,-->
-<!--                      lineNumbers: true,-->
-<!--                      lineWrapping: true,-->
-<!--                      matchBrackets: true,-->
-<!--                      readOnly: false-->
-<!--                    }">-->
-<!--    </ngx-codemirror>-->
-    <ngx-monaco-editor style="height: 100%; width: 100%"
-                       [options]="monacoOption"
-                       [(ngModel)]="AdditionalData" [ngModelOptions]="{standalone: true}">
+    <!--    <ngx-codemirror #AdditionalData-->
+    <!--                    [options]="{-->
+    <!--                      theme: 'material',-->
+    <!--                      mode: {name: 'javascript', jsonld: true},-->
+    <!--                      autoCloseBrackets: true,-->
+    <!--                      lineNumbers: true,-->
+    <!--                      lineWrapping: true,-->
+    <!--                      matchBrackets: true,-->
+    <!--                      readOnly: false-->
+    <!--                    }">-->
+    <!--    </ngx-codemirror>-->
+    <ngx-monaco-editor [(ngModel)]="AdditionalData"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
     </ngx-monaco-editor>
   </div>
   <div class="form-action">
@@ -855,7 +855,7 @@
 </form>
 
 <form *ngIf="type === 'Settings'" [formGroup]="Settings" class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
@@ -1087,7 +1087,7 @@
       </mat-error>
     </mat-form-field>
   </div>
-  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
@@ -1097,7 +1097,7 @@
 </form>
 
 <form *ngIf="type === 'Rate'" [formGroup]="Rate" class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon [svgIcon]="icon" class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
@@ -1203,7 +1203,7 @@
       </mat-error>
     </mat-form-field>
   </div>
-  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
@@ -1213,12 +1213,12 @@
 </form>
 
 <div *ngIf="type === 'Permissions'" class="form" style="margin: 0 10px">
-  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
   <mat-form-field appearance="fill" class="field" color="accent"
-                  style="width: 100%; background: #424242; position: sticky; top: 35px; z-index: 1">
+                  style="width: 100%; position: sticky; top: 35px; z-index: 1">
     <mat-label>Search</mat-label>
     <label for="searchPermission"></label>
     <mat-icon matPrefix>search</mat-icon>
@@ -1264,7 +1264,7 @@
     <tr (click)="!row['Disabled'] ? selection.toggle(row) : null" *matRowDef="let row; columns: displayedColumns;"
         mat-row></tr>
   </table>
-  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
     <button (click)="submit()" [disabled]="selection.selected.length <= 0" mat-button>Submit
@@ -1274,7 +1274,7 @@
 </div>
 
 <div *ngIf="type === 'EntityRoles'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
     <span class="delimiter"></span>
@@ -1306,14 +1306,14 @@
       </div>
     </div>
   </div>
-  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>
 </div>
 
 <div *ngIf="type === 'EntityPermissions'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
     <span class="delimiter"></span>
@@ -1345,14 +1345,14 @@
       </div>
     </div>
   </div>
-  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>
 </div>
 
 <div *ngIf="type === 'AccountAccess'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
     <span class="delimiter"></span>
@@ -1391,14 +1391,14 @@
       </div>
     </div>
   </div>
-  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>
 </div>
 
 <div *ngIf="type === 'TerminalAccess'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; background: #424242; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
     <span class="delimiter"></span>
@@ -1459,7 +1459,7 @@
       </div>
     </div>
   </div>
-  <div class="form-action" style="background: #424242; position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>

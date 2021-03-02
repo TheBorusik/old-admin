@@ -101,7 +101,7 @@ export class ConfiguratorComponent implements OnInit {
       if (process.Name === Stage.ProcessName) {
         process.Versions.forEach(version => {
           if (this.wfm.ProcessConfigure.Name !== Stage.ProcessName) {
-            if (version.Version === Stage.ProcessVersion) {
+            if (version.Version && version.Version === Stage.ProcessVersion) {
               const process = {
                 Name: Stage.ProcessName
               } as Process;

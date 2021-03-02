@@ -115,7 +115,8 @@
             </button>
           </div>
         </div>
-        <div (cdkDragReleased)="dragEnd( node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)" (mouseleave)="dragHoverEnd(node)"
+        <div (cdkDragReleased)="dragEnd( node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)"
+             (mouseleave)="dragHoverEnd(node)"
              *ngIf="node['Type'] === 'Permission'"
              [cdkDragData]="node"
              cdkDrag class="mat-tree-node node">
@@ -148,7 +149,8 @@
     </mat-tree-node>
     <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding matTreeNodeToggle>
       <li class="tree-list">
-        <div (cdkDragReleased)="dragEnd(node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)" (mouseleave)="dragHoverEnd(node)"
+        <div (cdkDragReleased)="dragEnd(node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)"
+             (mouseleave)="dragHoverEnd(node)"
              *ngIf="node['Type'] === 'Catalog'"
              [cdkDragData]="node"
              cdkDrag class="mat-tree-node node">
@@ -189,7 +191,8 @@
             </button>
           </div>
         </div>
-        <div (cdkDragReleased)="dragEnd(node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)" (mouseleave)="dragHoverEnd(node)"
+        <div (cdkDragReleased)="dragEnd(node)" (cdkDragStarted)="dragStart(node)" (mouseenter)="dragHover(node)"
+             (mouseleave)="dragHoverEnd(node)"
              *ngIf="node['Type'] === 'Permission'"
              [cdkDragData]="node"
              cdkDrag class="mat-tree-node node">

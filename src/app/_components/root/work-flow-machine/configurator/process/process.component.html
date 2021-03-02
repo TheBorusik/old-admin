@@ -170,9 +170,10 @@
             <mat-menu #stageLine="matMenu">
               <div *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return']
               && wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return'].length > 0">
-                <button *ngFor="let arrow of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'])"
-                        [matMenuTriggerFor]="returnLine"
-                        mat-menu-item>{{arrow}}
+                <button
+                  *ngFor="let arrow of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'])"
+                  [matMenuTriggerFor]="returnLine"
+                  mat-menu-item>{{arrow}}
                   <mat-menu #returnLine="matMenu">
                     <button [matMenuTriggerFor]="lineOut" mat-menu-item>Start Position</button>
                     <button [matMenuTriggerFor]="lineIn" mat-menu-item>End Position</button>
@@ -403,7 +404,7 @@
       <div id="wrapper" style=" width: 0; height: 0; position: fixed; top: 0; left: 0; z-index: 1"></div>
       <div class="boundary-action" style="position: sticky; bottom: 0; left: 0;">
         <span class="delimiter"></span>
-        <button (click)="wfm.validateProcess(wfm.ProcessConfigure)" color="accent" mat-button>
+        <button (click)="wfm.validateProcess(wfm.ProcessConfigure)" color="warn" mat-button>
           Validate
         </button>
       </div>

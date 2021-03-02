@@ -1,4 +1,4 @@
-# BroAdmin
+# Ancestor Administration System
           _                      _                 ____ _     ___
          / \   _ __   __ _ _   _| | __ _ _ __     / ___| |   |_ _|
         / △ \ | '_ \ / _` | | | | |/ _` | '__|   | |   | |    | |
@@ -28,6 +28,8 @@
       typescript                      4.0.7
 
 This project was `generated` with [Angular CLI](https://github.com/angular/angular-cli) version 10.0.5.
+
+[Detailed instructions on the system](https://conf.bropay.ru/pages/viewpage.action?pageId=65635)
 
 ## Development server
 

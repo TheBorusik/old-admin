@@ -38,12 +38,12 @@
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
     <span class="delimiter"></span>
-    <button *ngIf="ViewList === 'false'" (click)="treeControl.expandAll();" [disabled]="dataSource.data.length <= 0"
+    <button (click)="treeControl.expandAll();" *ngIf="ViewList === 'false'" [disabled]="dataSource.data.length <= 0"
             mat-button>
       <mat-icon>expand_more</mat-icon>
       Expand All Tree
     </button>
-    <button *ngIf="ViewList === 'false'" (click)="treeControl.collapseAll();" [disabled]="dataSource.data.length <= 0"
+    <button (click)="treeControl.collapseAll();" *ngIf="ViewList === 'false'" [disabled]="dataSource.data.length <= 0"
             mat-button>
       <mat-icon>expand_less</mat-icon>
       Collapse All Tree
@@ -211,12 +211,12 @@
         <mat-nested-tree-node *matTreeNodeDef="let nodes; when: hasChild">
           <li class="tree-list">
             <div class="mat-tree-node">
-              <button [attr.aria-label]="'Toggle ' + nodes['Index']" class="mat-tree-toggle" mat-icon-button
-                      matTreeNodeToggle>
-                <mat-icon class="mat-icon-rtl-mirror">
-                  {{treeControl.isExpanded(nodes) ? 'expand_more' : 'chevron_right'}}
-                </mat-icon>
-              </button>
+<!--              <button [attr.aria-label]="'Toggle ' + nodes['Index']" class="mat-tree-toggle" mat-icon-button-->
+<!--                      matTreeNodeToggle>-->
+<!--                <mat-icon class="mat-icon-rtl-mirror">-->
+<!--                  {{treeControl.isExpanded(nodes) ? 'expand_more' : 'chevron_right'}}-->
+<!--                </mat-icon>-->
+<!--              </button>-->
               <div class="tree-content" matTreeNodeToggle style="min-width: 350px">
               <span class="text">
                  <mat-icon
@@ -303,12 +303,12 @@
       </mat-tree>
     </div>
     <div class="expand-action-buttons">
-<!--      <button (click)="createProcess()" [disabled]="message !== null" color="primary"-->
-<!--              mat-fab-->
-<!--              matTooltip="Add Process"-->
-<!--              matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--        <mat-icon>add</mat-icon>-->
-<!--      </button>-->
+      <!--      <button (click)="createProcess()" [disabled]="message !== null" color="primary"-->
+      <!--              mat-fab-->
+      <!--              matTooltip="Add Process"-->
+      <!--              matTooltipClass="full-content-tooltip primary-tooltip">-->
+      <!--        <mat-icon>add</mat-icon>-->
+      <!--      </button>-->
     </div>
   </mat-accordion>
 </div>
