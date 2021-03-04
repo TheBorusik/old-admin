@@ -70,6 +70,8 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
       setTimeout(() => {
         this.wfm.ProcessView = self;
       }, 100);
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 

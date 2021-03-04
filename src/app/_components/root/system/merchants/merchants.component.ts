@@ -620,6 +620,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       if (dialog.componentInstance.Submit) {
         const updateMerchant = {
           MercId: Merchant.MercId,
+          AdminId: Merchant.AdminId,
           Name: dialog.componentInstance.Merchant.get('Name').value,
           Company: dialog.componentInstance.Merchant.get('Company').value,
           CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,

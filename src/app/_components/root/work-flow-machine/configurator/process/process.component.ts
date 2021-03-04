@@ -15,6 +15,19 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   scrollSub;
 
   constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService) {
+    // TODO remove eventListener
+    // document.addEventListener('keydown', function(e) {
+    //   console.log(e);
+    //   if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
+    //     e.preventDefault();
+    //     if (wfm.ProcessConfigure && !wfm.ProcessConfigure['Locked'] && !wfm.ProcessConfigure['Saved']) {
+    //       wfm.storeProcessVersion(wfm.ProcessConfigure).then(() => {
+    //         wfm.ProcessConfigure['Saved'] = true;
+    //       });
+    //     }
+    //     return false;
+    //   }
+    // }, true);
   }
 
   @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
