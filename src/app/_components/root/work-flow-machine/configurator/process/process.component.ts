@@ -13,21 +13,22 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
   wrapper: any;
   scrollSub;
+  keyListen;
 
   constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService) {
-    // TODO remove eventListener
-    // document.addEventListener('keydown', function(e) {
-    //   console.log(e);
-    //   if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
-    //     e.preventDefault();
-    //     if (wfm.ProcessConfigure && !wfm.ProcessConfigure['Locked'] && !wfm.ProcessConfigure['Saved']) {
-    //       wfm.storeProcessVersion(wfm.ProcessConfigure).then(() => {
-    //         wfm.ProcessConfigure['Saved'] = true;
-    //       });
-    //     }
-    //     return false;
-    //   }
-    // }, true);
+   this.keyListen = function(e) {
+      if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
+        e.preventDefault();
+        if (wfm.ProcessConfigure && !wfm.ProcessConfigure['Locked'] && !wfm.ProcessConfigure['Saved']) {
+          wfm.storeProcessVersion(wfm.ProcessConfigure).then(() => {
+            wfm.ProcessConfigure['Saved'] = true;
+          });
+        } else {
+          app.say('primary', 'No data to save');
+        }
+        return false;
+      }
+    };
   }
 
   @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
@@ -43,6 +44,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     if (this.wfm.ProcessConfigure) {
       this.wfm.ProcessConfigure['Saved'] = true;
       this.wfm.lineCreate();
+      document.addEventListener('keydown', this.keyListen);
     }
   }
 
@@ -155,5 +157,6 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     this.wfm.ProcessConfigure = null;
     this.configurator.PreviewProcesses = new Array<Process>();
     this.wfm.lineRemove();
+    document.removeEventListener('keydown', this.keyListen);
   }
 }

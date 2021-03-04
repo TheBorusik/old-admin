@@ -74,7 +74,7 @@ export class WebSocketService {
         }
       } else {
         if (!this.app.Authorized && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
-          this.app.say('primary', 'Reconnecting, trying to authorize ...');
+          this.app.say('accent', 'Reconnecting, trying to authorize ...');
           this.start();
         } else if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
           if (this.app.Authorized) {

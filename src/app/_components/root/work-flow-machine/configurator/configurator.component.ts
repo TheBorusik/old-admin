@@ -117,7 +117,7 @@ export class ConfiguratorComponent implements OnInit {
               });
             }
           } else {
-            this.app.say('primary', 'We are already in this process');
+            this.app.say('accent', 'We are already in this process');
           }
         });
       }

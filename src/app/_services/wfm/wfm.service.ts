@@ -614,7 +614,7 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              this.app.say('primary', ResultCode);
+              this.app.say('accent', 'Saved ' + ResultCode);
               this.PROCESSES_DATA.forEach(item => {
                 item.Versions.forEach(version => {
                   if (version.Version === Process.Version) {
@@ -649,7 +649,7 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;
             if (ResultCode === 'Success') {
-              this.app.say('primary', ResultCode);
+              this.app.say('accent', ResultCode);
               resolve(ResultCode);
             } else {
               reject(JSON.stringify(result.Payload.Error, null, 2));
@@ -783,7 +783,7 @@ export class WfmService {
         if (result.Type === 'Response') {
           const {Payload: {ResultCode}} = result;
           if (ResultCode === 'Success') {
-            this.app.say('primary', ScriptType + ' ' + ResultCode);
+            this.app.say('accent', ScriptType + ' ' + ResultCode);
           }
         }
         sub.unsubscribe();
@@ -810,7 +810,7 @@ export class WfmService {
         if (result.Type === 'Response') {
           const {Payload: {ResultCode}} = result;
           if (ResultCode === 'Success') {
-            this.app.say('primary', Process.Name + ' ' + ResultCode);
+            this.app.say('accent', Process.Name + ' ' + ResultCode);
           }
           // public class ValidateProcessCommandResult : ICommandResult
           //     {
@@ -1494,7 +1494,7 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;
             if (ResultCode === 'Success') {
-              this.app.say('primary', ResultCode);
+              this.app.say('accent', ResultCode);
               resolve(ResultCode);
             } else {
               reject(JSON.stringify(result.Payload.Error, null, 2));

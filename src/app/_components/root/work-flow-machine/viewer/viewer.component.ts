@@ -146,7 +146,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     let count = this.processFilterFormGroup.get('Count').value;
     this.wfm.GetViewProcesses(Type, StartProcessId, count ? count : Count, this.wfm.ProcessFilters.length > 0).then(result => {
       if (More && result.length <= 0) {
-        this.app.say('primary', 'No more entries');
+        this.app.say('accent', 'No more entries');
         this.message = null;
       } else {
         switch (Type) {

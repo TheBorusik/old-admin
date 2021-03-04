@@ -90,7 +90,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Data...';
     this.observer.getErrors(Type, lastTimeStamp, Count).then(result => {
       if (result.length <= 0) {
-        this.app.say('primary', 'No more entries');
+        this.app.say('accent', 'No more entries');
         this.message = null;
       } else {
         switch (Type) {

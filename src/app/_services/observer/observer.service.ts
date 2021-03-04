@@ -214,7 +214,7 @@ export class ObserverService {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              this.app.say('primary', ResultCode);
+              this.app.say('accent', ResultCode);
               resolve(ResultCode);
             } else {
               reject(JSON.stringify(Error.Code, null, 2));
@@ -243,7 +243,7 @@ export class ObserverService {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              this.app.say('primary', ResultCode);
+              this.app.say('accent', ResultCode);
               resolve(ResultCode);
             } else {
               reject(JSON.stringify(Error.Code, null, 2));
@@ -276,7 +276,7 @@ export class ObserverService {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              this.app.say('primary', ResultCode);
+              this.app.say('accent', ResultCode);
               resolve(ResultCode);
             } else {
               reject(JSON.stringify(Error.Code, null, 2));
@@ -305,7 +305,7 @@ export class ObserverService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              this.app.say('primary', 'Removed ' + Result.Count + ' error records');
+              this.app.say('accent', 'Removed ' + Result.Count + ' error records');
               resolve(ResultCode);
             } else {
               reject(JSON.stringify(result.Payload, null, 2));
