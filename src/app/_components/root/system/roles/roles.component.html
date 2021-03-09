@@ -57,7 +57,18 @@
       <mat-expansion-panel-header>
         <mat-panel-title>
           <mat-icon style="margin-right: 10px">rule_folder</mat-icon>
-          <label class="delimiter">
+<!--          <label class="delimiter">-->
+<!--            <input (click)="$event.stopPropagation()"-->
+<!--                   (keydown)="$event.stopPropagation()"-->
+<!--                   (keypress)="$event.stopPropagation()"-->
+<!--                   (keyup)="$event.stopPropagation()"-->
+<!--                   (ngModelChange)="updateRole(role, $event, 'Name')"-->
+<!--                   [(ngModel)]="role.Name"-->
+<!--                   autocapitalize="off"-->
+<!--                   matInput>-->
+<!--          </label>-->
+          <mat-form-field class="delimiter">
+            <mat-label></mat-label>
             <input (click)="$event.stopPropagation()"
                    (keydown)="$event.stopPropagation()"
                    (keypress)="$event.stopPropagation()"
@@ -66,11 +77,22 @@
                    [(ngModel)]="role.Name"
                    autocapitalize="off"
                    matInput>
-          </label>
+          </mat-form-field>
           <span class="delimiter"></span>
         </mat-panel-title>
         <mat-panel-description>
-          <label class="delimiter">
+<!--          <label class="delimiter">-->
+<!--            <input (click)="$event.stopPropagation()"-->
+<!--                   (keydown)="$event.stopPropagation()"-->
+<!--                   (keypress)="$event.stopPropagation()"-->
+<!--                   (keyup)="$event.stopPropagation()"-->
+<!--                   (ngModelChange)="updateRole(role, $event, 'Description')"-->
+<!--                   [(ngModel)]="role.Description"-->
+<!--                   autocapitalize="off"-->
+<!--                   matInput>-->
+<!--          </label>-->
+          <mat-form-field class="delimiter">
+            <mat-label></mat-label>
             <input (click)="$event.stopPropagation()"
                    (keydown)="$event.stopPropagation()"
                    (keypress)="$event.stopPropagation()"
@@ -79,7 +101,7 @@
                    [(ngModel)]="role.Description"
                    autocapitalize="off"
                    matInput>
-          </label>
+          </mat-form-field>
           <span class="delimiter"></span>
           <span>Role ID: {{role.RoleId}}</span>
         </mat-panel-description>

@@ -68,7 +68,8 @@
             {{process.Name}}
           </mat-panel-title>
           <mat-panel-description>
-            <label style="width: 100%">
+            <mat-form-field style="width: 100%">
+              <mat-label></mat-label>
               <input (click)="$event.stopPropagation()"
                      (keydown)="$event.stopPropagation()"
                      (keypress)="$event.stopPropagation()"
@@ -77,7 +78,17 @@
                      [(ngModel)]="process.Description"
                      autocapitalize="off"
                      matInput>
-            </label>
+            </mat-form-field>
+<!--            <label style="width: 100%">-->
+<!--              <input (click)="$event.stopPropagation()"-->
+<!--                     (keydown)="$event.stopPropagation()"-->
+<!--                     (keypress)="$event.stopPropagation()"-->
+<!--                     (keyup)="$event.stopPropagation()"-->
+<!--                     (ngModelChange)="wfm.setProcessDescription(process.Name, $event)"-->
+<!--                     [(ngModel)]="process.Description"-->
+<!--                     autocapitalize="off"-->
+<!--                     matInput>-->
+<!--            </label>-->
             <mat-icon>account_tree</mat-icon>
           </mat-panel-description>
         </mat-expansion-panel-header>
@@ -145,7 +156,18 @@
                   {{nodes['Process']['Name']}}
                 </mat-panel-title>
                 <mat-panel-description>
-                  <label style="width: 100%">
+<!--                  <label style="width: 100%">-->
+<!--                    <input (click)="$event.stopPropagation()"-->
+<!--                           (keydown)="$event.stopPropagation()"-->
+<!--                           (keypress)="$event.stopPropagation()"-->
+<!--                           (keyup)="$event.stopPropagation()"-->
+<!--                           (ngModelChange)="wfm.setProcessDescription(nodes['Process']['Name'], $event)"-->
+<!--                           [(ngModel)]="nodes['Process']['Description']"-->
+<!--                           autocapitalize="off"-->
+<!--                           matInput>-->
+<!--                  </label>-->
+                  <mat-form-field style="width: 100%">
+                    <mat-label></mat-label>
                     <input (click)="$event.stopPropagation()"
                            (keydown)="$event.stopPropagation()"
                            (keypress)="$event.stopPropagation()"
@@ -154,7 +176,7 @@
                            [(ngModel)]="nodes['Process']['Description']"
                            autocapitalize="off"
                            matInput>
-                  </label>
+                  </mat-form-field>
                   <mat-icon>account_tree</mat-icon>
                 </mat-panel-description>
               </mat-expansion-panel-header>
@@ -237,7 +259,18 @@
                   {{nodes['Process']['Name']}}
                 </mat-panel-title>
                 <mat-panel-description>
-                  <label style="width: 100%">
+<!--                  <label style="width: 100%">-->
+<!--                    <input (click)="$event.stopPropagation()"-->
+<!--                           (keydown)="$event.stopPropagation()"-->
+<!--                           (keypress)="$event.stopPropagation()"-->
+<!--                           (keyup)="$event.stopPropagation()"-->
+<!--                           (ngModelChange)="wfm.setProcessDescription(nodes['Process']['Name'], $event)"-->
+<!--                           [(ngModel)]="nodes['Process']['Description']"-->
+<!--                           autocapitalize="off"-->
+<!--                           matInput>-->
+<!--                  </label>-->
+                  <mat-form-field style="width: 100%">
+                    <mat-label></mat-label>
                     <input (click)="$event.stopPropagation()"
                            (keydown)="$event.stopPropagation()"
                            (keypress)="$event.stopPropagation()"
@@ -246,7 +279,7 @@
                            [(ngModel)]="nodes['Process']['Description']"
                            autocapitalize="off"
                            matInput>
-                  </label>
+                  </mat-form-field>
                   <mat-icon>account_tree</mat-icon>
                 </mat-panel-description>
               </mat-expansion-panel-header>
