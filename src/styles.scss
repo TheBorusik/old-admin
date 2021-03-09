@@ -977,6 +977,21 @@ $BroAdmin-dark: mat-dark-theme((
                 @include FlexBox(row, flex-start, center, nowrap);
                 width: 100%;
 
+                .node-row {
+                  @include FlexBox(row, flex-start, center, nowrap);
+                  flex: 2;
+                  font-family: monospace;
+                  white-space: pre;
+                  margin: 0 25px;
+
+                  .node-row-col {
+                    margin: 0 10px;
+                    width: 110px;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                  }
+                }
               }
 
               &:hover {
@@ -1192,6 +1207,7 @@ $BroAdmin-dark: mat-dark-theme((
           .link {
             @include FlexBox(row, flex-start, center, wrap);
             color: $accent;
+
             a {
               color: $accent;
             }

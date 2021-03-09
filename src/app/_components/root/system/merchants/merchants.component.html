@@ -79,10 +79,18 @@
               </mat-icon>
             </button>
             <span style="flex: 1;"><span>{{node['AuthId']}}</span> - {{node['Name']}}</span>
-            <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
-              <span style="margin: 0 10px;">Failed URL: {{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}</span>
-              <span style="margin: 0 10px;">Success URL: {{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}</span>
-            </span>
+            <div class="node-row">
+              <span class="node-row-col" style="width: 230px"
+                    matTooltip="{{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+                Failed URL: {{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}
+              </span>
+              <span class="node-row-col" style="width: 230px"
+                    matTooltip="{{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+                Success URL: {{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}
+              </span>
+            </div>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button (click)="$event.stopPropagation(); updateAuth(node)" color="primary"
@@ -133,18 +141,13 @@
               </mat-icon>
             </button>
             <span style="flex: 1;">{{node['SettingId']}} - {{node['Name']}}</span>
-            <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
-              <span *ngIf="node['Gate']"
-                    style="margin: 0 10px;">{{node['Gate']}}</span>
-              <span *ngIf="node['OperType']"
-                    style="margin: 0 10px;">{{node['OperType']}}</span>
-              <span *ngIf="node['Mps']"
-                    style="margin: 0 10px;">{{node['Mps']}}</span>
-              <span *ngIf="node['Channel']"
-                    style="margin: 0 10px;">{{node['Channel']}}</span>
-              <span *ngIf="node['Currency']"
-                    style="margin: 0 10px;">{{node['Currency']}}</span>
-            </span>
+            <div class="node-row">
+              <span *ngIf="node['Gate']" class="node-row-col">{{node['Gate']}}</span>
+              <span *ngIf="node['OperType']" class="node-row-col">{{node['OperType']}}</span>
+              <span *ngIf="node['Mps']" class="node-row-col">{{node['Mps']}}</span>
+              <span *ngIf="node['Channel']" class="node-row-col">{{node['Channel']}}</span>
+              <span *ngIf="node['Currency']" class="node-row-col">{{node['Currency']}}</span>
+            </div>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button (click)="$event.stopPropagation(); updateSetting(node)" color="primary"
@@ -180,21 +183,15 @@
               </mat-icon>
             </button>
             <span style="flex: 1;">{{node['FeeName']}}</span>
-            <span *ngIf="node['Context']" style="flex: 4; font-family: monospace; white-space: pre; margin: 0 10px;">
-              <span *ngIf="node['Context']['Rate']"
-                    style="margin: 0 10px;">Rate: {{node['Context']['Rate']}}</span>
+            <div class="node-row" *ngIf="node['Context']">
+              <span *ngIf="node['Context']['Rate']" class="node-row-col">Rate: {{node['Context']['Rate']}}</span>
               <span *ngIf="node['Context']['FixRate']"
-                    style="margin: 0 10px;">Fix Rate: {{node['Context']['FixRate']}}</span>
-              <span *ngIf="node['Context']['FixSum']"
-                    style="margin: 0 10px;">Fix Sum: {{node['Context']['FixSum']}}</span>
-              <span *ngIf="node['Context']['MaxSum']"
-                    style="margin: 0 10px;">Max Sum: {{node['Context']['MaxSum']}}</span>
-              <span *ngIf="node['Context']['MinSum']"
-                    style="margin: 0 10px;">Min Sum: {{node['Context']['MinSum']}}</span>
-            </span>
+                    class="node-row-col">Fix Rate: {{node['Context']['FixRate']}}</span>
+              <span *ngIf="node['Context']['FixSum']" class="node-row-col">Fix Sum: {{node['Context']['FixSum']}}</span>
+              <span *ngIf="node['Context']['MaxSum']" class="node-row-col">Max Sum: {{node['Context']['MaxSum']}}</span>
+              <span *ngIf="node['Context']['MinSum']" class="node-row-col">Min Sum: {{node['Context']['MinSum']}}</span>
+            </div>
             <span class="delimiter"></span>
-            <!--            <span *ngIf="node['DateBegin']" style="margin-right: 10px;">Date Begin: {{node['DateBegin']}}</span>-->
-            <!--            <span *ngIf="node['DateEnd']" style="margin-right: 10px;">Date End: {{node['DateEnd']}}</span>-->
             <mat-form-field *ngIf="node['TimeOfAction']" appearance="standard" class="field" color="primary"
                             style="font-size: 10px; width: 110px; height: 46px; margin: 0 5px;">
               <mat-label>Time of action</mat-label>
@@ -264,7 +261,8 @@
           <!--endregion-->
         </li>
       </mat-tree-node>
-      <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding matTreeNodeToggle>
+      <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild" class="tree-node" matTreeNodePadding
+                            matTreeNodeToggle>
         <li class="tree-list">
           <!--region Merchant-->
           <div (click)="getMerchantDetail(node)" *ngIf="node['Entity'] === 'Merchant'" class="mat-tree-node node">
@@ -276,12 +274,24 @@
             <span style="flex: 1;">{{node['MercId']}} - {{node['Name']}} <span
               *ngIf="node['CompanyEng'] || node['Company']">({{node['CompanyEng'] ? node['CompanyEng'] : node['Company']}}
               )</span></span>
-            <span style="flex: 1; font-family: monospace; white-space: pre; margin: 0 10px;">
-              <span *ngIf="node['Phone']"
-                    style="margin: 0 10px;">Phone: {{node['Phone']}}</span>
-              <span *ngIf="node['Email']"
-                    style="margin: 0 10px;">Email: {{node['Email']}}</span>
-            </span>
+<!--            <span style="flex: 1; font-family: monospace; white-space: pre; margin: 0 10px;">-->
+<!--              <span *ngIf="node['Phone']"-->
+<!--                    style="margin: 0 10px;">Phone: {{node['Phone']}}</span>-->
+<!--              <span *ngIf="node['Email']"-->
+<!--                    style="margin: 0 10px;">Email: {{node['Email']}}</span>-->
+<!--            </span>-->
+            <div class="node-row" >
+              <span *ngIf="node['Phone']" class="node-row-col" style="width: 230px"
+                    matTooltip="{{node['Phone']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+                Phone: {{node['Phone']}}
+              </span>
+              <span *ngIf="node['Email']" class="node-row-col" style="width: 230px"
+                    matTooltip="{{node['Email']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+                Email: {{node['Email']}}
+              </span>
+            </div>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button (click)="$event.stopPropagation(); updateMerchant(node)" color="primary"
@@ -313,7 +323,7 @@
           </div>
           <!--endregion-->
           <!--region User-->
-          <div *ngIf="node['Entity'] === 'User'" class="mat-tree-node node">
+          <div *ngIf="node['Entity'] === 'User'" class="mat-tree-node node" (click)="expandAuth(node)">
             <button [style]="treeControl.isExpanded(node) ? 'color: #2183f3' : ''" mat-icon-button>
               <mat-icon>
                 api
@@ -321,10 +331,18 @@
               </mat-icon>
             </button>
             <span style="flex: 1;"><span>{{node['AuthId']}}</span> - {{node['Name']}}</span>
-            <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
-              <span style="margin: 0 10px;">Failed URL: {{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}</span>
-              <span style="margin: 0 10px;">Success URL: {{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}</span>
-            </span>
+            <div class="node-row">
+              <span class="node-row-col" style="width: 230px"
+                    matTooltip="{{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+                Failed URL: {{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}
+              </span>
+              <span class="node-row-col" style="width: 230px"
+                    matTooltip="{{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+                Success URL: {{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}
+              </span>
+            </div>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button (click)="$event.stopPropagation(); updateAuth(node)" color="primary"
@@ -376,18 +394,13 @@
               </mat-icon>
             </button>
             <span style="flex: 1;">{{node['SettingId']}} - {{node['Name']}}</span>
-            <span style="flex: 3; font-family: monospace; white-space: pre; margin: 0 25px;">
-              <span *ngIf="node['Gate']"
-                    style="margin: 0 10px;">{{node['Gate']}}</span>
-              <span *ngIf="node['OperType']"
-                    style="margin: 0 10px;">{{node['OperType']}}</span>
-              <span *ngIf="node['Mps']"
-                    style="margin: 0 10px;">{{node['Mps']}}</span>
-              <span *ngIf="node['Channel']"
-                    style="margin: 0 10px;">{{node['Channel']}}</span>
-              <span *ngIf="node['Currency']"
-                    style="margin: 0 10px;">{{node['Currency']}}</span>
-            </span>
+            <div class="node-row">
+              <span *ngIf="node['Gate']" class="node-row-col">{{node['Gate']}}</span>
+              <span *ngIf="node['OperType']" class="node-row-col">{{node['OperType']}}</span>
+              <span *ngIf="node['Mps']" class="node-row-col">{{node['Mps']}}</span>
+              <span *ngIf="node['Channel']" class="node-row-col">{{node['Channel']}}</span>
+              <span *ngIf="node['Currency']" class="node-row-col">{{node['Currency']}}</span>
+            </div>
             <span class="delimiter"></span>
             <span *ngIf="node['Updated']" style="margin-right: 10px;">Updated: {{node['Updated']}}</span>
             <button (click)="$event.stopPropagation(); updateSetting(node)" color="primary"

@@ -685,6 +685,22 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  expandAuth(Auth: Auth) {
+    if (!this.treeControl.isExpanded(Auth)) {
+      Auth['Children'].sort((a, b) => {
+        if (a.Gate > b.Gate) {
+          return 1;
+        }
+        if (a.Gate < b.Gate) {
+          return -1;
+        }
+      });
+      setTimeout(() => {
+        this.updateTree();
+      });
+    }
+  }
+
   updateSetting(Setting: AuthSetting) {
     this.admin.getSettingRelatedData(Setting.MercId).then(relatedData => {
       const dialog = this.app.dialogue('Settings', 'border_color',
