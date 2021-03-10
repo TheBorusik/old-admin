@@ -65,7 +65,7 @@ export class WebSocketService {
       }
     });
     this.webChecked();
-    this.ping();
+    // this.ping();
   }
 
   webChecked() {
