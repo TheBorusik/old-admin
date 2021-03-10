@@ -11,7 +11,9 @@ export enum MessageTypes {
   Request = 'Request',
   Response = 'Response',
   Event = 'Event',
-  Error = 'Error'
+  Error = 'Error',
+  Ping = 'Ping',
+  Pong = 'Pong'
 }
 
 export interface Payload {
@@ -63,6 +65,7 @@ export class WebSocketService {
       }
     });
     this.webChecked();
+    this.ping();
   }
 
   webChecked() {
@@ -131,7 +134,9 @@ export class WebSocketService {
                 Nonce: this.app.arrayBufferToBase64(nonce)
               };
               this.websocket.next(sendMessage);
-              this.app.log('req', 'REQUEST:', data);
+              if (data.Type !== 'Ping' && data.Type !== 'Pong') {
+                this.app.log('req', 'REQUEST:', data);
+              }
               this.app.isLoaded = true;
             });
           });
@@ -145,7 +150,9 @@ export class WebSocketService {
               Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
             };
             this.websocket.next(sendMessage);
-            this.app.log('req', 'REQUEST:', data);
+            if (data.Type !== 'Ping' && data.Type !== 'Pong') {
+              this.app.log('req', 'REQUEST:', data);
+            }
           });
         }
       } else {
@@ -305,6 +312,41 @@ export class WebSocketService {
     this.sendMessage(logOutMessage, false);
   }
 
+  ping() {
+    setInterval(() => {
+      if (this.isConnected && this.app.DeviceId) {
+        const PingMessage = {} as Payload;
+        PingMessage.CorrelationId = 'Ping_' + ((Math.random() * (999)).toString());
+        PingMessage.TimeStamp = new Date().toJSON();
+        PingMessage.Type = MessageTypes.Ping;
+        PingMessage.Payload = {
+          Timestamp: new Date().toJSON(),
+        };
+        this.sendMessage(PingMessage, false);
+      }
+    }, 120000);
+  }
+
+  pong() {
+    const PongMessage = {} as Payload;
+    PongMessage.CorrelationId = 'Pong_' + ((Math.random() * (999)).toString());
+    PongMessage.TimeStamp = new Date().toJSON();
+    PongMessage.Type = MessageTypes.Pong;
+    PongMessage.Payload = {
+      Timestamp: new Date().toJSON(),
+    };
+    this.sendMessage(PongMessage, false);
+  }
+
+  changePassword() {
+    // ChangePassword
+    // public class ChangePasswordMessage
+    //     {
+    //         public string CurrentPassword { get; set; }
+    //         public string NewPassword { get; set; }
+    //     }
+  }
+
   private init() {
     this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
     this.reconnectAttempts = this.app.settings.ws_config.reconnectAttempts; // number of connection attempts
@@ -343,7 +385,9 @@ export class WebSocketService {
     this.websocketSub = this.message.subscribe({
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
-        this.app.log('res', 'RESPONSE:', data);
+        if (data.Type !== 'Ping' && data.Type !== 'Pong') {
+          this.app.log('res', 'RESPONSE:', data);
+        }
         if (data.Type === 'Error') {
           switch (data.Payload.Code) {
             case 'SessionAlreadyAnonymous': {
@@ -392,6 +436,14 @@ export class WebSocketService {
               break;
             }
           }
+        }
+        if (data.Type === 'Ping') {
+          this.pong();
+        }
+        if (data.Type === 'Pong') {
+          // public DateTime Timestamp { get; set; }
+          // public string SessionId { get; set; }
+          // public long AuthId { get; set; }
         }
         // else if (data.Type === 'Response' && data.Payload.ResultCode === 'Error') {
         //   if (data.Payload.Error.Code === 'ScriptError') {
