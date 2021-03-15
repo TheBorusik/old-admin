@@ -19,8 +19,9 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
    this.keyListen = function(e) {
       if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
         e.preventDefault();
-        if (wfm.ProcessConfigure && !wfm.ProcessConfigure['Locked'] && !wfm.ProcessConfigure['Saved']) {
+        if (wfm.ProcessConfigure && !wfm.ProcessConfigure['Locked']) {
           wfm.storeProcessVersion(wfm.ProcessConfigure).then(() => {
+            // TODO обрабатывать маркер
             wfm.ProcessConfigure['Saved'] = true;
           });
         } else {

@@ -688,12 +688,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   expandAuth(Auth: Auth) {
     if (!this.treeControl.isExpanded(Auth)) {
       Auth['Children'].sort((a, b) => {
-        if (a.Gate > b.Gate) {
-          return 1;
-        }
-        if (a.Gate < b.Gate) {
-          return -1;
-        }
+        return a.Gate.localeCompare(b.Gate) || b.Channel.localeCompare(a.Channel);
       });
       setTimeout(() => {
         this.updateTree();
