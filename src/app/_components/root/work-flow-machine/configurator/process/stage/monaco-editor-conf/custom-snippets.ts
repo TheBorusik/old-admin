@@ -35,7 +35,7 @@ const snippets = [
   },
   {
     name: 'jo',
-    text: 'JObject.FromObject(new {\n\t$0\n}\n',
+    text: 'JObject.FromObject(new {\n\t$0\n});\n',
     doc: 'JObject.FromObject'
   },
   {
