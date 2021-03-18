@@ -20,17 +20,17 @@ export const getSnippets = (range) => snippets.map(x => getSnippet(x.name, x.tex
 const snippets = [
   {
     name: 'join',
-    text: 'Join(${1:arr}, x => x.${2:leftId}, y => y.${3:rightId}, (x, y) => ((JObject)x).AddOrUpdate("${4:prop}", (${5:type})${6:value}))',
+    text: 'Join(${1:arr}, x => x.${2:leftId}, y => y.${3:rightId}, (x, y) => ((JObject)x).AddOrUpdate("${4:prop}", (${5:type})${6:value}));',
     doc: 'Join'
   },
   {
     name: 'where',
-    text: 'Where(x => x.${1:left} == ${2:right})',
+    text: 'Where(x => x.${1:left} == ${2:right});',
     doc: 'Where'
   },
   {
     name: 'select',
-    text: 'Select(x => ${1:value})',
+    text: 'Select(x => ${1:value});',
     doc: 'Select'
   },
   {
@@ -40,42 +40,42 @@ const snippets = [
   },
   {
     name: 'ja',
-    text: 'JArray.FromObject(new []{\n\t$0\n}\n',
+    text: 'JArray.FromObject(new []{\n\t$0\n});\n',
     doc: 'JArray.FromObject'
   },
   {
     name: 'remove',
-    text: 'Remove("${1:name}")',
+    text: 'Remove("${1:name}");',
     doc: 'JObject.Remove'
   },
   {
     name: 'addOrUpdate',
-    text: 'AddOrUpdate("${1:name}" , ${2:value})',
+    text: 'AddOrUpdate("${1:name}" , ${2:value});',
     doc: 'JObject.AddOrUpdate'
   },
   {
     name: 'asd',
-    text: '((object)Context.${1:condition}).AsDynamic()',
+    text: '((object)Context.${1:condition}).AsDynamic();',
     doc: 'AsDynamic'
   },
   {
     name: 'asja',
-    text: 'AsJArray()',
+    text: 'AsJArray();',
     doc: 'AsJArray'
   },
   {
     name: 'cast',
-    text: '((${1:type})${2:value})',
+    text: '((${1:type})${2:value});',
     doc: 'Cast JObject'
   },
   {
     name: 'castjo',
-    text: '((JObject)${1:value})',
+    text: '((JObject)${1:value});',
     doc: 'Cast JObject'
   },
   {
     name: 'string.IsNullOrWhiteSpace',
-    text: 'string.IsNullOrWhiteSpace(${1:subject}) ? ${2:true} : ${3:false}',
+    text: 'string.IsNullOrWhiteSpace(${1:subject}) ? ${2:true} : ${3:false};',
     doc: 'string.IsNullOrWhiteSpace'
   },
   {
@@ -90,7 +90,7 @@ const snippets = [
       '\t\treturn;\n' +
       '\tdefault : \n' +
       '\t\treturn;\n' +
-      '}\n',
+      '};\n',
     doc: 'switch'
   },
 ];
