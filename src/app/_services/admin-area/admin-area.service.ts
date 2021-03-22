@@ -40,6 +40,7 @@ export interface Merchant {
 
 export interface Auth {
   Name: string;
+  Surname: string;
   FailedUrl: string;
   SuccessUrl: string;
   AuthId: number;
@@ -899,6 +900,32 @@ export class AdminAreaService {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
               resolve(Result);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Сбросить пароль оператора
+  resetOperatorPassword(AuthId: number) {
+    const ResetOperatorPassword = new Request();
+    ResetOperatorPassword.CorrelationId = 'ResetOperatorPassword_' + ((Math.random() * (999)).toString());
+    ResetOperatorPassword.Payload.Type = 'Operators.ResetPasssword';
+    ResetOperatorPassword.Payload.Payload = {AuthId};
+    this.ws.sendMessage(ResetOperatorPassword, true);
+    return new Promise<Operator>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ResetOperatorPassword.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(ResultCode);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }

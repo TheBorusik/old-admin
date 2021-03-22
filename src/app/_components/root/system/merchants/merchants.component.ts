@@ -883,6 +883,21 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  resetOperatorPassword(Auth: Auth) {
+    const dialog = this.app.dialogue('SubmitWarn', 'password',
+      'Reset password to Operator ' + Auth.AuthId + ' (' + Auth.Name + (Auth.Surname? ' ' + Auth.Surname : '') + ') ?', null, null, {Submit: 'Reset password'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.resetOperatorPassword(Auth.AuthId).then(result => {
+          console.log(result);
+          this.app.say('accent', 'Password reset ' + result);
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
   operatorChangeActivity(Operator: Operator) {
     const enabled = Operator.Enabled;
     this.admin.operatorChangeActivity(Operator.AuthId).then(resolve => {

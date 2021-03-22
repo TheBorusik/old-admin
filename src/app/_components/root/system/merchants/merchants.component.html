@@ -110,7 +110,7 @@
             <button (click)="$event.stopPropagation(); getPermissions(node)"
                     mat-icon-button
                     matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
-                    style="color: #dc3545!important">
+                    style="color: #dc6f35!important">
               <mat-icon>
                 admin_panel_settings
               </mat-icon>
@@ -244,9 +244,17 @@
             <button (click)="$event.stopPropagation(); getPermissions(node)"
                     mat-icon-button
                     matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
-                    style="color: #dc3545!important">
+                    style="color: #dc6f35!important">
               <mat-icon>
                 admin_panel_settings
+              </mat-icon>
+            </button>
+            <button (click)="$event.stopPropagation(); resetOperatorPassword(node)"
+                    mat-icon-button
+                    matTooltip="Reset Password" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #dc3545!important">
+              <mat-icon>
+                password
               </mat-icon>
             </button>
             <section style="margin: 10px;">
@@ -362,7 +370,7 @@
             <button (click)="$event.stopPropagation(); getPermissions(node)"
                     mat-icon-button
                     matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
-                    style="color: #dc3545!important">
+                    style="color: #dc6f35!important">
               <mat-icon>
                 admin_panel_settings
               </mat-icon>
