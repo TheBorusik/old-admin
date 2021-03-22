@@ -47,6 +47,12 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
   getTree() {
     this.authAdapter.getPermissionTree().then(resolve => {
       resolve.sort((a, b) => {
+        if (a.Type > b.Type) {
+          return 1;
+        }
+        if (a.Type < b.Type) {
+          return -1;
+        }
         if (a.CatalogId > b.CatalogId) {
           return 1;
         }

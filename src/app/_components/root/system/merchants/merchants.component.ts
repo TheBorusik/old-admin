@@ -889,7 +889,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.admin.resetOperatorPassword(Auth.AuthId).then(result => {
-          console.log(result);
           this.app.say('accent', 'Password reset ' + result);
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
