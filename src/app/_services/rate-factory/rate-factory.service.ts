@@ -9,6 +9,16 @@ export interface Type {
   Description: string
 }
 
+export interface Currency {
+  Code: string;
+  Country: string;
+  Currency: string;
+  Enabled: boolean;
+  Id: number;
+  MinorUnits: number;
+  Number: string;
+}
+
 export interface Processor {
   Id: number,
   Name: string,
@@ -266,6 +276,32 @@ export class RateFactoryService {
     //             "description": "????????, ????????????? ?????"
     //           }
     //         }
+  }
+
+  // Получить список доступных валют
+  getCurrencies(): Promise<Currency[]> {
+    const GetCurrencies = new Request();
+    GetCurrencies.Payload.Payload = {};
+    GetCurrencies.CorrelationId = 'GetCurrencies_' + ((Math.random() * (999)).toString());
+    GetCurrencies.Payload.Type = 'References.CurrencyTypes.GetAvailable';
+    this.ws.sendMessage(GetCurrencies, true);
+    return new Promise<Currency[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetCurrencies.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Views);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(null);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
   }
 
 }

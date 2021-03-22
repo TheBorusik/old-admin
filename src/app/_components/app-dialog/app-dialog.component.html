@@ -438,7 +438,10 @@
                     color="accent">
       <mat-label>Gate</mat-label>
       <mat-select formControlName="Gate" id="Gate">
-        <mat-option *ngFor="let Gate of GateTypes" [value]="Gate.Name">{{Gate.Name}}</mat-option>
+        <mat-option *ngFor="let Gate of GateTypes" [value]="Gate.Name"
+                    matTooltip="{{Gate.Description}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="right">{{Gate.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Terminal.get('Gate').hasError('required')">
         Field is <strong>required</strong>
@@ -451,9 +454,10 @@
                     color="accent">
       <mat-label>Currency</mat-label>
       <mat-select formControlName="Currency" id="Currency">
-        <mat-option value="RUB">RUB</mat-option>
-        <mat-option value="USD">USD</mat-option>
-        <mat-option value="EUR">EUR</mat-option>
+        <mat-option *ngFor="let Currency of Currencies" [value]="Currency.Code" [disabled]="!Currency.Enabled"
+                    matTooltip="{{Currency.Currency}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="right">{{Currency.Code}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Terminal.get('Currency').hasError('required')">
         Field is <strong>required</strong>
@@ -1258,7 +1262,7 @@
       <th *matHeaderCellDef mat-header-cell>Name</th>
       <td *matCellDef="let element" mat-cell matTooltip="Description: {{element['Description']}}"
           matTooltipClass="full-content-tooltip primary-tooltip"
-          matTooltipPosition="right"> {{element['Description']}} </td>
+          matTooltipPosition="right"> {{element['Name']}} </td>
     </ng-container>
     <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
     <tr (click)="!row['Disabled'] ? selection.toggle(row) : null" *matRowDef="let row; columns: displayedColumns;"
