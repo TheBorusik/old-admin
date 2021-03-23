@@ -84,7 +84,9 @@ export interface Account {
 
 export interface Terminal {
   TerminalId: number;
+  TerminalName: string;
   TerminalAccessId: number;
+  AccessName: string;
   Name: string;
   Created: string;
   Updated: string;

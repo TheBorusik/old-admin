@@ -978,7 +978,7 @@
                   id="TerminalAccessId">
         <mat-option value="">- - -</mat-option>
         <mat-option *ngFor="let terminal of TerminalsAccess" [value]="terminal.TerminalAccessId">
-          {{terminal.TerminalAccessId}} - {{terminal.Account}} {{terminal.Gate}}
+          {{terminal.TerminalAccessId}} - {{terminal.TerminalName}}
         </mat-option>
       </mat-select>
       <mat-error *ngIf="Settings.get('TerminalAccessId').hasError('required')">
