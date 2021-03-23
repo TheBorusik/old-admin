@@ -1216,6 +1216,70 @@
   </div>
 </form>
 
+<form *ngIf="type === 'Permission'" [formGroup]="Permission" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Name</mat-label>
+    <label for="PermissionName"></label>
+    <input autocapitalize="off"
+           autocomplete="PermissionName"
+           formControlName="Name"
+           id="PermissionName"
+           matInput>
+    <mat-error *ngIf="Permission.get('Name').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="Permission.get('Name').hasError('invalid')">
+      {{Permission.get('Name').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Description</mat-label>
+    <label for="PermissionDescription"></label>
+    <input autocapitalize="off"
+           autocomplete="PermissionDescription"
+           formControlName="Description"
+           id="PermissionDescription"
+           matInput>
+    <mat-error *ngIf="Permission.get('Description').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="Permission.get('Description').hasError('invalid')">
+      {{Permission.get('Description').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Type</mat-label>
+    <mat-select formControlName="Type">
+      <mat-option value="Api" matTooltip="Permission associated with method" matTooltipPosition="right"
+                  matTooltipClass="full-content-tooltip primary-tooltip">API</mat-option>
+      <mat-option value="UI" matTooltip="Permission unrelated to method" matTooltipPosition="right"
+                  matTooltipClass="full-content-tooltip primary-tooltip">UI</mat-option>
+    </mat-select>
+    <mat-error *ngIf="Permission.get('Type').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="Permission.get('Type').hasError('invalid')">
+      {{Permission.get('Type').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-checkbox class="checkbox" formControlName="ConfirmationRequired">Confirmation Required</mat-checkbox>
+  <div class="form-action">
+    <span style="opacity: 0.5;">{{subtitle}}</span>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>Confirm
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <div *ngIf="type === 'Permissions'" class="form" style="margin: 0 10px">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>

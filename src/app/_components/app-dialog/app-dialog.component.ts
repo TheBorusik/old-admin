@@ -25,6 +25,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
+  Permission: FormGroup;
   Merchant: FormGroup;
   Terminal: FormGroup;
   Account: FormGroup;
@@ -100,6 +101,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.InputRequestTow = this.formBuilder.group({
           InputOne: ['', Validators.required],
           InputTow: [''],
+        });
+        break;
+      }
+      case 'Permission': {
+        this.Permission = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Description: [''],
+          Type: ['Api'],
+          ConfirmationRequired: [false],
         });
         break;
       }
@@ -282,6 +292,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'InputRequestTow': {
         if (!this.InputRequestTow.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Permission': {
+        if (!this.Permission.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

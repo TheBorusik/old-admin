@@ -5,15 +5,22 @@ import {interval, Observable, Observer, Subject, SubscriptionLike} from 'rxjs';
 import {AppService} from '../app/app.service';
 
 export enum MessageTypes {
+  Login = 'Login',
   Auth = 'Auth',
+  AuthResult = 'AuthResult',
   ReAuth = 'ReAuth',
+  ReAuthResult = 'ReAuthResult',
   Logout = 'Logout',
   Request = 'Request',
   Response = 'Response',
   Event = 'Event',
   Error = 'Error',
   Ping = 'Ping',
-  Pong = 'Pong'
+  Pong = 'Pong',
+  RequireConfirm = 'RequireConfirm',
+  ConfirmOperation = 'ConfirmOperation',
+  CancelConfirmOperation = 'CancelConfirmOperation',
+  RenewConfirmationCode = 'RenewConfirmationCode',
 }
 
 export interface Payload {
@@ -208,7 +215,7 @@ export class WebSocketService {
       };
       const auth = this.message.subscribe(data => {
         if (data.CorrelationId === authMessage.CorrelationId) {
-          if (data.Type === 'AuthResult') {
+          if (data.Type === MessageTypes.AuthResult) {
             this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
               MessageKeyCount: 0
             }));
@@ -262,7 +269,7 @@ export class WebSocketService {
           };
           const reAuth = this.message.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
-              if (data.Type === 'ReAuthResult') {
+              if (data.Type === MessageTypes.ReAuthResult) {
                 this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
                   MessageKeyCount: 0
                 }));

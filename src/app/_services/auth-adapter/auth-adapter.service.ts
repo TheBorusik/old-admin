@@ -9,7 +9,7 @@ export interface PermissionTree {
   Name: string,
   Description: string,
   StrId?: string,
-  PermissionSettings?: { Type: string },
+  PermissionSettings?: { Type: string, ConfirmationRequired: boolean },
   PermissionTree: PermissionTree[]
 }
 
@@ -28,7 +28,8 @@ export interface Permission {
   StrId: string,
   Action: 'Unknown' | 'Allow' | 'Deny',
   PermissionSettings: {
-    Type: 'Unknown' | 'Api' | 'UI'
+    Type: 'Unknown' | 'Api' | 'UI',
+    ConfirmationRequired: boolean
   }
 }
 

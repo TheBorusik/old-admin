@@ -91,31 +91,6 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addPermission(Catalog?: PermissionTree) {
-    this.authAdapter.getId().then(PermissionId => {
-      const dialog = this.app.dialogue('InputRequestTow', 'add_task', 'Add New Permission', 'Id ' + PermissionId, null,
-        {InputOne: 'Name', InputTow: 'Description'});
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const StrId = dialog.componentInstance.InputRequestTow.get('InputOne').value;
-          const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
-          const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
-          const PermissionSettings = {Type: 'Unknown'};
-          this.authAdapter.upsertPermission(PermissionId, StrId, Name, Description, PermissionSettings, Catalog ? Catalog.CatalogId : null).then(() => {
-            const Permission = {
-              PermissionId, StrId, Name, Description, PermissionSettings, CatalogId: Catalog.CatalogId,
-              Type: 'Permission',
-            } as PermissionTree;
-            Catalog.PermissionTree.push(Permission);
-            const data = this.dataSource.data;
-            this.dataSource.data = null;
-            this.dataSource.data = data;
-          });
-        }
-      });
-    });
-  }
-
   editCatalog(Catalog: PermissionCatalog) {
     const dialog = this.app.dialogue('InputRequestTow', 'border_color', 'Edit Catalog', 'Id ' + Catalog.CatalogId, null,
       {InputOne: 'Name', InputTow: 'Description'});
@@ -134,23 +109,55 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  addPermission(Catalog?: PermissionTree) {
+    this.authAdapter.getId().then(PermissionId => {
+      const dialog = this.app.dialogue('Permission', 'add_task', 'Add New Permission', 'Id ' + PermissionId, null,null);
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const StrId = dialog.componentInstance.Permission.get('Name').value;
+          const Name = dialog.componentInstance.Permission.get('Name').value;
+          const Description = dialog.componentInstance.Permission.get('Description').value;
+          const PermissionSettings = {
+            Type: dialog.componentInstance.Permission.get('Type').value,
+            ConfirmationRequired: dialog.componentInstance.Permission.get('ConfirmationRequired').value
+          };
+          this.authAdapter.upsertPermission(PermissionId, StrId, Name, Description, PermissionSettings, Catalog ? Catalog.CatalogId : null).then(() => {
+            const Permission = {
+              PermissionId, StrId, Name, Description, PermissionSettings, CatalogId: Catalog.CatalogId,
+              Type: 'Permission',
+            } as PermissionTree;
+            Catalog.PermissionTree.push(Permission);
+            const data = this.dataSource.data;
+            this.dataSource.data = null;
+            this.dataSource.data = data;
+          });
+        }
+      });
+    });
+  }
+
   editPermission(Permission: Permission) {
-    const dialog = this.app.dialogue('InputRequestTow', 'border_color', 'Edit Permission', 'Id ' + Permission.PermissionId, null,
-      {InputOne: 'Name', InputTow: 'Description'});
+    const dialog = this.app.dialogue('Permission', 'border_color', 'Edit Permission', 'Id ' + Permission.PermissionId, null, null);
     dialog.afterOpened().subscribe(() => {
-      dialog.componentInstance.InputRequestTow.get('InputOne').setValue(Permission.Name);
-      dialog.componentInstance.InputRequestTow.get('InputTow').setValue(Permission.Description);
+      dialog.componentInstance.Permission.get('Name').setValue(Permission.Name);
+      dialog.componentInstance.Permission.get('Description').setValue(Permission.Description);
+      dialog.componentInstance.Permission.get('Type').setValue(Permission.PermissionSettings.Type);
+      dialog.componentInstance.Permission.get('ConfirmationRequired').setValue(Permission.PermissionSettings.ConfirmationRequired);
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const StrId = dialog.componentInstance.InputRequestTow.get('InputOne').value;
-        const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
-        const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
-        const PermissionSettings = {Type: 'Unknown'};
+        const StrId = dialog.componentInstance.Permission.get('Name').value;
+        const Name = dialog.componentInstance.Permission.get('Name').value;
+        const Description = dialog.componentInstance.Permission.get('Description').value;
+        const PermissionSettings = {
+          Type: dialog.componentInstance.Permission.get('Type').value,
+          ConfirmationRequired: dialog.componentInstance.Permission.get('ConfirmationRequired').value
+        };
         this.authAdapter.upsertPermission(Permission.PermissionId, StrId, Name, Description, PermissionSettings, Permission.CatalogId).then(() => {
           Permission.StrId = StrId;
           Permission.Name = Name;
           Permission.Description = Description;
+          Permission.PermissionSettings = PermissionSettings;
           const data = this.dataSource.data;
           this.dataSource.data = null;
           this.dataSource.data = data;
