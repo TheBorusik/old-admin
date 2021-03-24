@@ -46,6 +46,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   monacoOptions = {
     theme: this.getTheme(),
     language: 'csharp',
+    readOnly: this.wfm.ProcessConfigure.Locked
   };
 
   ngOnInit(): void {
@@ -161,6 +162,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.monacoOptions = {
       theme: this.getTheme(),
       language: language,
+      readOnly: this.wfm.ProcessConfigure.Locked
     };
   }
 
