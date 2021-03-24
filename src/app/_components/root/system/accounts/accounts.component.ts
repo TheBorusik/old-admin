@@ -3,6 +3,7 @@ import {Account, AdminAreaService} from '../../../../_services/admin-area/admin-
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
+import {ReferencesService} from '../../../../_services/references/references.service';
 
 @Component({
   selector: 'app-accounts',
@@ -17,7 +18,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService) {
+  constructor(public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'accounts';
   }
@@ -57,54 +58,59 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   }
 
   addAccount(Account?) {
-    const dialog = this.app.dialogue('Account', 'add_circle',
-      'Create Account', null, null, {
-        edit: false,
-        width: '40%',
-        Submit: 'Create'
-      });
-    dialog.afterOpened().subscribe(() => {
-      this.admin.getMerchants().then(resolve => {
-        dialog.componentInstance.Merchants = resolve;
+    this.admin.getMerchants().then(Merchants => {
+    this.references.getCurrencies().then(Currencies => {
+        const dialog = this.app.dialogue('Account', 'add_circle',
+          'Create Account', null, null, {
+            edit: false,
+            width: '40%',
+            Submit: 'Create'
+          });
+        dialog.afterOpened().subscribe(() => {
+          dialog.componentInstance.Merchants = Merchants;
+          dialog.componentInstance.Currencies = Currencies;
+          if (Account) {
+            dialog.componentInstance.Account.get('Account').setValue('');
+            dialog.componentInstance.Account.get('Name').setValue(Account.Name);
+            dialog.componentInstance.Account.get('FundIso').setValue(Account.FundIso);
+            dialog.componentInstance.Account.get('MercId').setValue(Account.MercId);
+          }
+        });
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const NewAccount = {
+              Account: dialog.componentInstance.Account.get('Account').value,
+              Name: dialog.componentInstance.Account.get('Name').value,
+              FundIso: dialog.componentInstance.Account.get('FundIso').value,
+              MercId: dialog.componentInstance.Account.get('MercId').value
+            };
+            let canCreate = true;
+            this.admin.SYSTEM_ACCOUNTS_DATA.forEach(account => {
+              if (NewAccount.Account === account.Acc) {
+                canCreate = false;
+              }
+            });
+            if (canCreate) {
+              this.admin.addAccount(NewAccount).then(resolve => {
+                this.admin.SYSTEM_ACCOUNTS_DATA.push(resolve);
+                this.dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
+                this.sort.direction = 'desc';
+                this.sort.active = 'AccountId';
+                this.dataSource.sort = this.sort;
+                this.message = null;
+              });
+            } else {
+              this.addAccount(NewAccount);
+              this.app.say('warn', 'Error: Account already exists');
+            }
+
+          }
+        });
       }).catch(reject => {
         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
       });
-      if (Account) {
-        dialog.componentInstance.Account.get('Account').setValue('');
-        dialog.componentInstance.Account.get('Name').setValue(Account.Name);
-        dialog.componentInstance.Account.get('FundIso').setValue(Account.FundIso);
-        dialog.componentInstance.Account.get('MercId').setValue(Account.MercId);
-      }
-    });
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        const NewAccount = {
-          Account: dialog.componentInstance.Account.get('Account').value,
-          Name: dialog.componentInstance.Account.get('Name').value,
-          FundIso: dialog.componentInstance.Account.get('FundIso').value,
-          MercId: dialog.componentInstance.Account.get('MercId').value
-        };
-        let canCreate = true;
-        this.admin.SYSTEM_ACCOUNTS_DATA.forEach(account => {
-          if (NewAccount.Account === account.Acc) {
-            canCreate = false;
-          }
-        });
-        if (canCreate) {
-          this.admin.addAccount(NewAccount).then(resolve => {
-            this.admin.SYSTEM_ACCOUNTS_DATA.push(resolve);
-            this.dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
-            this.sort.direction = 'desc';
-            this.sort.active = 'AccountId';
-            this.dataSource.sort = this.sort;
-            this.message = null;
-          });
-        } else {
-          this.addAccount(NewAccount);
-          this.app.say('warn', 'Error: Account already exists');
-        }
-
-      }
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 

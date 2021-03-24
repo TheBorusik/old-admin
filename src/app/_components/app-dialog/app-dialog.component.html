@@ -188,6 +188,44 @@
   <div class="field-container">
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
+      <mat-label>Phone</mat-label>
+      <label for="Phone"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Phone"
+             formControlName="Phone"
+             id="Phone"
+             matInput>
+      <mat-error *ngIf="Merchant.get('Phone').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Merchant.get('Phone').hasError('invalid')">
+        {{Merchant.get('Phone').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Email</mat-label>
+      <label for="Email"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Email"
+             formControlName="Email"
+             id="Email"
+             matInput>
+      <mat-error *ngIf="Merchant.get('Email').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Merchant.get('Email').hasError('invalid')">
+        {{Merchant.get('Email').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
       <mat-label>Company</mat-label>
       <label for="Company"></label>
       <input (keyup)="validation()"
@@ -363,44 +401,6 @@
       </mat-error>
     </mat-form-field>
   </div>
-  <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Phone</mat-label>
-      <label for="Phone"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Phone"
-             formControlName="Phone"
-             id="Phone"
-             matInput>
-      <mat-error *ngIf="Merchant.get('Phone').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="Merchant.get('Phone').hasError('invalid')">
-        {{Merchant.get('Phone').errors['invalid']}}
-      </mat-error>
-    </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Email</mat-label>
-      <label for="Email"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Email"
-             formControlName="Email"
-             id="Email"
-             matInput>
-      <mat-error *ngIf="Merchant.get('Email').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="Merchant.get('Email').hasError('invalid')">
-        {{Merchant.get('Email').errors['invalid']}}
-      </mat-error>
-    </mat-form-field>
-  </div>
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
@@ -543,9 +543,10 @@
                     color="accent">
       <mat-label>Fund ISO</mat-label>
       <mat-select formControlName="FundIso" id="FundIso">
-        <mat-option value="RUB">RUB</mat-option>
-        <mat-option value="USD">USD</mat-option>
-        <mat-option value="EUR">EUR</mat-option>
+        <mat-option *ngFor="let Currency of Currencies" [disabled]="!Currency.Enabled" [value]="Currency.Code"
+                    matTooltip="{{Currency.Currency}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="right">{{Currency.Code}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Account.get('FundIso').hasError('required')">
         Field is <strong>required</strong>
