@@ -885,7 +885,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   resetOperatorPassword(Auth: Auth) {
     const dialog = this.app.dialogue('SubmitWarn', 'password',
-      'Reset password to Operator ' + Auth.AuthId + ' (' + Auth.Name + (Auth.Surname? ' ' + Auth.Surname : '') + ') ?', null, null, {Submit: 'Reset password'});
+      'Reset password to Operator ' + Auth.AuthId + ' (' + Auth.Name + (Auth.Surname ? ' ' + Auth.Surname : '') + ') ?', null, null, {Submit: 'Reset password'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.admin.resetOperatorPassword(Auth.AuthId).then(result => {

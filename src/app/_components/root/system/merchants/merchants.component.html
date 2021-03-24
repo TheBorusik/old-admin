@@ -80,14 +80,14 @@
             </button>
             <span style="flex: 1;"><span>{{node['AuthId']}}</span> - {{node['Name']}}</span>
             <div class="node-row">
-              <span class="node-row-col" style="width: 230px"
-                    matTooltip="{{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <span class="node-row-col" matTooltip="{{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="width: 230px">
                 Failed URL: {{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}
               </span>
-              <span class="node-row-col" style="width: 230px"
-                    matTooltip="{{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <span class="node-row-col" matTooltip="{{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="width: 230px">
                 Success URL: {{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}
               </span>
             </div>
@@ -183,7 +183,7 @@
               </mat-icon>
             </button>
             <span style="flex: 1;">{{node['FeeName']}}</span>
-            <div class="node-row" *ngIf="node['Context']">
+            <div *ngIf="node['Context']" class="node-row">
               <span *ngIf="node['Context']['Rate']" class="node-row-col">Rate: {{node['Context']['Rate']}}</span>
               <span *ngIf="node['Context']['FixRate']"
                     class="node-row-col">Fix Rate: {{node['Context']['FixRate']}}</span>
@@ -205,7 +205,7 @@
               </mat-date-range-input>
               <mat-date-range-picker #campaignPicker disabled></mat-date-range-picker>
             </mat-form-field>
-            <button *ngIf="node['TimeOfAction']" (click)="$event.stopPropagation(); deleteRate(node)" color="warn"
+            <button (click)="$event.stopPropagation(); deleteRate(node)" *ngIf="node['TimeOfAction']" color="warn"
                     mat-icon-button
                     matTooltip="Delete Rate"
                     matTooltipClass="full-content-tooltip warn-tooltip"
@@ -282,21 +282,21 @@
             <span style="flex: 1;">{{node['MercId']}} - {{node['Name']}} <span
               *ngIf="node['CompanyEng'] || node['Company']">({{node['CompanyEng'] ? node['CompanyEng'] : node['Company']}}
               )</span></span>
-<!--            <span style="flex: 1; font-family: monospace; white-space: pre; margin: 0 10px;">-->
-<!--              <span *ngIf="node['Phone']"-->
-<!--                    style="margin: 0 10px;">Phone: {{node['Phone']}}</span>-->
-<!--              <span *ngIf="node['Email']"-->
-<!--                    style="margin: 0 10px;">Email: {{node['Email']}}</span>-->
-<!--            </span>-->
-            <div class="node-row" >
-              <span *ngIf="node['Phone']" class="node-row-col" style="width: 230px"
-                    matTooltip="{{node['Phone']}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+            <!--            <span style="flex: 1; font-family: monospace; white-space: pre; margin: 0 10px;">-->
+            <!--              <span *ngIf="node['Phone']"-->
+            <!--                    style="margin: 0 10px;">Phone: {{node['Phone']}}</span>-->
+            <!--              <span *ngIf="node['Email']"-->
+            <!--                    style="margin: 0 10px;">Email: {{node['Email']}}</span>-->
+            <!--            </span>-->
+            <div class="node-row">
+              <span *ngIf="node['Phone']" class="node-row-col" matTooltip="{{node['Phone']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="width: 230px">
                 Phone: {{node['Phone']}}
               </span>
-              <span *ngIf="node['Email']" class="node-row-col" style="width: 230px"
-                    matTooltip="{{node['Email']}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <span *ngIf="node['Email']" class="node-row-col" matTooltip="{{node['Email']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="width: 230px">
                 Email: {{node['Email']}}
               </span>
             </div>
@@ -331,7 +331,7 @@
           </div>
           <!--endregion-->
           <!--region User-->
-          <div *ngIf="node['Entity'] === 'User'" class="mat-tree-node node" (click)="expandAuth(node)">
+          <div (click)="expandAuth(node)" *ngIf="node['Entity'] === 'User'" class="mat-tree-node node">
             <button [style]="treeControl.isExpanded(node) ? 'color: #2183f3' : ''" mat-icon-button>
               <mat-icon>
                 api
@@ -340,14 +340,14 @@
             </button>
             <span style="flex: 1;"><span>{{node['AuthId']}}</span> - {{node['Name']}}</span>
             <div class="node-row">
-              <span class="node-row-col" style="width: 230px"
-                    matTooltip="{{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <span class="node-row-col" matTooltip="{{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="width: 230px">
                 Failed URL: {{node['FailedUrl'] ? node['FailedUrl'] : 'null'}}
               </span>
-              <span class="node-row-col" style="width: 230px"
-                    matTooltip="{{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <span class="node-row-col" matTooltip="{{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="width: 230px">
                 Success URL: {{node['SuccessUrl'] ? node['SuccessUrl'] : 'null'}}
               </span>
             </div>

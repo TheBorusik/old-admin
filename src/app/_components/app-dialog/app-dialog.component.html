@@ -454,7 +454,7 @@
                     color="accent">
       <mat-label>Currency</mat-label>
       <mat-select formControlName="Currency" id="Currency">
-        <mat-option *ngFor="let Currency of Currencies" [value]="Currency.Code" [disabled]="!Currency.Enabled"
+        <mat-option *ngFor="let Currency of Currencies" [disabled]="!Currency.Enabled" [value]="Currency.Code"
                     matTooltip="{{Currency.Currency}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="right">{{Currency.Code}}</mat-option>
@@ -1257,10 +1257,12 @@
                   color="accent">
     <mat-label>Type</mat-label>
     <mat-select formControlName="Type">
-      <mat-option value="Api" matTooltip="Permission associated with method" matTooltipPosition="right"
-                  matTooltipClass="full-content-tooltip primary-tooltip">API</mat-option>
-      <mat-option value="UI" matTooltip="Permission unrelated to method" matTooltipPosition="right"
-                  matTooltipClass="full-content-tooltip primary-tooltip">UI</mat-option>
+      <mat-option matTooltip="Permission associated with method" matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="right"
+                  value="Api">API
+      </mat-option>
+      <mat-option matTooltip="Permission unrelated to method" matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="right"
+                  value="UI">UI
+      </mat-option>
     </mat-select>
     <mat-error *ngIf="Permission.get('Type').hasError('required')">
       Field is <strong>required</strong>

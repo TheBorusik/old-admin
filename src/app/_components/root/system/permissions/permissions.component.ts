@@ -111,7 +111,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
 
   addPermission(Catalog?: PermissionTree) {
     this.authAdapter.getId().then(PermissionId => {
-      const dialog = this.app.dialogue('Permission', 'add_task', 'Add New Permission', 'Id ' + PermissionId, null,null);
+      const dialog = this.app.dialogue('Permission', 'add_task', 'Add New Permission', 'Id ' + PermissionId, null, null);
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const StrId = dialog.componentInstance.Permission.get('Name').value;

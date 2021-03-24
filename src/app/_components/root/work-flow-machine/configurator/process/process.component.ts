@@ -16,7 +16,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   keyListen;
 
   constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService) {
-   this.keyListen = function(e) {
+    this.keyListen = function(e) {
       if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
         e.preventDefault();
         if (wfm.ProcessConfigure && !wfm.ProcessConfigure['Locked']) {
