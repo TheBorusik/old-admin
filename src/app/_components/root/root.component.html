@@ -113,20 +113,20 @@
       </button>
     </div>
     <!--    -->
-    <button (click)="app.MenuActive = 'rateFactory'" [class.active]="app.MenuActive === 'rateFactory'
+    <button (click)="app.MenuActive = 'references'" [class.active]="app.MenuActive === 'references'
      || app.MenuActiveItem === 'processors' || app.MenuActiveItem === 'fee-type' || app.MenuActiveItem === 'payment-system-type'
      || app.MenuActiveItem === 'operation-type' || app.MenuActiveItem === 'gate-type' || app.MenuActiveItem === 'channel-type'"
             color="accent"
             mat-flat-button>
-      <mat-icon>apartment</mat-icon>
-      <span *ngIf="!app.collapsedMenu">Rate Factory</span>
+      <mat-icon>storefront</mat-icon>
+      <span *ngIf="!app.collapsedMenu">References</span>
     </button>
-    <div [class]="app.MenuActive === 'rateFactory'
+    <div [class]="app.MenuActive === 'references'
      || app.MenuActiveItem === 'processors' || app.MenuActiveItem === 'fee-type' || app.MenuActiveItem === 'payment-system-type'
      || app.MenuActiveItem === 'operation-type' || app.MenuActiveItem === 'gate-type' || app.MenuActiveItem === 'channel-type'
           ? 'show' : 'hidden'" class="side-menu-expandable"
          style="max-height: 270px; height: auto">
-      <button (click)="navigation('/home/rate-factory/processors', 'rateFactory', 'processors')"
+      <button (click)="navigation('/home/references/processors', 'references', 'processors')"
               [class.active]="app.MenuActiveItem === 'processors'"
               [disabled]="app.MenuActiveItem === 'processors'"
               mat-flat-button>
@@ -134,7 +134,7 @@
         <mat-icon>memory</mat-icon>
         <span *ngIf="!app.collapsedMenu">Processor</span>
       </button>
-      <button (click)="navigation('/home/rate-factory/fee-type', 'rateFactory', 'fee-type')"
+      <button (click)="navigation('/home/references/fee-type', 'references', 'fee-type')"
               [class.active]="app.MenuActiveItem === 'fee-type'"
               [disabled]="app.MenuActiveItem === 'fee-type'"
               mat-flat-button>
@@ -142,7 +142,7 @@
         <mat-icon>eco</mat-icon>
         <span *ngIf="!app.collapsedMenu">Fee Type</span>
       </button>
-      <button (click)="navigation('/home/rate-factory/channel-type', 'rateFactory', 'channel-type')"
+      <button (click)="navigation('/home/references/channel-type', 'references', 'channel-type')"
               [class.active]="app.MenuActiveItem === 'channel-type'"
               [disabled]="app.MenuActiveItem === 'channel-type'"
               mat-flat-button>
@@ -150,7 +150,7 @@
         <mat-icon>ondemand_video</mat-icon>
         <span *ngIf="!app.collapsedMenu">Channel Type</span>
       </button>
-      <button (click)="navigation('/home/rate-factory/gate-type', 'rateFactory', 'gate-type')"
+      <button (click)="navigation('/home/references/gate-type', 'references', 'gate-type')"
               [class.active]="app.MenuActiveItem === 'gate-type'"
               [disabled]="app.MenuActiveItem === 'gate-type'"
               mat-flat-button>
@@ -158,7 +158,7 @@
         <mat-icon>multiple_stop</mat-icon>
         <span *ngIf="!app.collapsedMenu">Gate Type</span>
       </button>
-      <button (click)="navigation('/home/rate-factory/operation-type', 'rateFactory', 'operation-type')"
+      <button (click)="navigation('/home/references/operation-type', 'references', 'operation-type')"
               [class.active]="app.MenuActiveItem === 'operation-type'"
               [disabled]="app.MenuActiveItem === 'operation-type'"
               mat-flat-button>
@@ -166,7 +166,7 @@
         <mat-icon>developer_board</mat-icon>
         <span *ngIf="!app.collapsedMenu">Operation Type</span>
       </button>
-      <button (click)="navigation('/home/rate-factory/payment-system-type', 'rateFactory', 'payment-system-type')"
+      <button (click)="navigation('/home/references/payment-system-type', 'references', 'payment-system-type')"
               [class.active]="app.MenuActiveItem === 'payment-system-type'"
               [disabled]="app.MenuActiveItem === 'payment-system-type'"
               mat-flat-button>

@@ -1,13 +1,13 @@
 import {TestBed} from '@angular/core/testing';
 
-import {RateFactoryService} from './rate-factory.service';
+import {ReferencesService} from './references.service';
 
-describe('RateFactoryService', () => {
-  let service: RateFactoryService;
+describe('ReferencesService', () => {
+  let service: ReferencesService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(RateFactoryService);
+    service = TestBed.inject(ReferencesService);
   });
 
   it('should be created', () => {

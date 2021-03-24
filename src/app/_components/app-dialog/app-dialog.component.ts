@@ -2,7 +2,7 @@ import {AfterViewInit, Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Currency, Type} from '../../_services/rate-factory/rate-factory.service';
+import {Currency, Type} from '../../_services/references/references.service';
 import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';

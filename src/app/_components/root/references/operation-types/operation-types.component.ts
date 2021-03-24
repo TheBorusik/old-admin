@@ -1,34 +1,34 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {RateFactoryService, Type} from '../../../../_services/rate-factory/rate-factory.service';
+import {ReferencesService, Type} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 
 @Component({
-  selector: 'app-gate-types',
-  templateUrl: './gate-types.component.html',
-  styleUrls: ['./gate-types.component.scss']
+  selector: 'app-operation-types',
+  templateUrl: './operation-types.component.html',
+  styleUrls: ['./operation-types.component.scss']
 })
-export class GateTypesComponent implements OnInit, AfterViewInit {
+export class OperationTypesComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Name', 'Description', 'Action'];
-  dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_GATE_TYPE_DATA);
+  dataSource = new MatTableDataSource<Type>(this.references.OPERATION_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, public rateFactory: RateFactoryService) {
-    this.app.MenuActive = 'rateFactory';
-    this.app.MenuActiveItem = 'gate-type';
+  constructor(public app: AppService, public references: ReferencesService) {
+    this.app.MenuActive = 'references';
+    this.app.MenuActiveItem = 'operation-type';
   }
 
   ngOnInit(): void {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/rate-factory/gate-type');
+    this.app.navigate('home/references/operation-type');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getFeeType();
+        this.getOperationType();
         this.sort.direction = 'asc';
         this.sort.active = 'Id';
         this.dataSource.sort = this.sort;
@@ -37,11 +37,11 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getFeeType() {
-    this.message = 'Getting Gate Type...';
-    this.rateFactory.getGateType().then(resolve => {
-      this.rateFactory.RATE_FACTORY_GATE_TYPE_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_GATE_TYPE_DATA);
+  getOperationType() {
+    this.message = 'Getting Operation Type...';
+    this.references.getOperationType().then(resolve => {
+      this.references.OPERATION_TYPE_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Type>(this.references.OPERATION_TYPE_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'Id';
       this.dataSource.sort = this.sort;

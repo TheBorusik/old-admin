@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {RateFactoryService, Type} from '../../../../_services/rate-factory/rate-factory.service';
+import {ReferencesService, Type} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
@@ -11,13 +11,13 @@ import {MatTableDataSource} from '@angular/material/table';
 })
 export class ChannelTypesComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Name', 'Description', 'Action'];
-  dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_CHANNEL_TYPE_DATA);
+  dataSource = new MatTableDataSource<Type>(this.references.CHANNEL_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, public rateFactory: RateFactoryService) {
-    this.app.MenuActive = 'rateFactory';
+  constructor(public app: AppService, public references: ReferencesService) {
+    this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'channel-type';
   }
 
@@ -25,7 +25,7 @@ export class ChannelTypesComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/rate-factory/channel-type');
+    this.app.navigate('home/references/channel-type');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getChannelType();
@@ -39,9 +39,9 @@ export class ChannelTypesComponent implements OnInit, AfterViewInit {
 
   getChannelType() {
     this.message = 'Getting Channel Type...';
-    this.rateFactory.getChannelType().then(resolve => {
-      this.rateFactory.RATE_FACTORY_CHANNEL_TYPE_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_CHANNEL_TYPE_DATA);
+    this.references.getChannelType().then(resolve => {
+      this.references.CHANNEL_TYPE_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Type>(this.references.CHANNEL_TYPE_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'Id';
       this.dataSource.sort = this.sort;

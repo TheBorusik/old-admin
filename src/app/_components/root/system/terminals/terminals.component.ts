@@ -3,7 +3,7 @@ import {AdminAreaService, Terminal} from '../../../../_services/admin-area/admin
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {RateFactoryService} from '../../../../_services/rate-factory/rate-factory.service';
+import {ReferencesService} from '../../../../_services/references/references.service';
 
 @Component({
   selector: 'app-terminals',
@@ -17,7 +17,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private rateFactory: RateFactoryService) {
+  constructor(public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'terminals';
   }
@@ -62,8 +62,8 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
   }
 
   addTerminal() {
-    this.rateFactory.getCurrencies().then(Currencies => {
-      this.rateFactory.getGateType().then(Gates => {
+    this.references.getCurrencies().then(Currencies => {
+      this.references.getGateType().then(Gates => {
         const dialog = this.app.dialogue('Terminal', 'add_circle',
           'Create Terminal', null, null, {
             edit: false,
@@ -106,8 +106,8 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
   }
 
   updateTerminal(terminal: Terminal) {
-    this.rateFactory.getCurrencies().then(Currencies => {
-      this.rateFactory.getGateType().then(Gate => {
+    this.references.getCurrencies().then(Currencies => {
+      this.references.getGateType().then(Gate => {
         const dialog = this.app.dialogue('Terminal', 'build',
           'Edit Terminal', null, null, {
             edit: false,

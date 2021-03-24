@@ -1,20 +1,20 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {RateFactoryComponent} from './rate-factory.component';
+import {References} from './references.component';
 
-describe('RateFactoryComponent', () => {
-  let component: RateFactoryComponent;
-  let fixture: ComponentFixture<RateFactoryComponent>;
+describe('ReferencesComponent', () => {
+  let component: References;
+  let fixture: ComponentFixture<References>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [RateFactoryComponent]
+      declarations: [References]
     })
       .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(RateFactoryComponent);
+    fixture = TestBed.createComponent(References);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

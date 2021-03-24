@@ -1,34 +1,34 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {RateFactoryService, Type} from '../../../../_services/rate-factory/rate-factory.service';
+import {ReferencesService, Type} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 
 @Component({
-  selector: 'app-payment-system-types',
-  templateUrl: './payment-system-types.component.html',
-  styleUrls: ['./payment-system-types.component.scss']
+  selector: 'app-gate-types',
+  templateUrl: './gate-types.component.html',
+  styleUrls: ['./gate-types.component.scss']
 })
-export class PaymentSystemTypesComponent implements OnInit, AfterViewInit {
+export class GateTypesComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Name', 'Description', 'Action'];
-  dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_PAYMENT_SYSTEM_TYPE_DATA);
+  dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, public rateFactory: RateFactoryService) {
-    this.app.MenuActive = 'rateFactory';
-    this.app.MenuActiveItem = 'payment-system-type';
+  constructor(public app: AppService, public references: ReferencesService) {
+    this.app.MenuActive = 'references';
+    this.app.MenuActiveItem = 'gate-type';
   }
 
   ngOnInit(): void {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/rate-factory/payment-system-type');
+    this.app.navigate('home/references/gate-type');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getPaymentSystemType();
+        this.getFeeType();
         this.sort.direction = 'asc';
         this.sort.active = 'Id';
         this.dataSource.sort = this.sort;
@@ -37,11 +37,11 @@ export class PaymentSystemTypesComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getPaymentSystemType() {
-    this.message = 'Getting Operation Type...';
-    this.rateFactory.getPaymentSystemType().then(resolve => {
-      this.rateFactory.RATE_FACTORY_PAYMENT_SYSTEM_TYPE_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_PAYMENT_SYSTEM_TYPE_DATA);
+  getFeeType() {
+    this.message = 'Getting Gate Type...';
+    this.references.getGateType().then(resolve => {
+      this.references.GATE_TYPE_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'Id';
       this.dataSource.sort = this.sort;

@@ -56,14 +56,14 @@ import {MerchantsComponent} from './_components/root/system/merchants/merchants.
 import {UsersComponent} from './_components/root/system/users/users.component';
 import {OperatorsComponent} from './_components/root/system/operators/operators.component';
 import {TerminalsComponent} from './_components/root/system/terminals/terminals.component';
-import {RateFactoryComponent} from './_components/root/rate-factory/rate-factory.component';
-import {ChannelTypesComponent} from './_components/root/rate-factory/channel-types/channel-types.component';
-import {FeeTypesComponent} from './_components/root/rate-factory/fee-types/fee-types.component';
-import {GateTypesComponent} from './_components/root/rate-factory/gate-types/gate-types.component';
-import {OperationTypesComponent} from './_components/root/rate-factory/operation-types/operation-types.component';
-import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payment-system-types/payment-system-types.component';
-import {RateConfigureComponent} from './_components/root/rate-factory/rate-configure/rate-configure.component';
-import {RateProcessorsComponent} from './_components/root/rate-factory/rate-processors/rate-processors.component';
+import {References} from './_components/root/references/references.component';
+import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
+import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
+import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
+import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
+import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {RateConfigureComponent} from './_components/root/references/rate-configure/rate-configure.component';
+import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/system/accounts/accounts.component';
@@ -93,7 +93,7 @@ import {ApiConfigureComponent} from './_components/root/system/api-configure/api
     UsersComponent,
     OperatorsComponent,
     TerminalsComponent,
-    RateFactoryComponent,
+    References,
     ChannelTypesComponent,
     FeeTypesComponent,
     GateTypesComponent,

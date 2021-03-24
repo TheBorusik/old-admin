@@ -1,8 +1,8 @@
 <div class="route-component">
-  <h1 class="component-title">Rate Factory - Payment System Type</h1>
+  <h1 class="component-title">References - Gate Type</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search Payment System Type</mat-label>
+      <mat-label>Search Gate Type</mat-label>
       <label for="search"></label>
       <mat-icon matPrefix>search</mat-icon>
       <input (keyup)="applyFilter($event)"
@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Payment-System-Type')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Payment System Type...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Gate-Type')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Gate Type...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">
@@ -20,7 +20,7 @@
     </button>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getPaymentSystemType()" [disabled]="message === 'Getting Payment System Type...'"
+    <button (click)="getFeeType()" [disabled]="message === 'Getting Gate Type...'"
             mat-button
             matTooltip="Get Users"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -55,7 +55,7 @@
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
           <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Description'] ? element['Description'] : '---'}} </td>
+              matTooltipPosition="left"> {{element['Description']}} </td>
         </ng-container>
         <!-- Action Column -->
         <ng-container matColumnDef="Action">

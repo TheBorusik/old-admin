@@ -1,34 +1,34 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {RateFactoryService, Type} from '../../../../_services/rate-factory/rate-factory.service';
+import {ReferencesService, Type} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 
 @Component({
-  selector: 'app-operation-types',
-  templateUrl: './operation-types.component.html',
-  styleUrls: ['./operation-types.component.scss']
+  selector: 'app-fee-types',
+  templateUrl: './fee-types.component.html',
+  styleUrls: ['./fee-types.component.scss']
 })
-export class OperationTypesComponent implements OnInit, AfterViewInit {
+export class FeeTypesComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Name', 'Description', 'Action'];
-  dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_OPERATION_TYPE_DATA);
+  dataSource = new MatTableDataSource<Type>(this.references.FEE_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, public rateFactory: RateFactoryService) {
-    this.app.MenuActive = 'rateFactory';
-    this.app.MenuActiveItem = 'operation-type';
+  constructor(public app: AppService, public references: ReferencesService) {
+    this.app.MenuActive = 'references';
+    this.app.MenuActiveItem = 'fee-type';
   }
 
   ngOnInit(): void {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/rate-factory/operation-type');
+    this.app.navigate('home/references/fee-type');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getOperationType();
+        this.getFeeType();
         this.sort.direction = 'asc';
         this.sort.active = 'Id';
         this.dataSource.sort = this.sort;
@@ -37,11 +37,11 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getOperationType() {
-    this.message = 'Getting Operation Type...';
-    this.rateFactory.getOperationType().then(resolve => {
-      this.rateFactory.RATE_FACTORY_OPERATION_TYPE_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Type>(this.rateFactory.RATE_FACTORY_OPERATION_TYPE_DATA);
+  getFeeType() {
+    this.message = 'Getting Fee Type...';
+    this.references.getFeeType().then(resolve => {
+      this.references.FEE_TYPE_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Type>(this.references.FEE_TYPE_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'Id';
       this.dataSource.sort = this.sort;

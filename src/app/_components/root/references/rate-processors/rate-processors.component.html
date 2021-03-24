@@ -1,8 +1,8 @@
 <div class="route-component">
-  <h1 class="component-title">Rate Factory - Operation Type</h1>
+  <h1 class="component-title">References - Processors</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search Operation Type</mat-label>
+      <mat-label>Search Processor</mat-label>
       <label for="search"></label>
       <mat-icon matPrefix>search</mat-icon>
       <input (keyup)="applyFilter($event)"
@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Operation-Type')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Operation Type...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Processors')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Processors...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">
@@ -20,7 +20,7 @@
     </button>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getOperationType()" [disabled]="message === 'Getting Operation Type...'"
+    <button (click)="getProcessors()" [disabled]="message === 'Getting Processors...'"
             mat-button
             matTooltip="Get Users"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -43,6 +43,13 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Id']}} </td>
         </ng-container>
+        <!-- Module Column -->
+        <ng-container matColumnDef="Module">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Module</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Module']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Module']}} </td>
+        </ng-container>
         <!-- Name Column -->
         <ng-container matColumnDef="Name">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
@@ -50,12 +57,16 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Name']}} </td>
         </ng-container>
-        <!-- Description Column -->
-        <ng-container matColumnDef="Description">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Description']}} </td>
+        <!-- Scheme Column -->
+        <ng-container matColumnDef="Scheme">
+          <th *matHeaderCellDef mat-header-cell>Scheme</th>
+          <td *matCellDef="let element" mat-cell>
+            <button (click)="app.showContext(element['Scheme'], 'Processor ID: ' + element['Id'], 'Scheme')"
+                    class="border-button" mat-button
+                    style="width: 100%">
+              <mat-icon>settings_ethernet</mat-icon>
+            </button>
+          </td>
         </ng-container>
         <!-- Action Column -->
         <ng-container matColumnDef="Action">

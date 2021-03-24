@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
-import {Processor, RateFactoryService} from '../../../../_services/rate-factory/rate-factory.service';
+import {Processor, ReferencesService} from '../../../../_services/references/references.service';
 import {AppService} from '../../../../_services/app/app.service';
 
 @Component({
@@ -11,13 +11,13 @@ import {AppService} from '../../../../_services/app/app.service';
 })
 export class RateProcessorsComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Module', 'Name', 'Scheme', 'Action'];
-  dataSource = new MatTableDataSource<Processor>(this.rateFactory.RATE_FACTORY_PROCESSORS_DATA);
+  dataSource = new MatTableDataSource<Processor>(this.references.PROCESSORS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, public rateFactory: RateFactoryService) {
-    this.app.MenuActive = 'rateFactory';
+  constructor(public app: AppService, public references: ReferencesService) {
+    this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'processors';
   }
 
@@ -25,7 +25,7 @@ export class RateProcessorsComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/rate-factory/processors');
+    this.app.navigate('home/references/processors');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getProcessors();
@@ -37,12 +37,12 @@ export class RateProcessorsComponent implements OnInit, AfterViewInit {
 
   getProcessors() {
     this.message = 'Getting Processors...';
-    this.rateFactory.getProcessors().then(resolve => {
+    this.references.getProcessors().then(resolve => {
       resolve.forEach(item => {
         item.Scheme = JSON.stringify(item.Scheme, null, 2);
       });
-      this.rateFactory.RATE_FACTORY_PROCESSORS_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Processor>(this.rateFactory.RATE_FACTORY_PROCESSORS_DATA);
+      this.references.PROCESSORS_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Processor>(this.references.PROCESSORS_DATA);
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {

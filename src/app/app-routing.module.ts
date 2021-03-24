@@ -17,13 +17,13 @@ import {SystemComponent} from './_components/root/system/system.component';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
 import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
 import {TerminalsComponent} from './_components/root/system/terminals/terminals.component';
-import {RateFactoryComponent} from './_components/root/rate-factory/rate-factory.component';
-import {RateProcessorsComponent} from './_components/root/rate-factory/rate-processors/rate-processors.component';
-import {FeeTypesComponent} from './_components/root/rate-factory/fee-types/fee-types.component';
-import {ChannelTypesComponent} from './_components/root/rate-factory/channel-types/channel-types.component';
-import {GateTypesComponent} from './_components/root/rate-factory/gate-types/gate-types.component';
-import {OperationTypesComponent} from './_components/root/rate-factory/operation-types/operation-types.component';
-import {PaymentSystemTypesComponent} from './_components/root/rate-factory/payment-system-types/payment-system-types.component';
+import {References} from './_components/root/references/references.component';
+import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
+import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
+import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
+import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
+import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
+import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/system/accounts/accounts.component';
@@ -97,7 +97,7 @@ const routes: Routes = [
       },
 
       {
-        path: 'rate-factory', component: RateFactoryComponent,
+        path: 'references', component: References,
         children: [
           {
             path: 'processors', component: RateProcessorsComponent,

@@ -1,8 +1,8 @@
 <div class="route-component">
-  <h1 class="component-title">Rate Factory - Channel Type</h1>
+  <h1 class="component-title">References - Fee Type</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search Channel Type</mat-label>
+      <mat-label>Search Fee Type</mat-label>
       <label for="search"></label>
       <mat-icon matPrefix>search</mat-icon>
       <input (keyup)="applyFilter($event)"
@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Channel-Type')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Channel Type...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Fee-Type')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Fee Type...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">
@@ -20,7 +20,7 @@
     </button>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getChannelType()" [disabled]="message === 'Getting Channel Type...'"
+    <button (click)="getFeeType()" [disabled]="message === 'Getting Fee Type...'"
             mat-button
             matTooltip="Get Users"
             matTooltipClass="full-content-tooltip primary-tooltip">

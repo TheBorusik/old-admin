@@ -26,29 +26,16 @@ export interface Processor {
   Scheme: any
 }
 
-// export interface Rate {
-//   ParentId: number;
-//   RateId: number;
-//   UserSettingId: number;
-//   FeeName: string;
-//   DateBegin: string;
-//   DateEnd: string;
-//   Processor: string;
-//   Context: string;
-// }
-
 @Injectable({
   providedIn: 'root'
 })
-export class RateFactoryService {
-  public RATE_FACTORY_PROCESSORS_DATA: process[] = [];
-  public RATE_FACTORY_FEE_TYPE_DATA: Type[] = [];
-  public RATE_FACTORY_CHANNEL_TYPE_DATA: Type[] = [];
-  public RATE_FACTORY_GATE_TYPE_DATA: Type[] = [];
-  public RATE_FACTORY_OPERATION_TYPE_DATA: Type[] = [];
-  public RATE_FACTORY_PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
-
-  // public RATE_FACTORY_SETTING_RATE_DATA: Rate[] = [];
+export class ReferencesService {
+  public PROCESSORS_DATA: process[] = [];
+  public FEE_TYPE_DATA: Type[] = [];
+  public CHANNEL_TYPE_DATA: Type[] = [];
+  public GATE_TYPE_DATA: Type[] = [];
+  public OPERATION_TYPE_DATA: Type[] = [];
+  public PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
 
   constructor(private adapterInfo: AdapterInfoService, private ws: WebSocketService) {
   }
@@ -77,13 +64,6 @@ export class RateFactoryService {
         }
       });
     });
-    // return new Promise<Type[]>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetFeeType', {}).then(result => {
-    //     resolve(result.Result.Items);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
   }
 
   // Получить список типов операций
@@ -110,13 +90,6 @@ export class RateFactoryService {
         }
       });
     });
-    // return new Promise<Type[]>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetOperType', {}).then(result => {
-    //     resolve(result.Result.Items);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
   }
 
   // Получить список типов каналов
@@ -143,13 +116,6 @@ export class RateFactoryService {
         }
       });
     });
-    // return new Promise<Type[]>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetChannelType', {}).then(result => {
-    //     resolve(result.Result.Items);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
   }
 
   // Получить список шлюзов
@@ -176,13 +142,6 @@ export class RateFactoryService {
         }
       });
     });
-    // return new Promise<Type[]>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetGateType', {}).then(result => {
-    //     resolve(result.Result.Items);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
   }
 
   // Получить список платежных систем
@@ -209,13 +168,6 @@ export class RateFactoryService {
         }
       });
     });
-    // return new Promise<Type[]>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetPaymentSystemType', {}).then(result => {
-    //     resolve(result.Result.Items);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
   }
 
   // Получить список процессоров
@@ -242,40 +194,6 @@ export class RateFactoryService {
         }
       });
     });
-    // return new Promise<Processor[]>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('RateFactory', 'RateFactory.GetRateProcessor', {}).then(result => {
-    //     resolve(result.Result.Items);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
-    //         "Scheme": {
-    //           "Rate": {
-    //             "required": true,
-    //             "type": "number",
-    //             "description": "?????????? ??????"
-    //           },
-    //           "FixRate": {
-    //             "required": false,
-    //             "type": "number",
-    //             "description": "????????????? ??????"
-    //           },
-    //           "MinSum": {
-    //             "required": false,
-    //             "type": "amount_rub",
-    //             "description": "????????, ??????????? ?????"
-    //           },
-    //           "MaxSum": {
-    //             "required": false,
-    //             "type": "amount_rub",
-    //             "description": "????????, ???????????? ?????"
-    //           },
-    //           "FixSum": {
-    //             "required": false,
-    //             "type": "amount_rub",
-    //             "description": "????????, ????????????? ?????"
-    //           }
-    //         }
   }
 
   // Получить список доступных валют
