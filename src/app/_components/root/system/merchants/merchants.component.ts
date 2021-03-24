@@ -23,7 +23,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   @ViewChild('MerchantTree') tree: MatTree<any>;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private auth: AuthAdapterService) {
+  constructor(public app: AppService, public admin: AdminAreaService, private auth: AuthAdapterService, public authAdapter: AuthAdapterService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'merchants';
   }
