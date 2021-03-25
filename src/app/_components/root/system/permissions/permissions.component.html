@@ -1,5 +1,14 @@
 <div class="route-component">
-  <h1 class="component-title">System - Permissions</h1>
+  <div class="component-action">
+    <h1 class="component-title">System - Permissions</h1>
+    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Merchants...'"
+            mat-button
+            matTooltip="Auth Server Reset Cache"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>settings_backup_restore</mat-icon>
+      Reset Cache
+    </button>
+  </div>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search</mat-label>
@@ -132,6 +141,11 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
+            <button *ngIf="node['PermissionSettings']['ConfirmationRequired']" mat-icon-button [disableRipple]="true"
+                    matTooltip="Confirmation Required"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>contactless</mat-icon>
+            </button>
             <button (click)="$event.stopPropagation(); editPermission(node)" mat-icon-button
                     matTooltip="Edit Permission"
                     matTooltipClass="full-content-tooltip primary-tooltip">
@@ -208,6 +222,11 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
+            <button *ngIf="node['PermissionSettings']['ConfirmationRequired']" mat-icon-button [disableRipple]="true"
+                    matTooltip="Confirmation Required"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>contactless</mat-icon>
+            </button>
             <button (click)="$event.stopPropagation(); editPermission(node)" mat-icon-button
                     matTooltip="Edit Permission"
                     matTooltipClass="full-content-tooltip primary-tooltip">

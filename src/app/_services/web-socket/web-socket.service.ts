@@ -17,6 +17,7 @@ export enum MessageTypes {
   Error = 'Error',
   Ping = 'Ping',
   Pong = 'Pong',
+  ChangePassword = 'ChangePassword',
   RequireConfirm = 'RequireConfirm',
   ConfirmOperation = 'ConfirmOperation',
   CancelConfirmOperation = 'CancelConfirmOperation',
@@ -452,17 +453,9 @@ export class WebSocketService {
           // public string SessionId { get; set; }
           // public long AuthId { get; set; }
         }
-        // else if (data.Type === 'Response' && data.Payload.ResultCode === 'Error') {
-        //   if (data.Payload.Error.Code === 'ScriptError') {
-        //     this.app.say('warn', data.Payload.Error.Message,
-        //       100, undefined, undefined, 'OK');
-        //   } else {
-        //     this.app.log('Error', 'Произошла ошибка: ', data.Payload.Error);
-        //     this.app.say('warn', 'Error: ' + data.Payload.Error.Code + '; ' +
-        //       (data.Payload.Error.Message ? 'Message: ' + data.Payload.Error.Message : ''),
-        //       10, undefined, undefined, 'OK');
-        //   }
-        // }
+        if (data.Type === MessageTypes.RequireConfirm) {
+          this.ConfirmOperation(data);
+        }
         this.app.isLoaded = false;
       },
       error: (error: ErrorEvent) => {
@@ -502,6 +495,47 @@ export class WebSocketService {
           this.connection.next(false);
           this.app.log('warn', 'reconnecting failure');
         }
+      }
+    });
+  }
+
+  ConfirmOperation(data) {
+    const title = data.Payload.Type === 'Token' ? 'Your confirmation code from token ' + data.Payload.AdditionalData.TokenName : 'Your confirmation code send to ' + '+ * *** *** ' + data.Payload.AdditionalData.LastPhoneNumber;
+    const dialog = this.app.dialogue('InputRequest', 'contactless',
+      title, null, null,
+      {
+        width: '25%',
+        InputRequest: 'Confirmation code',
+        Submit: 'Submit'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const requireConfirm = this.message.subscribe(result => {
+          if (result.CorrelationId === data.CorrelationId) {
+            if (result.Type === MessageTypes.Error) {
+              this.ConfirmOperation(data);
+              requireConfirm.unsubscribe();
+            }
+          }
+        });
+        const ConfirmOperation = {} as Payload;
+        ConfirmOperation.CorrelationId = data.CorrelationId;
+        ConfirmOperation.TimeStamp = new Date().toJSON();
+        ConfirmOperation.Type = MessageTypes.ConfirmOperation;
+        ConfirmOperation.Payload = {
+          OperationCorrelationId: data.Payload.OperationCorrelationId,
+          ConfirmCode: dialog.componentInstance.InputRequestForm.get('InputRequest').value
+        };
+        this.sendMessage(ConfirmOperation, true);
+      } else {
+        const CancelConfirmOperation = {} as Payload;
+        CancelConfirmOperation.CorrelationId = data.CorrelationId;
+        CancelConfirmOperation.TimeStamp = new Date().toJSON();
+        CancelConfirmOperation.Type = MessageTypes.CancelConfirmOperation;
+        CancelConfirmOperation.Payload = {
+          OperationCorrelationId: data.Payload.OperationCorrelationId
+        };
+        this.sendMessage(CancelConfirmOperation, true);
       }
     });
   }
