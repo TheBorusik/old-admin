@@ -142,6 +142,15 @@ export interface Api {
   Json: string;
 }
 
+export interface Fraud {
+  Id: number;
+  Name: string;
+  Description: string;
+  MercId: number;
+  Settings: string;
+}
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -152,6 +161,7 @@ export class AdminAreaService {
   // public SYSTEM_USERS_DATA: Auth[] = [];
   // public SYSTEM_OPERATORS_DATA: Operator[] = [];
   public SYSTEM_TERMINALS_DATA: Terminal[] = [];
+  public SYSTEM_FRAUD_DATA: Fraud[] = [];
   public SYSTEM_ACCOUNTS_DATA: Account[] = [];
 
   public MerchantDetail: Merchant;
@@ -1415,6 +1425,114 @@ export class AdminAreaService {
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // endregion
+
+  // region ExternalServices
+
+  // Получить список фрод настроек
+  getScanFraudAll(): Promise<Fraud[]> {
+    const GetScanFraudGetAll = new Request();
+    GetScanFraudGetAll.CorrelationId = 'GetScanFraudAll_' + ((Math.random() * (999)).toString());
+    GetScanFraudGetAll.Payload.Type = 'ExternalServices.ScanFraud.GetAll';
+    GetScanFraudGetAll.Payload.Payload = {};
+    this.ws.sendMessage(GetScanFraudGetAll, true);
+    return new Promise<Fraud[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetScanFraudGetAll.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.ScanFrauds);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить список доступных мерчанту фрод настроек
+  getScanFraudGetByMerchant(MercId: number): Promise<Fraud[]> {
+    const GetScanFraudGetByMerchant = new Request();
+    GetScanFraudGetByMerchant.CorrelationId = 'GetScanFraudByMerchant_' + ((Math.random() * (999)).toString());
+    GetScanFraudGetByMerchant.Payload.Type = 'ExternalServices.ScanFraud.GetByMerchant';
+    GetScanFraudGetByMerchant.Payload.Payload = {MercId};
+    this.ws.sendMessage(GetScanFraudGetByMerchant, true);
+    return new Promise<Fraud[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetScanFraudGetByMerchant.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.ScanFrauds);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Добавить фрод настройку
+  addScanFraud(Fraud): Promise<Fraud> {
+    const AddScanFraud = new Request();
+    AddScanFraud.CorrelationId = 'AddScanFraud_' + ((Math.random() * (999)).toString());
+    AddScanFraud.Payload.Type = 'ExternalServices.ScanFraud.Add';
+    AddScanFraud.Payload.Payload = Fraud;
+    this.ws.sendMessage(AddScanFraud, true);
+    return new Promise<Fraud>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddScanFraud.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.ScanFraud);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Обновить фрод настройку
+  updateScanFraud(Fraud: Fraud): Promise<Fraud> {
+    const UpdateScanFraud = new Request();
+    UpdateScanFraud.CorrelationId = 'UpdateScanFraud_' + ((Math.random() * (999)).toString());
+    UpdateScanFraud.Payload.Type = 'ExternalServices.ScanFraud.Update';
+    UpdateScanFraud.Payload.Payload = {ScanFraud: Fraud};
+    this.ws.sendMessage(UpdateScanFraud, true);
+    return new Promise<Fraud>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === UpdateScanFraud.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.ScanFraud);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
           }
           sub.unsubscribe();
         }

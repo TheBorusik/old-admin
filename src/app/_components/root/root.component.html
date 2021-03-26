@@ -13,7 +13,7 @@
      || app.MenuActiveItem === 'merchants' || app.MenuActiveItem === 'users' || app.MenuActiveItem === 'operators'
      || app.MenuActiveItem === 'terminals'
           ? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 315px; height: auto">
+         style="max-height: 360px; height: auto">
       <button (click)="navigation('/home/system/adapters', 'system', 'adapters')"
               [class.active]="app.MenuActiveItem === 'adapters'" color="accent"
               mat-flat-button>
@@ -49,6 +49,14 @@
       <!--        <mat-icon>groups</mat-icon>-->
       <!--        <span *ngIf="!app.collapsedMenu">Operators</span>-->
       <!--      </button>-->
+
+      <button (click)="navigation('/home/system/fraud', 'system', 'fraud')"
+              [class.active]="app.MenuActiveItem === 'fraud'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'fraud'" class="marker"></span>
+        <mat-icon>security</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Fraud Monitoring</span>
+      </button>
       <button (click)="navigation('/home/system/accounts', 'system', 'accounts')"
               [class.active]="app.MenuActiveItem === 'accounts'" color="accent"
               mat-flat-button>

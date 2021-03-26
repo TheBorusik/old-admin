@@ -68,6 +68,7 @@ import {PermissionsComponent} from './_components/root/system/permissions/permis
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/system/accounts/accounts.component';
 import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
+import { FraudComponent } from './_components/root/system/fraud/fraud.component';
 
 @NgModule({
   declarations: [
@@ -104,7 +105,8 @@ import {ApiConfigureComponent} from './_components/root/system/api-configure/api
     PermissionsComponent,
     RolesComponent,
     AccountsComponent,
-    ApiConfigureComponent
+    ApiConfigureComponent,
+    FraudComponent
   ],
   imports: [
     BrowserModule,

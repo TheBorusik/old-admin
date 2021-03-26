@@ -497,6 +497,81 @@
   </div>
 </form>
 
+<form *ngIf="type === 'Fraud'" [formGroup]="Fraud" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <label for="FraudName"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             id="FraudName"
+             matInput>
+      <mat-error *ngIf="Fraud.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Fraud.get('Name').hasError('invalid')">
+        {{Fraud.get('Name').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Description</mat-label>
+      <label for="FraudDescription"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Description"
+             formControlName="Description"
+             id="FraudDescription"
+             matInput>
+      <mat-error *ngIf="Fraud.get('Description').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Fraud.get('Description').hasError('invalid')">
+        {{Fraud.get('Description').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Merchant ID</mat-label>
+    <mat-select formControlName="MercId" id="FraudMercId">
+      <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.MercId">{{Merchant.MercId}}
+        - {{Merchant.Name}}</mat-option>
+    </mat-select>
+    <mat-error *ngIf="Fraud.get('MercId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="Fraud.get('MercId').hasError('invalid')">
+      {{Fraud.get('MercId').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <span class="code-title">
+        Settings:
+      </span>
+  <div class="code-mirror" style="height: 150px">
+    <ngx-monaco-editor [(ngModel)]="Setting"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <form *ngIf="type === 'Account'" [formGroup]="Account" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -1508,7 +1583,11 @@
            class="box"
            id="{{item.TerminalAccessId}}"
            matTooltipPosition="after">
-        <span>{{item.TerminalAccessId}} - {{item.Name}}</span>
+        <span style="margin: 0 10px; width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltip="{{item.TerminalAccessId}} - {{item.Name}}">
+          {{item.TerminalAccessId}} - {{item.Name}}
+        </span>
         <span class="delimiter"></span>
         <form style="font-size: 10px; height: 46px; margin: 0 5px;">
           <mat-form-field appearance="outline" class="field"
@@ -1518,6 +1597,17 @@
                         [ngModelOptions]="{standalone: true}">
               <mat-option *ngFor="let account of AccountsAccess" [disabled]="!account.Enabled"
                           [value]="account.Account">{{account.Name}}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </form>
+        <form style="font-size: 10px; height: 46px; margin: 0 5px;">
+          <mat-form-field appearance="outline" class="field"
+                          color="accent">
+            <mat-label>Fraud setting</mat-label>
+            <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['FraudSettingId']"
+                        [ngModelOptions]="{standalone: true}">
+              <mat-option *ngFor="let fraud of Frauds"
+                          [value]="fraud.Id">{{fraud.Name}}: {{fraud.Id}}</mat-option>
             </mat-select>
           </mat-form-field>
         </form>

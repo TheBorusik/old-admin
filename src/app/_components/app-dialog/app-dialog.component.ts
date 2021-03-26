@@ -7,7 +7,7 @@ import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {Account, AdminAreaService, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {Account, AdminAreaService, Fraud, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
 
 @Component({
@@ -27,6 +27,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   InputRequestTow: FormGroup;
   Permission: FormGroup;
   Merchant: FormGroup;
+  Fraud: FormGroup;
   Terminal: FormGroup;
   Account: FormGroup;
   Settings: FormGroup;
@@ -70,6 +71,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AllTerminals: Terminal[] = [];
   AvailableTerminals: Terminal[] = [];
   TerminalsAccess: Terminal[] = [];
+  Frauds: Fraud[] = [];
 
   monacoOption = {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -128,6 +130,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           DirectorSurname: [''],
           Phone: ['', Validators.required],
           Email: ['', Validators.required],
+        });
+        break;
+      }
+      case 'Fraud': {
+        this.Fraud = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Description: [''],
+          MercId: ['', Validators.required]
         });
         break;
       }
@@ -233,6 +243,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         };
         break;
       }
+      case 'Fraud': {
+        // this.Setting.codeMirror.setValue('{}');
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: false,
+        };
+        break;
+      }
       case 'User': {
         // this.AdditionalData.codeMirror.setValue('{}');
         break;
@@ -306,6 +325,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Merchant': {
         if (!this.Merchant.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Fraud': {
+        if (!this.Fraud.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

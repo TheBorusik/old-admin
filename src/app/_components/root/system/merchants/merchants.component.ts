@@ -177,30 +177,33 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
               return -1;
             }
           });
-          const dialog = this.app.dialogue('TerminalAccess', 'engineering',
-            'Terminal Access', 'Merchant ID: ' + Merchant.MercId, null, {
-              edit: false,
-              width: '60%',
-              height: '80%',
-              disableClose: false,
-              Submit: 'Confirm',
-              MerchantId: Merchant.MercId
-            });
-          dialog.afterOpened().subscribe(() => {
-            let availableTerminals = [];
-            Object.assign(availableTerminals, allTerminals);
-            terminalAccess.forEach(access => {
-              availableTerminals.forEach((terminal, i) => {
-                if (terminal.TerminalId === access.TerminalId) {
-                  access['OriginalEnabled'] = terminal.Enabled;
-                  availableTerminals.splice(i, 1);
-                }
+          this.admin.getScanFraudGetByMerchant(Merchant.MercId).then(frauds => {
+            const dialog = this.app.dialogue('TerminalAccess', 'engineering',
+              'Terminal Access', 'Merchant ID: ' + Merchant.MercId, null, {
+                edit: false,
+                width: '60%',
+                height: '80%',
+                disableClose: false,
+                Submit: 'Confirm',
+                MerchantId: Merchant.MercId
               });
+            dialog.afterOpened().subscribe(() => {
+              let availableTerminals = [];
+              Object.assign(availableTerminals, allTerminals);
+              terminalAccess.forEach(access => {
+                availableTerminals.forEach((terminal, i) => {
+                  if (terminal.TerminalId === access.TerminalId) {
+                    access['OriginalEnabled'] = terminal.Enabled;
+                    availableTerminals.splice(i, 1);
+                  }
+                });
+              });
+              dialog.componentInstance.AllTerminals = allTerminals;
+              dialog.componentInstance.AvailableTerminals = availableTerminals;
+              dialog.componentInstance.TerminalsAccess = terminalAccess;
+              dialog.componentInstance.AccountsAccess = accountAccess;
+              dialog.componentInstance.Frauds = frauds;
             });
-            dialog.componentInstance.AllTerminals = allTerminals;
-            dialog.componentInstance.AvailableTerminals = availableTerminals;
-            dialog.componentInstance.TerminalsAccess = terminalAccess;
-            dialog.componentInstance.AccountsAccess = accountAccess;
           });
         });
       });
