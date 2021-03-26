@@ -396,7 +396,7 @@ export class WebSocketService {
         if (data.Type !== 'Ping' && data.Type !== 'Pong') {
           this.app.log('res', 'RESPONSE:', data);
         }
-        if (data.Type === 'Error') {
+        if (data.Type === MessageTypes.Error) {
           switch (data.Payload.Code) {
             case 'SessionAlreadyAnonymous': {
               this.app.clearSession();
@@ -437,6 +437,36 @@ export class WebSocketService {
                 10, undefined, undefined, 'OK');
               break;
             }
+            case '2faNotConfigured': {
+              this.app.say('warn', 'Two Factor Authentication: Not Configured',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faOperationNotFound': {
+              this.app.say('warn', 'Two Factor Authentication: Operation Not Found',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faRenewNotAvailable': {
+              this.app.say('warn', 'Two Factor Authentication: Renew Not Available',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faOperationCanceled': {
+              this.app.say('warn', 'Two Factor Authentication: Operation Canceled',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faError': {
+              this.app.say('warn', 'Two Factor Authentication: Error',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faConfirmationCodeIsInvalid': {
+              this.app.say('warn', 'Two Factor Authentication: Confirmation Code Is Invalid',
+                10, undefined, undefined, 'OK');
+              break;
+            }
             default: {
               this.app.log('Error', 'Произошла ошибка: ', data.Payload);
               this.app.say('warn', 'Error: ' + data.Payload.Code + ' ' + data.Payload.Message,
@@ -445,10 +475,10 @@ export class WebSocketService {
             }
           }
         }
-        if (data.Type === 'Ping') {
+        if (data.Type === MessageTypes.Ping) {
           this.pong();
         }
-        if (data.Type === 'Pong') {
+        if (data.Type ===  MessageTypes.Pong) {
           // public DateTime Timestamp { get; set; }
           // public string SessionId { get; set; }
           // public long AuthId { get; set; }
@@ -500,11 +530,13 @@ export class WebSocketService {
   }
 
   ConfirmOperation(data) {
-    const title = data.Payload.Type === 'Token' ? 'Your confirmation code from token ' + data.Payload.AdditionalData.TokenName : 'Your confirmation code send to ' + '+ * *** *** ' + data.Payload.AdditionalData.LastPhoneNumber;
+    const title = data.Payload.Type ===
+    'Token' ? 'Your confirmation code from token ' + data.Payload.AdditionalData.TokenName :
+      'Your confirmation code send to ' + '+ * *** *** ' + data.Payload.AdditionalData.LastPhoneNumber;
     const dialog = this.app.dialogue('InputRequest', 'contactless',
       title, null, null,
       {
-        width: '25%',
+        width: '20%',
         InputRequest: 'Confirmation code',
         Submit: 'Submit'
       });
