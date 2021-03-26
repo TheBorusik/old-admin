@@ -141,7 +141,7 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
-            <button *ngIf="node['PermissionSettings']['ConfirmationRequired']" mat-icon-button [disableRipple]="true"
+            <button *ngIf="node['PermissionSettings']['ConfirmationRequired']" [disableRipple]="true" mat-icon-button
                     matTooltip="Confirmation Required"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>contactless</mat-icon>
@@ -222,7 +222,7 @@
           <span *ngIf="node['Description']">({{node['Description']}})</span>
           <span class="delimiter"></span>
           <div class="node-action">
-            <button *ngIf="node['PermissionSettings']['ConfirmationRequired']" mat-icon-button [disableRipple]="true"
+            <button *ngIf="node['PermissionSettings']['ConfirmationRequired']" [disableRipple]="true" mat-icon-button
                     matTooltip="Confirmation Required"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>contactless</mat-icon>

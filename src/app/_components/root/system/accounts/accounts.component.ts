@@ -59,7 +59,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
 
   addAccount(Account?) {
     this.admin.getMerchants().then(Merchants => {
-    this.references.getCurrencies().then(Currencies => {
+      this.references.getCurrencies().then(Currencies => {
         const dialog = this.app.dialogue('Account', 'add_circle',
           'Create Account', null, null, {
             edit: false,

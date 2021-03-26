@@ -17,7 +17,7 @@ export enum MessageTypes {
   Error = 'Error',
   Ping = 'Ping',
   Pong = 'Pong',
-  ChangePassword = 'ChangePassword',
+  // ChangePassword = 'ChangePassword',
   RequireConfirm = 'RequireConfirm',
   ConfirmOperation = 'ConfirmOperation',
   CancelConfirmOperation = 'CancelConfirmOperation',
@@ -346,13 +346,47 @@ export class WebSocketService {
     this.sendMessage(PongMessage, false);
   }
 
-  changePassword() {
-    // ChangePassword
-    // public class ChangePasswordMessage
-    //     {
-    //         public string CurrentPassword { get; set; }
-    //         public string NewPassword { get; set; }
-    //     }
+  ConfirmOperation(data) {
+    const title = data.Payload.Type ===
+    'Token' ? 'Your confirmation code from token ' + data.Payload.AdditionalData.TokenName :
+      'Your confirmation code send to ' + '+ * *** *** ' + data.Payload.AdditionalData.LastPhoneNumber;
+    const dialog = this.app.dialogue('InputRequest', 'contactless',
+      title, null, null,
+      {
+        width: '20%',
+        InputRequest: 'Confirmation code',
+        Submit: 'Submit'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const requireConfirm = this.message.subscribe(result => {
+          if (result.CorrelationId === data.CorrelationId) {
+            if (result.Type === MessageTypes.Error) {
+              this.ConfirmOperation(data);
+              requireConfirm.unsubscribe();
+            }
+          }
+        });
+        const ConfirmOperation = {} as Payload;
+        ConfirmOperation.CorrelationId = data.CorrelationId;
+        ConfirmOperation.TimeStamp = new Date().toJSON();
+        ConfirmOperation.Type = MessageTypes.ConfirmOperation;
+        ConfirmOperation.Payload = {
+          OperationCorrelationId: data.Payload.OperationCorrelationId,
+          ConfirmCode: dialog.componentInstance.InputRequestForm.get('InputRequest').value
+        };
+        this.sendMessage(ConfirmOperation, true);
+      } else {
+        const CancelConfirmOperation = {} as Payload;
+        CancelConfirmOperation.CorrelationId = data.CorrelationId;
+        CancelConfirmOperation.TimeStamp = new Date().toJSON();
+        CancelConfirmOperation.Type = MessageTypes.CancelConfirmOperation;
+        CancelConfirmOperation.Payload = {
+          OperationCorrelationId: data.Payload.OperationCorrelationId
+        };
+        this.sendMessage(CancelConfirmOperation, true);
+      }
+    });
   }
 
   private init() {
@@ -478,7 +512,7 @@ export class WebSocketService {
         if (data.Type === MessageTypes.Ping) {
           this.pong();
         }
-        if (data.Type ===  MessageTypes.Pong) {
+        if (data.Type === MessageTypes.Pong) {
           // public DateTime Timestamp { get; set; }
           // public string SessionId { get; set; }
           // public long AuthId { get; set; }
@@ -525,49 +559,6 @@ export class WebSocketService {
           this.connection.next(false);
           this.app.log('warn', 'reconnecting failure');
         }
-      }
-    });
-  }
-
-  ConfirmOperation(data) {
-    const title = data.Payload.Type ===
-    'Token' ? 'Your confirmation code from token ' + data.Payload.AdditionalData.TokenName :
-      'Your confirmation code send to ' + '+ * *** *** ' + data.Payload.AdditionalData.LastPhoneNumber;
-    const dialog = this.app.dialogue('InputRequest', 'contactless',
-      title, null, null,
-      {
-        width: '20%',
-        InputRequest: 'Confirmation code',
-        Submit: 'Submit'
-      });
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        const requireConfirm = this.message.subscribe(result => {
-          if (result.CorrelationId === data.CorrelationId) {
-            if (result.Type === MessageTypes.Error) {
-              this.ConfirmOperation(data);
-              requireConfirm.unsubscribe();
-            }
-          }
-        });
-        const ConfirmOperation = {} as Payload;
-        ConfirmOperation.CorrelationId = data.CorrelationId;
-        ConfirmOperation.TimeStamp = new Date().toJSON();
-        ConfirmOperation.Type = MessageTypes.ConfirmOperation;
-        ConfirmOperation.Payload = {
-          OperationCorrelationId: data.Payload.OperationCorrelationId,
-          ConfirmCode: dialog.componentInstance.InputRequestForm.get('InputRequest').value
-        };
-        this.sendMessage(ConfirmOperation, true);
-      } else {
-        const CancelConfirmOperation = {} as Payload;
-        CancelConfirmOperation.CorrelationId = data.CorrelationId;
-        CancelConfirmOperation.TimeStamp = new Date().toJSON();
-        CancelConfirmOperation.Type = MessageTypes.CancelConfirmOperation;
-        CancelConfirmOperation.Payload = {
-          OperationCorrelationId: data.Payload.OperationCorrelationId
-        };
-        this.sendMessage(CancelConfirmOperation, true);
       }
     });
   }
