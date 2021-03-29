@@ -324,7 +324,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         }
       });
       let count = this.processFilterFormGroup.get('Count').value;
-      console.log(count);
+      // console.log(count);
       this.getProcesses(this.wfm.viewerSelectTab, false, count);
     }
   }

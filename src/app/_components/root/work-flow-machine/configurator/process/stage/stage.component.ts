@@ -234,33 +234,6 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
       if (command.Name === event.option.value) {
         if (!this.wfm.Stage['MakeCommandPayloadScript']) {
           const commandScript = JSON.parse(command.Json);
-          // const commandScript = {
-          //   ProcessName: "String",
-          //   Version: "String",
-          //   SaveCompleted: "Boolean",
-          //   SaveManual: "Boolean",
-          //   InitObject: {
-          //     test: '',
-          //     InitCommand: {
-          //       Extid: "fdsf",
-          //       CardInfo: {
-          //         Number: 1,
-          //         object: {
-          //           test: 1,
-          //           object: {
-          //             test: 1,
-          //             object: {
-          //               test: 1,
-          //               object: {
-          //                 test: 1
-          //               }
-          //             }
-          //           }
-          //         }
-          //       }
-          //     }
-          //   }
-          // };
           let script = '';
           Object.keys(commandScript).forEach(key => {
             if (typeof commandScript[key] === 'object') {

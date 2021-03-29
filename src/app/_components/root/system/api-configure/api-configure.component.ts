@@ -52,7 +52,7 @@ export class ApiConfigureComponent implements OnInit, AfterViewInit {
 
   updateApi(Api: Api, FailJson?: string) {
     // console.log(Api);
-    console.log(FailJson);
+    // console.log(FailJson);
     const title = 'Update Api Configure ' + Api.Id;
     const dialog = this.app.dialogue('EditCodeMirror', 'border_color',
       title, 'Json', null, {

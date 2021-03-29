@@ -1407,7 +1407,7 @@ export class WfmService {
               Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp).toLocaleString();
               let NextStage = Result.ProcessInfo.StartupStageIndex;
               Result.ProcessInfo.Stages.forEach((stage: StageData) => {
-                console.log(NextStage);
+                // console.log(NextStage);
                 if (!stage.Elapsed) {
                   let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
                   stage.Elapsed = this.elapse(elapsed);
@@ -1465,9 +1465,9 @@ export class WfmService {
               if (older.Childes.length > 0) {
                 Stages.unshift(older);
               }
-              console.log(older);
-              console.log(old);
-              console.log(Stages);
+              // console.log(older);
+              // console.log(old);
+              // console.log(Stages);
               Result.ProcessInfo.Stages = Stages;
               resolve(Result.ProcessInfo);
             } else {

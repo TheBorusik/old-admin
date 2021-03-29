@@ -283,7 +283,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     this.selection.selected.forEach(permission => {
       this.PermissionIds.push(permission.PermissionId);
     });
-    console.log(this.PermissionIds);
+    // console.log(this.PermissionIds);
   }
 
   // Копирование в буфер
@@ -466,7 +466,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       const id = Number(event.item.element.nativeElement.id);
       this.AvailableRoles.forEach((item, i) => {
         if (item.RoleId === id) {
-          console.log(id);
+          // console.log(id);
           this.auth.addRolesToAuthId(this.additional['AuthId'], [id]).then(() => {
             this.ActiveRoles.push(item);
             this.ActiveRoles.sort((a, b) => {
@@ -515,7 +515,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       const id = Number(event.item.element.nativeElement.id);
       this.AvailablePermissions.forEach((item, i) => {
         if (item.PermissionId === id) {
-          console.log(id);
+          // console.log(id);
           this.auth.assignPermissionsToAuthId(this.additional['AuthId'], [id]).then(() => {
             this.ActivePermissions.push(item);
             this.ActivePermissions.sort((a, b) => {

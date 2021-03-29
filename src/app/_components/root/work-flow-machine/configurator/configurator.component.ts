@@ -32,6 +32,8 @@ export class ConfiguratorComponent implements OnInit {
 
   PreviewProcesses = new Array<Process>();
 
+  Names: string[];
+
   constructor(public app: AppService, public wfm: WfmService) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
@@ -61,6 +63,7 @@ export class ConfiguratorComponent implements OnInit {
     this.wfm.getWfmProcesses().then((result: Process[]) => {
       this.wfm.PROCESSES_DATA = result;
       this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
+      this.Names = new Array<string>();
       this.message = null;
       this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA).then(resolve => {
         this.treeSource.data = resolve;
@@ -70,7 +73,7 @@ export class ConfiguratorComponent implements OnInit {
         this.ViewList = result ? result : 'false';
       });
     }).catch(reject => {
-      console.log(reject);
+      // console.log(reject);
       this.message = 'Error: ' + reject;
     });
   }
@@ -269,8 +272,22 @@ export class ConfiguratorComponent implements OnInit {
     });
   }
 
-  ExportProcesses() {
-    const dialog = this.app.dialogue('ExportProcesses', 'archive', 'Export Processes', null, null, null);
+  selectProcess(event, Process: string) {
+    if (event.checked) {
+      this.Names.push(Process);
+    } else {
+      this.Names.forEach((Name, i) => {
+        if (Process === Name) {
+          this.Names.splice(i, 1);
+        }
+      });
+    }
+  }
+
+  exportProcesses(Names?: string[]) {
+    console.log(Names);
+    const dialog = this.app.dialogue('ExportProcesses', this.Names.length > 0 ? 'library_add_check' : 'archive',
+      this.Names.length > 0  ? 'Export Selected Processes' : 'Export Processes', null, null, {Names});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         let OnlyDefault = dialog.componentInstance.ExportProcesses.get('OnlyDefault').value;
@@ -279,7 +296,7 @@ export class ConfiguratorComponent implements OnInit {
           const timeZone = -LastModifyTimeStamp.getTimezoneOffset() / 60;
           LastModifyTimeStamp = new Date(LastModifyTimeStamp.getFullYear(), LastModifyTimeStamp.getMonth(), LastModifyTimeStamp.getDate(), timeZone).toJSON();
         }
-        this.wfm.ExportProcesses(OnlyDefault, LastModifyTimeStamp);
+        this.wfm.ExportProcesses(OnlyDefault, LastModifyTimeStamp, Names);
       }
     });
   }
@@ -288,7 +305,7 @@ export class ConfiguratorComponent implements OnInit {
     document.getElementById('upload-file').click();
   }
 
-  ImportProcesses(event) {
+  importProcesses(event) {
     this.wfm.ImportProcesses(event).then(() => {
       this.getProcesses();
     });

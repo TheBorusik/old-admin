@@ -37,11 +37,17 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
-    <button (click)="ExportProcesses()" [disabled]="message === 'Getting Processes...'"
+    <button *ngIf="Names.length <= 0" (click)="exportProcesses()" [disabled]="message === 'Getting Processes...'"
             mat-button
             matTooltip="Export Processes"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>archive</mat-icon>
+    </button>
+    <button *ngIf="Names.length > 0" (click)="exportProcesses(Names)" [disabled]="message === 'Getting Processes...'"
+            mat-button
+            matTooltip="Export Selected Processes"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>library_add_check</mat-icon>
     </button>
     <div class="upload-file">
       <button (click)="uploadFile()" [disabled]="message === 'Getting Processes...'"
@@ -50,7 +56,7 @@
               matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon>unarchive</mat-icon>
       </button>
-      <input (change)="ImportProcesses($event)"
+      <input (change)="importProcesses($event)"
              accept=".wpf" hidden="hidden" id="upload-file" type="file"/>
     </div>
     <span class="delimiter"></span>
@@ -159,7 +165,11 @@
       <mat-tree [dataSource]="treeSource" [treeControl]="treeControl" class="process-tree">
         <mat-tree-node *matTreeNodeDef="let nodes" class="tree-node">
           <li *ngIf="nodes['Process']" class="mat-tree-node">
-            <mat-icon class="mat-tree-toggle" style="padding-left: 10px">memory</mat-icon>
+            <!--            <mat-icon class="mat-tree-toggle" style="padding-left: 10px">memory</mat-icon>-->
+            <mat-checkbox class="mat-tree-toggle" style="padding-left: 12px"
+                          matTooltip="Select Process To Export"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          (change)="selectProcess($event, nodes['Process']['Name'])"></mat-checkbox>
             <mat-expansion-panel [(expanded)]="nodes['Process']['Expanded']">
               <button class="mat-tree-toggle" mat-icon-button
                       matTreeNodeToggle>
