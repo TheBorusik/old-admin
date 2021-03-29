@@ -18,7 +18,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
-    this.app.MenuActive = 'system';
+    this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'terminals';
   }
 
@@ -26,7 +26,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/system/terminals');
+    this.app.navigate('home/gateway/terminals');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getTerminals();

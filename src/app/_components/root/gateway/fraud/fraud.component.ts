@@ -17,7 +17,7 @@ export class FraudComponent implements OnInit {
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService) {
-    this.app.MenuActive = 'system';
+    this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'fraud';
   }
 
@@ -25,7 +25,7 @@ export class FraudComponent implements OnInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/system/fraud');
+    this.app.navigate('home/gateway/fraud');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getFrauds();

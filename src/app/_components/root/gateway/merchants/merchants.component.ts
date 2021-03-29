@@ -24,7 +24,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   @ViewChild('MerchantTree') tree: MatTree<any>;
 
   constructor(public app: AppService, public admin: AdminAreaService, private auth: AuthAdapterService, public authAdapter: AuthAdapterService) {
-    this.app.MenuActive = 'system';
+    this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'merchants';
   }
 
@@ -42,7 +42,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/system/merchants');
+    this.app.navigate('home/gateway/merchants');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getMerchantsTree();

@@ -52,10 +52,10 @@ import {MatTreeModule} from '@angular/material/tree';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatNativeDateModule, MatRippleModule} from '@angular/material/core';
 import {MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
-import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
+import {MerchantsComponent} from './_components/root/gateway/merchants/merchants.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
 import {OperatorsComponent} from './_components/root/system/operators/operators.component';
-import {TerminalsComponent} from './_components/root/system/terminals/terminals.component';
+import {TerminalsComponent} from './_components/root/gateway/terminals/terminals.component';
 import {References} from './_components/root/references/references.component';
 import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
 import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
@@ -66,9 +66,10 @@ import {RateConfigureComponent} from './_components/root/references/rate-configu
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
-import {AccountsComponent} from './_components/root/system/accounts/accounts.component';
+import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
 import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
-import { FraudComponent } from './_components/root/system/fraud/fraud.component';
+import { FraudComponent } from './_components/root/gateway/fraud/fraud.component';
+import { GatewayComponent } from './_components/root/gateway/gateway.component';
 
 @NgModule({
   declarations: [
@@ -106,7 +107,8 @@ import { FraudComponent } from './_components/root/system/fraud/fraud.component'
     RolesComponent,
     AccountsComponent,
     ApiConfigureComponent,
-    FraudComponent
+    FraudComponent,
+    GatewayComponent
   ],
   imports: [
     BrowserModule,

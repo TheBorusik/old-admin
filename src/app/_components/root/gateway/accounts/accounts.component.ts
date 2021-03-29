@@ -19,7 +19,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
-    this.app.MenuActive = 'system';
+    this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'accounts';
   }
 
@@ -27,7 +27,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/system/accounts');
+    this.app.navigate('home/gateway/accounts');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getAccounts();

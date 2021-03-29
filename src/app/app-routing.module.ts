@@ -15,8 +15,8 @@ import {ErrorsComponent} from './_components/root/system/errors/errors.component
 import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
 import {SystemComponent} from './_components/root/system/system.component';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
-import {MerchantsComponent} from './_components/root/system/merchants/merchants.component';
-import {TerminalsComponent} from './_components/root/system/terminals/terminals.component';
+import {MerchantsComponent} from './_components/root/gateway/merchants/merchants.component';
+import {TerminalsComponent} from './_components/root/gateway/terminals/terminals.component';
 import {References} from './_components/root/references/references.component';
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
 import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
@@ -26,9 +26,10 @@ import {OperationTypesComponent} from './_components/root/references/operation-t
 import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
-import {AccountsComponent} from './_components/root/system/accounts/accounts.component';
+import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
 import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
-import {FraudComponent} from './_components/root/system/fraud/fraud.component';
+import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
+import {GatewayComponent} from './_components/root/gateway/gateway.component';
 // endregion
 
 const routes: Routes = [
@@ -51,6 +52,20 @@ const routes: Routes = [
             path: 'errors', component: ErrorsComponent,
           },
           {
+            path: 'api_config', component: ApiConfigureComponent,
+          },
+          {
+            path: 'permissions', component: PermissionsComponent,
+          },
+          {
+            path: 'roles', component: RolesComponent,
+          },
+        ]
+      },
+      {
+        path: 'gateway', component: GatewayComponent,
+        children: [
+          {
             path: 'merchants', component: MerchantsComponent,
           },
           {
@@ -61,15 +76,6 @@ const routes: Routes = [
           },
           {
             path: 'terminals', component: TerminalsComponent,
-          },
-          {
-            path: 'api_config', component: ApiConfigureComponent,
-          },
-          {
-            path: 'permissions', component: PermissionsComponent,
-          },
-          {
-            path: 'roles', component: RolesComponent,
           },
         ]
       },

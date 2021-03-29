@@ -1,6 +1,6 @@
 <div class="route-component">
   <div class="component-action">
-    <h1 class="component-title">System - Merchants</h1>
+    <h1 class="component-title">Payment Gateway - Merchants</h1>
     <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Merchants...'"
             mat-button
             matTooltip="Auth Server Reset Cache"
@@ -35,7 +35,7 @@
             [disabled]="treeDataSource.data.length <= 0 || message === 'Getting Merchants...'"
             class="export-button"
             mat-button>
-      <img alt="" src="assets/icons/export.svg">
+      <img alt="" src="../../../../../assets/icons/export.svg">
       Export data
     </button>
   </div>
