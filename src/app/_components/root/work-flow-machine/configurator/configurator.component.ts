@@ -32,7 +32,7 @@ export class ConfiguratorComponent implements OnInit {
 
   PreviewProcesses = new Array<Process>();
 
-  Names: string[];
+  Names: string[] = [];
 
   constructor(public app: AppService, public wfm: WfmService) {
     this.app.MenuActive = 'wfm';
