@@ -269,6 +269,31 @@ export class ConfiguratorComponent implements OnInit {
     });
   }
 
+  ExportProcesses() {
+    const dialog = this.app.dialogue('ExportProcesses', 'archive', 'Export Processes', null, null, null);
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        let OnlyDefault = dialog.componentInstance.ExportProcesses.get('OnlyDefault').value;
+        let LastModifyTimeStamp = dialog.componentInstance.ExportProcesses.get('LastModifyTimeStamp').value;
+        if (LastModifyTimeStamp) {
+          const timeZone = -LastModifyTimeStamp.getTimezoneOffset() / 60;
+          LastModifyTimeStamp = new Date(LastModifyTimeStamp.getFullYear(), LastModifyTimeStamp.getMonth(), LastModifyTimeStamp.getDate(), timeZone).toJSON();
+        }
+        this.wfm.ExportProcesses(OnlyDefault, LastModifyTimeStamp);
+      }
+    });
+  }
+
+  uploadFile() {
+    document.getElementById('upload-file').click();
+  }
+
+  ImportProcesses(event) {
+    this.wfm.ImportProcesses(event).then(() => {
+      this.getProcesses();
+    });
+  }
+
   dataUpdate() {
     this.wfm.PROCESSES_DATA.sort((a, b) => {
       if (a.Name > b.Name) {

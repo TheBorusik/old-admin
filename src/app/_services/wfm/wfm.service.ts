@@ -687,39 +687,63 @@ export class WfmService {
     });
   }
 
-  // Экспортировать версию процесса, читаем конфигурацию из БД и формируем данные экспорта (Base64 string)
-  //
-  //     [SalExternalMethod("Wfm.ExportProcessVersion")]
-  //     public class ExportProcessVersionCommand : IHaveResult<ExportProcessVersionResult>
-  //     {
-  //         [Required] public string Name { get; set; }
-  //         [Required] public string Version { get; set; }
-  //     }
-  //
-  //     public class ExportProcessVersionResult : ICommandResult
-  //     {
-  //         public string B64Data { get; set; }
-  //     }
+  // Экспортировать процессы
+  ExportProcesses(OnlyDefault?: boolean, LastModifyTimeStamp?: string, Names?: string[]) {
+    const ExportProcesses = new Request();
+    ExportProcesses.CorrelationId = 'ExportProcesses_' + ((Math.random() * (999)).toString());
+    ExportProcesses.Payload.Type = 'WFM.ExportProcesses';
+    ExportProcesses.Payload.Payload = {
+      Names: Names ? Names : null,
+      LastModifyTimeStamp: LastModifyTimeStamp ? LastModifyTimeStamp : null,
+      OnlyDefault: OnlyDefault ? OnlyDefault : null,
+    };
+    this.ws.sendMessage(ExportProcesses, true);
+    const sub = this.ws.message.subscribe(result => {
+      if (result.CorrelationId === ExportProcesses.CorrelationId) {
+        if (result.Type === 'Response') {
+          const {Payload: {Result, ResultCode}} = result;
+          if (ResultCode === 'Success') {
+            const Mime = 'application/octet-stream';
+            const a = document.createElement('a');
+            a.href = 'data:' + Mime + ';base64,' + Result['B64Data'];
+            a.download = 'Export Processes from ' + new Date(result.TimeStamp).toLocaleString() + '.wpf';
+            a.click();
+          }
+        }
+        sub.unsubscribe();
+      }
+    });
+  }
 
-  // Импортировать версию процесса, из dump данных формируем конфигурацию и пишем ее в базу
-  //
-  //     [SalExternalMethod("Wfm.ImportProcessVersion")]
-  //     public class ImportProcessVersionCommand : IHaveResult<ImportProcessVersionResult>
-  //     {
-  //         [Required] public string B64Data { get; set; }
-  //     }
-  //
-  //     public class ImportProcessVersionResult : ICommandResult
-  //     {
-  //         public string Name { get; set; }
-  //         public string Version { get; set; }
-  //         public bool Locked { get; set; }
-  //         public bool Enable { get; set; }
-  //         public int MaxPriority { get; set; }
-  //         public bool Saved { get; set; }
-  //         public string SaveErrorCode { get; set; }
-  //         public JObject ProcessConfig { get; set; }
-  //     }
+  // Импортировать процессы
+  ImportProcesses(event, IgnoreTimeStamp?: boolean): Promise<string> {
+    return new Promise<string>((resolve) => {
+      this.app.onFileHandler('browse', event).then(fileList => {
+        const ImportProcesses = new Request();
+        ImportProcesses.CorrelationId = 'ImportProcesses_' + ((Math.random() * (999)).toString());
+        ImportProcesses.Payload.Type = 'WFM.ImportProcesses';
+        ImportProcesses.Payload.Payload = {
+          B64Data: fileList[0]['Body'],
+          IgnoreTimeStamp
+        };
+        this.ws.sendMessage(ImportProcesses, true);
+        const sub = this.ws.message.subscribe(result => {
+          if (result.CorrelationId === ImportProcesses.CorrelationId) {
+            if (result.Type === 'Response') {
+              const {Payload: {ResultCode}} = result;
+              if (ResultCode === 'Success') {
+                resolve(ResultCode);
+              }
+            } else {
+              // TODO: If error show dialog Ignore TimeStamp?
+              // this.ImportProcesses(event, true);
+            }
+            sub.unsubscribe();
+          }
+        });
+      });
+    });
+  }
 
   // Удалить конфигурацию всех версий процесса из БД
   removeProcess(Name: string): Promise<string> {
@@ -812,30 +836,6 @@ export class WfmService {
           if (ResultCode === 'Success') {
             this.app.say('accent', Process.Name + ' ' + ResultCode);
           }
-          // public class ValidateProcessCommandResult : ICommandResult
-          //     {
-          //         public ProcessError ProcessError { get; set; }
-          //     }
-          //
-          //     public class ProcessError
-          //     {
-          //         public string ProcessErrors { get; set; }
-          //         public Dictionary<string, StageError> StagesErrors { get; set; }
-          //     }
-          //
-          //     public class StageError
-          //     {
-          //         public StageType Type { get; set; }
-          //         public bool Used { get; set; }
-          //         public bool Success { get; set; }
-          //         public string Errors { get; set; }
-          //         public string MakeCommandPayloadScriptErrors { get; set; }
-          //         public string ScriptErrors { get; set; }
-          //         public string MakeEventPayloadScriptErrors { get; set; }
-          //         public string MakeInitParamsScriptErrors { get; set; }
-          //         public string MakeResultPayloadScriptErrors { get; set; }
-          //     }
-
         }
         sub.unsubscribe();
       }

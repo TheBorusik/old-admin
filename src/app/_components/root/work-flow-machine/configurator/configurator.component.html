@@ -37,6 +37,22 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
+    <button (click)="ExportProcesses()" [disabled]="message === 'Getting Processes...'"
+            mat-button
+            matTooltip="Export Processes"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>archive</mat-icon>
+    </button>
+    <div class="upload-file">
+      <button (click)="uploadFile()" [disabled]="message === 'Getting Processes...'"
+              mat-button
+              matTooltip="Import Processes"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon>unarchive</mat-icon>
+      </button>
+      <input (change)="ImportProcesses($event)"
+             accept=".wpf" hidden="hidden" id="upload-file" type="file"/>
+    </div>
     <span class="delimiter"></span>
     <button (click)="treeControl.expandAll();" *ngIf="ViewList === 'false'" [disabled]="dataSource.data.length <= 0"
             mat-button>

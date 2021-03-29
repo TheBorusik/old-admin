@@ -81,6 +81,59 @@
   </div>
 </form>
 
+<form *ngIf="type === 'ExportProcesses'" [formGroup]="ExportProcesses" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+
+<!--  <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+<!--                  color="accent">-->
+<!--    <mat-label>Last Modify TimeStamp</mat-label>-->
+<!--    <label for="LastModifyTimeStamp"></label>-->
+<!--    <input (keyup)="validation()"-->
+<!--           (paste)="validation()"-->
+<!--           autocapitalize="off"-->
+<!--           autocomplete="LastModifyTimeStamp"-->
+<!--           formControlName="LastModifyTimeStamp"-->
+<!--           id="LastModifyTimeStamp"-->
+<!--           matInput>-->
+<!--    <mat-error *ngIf="ExportProcesses.get('LastModifyTimeStamp').hasError('required')">-->
+<!--      Field is <strong>required</strong>-->
+<!--    </mat-error>-->
+<!--    <mat-error *ngIf="ExportProcesses.get('LastModifyTimeStamp').hasError('invalid')">-->
+<!--      {{ExportProcesses.get('LastModifyTimeStamp').errors['invalid']}}-->
+<!--    </mat-error>-->
+<!--  </mat-form-field>-->
+  <mat-form-field appearance="standard" class="field" color="accent">
+    <mat-label>Last Modify TimeStamp</mat-label>
+    <input autocapitalize="off"
+           autocomplete="LastModifyTimeStamp"
+           formControlName="LastModifyTimeStamp"
+           matInput [matDatepicker]="picker">
+    <mat-datepicker-toggle matSuffix [for]="picker">
+      <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
+    </mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+    <mat-error *ngIf="ExportProcesses.get('LastModifyTimeStamp').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="ExportProcesses.get('LastModifyTimeStamp').hasError('invalid')">
+      {{ExportProcesses.get('LastModifyTimeStamp').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+
+  <mat-checkbox class="checkbox" formControlName="OnlyDefault">Only Default</mat-checkbox>
+  <div class="form-action">
+    <span style="opacity: 0.5;">{{subtitle}}</span>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>Confirm
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <form *ngIf="type === 'SubmitWarn'" class="form">
   <h2 class="form-title">
     <mat-icon class="icon" color="warn">{{icon}}</mat-icon>

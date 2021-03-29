@@ -25,6 +25,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
+  ExportProcesses: FormGroup;
   Permission: FormGroup;
   Merchant: FormGroup;
   Fraud: FormGroup;
@@ -103,6 +104,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.InputRequestTow = this.formBuilder.group({
           InputOne: ['', Validators.required],
           InputTow: [''],
+        });
+        break;
+      }
+      case 'ExportProcesses': {
+        this.ExportProcesses = this.formBuilder.group({
+          OnlyDefault: [true, Validators.required],
+          LastModifyTimeStamp: [''],
         });
         break;
       }
@@ -311,6 +319,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'InputRequestTow': {
         if (!this.InputRequestTow.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'ExportProcesses': {
+        if (!this.ExportProcesses.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
