@@ -12,7 +12,7 @@ import {ReferencesService} from '../../../../_services/references/references.ser
 })
 export class TerminalsComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['TerminalId', 'Name', 'Gate', 'Currency', 'Created', 'Updated', 'Settings', 'Action'];
-  dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
+  dataSource = new MatTableDataSource<Terminal>(this.admin.GATEWAY_TERMINALS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
@@ -50,8 +50,8 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
         item.Created = new Date(item.Created).toLocaleString();
         item.Updated = new Date(item.Updated).toLocaleString();
       });
-      this.admin.SYSTEM_TERMINALS_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
+      this.admin.GATEWAY_TERMINALS_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Terminal>(this.admin.GATEWAY_TERMINALS_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'TerminalId';
       this.dataSource.sort = this.sort;
@@ -86,8 +86,8 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
               resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
               resolve.Created = new Date(resolve.Created).toLocaleString();
               resolve.Updated = new Date(resolve.Updated).toLocaleString();
-              this.admin.SYSTEM_TERMINALS_DATA.push(resolve);
-              this.dataSource = new MatTableDataSource<Terminal>(this.admin.SYSTEM_TERMINALS_DATA);
+              this.admin.GATEWAY_TERMINALS_DATA.push(resolve);
+              this.dataSource = new MatTableDataSource<Terminal>(this.admin.GATEWAY_TERMINALS_DATA);
               this.sort.direction = 'asc';
               this.sort.active = 'TerminalId';
               this.dataSource.sort = this.sort;
@@ -132,7 +132,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
               Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
             } as Terminal;
             this.admin.updateTerminal(updateTerminal).then(resolve => {
-              this.admin.SYSTEM_TERMINALS_DATA.forEach(item => {
+              this.admin.GATEWAY_TERMINALS_DATA.forEach(item => {
                 if (terminal.TerminalId === item.TerminalId) {
                   resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
                   resolve.Created = new Date(resolve.Created).toLocaleString();

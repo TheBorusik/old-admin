@@ -1,0 +1,185 @@
+<div class="route-component">
+  <h1 class="component-title">Payment Gateway - Chargebacks</h1>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Chargeback</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Chargebacks')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Chargebacks...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="../../../../../assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getChargebacks()" [disabled]="message === 'Getting Chargebacks...'"
+            mat-button
+            matTooltip="Get Chargebacks"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addChargebacks()" [disabled]="message === 'Getting Chargebacks...'"
+            mat-button
+            matTooltip="Attach Chargebacks"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">file_present</mat-icon>
+    </button>
+
+    <div (fileDropped)="getChargebackFile('drop', $event)" class="on-file-title"
+         drag-and-drop>
+      <input (change)="getChargebackFile('brows', $event)" accept=".csv,.xlsx"
+             type="file"/>
+<!--      <span *ngIf="!personalArea.PayOutFile">Drop your file here <br> or <span style="margin: 0; color: #ff5722">choose file</span> to upload</span>-->
+    </div>
+    <span class="delimiter"></span>
+  </div>
+  <div>
+    <div class="table-wrapper">
+      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                     [showFirstLastButtons]="true"
+                     style="height: 0; display: none;">
+      </mat-paginator>
+      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+        <!-- IncomingDate Column -->
+        <ng-container matColumnDef="IncomingDate">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Incoming Date</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['IncomingDate']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['IncomingDate']}} </td>
+        </ng-container>
+        <!-- CaseNumber Column -->
+        <ng-container matColumnDef="CaseNumber">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Case Number</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['CaseNumber']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['CaseNumber']}} </td>
+        </ng-container>
+        <!-- Gate Column -->
+        <ng-container matColumnDef="Gate">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Gate']}}
+          </td>
+        </ng-container>
+        <!-- TransactionDate Column -->
+        <ng-container matColumnDef="TransactionDate">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Date</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionDate']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['TransactionDate']}}
+          </td>
+        </ng-container>
+        <!-- TransactionId Column -->
+        <ng-container matColumnDef="TransactionId">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['TransactionId']}}
+          </td>
+        </ng-container>
+        <!-- Amount Column -->
+        <ng-container matColumnDef="Amount">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Amount']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Amount']}}
+          </td>
+        </ng-container>
+        <!-- Currency Column -->
+        <ng-container matColumnDef="Currency">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Currency</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Currency']}}
+          </td>
+        </ng-container>
+        <!-- CardNumber Column -->
+        <ng-container matColumnDef="CardNumber">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Card Number</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['CardNumber']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['CardNumber']}}
+          </td>
+        </ng-container>
+        <!-- CardHolder Column -->
+        <ng-container matColumnDef="CardHolder">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Card Holder</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['CardHolder']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['CardHolder']}}
+          </td>
+        </ng-container>
+        <!-- ProtestType Column -->
+        <ng-container matColumnDef="ProtestType">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Protest Type</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['ProtestType']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['ProtestType']}}
+          </td>
+        </ng-container>
+        <!-- ProtestCode Column -->
+        <ng-container matColumnDef="ProtestCode">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Protest Code</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['ProtestCode']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['ProtestCode']}}
+          </td>
+        </ng-container>
+        <!-- PaymentSystem Column -->
+        <ng-container matColumnDef="PaymentSystem">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Payment System</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['PaymentSystem']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['PaymentSystem']}}
+          </td>
+        </ng-container>
+        <!-- ProtestTerm Column -->
+        <ng-container matColumnDef="ProtestTerm">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Protest Term</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['ProtestTerm']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['ProtestTerm']}}
+          </td>
+        </ng-container>
+
+        <!--        &lt;!&ndash; Action Column &ndash;&gt;-->
+        <!--        <ng-container matColumnDef="Action">-->
+        <!--          <th *matHeaderCellDef mat-header-cell></th>-->
+        <!--          <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">-->
+        <!--            <button color="primary" (click)="updateAccount(element)"-->
+        <!--                    mat-icon-button-->
+        <!--                    matTooltip="Edit"-->
+        <!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
+        <!--                    [disabled]="!element['Enabled']">-->
+        <!--              <mat-icon>border_color</mat-icon>-->
+        <!--            </button>-->
+        <!--            <section>-->
+        <!--              <mat-slide-toggle (toggleChange)="blockAccount(element)"-->
+        <!--                                [(ngModel)]="element['Enabled']"-->
+        <!--                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"-->
+        <!--                                matTooltipClass="full-content-tooltip primary-tooltip"-->
+        <!--                                color="accent">-->
+        <!--              </mat-slide-toggle>-->
+        <!--            </section>-->
+        <!--          </td>-->
+        <!--        </ng-container>-->
+        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+        </tr>
+      </table>
+      <div class="tab-content-action">
+        <span class="delimiter"></span>
+      </div>
+    </div>
+  </div>
+</div>

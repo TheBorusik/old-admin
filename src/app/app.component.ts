@@ -18,6 +18,10 @@ export class AppComponent {
       `add_eco`,
       this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/add_eco.svg')
     );
+    this.matIconRegistry.addSvgIcon(
+      `chargebacks`,
+      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/Chargebacks.svg')
+    );
   }
 
 }

@@ -11,7 +11,7 @@ import {MatSort} from '@angular/material/sort';
 })
 export class FraudComponent implements OnInit {
   displayedColumns: string[] = ['Id', 'Name', 'MercId', 'Description', 'Settings', 'Action'];
-  dataSource = new MatTableDataSource<Fraud>(this.admin.SYSTEM_FRAUD_DATA);
+  dataSource = new MatTableDataSource<Fraud>(this.admin.GATEWAY_FRAUD_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
@@ -47,8 +47,8 @@ export class FraudComponent implements OnInit {
           item.Settings = JSON.stringify(item.Settings, null, 2);
         }
       });
-      this.admin.SYSTEM_FRAUD_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Fraud>(this.admin.SYSTEM_FRAUD_DATA);
+      this.admin.GATEWAY_FRAUD_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Fraud>(this.admin.GATEWAY_FRAUD_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'Id';
       this.dataSource.sort = this.sort;
@@ -78,8 +78,8 @@ export class FraudComponent implements OnInit {
             Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}')
           };
           this.admin.addScanFraud(NewFraud).then(resolve => {
-            this.admin.SYSTEM_FRAUD_DATA.push(resolve);
-            this.dataSource = new MatTableDataSource<Fraud>(this.admin.SYSTEM_FRAUD_DATA);
+            this.admin.GATEWAY_FRAUD_DATA.push(resolve);
+            this.dataSource = new MatTableDataSource<Fraud>(this.admin.GATEWAY_FRAUD_DATA);
             this.sort.direction = 'desc';
             this.sort.active = 'Id';
             this.dataSource.sort = this.sort;
@@ -117,7 +117,7 @@ export class FraudComponent implements OnInit {
             Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}')
           } as Fraud;
           this.admin.updateScanFraud(updateFraud).then(resolve => {
-            this.admin.SYSTEM_FRAUD_DATA.forEach(item => {
+            this.admin.GATEWAY_FRAUD_DATA.forEach(item => {
               if (Fraud.Id === item.Id) {
                 resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
                 Object.assign(item, resolve);

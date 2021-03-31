@@ -150,26 +150,36 @@ export interface Fraud {
   Settings: string;
 }
 
+export interface Chargeback {
+  IncomingDate: string;
+  CaseNumber: string;
+  Gate: string;
+  TransactionDate: string;
+  TransactionId: string;
+  Amount: string;
+  Currency: string;
+  CardNumber: string;
+  CardHolder: string;
+  ProtestType: string;
+  ProtestCode: string;
+  PaymentSystem: string;
+  ProtestTerm: string;
+}
+
+
 
 @Injectable({
   providedIn: 'root'
 })
 
 export class AdminAreaService {
-
-  // public SYSTEM_MERCHANTS_DATA: Merchant[] = [];
-  // public SYSTEM_USERS_DATA: Auth[] = [];
-  // public SYSTEM_OPERATORS_DATA: Operator[] = [];
-  public SYSTEM_TERMINALS_DATA: Terminal[] = [];
-  public SYSTEM_FRAUD_DATA: Fraud[] = [];
-  public SYSTEM_ACCOUNTS_DATA: Account[] = [];
+  public GATEWAY_TERMINALS_DATA: Terminal[] = [];
+  public GATEWAY_FRAUD_DATA: Fraud[] = [];
+  public GATEWAY_ACCOUNTS_DATA: Account[] = [];
+  public GATEWAY_CHARGEBACKS_DATA: Chargeback[] = [];
 
   public MerchantDetail: Merchant;
   public UserDetail: Auth;
-  // public SettingDetail: AuthSetting;
-  // public MerchantUsers = new Array<Auth>();
-  // public MerchantOperators = new Array<Operator>();
-  // public UserSettings = new Array<AuthSetting>();
 
   constructor(private ws: WebSocketService, public app: AppService) {
   }

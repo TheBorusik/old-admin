@@ -410,6 +410,37 @@ export class AppService implements OnDestroy {
 
   // endregion
 
+  // region import
+  importFromExcelFile(handlerType: string, fileEvent): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      let file;
+      if (handlerType === 'drop') {
+        file = fileEvent[0];
+      } else {
+        file = fileEvent.target.files[0];
+      }
+      if (file) {
+        let workBook = null;
+        let jsonData = null;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const data = reader.result;
+          workBook = XLSX.read(data, {type: 'binary'});
+          jsonData = workBook.SheetNames.reduce((initial, name) => {
+            return XLSX.utils.sheet_to_json(workBook.Sheets[name]);
+          }, {});
+          resolve({jsonData, file});
+        };
+        reader.readAsBinaryString(file);
+      } else {
+        reject('noData');
+      }
+
+    });
+  }
+
+  // endregion
+
   // Сохранение файла
   saveFile(buffer: any, fileName: string, type: string, extension: string) {
     const data: Blob = new Blob([buffer], {

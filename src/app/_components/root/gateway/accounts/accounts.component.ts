@@ -13,7 +13,7 @@ import {ReferencesService} from '../../../../_services/references/references.ser
 export class AccountsComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['AccountId', 'AccountImg', 'Acc', 'InstitutionId', 'RestAmount',
     'ExecutiveAmount', 'FundIso', 'TypeAccount', 'Status'];
-  dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
+  dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
@@ -46,8 +46,8 @@ export class AccountsComponent implements OnInit, AfterViewInit {
         item.RestAmount = item.RestAmount / 100;
         item.ExecutiveAmount = item.ExecutiveAmount / 100;
       });
-      this.admin.SYSTEM_ACCOUNTS_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
+      this.admin.GATEWAY_ACCOUNTS_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
       this.sort.direction = 'desc';
       this.sort.active = 'AccountId';
       this.dataSource.sort = this.sort;
@@ -85,15 +85,15 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               MercId: dialog.componentInstance.Account.get('MercId').value
             };
             let canCreate = true;
-            this.admin.SYSTEM_ACCOUNTS_DATA.forEach(account => {
+            this.admin.GATEWAY_ACCOUNTS_DATA.forEach(account => {
               if (NewAccount.Account === account.Acc) {
                 canCreate = false;
               }
             });
             if (canCreate) {
               this.admin.addAccount(NewAccount).then(resolve => {
-                this.admin.SYSTEM_ACCOUNTS_DATA.push(resolve);
-                this.dataSource = new MatTableDataSource<Account>(this.admin.SYSTEM_ACCOUNTS_DATA);
+                this.admin.GATEWAY_ACCOUNTS_DATA.push(resolve);
+                this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
                 this.sort.direction = 'desc';
                 this.sort.active = 'AccountId';
                 this.dataSource.sort = this.sort;
