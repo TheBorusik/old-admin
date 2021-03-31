@@ -158,8 +158,33 @@ export class ConfiguratorComponent implements OnInit {
               Description,
               Versions: new Array<ProcessVersion>()
             } as Process;
-            this.wfm.PROCESSES_DATA.push(newProcess);
-            this.dataUpdate();
+            this.wfm.createProcessVersion(newProcess.Name, 'NEW').then(newVersion => {
+              newProcess.Versions.push(newVersion);
+              this.wfm.PROCESSES_DATA.push(newProcess);
+              this.setDefaultProcessVersion(newProcess, newVersion);
+              this.wfm.loadProcessVersion('nVTLitswFP0Vo25mIFPsJB5adxWSBgp' +
+                'JG5pMu9FGsZVEjC0ZSSaThiy6GOg3dNHN/MAUWiilj19Q/qiS7DiJk0Ao2Ng6995zr' +
+                '44OWoLXKMEgAG1GJ2SacSQJoxC2MjkTEN6kEZIY1MA7zIUO6ERPr3osvMURCCYoFrg' +
+                'GXlI0jjWJ5Jle9dHdgBPGiVyAwK+BDpJI1y0hGEo0xeI9HhsIgiCHuMx/B0wQ29yu7' +
+                'vSn7tUgWOifK8+t+yu9aLOYcQ1A8MRvtzodHwKNtjhnc5HXqc/qj/qlHtVv9U095li' +
+                'PUPyK2jLJUltioDeZtBjKJINgtTIN1MP6o/qrvq/vTw3lN8upnvnVobrXvud1NJmh+' +
+                'rL+pH6or+rnZo5DMs9zzyQ7sq1Duka9pHt+3azQud1Oo9E8FKyy4/PEOrq/c3U21QP' +
+                'OQiz2zWCSR4sU2+wpJ5GlGM7Y3ETMvNZhW6iHxjg2eG7EwmFD8iGnSAgl5RQFWjfNj' +
+                'edtRsX1pe83zrfVhfdtgZePZFybpbZbyVVYeTOFODD4MOQkzaXgWGacOrpP9WQ18sK' +
+                'SlEKMOKJiwnhSyF45rz66xW+xyGI5QIuYoWinzT5Rl1AUnzq7/6M54so2SxJEo1IWW' +
+                '2zYi8AJ+t01pGJOZDhzLi6E5IROL/PJ2izClzq61K/jhEhgZxsQT4dZaCwVOE4hb67' +
+                'vVi+rrSmN8ATpssDZPYddSYrMlY7Q/d0Xu7A+1jdhn0VkshiRBOuDTlJ9z7mu613ZZ' +
+                '+S6gX3MjYmEPC939Q8=').then(process => {
+                newVersion['ProcessConfig'] = process['ProcessConfig'];
+                newVersion['LastModifyTimeStamp'] = newVersion['ModifyTimeStamp'];
+                console.log(newVersion);
+                console.log(process);
+                this.wfm.storeProcessVersion(newVersion as unknown as Process).then().catch();
+              });
+              this.dataUpdate();
+            }).catch(reject => {
+              this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
+            });
           }).catch(reject => {
             this.createProcess(Description);
             this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
@@ -287,7 +312,7 @@ export class ConfiguratorComponent implements OnInit {
   exportProcesses(Names?: string[]) {
     console.log(Names);
     const dialog = this.app.dialogue('ExportProcesses', this.Names.length > 0 ? 'library_add_check' : 'archive',
-      this.Names.length > 0  ? 'Export Selected Processes' : 'Export Processes', null, null, {Names});
+      this.Names.length > 0 ? 'Export Selected Processes' : 'Export Processes', null, null, {Names});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         let OnlyDefault = dialog.componentInstance.ExportProcesses.get('OnlyDefault').value;

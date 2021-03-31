@@ -24,6 +24,22 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    // let charge = [{
+    //   IncomingDate: '2021-03-31T06:40:34',
+    //   CaseNumber: '123',
+    //   Gate: 'string',
+    //   TransactionDate: '2021-03-31T06:40:34',
+    //   TransactionId: '1235454456fds',
+    //   Amount: '100',
+    //   Currency: 'RUB',
+    //   CardNumber: '55555555555555',
+    //   CardHolder: 'FD FDS',
+    //   ProtestType: 'sdfsdffds',
+    //   ProtestCode: '32',
+    //   PaymentSystem: 'VISA',
+    //   ProtestTerm: 'gfsdfds'
+    // } as Chargeback];
+    // this.app.exportAsCsvFile(charge, 'ChargebacksExample');
   }
 
   ngAfterViewInit() {
@@ -39,57 +55,24 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getChargebackFile(type, event) {
-    this.app.importFromExcelFile(type, event).then(result => {
-      console.log(result);
-      result.jsonData.forEach(chargeback => {
-        console.log(chargeback);
-      });
-        // order['Amount'] = order['Amount'] ? order['Amount'] : null;
-        // order['Currency'] = order['Currency'] ? order['Currency'] : null;
-        // order['CardNumber'] = order['CardNumber'] ? order['CardNumber'].toString() : null;
-        // order['CardHolder'] = order['CardHolder'] ? order['CardHolder'] : null;
-        // order['Website'] = order['Website'] ? order['Website'].toString() : null;
-        // order['Terminal'] = order['Terminal'] ? order['Terminal'].toString() : null;
-        // order['Error'] = {
-        //   Website: null,
-        //   Terminal: null,
-        //   Amount: null,
-        //   CardHolder: null,
-        //   CardNumber: null,
-        //   Currency: null
-        // };
-      //   this.personalArea.validationPayouts(order).then(result => {
-      //     result.forEach(item => {
-      //       order.Error[item.Field] = item.Text;
-      //       if (item.Field) {
-      //         order['Expand'] = true;
-      //         this.PayoutInvalid = true;
-      //       }
-      //     });
-      //   }).catch(() => {
-      //     this.app.say('warn', 'Validation error.');
-      //   });
-      // });
-      // this.payoutJson = result.jsonData;
-      // this.personalArea.PayOutFile = result.file.name;
-    }).catch(() => {
-      // this.app.say('warn', 'File error.');
-      // this.payoutJson = null;
-      // this.personalArea.PayOutFile = null;
-    });
-  }
-
   getChargebacks() {
 
   }
 
-  validateChargeback(Chargeback: Chargeback) {
-    // ChargeBacks.Validate
+  addChargebacks() {
+    const dialog = this.app.dialogue('Chargebacks', 'chargebacks',
+      'Add Chargebacks', null, null, {
+        maxWidth: '60%',
+        maxHeight: '80%',
+        Submit: 'Confirm',
+      });
+    dialog.afterClosed().subscribe(() => {
+      // ChargeBacks.AddList
+    })
   }
 
-  addChargebacks() {
-    // ChargeBacks.AddList
+  validateChargeback(Chargeback: Chargeback) {
+    // ChargeBacks.Validate
   }
 
   applyFilter(event: Event) {

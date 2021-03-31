@@ -29,17 +29,10 @@
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <button (click)="addChargebacks()" [disabled]="message === 'Getting Chargebacks...'"
             mat-button
-            matTooltip="Attach Chargebacks"
+            matTooltip="Add Chargebacks"
             matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon style="padding-right: 5px">file_present</mat-icon>
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
-
-    <div (fileDropped)="getChargebackFile('drop', $event)" class="on-file-title"
-         drag-and-drop>
-      <input (change)="getChargebackFile('brows', $event)" accept=".csv,.xlsx"
-             type="file"/>
-<!--      <span *ngIf="!personalArea.PayOutFile">Drop your file here <br> or <span style="margin: 0; color: #ff5722">choose file</span> to upload</span>-->
-    </div>
     <span class="delimiter"></span>
   </div>
   <div>

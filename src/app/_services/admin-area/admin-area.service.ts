@@ -164,6 +164,7 @@ export interface Chargeback {
   ProtestCode: string;
   PaymentSystem: string;
   ProtestTerm: string;
+  Errors: object;
 }
 
 
@@ -1543,6 +1544,33 @@ export class AdminAreaService {
             }
           } else {
             reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // endregion
+
+  // region Chargebacks
+
+  validateChargeback(Chargeback: Chargeback): Promise<[{Field: string, Text: string}]> {
+    const ChargebacksValidate = new Request();
+    ChargebacksValidate.CorrelationId = 'ChargebacksValidate_' + ((Math.random() * (999)).toString());
+    ChargebacksValidate.Payload.Type = 'ChargeBacks.Validate';
+    ChargebacksValidate.Payload.Payload = Chargeback;
+    this.ws.sendMessage(ChargebacksValidate, true);
+    return new Promise<[{Field: string, Text: string}]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ChargebacksValidate.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Validations);
+            } else if (ResultCode === 'Error') {
+              reject(ResultCode);
+            }
           }
           sub.unsubscribe();
         }

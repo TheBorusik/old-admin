@@ -152,7 +152,7 @@ export class WfmService {
 
   // endregion
 
-  constructor(private ws: WebSocketService, public app: AppService) {
+  constructor(public ws: WebSocketService, public app: AppService) {
   }
 
   // region WFM Configurator
@@ -509,43 +509,54 @@ export class WfmService {
   }
 
   // Загрузить версию процесса, из dump данных формируем конфигурацию
-  loadProcessVersion(event) {
+  loadProcessVersionFile(event) {
     this.app.onFileHandler('browse', event).then(fileList => {
-      const LoadProcessVersion = new Request();
-      LoadProcessVersion.CorrelationId = 'LoadWfmProcessVersion_' + ((Math.random() * (999)).toString());
-      LoadProcessVersion.Payload.Type = 'WFM.LoadProcessVersion';
-      LoadProcessVersion.Payload.Payload = {
-        B64Data: fileList[0]['Body']
-      };
-      this.ws.sendMessage(LoadProcessVersion, true);
+      this.loadProcessVersion(fileList[0]['Body']).then(process => {
+        this.lineRemove();
+        this.ProcessConfigure['Saved'] = false;
+        this.ProcessConfigure.ProcessConfig = process['ProcessConfig'];
+        if (!this.ProcessConfigure.ProcessConfig.WebData) {
+          this.ProcessConfigure.ProcessConfig.WebData = {
+            LineType: 'grid',
+            ShowLines: true,
+            ShowLineLabels: false,
+            StageSize: 'middle',
+            LineSize: 4
+          };
+        }
+        this.getStageReturns();
+        setTimeout(() => {
+          this.lineCreate();
+        }, 100);
+      });
+    });
+  }
+
+  loadProcessVersion(B64Data): Promise<Process> {
+    const LoadProcessVersion = new Request();
+    LoadProcessVersion.CorrelationId = 'LoadWfmProcessVersion_' + ((Math.random() * (999)).toString());
+    LoadProcessVersion.Payload.Type = 'WFM.LoadProcessVersion';
+    LoadProcessVersion.Payload.Payload = {
+      B64Data
+    };
+    this.ws.sendMessage(LoadProcessVersion, true);
+    return new Promise<Process>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === LoadProcessVersion.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              this.lineRemove();
-              this.ProcessConfigure['Saved'] = false;
-              this.ProcessConfigure.ProcessConfig = Result['ProcessConfig'];
-              if (!this.ProcessConfigure.ProcessConfig.WebData) {
-                this.ProcessConfigure.ProcessConfig.WebData = {
-                  LineType: 'grid',
-                  ShowLines: true,
-                  ShowLineLabels: false,
-                  StageSize: 'middle',
-                  LineSize: 4
-                };
-              }
-              this.getStageReturns();
-              setTimeout(() => {
-                this.lineCreate();
-              }, 100);
+              resolve(Result);
             }
+          } else {
+            reject(JSON.stringify(result.Payload, null, 2));
           }
           sub.unsubscribe();
         }
       });
     });
   }
+
 
   // Сохранить конфигурацию как новую версию процесса
   storeProcessNewVersion(Process: Process) {
@@ -622,7 +633,9 @@ export class WfmService {
                   }
                 });
               });
-              this.ProcessConfigure.ModifyTimeStamp = Result.ModifyTimestamp;
+              if (this.ProcessConfigure) {
+                this.ProcessConfigure.ModifyTimeStamp = Result.ModifyTimestamp;
+              }
               resolve(ResultCode);
             }
           } else {
@@ -635,7 +648,7 @@ export class WfmService {
   }
 
   // Создать процесс в БД
-  createProcess(Name: string, Description: string): Promise<string> {
+  createProcess(Name: string, Description: string): Promise<Process> {
     const CreateProcess = new Request();
     CreateProcess.CorrelationId = 'CreateWfmProcess' + ((Math.random() * (999)).toString());
     CreateProcess.Payload.Type = 'WFM.CreateProcess';
@@ -643,14 +656,14 @@ export class WfmService {
       Name, Description
     };
     this.ws.sendMessage(CreateProcess, true);
-    return new Promise<string>((resolve, reject) => {
+    return new Promise<Process>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === CreateProcess.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {ResultCode}} = result;
+            const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
               this.app.say('accent', ResultCode);
-              resolve(ResultCode);
+              resolve(Result);
             } else {
               reject(JSON.stringify(result.Payload.Error, null, 2));
             }

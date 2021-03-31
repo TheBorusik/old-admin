@@ -431,6 +431,58 @@ $BroAdmin-dark: mat-dark-theme((
     //}
   }
 
+  .on-file-button {
+    position: relative;
+    @include FlexBox(column, nowrap, flex-start, flex-start);
+    width: 328px;
+    height: 328px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+
+    .label {
+      position: absolute;
+      top: -5px;
+      padding: 0 5px;
+      line-height: 10px;
+      left: 6px;
+      font-size: 11px;
+      color: $primary;
+      background: $background;
+    }
+
+    input {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      z-index: 2;
+
+      &:hover {
+        cursor: pointer;
+      }
+    }
+
+    .on-file-title {
+      @include FlexBox(column, wrap, space-between, center);
+      width: 330px;
+      height: 330px;
+      background-image: url(assets/SVG/Rectangle.svg);
+      background-position: unset;
+      background-repeat: no-repeat;
+      background-size: contain;
+
+      span {
+        margin: 146px 52px;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 19px;
+        text-align: center;
+      }
+    }
+  }
+
   .code-container {
     @include FlexBox(column, flex-start, flex-start, nowrap);
     width: 100%;

@@ -87,8 +87,10 @@
     {{title}}
   </h2>
   <div style="max-height: 350px; overflow: auto">
-    <div *ngFor="let Name Of additional['Names']" style="user-select: text; display: flex; justify-content: flex-start; align-items: center; margin: 5px 0">
-      <mat-icon>memory</mat-icon> {{Name}}
+    <div *ngFor="let Name Of additional['Names']"
+         style="user-select: text; display: flex; justify-content: flex-start; align-items: center; margin: 5px 0">
+      <mat-icon>memory</mat-icon>
+      {{Name}}
     </div>
   </div>
   <mat-form-field appearance="standard" class="field" color="accent">
@@ -140,18 +142,6 @@
     <mat-icon class="icon">keyboard_arrow_right</mat-icon>
   </span>
   <div class="code-mirror">
-    <!--    <ngx-codemirror #codeReader-->
-    <!--                    [options]="{-->
-    <!--                      theme: 'material',-->
-    <!--                      mode: {name: 'javascript', jsonld: true},-->
-    <!--                      autoCloseBrackets: true,-->
-    <!--                      lineNumbers: true,-->
-    <!--                      lineWrapping: true,-->
-    <!--                      matchBrackets: true,-->
-    <!--                      readOnly: true-->
-    <!--                    }"-->
-    <!--                    id="codeReader">-->
-    <!--    </ngx-codemirror>-->
     <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
                        [options]="monacoOption"
                        style="height: 100%; width: 100%">
@@ -173,17 +163,6 @@
     <mat-icon class="icon">keyboard_arrow_right</mat-icon>
   </span>
   <div class="code-mirror">
-    <!--      <ngx-codemirror #codeEditor-->
-    <!--                      [options]="{-->
-    <!--                      theme: 'material',-->
-    <!--                      mode: {name: 'javascript', jsonld: true},-->
-    <!--                      autoCloseBrackets: true,-->
-    <!--                      lineNumbers: true,-->
-    <!--                      lineWrapping: true,-->
-    <!--                      matchBrackets: true,-->
-    <!--                      readOnly: false-->
-    <!--                    }" id="codeEditor">-->
-    <!--      </ngx-codemirror>-->
     <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
                        [ngModelOptions]="{standalone: true}"
                        [options]="monacoOption" style="height: 100%; width: 100%">
@@ -1666,3 +1645,39 @@
   </div>
 </div>
 
+<div *ngIf="type === 'Chargebacks'" class="form">
+  <h2 class="form-title">
+    <mat-icon [svgIcon]="icon" class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+
+  <div style="width: 100%; display: flex; align-items: center; justify-content: center;">
+    <div *ngIf="!chargebackJson" class="on-file-button">
+      <div (fileDropped)="getChargebackFile('drop', $event)" class="on-file-title"
+           drag-and-drop>
+        <input (change)="getChargebackFile('brows', $event)" accept=".csv,.xlsx"
+               type="file"/>
+        <span *ngIf="!chargebackFile">Drop your file here <br> or <span
+          style="margin: 0; color: #2183f3">choose file</span> to upload</span>
+      </div>
+    </div>
+
+    <mat-tab-group *ngIf="chargebackJson" mat-align-tabs="start">
+      <mat-tab label="Valid">
+        {{chargebackFile}}
+      </mat-tab>
+      <mat-tab label="Invalid">
+        {{chargebackFile}}
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+
+  <div class="form-action">
+    <span style="opacity: 0.5;">{{subtitle}}</span>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>Confirm
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</div>

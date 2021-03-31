@@ -7,7 +7,7 @@ import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {Account, AdminAreaService, Fraud, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {Account, AdminAreaService, Chargeback, Fraud, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
 
 @Component({
@@ -83,6 +83,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   codeEditor = '{}';
   Setting = '{}';
   AdditionalData = '{}';
+
+  chargebackJson;
+  chargebackFile;
+
   // @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   // @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
   // @ViewChild('Setting', {static: false}) Setting: CodemirrorComponent;
@@ -694,6 +698,26 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       if (this.Currency.indexOf(terminal.Currency) === -1) {
         this.Currency.push(terminal.Currency);
       }
+    });
+  }
+
+  getChargebackFile(type, event) {
+    this.app.importFromExcelFile(type, event).then(result => {
+      result.jsonData.forEach((chargeback: Chargeback) => {
+        this.admin.validateChargeback(chargeback).then(result => {
+          chargeback.Errors = result;
+          console.log(this.chargebackJson);
+        }).catch(err => {
+          this.app.say('warn', 'Validation error.');
+          console.log(err);
+        });
+        this.chargebackJson = result.jsonData;
+        this.chargebackFile = result.file.name;
+      });
+    }).catch(() => {
+      this.app.say('warn', 'File error.');
+      this.chargebackJson = null;
+      this.chargebackFile = null;
     });
   }
 

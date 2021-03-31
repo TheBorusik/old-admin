@@ -68,13 +68,15 @@ import {PermissionsComponent} from './_components/root/system/permissions/permis
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
 import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
-import { FraudComponent } from './_components/root/gateway/fraud/fraud.component';
-import { GatewayComponent } from './_components/root/gateway/gateway.component';
-import { ChargebacksComponent } from './_components/root/gateway/chargebacks/chargebacks.component';
+import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
+import {GatewayComponent} from './_components/root/gateway/gateway.component';
+import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
+import {DragAndDropDirective} from './_directives/drag-and-drop.directive';
 
 @NgModule({
   declarations: [
     AppComponent,
+    DragAndDropDirective,
     AuthComponent,
     NotFoundComponent,
     ErrorComponent,

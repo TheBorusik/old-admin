@@ -334,7 +334,9 @@ export class AppService implements OnDestroy {
         id: type + '-dialog',
         width: additional && additional['width'] ? additional['width'] : '450px',
         height: additional && additional['height'] ? additional['height'] : 'auto',
+        minWidth: additional && additional['minWidth'] ? additional['minWidth'] : 'auto',
         minHeight: additional && additional['minHeight'] ? additional['minHeight'] : 'auto',
+        maxWidth: additional && additional['maxWidth'] ? additional['maxWidth'] : 'auto',
         maxHeight: additional && additional['maxHeight'] ? additional['maxHeight'] : 'auto',
         autoFocus: false,
         disableClose: additional && additional['disableClose'] !== undefined ? additional['disableClose'] : true,
@@ -402,11 +404,11 @@ export class AppService implements OnDestroy {
     this.saveFile(excelBuffer, excelFileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8', '.xlsx');
   }
 
-  // exportAsCsvFile(json: any[], excelFileName: string) {
-  //   const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
-  //   const csvBook = XLSX.utils.sheet_to_csv(worksheet);
-  //   this.saveFile(csvBook, excelFileName, 'text/csv;charset=utf-8', '.csv');
-  // }
+  exportAsCsvFile(json: any[], excelFileName: string) {
+    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
+    const csvBook = XLSX.utils.sheet_to_csv(worksheet);
+    this.saveFile(csvBook, excelFileName, 'text/csv;charset=utf-8', '.csv');
+  }
 
   // endregion
 
