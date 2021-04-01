@@ -66,6 +66,13 @@ export interface Operator {
   Updated: string;
 }
 
+export interface AccountingType {
+  AccountingTypeId: number;
+  Name: string;
+  Enabled: string;
+  Description: string;
+}
+
 export interface Account {
   Name: string;
   InstitutionId: number;
@@ -80,6 +87,18 @@ export interface Account {
   TypeAccount: string;
   FundIso: string;
   Enabled: boolean;
+}
+
+export interface Account1 {
+  AccountId: number;
+  AccountingType: string;
+  Name: string;
+  RestAmount: number;
+  ExecutiveAmount: number;
+  Enabled: boolean;
+  AccountType: string;
+  Currency: string;
+  Attribute: string;
 }
 
 export interface Terminal {
@@ -166,7 +185,6 @@ export interface Chargeback {
   ProtestTerm: string;
   Errors: object;
 }
-
 
 
 @Injectable({
@@ -1234,6 +1252,30 @@ export class AdminAreaService {
   // region Account
 
   // Получить список всех аккаунтов
+  getAccountingTypes(): Promise<AccountingType[]> {
+    const GetAccountingTypes = new Request();
+    GetAccountingTypes.CorrelationId = 'GetAccountingTypes_' + ((Math.random() * (999)).toString());
+    GetAccountingTypes.Payload.Type = 'Accounting.AccountingType.GetAll';
+    GetAccountingTypes.Payload.Payload = {};
+    this.ws.sendMessage(GetAccountingTypes, true);
+    return new Promise<AccountingType[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAccountingTypes.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.AccountingTypes);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить список всех аккаунтов
   getAccounts(): Promise<Account[]> {
     const GetAllAccount = new Request();
     GetAllAccount.CorrelationId = 'GetAllAccount_' + ((Math.random() * (999)).toString());
@@ -1250,8 +1292,6 @@ export class AdminAreaService {
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
-          } else {
-            reject(result);
           }
           sub.unsubscribe();
         }
@@ -1555,13 +1595,13 @@ export class AdminAreaService {
 
   // region Chargebacks
 
-  validateChargeback(Chargeback: Chargeback): Promise<[{Field: string, Text: string}]> {
+  validateChargeback(Chargeback: Chargeback): Promise<[{ Field: string, Text: string }]> {
     const ChargebacksValidate = new Request();
     ChargebacksValidate.CorrelationId = 'ChargebacksValidate_' + ((Math.random() * (999)).toString());
     ChargebacksValidate.Payload.Type = 'ChargeBacks.Validate';
     ChargebacksValidate.Payload.Payload = Chargeback;
     this.ws.sendMessage(ChargebacksValidate, true);
-    return new Promise<[{Field: string, Text: string}]>((resolve, reject) => {
+    return new Promise<[{ Field: string, Text: string }]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === ChargebacksValidate.CorrelationId) {
           if (result.Type === 'Response') {

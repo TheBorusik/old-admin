@@ -60,6 +60,7 @@
              accept=".wpf" hidden="hidden" id="upload-file" type="file"/>
     </div>
     <span class="delimiter"></span>
+    <div>Process count: {{dataSource.data.length}}</div>
     <button (click)="treeControl.expandAll();" *ngIf="ViewList === 'false'" [disabled]="dataSource.data.length <= 0"
             mat-button>
       <mat-icon>expand_more</mat-icon>
@@ -70,7 +71,6 @@
       <mat-icon>expand_less</mat-icon>
       Collapse All Tree
     </button>
-
     <button (click)="accordion.openAll();" [disabled]="dataSource.data.length <= 0"
             mat-button>
       <mat-icon>expand_more</mat-icon>

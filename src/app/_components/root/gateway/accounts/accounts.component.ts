@@ -31,12 +31,32 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getAccounts();
+        this.getAccountTypes();
         this.sort.direction = 'desc';
         this.sort.active = 'AccountId';
         this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
+  }
+
+
+  getAccountTypes() {
+    this.message = 'Getting Accounts...';
+    this.admin.getAccountingTypes().then(resolve => {
+      // resolve.forEach(item => {
+      //   item.RestAmount = item.RestAmount / 100;
+      //   item.ExecutiveAmount = item.ExecutiveAmount / 100;
+      // });
+      // this.admin.GATEWAY_ACCOUNTS_DATA = resolve;
+      // this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
+      // this.sort.direction = 'desc';
+      // this.sort.active = 'AccountId';
+      // this.dataSource.sort = this.sort;
+      // this.message = null;
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
   }
 
   getAccounts() {

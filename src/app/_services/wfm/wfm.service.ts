@@ -557,7 +557,6 @@ export class WfmService {
     });
   }
 
-
   // Сохранить конфигурацию как новую версию процесса
   storeProcessNewVersion(Process: Process) {
     const dialog = this.app.dialogue('InputRequest', 'sd_card', 'Save as...', 'New version');
@@ -875,7 +874,7 @@ export class WfmService {
                 Type: type,
                 Script: '',
                 WebData: {
-                  Position: {x: 0, y: 0}
+                  Position: {x: 1000, y: -1000}
                 }
               };
               break;
@@ -887,7 +886,7 @@ export class WfmService {
                 MakeCommandPayloadScript: '',
                 Script: '',
                 WebData: {
-                  Position: {x: 0, y: 0}
+                  Position: {x: 1000, y: -1000}
                 }
               };
               break;
@@ -899,7 +898,7 @@ export class WfmService {
                 NextStageName: '',
                 MakeEventPayloadScript: '',
                 WebData: {
-                  Position: {x: 0, y: 0}
+                  Position: {x: 1000, y: -1000}
                 }
               };
               break;
@@ -912,7 +911,7 @@ export class WfmService {
                 ProcessVersion: '',
                 MakeInitParamScript: '',
                 WebData: {
-                  Position: {x: 0, y: 0}
+                  Position: {x: 1000, y: -1000}
                 }
               };
               break;
@@ -922,7 +921,7 @@ export class WfmService {
                 Type: type,
                 MakeResultPayloadScript: '',
                 WebData: {
-                  Position: {x: 0, y: 0}
+                  Position: {x: 1000, y: -1000}
                 }
               };
               break;
@@ -962,7 +961,7 @@ export class WfmService {
             newStage[key] = stage[key];
           });
           newStage['WebData'] = {
-            Position: {x: 0, y: 0}
+            Position: {x: 1000, y: -1000}
           };
           this.ProcessConfigure.ProcessConfig.Stages[name] = newStage;
           this.ProcessConfigure['Saved'] = false;
