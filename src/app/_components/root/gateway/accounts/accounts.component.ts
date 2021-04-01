@@ -1,9 +1,10 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {Account, AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
+import {Account, AccountingType, AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {ReferencesService} from '../../../../_services/references/references.service';
+import {MatTabGroup} from '@angular/material/tabs';
 
 @Component({
   selector: 'app-accounts',
@@ -11,10 +12,16 @@ import {ReferencesService} from '../../../../_services/references/references.ser
   styleUrls: ['./accounts.component.scss']
 })
 export class AccountsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['AccountId', 'AccountImg', 'Acc', 'InstitutionId', 'RestAmount',
-    'ExecutiveAmount', 'FundIso', 'TypeAccount', 'Status'];
+  displayedColumns: string[] = ['AccountId', 'Name', 'RestAmount', 'ExecutiveAmount',
+    'Currency', 'AccountType', 'Attribute', 'Action'];
   dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
+
+  AccountTypes: AccountingType[];
+  CurrentType: string;
+  CurrentTab: number;
+
+  @ViewChild(MatSort, {static: false}) sort: MatSort;
+  @ViewChild('TabGroup', {static: true}) TabGroup: MatTabGroup;
 
   message: string;
 
@@ -30,52 +37,94 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/gateway/accounts');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getAccounts();
         this.getAccountTypes();
-        this.sort.direction = 'desc';
-        this.sort.active = 'AccountId';
-        this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
   }
 
-
   getAccountTypes() {
     this.message = 'Getting Accounts...';
     this.admin.getAccountingTypes().then(resolve => {
-      // resolve.forEach(item => {
-      //   item.RestAmount = item.RestAmount / 100;
-      //   item.ExecutiveAmount = item.ExecutiveAmount / 100;
-      // });
-      // this.admin.GATEWAY_ACCOUNTS_DATA = resolve;
-      // this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-      // this.sort.direction = 'desc';
-      // this.sort.active = 'AccountId';
-      // this.dataSource.sort = this.sort;
-      // this.message = null;
+      resolve.sort(a => {
+        if (a.Name === 'processing') {
+          return -1;
+        }
+      });
+      this.AccountTypes = resolve;
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
-  getAccounts() {
+  selectTab(Event, Type: string) {
+    switch (Type) {
+      case '': {
+        this.TabGroup.selectedIndex = this.CurrentTab;
+        this.addAccountType();
+        break;
+      }
+      default : {
+        if (this.CurrentType !== Type) {
+          this.CurrentType = Type;
+          this.CurrentTab = Event.index;
+          this.getAccountsByType(Type);
+        }
+        break;
+      }
+    }
+  }
+
+  getAccountsByType(Type: string) {
     this.message = 'Getting Accounts...';
-    this.admin.getAccounts().then(resolve => {
+    this.admin.getAccountsByType(Type, false).then(resolve => {
       resolve.forEach(item => {
+        if (!item.Attribute) {
+          item.Attribute = JSON.stringify({}, null, 2);
+        } else {
+          item.Attribute = JSON.stringify(item.Attribute, null, 2);
+        }
         item.RestAmount = item.RestAmount / 100;
         item.ExecutiveAmount = item.ExecutiveAmount / 100;
       });
+      resolve.sort((a, b) => {
+        if (a.AccountId > b.AccountId) {
+          return -1;
+        }
+        if (a.AccountId < b.AccountId) {
+          return 1;
+        }
+      });
       this.admin.GATEWAY_ACCOUNTS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-      this.sort.direction = 'desc';
-      this.sort.active = 'AccountId';
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
+
+  addAccountType() {
+    console.log('AddType');
+  }
+
+  // getAccounts() {
+  //   this.message = 'Getting Accounts...';
+  //   this.admin.getAccounts().then(resolve => {
+  //     resolve.forEach(item => {
+  //       item.RestAmount = item.RestAmount / 100;
+  //       item.ExecutiveAmount = item.ExecutiveAmount / 100;
+  //     });
+  //     this.admin.GATEWAY_ACCOUNTS_DATA = resolve;
+  //     this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
+  //     this.sort.direction = 'desc';
+  //     this.sort.active = 'AccountId';
+  //     this.dataSource.sort = this.sort;
+  //     this.message = null;
+  //   }).catch(reject => {
+  //     this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+  //   });
+  // }
 
   addAccount(Account?) {
     this.admin.getMerchants().then(Merchants => {
@@ -106,7 +155,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
             };
             let canCreate = true;
             this.admin.GATEWAY_ACCOUNTS_DATA.forEach(account => {
-              if (NewAccount.Account === account.Acc) {
+              if (NewAccount.Account === account.Name) {
                 canCreate = false;
               }
             });
@@ -132,6 +181,10 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
+  }
+
+  blockAccount(Account: Account) {
+    console.log(Account);
   }
 
   // updateAccount(Account: Account) {

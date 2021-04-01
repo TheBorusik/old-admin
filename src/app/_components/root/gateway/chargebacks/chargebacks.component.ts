@@ -56,7 +56,9 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
   }
 
   getChargebacks() {
+    this.admin.getChargebackAll().then(() => {
 
+    });
   }
 
   addChargebacks() {
@@ -68,10 +70,11 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
       });
     dialog.afterClosed().subscribe(() => {
       // ChargeBacks.AddList
-    })
+    });
   }
 
   validateChargeback(Chargeback: Chargeback) {
+    console.log(Chargeback);
     // ChargeBacks.Validate
   }
 

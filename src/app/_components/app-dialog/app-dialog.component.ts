@@ -7,7 +7,7 @@ import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {Account, AdminAreaService, Chargeback, Fraud, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {Account, AccountOLD, AdminAreaService, Chargeback, Fraud, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
 
 @Component({
@@ -65,9 +65,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AvailablePermissions: Permission[] = [];
   ActivePermissions: Permission[] = [];
 
-  AllAccounts: Account[] = [];
-  AvailableAccounts: Account[] = [];
-  AccountsAccess: Account[] = [];
+  AllAccounts: AccountOLD[] = [];
+  AvailableAccounts: AccountOLD[] = [];
+  AccountsAccess: AccountOLD[] = [];
 
   AllTerminals: Terminal[] = [];
   AvailableTerminals: Terminal[] = [];
@@ -578,7 +578,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  accountAccessChangeActivity(Account: Account) {
+  accountAccessChangeActivity(Account: AccountOLD) {
     const enabled = Account.Enabled;
     this.admin.accountAccessChangeActivity(Account.AccountAccessId).then(resolve => {
       Account.Enabled = resolve.Enabled;

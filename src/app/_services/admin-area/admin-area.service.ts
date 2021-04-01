@@ -73,7 +73,7 @@ export interface AccountingType {
   Description: string;
 }
 
-export interface Account {
+export interface AccountOLD {
   Name: string;
   InstitutionId: number;
   AccountId: number;
@@ -89,7 +89,7 @@ export interface Account {
   Enabled: boolean;
 }
 
-export interface Account1 {
+export interface Account {
   AccountId: number;
   AccountingType: string;
   Name: string;
@@ -1251,7 +1251,7 @@ export class AdminAreaService {
 
   // region Account
 
-  // Получить список всех аккаунтов
+  // Получить список всех типов аккаунта
   getAccountingTypes(): Promise<AccountingType[]> {
     const GetAccountingTypes = new Request();
     GetAccountingTypes.CorrelationId = 'GetAccountingTypes_' + ((Math.random() * (999)).toString());
@@ -1265,6 +1265,33 @@ export class AdminAreaService {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
               resolve(Result.AccountingTypes);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить список всех аккаунтов по типу
+  getAccountsByType(AccountType: string, IncludeDisabled: boolean): Promise<Account[]> {
+    const GetByAccountType = new Request();
+    GetByAccountType.CorrelationId = 'GetByAccountType_' + ((Math.random() * (999)).toString());
+    GetByAccountType.Payload.Type = 'Accounting.Accounts.GetByAccountType';
+    GetByAccountType.Payload.Payload = {
+      AccountType,
+      IncludeDisabled
+    };
+    this.ws.sendMessage(GetByAccountType, true);
+    return new Promise<Account[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetByAccountType.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Accounts);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
@@ -1300,13 +1327,13 @@ export class AdminAreaService {
   }
 
   // Получить список аккаунтов мерчанта
-  getAccountByMerchant(MercId): Promise<Account[]> {
+  getAccountByMerchant(MercId): Promise<AccountOLD[]> {
     const GetAccountByMerchant = new Request();
     GetAccountByMerchant.CorrelationId = 'GetAccountByMerchant_' + ((Math.random() * (999)).toString());
     GetAccountByMerchant.Payload.Type = 'Accounts.GetByMerchant';
     GetAccountByMerchant.Payload.Payload = {MercId};
     this.ws.sendMessage(GetAccountByMerchant, true);
-    return new Promise<Account[]>((resolve, reject) => {
+    return new Promise<AccountOLD[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetAccountByMerchant.CorrelationId) {
           if (result.Type === 'Response') {
@@ -1326,13 +1353,13 @@ export class AdminAreaService {
   }
 
   // Получить список доступных мерчанту аккаунтов
-  getAccountAccesses(MercId: number): Promise<Account[]> {
+  getAccountAccesses(MercId: number): Promise<AccountOLD[]> {
     const GetAccountAccesses = new Request();
     GetAccountAccesses.CorrelationId = 'GetAccountAccesses_' + ((Math.random() * (999)).toString());
     GetAccountAccesses.Payload.Type = 'AccountAccesses.GetByMerchant';
     GetAccountAccesses.Payload.Payload = {MercId};
     this.ws.sendMessage(GetAccountAccesses, true);
-    return new Promise<Account[]>((resolve, reject) => {
+    return new Promise<AccountOLD[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetAccountAccesses.CorrelationId) {
           if (result.Type === 'Response') {
@@ -1378,13 +1405,13 @@ export class AdminAreaService {
   }
 
   // Добавтить доступный мерчанту аккаунт
-  addAccountAccesses(MercId: number, Account: string, Name: string): Promise<Account> {
+  addAccountAccesses(MercId: number, Account: string, Name: string): Promise<AccountOLD> {
     const AddAccountAccesses = new Request();
     AddAccountAccesses.CorrelationId = 'AddAccountAccesses_' + ((Math.random() * (999)).toString());
     AddAccountAccesses.Payload.Type = 'AccountAccesses.Add';
     AddAccountAccesses.Payload.Payload = {MercId, Account, Name};
     this.ws.sendMessage(AddAccountAccesses, true);
-    return new Promise<Account>((resolve, reject) => {
+    return new Promise<AccountOLD>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === AddAccountAccesses.CorrelationId) {
           if (result.Type === 'Response') {
@@ -1430,13 +1457,13 @@ export class AdminAreaService {
   }
 
   // Удалить доступный мерчанту аккаунт
-  deleteAccountAccesses(AccountAccessId: number): Promise<Account> {
+  deleteAccountAccesses(AccountAccessId: number): Promise<AccountOLD> {
     const DeleteAccountAccess = new Request();
     DeleteAccountAccess.CorrelationId = 'DeleteAccountAccess_' + ((Math.random() * (999)).toString());
     DeleteAccountAccess.Payload.Type = 'AccountAccesses.Delete';
     DeleteAccountAccess.Payload.Payload = {AccountAccessId};
     this.ws.sendMessage(DeleteAccountAccess, true);
-    return new Promise<Account>((resolve, reject) => {
+    return new Promise<AccountOLD>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === DeleteAccountAccess.CorrelationId) {
           if (result.Type === 'Response') {
@@ -1595,6 +1622,7 @@ export class AdminAreaService {
 
   // region Chargebacks
 
+  // Проверить валидность чарджбэка
   validateChargeback(Chargeback: Chargeback): Promise<[{ Field: string, Text: string }]> {
     const ChargebacksValidate = new Request();
     ChargebacksValidate.CorrelationId = 'ChargebacksValidate_' + ((Math.random() * (999)).toString());
@@ -1611,6 +1639,32 @@ export class AdminAreaService {
             } else if (ResultCode === 'Error') {
               reject(ResultCode);
             }
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Получить список чарджебеков
+  getChargebackAll(): Promise<Chargeback[]> {
+    const GetChargebackAll = new Request();
+    GetChargebackAll.CorrelationId = 'GetChargebackAll_' + ((Math.random() * (999)).toString());
+    GetChargebackAll.Payload.Type = 'ChargeBacks.GetAll';
+    GetChargebackAll.Payload.Payload = {};
+    this.ws.sendMessage(GetChargebackAll, true);
+    return new Promise<Chargeback[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetChargebackAll.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
           }
           sub.unsubscribe();
         }
