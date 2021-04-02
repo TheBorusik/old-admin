@@ -708,6 +708,15 @@
       </mat-error>
     </mat-form-field>
   </div>
+  <span class="code-title">
+        Attribute:
+      </span>
+  <div class="code-mirror" style="height: 150px">
+    <ngx-monaco-editor [(ngModel)]="Setting"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>

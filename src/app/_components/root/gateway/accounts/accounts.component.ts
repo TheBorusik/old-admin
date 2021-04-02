@@ -148,6 +148,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute.Gate);
               dialog.componentInstance.Account.get('RestAmount').setValue(Account.RestAmount);
               dialog.componentInstance.Account.get('ExecutiveAmount').setValue(Account.ExecutiveAmount);
+              delete Account.Attribute['MercId'];
+              delete Account.Attribute['Gate'];
+              dialog.componentInstance.Setting = Account.Attribute;
             }
           });
           dialog.afterClosed().subscribe(() => {
@@ -157,13 +160,12 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                 Name: dialog.componentInstance.Account.get('Name').value,
                 AccountType: dialog.componentInstance.Account.get('AccountType').value,
                 Currency: dialog.componentInstance.Account.get('Currency').value,
-                Attribute: {
-                  MercId: dialog.componentInstance.Account.get('MercId').value,
-                  Gate: dialog.componentInstance.Account.get('Gate').value
-                },
                 RestAmount: Number(dialog.componentInstance.Account.get('RestAmount').value),
-                ExecutiveAmount: Number(dialog.componentInstance.Account.get('ExecutiveAmount').value)
+                ExecutiveAmount: Number(dialog.componentInstance.Account.get('ExecutiveAmount').value),
+                Attribute: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
               };
+              NewAccount.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
+              NewAccount.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
               let canCreate = true;
               this.admin.GATEWAY_ACCOUNTS_DATA.forEach(account => {
                 if (NewAccount.Name === account.Name) {
