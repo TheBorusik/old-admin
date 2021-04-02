@@ -123,7 +123,7 @@ export interface ProcessTree {
 })
 export class WfmService {
   // region WFM Configurator
-  public PROCESSES_DATA: Process[] = [];
+  public PROCESSES_DATA: Process[];
   public ProcessConfigure: Process;
   public ProcessConfigureName: string;
   public Stage: object;
@@ -131,6 +131,7 @@ export class WfmService {
   public Lines = new Array<{ Element: any, Line: LeaderLine }>();
   public StageTypes = ['Transform', 'Command', 'SubStart', 'Event', 'Final'];
   public ProcessTree;
+  public ProcessUpdated: string;
   // endregion
 
   // region WFM Viewer

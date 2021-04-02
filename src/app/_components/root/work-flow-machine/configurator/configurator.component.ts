@@ -18,6 +18,7 @@ export class ConfiguratorComponent implements OnInit {
 
   message: string;
 
+
   ViewList: string;
   treeControl = new NestedTreeControl<{
     Name: string,
@@ -52,30 +53,35 @@ export class ConfiguratorComponent implements OnInit {
     }
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getProcesses();
+        this.getProcesses(!this.wfm.PROCESSES_DATA);
         clearInterval(interval);
       }
     }, 100);
   }
 
-  getProcesses() {
-    this.message = 'Getting Processes...';
-    this.wfm.getWfmProcesses().then((result: Process[]) => {
-      this.wfm.PROCESSES_DATA = result;
-      this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
-      this.Names = new Array<string>();
-      this.message = null;
-      this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA).then(resolve => {
-        this.treeSource.data = resolve;
-        this.treeControl.dataNodes = resolve;
+  getProcesses(update: boolean) {
+    if (update) {
+      this.message = 'Getting Processes...';
+      this.wfm.getWfmProcesses().then((result: Process[]) => {
+        this.wfm.PROCESSES_DATA = result;
+        this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
+        this.Names = new Array<string>();
+        this.message = null;
+        this.wfm.ProcessUpdated = new Date().toLocaleString();
+        this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA).then(resolve => {
+          this.treeSource.data = resolve;
+          this.treeControl.dataNodes = resolve;
+        });
+        this.app.getStorage('ViewList').then(result => {
+          this.ViewList = result ? result : 'false';
+        });
+      }).catch(reject => {
+        // console.log(reject);
+        this.message = 'Error: ' + reject;
       });
-      this.app.getStorage('ViewList').then(result => {
-        this.ViewList = result ? result : 'false';
-      });
-    }).catch(reject => {
-      // console.log(reject);
-      this.message = 'Error: ' + reject;
-    });
+    } else {
+      this.dataUpdate();
+    }
   }
 
   applyFilter(event: Event) {
@@ -332,7 +338,7 @@ export class ConfiguratorComponent implements OnInit {
 
   importProcesses(event) {
     this.wfm.ImportProcesses(event).then(() => {
-      this.getProcesses();
+      this.getProcesses(true);
     });
   }
 

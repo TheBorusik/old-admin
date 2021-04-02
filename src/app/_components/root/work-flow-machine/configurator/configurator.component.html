@@ -24,7 +24,7 @@
     </mat-form-field>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getProcesses()" [disabled]="message === 'Getting Processes...'"
+    <button (click)="getProcesses(true)" [disabled]="message === 'Getting Processes...'"
             mat-button
             matTooltip="Get Processes"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -371,7 +371,8 @@
     </div>
   </mat-accordion>
   <div class="tab-content-action">
-
+    <span *ngIf="wfm.PROCESSES_DATA">Updated: {{wfm.ProcessUpdated}}</span>
+    <span class="delimiter"></span>
   </div>
 </div>
 <router-outlet></router-outlet>
