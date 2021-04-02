@@ -73,21 +73,21 @@ export interface AccountingType {
   Description: string;
 }
 
-export interface AccountOLD {
-  Name: string;
-  InstitutionId: number;
-  AccountId: number;
-  AccountAccessId: number;
-  Acc: string;
-  Account: string;
-  AccountImg: string;
-  RestAmount: number;
-  ExecutiveAmount: number;
-  Status: string;
-  TypeAccount: string;
-  FundIso: string;
-  Enabled: boolean;
-}
+// export interface AccountOLD {
+//   Name: string;
+//   InstitutionId: number;
+//   AccountId: number;
+//   AccountAccessId: number;
+//   Acc: string;
+//   Account: string;
+//   AccountImg: string;
+//   RestAmount: number;
+//   ExecutiveAmount: number;
+//   Status: string;
+//   TypeAccount: string;
+//   FundIso: string;
+//   Enabled: boolean;
+// }
 
 export interface Account {
   AccountId: number;
@@ -521,7 +521,7 @@ export class AdminAreaService {
   }
 
   // Создать нового пользователя API
-  createAuth(User: Auth): Promise<any> {
+  addAuth(User: Auth): Promise<any> {
     const AddAuth = new Request();
     AddAuth.CorrelationId = 'AddAuth_' + ((Math.random() * (999)).toString());
     AddAuth.Payload.Type = 'Auths.Add';
@@ -1326,16 +1326,46 @@ export class AdminAreaService {
     });
   }
 
+  // // Получить список аккаунтов мерчанта
+  // getAccountByMerchant(MercId): Promise<AccountOLD[]> {
+  //   const GetAccountByMerchant = new Request();
+  //   GetAccountByMerchant.CorrelationId = 'GetAccountByMerchant_' + ((Math.random() * (999)).toString());
+  //   GetAccountByMerchant.Payload.Type = 'Accounts.GetByMerchant';
+  //   GetAccountByMerchant.Payload.Payload = {MercId};
+  //   this.ws.sendMessage(GetAccountByMerchant, true);
+  //   return new Promise<AccountOLD[]>((resolve, reject) => {
+  //     const sub = this.ws.message.subscribe(result => {
+  //       if (result.CorrelationId === GetAccountByMerchant.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {Result, ResultCode, Error}} = result;
+  //           if (ResultCode === 'Success') {
+  //             resolve(Result.Accounts);
+  //           } else {
+  //             reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
+
   // Получить список аккаунтов мерчанта
-  getAccountByMerchant(MercId): Promise<AccountOLD[]> {
-    const GetAccountByMerchant = new Request();
-    GetAccountByMerchant.CorrelationId = 'GetAccountByMerchant_' + ((Math.random() * (999)).toString());
-    GetAccountByMerchant.Payload.Type = 'Accounts.GetByMerchant';
-    GetAccountByMerchant.Payload.Payload = {MercId};
-    this.ws.sendMessage(GetAccountByMerchant, true);
-    return new Promise<AccountOLD[]>((resolve, reject) => {
+  getAccountByOwner(Owner, IncludeDisabled): Promise<Account[]> {
+    const GetAccountByOwner = new Request();
+    GetAccountByOwner.CorrelationId = 'GetAccountByOwner_' + ((Math.random() * (999)).toString());
+    GetAccountByOwner.Payload.Type = 'Accounting.Accounts.GetByOwner';
+    GetAccountByOwner.Payload.Payload = {
+      AccountType: 'processing',
+      Owner,
+      IncludeDisabled
+    };
+    this.ws.sendMessage(GetAccountByOwner, true);
+    return new Promise<Account[]>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetAccountByMerchant.CorrelationId) {
+        if (result.CorrelationId === GetAccountByOwner.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
@@ -1351,32 +1381,32 @@ export class AdminAreaService {
       });
     });
   }
-
-  // Получить список доступных мерчанту аккаунтов
-  getAccountAccesses(MercId: number): Promise<AccountOLD[]> {
-    const GetAccountAccesses = new Request();
-    GetAccountAccesses.CorrelationId = 'GetAccountAccesses_' + ((Math.random() * (999)).toString());
-    GetAccountAccesses.Payload.Type = 'AccountAccesses.GetByMerchant';
-    GetAccountAccesses.Payload.Payload = {MercId};
-    this.ws.sendMessage(GetAccountAccesses, true);
-    return new Promise<AccountOLD[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetAccountAccesses.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.AccountAccesses);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
+  //
+  // // Получить список доступных мерчанту аккаунтов
+  // getAccountAccesses(MercId: number): Promise<AccountOLD[]> {
+  //   const GetAccountAccesses = new Request();
+  //   GetAccountAccesses.CorrelationId = 'GetAccountAccesses_' + ((Math.random() * (999)).toString());
+  //   GetAccountAccesses.Payload.Type = 'AccountAccesses.GetByMerchant';
+  //   GetAccountAccesses.Payload.Payload = {MercId};
+  //   this.ws.sendMessage(GetAccountAccesses, true);
+  //   return new Promise<AccountOLD[]>((resolve, reject) => {
+  //     const sub = this.ws.message.subscribe(result => {
+  //       if (result.CorrelationId === GetAccountAccesses.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {Result, ResultCode, Error}} = result;
+  //           if (ResultCode === 'Success') {
+  //             resolve(Result.AccountAccesses);
+  //           } else {
+  //             reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
 
   // Добавить новый аккаунт
   addAccount(Account): Promise<Account> {
@@ -1403,7 +1433,6 @@ export class AdminAreaService {
       });
     });
   }
-
 
   // Обновить существующий аккаунт
   updateAccount(Account): Promise<Account> {
@@ -1457,20 +1486,20 @@ export class AdminAreaService {
     });
   }
 
-  // Добавтить доступный мерчанту аккаунт
-  addAccountAccesses(MercId: number, Account: string, Name: string): Promise<AccountOLD> {
-    const AddAccountAccesses = new Request();
-    AddAccountAccesses.CorrelationId = 'AddAccountAccesses_' + ((Math.random() * (999)).toString());
-    AddAccountAccesses.Payload.Type = 'AccountAccesses.Add';
-    AddAccountAccesses.Payload.Payload = {MercId, Account, Name};
-    this.ws.sendMessage(AddAccountAccesses, true);
-    return new Promise<AccountOLD>((resolve, reject) => {
+  // Добавить новый тип аккаунтов
+  addAccountingType(AccountingType): Promise<AccountingType> {
+    const AddAccountingType = new Request();
+    AddAccountingType.CorrelationId = 'AddAccountingType_' + ((Math.random() * (999)).toString());
+    AddAccountingType.Payload.Type = 'Accounting.AccountingType.Add';
+    AddAccountingType.Payload.Payload = AccountingType;
+    this.ws.sendMessage(AddAccountingType, true);
+    return new Promise<AccountingType>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === AddAccountAccesses.CorrelationId) {
+        if (result.CorrelationId === AddAccountingType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.AccountAccess);
+              resolve(Result.AccountingType);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }
@@ -1483,16 +1512,16 @@ export class AdminAreaService {
     });
   }
 
-  // Установить признак блокировки доступного аккаунта
-  accountAccessChangeActivity(AccountAccessId: number) {
-    const ChangeActivityAccountAccess = new Request();
-    ChangeActivityAccountAccess.CorrelationId = 'ChangeActivityAccountAccess_' + ((Math.random() * (999)).toString());
-    ChangeActivityAccountAccess.Payload.Type = 'AccountAccesses.ChangeActivity';
-    ChangeActivityAccountAccess.Payload.Payload = {AccountAccessId};
-    this.ws.sendMessage(ChangeActivityAccountAccess, true);
+  // Установить признак блокировки типа аккаунтов
+  accountingTypeChangeActivity(AccountingTypeId: number) {
+    const ChangeActivityAccountingType = new Request();
+    ChangeActivityAccountingType.CorrelationId = 'ChangeActivityAccountingType_' + ((Math.random() * (999)).toString());
+    ChangeActivityAccountingType.Payload.Type = 'Accounting.AccountingType.ChangeActivity';
+    ChangeActivityAccountingType.Payload.Payload = {AccountingTypeId};
+    this.ws.sendMessage(ChangeActivityAccountingType, true);
     return new Promise<Operator>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === ChangeActivityAccountAccess.CorrelationId) {
+        if (result.CorrelationId === ChangeActivityAccountingType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
@@ -1509,31 +1538,84 @@ export class AdminAreaService {
     });
   }
 
-  // Удалить доступный мерчанту аккаунт
-  deleteAccountAccesses(AccountAccessId: number): Promise<AccountOLD> {
-    const DeleteAccountAccess = new Request();
-    DeleteAccountAccess.CorrelationId = 'DeleteAccountAccess_' + ((Math.random() * (999)).toString());
-    DeleteAccountAccess.Payload.Type = 'AccountAccesses.Delete';
-    DeleteAccountAccess.Payload.Payload = {AccountAccessId};
-    this.ws.sendMessage(DeleteAccountAccess, true);
-    return new Promise<AccountOLD>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === DeleteAccountAccess.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(ResultCode);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
+  //
+  // // Добавтить доступный мерчанту аккаунт
+  // addAccountAccesses(MercId: number, Account: string, Name: string): Promise<AccountOLD> {
+  //   const AddAccountAccesses = new Request();
+  //   AddAccountAccesses.CorrelationId = 'AddAccountAccesses_' + ((Math.random() * (999)).toString());
+  //   AddAccountAccesses.Payload.Type = 'AccountAccesses.Add';
+  //   AddAccountAccesses.Payload.Payload = {MercId, Account, Name};
+  //   this.ws.sendMessage(AddAccountAccesses, true);
+  //   return new Promise<AccountOLD>((resolve, reject) => {
+  //     const sub = this.ws.message.subscribe(result => {
+  //       if (result.CorrelationId === AddAccountAccesses.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {Result, ResultCode, Error}} = result;
+  //           if (ResultCode === 'Success') {
+  //             resolve(Result.AccountAccess);
+  //           } else {
+  //             reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
+  //
+  // // Установить признак блокировки доступного аккаунта
+  // accountAccessChangeActivity(AccountAccessId: number) {
+  //   const ChangeActivityAccountAccess = new Request();
+  //   ChangeActivityAccountAccess.CorrelationId = 'ChangeActivityAccountAccess_' + ((Math.random() * (999)).toString());
+  //   ChangeActivityAccountAccess.Payload.Type = 'AccountAccesses.ChangeActivity';
+  //   ChangeActivityAccountAccess.Payload.Payload = {AccountAccessId};
+  //   this.ws.sendMessage(ChangeActivityAccountAccess, true);
+  //   return new Promise<Operator>((resolve, reject) => {
+  //     const sub = this.ws.message.subscribe(result => {
+  //       if (result.CorrelationId === ChangeActivityAccountAccess.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {Result, ResultCode, Error}} = result;
+  //           if (ResultCode === 'Success') {
+  //             resolve(Result);
+  //           } else {
+  //             reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
+  //
+  // // Удалить доступный мерчанту аккаунт
+  // deleteAccountAccesses(AccountAccessId: number): Promise<AccountOLD> {
+  //   const DeleteAccountAccess = new Request();
+  //   DeleteAccountAccess.CorrelationId = 'DeleteAccountAccess_' + ((Math.random() * (999)).toString());
+  //   DeleteAccountAccess.Payload.Type = 'AccountAccesses.Delete';
+  //   DeleteAccountAccess.Payload.Payload = {AccountAccessId};
+  //   this.ws.sendMessage(DeleteAccountAccess, true);
+  //   return new Promise<AccountOLD>((resolve, reject) => {
+  //     const sub = this.ws.message.subscribe(result => {
+  //       if (result.CorrelationId === DeleteAccountAccess.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {ResultCode, Error}} = result;
+  //           if (ResultCode === 'Success') {
+  //             resolve(ResultCode);
+  //           } else {
+  //             reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
 
   // endregion
 

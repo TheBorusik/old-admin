@@ -102,52 +102,51 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  merchantAccountAccess(Merchant: Merchant) {
-    this.admin.getAccountByMerchant(Merchant.MercId).then(allAccounts => {
-      allAccounts.sort((a, b) => {
-        if (a.AccountId > b.AccountId) {
-          return 1;
-        }
-        if (a.AccountId < b.AccountId) {
-          return -1;
-        }
-      });
-      this.admin.getAccountAccesses(Merchant.MercId).then(accountAccess => {
-        accountAccess.sort((a, b) => {
-          if (a.AccountId > b.AccountId) {
-            return 1;
-          }
-          if (a.AccountId < b.AccountId) {
-            return -1;
-          }
-        });
-        const dialog = this.app.dialogue('AccountAccess', 'credit_score',
-          'Account Access', 'Merchant ID: ' + Merchant.MercId, null, {
-            edit: false,
-            width: '60%',
-            height: '80%',
-            disableClose: false,
-            Submit: 'Confirm',
-            MerchantId: Merchant.MercId
-          });
-        dialog.afterOpened().subscribe(() => {
-          let availableAccounts = [];
-          Object.assign(availableAccounts, allAccounts);
-          accountAccess.forEach(access => {
-            availableAccounts.forEach((account, i) => {
-              if (account.Acc === access.Account) {
-                availableAccounts.splice(i, 1);
-              }
-            });
-          });
-          dialog.componentInstance.AllAccounts = allAccounts;
-          dialog.componentInstance.AvailableAccounts = availableAccounts;
-          dialog.componentInstance.AccountsAccess = accountAccess;
-        });
-      });
-    });
-
-  }
+  // merchantAccountAccess(Merchant: Merchant) {
+  //   this.admin.getAccountByMerchant(Merchant.MercId).then(allAccounts => {
+  //     allAccounts.sort((a, b) => {
+  //       if (a.AccountId > b.AccountId) {
+  //         return 1;
+  //       }
+  //       if (a.AccountId < b.AccountId) {
+  //         return -1;
+  //       }
+  //     });
+  //     this.admin.getAccountAccesses(Merchant.MercId).then(accountAccess => {
+  //       accountAccess.sort((a, b) => {
+  //         if (a.AccountId > b.AccountId) {
+  //           return 1;
+  //         }
+  //         if (a.AccountId < b.AccountId) {
+  //           return -1;
+  //         }
+  //       });
+  //       const dialog = this.app.dialogue('AccountAccess', 'credit_score',
+  //         'Account Access', 'Merchant ID: ' + Merchant.MercId, null, {
+  //           edit: false,
+  //           width: '60%',
+  //           height: '80%',
+  //           disableClose: false,
+  //           Submit: 'Confirm',
+  //           MerchantId: Merchant.MercId
+  //         });
+  //       dialog.afterOpened().subscribe(() => {
+  //         let availableAccounts = [];
+  //         Object.assign(availableAccounts, allAccounts);
+  //         accountAccess.forEach(access => {
+  //           availableAccounts.forEach((account, i) => {
+  //             if (account.Acc === access.Account) {
+  //               availableAccounts.splice(i, 1);
+  //             }
+  //           });
+  //         });
+  //         dialog.componentInstance.AllAccounts = allAccounts;
+  //         dialog.componentInstance.AvailableAccounts = availableAccounts;
+  //         dialog.componentInstance.AccountsAccess = accountAccess;
+  //       });
+  //     });
+  //   });
+  // }
 
   merchantTerminalAccess(Merchant: Merchant) {
     this.admin.getTerminals().then(allTerminals => {
@@ -168,12 +167,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             return -1;
           }
         });
-        this.admin.getAccountAccesses(Merchant.MercId).then(accountAccess => {
+        this.admin.getAccountByOwner(Merchant.MercId, false).then(accountAccess => {
           accountAccess.sort((a, b) => {
-            if (a.AccountAccessId > b.AccountAccessId) {
+            if (a.AccountId > b.AccountId) {
               return 1;
             }
-            if (a.AccountAccessId < b.AccountAccessId) {
+            if (a.AccountId < b.AccountId) {
               return -1;
             }
           });
@@ -434,7 +433,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           MercId: dialog.componentInstance.User.get('MercId').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         } as Auth;
-        this.admin.createAuth(NewUser).then(resolve => {
+        this.admin.addAuth(NewUser).then(resolve => {
           resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
           resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
           // resolve.Website.AdditionalData = JSON.stringify(resolve.Website.AdditionalData, null, 2);

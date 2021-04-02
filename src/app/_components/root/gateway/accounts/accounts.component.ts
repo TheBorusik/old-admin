@@ -61,11 +61,30 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  addAccountingType() {
+    const dialog = this.app.dialogue('InputRequestTow', 'create_new_folder', 'Add New Accounting Type', null, null,
+      {InputOne: 'Name', InputTow: 'Description'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewType = {
+          Name: dialog.componentInstance.InputRequestTow.get('InputOne').value,
+          Description: dialog.componentInstance.InputRequestTow.get('InputTow').value
+        };
+        this.admin.addAccountingType(NewType).then(result => {
+          console.log(result);
+          this.admin.accountingTypeChangeActivity(result.AccountingTypeId).then(() => {
+            this.AccountTypes.push(result);
+          });
+        });
+      }
+    });
+  }
+
   selectTab(Event, Type: string) {
     switch (Type) {
       case '': {
         this.TabGroup.selectedIndex = this.CurrentTab;
-        this.addAccountType();
+        this.addAccountingType();
         break;
       }
       default : {
@@ -108,10 +127,6 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addAccountType() {
-    console.log('AddType');
-  }
-
   addAccount(Account?) {
     this.admin.getMerchants().then(Merchants => {
       this.references.getGateType().then(Gates => {
@@ -149,6 +164,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                 RestAmount: dialog.componentInstance.Account.get('RestAmount').value * 100,
                 ExecutiveAmount: dialog.componentInstance.Account.get('ExecutiveAmount').value * 100,
                 Attribute: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
+                Enabled: true
               };
               NewAccount.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
               NewAccount.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
@@ -199,9 +215,13 @@ export class AccountsComponent implements OnInit, AfterViewInit {
             Account.Attribute = JSON.parse(Account.Attribute);
             dialog.componentInstance.Account.get('Name').setValue(Account.Name);
             dialog.componentInstance.Account.get('AccountType').setValue(Account.AccountType);
+            dialog.componentInstance.Account.get('AccountType').disable();
             dialog.componentInstance.Account.get('Currency').setValue(Account.Currency);
+            dialog.componentInstance.Account.get('Currency').disable();
             dialog.componentInstance.Account.get('MercId').setValue(Account.Attribute['MercId']);
+            dialog.componentInstance.Account.get('MercId').disable();
             dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute['Gate']);
+            dialog.componentInstance.Account.get('Gate').disable();
             delete Account.Attribute['MercId'];
             delete Account.Attribute['Gate'];
             dialog.componentInstance.Setting = JSON.stringify(Account.Attribute, null, 2);
