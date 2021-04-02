@@ -36,6 +36,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.app.navigate('home/gateway/accounts');
+    this.app.getStorage('IncludeDisabledAccounts').then(result => {
+      this.IncludeDisabled = result === 'true';
+    });
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getAccountTypes();

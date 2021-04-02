@@ -30,7 +30,7 @@
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>get_app</mat-icon>
         </button>
-        <mat-checkbox (change)="getAccountsByType(CurrentType)" [(ngModel)]="IncludeDisabled">
+        <mat-checkbox (change)="app.setStorage('IncludeDisabledAccounts', IncludeDisabled); getAccountsByType(CurrentType)" [(ngModel)]="IncludeDisabled">
           Include Disabled
         </mat-checkbox>
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
