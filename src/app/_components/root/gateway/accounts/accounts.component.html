@@ -7,7 +7,7 @@
       <ng-template matTabLabel>
         {{AccountType.Name.toUpperCase()}}
         <button style="margin-left: 5px" (click)="$event.stopPropagation(); blockAccountType(AccountType)"
-                mat-icon-button [color]="AccountType.Enabled?  'primary' : 'warn'"
+                mat-icon-button [color]="AccountType.Enabled?  'accent' : 'warn'"
                 matTooltip="{{AccountType.Enabled? 'Enabled' : 'Disabled'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>power_settings_new</mat-icon>
