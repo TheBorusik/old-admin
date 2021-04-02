@@ -71,10 +71,8 @@ export class AccountsComponent implements OnInit, AfterViewInit {
           Description: dialog.componentInstance.InputRequestTow.get('InputTow').value
         };
         this.admin.addAccountingType(NewType).then(result => {
-          console.log(result);
-          this.admin.accountingTypeChangeActivity(result.AccountingTypeId).then(() => {
-            this.AccountTypes.push(result);
-          });
+          this.blockAccountType(result);
+          this.AccountTypes.push(result);
         });
       }
     });
@@ -260,6 +258,15 @@ export class AccountsComponent implements OnInit, AfterViewInit {
       });
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  blockAccountType(AccountingType: AccountingType) {
+    const enabled = AccountingType.Enabled;
+    this.admin.accountingTypeChangeActivity(AccountingType.AccountingTypeId).then(resolve => {
+      AccountingType.Enabled = resolve.Enabled;
+    }).catch(() => {
+      AccountingType.Enabled = enabled;
     });
   }
 

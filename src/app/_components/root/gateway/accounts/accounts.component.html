@@ -4,6 +4,15 @@
                  animationDuration="500ms"
                  color="primary">
     <mat-tab label="{{AccountType.Name.toUpperCase()}}" *ngFor="let AccountType of AccountTypes">
+      <ng-template matTabLabel>
+        {{AccountType.Name.toUpperCase()}}
+        <button style="margin-left: 5px" (click)="$event.stopPropagation(); blockAccountType(AccountType)"
+                mat-icon-button [color]="AccountType.Enabled?  'primary' : 'warn'"
+                matTooltip="{{AccountType.Enabled? 'Enabled' : 'Disabled'}}"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>power_settings_new</mat-icon>
+        </button>
+      </ng-template>
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
           <mat-label>Search Account</mat-label>
@@ -30,7 +39,9 @@
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>get_app</mat-icon>
         </button>
-        <mat-checkbox (change)="app.setStorage('IncludeDisabledAccounts', IncludeDisabled); getAccountsByType(CurrentType)" [(ngModel)]="IncludeDisabled">
+        <mat-checkbox
+          (change)="app.setStorage('IncludeDisabledAccounts', IncludeDisabled); getAccountsByType(CurrentType)"
+          [(ngModel)]="IncludeDisabled">
           Include Disabled
         </mat-checkbox>
         <h4 *ngIf="message" class="data-message">{{message}}</h4>

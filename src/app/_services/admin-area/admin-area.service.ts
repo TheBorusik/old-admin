@@ -1513,13 +1513,13 @@ export class AdminAreaService {
   }
 
   // Установить признак блокировки типа аккаунтов
-  accountingTypeChangeActivity(AccountingTypeId: number) {
+  accountingTypeChangeActivity(AccountingTypeId: number): Promise<AccountingType> {
     const ChangeActivityAccountingType = new Request();
     ChangeActivityAccountingType.CorrelationId = 'ChangeActivityAccountingType_' + ((Math.random() * (999)).toString());
     ChangeActivityAccountingType.Payload.Type = 'Accounting.AccountingType.ChangeActivity';
     ChangeActivityAccountingType.Payload.Payload = {AccountingTypeId};
     this.ws.sendMessage(ChangeActivityAccountingType, true);
-    return new Promise<Operator>((resolve, reject) => {
+    return new Promise<AccountingType>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === ChangeActivityAccountingType.CorrelationId) {
           if (result.Type === 'Response') {
