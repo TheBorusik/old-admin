@@ -17,6 +17,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
 
   AccountTypes: AccountingType[];
+  IncludeDisabled: boolean = true;
   CurrentType: string;
   CurrentTab: number;
 
@@ -77,7 +78,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
 
   getAccountsByType(Type: string) {
     this.message = 'Getting Accounts...';
-    this.admin.getAccountsByType(Type, false).then(resolve => {
+    this.admin.getAccountsByType(Type, this.IncludeDisabled).then(resolve => {
       resolve.forEach(item => {
         if (!item.Attribute) {
           item.Attribute = JSON.stringify({}, null, 2);
@@ -108,30 +109,12 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     console.log('AddType');
   }
 
-  // getAccounts() {
-  //   this.message = 'Getting Accounts...';
-  //   this.admin.getAccounts().then(resolve => {
-  //     resolve.forEach(item => {
-  //       item.RestAmount = item.RestAmount / 100;
-  //       item.ExecutiveAmount = item.ExecutiveAmount / 100;
-  //     });
-  //     this.admin.GATEWAY_ACCOUNTS_DATA = resolve;
-  //     this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-  //     this.sort.direction = 'desc';
-  //     this.sort.active = 'AccountId';
-  //     this.dataSource.sort = this.sort;
-  //     this.message = null;
-  //   }).catch(reject => {
-  //     this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-  //   });
-  // }
-
   addAccount(Account?) {
     this.admin.getMerchants().then(Merchants => {
       this.references.getGateType().then(Gates => {
         this.references.getCurrencies().then(Currencies => {
           const dialog = this.app.dialogue('Account', 'add_circle',
-            'Create Account', null, null, {
+            'Create ' + this.CurrentType + ' Account', null, null, {
               edit: false,
               width: '40%',
               Submit: 'Create'
@@ -144,13 +127,13 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               dialog.componentInstance.Account.get('Name').setValue('');
               dialog.componentInstance.Account.get('AccountType').setValue(Account.AccountType);
               dialog.componentInstance.Account.get('Currency').setValue(Account.Currency);
-              dialog.componentInstance.Account.get('MercId').setValue(Account.Attribute.MercId);
-              dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute.Gate);
-              dialog.componentInstance.Account.get('RestAmount').setValue(Account.RestAmount);
-              dialog.componentInstance.Account.get('ExecutiveAmount').setValue(Account.ExecutiveAmount);
+              dialog.componentInstance.Account.get('MercId').setValue(Account.Attribute['MercId']);
+              dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute['Gate']);
+              dialog.componentInstance.Account.get('RestAmount').setValue(Account.RestAmount / 100);
+              dialog.componentInstance.Account.get('ExecutiveAmount').setValue(Account.ExecutiveAmount / 100);
               delete Account.Attribute['MercId'];
               delete Account.Attribute['Gate'];
-              dialog.componentInstance.Setting = Account.Attribute;
+              dialog.componentInstance.Setting = JSON.stringify(Account.Attribute, null, 2);
             }
           });
           dialog.afterClosed().subscribe(() => {
@@ -160,8 +143,8 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                 Name: dialog.componentInstance.Account.get('Name').value,
                 AccountType: dialog.componentInstance.Account.get('AccountType').value,
                 Currency: dialog.componentInstance.Account.get('Currency').value,
-                RestAmount: Number(dialog.componentInstance.Account.get('RestAmount').value),
-                ExecutiveAmount: Number(dialog.componentInstance.Account.get('ExecutiveAmount').value),
+                RestAmount: dialog.componentInstance.Account.get('RestAmount').value * 100,
+                ExecutiveAmount: dialog.componentInstance.Account.get('ExecutiveAmount').value * 100,
                 Attribute: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
               };
               NewAccount.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
@@ -176,8 +159,6 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                 this.admin.addAccount(NewAccount).then(resolve => {
                   this.admin.GATEWAY_ACCOUNTS_DATA.push(resolve);
                   this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-                  this.sort.direction = 'desc';
-                  this.sort.active = 'AccountId';
                   this.dataSource.sort = this.sort;
                   this.message = null;
                 });
@@ -190,6 +171,69 @@ export class AccountsComponent implements OnInit, AfterViewInit {
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      });
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  updateAccount(Account) {
+    this.admin.getMerchants().then(Merchants => {
+      this.references.getGateType().then(Gates => {
+        this.references.getCurrencies().then(Currencies => {
+          const dialog = this.app.dialogue('Account', 'border_color',
+            'Edit Account', null, null, {
+              edit: true,
+              width: '40%',
+              Submit: 'Save'
+            });
+          dialog.afterOpened().subscribe(() => {
+            dialog.componentInstance.Merchants = Merchants;
+            dialog.componentInstance.Currencies = Currencies;
+            dialog.componentInstance.GateTypes = Gates;
+            Account.Attribute = JSON.parse(Account.Attribute);
+            dialog.componentInstance.Account.get('Name').setValue(Account.Name);
+            dialog.componentInstance.Account.get('AccountType').setValue(Account.AccountType);
+            dialog.componentInstance.Account.get('Currency').setValue(Account.Currency);
+            dialog.componentInstance.Account.get('MercId').setValue(Account.Attribute['MercId']);
+            dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute['Gate']);
+            delete Account.Attribute['MercId'];
+            delete Account.Attribute['Gate'];
+            dialog.componentInstance.Setting = JSON.stringify(Account.Attribute, null, 2);
+          });
+          dialog.afterClosed().subscribe(() => {
+            if (dialog.componentInstance.Submit) {
+              Account.Name = dialog.componentInstance.Account.get('Name').value;
+              Account.AccountType = dialog.componentInstance.Account.get('AccountType').value;
+              Account.Currency = dialog.componentInstance.Account.get('Currency').value;
+              Account.Attribute = JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}');
+              Account.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
+              Account.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
+              this.admin.updateAccount(Account).then(resolve => {
+                this.admin.GATEWAY_ACCOUNTS_DATA.forEach(item => {
+                  if (resolve.AccountId === item.AccountId) {
+                    resolve.Attribute = JSON.stringify(resolve.Attribute, null, 2);
+                    resolve.RestAmount = resolve.RestAmount / 100;
+                    resolve.ExecutiveAmount = resolve.ExecutiveAmount / 100;
+                    Object.assign(item, resolve);
+                  }
+                });
+                this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
+                this.dataSource.sort = this.sort;
+                this.message = null;
+              }).catch(() => {
+                Account.Attribute = JSON.stringify(Account.Attribute, null, 2);
+                this.updateAccount(Account);
+              });
+            }
+          });
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
       });
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
@@ -197,7 +241,12 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   }
 
   blockAccount(Account: Account) {
-    console.log(Account);
+    const enabled = Account.Enabled;
+    this.admin.accountChangeActivity(Account.AccountId).then(resolve => {
+      Account.Enabled = resolve.Enabled;
+    }).catch(() => {
+      Account.Enabled = enabled;
+    });
   }
 
   // updateAccount(Account: Account) {

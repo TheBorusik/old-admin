@@ -679,7 +679,7 @@
     </mat-form-field>
   </div>
   <div class="field-container">
-    <mat-form-field appearance="standard" class="field"
+    <mat-form-field *ngIf="!additional['edit']" appearance="standard" class="field"
                     color="accent">
       <mat-label>Rest Amount</mat-label>
       <input autocapitalize="off"
@@ -693,7 +693,7 @@
         {{Account.get('RestAmount').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field"
+    <mat-form-field *ngIf="!additional['edit']" appearance="standard" class="field"
                     color="accent">
       <mat-label>Executive Amount</mat-label>
       <input autocapitalize="off"

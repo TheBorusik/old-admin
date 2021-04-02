@@ -30,6 +30,9 @@
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>get_app</mat-icon>
         </button>
+        <mat-checkbox (change)="getAccountsByType(CurrentType)" [(ngModel)]="IncludeDisabled">
+          Include Disabled
+        </mat-checkbox>
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
         <button (click)="addAccount()"
                 mat-button
@@ -131,16 +134,14 @@
                         disabled>
                   <mat-icon>money_off</mat-icon>
                 </button>
-
-                <button color="primary"
+                <button (click)="updateAccount(element)" color="primary"
                         mat-icon-button
                         matTooltip="Edit"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        disabled>
+                        matTooltipClass="full-content-tooltip primary-tooltip">
                   <mat-icon>border_color</mat-icon>
                 </button>
                 <section>
-                  <mat-slide-toggle disabled (toggleChange)="blockAccount(element)"
+                  <mat-slide-toggle (toggleChange)="blockAccount(element)"
                                     [(ngModel)]="element['Enabled']"
                                     [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
                                     matTooltipClass="full-content-tooltip primary-tooltip"

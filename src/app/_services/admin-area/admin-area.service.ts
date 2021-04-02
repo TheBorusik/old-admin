@@ -1404,6 +1404,59 @@ export class AdminAreaService {
     });
   }
 
+
+  // Обновить существующий аккаунт
+  updateAccount(Account): Promise<Account> {
+    const UpdateAccount = new Request();
+    UpdateAccount.CorrelationId = 'UpdateAccount_' + ((Math.random() * (999)).toString());
+    UpdateAccount.Payload.Type = 'Accounting.Accounts.Update';
+    UpdateAccount.Payload.Payload = Account;
+    this.ws.sendMessage(UpdateAccount, true);
+    return new Promise<Account>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === UpdateAccount.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.Account);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  // Установить признак блокировки аккаунта
+  accountChangeActivity(AccountId: number) {
+    const ChangeActivityAccount = new Request();
+    ChangeActivityAccount.CorrelationId = 'ChangeActivityAccount_' + ((Math.random() * (999)).toString());
+    ChangeActivityAccount.Payload.Type = 'Accounting.Accounts.ChangeActivity';
+    ChangeActivityAccount.Payload.Payload = {AccountId};
+    this.ws.sendMessage(ChangeActivityAccount, true);
+    return new Promise<Operator>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === ChangeActivityAccount.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
   // Добавтить доступный мерчанту аккаунт
   addAccountAccesses(MercId: number, Account: string, Name: string): Promise<AccountOLD> {
     const AddAccountAccesses = new Request();
