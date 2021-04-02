@@ -156,9 +156,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'Account': {
         this.Account = this.formBuilder.group({
           Name: ['', Validators.required],
-          Account: ['', Validators.required],
-          FundIso: ['', Validators.required],
-          MercId: ['', Validators.required]
+          AccountType: ['P', Validators.required],
+          Currency: ['', Validators.required],
+          MercId: ['', Validators.required],
+          Gate: ['', Validators.required],
+          RestAmount: [''],
+          ExecutiveAmount: [''],
         });
         break;
       }

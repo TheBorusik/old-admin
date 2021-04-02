@@ -613,55 +613,101 @@
         {{Account.get('Name').errors['invalid']}}
       </mat-error>
     </mat-form-field>
+    <!--    // RestAmount         // начальный остаток на счете, default null-->
+    <!--    // ExecutiveAmount // начальный остаток блокировано средств, default null-->
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
-      <mat-label>Account</mat-label>
-      <label for="Account"></label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Account"
-             formControlName="Account"
-             id="Account"
-             matInput>
-      <mat-error *ngIf="Account.get('Account').hasError('required')">
+      <mat-label>Account Type</mat-label>
+      <mat-select formControlName="AccountType">
+        <mat-option value="A">Active</mat-option>
+        <mat-option value="P">Passive</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Account.get('AccountType').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="Account.get('Account').hasError('invalid')">
-        {{Account.get('Account').errors['invalid']}}
+      <mat-error *ngIf="Account.get('AccountType').hasError('invalid')">
+        {{Account.get('AccountType').errors['invalid']}}
       </mat-error>
     </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
-      <mat-label>Fund ISO</mat-label>
-      <mat-select formControlName="FundIso" id="FundIso">
+      <mat-label>Currency</mat-label>
+      <mat-select formControlName="Currency">
         <mat-option *ngFor="let Currency of Currencies" [disabled]="!Currency.Enabled" [value]="Currency.Code"
                     matTooltip="{{Currency.Currency}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="right">{{Currency.Code}}</mat-option>
       </mat-select>
-      <mat-error *ngIf="Account.get('FundIso').hasError('required')">
+      <mat-error *ngIf="Account.get('Currency').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="Account.get('FundIso').hasError('invalid')">
-        {{Account.get('FundIso').errors['invalid']}}
+      <mat-error *ngIf="Account.get('Currency').hasError('invalid')">
+        {{Account.get('Currency').errors['invalid']}}
       </mat-error>
     </mat-form-field>
   </div>
-  <mat-form-field (click)="validation()" appearance="standard" class="field"
-                  color="accent">
-    <mat-label>Merchant ID</mat-label>
-    <mat-select formControlName="MercId" id="AccountMercId">
-      <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.MercId">{{Merchant.MercId}}
-        - {{Merchant.Name}}</mat-option>
-    </mat-select>
-    <mat-error *ngIf="Account.get('MercId').hasError('required')">
-      Field is <strong>required</strong>
-    </mat-error>
-    <mat-error *ngIf="Account.get('MercId').hasError('invalid')">
-      {{Account.get('MercId').errors['invalid']}}
-    </mat-error>
-  </mat-form-field>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Gate</mat-label>
+      <mat-select formControlName="Gate">
+        <mat-option *ngFor="let Gate of GateTypes" [value]="Gate.Name"
+                    matTooltip="{{Gate.Description}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="right">{{Gate.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Account.get('Gate').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Account.get('Gate').hasError('invalid')">
+        {{Account.get('Gate').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Merchant ID</mat-label>
+      <mat-select formControlName="MercId">
+        <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.MercId">{{Merchant.MercId}}
+          - {{Merchant.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Account.get('MercId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Account.get('MercId').hasError('invalid')">
+        {{Account.get('MercId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Rest Amount</mat-label>
+      <input autocapitalize="off"
+             autocomplete="RestAmount"
+             formControlName="RestAmount"
+             matInput>
+      <mat-error *ngIf="Account.get('RestAmount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Account.get('RestAmount').hasError('invalid')">
+        {{Account.get('RestAmount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Executive Amount</mat-label>
+      <input autocapitalize="off"
+             autocomplete="ExecutiveAmount"
+             formControlName="ExecutiveAmount"
+             matInput>
+      <mat-error *ngIf="Account.get('ExecutiveAmount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Account.get('ExecutiveAmount').hasError('invalid')">
+        {{Account.get('ExecutiveAmount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>

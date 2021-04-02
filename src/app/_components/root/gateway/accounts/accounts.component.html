@@ -1,6 +1,7 @@
 <div class="route-component">
   <h1 class="component-title">Payment Gateway - Accounts</h1>
-  <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event, $event.tab.textLabel.toLowerCase())" animationDuration="500ms"
+  <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event, $event.tab.textLabel.toLowerCase())"
+                 animationDuration="500ms"
                  color="primary">
     <mat-tab label="{{AccountType.Name.toUpperCase()}}" *ngFor="let AccountType of AccountTypes">
       <div class="tab-action">
@@ -30,7 +31,7 @@
           <mat-icon>get_app</mat-icon>
         </button>
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
-        <button (click)="addAccount()" disabled
+        <button (click)="addAccount()"
                 mat-button
                 matTooltip="Add New Account"
                 matTooltipClass="full-content-tooltip primary-tooltip">
@@ -96,16 +97,17 @@
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Account Type</th>
               <td *matCellDef="let element" mat-cell matTooltip="{{element['AccountType']}}"
                   matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="left"> {{element['AccountType']}}
+                  matTooltipPosition="left"> {{element['AccountType'] === 'P' ? 'Passive' : 'Active' }}
               </td>
             </ng-container>
             <!-- Attribute Column -->
             <ng-container matColumnDef="Attribute">
               <th *matHeaderCellDef mat-header-cell>Attribute</th>
               <td *matCellDef="let element" mat-cell>
-                <button (click)="app.showContext(element['Attribute'], 'Account ID: ' + element['AccountId'], 'Attribute')"
-                        class="border-button" mat-button
-                        style="width: 100%">
+                <button
+                  (click)="app.showContext(element['Attribute'], 'Account ID: ' + element['AccountId'], 'Attribute')"
+                  class="border-button" mat-button
+                  style="width: 100%">
                   <mat-icon>settings_ethernet</mat-icon>
                 </button>
               </td>

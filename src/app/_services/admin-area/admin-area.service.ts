@@ -1382,7 +1382,7 @@ export class AdminAreaService {
   addAccount(Account): Promise<Account> {
     const AddAccount = new Request();
     AddAccount.CorrelationId = 'AddAccount_' + ((Math.random() * (999)).toString());
-    AddAccount.Payload.Type = 'Accounts.Add';
+    AddAccount.Payload.Type = 'Accounting.Accounts.Add';
     AddAccount.Payload.Payload = Account;
     this.ws.sendMessage(AddAccount, true);
     return new Promise<Account>((resolve, reject) => {

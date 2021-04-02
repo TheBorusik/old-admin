@@ -128,55 +128,66 @@ export class AccountsComponent implements OnInit, AfterViewInit {
 
   addAccount(Account?) {
     this.admin.getMerchants().then(Merchants => {
-      this.references.getCurrencies().then(Currencies => {
-        const dialog = this.app.dialogue('Account', 'add_circle',
-          'Create Account', null, null, {
-            edit: false,
-            width: '40%',
-            Submit: 'Create'
-          });
-        dialog.afterOpened().subscribe(() => {
-          dialog.componentInstance.Merchants = Merchants;
-          dialog.componentInstance.Currencies = Currencies;
-          if (Account) {
-            dialog.componentInstance.Account.get('Account').setValue('');
-            dialog.componentInstance.Account.get('Name').setValue(Account.Name);
-            dialog.componentInstance.Account.get('FundIso').setValue(Account.FundIso);
-            dialog.componentInstance.Account.get('MercId').setValue(Account.MercId);
-          }
-        });
-        dialog.afterClosed().subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            const NewAccount = {
-              Account: dialog.componentInstance.Account.get('Account').value,
-              Name: dialog.componentInstance.Account.get('Name').value,
-              FundIso: dialog.componentInstance.Account.get('FundIso').value,
-              MercId: dialog.componentInstance.Account.get('MercId').value
-            };
-            let canCreate = true;
-            this.admin.GATEWAY_ACCOUNTS_DATA.forEach(account => {
-              if (NewAccount.Account === account.Name) {
-                canCreate = false;
-              }
+      this.references.getGateType().then(Gates => {
+        this.references.getCurrencies().then(Currencies => {
+          const dialog = this.app.dialogue('Account', 'add_circle',
+            'Create Account', null, null, {
+              edit: false,
+              width: '40%',
+              Submit: 'Create'
             });
-            if (canCreate) {
-              this.admin.addAccount(NewAccount).then(resolve => {
-                this.admin.GATEWAY_ACCOUNTS_DATA.push(resolve);
-                this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-                this.sort.direction = 'desc';
-                this.sort.active = 'AccountId';
-                this.dataSource.sort = this.sort;
-                this.message = null;
-              });
-            } else {
-              this.addAccount(NewAccount);
-              this.app.say('warn', 'Error: Account already exists');
+          dialog.afterOpened().subscribe(() => {
+            dialog.componentInstance.Merchants = Merchants;
+            dialog.componentInstance.Currencies = Currencies;
+            dialog.componentInstance.GateTypes = Gates;
+            if (Account) {
+              dialog.componentInstance.Account.get('Name').setValue('');
+              dialog.componentInstance.Account.get('AccountType').setValue(Account.AccountType);
+              dialog.componentInstance.Account.get('Currency').setValue(Account.Currency);
+              dialog.componentInstance.Account.get('MercId').setValue(Account.Attribute.MercId);
+              dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute.Gate);
+              dialog.componentInstance.Account.get('RestAmount').setValue(Account.RestAmount);
+              dialog.componentInstance.Account.get('ExecutiveAmount').setValue(Account.ExecutiveAmount);
             }
-
-          }
+          });
+          dialog.afterClosed().subscribe(() => {
+            if (dialog.componentInstance.Submit) {
+              const NewAccount = {
+                AccountingType: this.CurrentType,
+                Name: dialog.componentInstance.Account.get('Name').value,
+                AccountType: dialog.componentInstance.Account.get('AccountType').value,
+                Currency: dialog.componentInstance.Account.get('Currency').value,
+                Attribute: {
+                  MercId: dialog.componentInstance.Account.get('MercId').value,
+                  Gate: dialog.componentInstance.Account.get('Gate').value
+                },
+                RestAmount: Number(dialog.componentInstance.Account.get('RestAmount').value),
+                ExecutiveAmount: Number(dialog.componentInstance.Account.get('ExecutiveAmount').value)
+              };
+              let canCreate = true;
+              this.admin.GATEWAY_ACCOUNTS_DATA.forEach(account => {
+                if (NewAccount.Name === account.Name) {
+                  canCreate = false;
+                }
+              });
+              if (canCreate) {
+                this.admin.addAccount(NewAccount).then(resolve => {
+                  this.admin.GATEWAY_ACCOUNTS_DATA.push(resolve);
+                  this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
+                  this.sort.direction = 'desc';
+                  this.sort.active = 'AccountId';
+                  this.dataSource.sort = this.sort;
+                  this.message = null;
+                });
+              } else {
+                this.addAccount(NewAccount);
+                this.app.say('warn', 'Error: Account already exists');
+              }
+            }
+          });
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
-      }).catch(reject => {
-        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
       });
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
