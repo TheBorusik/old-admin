@@ -50,6 +50,11 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   getAccountTypes() {
     this.message = 'Getting Accounts...';
     this.admin.getAccountingTypes().then(resolve => {
+      resolve.sort((a, b) => {
+        if (a.AccountingTypeId < b.AccountingTypeId) {
+          return -1;
+        }
+      });
       resolve.sort(a => {
         if (a.Name === 'processing') {
           return -1;
@@ -245,9 +250,15 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                 this.dataSource.sort = this.sort;
                 this.message = null;
               }).catch(() => {
+                Account.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
+                Account.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
                 Account.Attribute = JSON.stringify(Account.Attribute, null, 2);
                 this.updateAccount(Account);
               });
+            } else {
+              Account.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
+              Account.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
+              Account.Attribute = JSON.stringify(Account.Attribute, null, 2);
             }
           });
         }).catch(reject => {
@@ -279,61 +290,65 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  // updateAccount(Account: Account) {
-  //   const dialog = this.app.dialogue('Terminal', 'build',
-  //     'Edit Terminal', null, null, {
-  //       edit: false,
-  //       width: '40%',
-  //       Submit: 'Save'
-  //     });
-  //   dialog.afterOpened().subscribe(() => {
-  //     this.rateFactory.getGateType().then(resolve => {
-  //       dialog.componentInstance.GateTypes = resolve;
-  //       console.log(dialog.componentInstance.GateTypes);
-  //     }).catch(reject => {
-  //       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-  //     });
-  //     dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
-  //     dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
-  //     dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
-  //     // dialog.componentInstance.Setting.codeMirror.setValue(terminal.Settings.toString());
-  //   });
-  //   dialog.afterClosed().subscribe(() => {
-  //     if (dialog.componentInstance.Submit) {
-  //       const updateTerminal = {
-  //         TerminalId: terminal.TerminalId,
-  //         Name: dialog.componentInstance.Terminal.get('Name').value,
-  //         Gate: dialog.componentInstance.Terminal.get('Gate').value,
-  //         Currency: dialog.componentInstance.Terminal.get('Currency').value,
-  //         // Settings: JSON.parse(dialog.componentInstance.Setting.codeMirror.getValue()),
-  //       } as Terminal;
-  //       this.admin.updateTerminal(updateTerminal).then(resolve => {
-  //         this.admin.SYSTEM_TERMINALS_DATA.forEach(item => {
-  //           if (terminal.TerminalId === item.TerminalId) {
-  //             // resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
-  //             resolve.Created = new Date(resolve.Created).toLocaleString();
-  //             resolve.Updated = new Date(resolve.Updated).toLocaleString();
-  //             Object.assign(item, resolve);
-  //           }
-  //         });
-  //         this.message = null;
-  //       }).catch(reject => {
-  //         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-  //         this.updateTerminal(updateTerminal);
-  //       });
-  //     }
-  //   });
-  // }
-  //
-  // blockAccount(Account: Account) {
-  //   const enabled = Terminal.Enabled;
-  //   this.admin.blockedTerminal(Terminal.TerminalId).then(resolve => {
-  //     Terminal.Enabled = resolve.Enabled;
-  //   }).catch(reject => {
-  //     Terminal.Enabled = enabled;
-  //     this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-  //   });
-  // }
+  accountRestAmount(Account: Account) {
+    const dialog = this.app.dialogue('Balance', 'attach_money', 'Rest Balance for: ' + Account.Name, Account.AccountId,
+      null, null);
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const Action = dialog.componentInstance.Balance.get('Action').value;
+        const Amount = dialog.componentInstance.Balance.get('Amount').value * 100;
+        const Direction = dialog.componentInstance.Balance.get('Direction').value;
+        switch (Action) {
+          case 'Set' : {
+            this.admin.setRestAmount(Account.AccountId, Amount).then(() => {
+              Account.RestAmount = Amount / 100;
+            });
+            break;
+          }
+          case 'Change' : {
+            this.admin.changeRestAmount(Account.AccountId, Amount, Direction).then(() => {
+              if (Direction === 'C') {
+                Account.RestAmount = ((Account.RestAmount * 100) + Amount) / 100;
+              } else {
+                Account.RestAmount = ((Account.RestAmount * 100) - Amount) / 100;
+              }
+            });
+            break;
+          }
+        }
+      }
+    });
+  }
+
+  accountExecutiveAmount(Account: Account) {
+    const dialog = this.app.dialogue('Balance', 'money_off', 'Executive Balance for: ' + Account.Name, Account.AccountId,
+      null, null);
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const Action = dialog.componentInstance.Balance.get('Action').value;
+        const Amount = dialog.componentInstance.Balance.get('Amount').value * 100;
+        const Direction = dialog.componentInstance.Balance.get('Direction').value;
+        switch (Action) {
+          case 'Set' : {
+            this.admin.setExecutiveAmount(Account.AccountId, Amount).then(() => {
+              Account.ExecutiveAmount = Amount / 100;
+            });
+            break;
+          }
+          case 'Change' : {
+            this.admin.changeExecutiveAmount(Account.AccountId, Amount, Direction).then(() => {
+              if (Direction === 'C') {
+                Account.ExecutiveAmount = ((Account.ExecutiveAmount * 100) + Amount) / 100;
+              } else {
+                Account.ExecutiveAmount = ((Account.ExecutiveAmount * 100) - Amount) / 100;
+              }
+            });
+            break;
+          }
+        }
+      }
+    });
+  }
 
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;

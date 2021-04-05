@@ -35,6 +35,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Rate: FormGroup;
   User: FormGroup;
   Operator: FormGroup;
+  Balance: FormGroup;
   GateTypes: Type[];
   Currencies: Currency[];
   InputRequest: string;
@@ -224,6 +225,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
         break;
       }
+      case 'Balance': {
+        this.Balance = this.formBuilder.group({
+          Action: ['Change', Validators.required],
+          Direction: ['D', Validators.required],
+          Amount: ['', Validators.required]
+        });
+        break;
+      }
     }
   }
 
@@ -405,6 +414,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.addPermissionIds();
         this.Submit = true;
         this.dialog.getDialogById(this.type + '-dialog').close();
+        break;
+      }
+      case 'Balance': {
+        if (!this.Balance.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
         break;
       }
     }

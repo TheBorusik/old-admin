@@ -81,6 +81,54 @@
   </div>
 </form>
 
+<form *ngIf="type === 'Balance'" [formGroup]="Balance" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Action</mat-label>
+      <mat-select formControlName="Action">
+        <mat-option value="Set">Set</mat-option>
+        <mat-option value="Change">Change</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field *ngIf="Balance.get('Action').value === 'Change'" (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Direction</mat-label>
+      <mat-select formControlName="Direction">
+        <mat-option value="D">Debit</mat-option>
+        <mat-option value="C">Credit</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Amount</mat-label>
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           formControlName="Amount"
+           matInput>
+    <mat-error *ngIf="Balance.get('Amount').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="Balance.get('Amount').hasError('invalid')">
+      {{Balance.get('Amount').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <div class="form-action">
+    <span style="opacity: 0.5;">Account ID: {{subtitle}}</span>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>Confirm
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <form *ngIf="type === 'ExportProcesses'" [formGroup]="ExportProcesses" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -1665,8 +1713,9 @@
             <mat-label>Account</mat-label>
             <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['Account']"
                         [ngModelOptions]="{standalone: true}">
-              <mat-option [value]="null"> --- </mat-option>
-              <mat-option *ngFor="let account of AccountsAccess" [value]="account.AccountId.toString()" [disabled]="account.Attribute['Gate'] !== item.Gate"
+              <mat-option [value]="null"> ---</mat-option>
+              <mat-option *ngFor="let account of AccountsAccess" [value]="account.AccountId.toString()"
+                          [disabled]="account.Attribute['Gate'] !== item.Gate"
                           matTooltip="{{account.Name}}"
                           matTooltipClass="full-content-tooltip primary-tooltip">
                 {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
@@ -1680,7 +1729,7 @@
             <mat-label>Fraud setting</mat-label>
             <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['FraudSettingId']"
                         [ngModelOptions]="{standalone: true}">
-              <mat-option [value]="null"> --- </mat-option>
+              <mat-option [value]="null"> ---</mat-option>
               <mat-option *ngFor="let fraud of Frauds" [value]="fraud.Id"
                           matTooltip="{{fraud.Description}}"
                           matTooltipClass="full-content-tooltip primary-tooltip">

@@ -131,18 +131,18 @@
               <th *matHeaderCellDef mat-header-cell></th>
               <td *matCellDef="let element" mat-cell
                   style="padding-right: 15px; height: 48px; justify-content: flex-end">
-                <button color="primary"
+                <button style="color: #28a745!important"
                         mat-icon-button
-                        matTooltip="Edit"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        disabled>
+                        matTooltip="Rest Balance"
+                        (click)="accountRestAmount(element)"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
                   <mat-icon>attach_money</mat-icon>
                 </button>
-                <button color="primary"
+                <button color="warn"
                         mat-icon-button
-                        matTooltip="Edit"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        disabled>
+                        matTooltip="Executive Balance"
+                        (click)="accountExecutiveAmount(element)"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
                   <mat-icon>money_off</mat-icon>
                 </button>
                 <button (click)="updateAccount(element)" color="primary"
