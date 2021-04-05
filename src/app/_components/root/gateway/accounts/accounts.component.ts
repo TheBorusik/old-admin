@@ -309,9 +309,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
           case 'Change' : {
             this.admin.changeRestAmount(Account.AccountId, Amount, Direction).then(() => {
               if (Direction === 'C') {
-                Account.RestAmount = ((Account.RestAmount * 100) + Amount) / 100;
+                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * 100) + Amount) / 100;
               } else {
-                Account.RestAmount = ((Account.RestAmount * 100) - Amount) / 100;
+                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * 100) - Amount) / 100;
               }
               Account.RestAmount = this.app.AmountFormatter(Account.Currency).format(Account.RestAmount);
             });
@@ -340,10 +340,11 @@ export class AccountsComponent implements OnInit, AfterViewInit {
           }
           case 'Change' : {
             this.admin.changeExecutiveAmount(Account.AccountId, Amount, Direction).then(() => {
+
               if (Direction === 'C') {
-                Account.ExecutiveAmount = ((Account.ExecutiveAmount * 100) + Amount) / 100;
+                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * 100) + Amount) / 100;
               } else {
-                Account.ExecutiveAmount = ((Account.ExecutiveAmount * 100) - Amount) / 100;
+                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * 100) - Amount) / 100;
               }
               Account.ExecutiveAmount = this.app.AmountFormatter(Account.Currency).format(Account.ExecutiveAmount);
             });
