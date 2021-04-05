@@ -504,6 +504,13 @@ export class AppService implements OnDestroy {
   //   return new Date(year, month, 1, timezoneOffset / -60, 0, 0, 0);
   // }
 
+  AmountFormatter(Currency: string) {
+    return new Intl.NumberFormat('en-US', {
+      currency: Currency,
+      minimumFractionDigits: 2
+    });
+  }
+
   // region Crypto
   generateRSAKey(): Promise<object> {
     return new Promise<object>(resolve => {

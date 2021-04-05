@@ -93,8 +93,8 @@ export interface Account {
   AccountId: number;
   AccountingType: string;
   Name: string;
-  RestAmount: number;
-  ExecutiveAmount: number;
+  RestAmount: any;
+  ExecutiveAmount: any;
   Enabled: boolean;
   AccountType: string;
   Currency: string;

@@ -110,8 +110,8 @@ export class AccountsComponent implements OnInit, AfterViewInit {
         } else {
           item.Attribute = JSON.stringify(item.Attribute, null, 2);
         }
-        item.RestAmount = item.RestAmount / 100;
-        item.ExecutiveAmount = item.ExecutiveAmount / 100;
+        item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / 100);
+        item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / 100);
       });
       resolve.sort((a, b) => {
         if (a.AccountId > b.AccountId) {
@@ -241,8 +241,8 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                 this.admin.GATEWAY_ACCOUNTS_DATA.forEach(item => {
                   if (resolve.AccountId === item.AccountId) {
                     resolve.Attribute = JSON.stringify(resolve.Attribute, null, 2);
-                    resolve.RestAmount = resolve.RestAmount / 100;
-                    resolve.ExecutiveAmount = resolve.ExecutiveAmount / 100;
+                    resolve.RestAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.RestAmount / 100);
+                    resolve.ExecutiveAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.ExecutiveAmount / 100);
                     Object.assign(item, resolve);
                   }
                 });
@@ -302,6 +302,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
           case 'Set' : {
             this.admin.setRestAmount(Account.AccountId, Amount).then(() => {
               Account.RestAmount = Amount / 100;
+              Account.RestAmount = this.app.AmountFormatter(Account.Currency).format(Account.RestAmount);
             });
             break;
           }
@@ -312,6 +313,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               } else {
                 Account.RestAmount = ((Account.RestAmount * 100) - Amount) / 100;
               }
+              Account.RestAmount = this.app.AmountFormatter(Account.Currency).format(Account.RestAmount);
             });
             break;
           }
@@ -332,6 +334,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
           case 'Set' : {
             this.admin.setExecutiveAmount(Account.AccountId, Amount).then(() => {
               Account.ExecutiveAmount = Amount / 100;
+              Account.ExecutiveAmount = this.app.AmountFormatter(Account.Currency).format(Account.ExecutiveAmount);
             });
             break;
           }
@@ -342,6 +345,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               } else {
                 Account.ExecutiveAmount = ((Account.ExecutiveAmount * 100) - Amount) / 100;
               }
+              Account.ExecutiveAmount = this.app.AmountFormatter(Account.Currency).format(Account.ExecutiveAmount);
             });
             break;
           }
@@ -357,5 +361,4 @@ export class AccountsComponent implements OnInit, AfterViewInit {
       this.dataSource.paginator.firstPage();
     }
   }
-
 }
