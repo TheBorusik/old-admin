@@ -12,8 +12,7 @@ import {MatTabGroup} from '@angular/material/tabs';
   styleUrls: ['./accounts.component.scss']
 })
 export class AccountsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['AccountId', 'Name', 'RestAmount', 'ExecutiveAmount',
-    'Currency', 'AccountType', 'Attribute', 'Action'];
+  displayedColumns: string[] = ['AccountId', 'AccountType', 'Name', 'Currency', 'RestAmount', 'ExecutiveAmount', 'Action'];
   dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
 
   AccountTypes: AccountingType[];

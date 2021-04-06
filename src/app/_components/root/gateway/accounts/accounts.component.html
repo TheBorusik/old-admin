@@ -87,7 +87,7 @@
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Rest Amount</th>
               <td *matCellDef="let element" mat-cell matTooltip="{{element['RestAmount']}}"
                   matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="left"> {{element['RestAmount']}}
+                  matTooltipPosition="right"> {{element['RestAmount']}}
               </td>
             </ng-container>
             <!-- ExecutiveAmount Column -->
@@ -95,7 +95,7 @@
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Executive Amount</th>
               <td *matCellDef="let element" mat-cell matTooltip="{{element['ExecutiveAmount']}}"
                   matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="left"> {{element['ExecutiveAmount']}}
+                  matTooltipPosition="right"> {{element['ExecutiveAmount']}}
               </td>
             </ng-container>
             <!-- Currency Column -->
@@ -114,23 +114,30 @@
                   matTooltipPosition="left"> {{element['AccountType'] === 'P' ? 'Passive' : 'Active' }}
               </td>
             </ng-container>
-            <!-- Attribute Column -->
-            <ng-container matColumnDef="Attribute">
+<!--            &lt;!&ndash; Attribute Column &ndash;&gt;-->
+<!--            <ng-container matColumnDef="Attribute">-->
+<!--              <th *matHeaderCellDef mat-header-cell>Attribute</th>-->
+<!--              <td *matCellDef="let element" mat-cell>-->
+<!--                <button-->
+<!--                  (click)="app.showContext(element['Attribute'], 'Account ID: ' + element['AccountId'], 'Attribute')"-->
+<!--                  class="border-button" mat-button-->
+<!--                  style="width: 100%">-->
+<!--                  <mat-icon>settings_ethernet</mat-icon>-->
+<!--                </button>-->
+<!--              </td>-->
+<!--            </ng-container>-->
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
               <th *matHeaderCellDef mat-header-cell>Attribute</th>
-              <td *matCellDef="let element" mat-cell>
+              <td *matCellDef="let element" mat-cell
+                  style="padding-right: 15px; height: 48px; justify-content: flex-end">
                 <button
                   (click)="app.showContext(element['Attribute'], 'Account ID: ' + element['AccountId'], 'Attribute')"
                   class="border-button" mat-button
-                  style="width: 100%">
+                  style="width: 100%; margin-right: 15px">
                   <mat-icon>settings_ethernet</mat-icon>
                 </button>
-              </td>
-            </ng-container>
-            <!-- Action Column -->
-            <ng-container matColumnDef="Action">
-              <th *matHeaderCellDef mat-header-cell></th>
-              <td *matCellDef="let element" mat-cell
-                  style="padding-right: 15px; height: 48px; justify-content: flex-end">
+                <span class="delimiter"></span>
                 <button (click)="accountRestAmount(element)"
                         mat-icon-button
                         matTooltip="Rest Balance"

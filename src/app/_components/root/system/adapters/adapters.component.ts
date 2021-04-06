@@ -5,6 +5,7 @@ import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AdapterHealth, ObserverService} from '../../../../_services/observer/observer.service';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-services',
@@ -22,6 +23,8 @@ import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapte
 export class AdaptersComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Contour', 'Type', 'AdapterVersion', 'SalVersion', 'StartTime', 'DownTime', 'LastStateUpdateTime', 'State', 'Action'];
   dataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
+
+  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
@@ -39,6 +42,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getServices();
+        this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
         // this.dataSource.sort.sort({id: 'LastStateUpdateTime', start: 'asc', disableClear: false});
         // setTimeout(() => {
@@ -50,11 +54,25 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
+  selectTab(Type: string) {
+    switch (Type) {
+      case 'configuration': {
+        this.getAdapterTypes();
+        break;
+      }
+      default : {
+        this.getServices();
+        break;
+      }
+    }
+  }
+
   getServices() {
     this.message = 'Getting Services...';
     this.observer.getSystemServices().then((result: AdapterHealth[]) => {
       this.observer.SYSTEM_SERVICES_DATA = result;
       this.dataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
+      this.dataSource.paginator = this.paginator;
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
@@ -82,6 +100,16 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
           this.app.say('warn', 'Error: ' + reject, 100, undefined, undefined, 'OK');
         });
       }
+    });
+  }
+
+  getAdapterTypes() {
+    this.message = 'Getting Adapter Types...';
+    this.observer.getAdapterTypes().then((result) => {
+      this.observer.SYSTEM_TYPES_DATA = result;
+      this.message = null;
+    }).catch(() => {
+      this.message = null;
     });
   }
 

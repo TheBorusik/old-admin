@@ -170,19 +170,34 @@ export interface Fraud {
 }
 
 export interface Chargeback {
-  IncomingDate: string;
-  CaseNumber: string;
-  Gate: string;
-  TransactionDate: string;
-  TransactionId: string;
-  Amount: string;
-  Currency: string;
-  CardNumber: string;
-  CardHolder: string;
-  ProtestType: string;
-  ProtestCode: string;
-  PaymentSystem: string;
-  ProtestTerm: string;
+  ChargebackCreationDate: string; // Дата поступления операции типа Chargeback
+  CaseId: string; // Название письма (Номер кейса)
+  Terminal: string; // Шлюз/Гейт
+  Provider: string; // банк Эквайер(провайдер)
+  TransactionId: string; // ID оригинальной транзакции, идентификатор на стороне провайдера
+  ChargebackAmount: string; // Сумма чарждбека
+  ChargebackCurrency: string; // Валюта чарждбека, формат ISO
+  ClaimType: string; // ТИП притензии
+  Code?: string; // Код опротестования, зависит от типа претензии (необязательное поле)
+  Deadline: string; // Срок опротестования. Сначала это срок предоставления документов клиентом, потом – срок окончания диспутного цикла
+
+  ChargebackCategory: string; // Указывается категория чарджбека: Consumer Chargeback или Fraud Chargebacks, определяется по коду опротестования. - https://docs.google.com/spreadsheets/d/1a6DFVmNinGH34Qo3v5x1YPDtJkTemQ1x65v-_J8pc7s/edit#gid=2065291498
+  ChargebackFee: string; // Указывается суммарный размер штрафа за chargeback. (должно быть в Rate Factory)
+  ChargebackFeeCurrency: string; // Указывается валюта штрафа за chargeback. (должено быть в Rate Factory)
+
+  // IncomingDate: string;
+  // CaseNumber: string;
+  // Gate: string;
+  // TransactionDate: string;
+  // TransactionId: string;
+  // Amount: string;
+  // Currency: string;
+  // CardNumber: string;
+  // CardHolder: string;
+  // ProtestType: string;
+  // ProtestCode: string;
+  // PaymentSystem: string;
+  // ProtestTerm: string;
   Errors: object;
 }
 

@@ -88,7 +88,9 @@
           <tr (click)="showProcessDetail('Manual', row['ProcessId'])" *matRowDef="let row; columns: displayedColumns;"
               mat-row></tr>
         </table>
-        <div class="tab-content-action">
+        <mat-paginator #manualPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                       [showFirstLastButtons]="true"></mat-paginator>
+        <div class="tab-content-action" style="margin-bottom: 40px;">
           <button (click)="getProcesses('Manual', true, 10)"
                   [disabled]="message !== null" class="border-button"
                   mat-button>
@@ -155,7 +157,9 @@
               *matRowDef="let row; columns: corruptedColumns;"
               mat-row></tr>
         </table>
-        <div class="tab-content-action">
+        <mat-paginator #corruptedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                                       [showFirstLastButtons]="true"></mat-paginator>
+        <div class="tab-content-action" style="margin-bottom: 40px;">
           <button (click)="getProcesses('Corrupted', true, 10)"
                   [disabled]="message !== null && message !== 'Filter data displayed'" class="border-button"
                   mat-button>
@@ -249,7 +253,9 @@
               [class.line-accent]="row['Status'] === 'Waiting'"
               mat-row></tr>
         </table>
-        <div class="tab-content-action">
+        <mat-paginator #idlePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                       [showFirstLastButtons]="true"></mat-paginator>
+        <div class="tab-content-action" style="margin-bottom: 40px;">
           <button (click)="getProcesses('Idle', true, 10)"
                   [disabled]="message !== null" class="border-button"
                   mat-button>
@@ -361,7 +367,9 @@
               *matRowDef="let row; columns: completedColumns;"
               mat-row></tr>
         </table>
-        <div class="tab-content-action">
+        <mat-paginator #completedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                       [showFirstLastButtons]="true"></mat-paginator>
+        <div class="tab-content-action" style="margin-bottom: 40px;">
           <button (click)="getProcesses('Completed', true, 10)"
                   [disabled]="message !== null" class="border-button"
                   mat-button>

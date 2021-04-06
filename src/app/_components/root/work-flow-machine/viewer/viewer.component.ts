@@ -4,6 +4,7 @@ import {MatTableDataSource} from '@angular/material/table';
 import {ProcessFilter, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-viewer',
@@ -33,9 +34,13 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   ];
 
   @ViewChild('manualSort', {static: false}) manualSort: MatSort;
+  @ViewChild('manualPaginator', {static: false}) manualPaginator: MatPaginator;
   @ViewChild('idleSort', {static: false}) idleSort: MatSort;
+  @ViewChild('idlePaginator', {static: false}) idlePaginator: MatPaginator;
   @ViewChild('corruptedSort', {static: false}) corruptedSort: MatSort;
+  @ViewChild('corruptedPaginator', {static: false}) corruptedPaginator: MatPaginator;
   @ViewChild('completedSort', {static: false}) completedSort: MatSort;
+  @ViewChild('completedPaginator', {static: false}) completedPaginator: MatPaginator;
 
   message = null;
 
@@ -156,8 +161,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             } else {
               this.wfm.MANUAL_PROCESS_DATA = result;
             }
-            this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
-            this.manualDataSource.sort = this.manualSort;
+            this.updateTable();
             this.message = null;
             break;
           }
@@ -167,8 +171,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             } else {
               this.wfm.IDLE_PROCESS_DATA = result;
             }
-            this.idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
-            this.idleDataSource.sort = this.idleSort;
+            this.updateTable();
             this.message = null;
             break;
           }
@@ -178,8 +181,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             } else {
               this.wfm.CORRUPTED_PROCESS_DATA = result;
             }
-            this.corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
-            this.corruptedDataSource.sort = this.corruptedSort;
+            this.updateTable();
             this.message = null;
             break;
           }
@@ -189,8 +191,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             } else {
               this.wfm.COMPLETED_PROCESS_DATA = result;
             }
-            this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
-            this.completedDataSource.sort = this.completedSort;
+            this.updateTable();
             this.message = null;
             break;
           }
@@ -227,8 +228,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
                 this.wfm.MANUAL_PROCESS_DATA.splice(i, 1);
               }
             });
-            this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
-            this.manualDataSource.sort = this.manualSort;
+            this.updateTable();
           }
         }
         this.app.navigate('/home/wfm/viewer/');
@@ -272,7 +272,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         break;
       }
     }
-
   }
 
   addFilterTab(FieldName: string, ComparisonOperator?: string, Values?: string) {
@@ -304,6 +303,35 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     if (!dontClose) {
       this.showFilters = false;
       this.selectedTab = 0;
+    }
+  }
+
+  updateTable() {
+    switch (this.wfm.viewerSelectTab) {
+      case 'Manual': {
+        this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
+        this.manualDataSource.paginator = this.manualPaginator;
+        this.manualDataSource.sort = this.manualSort;
+        break;
+      }
+      case 'Idle': {
+        this.idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
+        this.idleDataSource.paginator = this.idlePaginator;
+        this.idleDataSource.sort = this.idleSort;
+        break;
+      }
+      case 'Corrupted': {
+        this.corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
+        this.corruptedDataSource.paginator = this.corruptedPaginator;
+        this.corruptedDataSource.sort = this.corruptedSort;
+        break;
+      }
+      case 'Completed': {
+        this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
+        this.completedDataSource.paginator = this.completedPaginator;
+        this.completedDataSource.sort = this.completedSort;
+        break;
+      }
     }
   }
 

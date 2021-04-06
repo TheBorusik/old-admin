@@ -79,6 +79,9 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
     this.app.navigate('/home/wfm/viewer/');
     this.wfm.ProcessView = null;
     this.wfm.ProcessViewName = null;
+    setTimeout(() => {
+      this.viewer.updateTable();
+    }, 100);
   }
 
   ngOnDestroy() {

@@ -883,6 +883,17 @@ $BroAdmin-dark: mat-dark-theme((
             }
           }
 
+          .mat-column-ExecutiveAmount, .mat-column-RestAmount {
+            padding-right: 15px;
+            text-align: end;
+            .mat-sort-header-container {
+              justify-content: flex-end;
+            }
+          }
+          .mat-column-ExecutiveAmount {
+            padding-right: 25px;
+          }
+
           .mat-column-Additional:not(.mat-header-cell) {
             @include FlexBox(row, flex-start, center, wrap);
 

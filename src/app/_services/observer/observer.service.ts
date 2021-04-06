@@ -38,6 +38,7 @@ export interface ErrorOperation {
 })
 export class ObserverService {
   public SYSTEM_SERVICES_DATA: AdapterHealth[] = [];
+  public SYSTEM_TYPES_DATA: { AdapterType: string, MaxInstances: number }[] = [];
 
   public SYSTEM_ERRORS_COMMAND_DATA: ErrorOperation[] = [];
   public SYSTEM_ERRORS_EVENT_DATA: ErrorOperation[] = [];
@@ -49,7 +50,7 @@ export class ObserverService {
   }
 
   // region System
-  // region Services
+  // region Adapters
   // Получить список адаптеров
   getSystemServices(): Promise<AdapterHealth[]> {
     const GetAdaptersHealth = new Request();
@@ -125,6 +126,31 @@ export class ObserverService {
     });
   }
 
+  // Получить список всех типов адаптеров
+  getAdapterTypes(): Promise<{ AdapterType: string, MaxInstances: number }[]> {
+    const GetAdapterTypes = new Request();
+    GetAdapterTypes.CorrelationId = 'GetAdapterTypes_' + ((Math.random() * (999)).toString());
+    GetAdapterTypes.Payload.Type = 'Config.AdapterTypes.Get';
+    GetAdapterTypes.Payload.Payload = {};
+    this.ws.sendMessage(GetAdapterTypes, true);
+    return new Promise<{ AdapterType: string, MaxInstances: number }[]>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === GetAdapterTypes.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result.AdapterTypes);
+            } else {
+              reject(JSON.stringify(result.Payload, null, 2));
+            }
+          } else {
+            reject(JSON.stringify(result.Payload, null, 2));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
   // endregion
 
   // region Errors
