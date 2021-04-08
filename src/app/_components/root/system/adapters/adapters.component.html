@@ -257,21 +257,22 @@
                               [(ngModel)]="config.Condition.IsContainerised"
                               style="margin-right: 15px;">Is Containerised
                 </mat-checkbox>
-<!--                <div class="adapter-config-sections">-->
-<!--                  <div class="sections-container">-->
-<!--                    <button mat-button *ngFor="let section of ConfigSections" (click)="selectSection(section)">-->
-<!--                      {{section.Name}}-->
-<!--                    </button>-->
-<!--                  </div>-->
-<!--                  <div class="code-container" style="height: 450px">-->
-<!--                    <div class="code-mirror" style="height: 100%">-->
-<!--                      <ngx-monaco-editor [(ngModel)]="Code"-->
-<!--                                         [ngModelOptions]="{standalone: true}"-->
-<!--                                         [options]="monacoOption" style="height: 100%; width: 100%">-->
-<!--                      </ngx-monaco-editor>-->
-<!--                    </div>-->
-<!--                  </div>-->
-<!--                </div>-->
+                <div class="adapter-config-sections" *ngIf="config['ConfigSections']">
+                  <div class="sections-container">
+                    <button class="section" mat-button *ngFor="let section of config['ConfigSections']" (click)="selectSection(config, section)">
+                      {{section['Name']}}
+                      <mat-icon *ngIf="section === config['SelectedSection']">play_arrow</mat-icon>
+                    </button>
+                  </div>
+                  <div class="code-container" style="height: 450px">
+                    <div class="code-mirror" style="height: 100%">
+                      <ngx-monaco-editor [(ngModel)]="config['Code']"
+                                         [ngModelOptions]="{standalone: true}"
+                                         [options]="monacoOption" style="height: 100%; width: 100%">
+                      </ngx-monaco-editor>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
             <!--            <div *ngIf="Configuration" >-->

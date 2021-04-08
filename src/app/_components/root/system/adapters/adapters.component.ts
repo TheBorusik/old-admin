@@ -37,12 +37,6 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  Configuration: AdapterConfiguration;
-
-  ConfigSections: Section[];
-
-  Code: string;
-
   constructor(public app: AppService, public observer: ObserverService, public authAdapter: AuthAdapterService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'adapters';
@@ -258,8 +252,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   getConfiguration(AdapterConfiguration: AdapterConfiguration) {
     // this.Configuration = AdapterConfiguration;
     this.observer.getConfigurationSection(AdapterConfiguration.ConfigurationId).then(result => {
-      this.ConfigSections = result;
-      console.log(this.ConfigSections);
+      AdapterConfiguration['ConfigSections'] = result;
     });
   }
 
@@ -275,8 +268,9 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     this.updateAdapterConfiguration(AdapterConfiguration);
   }
 
-  selectSection(Section: Section) {
-    this.Code = JSON.stringify(Section.JsonData, null, 2);
+  selectSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
+    AdapterConfiguration['SelectedSection'] = Section;
+    AdapterConfiguration['Code'] = JSON.stringify(Section.JsonData, null, 2);
   }
 
   typesUpdate() {

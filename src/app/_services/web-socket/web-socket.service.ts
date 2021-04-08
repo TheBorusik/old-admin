@@ -86,11 +86,13 @@ export class WebSocketService {
       const sub = this.message.subscribe(result => {
         if (result.CorrelationId === Command.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
+            const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              reject(JSON.stringify(result.Payload, null, 2));
+              // reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+              this.app.say('warn', 'Error: ' + Error.Code + (Error.Message ? ' ' + Error.Message : ''),
+                100, null, null, 'OK');
             }
           } else {
             reject(JSON.stringify(result.Payload, null, 2));

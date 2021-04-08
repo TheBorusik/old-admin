@@ -1620,24 +1620,26 @@ $BroAdmin-dark: mat-dark-theme((
               .title {
                 color: rgba($text, 0.5);
                 user-select: text;
-                //.delete-button {
-                //  width: 0;
-                //  visibility: hidden;
-                //}
-                //&:hover {
-                //  .delete-button {
-                //    width: 150px;
-                //    visibility: visible;
-                //  }
-                //}
               }
             }
 
             .adapter-config-sections {
               @include FlexBox(row, start, center, nowrap);
               width: 100%;
+
               .sections-container {
                 @include FlexBox(column, start, start, nowrap);
+                width: 35%;
+                align-self: flex-start;
+
+                .section {
+                  .mat-button-wrapper {
+                    @include FlexBox(row, space-between, center, nowrap);
+                    width: 100%;
+                  }
+
+                  width: 100%;
+                }
               }
             }
 
