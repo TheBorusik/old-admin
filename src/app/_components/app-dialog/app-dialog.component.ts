@@ -36,6 +36,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   User: FormGroup;
   Operator: FormGroup;
   Balance: FormGroup;
+  AdapterType: FormGroup;
+  AdapterConfiguration: FormGroup;
   GateTypes: Type[];
   Currencies: Currency[];
   InputRequest: string;
@@ -88,6 +90,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   chargebackJson;
   chargebackFile;
 
+  AdapterTypeCondition: boolean;
   // @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
   // @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
   // @ViewChild('Setting', {static: false}) Setting: CodemirrorComponent;
@@ -230,6 +233,23 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Action: ['Change', Validators.required],
           Direction: ['D', Validators.required],
           Amount: ['', Validators.required]
+        });
+        break;
+      }
+      case 'AdapterType': {
+        this.AdapterType = this.formBuilder.group({
+          AdapterType: ['', Validators.required],
+          MaxInstances: ['', Validators.required]
+        });
+        break;
+      }
+      case 'AdapterConfiguration': {
+        this.AdapterConfiguration = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Description: ['', Validators.required],
+          Host: [''],
+          Base: [''],
+          IsContainerised: [false, Validators.required],
         });
         break;
       }
@@ -418,6 +438,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Balance': {
         if (!this.Balance.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'AdapterType': {
+        if (!this.AdapterType.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'AdapterConfiguration': {
+        if (!this.AdapterConfiguration.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
@@ -721,6 +755,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   getChargebackFile(type, event) {
+    console.log(event);
     this.app.importFromExcelFile(type, event).then(result => {
       result.jsonData.forEach((chargeback: Chargeback) => {
         this.admin.validateChargeback(chargeback).then(result => {

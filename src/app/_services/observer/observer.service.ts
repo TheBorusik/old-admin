@@ -33,12 +33,52 @@ export interface ErrorOperation {
   OrderId?: number;
 }
 
+export interface AdapterConfiguration {
+  AdapterType: string;
+  ConfigurationId: string;
+  Condition: {
+    IsContainerised: boolean;
+    Host: string;
+  };
+  Name: string;
+  Description: string;
+}
+
+export interface AdapterType {
+  AdapterType: string;
+  MaxInstances: string;
+  Configurations?: AdapterConfiguration[];
+}
+
+export interface Section {
+  Inherited: string;
+  JsonData: object;
+  ModifyTimeStamp: string;
+  Name: string;
+  SectionId: string;
+  // ConfigurationId: string;
+  // Name: string;
+  // Inherited: string;
+  // BuildTable: string;
+  // BuildRules: {
+  //   Filters: [
+  //     {
+  //       FieldName: string;
+  //       ComparisonOperator: string;
+  //       Values: string[];
+  //     }
+  //   ];
+  //   Structure: {};
+  // };
+  // Data: {};
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class ObserverService {
   public SYSTEM_SERVICES_DATA: AdapterHealth[] = [];
-  public SYSTEM_TYPES_DATA: { AdapterType: string, MaxInstances: number }[] = [];
+  public SYSTEM_TYPES_DATA: AdapterType[] = [];
 
   public SYSTEM_ERRORS_COMMAND_DATA: ErrorOperation[] = [];
   public SYSTEM_ERRORS_EVENT_DATA: ErrorOperation[] = [];
@@ -50,107 +90,244 @@ export class ObserverService {
   }
 
   // region System
-  // region Adapters
+  // region Adapter States
   // Получить список адаптеров
   getSystemServices(): Promise<AdapterHealth[]> {
-    const GetAdaptersHealth = new Request();
-    GetAdaptersHealth.CorrelationId = 'GetAdaptersHealth_' + ((Math.random() * (999)).toString());
-    GetAdaptersHealth.Payload.Type = 'Observer.GetAdaptersHealth';
-    GetAdaptersHealth.Payload.Payload = {};
-    this.ws.sendMessage(GetAdaptersHealth, true);
     return new Promise<AdapterHealth[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetAdaptersHealth.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              Result.AdaptersHealth.sort((a, b) => {
-                if (a.LastStateUpdateTime > b.LastStateUpdateTime) {
-                  return -1;
-                }
-                if (a.LastStateUpdateTime < b.LastStateUpdateTime) {
-                  return 1;
-                }
-              });
-              Result.AdaptersHealth.forEach((item: AdapterHealth) => {
-                if (item.StartTime) {
-                  item.StartTime = new Date(item.StartTime).toLocaleString();
-                }
-                if (item.DownTime) {
-                  item.DownTime = new Date(item.DownTime).toLocaleString();
-                }
-                if (item.LastStateUpdateTime) {
-                  item.LastStateUpdateTime = new Date(item.LastStateUpdateTime).toLocaleString();
-                }
-              });
-              resolve(Result.AdaptersHealth);
-            } else {
-              reject(JSON.stringify(result.Payload, null, 2));
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
+      this.ws.Command('GetAdaptersHealth', 'Observer.GetAdaptersHealth', {}).then(result => {
+        result.AdaptersHealth.sort((a, b) => {
+          if (a.LastStateUpdateTime > b.LastStateUpdateTime) {
+            return -1;
           }
-          sub.unsubscribe();
-        }
+          if (a.LastStateUpdateTime < b.LastStateUpdateTime) {
+            return 1;
+          }
+        });
+        result.AdaptersHealth.forEach((item: AdapterHealth) => {
+          if (item.StartTime) {
+            item.StartTime = new Date(item.StartTime).toLocaleString();
+          }
+          if (item.DownTime) {
+            item.DownTime = new Date(item.DownTime).toLocaleString();
+          }
+          if (item.LastStateUpdateTime) {
+            item.LastStateUpdateTime = new Date(item.LastStateUpdateTime).toLocaleString();
+          }
+        });
+        resolve(result.AdaptersHealth);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Удалить запись о статусе адаптера
   deleteAdapterHealth(service: AdapterHealth): Promise<string> {
-    const DeleteAdapterHealth = new Request();
-    DeleteAdapterHealth.CorrelationId = 'DeleteAdapterHealth_' + ((Math.random() * (999)).toString());
-    DeleteAdapterHealth.Payload.Type = 'Observer.DeleteAdapterHealth';
-    DeleteAdapterHealth.Payload.Payload = {
-      Type: service.Type,
-      Name: service.Name,
-      Contour: service.Contour
-    };
-    this.ws.sendMessage(DeleteAdapterHealth, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === DeleteAdapterHealth.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(ResultCode);
-            } else {
-              reject(JSON.stringify(result.Payload, null, 2));
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('DeleteAdapterHealth', 'Observer.DeleteAdapterHealth', {
+        Type: service.Type,
+        Name: service.Name,
+        Contour: service.Contour
+      }).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
+  // endregion
+
+  // region Adapter Configurations
   // Получить список всех типов адаптеров
-  getAdapterTypes(): Promise<{ AdapterType: string, MaxInstances: number }[]> {
-    const GetAdapterTypes = new Request();
-    GetAdapterTypes.CorrelationId = 'GetAdapterTypes_' + ((Math.random() * (999)).toString());
-    GetAdapterTypes.Payload.Type = 'Config.AdapterTypes.Get';
-    GetAdapterTypes.Payload.Payload = {};
-    this.ws.sendMessage(GetAdapterTypes, true);
-    return new Promise<{ AdapterType: string, MaxInstances: number }[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
-        if (result.CorrelationId === GetAdapterTypes.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.AdapterTypes);
-            } else {
-              reject(JSON.stringify(result.Payload, null, 2));
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
-        }
+  getAdapterTypes(): Promise<AdapterType[]> {
+    return new Promise<AdapterType[]>((resolve, reject) => {
+      this.ws.Command('GetAdapterTypes', 'Config.AdapterTypes.Get', {}).then(result => {
+        resolve(result.AdapterTypes);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
+
+  // Создать/Изменить тип адаптера
+  upsertAdapterType(AdapterType: AdapterType): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('UpsertAdapterType', 'Config.AdapterType.Upsert', AdapterType).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Удалить тип адаптера
+  deleteAdapterType(AdapterType: AdapterType): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('DeleteAdapterType', 'Config.AdapterType.Delete', {AdapterType: AdapterType.AdapterType}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список конфигураций типа адаптера
+  getAdapterConfiguration(AdapterType: string): Promise<AdapterConfiguration[]> {
+    return new Promise<AdapterConfiguration[]>((resolve, reject) => {
+      this.ws.Command('GetAdapterConfiguration', 'Config.AdapterConfiguration.Get', {AdapterType}).then(result => {
+        resolve(result.Configurations);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Создать конфигурацию адаптера
+  createAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
+    return new Promise<AdapterConfiguration>((resolve, reject) => {
+      this.ws.Command('CreateAdapterConfiguration', 'Config.AdapterConfiguration.Create', AdapterConfigurations).then(result => {
+        resolve(result.ConfigurationInfo);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Создать базовую Back конфигурацию адаптера
+  createBaseBackAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('CreateBaseBackAdapterConfiguration', 'Config.AdapterConfiguration.CreateBaseBack', AdapterConfigurations).then(result => {
+        resolve(result.ConfigurationInfo);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Создать базовую Front конфигурацию адаптера
+  createBaseFrontAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('CreateBaseFrontAdapterConfiguration', 'Config.AdapterConfiguration.CreateBaseFront', AdapterConfigurations).then(result => {
+        resolve(result.ConfigurationInfo);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Config.AdapterConfiguration.Clone
+  cloneAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('CloneAdapterConfiguration', 'Config.AdapterConfiguration.Clone', AdapterConfigurations).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Обновить конфигурацию адаптера
+  updateAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('UpdateAdapterConfiguration', 'Config.AdapterConfiguration.Update', AdapterConfigurations).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Удалить конфигурацию адаптера
+  deleteAdapterConfiguration(ConfigurationId: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('DeleteAdapterConfiguration', 'Config.AdapterConfiguration.Delete', {ConfigurationId}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить секции конфигурации
+  getConfigurationSection(ConfigurationId: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('GetConfigurationSection', 'Config.Section.Get', {ConfigurationId}).then(result => {
+        resolve(result.ConfigurationSections);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Config.Section.Create
+  createSection(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('CreateSection', 'Config.Section.Create', {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Config.Section.Update
+  updateSection(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('UpdateSection', 'Config.Section.Update', {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Config.Section.Delete
+  deleteSection(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('DeleteSection', 'Config.Section.Delete', {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить скомпелированную секцию
+  getCompleteSection(SectionId: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('GetAdapterConfiguration', 'Config.GetCompletedSectionData', {SectionId}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить скомпелированную конфигурацию
+  getCompleteConfiguration(ConfigurationId: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('GetAdapterConfiguration', 'Config.GetConfiguration', {ConfigurationId}).then(result => {
+        resolve(result.JsonConfiguration);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Config.Section.GetBase
+  getBaseSection(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('GetBaseSection', 'Config.Section.GetBase', {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // ? // ? // Config.Section.BaseUpsert
+
   // endregion
 
   // region Errors

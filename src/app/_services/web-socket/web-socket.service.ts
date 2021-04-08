@@ -76,6 +76,31 @@ export class WebSocketService {
     // this.ping();
   }
 
+  Command(CorrelationId, Type, Payload): Promise<any> {
+    const Command = new Request();
+    Command.CorrelationId = CorrelationId + '_' + ((Math.random() * (999)).toString());
+    Command.Payload.Type = Type;
+    Command.Payload.Payload = Payload;
+    this.sendMessage(Command, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.message.subscribe(result => {
+        if (result.CorrelationId === Command.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
+            } else {
+              reject(JSON.stringify(result.Payload, null, 2));
+            }
+          } else {
+            reject(JSON.stringify(result.Payload, null, 2));
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
   webChecked() {
     this.webCheckInterval = setInterval(() => {
       if (window.navigator.onLine === false) {

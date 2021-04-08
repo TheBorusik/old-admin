@@ -95,7 +95,8 @@
         <mat-option value="Change">Change</mat-option>
       </mat-select>
     </mat-form-field>
-    <mat-form-field *ngIf="Balance.get('Action').value === 'Change'" (click)="validation()" appearance="standard" class="field"
+    <mat-form-field *ngIf="Balance.get('Action').value === 'Change'" (click)="validation()" appearance="standard"
+                    class="field"
                     color="accent">
       <mat-label>Direction</mat-label>
       <mat-select formControlName="Direction">
@@ -181,51 +182,6 @@
             mat-button>{{additional['Submit']}}</button>
   </div>
 </form>
-
-<div *ngIf="type === 'CodeMirror'" class="code-container">
-  <span class="code-title">
-    {{title}}
-    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-    {{subtitle}}
-    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-  </span>
-  <div class="code-mirror">
-    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
-                       [options]="monacoOption"
-                       style="height: 100%; width: 100%">
-    </ngx-monaco-editor>
-  </div>
-  <div class="script-action">
-    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
-    <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Close</button>
-  </div>
-</div>
-
-<div *ngIf="type === 'EditCodeMirror'" class="code-container">
-  <span class="code-title">
-      <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
-    {{title}}
-    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-    {{subtitle}}
-    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-  </span>
-  <div class="code-mirror">
-    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
-                       [ngModelOptions]="{standalone: true}"
-                       [options]="monacoOption" style="height: 100%; width: 100%">
-    </ngx-monaco-editor>
-  </div>
-  <div class="script-action">
-    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
-    <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="Submit = true;" [mat-dialog-close]="true" color="warn" mat-button
-            style="color: red">{{additional['Submit']}}
-      <mat-icon>send</mat-icon>
-    </button>
-  </div>
-</div>
 
 <form *ngIf="type === 'Merchant'" [formGroup]="Merchant" class="form">
   <h2 class="form-title">
@@ -1478,6 +1434,131 @@
   </div>
 </form>
 
+<form *ngIf="type === 'AdapterType'" [formGroup]="AdapterType" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Name</mat-label>
+    <label for="AdapterType"></label>
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           autocomplete="AdapterType"
+           formControlName="AdapterType"
+           id="AdapterType"
+           matInput>
+    <mat-error *ngIf="AdapterType.get('AdapterType').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="AdapterType.get('AdapterType').hasError('invalid')">
+      {{AdapterType.get('AdapterType').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Max Instances</mat-label>
+    <mat-select formControlName="MaxInstances" id="MaxInstances">
+      <mat-option [value]="-1">-1</mat-option>
+      <mat-option [value]="0">0</mat-option>
+      <mat-option [value]="1">1</mat-option>
+    </mat-select>
+    <mat-error *ngIf="AdapterType.get('MaxInstances').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="AdapterType.get('MaxInstances').hasError('invalid')">
+      {{AdapterType.get('MaxInstances').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
+<form *ngIf="type === 'AdapterConfiguration'" [formGroup]="AdapterConfiguration" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             matInput>
+      <mat-error *ngIf="AdapterConfiguration.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="AdapterConfiguration.get('Name').hasError('invalid')">
+        {{AdapterConfiguration.get('Name').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Description</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Description"
+             formControlName="Description"
+             matInput>
+      <mat-error *ngIf="AdapterConfiguration.get('Description').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="AdapterConfiguration.get('Description').hasError('invalid')">
+        {{AdapterConfiguration.get('Description').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Base</mat-label>
+    <mat-select formControlName="Base">
+      <mat-option [value]="null">---</mat-option>
+      <mat-option value="FRONT">FRONT</mat-option>
+      <mat-option value="BACK">BACK</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-checkbox class="checkbox" [(ngModel)]="AdapterTypeCondition" [ngModelOptions]="{standalone: true}">Condition
+  </mat-checkbox>
+  <mat-form-field *ngIf="AdapterTypeCondition" (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Host</mat-label>
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           autocomplete="Host"
+           formControlName="Host"
+           matInput>
+    <mat-error *ngIf="AdapterConfiguration.get('Host').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="AdapterConfiguration.get('Host').hasError('invalid')">
+      {{AdapterConfiguration.get('Host').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-checkbox *ngIf="AdapterTypeCondition" class="checkbox" formControlName="IsContainerised">Is Containerised
+  </mat-checkbox>
+
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <div *ngIf="type === 'Permissions'" class="form" style="margin: 0 10px">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -1617,52 +1698,6 @@
   </div>
 </div>
 
-<!--<div *ngIf="type === 'AccountAccess'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">-->
-<!--  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">-->
-<!--    <mat-icon class="icon">{{icon}}</mat-icon>-->
-<!--    {{title}}-->
-<!--    <span class="delimiter"></span>-->
-<!--    <span style="padding: 0 14px;">{{subtitle}}</span>-->
-<!--  </h2>-->
-<!--  <div class="drag-drop-container">-->
-<!--    <h2 class="drag-drop-container-title">Available Account</h2>-->
-<!--    <div-->
-<!--      (cdkDropListDropped)="removeAccount($event)"-->
-<!--      [cdkDropListData]="AvailableAccounts"-->
-<!--      cdkDropList-->
-<!--      class="list">-->
-<!--      <div *ngFor="let item of AvailableAccounts" cdkDrag class="box" id="{{item.AccountId}}">-->
-<!--        <span>{{item.AccountId}} - {{item.AccountImg}}</span>-->
-<!--        <span>{{item.Acc}} - {{item.FundIso}}</span>-->
-<!--      </div>-->
-<!--    </div>-->
-<!--  </div>-->
-<!--  <div class="drag-drop-container">-->
-<!--    <h2 class="drag-drop-container-title">Account Access</h2>-->
-<!--    <div-->
-<!--      (cdkDropListDropped)="addAccount($event)"-->
-<!--      [cdkDropListData]="AccountsAccess"-->
-<!--      cdkDropList-->
-<!--      class="list">-->
-<!--      <div *ngFor="let item of AccountsAccess" cdkDrag class="box" id="{{item.AccountAccessId}}">-->
-<!--        <span>{{item.AccountAccessId}} - {{item.Name}}</span>-->
-<!--        <section style="margin: 10px;">-->
-<!--          <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="accountAccessChangeActivity(item)"-->
-<!--                            [(ngModel)]="item['Enabled']"-->
-<!--                            [matTooltip]="item['Enabled']? 'Enabled' : 'Disabled'"-->
-<!--                            color="accent"-->
-<!--                            matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--          </mat-slide-toggle>-->
-<!--        </section>-->
-<!--      </div>-->
-<!--    </div>-->
-<!--  </div>-->
-<!--  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">-->
-<!--    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button-->
-<!--            style="flex: 1; margin: 0">{{additional['Submit']}}</button>-->
-<!--  </div>-->
-<!--</div>-->
-
 <div *ngIf="type === 'TerminalAccess'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -1715,7 +1750,7 @@
                         [ngModelOptions]="{standalone: true}">
               <mat-option [value]="null"> ---</mat-option>
               <mat-option *ngFor="let account of AccountsAccess" [value]="account.AccountId.toString()"
-                          [disabled]="account.Attribute['Gate'] !== item.Gate"
+                          [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
                           matTooltip="{{account.Name}}"
                           matTooltipClass="full-content-tooltip primary-tooltip">
                 {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
@@ -1765,7 +1800,7 @@
     <div *ngIf="!chargebackJson" class="on-file-button">
       <div (fileDropped)="getChargebackFile('drop', $event)" class="on-file-title"
            drag-and-drop>
-        <input (change)="getChargebackFile('brows', $event)" accept=".csv,.xlsx"
+        <input (change)="getChargebackFile('brows', $event)" accept=".csv,.xlsx,.iso"
                type="file"/>
         <span *ngIf="!chargebackFile">Drop your file here <br> or <span
           style="margin: 0; color: #2183f3">choose file</span> to upload</span>
@@ -1788,6 +1823,51 @@
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>Confirm
       <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</div>
+
+<div *ngIf="type === 'CodeMirror'" class="code-container">
+  <span class="code-title">
+    {{title}}
+    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+    {{subtitle}}
+    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+  </span>
+  <div class="code-mirror">
+    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
+                       [options]="monacoOption"
+                       style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="script-action">
+    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Close</button>
+  </div>
+</div>
+
+<div *ngIf="type === 'EditCodeMirror'" class="code-container">
+  <span class="code-title">
+      <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
+    {{title}}
+    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+    {{subtitle}}
+    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+  </span>
+  <div class="code-mirror">
+    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="script-action">
+    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = true;" [mat-dialog-close]="true" color="warn" mat-button
+            style="color: red">{{additional['Submit']}}
+      <mat-icon>send</mat-icon>
     </button>
   </div>
 </div>
