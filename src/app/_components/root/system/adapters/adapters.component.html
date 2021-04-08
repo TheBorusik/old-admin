@@ -208,31 +208,6 @@
                 </button>
               </div>
               <div *ngFor="let config of AdapterType.Configurations" class="adapter-config">
-                <div class="adapter-config-action">
-                  <button (click)="getConfiguration(config)"
-                          mat-icon-button
-                          matTooltip="Configure"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="before">
-                    <mat-icon>construction</mat-icon>
-                  </button>
-                  <button
-                    (click)="config['CompleteData']? config['CompleteData'] = null : showCompleteConfiguration(config)"
-                    mat-icon-button
-                    matTooltip="{{config['CompleteData']? 'Hide Complete Configure' : 'Show Complete Configure'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    matTooltipPosition="before">
-                    <mat-icon>{{config['CompleteData'] ? 'visibility_off' : 'visibility' }}</mat-icon>
-                  </button>
-                  <mat-checkbox (change)="setCondition(config)" [checked]="!!config.Condition"
-                                style="margin: 15px;">Condition
-                  </mat-checkbox>
-                  <span class="delimiter"></span>
-                  <span class="title">ID: {{config.ConfigurationId}}
-                    <button (click)="deleteAdapterConfiguration(AdapterType, config)" class="delete-button" color="warn"
-                            mat-button>Delete Configuration</button>
-                </span>
-                </div>
                 <mat-form-field>
                   <mat-label>Name</mat-label>
                   <input (ngModelChange)="updateAdapterConfiguration(config)"
@@ -258,6 +233,32 @@
                               [(ngModel)]="config.Condition.IsContainerised"
                               style="margin-right: 15px;">Is Containerised
                 </mat-checkbox>
+                <div class="adapter-config-action">
+                  <button (click)="getConfiguration(config)"
+                          mat-icon-button
+                          matTooltip="Configure"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="before"
+                          [disabled]="config['ConfigSections']">
+                    <mat-icon>plumbing</mat-icon>
+                  </button>
+                  <button
+                    (click)="config['CompleteData']? config['CompleteData'] = null : showCompleteConfiguration(config)"
+                    mat-icon-button
+                    matTooltip="{{config['CompleteData']? 'Hide Complete Configure' : 'Show Complete Configure'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="before">
+                    <mat-icon>{{config['CompleteData'] ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  <mat-checkbox (change)="setCondition(config)" [checked]="!!config.Condition"
+                                style="margin: 15px;">Condition
+                  </mat-checkbox>
+                  <span class="delimiter"></span>
+                  <span class="title">ID: {{config.ConfigurationId}}
+                    <button (click)="deleteAdapterConfiguration(AdapterType, config)" class="delete-button" color="warn"
+                            mat-button>Delete Configuration</button>
+                </span>
+                </div>
                 <div *ngIf="config['ConfigSections']" class="adapter-config-sections">
                   <div class="sections-container">
                     <button (click)="config['SelectedSection'] = section;"
