@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { FraudComponent } from './fraud.component';
+import {FraudComponent} from './fraud.component';
 
 describe('FraudComponent', () => {
   let component: FraudComponent;
@@ -8,9 +8,9 @@ describe('FraudComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ FraudComponent ]
+      declarations: [FraudComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

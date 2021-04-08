@@ -87,7 +87,9 @@ $BroAdmin-dark: mat-dark-theme((
   }
 }
 
-@mixin Global($background, $card, $text, $primary, $secondary, $accent, $warn, $info) {
+@mixin Global($theme, $background, $card, $text, $primary, $secondary, $accent, $warn, $info) {
+  $is-dark-theme: map-get($theme, is-dark);
+
   .primaryColor {
     color: $primary;
   }
@@ -1624,12 +1626,15 @@ $BroAdmin-dark: mat-dark-theme((
             }
 
             .adapter-config-sections {
+              position: relative;
               @include FlexBox(row, start, center, nowrap);
               width: 100%;
 
               .sections-container {
                 @include FlexBox(column, start, start, nowrap);
                 width: 35%;
+                height: 650px;
+                overflow: auto;
                 align-self: flex-start;
 
                 .section {
@@ -1640,6 +1645,26 @@ $BroAdmin-dark: mat-dark-theme((
 
                   width: 100%;
                 }
+
+                .section.select {
+                  background: if($is-dark-theme, #1f1f1f, #fffffe);
+                }
+
+                .add-section {
+                  position: sticky;
+                  bottom: 0;
+                  min-height: 40px;
+                  width: 100%;
+                  background: $background;
+                }
+              }
+
+              .include-info {
+                position: absolute;
+                bottom: 40px;
+                right: 15px;
+                margin: 0 10px;
+                color: rgba($text, 0.5);
               }
             }
 
@@ -1717,6 +1742,7 @@ $BroAdmin-dark: mat-dark-theme((
 
 .dark-theme {
   @include angular-material-theme($BroAdmin-dark);
+
   $background: mat-color(map-get($BroAdmin-dark, background), card);
   $card: mat-color(map-get($BroAdmin-dark, background), tooltip);
   $text: mat-color(map-get($BroAdmin-dark, foreground), text);
@@ -1725,7 +1751,7 @@ $BroAdmin-dark: mat-dark-theme((
   $info: mat-color(mat-palette($mat-deep-orange));
   $accent: mat-color(map-get($BroAdmin-dark, accent));
   $warn: mat-color(map-get($BroAdmin-dark, warn));
-  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn, $info);
+  @include Global($BroAdmin-dark, $background, $card, $text, $primary, $secondary, $accent, $warn, $info);
   @include mat-slide-toggle($info);
 }
 
@@ -1739,7 +1765,7 @@ $BroAdmin-dark: mat-dark-theme((
   $info: mat-color(mat-palette($mat-deep-orange));
   $accent: mat-color(map-get($BroAdmin-light, accent));
   $warn: mat-color(map-get($BroAdmin-light, warn));
-  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn, $info);
+  @include Global($BroAdmin-light, $background, $card, $text, $primary, $secondary, $accent, $warn, $info);
   @include mat-slide-toggle($info);
 }
 

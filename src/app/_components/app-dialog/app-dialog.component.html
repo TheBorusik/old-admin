@@ -95,7 +95,7 @@
         <mat-option value="Change">Change</mat-option>
       </mat-select>
     </mat-form-field>
-    <mat-form-field *ngIf="Balance.get('Action').value === 'Change'" (click)="validation()" appearance="standard"
+    <mat-form-field (click)="validation()" *ngIf="Balance.get('Action').value === 'Change'" appearance="standard"
                     class="field"
                     color="accent">
       <mat-label>Direction</mat-label>
@@ -144,11 +144,11 @@
   </div>
   <mat-form-field appearance="standard" class="field" color="accent">
     <mat-label>Last Modify TimeStamp</mat-label>
-    <input autocapitalize="off"
+    <input [matDatepicker]="picker"
+           autocapitalize="off"
            autocomplete="LastModifyTimeStamp"
-           formControlName="LastModifyTimeStamp"
-           matInput [matDatepicker]="picker">
-    <mat-datepicker-toggle matSuffix [for]="picker">
+           formControlName="LastModifyTimeStamp" matInput>
+    <mat-datepicker-toggle [for]="picker" matSuffix>
       <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
     </mat-datepicker-toggle>
     <mat-datepicker #picker></mat-datepicker>
@@ -1529,9 +1529,9 @@
       <mat-option value="BACK">BACK</mat-option>
     </mat-select>
   </mat-form-field>
-  <mat-checkbox class="checkbox" [(ngModel)]="AdapterTypeCondition" [ngModelOptions]="{standalone: true}">Condition
+  <mat-checkbox [(ngModel)]="AdapterTypeCondition" [ngModelOptions]="{standalone: true}" class="checkbox">Condition
   </mat-checkbox>
-  <mat-form-field *ngIf="AdapterTypeCondition" (click)="validation()" appearance="standard" class="field"
+  <mat-form-field (click)="validation()" *ngIf="AdapterTypeCondition" appearance="standard" class="field"
                   color="accent">
     <mat-label>Host</mat-label>
     <input (keyup)="validation()"
@@ -1736,9 +1736,9 @@
            class="box"
            id="{{item.TerminalAccessId}}"
            matTooltipPosition="after">
-        <span style="margin: 0 10px; width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+        <span matTooltip="{{item.TerminalAccessId}} - {{item.Name}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltip="{{item.TerminalAccessId}} - {{item.Name}}">
+              style="margin: 0 10px; width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
           {{item.TerminalAccessId}} - {{item.Name}}
         </span>
         <span class="delimiter"></span>
@@ -1749,8 +1749,8 @@
             <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['Account']"
                         [ngModelOptions]="{standalone: true}">
               <mat-option [value]="null"> ---</mat-option>
-              <mat-option *ngFor="let account of AccountsAccess" [value]="account.AccountId.toString()"
-                          [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
+              <mat-option *ngFor="let account of AccountsAccess" [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
+                          [value]="account.AccountId.toString()"
                           matTooltip="{{account.Name}}"
                           matTooltipClass="full-content-tooltip primary-tooltip">
                 {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})

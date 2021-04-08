@@ -6,7 +6,8 @@
     <mat-tab *ngFor="let AccountType of AccountTypes" label="{{AccountType.Name.toUpperCase()}}">
       <ng-template matTabLabel>
         {{AccountType.Name.toUpperCase()}}
-        <button (click)="$event.stopPropagation(); blockAccountType(AccountType)" [color]="AccountType.Enabled?  'accent' : 'warn'"
+        <button (click)="$event.stopPropagation(); blockAccountType(AccountType)"
+                [color]="AccountType.Enabled?  'accent' : 'warn'"
                 mat-icon-button matTooltip="{{AccountType.Enabled? 'Enabled' : 'Disabled'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 style="margin-left: 5px">

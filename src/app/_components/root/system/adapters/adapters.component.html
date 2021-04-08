@@ -125,7 +125,7 @@
               <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
               <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
               </tr>
-              <tr class="mat-row" *matNoDataRow>
+              <tr *matNoDataRow class="mat-row">
                 <td class="mat-cell" colspan="16">No data matching the filter "{{search.value}}"</td>
               </tr>
             </table>
@@ -167,8 +167,8 @@
           <span class="delimiter"></span>
         </div>
         <mat-accordion>
-          <mat-expansion-panel *ngFor="let AdapterType of typesDataSource.filteredData"
-                               (opened)="getAdapterConfiguration(AdapterType)">
+          <mat-expansion-panel (opened)="getAdapterConfiguration(AdapterType)"
+                               *ngFor="let AdapterType of typesDataSource.filteredData">
             <mat-expansion-panel-header>
               <mat-panel-title style="width: 100%; user-select: text; display: flex; align-items: center;">
                 {{AdapterType.AdapterType}}
@@ -181,8 +181,8 @@
                               (keydown)="$event.stopPropagation()"
                               (keypress)="$event.stopPropagation()"
                               (keyup)="$event.stopPropagation()"
-                              [(ngModel)]="AdapterType.MaxInstances"
-                              (ngModelChange)="updateAdapterType(AdapterType)">
+                              (ngModelChange)="updateAdapterType(AdapterType)"
+                              [(ngModel)]="AdapterType.MaxInstances">
                     <mat-option [value]="-1">-1</mat-option>
                     <mat-option [value]="0">0</mat-option>
                     <mat-option [value]="1">1</mat-option>
@@ -209,21 +209,6 @@
               </div>
               <div *ngFor="let config of AdapterType.Configurations" class="adapter-config">
                 <div class="adapter-config-action">
-                <span class="title">ID: {{config.ConfigurationId}}
-                  <button class="delete-button" (click)="deleteAdapterConfiguration(AdapterType, config)" color="warn"
-                          mat-button>Delete Configuration</button>
-                </span>
-                  <span class="delimiter"></span>
-                  <!--                  <button (click)="getConfiguration(config)"-->
-                  <!--                          mat-icon-button-->
-                  <!--                          matTooltip="Clone"-->
-                  <!--                          matTooltipClass="full-content-tooltip primary-tooltip"-->
-                  <!--                          matTooltipPosition="before">-->
-                  <!--                    <mat-icon>copy_all</mat-icon>-->
-                  <!--                  </button>-->
-                  <mat-checkbox (change)="setCondition(config)" [checked]="!!config.Condition"
-                                style="margin-right: 15px;">Condition
-                  </mat-checkbox>
                   <button (click)="getConfiguration(config)"
                           mat-icon-button
                           matTooltip="Configure"
@@ -231,6 +216,22 @@
                           matTooltipPosition="before">
                     <mat-icon>construction</mat-icon>
                   </button>
+                  <button
+                    (click)="config['CompleteData']? config['CompleteData'] = null : showCompleteConfiguration(config)"
+                    mat-icon-button
+                    matTooltip="{{config['CompleteData']? 'Hide Complete Configure' : 'Show Complete Configure'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="before">
+                    <mat-icon>{{config['CompleteData'] ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  <mat-checkbox (change)="setCondition(config)" [checked]="!!config.Condition"
+                                style="margin: 15px;">Condition
+                  </mat-checkbox>
+                  <span class="delimiter"></span>
+                  <span class="title">ID: {{config.ConfigurationId}}
+                    <button (click)="deleteAdapterConfiguration(AdapterType, config)" class="delete-button" color="warn"
+                            mat-button>Delete Configuration</button>
+                </span>
                 </div>
                 <mat-form-field>
                   <mat-label>Name</mat-label>
@@ -241,7 +242,7 @@
                 </mat-form-field>
                 <mat-form-field>
                   <mat-label>Description</mat-label>
-                  <input (ngModelChange)="updateAdapterConfiguration(config)"
+                  <input (ngModelChange)="updateAdapterConfiguration(config);"
                          [(ngModel)]="config.Description"
                          autocomplete="off"
                          matInput>
@@ -253,43 +254,93 @@
                          autocomplete="off"
                          matInput>
                 </mat-form-field>
-                <mat-checkbox *ngIf="config.Condition" (ngModelChange)="updateAdapterConfiguration(config)"
+                <mat-checkbox (ngModelChange)="updateAdapterConfiguration(config)" *ngIf="config.Condition"
                               [(ngModel)]="config.Condition.IsContainerised"
                               style="margin-right: 15px;">Is Containerised
                 </mat-checkbox>
-                <div class="adapter-config-sections" *ngIf="config['ConfigSections']">
+                <div *ngIf="config['ConfigSections']" class="adapter-config-sections">
                   <div class="sections-container">
-                    <button class="section" mat-button *ngFor="let section of config['ConfigSections']" (click)="selectSection(config, section)">
+                    <button (click)="config['SelectedSection'] = section;"
+                            *ngFor="let section of config['ConfigSections']"
+                            [class.select]="section === config['SelectedSection']"
+                            class="section"
+                            mat-button>
                       {{section['Name']}}
                       <mat-icon *ngIf="section === config['SelectedSection']">play_arrow</mat-icon>
                     </button>
+                    <span class="delimiter"></span>
+                    <button class="add-section" mat-button
+                            matTooltip="Add Section"
+                            matTooltipClass="full-content-tooltip primary-tooltip">
+                      <mat-icon>add_box</mat-icon>
+                    </button>
                   </div>
-                  <div class="code-container" style="height: 450px">
+                  <div class="code-container" style="height: 650px">
                     <div class="code-mirror" style="height: 100%">
-                      <ngx-monaco-editor [(ngModel)]="config['Code']"
+                      <ngx-monaco-editor [(ngModel)]="config['SelectedSection']['CompleteJsonData'] ?
+                                         config['SelectedSection']['CompleteJsonData'] :
+                                         config['SelectedSection']['JsonData']"
                                          [ngModelOptions]="{standalone: true}"
-                                         [options]="monacoOption" style="height: 100%; width: 100%">
+                                         [options]="{
+                                            theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+                                            language: 'json',
+                                            readOnly: !!config['SelectedSection']['CompleteJsonData']
+                                          }" style="height: 100%; width: 100%">
                       </ngx-monaco-editor>
                     </div>
+                    <div class="include-info">
+                      <span matTooltip="Inherited"
+                            matTooltipClass="full-content-tooltip primary-tooltip"
+                            matTooltipPosition="above">{{config['SelectedSection']['Inherited']}}</span>
+                    </div>
+                    <div class="script-action">
+                      <button mat-icon-button>
+                        <mat-icon
+                          (click)="updateSection(config['SelectedSection'])"
+                          matTooltip="Save section"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="before">
+                          save
+                        </mat-icon>
+                      </button>
+                      <button (click)="config['SelectedSection']['CompleteJsonData'] ?
+                        config['SelectedSection']['CompleteJsonData'] = null :
+                        showCompleteSection(config, config['SelectedSection'])"
+                              mat-icon-button>
+                        <mat-icon
+                          matTooltip="{{config['SelectedSection']['CompleteJsonData'] ? 'Hide Complete Section' : 'Show Complete Section'}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="before">
+                          {{config['SelectedSection']['CompleteJsonData'] ? 'visibility_off' : 'visibility'}}
+                        </mat-icon>
+                      </button>
+                      <span class="delimiter"></span>
+                      <button (click)="deleteSection(config, config['SelectedSection'])" color="warn"
+                              mat-icon-button>
+                        <mat-icon
+                          matTooltip="Delete section"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="before">
+                          delete
+                        </mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="config['CompleteData']" class="code-container" style="height: 650px">
+                  <div class="code-mirror" style="height: 100%">
+                    <ngx-monaco-editor [(ngModel)]="config['CompleteData']"
+                                       [ngModelOptions]="{standalone: true}"
+                                       [options]="{
+                                            theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+                                            language: 'json',
+                                            readOnly: true
+                                            }" style="height: 100%; width: 100%">
+                    </ngx-monaco-editor>
                   </div>
                 </div>
               </div>
             </div>
-            <!--            <div *ngIf="Configuration" >-->
-            <!--              <div class="Configuration-Action">-->
-            <!--                <button (click)="Configuration = null"-->
-            <!--                        mat-icon-button-->
-            <!--                        matTooltip="Add Adapter Configuration"-->
-            <!--                        matTooltipClass="full-content-tooltip primary-tooltip"-->
-            <!--                        matTooltipPosition="before">-->
-            <!--                  <mat-icon>add_box</mat-icon>-->
-            <!--                </button>-->
-            <!--                <div *ngFor="let section of this.ConfigSections">-->
-            <!--                  {{section.Name}}-->
-            <!--                </div>-->
-            <!--              </div>-->
-            <!--            </div>-->
-
           </mat-expansion-panel>
         </mat-accordion>
         <!--          <mat-paginator #typesPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"-->

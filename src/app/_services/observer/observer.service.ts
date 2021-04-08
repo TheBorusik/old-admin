@@ -51,26 +51,22 @@ export interface AdapterType {
 }
 
 export interface Section {
-  Inherited: string;
-  JsonData: object;
-  ModifyTimeStamp: string;
-  Name: string;
   SectionId: string;
-  // ConfigurationId: string;
-  // Name: string;
-  // Inherited: string;
-  // BuildTable: string;
-  // BuildRules: {
-  //   Filters: [
-  //     {
-  //       FieldName: string;
-  //       ComparisonOperator: string;
-  //       Values: string[];
-  //     }
-  //   ];
-  //   Structure: {};
-  // };
-  // Data: {};
+  Name: string;
+  Inherited: string;
+  BuildTable: string;
+  BuildRules: {
+    Filters: [
+      {
+        FieldName: string;
+        ComparisonOperator: string;
+        Values: string[];
+      }
+    ]
+    Structure: {};
+  };
+  JsonData: string;
+  ModifyTimeStamp: string;
 }
 
 @Injectable({
@@ -250,8 +246,8 @@ export class ObserverService {
   }
 
   // Получить секции конфигурации
-  getConfigurationSection(ConfigurationId: string): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  getConfigurationSection(ConfigurationId: string): Promise<Section[]> {
+    return new Promise<Section[]>((resolve, reject) => {
       this.ws.Command('GetConfigurationSection', 'Config.Section.Get', {ConfigurationId}).then(result => {
         resolve(result.ConfigurationSections);
       }).catch(error => {
@@ -271,10 +267,10 @@ export class ObserverService {
     });
   }
 
-  // Config.Section.Update
-  updateSection(): Promise<any> {
+  // Обновить секцию конфигурации
+  updateSection(Section): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('UpdateSection', 'Config.Section.Update', {}).then(result => {
+      this.ws.Command('UpdateSection', 'Config.Section.Update', Section).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -282,10 +278,10 @@ export class ObserverService {
     });
   }
 
-  // Config.Section.Delete
-  deleteSection(): Promise<any> {
+  // Удалить секцию конфигурации
+  deleteSection(SectionId: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('DeleteSection', 'Config.Section.Delete', {}).then(result => {
+      this.ws.Command('DeleteSection', 'Config.Section.Delete', {SectionId}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -297,7 +293,7 @@ export class ObserverService {
   getCompleteSection(SectionId: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('GetAdapterConfiguration', 'Config.GetCompletedSectionData', {SectionId}).then(result => {
-        resolve(result);
+        resolve(result.JsonConfiguration);
       }).catch(error => {
         reject(error);
       });
@@ -316,17 +312,15 @@ export class ObserverService {
   }
 
   // Config.Section.GetBase
-  getBaseSection(): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  getBaseSection(): Promise<Section[]> {
+    return new Promise<Section[]>((resolve, reject) => {
       this.ws.Command('GetBaseSection', 'Config.Section.GetBase', {}).then(result => {
-        resolve(result);
+        resolve(result.ConfigurationSections);
       }).catch(error => {
         reject(error);
       });
     });
   }
-
-  // ? // ? // Config.Section.BaseUpsert
 
   // endregion
 

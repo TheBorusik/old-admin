@@ -158,7 +158,7 @@
               mat-row></tr>
         </table>
         <mat-paginator #corruptedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
-                                       [showFirstLastButtons]="true"></mat-paginator>
+                       [showFirstLastButtons]="true"></mat-paginator>
         <div class="tab-content-action" style="margin-bottom: 40px;">
           <button (click)="getProcesses('Corrupted', true, 10)"
                   [disabled]="message !== null && message !== 'Filter data displayed'" class="border-button"

@@ -24,16 +24,11 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Contour', 'Type', 'AdapterVersion', 'SalVersion', 'StartTime', 'DownTime', 'LastStateUpdateTime', 'State', 'Action'];
   servicesDataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
   typesDataSource = new MatTableDataSource<AdapterType>(this.observer.SYSTEM_TYPES_DATA);
+  baseSections: Section[];
 
   @ViewChild('servicesPaginator', {static: false}) servicesPaginator: MatPaginator;
   @ViewChild('typesPaginator', {static: false}) typesPaginator: MatPaginator;
   @ViewChild(MatSort, {static: true}) sort: MatSort;
-
-  monacoOption = {
-    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
-    language: 'json',
-    readOnly: false
-  };
 
   message: string;
 
@@ -52,11 +47,6 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
         this.getAdapterHealth();
         this.servicesDataSource.paginator = this.servicesPaginator;
         this.servicesDataSource.sort = this.sort;
-        // this.dataSource.sort.sort({id: 'LastStateUpdateTime', start: 'asc', disableClear: false});
-        // setTimeout(() => {
-        //   const sort = document.getElementsByClassName('mat-sort-header-sorted')[0] as HTMLElement;
-        //   sort.click();
-        // }, 100);
         clearInterval(interval);
       }
     }, 100);
@@ -172,14 +162,6 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
 
   getAdapterConfiguration(Type: AdapterType) {
     this.observer.getAdapterConfiguration(Type.AdapterType).then(result => {
-      // result.forEach(item => {
-      //   if (!item.Condition) {
-      //     item.Condition = {
-      //       Host: '',
-      //       IsContainerised: false
-      //     };
-      //   }
-      // });
       Type.Configurations = result;
     });
   }
@@ -232,6 +214,18 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     this.observer.updateAdapterConfiguration(AdapterConfiguration).then();
   }
 
+  setCondition(AdapterConfiguration: AdapterConfiguration) {
+    if (AdapterConfiguration.Condition) {
+      AdapterConfiguration.Condition = null;
+      this.updateAdapterConfiguration(AdapterConfiguration);
+    } else {
+      AdapterConfiguration.Condition = {
+        Host: '',
+        IsContainerised: false
+      };
+    }
+  }
+
   deleteAdapterConfiguration(AdapterType: AdapterType, AdapterConfiguration: AdapterConfiguration) {
     const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
       'Delete Adapter Configuration "' + AdapterConfiguration.Name + '"?',
@@ -250,27 +244,83 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   }
 
   getConfiguration(AdapterConfiguration: AdapterConfiguration) {
-    // this.Configuration = AdapterConfiguration;
+    this.observer.getBaseSection().then(result => {
+      this.baseSections = result;
+    });
     this.observer.getConfigurationSection(AdapterConfiguration.ConfigurationId).then(result => {
+      result.forEach(item => {
+        item.JsonData = JSON.stringify(item.JsonData, null, 2);
+      });
       AdapterConfiguration['ConfigSections'] = result;
+      AdapterConfiguration['SelectedSection'] = result[0];
+      AdapterConfiguration['CompleteData'] = null;
     });
   }
 
-  setCondition(AdapterConfiguration: AdapterConfiguration) {
-    if (AdapterConfiguration.Condition) {
-      AdapterConfiguration.Condition = null;
-    } else {
-      AdapterConfiguration.Condition = {
-        Host: '',
-        IsContainerised: false
-      };
-    }
-    this.updateAdapterConfiguration(AdapterConfiguration);
+  updateSection(Section: Section) {
+    // Config.Section.Update
+    //   "SectionId": "String!",
+    //   "Inherited": "String",
+    //   "BuildTable": "String",
+    //   "BuildRules": {
+    //     "Filters": [
+    //       {
+    //         "FieldName": "String",
+    //         "ComparisonOperator": "String",
+    //         "Values": [
+    //           "String"
+    //         ]
+    //       }
+    //     ],
+    //     "Structure": {}
+    //   },
+    //   "Data": {},
+    //   "Name": "String",
+    //   "LastModifyTimeStamp": "Date"
+    // const updateSection = {
+    //   SectionId: Section.SectionId,
+    //   Inherited: Section.Inherited,
+    //   // BuildTable: Section.BuildTable,
+    //   // BuildRules: Section.BuildRules,
+    //   Data: Section.JsonData,
+    //   Name: Section.Name,
+    //   LastModifyTimeStamp: Section.ModifyTimeStamp
+    // };
+    // this.observer.updateSection(updateSection).then(result => {
+    //
+    // });
   }
 
-  selectSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
-    AdapterConfiguration['SelectedSection'] = Section;
-    AdapterConfiguration['Code'] = JSON.stringify(Section.JsonData, null, 2);
+  deleteSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete Section "' + Section.Name + '"?',
+      null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.observer.deleteSection(Section.SectionId).then(() => {
+          AdapterConfiguration['ConfigSections'].forEach((item, i) => {
+            if (item.SectionId === Section.SectionId) {
+              AdapterConfiguration['ConfigSections'].splice(i, 1);
+            }
+          });
+        });
+      }
+    });
+  }
+
+  showCompleteConfiguration(AdapterConfiguration: AdapterConfiguration) {
+    this.observer.getCompleteConfiguration(AdapterConfiguration.ConfigurationId).then(result => {
+      AdapterConfiguration['CompleteData'] = JSON.stringify(result, null, 2);
+      AdapterConfiguration['ConfigSections'] = null;
+      AdapterConfiguration['SelectedSection'] = null;
+    });
+  }
+
+  showCompleteSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
+    AdapterConfiguration['Code'] = Section.JsonData;
+    this.observer.getCompleteSection(Section.SectionId).then(result => {
+      Section['CompleteJsonData'] = JSON.stringify(result, null, 2);
+    });
   }
 
   typesUpdate() {
