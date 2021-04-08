@@ -1524,10 +1524,10 @@
                   color="accent">
     <mat-label>Base</mat-label>
     <mat-select formControlName="Base">
-      <mat-option [value]="null">---</mat-option>
-      <mat-option value="CLONE">CLONE</mat-option>
+      <mat-option value="NO">NO BASE</mat-option>
       <mat-option value="FRONT">FRONT</mat-option>
       <mat-option value="BACK">BACK</mat-option>
+      <mat-option value="CLONE">CLONE</mat-option>
     </mat-select>
   </mat-form-field>
   <mat-form-field *ngIf="AdapterConfiguration.get('Base').value === 'CLONE'" (click)="validation()" appearance="standard" class="field"

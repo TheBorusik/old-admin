@@ -241,7 +241,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.AdapterConfiguration = this.formBuilder.group({
           Name: ['', Validators.required],
           Description: [''],
-          Base: [''],
+          Base: ['NO'],
           CloningConfigurationId: [''],
           Host: [''],
           IsContainerised: [false],
