@@ -246,10 +246,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'AdapterConfiguration': {
         this.AdapterConfiguration = this.formBuilder.group({
           Name: ['', Validators.required],
-          Description: ['', Validators.required],
+          Description: [''],
           Host: [''],
           Base: [''],
-          IsContainerised: [false, Validators.required],
+          IsContainerised: [false],
         });
         break;
       }
@@ -452,8 +452,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'AdapterConfiguration': {
         if (!this.AdapterConfiguration.invalid) {
-          this.Submit = true;
-          this.dialog.getDialogById(this.type + '-dialog').close();
+          if (this.AdapterTypeCondition && this.AdapterConfiguration.get('Host').value.length <= 0) {
+            this.AdapterConfiguration.get('Host').setErrors({'invalid': 'Field is required'});
+          } else {
+            this.Submit = true;
+            this.dialog.getDialogById(this.type + '-dialog').close();
+          }
         }
         break;
       }
