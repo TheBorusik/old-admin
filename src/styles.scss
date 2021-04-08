@@ -1622,6 +1622,7 @@ $BroAdmin-dark: mat-dark-theme((
               .title {
                 color: rgba($text, 0.5);
                 user-select: text;
+                cursor: pointer;
               }
             }
 

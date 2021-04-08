@@ -187,6 +187,13 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
         }
         const Base = dialog.componentInstance.AdapterConfiguration.get('Base').value;
         switch (Base) {
+          case 'CLONE': {
+            newConfiguration['CloningConfigurationId'] = dialog.componentInstance.AdapterConfiguration.get('CloningConfigurationId').value;
+            this.observer.cloneAdapterConfiguration(newConfiguration).then(result => {
+              AdapterType.Configurations.push(result);
+            });
+            break;
+          }
           case 'FRONT': {
             this.observer.createBaseFrontAdapterConfiguration(newConfiguration).then(result => {
               AdapterType.Configurations.push(result);
@@ -258,6 +265,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   }
 
   updateSection(Section: Section) {
+    console.log(Section)
     // Config.Section.Update
     //   "SectionId": "String!",
     //   "Inherited": "String",

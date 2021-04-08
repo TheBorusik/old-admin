@@ -1525,9 +1525,26 @@
     <mat-label>Base</mat-label>
     <mat-select formControlName="Base">
       <mat-option [value]="null">---</mat-option>
+      <mat-option value="CLONE">CLONE</mat-option>
       <mat-option value="FRONT">FRONT</mat-option>
       <mat-option value="BACK">BACK</mat-option>
     </mat-select>
+  </mat-form-field>
+  <mat-form-field *ngIf="AdapterConfiguration.get('Base').value === 'CLONE'" (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Cloning Configuration ID</mat-label>
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           autocomplete="CloningConfigurationId"
+           formControlName="CloningConfigurationId"
+           matInput>
+    <mat-error *ngIf="AdapterConfiguration.get('CloningConfigurationId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="AdapterConfiguration.get('CloningConfigurationId').hasError('invalid')">
+      {{AdapterConfiguration.get('CloningConfigurationId').errors['invalid']}}
+    </mat-error>
   </mat-form-field>
   <mat-checkbox [(ngModel)]="AdapterTypeCondition" [ngModelOptions]="{standalone: true}" class="checkbox">Condition
   </mat-checkbox>
@@ -1549,7 +1566,6 @@
   </mat-form-field>
   <mat-checkbox *ngIf="AdapterTypeCondition" class="checkbox" formControlName="IsContainerised">Is Containerised
   </mat-checkbox>
-
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>

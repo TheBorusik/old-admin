@@ -212,11 +212,11 @@ export class ObserverService {
     });
   }
 
-  // Config.AdapterConfiguration.Clone
+  // Клонировать конфигурацию
   cloneAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('CloneAdapterConfiguration', 'Config.AdapterConfiguration.Clone', AdapterConfigurations).then(result => {
-        resolve(result);
+        resolve(result.ConfigurationInfo);
       }).catch(error => {
         reject(error);
       });

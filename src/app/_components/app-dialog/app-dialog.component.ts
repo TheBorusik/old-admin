@@ -68,8 +68,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AvailablePermissions: Permission[] = [];
   ActivePermissions: Permission[] = [];
 
-  // AllAccounts: AccountOLD[] = [];
-  // AvailableAccounts: AccountOLD[] = [];
   AccountsAccess: Account[] = [];
 
   AllTerminals: Terminal[] = [];
@@ -91,10 +89,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   chargebackFile;
 
   AdapterTypeCondition: boolean;
-  // @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
-  // @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
-  // @ViewChild('Setting', {static: false}) Setting: CodemirrorComponent;
-  // @ViewChild('AdditionalData', {static: false}) AdditionalData: CodemirrorComponent;
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
               private auth: AuthAdapterService, public app: AppService) {
@@ -247,8 +241,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.AdapterConfiguration = this.formBuilder.group({
           Name: ['', Validators.required],
           Description: [''],
-          Host: [''],
           Base: [''],
+          CloningConfigurationId: [''],
+          Host: [''],
           IsContainerised: [false],
         });
         break;
@@ -454,6 +449,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         if (!this.AdapterConfiguration.invalid) {
           if (this.AdapterTypeCondition && this.AdapterConfiguration.get('Host').value.length <= 0) {
             this.AdapterConfiguration.get('Host').setErrors({'invalid': 'Field is required'});
+          } else if (this.AdapterConfiguration.get('Base').value === 'CLONE' && this.AdapterConfiguration.get('CloningConfigurationId').value.length <= 0) {
+            this.AdapterConfiguration.get('CloningConfigurationId').setErrors({'invalid': 'Field is required'});
           } else {
             this.Submit = true;
             this.dialog.getDialogById(this.type + '-dialog').close();

@@ -254,7 +254,8 @@
                                 style="margin: 15px;">Condition
                   </mat-checkbox>
                   <span class="delimiter"></span>
-                  <span class="title">ID: {{config.ConfigurationId}}
+                  <span class="title">
+                    <span (click)="app.copyStringToClipboard(config.ConfigurationId)">ID: {{config.ConfigurationId}}</span>
                     <button (click)="deleteAdapterConfiguration(AdapterType, config)" class="delete-button" color="warn"
                             mat-button>Delete Configuration</button>
                 </span>
