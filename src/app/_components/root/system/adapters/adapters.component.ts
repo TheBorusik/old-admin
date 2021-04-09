@@ -344,7 +344,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     if (Section.BuildRules) {
       this.app.prettyJson(Section.BuildRules).then(() => {
         UpdateSection.BuildRules = JSON.parse(Section.BuildRules);
-        if (Section.BuildTable) {
+        if (!Section.BuildTable) {
           this.app.say('warn', 'Build Table can not be null', 30, null, null, 'OK');
         } else {
           UpdateSection.BuildTable = Section.BuildTable;
