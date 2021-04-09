@@ -58,7 +58,7 @@ export interface Section {
   BuildTable: string;
   BuildRules: string;
   JsonData: string;
-  ModifyTimeStamp: string;
+  ModifyTimeStamp?: string;
 }
 
 @Injectable({

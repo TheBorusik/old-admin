@@ -285,7 +285,7 @@
                                          config['SelectedSection']['CompleteJsonData'] :
                                          config['SelectedSection']['JsonData']"
                                            [ngModelOptions]="{standalone: true}"
-                                           (ngModelChange)="AutoUpdateSection? updateSection(config['SelectedSection']) : null"
+                                           (ngModelChange)="AutoUpdateSection? saveSection(config['SelectedSection']) : null"
                                            [options]="{
                                             theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
                                             language: 'json',
@@ -294,7 +294,7 @@
                         </ngx-monaco-editor>
                       </div>
                       <div *ngIf="config['SelectedSection']['TableSetting'] && config['SelectedSection']['BuildRules']"
-                           class="code-mirror" style="height: 100%">
+                           class="code-mirror" style="height: calc(100% - 16px)">
                         <div class="script-action">
                           <mat-form-field>
                             <mat-label>Build Table</mat-label>
@@ -313,7 +313,7 @@
                         </div>
                         <ngx-monaco-editor [(ngModel)]="config['SelectedSection']['BuildRules']"
                                            [ngModelOptions]="{standalone: true}"
-                                           (ngModelChange)="AutoUpdateSection? updateSection(config['SelectedSection']) : null"
+                                           (ngModelChange)="AutoUpdateSection? saveSection(config['SelectedSection']) : null"
                                            [options]="{
                                             theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
                                             language: 'json',
@@ -330,7 +330,7 @@
                     <div class="script-action">
                       <button *ngIf="!AutoUpdateSection" mat-icon-button>
                         <mat-icon
-                          (click)="updateSection(config['SelectedSection'])"
+                          (click)="saveSection(config['SelectedSection'])"
                           matTooltip="Save Section"
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after">

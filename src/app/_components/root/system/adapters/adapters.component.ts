@@ -262,6 +262,9 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     this.observer.getConfigurationSection(AdapterConfiguration.ConfigurationId).then(result => {
       result.forEach(item => {
         item.JsonData = JSON.stringify(item.JsonData, null, 2);
+        if (item.BuildRules) {
+          item.BuildRules = JSON.stringify(item.BuildRules, null, 2);
+        }
       });
       AdapterConfiguration['ConfigSections'] = result;
       AdapterConfiguration['SelectedSection'] = result[0];
@@ -300,11 +303,17 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const Inherited = dialog.componentInstance.Section.get('Inherited').value;
+        let JsonData;
+        this.baseSections.forEach(item => {
+          if (item.SectionId === Inherited) {
+            JsonData = item.JsonData;
+          }
+        })
         const NewSection = {
           ConfigurationId: AdapterConfiguration.ConfigurationId,
           Name: dialog.componentInstance.Section.get('Name').value,
           Inherited: Inherited ? Inherited : null,
-          JsonData: {},
+          JsonData: JsonData,
         } as Section;
         this.observer.createSection(NewSection).then(result => {
           result.JsonData = JSON.stringify(result.JsonData, null, 2);
@@ -315,28 +324,47 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateSection(Section: Section) {
-    this.app.prettyJson(Section.JsonData).then(() => {
-      const updateSection = {
-        SectionId: Section.SectionId,
-        Inherited: Section.Inherited,
-        BuildTable: null,
-        BuildRules: null,
-        JsonData: JSON.parse(Section.JsonData),
-        Name: Section.Name,
-        LastModifyTimeStamp: Section.ModifyTimeStamp
-      };
-      if (Section.BuildRules) {
-        this.app.prettyJson(Section.BuildRules).then(() => {
-          updateSection.BuildRules = JSON.parse(Section.BuildRules);
-          if (Section.BuildTable) {
-            updateSection.BuildTable = Section.BuildTable;
-          }
-        });
-      }
-      this.observer.updateSection(updateSection).then(result => {
-        console.log(result);
+  saveSection(Section: Section) {
+    const UpdateSection = {
+      SectionId: Section.SectionId,
+      Inherited: Section.Inherited,
+      BuildTable: null,
+      BuildRules: null,
+      JsonData: null,
+      Name: Section.Name,
+      LastModifyTimeStamp: Section.ModifyTimeStamp
+    } as Section;
+    if (Section.JsonData) {
+      this.app.prettyJson(Section.JsonData).then(() => {
+        UpdateSection.JsonData = JSON.parse(Section.JsonData);
+      }).catch(error => {
+        this.app.say('warn', 'Json Data ' + error.name + ': ' + error.message, 30, null, null, 'OK');
       });
+    }
+    if (Section.BuildRules) {
+      this.app.prettyJson(Section.BuildRules).then(() => {
+        UpdateSection.BuildRules = JSON.parse(Section.BuildRules);
+        if (Section.BuildTable) {
+          this.app.say('warn', 'Build Table can not be null', 30, null, null, 'OK');
+        } else {
+          UpdateSection.BuildTable = Section.BuildTable;
+          this.updateSection(Section, UpdateSection);
+        }
+      }).catch(error => {
+        this.app.say('warn', 'Build Rules ' + error.name + ': ' + error.message, 30, null, null, 'OK');
+      });
+    } else {
+      this.updateSection(Section, UpdateSection);
+    }
+  }
+
+  updateSection(Section: Section, UpdateSection: Section) {
+    this.observer.updateSection(UpdateSection).then(result => {
+      result.JsonData = JSON.stringify(result.JsonData, null, 2);
+      if (result.BuildRules) {
+        result.BuildRules = JSON.stringify(result.BuildRules, null, 2);
+      }
+      Object.assign(Section, result);
     });
   }
 
