@@ -55,16 +55,7 @@ export interface Section {
   Name: string;
   Inherited: string;
   BuildTable: string;
-  BuildRules: {
-    Filters: [
-      {
-        FieldName: string;
-        ComparisonOperator: string;
-        Values: string[];
-      }
-    ]
-    Structure: {};
-  };
+  BuildRules: string;
   JsonData: string;
   ModifyTimeStamp: string;
 }

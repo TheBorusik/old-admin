@@ -30,6 +30,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   @ViewChild('typesPaginator', {static: false}) typesPaginator: MatPaginator;
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
+  defaultCodeEditorText = '{\n\tCreateSection: "Push Add Section Button"\n}';
   message: string;
 
   constructor(public app: AppService, public observer: ObserverService, public authAdapter: AuthAdapterService) {
@@ -264,39 +265,41 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
   }
 
+  buildTable(Section: Section) {
+    Section.BuildRules = JSON.stringify({
+      Filters: [
+        {
+          FieldName: 'String',
+          ComparisonOperator: 'String',
+          Values: [
+            'String'
+          ]
+        }
+      ],
+      Structure: {}
+    }, null, 2);
+    Section['TableSetting'] = true;
+  }
+
+  removeBuildTable(Section: Section) {
+    Section.BuildRules = null;
+    Section.BuildTable = null;
+  }
+
   updateSection(Section: Section) {
-    console.log(Section)
-    // Config.Section.Update
-    //   "SectionId": "String!",
-    //   "Inherited": "String",
-    //   "BuildTable": "String",
-    //   "BuildRules": {
-    //     "Filters": [
-    //       {
-    //         "FieldName": "String",
-    //         "ComparisonOperator": "String",
-    //         "Values": [
-    //           "String"
-    //         ]
-    //       }
-    //     ],
-    //     "Structure": {}
-    //   },
-    //   "Data": {},
-    //   "Name": "String",
-    //   "LastModifyTimeStamp": "Date"
-    // const updateSection = {
-    //   SectionId: Section.SectionId,
-    //   Inherited: Section.Inherited,
-    //   // BuildTable: Section.BuildTable,
-    //   // BuildRules: Section.BuildRules,
-    //   Data: Section.JsonData,
-    //   Name: Section.Name,
-    //   LastModifyTimeStamp: Section.ModifyTimeStamp
-    // };
-    // this.observer.updateSection(updateSection).then(result => {
-    //
-    // });
+    const updateSection = {
+      SectionId: Section.SectionId,
+      Inherited: Section.Inherited,
+      BuildTable: Section.BuildTable,
+      BuildRules: JSON.parse(Section.BuildRules),
+      JsonData: JSON.parse(Section.JsonData),
+      Name: Section.Name,
+      LastModifyTimeStamp: Section.ModifyTimeStamp
+    };
+    this.observer.updateSection(updateSection).then(result => {
+      console.log(result);
+
+    });
   }
 
   deleteSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
@@ -328,6 +331,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     AdapterConfiguration['Code'] = Section.JsonData;
     this.observer.getCompleteSection(Section.SectionId).then(result => {
       Section['CompleteJsonData'] = JSON.stringify(result, null, 2);
+      Section['BuildSetting'] = false;
     });
   }
 

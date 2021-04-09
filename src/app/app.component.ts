@@ -22,6 +22,18 @@ export class AppComponent {
       `chargebacks`,
       this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/Chargebacks.svg')
     );
+    this.matIconRegistry.addSvgIcon(
+      `show_table`,
+      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/show_table.svg')
+    );
+    this.matIconRegistry.addSvgIcon(
+      `hide_table`,
+      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/hide_table.svg')
+    );
+    this.matIconRegistry.addSvgIcon(
+      `remove_table`,
+      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/remove_table.svg')
+    );
   }
 
 }
