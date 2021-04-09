@@ -25,6 +25,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   servicesDataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
   typesDataSource = new MatTableDataSource<AdapterType>(this.observer.SYSTEM_TYPES_DATA);
   baseSections: Section[];
+  AutoUpdateSection: boolean;
 
   @ViewChild('servicesPaginator', {static: false}) servicesPaginator: MatPaginator;
   @ViewChild('typesPaginator', {static: false}) typesPaginator: MatPaginator;
@@ -43,6 +44,9 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.app.navigate('home/system/adapters');
+    this.app.getStorage('AutoUpdateSection').then(result => {
+      this.AutoUpdateSection = result === 'true';
+    });
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getAdapterHealth();
@@ -292,40 +296,53 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       null, null, {Submit: 'Create'});
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.baseSection = this.baseSections;
-    })
+    });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const Inherited = dialog.componentInstance.Section.get('Inherited').value;
         const NewSection = {
           ConfigurationId: AdapterConfiguration.ConfigurationId,
           Name: dialog.componentInstance.Section.get('Name').value,
-          Inherited: Inherited? Inherited : null,
+          Inherited: Inherited ? Inherited : null,
           JsonData: {},
         } as Section;
         this.observer.createSection(NewSection).then(result => {
           result.JsonData = JSON.stringify(result.JsonData, null, 2);
           AdapterConfiguration['ConfigSections'].push(result);
-          AdapterConfiguration['SelectedSection'] =
-            AdapterConfiguration['SelectedSection'][AdapterConfiguration['ConfigSections'].length -1];
+          AdapterConfiguration['SelectedSection'] = AdapterConfiguration['ConfigSections'][AdapterConfiguration['ConfigSections'].length - 1];
         });
       }
     });
   }
 
   updateSection(Section: Section) {
-    const updateSection = {
-      SectionId: Section.SectionId,
-      Inherited: Section.Inherited,
-      BuildTable: Section.BuildTable? Section.BuildTable : null,
-      BuildRules: Section.BuildRules? JSON.parse(Section.BuildRules) : null,
-      JsonData: JSON.parse(Section.JsonData),
-      Name: Section.Name,
-      LastModifyTimeStamp: Section.ModifyTimeStamp
-    };
-    this.observer.updateSection(updateSection).then(result => {
-      console.log(result);
-
+    this.app.prettyJson(Section.JsonData).then(() => {
+      const updateSection = {
+        SectionId: Section.SectionId,
+        Inherited: Section.Inherited,
+        BuildTable: null,
+        BuildRules: null,
+        JsonData: JSON.parse(Section.JsonData),
+        Name: Section.Name,
+        LastModifyTimeStamp: Section.ModifyTimeStamp
+      };
+      if (Section.BuildRules) {
+        this.app.prettyJson(Section.BuildRules).then(() => {
+          updateSection.BuildRules = JSON.parse(Section.BuildRules);
+          if (Section.BuildTable) {
+            updateSection.BuildTable = Section.BuildTable;
+          }
+        });
+      }
+      this.observer.updateSection(updateSection).then(result => {
+        console.log(result);
+      });
     });
+  }
+
+  autoUpdateSection() {
+    this.AutoUpdateSection = !this.AutoUpdateSection;
+    this.app.setStorage('AutoUpdateSection', this.AutoUpdateSection);
   }
 
   deleteSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
@@ -338,6 +355,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
           AdapterConfiguration['ConfigSections'].forEach((item, i) => {
             if (item.SectionId === Section.SectionId) {
               AdapterConfiguration['ConfigSections'].splice(i, 1);
+              AdapterConfiguration['SelectedSection'] = AdapterConfiguration['ConfigSections'][0];
             }
           });
         });
