@@ -9,6 +9,7 @@ import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
 import {Account, AdminAreaService, Chargeback, Fraud, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
+import {Section} from '../../_services/observer/observer.service';
 
 @Component({
   selector: 'app-app-dialog',
@@ -38,6 +39,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Balance: FormGroup;
   AdapterType: FormGroup;
   AdapterConfiguration: FormGroup;
+  Section: FormGroup;
   GateTypes: Type[];
   Currencies: Currency[];
   InputRequest: string;
@@ -89,6 +91,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   chargebackFile;
 
   AdapterTypeCondition: boolean;
+  baseSection: Section[];
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
               private auth: AuthAdapterService, public app: AppService) {
@@ -245,6 +248,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           CloningConfigurationId: [''],
           Host: [''],
           IsContainerised: [false],
+        });
+        break;
+      }
+      case 'Section': {
+        this.Section = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Inherited: ['']
         });
         break;
       }
@@ -440,6 +450,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'AdapterType': {
         if (!this.AdapterType.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Section': {
+        if (!this.Section.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

@@ -52,6 +52,7 @@ export interface AdapterType {
 
 export interface Section {
   SectionId: string;
+  ConfigurationId?: string;
   Name: string;
   Inherited: string;
   BuildTable: string;
@@ -247,10 +248,10 @@ export class ObserverService {
     });
   }
 
-  // Config.Section.Create
-  createSection(): Promise<any> {
+  // Создать секцию конфигурации
+  createSection(Section: Section): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('CreateSection', 'Config.Section.Create', {}).then(result => {
+      this.ws.Command('CreateSection', 'Config.Section.Create', Section).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);

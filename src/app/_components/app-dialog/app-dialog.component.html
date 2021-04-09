@@ -1576,6 +1576,44 @@
   </div>
 </form>
 
+<form *ngIf="type === 'Section'" [formGroup]="Section" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             matInput>
+      <mat-error *ngIf="Section.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Section.get('Name').hasError('invalid')">
+        {{Section.get('Name').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Inherited</mat-label>
+    <mat-select formControlName="Inherited">
+      <mat-option [value]="null">NO INHERITED</mat-option>
+      <mat-option *ngFor="let base of baseSection" [value]="base.SectionId">{{base.SectionId}}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <div *ngIf="type === 'Permissions'" class="form" style="margin: 0 10px">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>

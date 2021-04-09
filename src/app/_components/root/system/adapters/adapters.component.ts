@@ -286,12 +286,38 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     Section.BuildTable = null;
   }
 
+  createSection(AdapterConfiguration: AdapterConfiguration) {
+    const dialog = this.app.dialogue('Section', 'add_circle',
+      'Add Section',
+      null, null, {Submit: 'Create'});
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.baseSection = this.baseSections;
+    })
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const Inherited = dialog.componentInstance.Section.get('Inherited').value;
+        const NewSection = {
+          ConfigurationId: AdapterConfiguration.ConfigurationId,
+          Name: dialog.componentInstance.Section.get('Name').value,
+          Inherited: Inherited? Inherited : null,
+          JsonData: {},
+        } as Section;
+        this.observer.createSection(NewSection).then(result => {
+          result.JsonData = JSON.stringify(result.JsonData, null, 2);
+          AdapterConfiguration['ConfigSections'].push(result);
+          AdapterConfiguration['SelectedSection'] =
+            AdapterConfiguration['SelectedSection'][AdapterConfiguration['ConfigSections'].length -1];
+        });
+      }
+    });
+  }
+
   updateSection(Section: Section) {
     const updateSection = {
       SectionId: Section.SectionId,
       Inherited: Section.Inherited,
-      BuildTable: Section.BuildTable,
-      BuildRules: JSON.parse(Section.BuildRules),
+      BuildTable: Section.BuildTable? Section.BuildTable : null,
+      BuildRules: Section.BuildRules? JSON.parse(Section.BuildRules) : null,
       JsonData: JSON.parse(Section.JsonData),
       Name: Section.Name,
       LastModifyTimeStamp: Section.ModifyTimeStamp

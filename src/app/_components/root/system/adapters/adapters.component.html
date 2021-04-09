@@ -272,7 +272,7 @@
                       <mat-icon *ngIf="section === config['SelectedSection']">play_arrow</mat-icon>
                     </button>
                     <span class="delimiter"></span>
-                    <button class="add-section" mat-button
+                    <button (click)="createSection(config)" class="add-section" mat-button
                             matTooltip="Add Section"
                             matTooltipClass="full-content-tooltip primary-tooltip">
                       <mat-icon>add_box</mat-icon>
