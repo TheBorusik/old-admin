@@ -42,34 +42,34 @@
                      style="height: 0; display: none;">
       </mat-paginator>
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
-        <!-- IncomingDate Column -->
-        <ng-container matColumnDef="IncomingDate">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Incoming Date</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['IncomingDate']}}"
+        <!-- CreationDate Column -->
+        <ng-container matColumnDef="CreationDate">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Creation Date</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['CreationDate']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['IncomingDate']}} </td>
+              matTooltipPosition="left"> {{element['CreationDate']}} </td>
         </ng-container>
-        <!-- CaseNumber Column -->
-        <ng-container matColumnDef="CaseNumber">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Case Number</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['CaseNumber']}}"
+        <!-- Category Column -->
+        <ng-container matColumnDef="Category">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Category</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Category']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['CaseNumber']}} </td>
+              matTooltipPosition="left"> {{element['Category']}} </td>
         </ng-container>
-        <!-- Gate Column -->
-        <ng-container matColumnDef="Gate">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
+        <!-- ClaimType Column -->
+        <ng-container matColumnDef="ClaimType">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Claim Type</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['ClaimType']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Gate']}}
+              matTooltipPosition="left"> {{element['ClaimType']}}
           </td>
         </ng-container>
-        <!-- TransactionDate Column -->
-        <ng-container matColumnDef="TransactionDate">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Date</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionDate']}}"
+        <!-- Code -->
+        <ng-container matColumnDef="Code">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Code</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Code']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['TransactionDate']}}
+              matTooltipPosition="left"> {{element['Code']}}
           </td>
         </ng-container>
         <!-- TransactionId Column -->
@@ -96,55 +96,78 @@
               matTooltipPosition="left"> {{element['Currency']}}
           </td>
         </ng-container>
-        <!-- CardNumber Column -->
-        <ng-container matColumnDef="CardNumber">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Card Number</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['CardNumber']}}"
+        <!-- TransactionDate Column -->
+        <ng-container matColumnDef="TransactionDate">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Date</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionDate']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['CardNumber']}}
+              matTooltipPosition="left"> {{element['TransactionDate']}}
           </td>
         </ng-container>
-        <!-- CardHolder Column -->
-        <ng-container matColumnDef="CardHolder">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Card Holder</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['CardHolder']}}"
+        <!-- Deadline Column -->
+        <ng-container matColumnDef="Deadline">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Deadline</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Deadline']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['CardHolder']}}
+              matTooltipPosition="left"> {{element['Deadline']}}
           </td>
         </ng-container>
-        <!-- ProtestType Column -->
-        <ng-container matColumnDef="ProtestType">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Protest Type</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['ProtestType']}}"
+        <!-- AcquiringFee Column -->
+        <ng-container matColumnDef="AcquiringFee">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Acquiring Fee</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['AcquiringFee']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['ProtestType']}}
+              matTooltipPosition="left"> {{element['AcquiringFee']}}
           </td>
         </ng-container>
-        <!-- ProtestCode Column -->
-        <ng-container matColumnDef="ProtestCode">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Protest Code</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['ProtestCode']}}"
+        <!-- AcquiringFeeCurrency Column -->
+        <ng-container matColumnDef="AcquiringFeeCurrency">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Acquiring Fee Currency</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['AcquiringFeeCurrency']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['ProtestCode']}}
+              matTooltipPosition="left"> {{element['AcquiringFeeCurrency']}}
           </td>
         </ng-container>
-        <!-- PaymentSystem Column -->
-        <ng-container matColumnDef="PaymentSystem">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Payment System</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['PaymentSystem']}}"
+        <!-- Fee Column -->
+        <ng-container matColumnDef="Fee">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Fee']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['PaymentSystem']}}
+              matTooltipPosition="left"> {{element['Fee']}}
           </td>
         </ng-container>
-        <!-- ProtestTerm Column -->
-        <ng-container matColumnDef="ProtestTerm">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Protest Term</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['ProtestTerm']}}"
+        <!-- FeeCurrency Column -->
+        <ng-container matColumnDef="FeeCurrency">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Currency</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['FeeCurrency']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['ProtestTerm']}}
+              matTooltipPosition="left"> {{element['FeeCurrency']}}
           </td>
         </ng-container>
-
+        <!-- MercId Column -->
+        <ng-container matColumnDef="MercId">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['MercId']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['MercId']}}
+          </td>
+        </ng-container>
+        <!-- AuthId Column -->
+        <ng-container matColumnDef="AuthId">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Auth ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthId']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['AuthId']}}
+          </td>
+        </ng-container>
+        <!-- OrderId Column -->
+        <ng-container matColumnDef="OrderId">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Order ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['OrderId']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['OrderId']}}
+          </td>
+        </ng-container>
         <!--        &lt;!&ndash; Action Column &ndash;&gt;-->
         <!--        <ng-container matColumnDef="Action">-->
         <!--          <th *matHeaderCellDef mat-header-cell></th>-->

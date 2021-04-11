@@ -10,8 +10,8 @@ import {AppService} from '../../../../_services/app/app.service';
   styleUrls: ['./chargebacks.component.scss']
 })
 export class ChargebacksComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['IncomingDate', 'CaseNumber', 'Gate', 'TransactionDate', 'TransactionId',
-    'Amount', 'Currency', 'CardNumber', 'CardHolder', 'ProtestType', 'ProtestCode', 'PaymentSystem', 'ProtestTerm'];
+  displayedColumns: string[] = ['CreationDate', 'Category', 'ClaimType', 'Code', 'Amount', 'Currency', 'Fee', 'FeeCurrency',
+    'AcquiringFee', 'AcquiringFeeCurrency', 'TransactionDate', 'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
 
   dataSource = new MatTableDataSource<Chargeback>(this.admin.GATEWAY_CHARGEBACKS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
@@ -24,22 +24,6 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    // let charge = [{
-    //   IncomingDate: '2021-03-31T06:40:34',
-    //   CaseNumber: '123',
-    //   Gate: 'string',
-    //   TransactionDate: '2021-03-31T06:40:34',
-    //   TransactionId: '1235454456fds',
-    //   Amount: '100',
-    //   Currency: 'RUB',
-    //   CardNumber: '55555555555555',
-    //   CardHolder: 'FD FDS',
-    //   ProtestType: 'sdfsdffds',
-    //   ProtestCode: '32',
-    //   PaymentSystem: 'VISA',
-    //   ProtestTerm: 'gfsdfds'
-    // } as Chargeback];
-    // this.app.exportAsCsvFile(charge, 'ChargebacksExample');
   }
 
   ngAfterViewInit() {
@@ -48,7 +32,7 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
       if (this.app.Authorized) {
         this.getChargebacks();
         this.sort.direction = 'desc';
-        this.sort.active = 'IncomingDate';
+        this.sort.active = 'CreationDate';
         this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
@@ -56,16 +40,27 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
   }
 
   getChargebacks() {
-    this.admin.getChargebackAll().then(() => {
-
+    this.admin.getChargebackAll().then(result => {
+      result.forEach(item => {
+        item.Amount = item.Amount / 100;
+        item.Fee = item.Fee ? item.Fee / 100 : null;
+        item.AcquiringFee = item.AcquiringFee ? item.AcquiringFee / 100 : null;
+        item.CreationDate = item.CreationDate ? new Date(item.CreationDate).toLocaleString() : null;
+        item.TransactionDate = item.TransactionDate ? new Date(item.TransactionDate).toLocaleString() : null;
+        item.Deadline = item.Deadline ? new Date(item.Deadline).toLocaleString() : null;
+      });
+      this.admin.GATEWAY_CHARGEBACKS_DATA = result;
+      this.dataSource = new MatTableDataSource<Chargeback>(this.admin.GATEWAY_CHARGEBACKS_DATA);
+      this.dataSource.sort = this.sort;
+      this.message = null;
     });
   }
 
   addChargebacks() {
     const dialog = this.app.dialogue('Chargebacks', 'chargebacks',
       'Add Chargebacks', null, null, {
-        maxWidth: '60%',
-        maxHeight: '80%',
+        width: '60%',
+        height: '80%',
         Submit: 'Confirm',
       });
     dialog.afterClosed().subscribe(() => {

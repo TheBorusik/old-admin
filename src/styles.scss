@@ -436,6 +436,37 @@ $BroAdmin-dark: mat-dark-theme((
     //}
   }
 
+  .form.chargebacks {
+    @include FlexBox(column, flex-start, inherit, nowrap);
+    height: calc(100% - 20px);
+    overflow: auto;
+
+    .field-container {
+      border: 1px solid rgba($text, 0.5);
+      border-radius: 8px;
+      margin: 10px 0;
+      padding: 5px;
+    }
+
+    .form-title {
+      position: sticky;
+      top: 0;
+      background: $background;
+      z-index: 5;
+    }
+
+    .form-action {
+      position: sticky;
+      bottom: 0;
+      background: $background;
+      z-index: 5;
+    }
+
+    .field {
+      margin-left: 10px;
+    }
+  }
+
   .on-file-button {
     position: relative;
     @include FlexBox(column, nowrap, flex-start, flex-start);
@@ -1677,6 +1708,7 @@ $BroAdmin-dark: mat-dark-theme((
 
             .script-action {
               z-index: 1;
+
               mat-form-field {
                 margin: 0 15px;
               }

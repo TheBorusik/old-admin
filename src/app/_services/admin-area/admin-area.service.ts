@@ -170,35 +170,25 @@ export interface Fraud {
 }
 
 export interface Chargeback {
-  ChargebackCreationDate: string; // Дата поступления операции типа Chargeback
-  CaseId: string; // Название письма (Номер кейса)
-  Terminal: string; // Шлюз/Гейт
-  Provider: string; // банк Эквайер(провайдер)
-  TransactionId: string; // ID оригинальной транзакции, идентификатор на стороне провайдера
-  ChargebackAmount: string; // Сумма чарждбека
-  ChargebackCurrency: string; // Валюта чарждбека, формат ISO
-  ClaimType: string; // ТИП притензии
-  Code?: string; // Код опротестования, зависит от типа претензии (необязательное поле)
-  Deadline: string; // Срок опротестования. Сначала это срок предоставления документов клиентом, потом – срок окончания диспутного цикла
+  CaseId: string;
+  Amount: number;
+  ClaimType: string;
+  Code: string;
+  CreationDate: string;
+  Currency: string;
+  Deadline: string;
+  TransactionDate: string;
+  TransactionId: string;
 
-  ChargebackCategory: string; // Указывается категория чарджбека: Consumer Chargeback или Fraud Chargebacks, определяется по коду опротестования. - https://docs.google.com/spreadsheets/d/1a6DFVmNinGH34Qo3v5x1YPDtJkTemQ1x65v-_J8pc7s/edit#gid=2065291498
-  ChargebackFee: string; // Указывается суммарный размер штрафа за chargeback. (должно быть в Rate Factory)
-  ChargebackFeeCurrency: string; // Указывается валюта штрафа за chargeback. (должено быть в Rate Factory)
-
-  // IncomingDate: string;
-  // CaseNumber: string;
-  // Gate: string;
-  // TransactionDate: string;
-  // TransactionId: string;
-  // Amount: string;
-  // Currency: string;
-  // CardNumber: string;
-  // CardHolder: string;
-  // ProtestType: string;
-  // ProtestCode: string;
-  // PaymentSystem: string;
-  // ProtestTerm: string;
-  Errors: object;
+  Category: string;
+  AcquiringFee: number;
+  AcquiringFeeCurrency: string;
+  Fee: number;
+  FeeCurrency: string;
+  MercId: number;
+  AuthId: number;
+  OrderId: number;
+  Errors: [];
 }
 
 
@@ -1759,7 +1749,7 @@ export class AdminAreaService {
   validateChargeback(Chargeback: Chargeback): Promise<[{ Field: string, Text: string }]> {
     const ChargebacksValidate = new Request();
     ChargebacksValidate.CorrelationId = 'ChargebacksValidate_' + ((Math.random() * (999)).toString());
-    ChargebacksValidate.Payload.Type = 'ChargeBacks.Validate';
+    ChargebacksValidate.Payload.Type = 'AdminArea.ChargeBacks.Validate';
     ChargebacksValidate.Payload.Payload = Chargeback;
     this.ws.sendMessage(ChargebacksValidate, true);
     return new Promise<[{ Field: string, Text: string }]>((resolve, reject) => {
@@ -1783,7 +1773,7 @@ export class AdminAreaService {
   getChargebackAll(): Promise<Chargeback[]> {
     const GetChargebackAll = new Request();
     GetChargebackAll.CorrelationId = 'GetChargebackAll_' + ((Math.random() * (999)).toString());
-    GetChargebackAll.Payload.Type = 'ChargeBacks.GetAll';
+    GetChargebackAll.Payload.Type = 'AdminArea.ChargeBacks.GetAll';
     GetChargebackAll.Payload.Payload = {};
     this.ws.sendMessage(GetChargebackAll, true);
     return new Promise<Chargeback[]>((resolve, reject) => {
@@ -1792,7 +1782,7 @@ export class AdminAreaService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result);
+              resolve(Result.ChargeBacks);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }

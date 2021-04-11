@@ -328,33 +328,34 @@
                             matTooltipPosition="above">{{config['SelectedSection']['Inherited']}}</span>
                     </div>
                     <div class="script-action">
-                      <button *ngIf="!AutoUpdateSection" mat-icon-button>
+                      <button *ngIf="!AutoUpdateSection" mat-icon-button
+                              (click)="saveSection(config['SelectedSection'])"
+                              [disabled]="config['SelectedSection']['CompleteJsonData']">
                         <mat-icon
-                          (click)="saveSection(config['SelectedSection'])"
                           matTooltip="Save Section"
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after">
                           save
                         </mat-icon>
                       </button>
-<!--                      <button mat-icon-button>-->
-<!--                        <mat-icon-->
-<!--                          (click)="autoUpdateSection()"-->
-<!--                          matTooltip="{{AutoUpdateSection? 'Auto Save Section': 'Manual Save Section'}}"-->
-<!--                          matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                          matTooltipPosition="after">-->
-<!--                          {{AutoUpdateSection? 'published_with_changes' : 'autorenew'}}-->
-<!--                        </mat-icon>-->
-<!--                      </button>-->
+                      <!--                      <button mat-icon-button>-->
+                      <!--                        <mat-icon-->
+                      <!--                          (click)="autoUpdateSection()"-->
+                      <!--                          matTooltip="{{AutoUpdateSection? 'Auto Save Section': 'Manual Save Section'}}"-->
+                      <!--                          matTooltipClass="full-content-tooltip primary-tooltip"-->
+                      <!--                          matTooltipPosition="after">-->
+                      <!--                          {{AutoUpdateSection? 'published_with_changes' : 'autorenew'}}-->
+                      <!--                        </mat-icon>-->
+                      <!--                      </button>-->
                       <button (click)="config['SelectedSection']['CompleteJsonData'] ?
                         config['SelectedSection']['CompleteJsonData'] = null :
                         showCompleteSection(config, config['SelectedSection'])"
                               mat-icon-button>
                         <mat-icon
-                          matTooltip="{{config['SelectedSection']['CompleteJsonData'] ? 'Hide Complete Section' : 'Show Complete Section'}}"
+                          matTooltip="{{config['SelectedSection']['CompleteJsonData'] ? 'Hide Last Modify Data' : 'Show Last Modify Data'}}"
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after">
-                          {{config['SelectedSection']['CompleteJsonData'] ? 'visibility_off' : 'visibility'}}
+                          {{config['SelectedSection']['CompleteJsonData'] ? 'rotate_right' : 'rotate_left'}}
                         </mat-icon>
                       </button>
                       <button *ngIf="!config['SelectedSection']['BuildRules']" mat-icon-button>

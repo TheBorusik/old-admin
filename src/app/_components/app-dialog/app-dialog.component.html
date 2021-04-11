@@ -1847,38 +1847,115 @@
   </div>
 </div>
 
-<div *ngIf="type === 'Chargebacks'" class="form">
+<div *ngIf="type === 'Chargebacks'" class="form chargebacks">
   <h2 class="form-title">
     <mat-icon [svgIcon]="icon" class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
 
   <div style="width: 100%; display: flex; align-items: center; justify-content: center;">
-    <div *ngIf="!chargebackJson" class="on-file-button">
+    <div *ngIf="Chargebacks.length <= 0" class="on-file-button">
       <div (fileDropped)="getChargebackFile('drop', $event)" class="on-file-title"
            drag-and-drop>
         <input (change)="getChargebackFile('brows', $event)" accept=".csv,.xlsx,.iso"
                type="file"/>
-        <span *ngIf="!chargebackFile">Drop your file here <br> or <span
+        <span *ngIf="!ChargebackFile">Drop your file here <br> or <span
           style="margin: 0; color: #2183f3">choose file</span> to upload</span>
       </div>
     </div>
-
-    <mat-tab-group *ngIf="chargebackJson" mat-align-tabs="start">
-      <mat-tab label="Valid">
-        {{chargebackFile}}
-      </mat-tab>
-      <mat-tab label="Invalid">
-        {{chargebackFile}}
-      </mat-tab>
-    </mat-tab-group>
+    <div *ngIf="Chargebacks.length > 0" style="width: 100%">
+      {{ChargebackFile}}
+      <div class="field-container" *ngFor="let chargeback of Chargebacks, let i = index">
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Case ID</mat-label>
+          <input autocapitalize="off"
+                 autocomplete="CaseId"
+                 [formControl]="chargeback.CaseId"
+                 id="{{'CaseId'+i}}"
+                 matInput>
+          <mat-error *ngIf="chargeback.CaseId.invalid">{{getFieldErrorMessage(chargeback.CaseId)}}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Claim Type</mat-label>
+          <input autocapitalize="off"
+                 autocomplete="ClaimType"
+                 [formControl]="chargeback.ClaimType"
+                 id="{{'ClaimType'+i}}"
+                 matInput>
+          <mat-error *ngIf="chargeback.ClaimType.invalid">{{getFieldErrorMessage(chargeback.ClaimType)}}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Code</mat-label>
+          <input autocapitalize="off"
+                 autocomplete="Code"
+                 [formControl]="chargeback.Code"
+                 id="{{'Code'+i}}"
+                 matInput>
+          <mat-error *ngIf="chargeback.Code.invalid">{{getFieldErrorMessage(chargeback.Code)}}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Currency</mat-label>
+          <input autocapitalize="off"
+                 autocomplete="Currency"
+                 [formControl]="chargeback.Currency"
+                 id="{{'Currency'+i}}"
+                 matInput>
+          <mat-error *ngIf="chargeback.Currency.invalid">{{getFieldErrorMessage(chargeback.Currency)}}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Creation Date</mat-label>
+          <input autocapitalize="off"
+                 autocomplete="CreationDate"
+                 [formControl]="chargeback.CreationDate"
+                 id="{{'CreationDate'+i}}"
+                 matInput>
+          <mat-error
+            *ngIf="chargeback.CreationDate.invalid">{{getFieldErrorMessage(chargeback.CreationDate)}}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Transaction Date</mat-label>
+          <input autocapitalize="off"
+                 autocomplete="TransactionDate"
+                 [formControl]="chargeback.TransactionDate"
+                 id="{{'TransactionDate'+i}}"
+                 matInput>
+          <mat-error
+            *ngIf="chargeback.TransactionDate.invalid">{{getFieldErrorMessage(chargeback.TransactionDate)}}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Deadline</mat-label>
+          <input autocapitalize="off"
+                 autocomplete="Deadline"
+                 [formControl]="chargeback.Deadline"
+                 id="{{'Deadline'+i}}"
+                 matInput>
+          <mat-error *ngIf="chargeback.Deadline.invalid">{{getFieldErrorMessage(chargeback.Deadline)}}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>TransactionId</mat-label>
+          <input autocapitalize="off"
+                 autocomplete="TransactionId"
+                 [formControl]="chargeback.TransactionId"
+                 id="{{'TransactionId'+i}}"
+                 matInput>
+          <mat-error
+            *ngIf="chargeback.TransactionId.invalid">{{getFieldErrorMessage(chargeback.TransactionId)}}</mat-error>
+          <!--              <mat-error *ngIf="chargeback.TransactionId.hasError('required')">-->
+          <!--                Field is <strong>required</strong>-->
+          <!--              </mat-error>-->
+          <!--              <mat-error *ngIf="chargeback.TransactionId.hasError('invalid')">-->
+          <!--                {{chargeback.TransactionId.errors['invalid']}}-->
+          <!--              </mat-error>-->
+        </mat-form-field>
+      </div>
+    </div>
   </div>
-
+  <span class="delimiter"></span>
   <div class="form-action">
     <span style="opacity: 0.5;">{{subtitle}}</span>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="submit()" mat-button>Confirm
+    <button (click)="submit()" mat-button id="ConfirmBTN">Confirm
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>

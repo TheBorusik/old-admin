@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Currency, Type} from '../../_services/references/references.service';
@@ -10,6 +10,18 @@ import {CdkDragDrop} from '@angular/cdk/drag-drop';
 import {Account, AdminAreaService, Chargeback, Fraud, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
+
+export interface ChargebackFields {
+  CaseId: FormControl;
+  Amount: FormControl;
+  ClaimType: FormControl;
+  Code: FormControl;
+  CreationDate: FormControl;
+  Currency: FormControl;
+  Deadline: FormControl;
+  TransactionDate: FormControl;
+  TransactionId: FormControl;
+}
 
 @Component({
   selector: 'app-app-dialog',
@@ -87,8 +99,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Setting = '{}';
   AdditionalData = '{}';
 
-  chargebackJson;
-  chargebackFile;
+  chargebackJson: Chargeback[] = [];
+  Chargebacks: ChargebackFields[] = [];
+  ChargebackFile;
 
   AdapterTypeCondition: boolean;
   baseSection: Section[];
@@ -608,56 +621,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  // removeAccount(event: CdkDragDrop<Account[]>) {
-  //   if (event.previousContainer !== event.container) {
-  //     const id = Number(event.item.element.nativeElement.id);
-  //     this.AccountsAccess.forEach((item, i) => {
-  //       if (item.AccountAccessId === id) {
-  //         this.admin.deleteAccountAccesses(item.AccountAccessId).then(() => {
-  //           this.AccountsAccess.splice(i, 1);
-  //           this.AllAccounts.forEach(account => {
-  //             if (account.Acc === item.Account) {
-  //               this.AvailableAccounts.push(account);
-  //               this.AvailableAccounts.sort((a, b) => {
-  //                 if (a.AccountAccessId > b.AccountAccessId) {
-  //                   return 1;
-  //                 }
-  //                 if (a.AccountAccessId < b.AccountAccessId) {
-  //                   return -1;
-  //                 }
-  //               });
-  //             }
-  //           });
-  //         });
-  //       }
-  //     });
-  //   }
-  // }
-  //
-  // addAccount(event: CdkDragDrop<Account[]>) {
-  //   if (event.previousContainer !== event.container) {
-  //     const id = Number(event.item.element.nativeElement.id);
-  //     this.AvailableAccounts.forEach((item, i) => {
-  //       if (item.AccountId === id) {
-  //         const Name = item.AccountImg + `: ` + item.Acc + ' - ' + item.FundIso;
-  //         this.admin.addAccountAccesses(this.additional['MerchantId'], item.Acc, Name).then(result => {
-  //           this.AccountsAccess.push(result);
-  //           this.AvailableAccounts.splice(i, 1);
-  //         });
-  //       }
-  //     });
-  //   }
-  // }
-
-  // accountAccessChangeActivity(Account: AccountOLD) {
-  //   const enabled = Account.Enabled;
-  //   this.admin.accountAccessChangeActivity(Account.AccountAccessId).then(resolve => {
-  //     Account.Enabled = resolve.Enabled;
-  //   }).catch(() => {
-  //     Account.Enabled = enabled;
-  //   });
-  // }
-
   removeTerminal(event: CdkDragDrop<Terminal[]>) {
     if (event.previousContainer !== event.container) {
       const id = Number(event.item.element.nativeElement.id);
@@ -773,24 +736,59 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   getChargebackFile(type, event) {
-    console.log(event);
-    this.app.importFromExcelFile(type, event).then(result => {
-      result.jsonData.forEach((chargeback: Chargeback) => {
-        this.admin.validateChargeback(chargeback).then(result => {
-          chargeback.Errors = result;
-          console.log(this.chargebackJson);
-        }).catch(err => {
-          this.app.say('warn', 'Validation error.');
-          console.log(err);
-        });
-        this.chargebackJson = result.jsonData;
-        this.chargebackFile = result.file.name;
+    this.app.importFromExcelFile(type, event).then(importFile => {
+      importFile.jsonData.forEach((item: Chargeback, i) => {
+        const Chargeback = {
+          CaseId: new FormControl(item.CaseId, [Validators.required]),
+          Amount: new FormControl(item.Amount, [Validators.required]),
+          ClaimType: new FormControl(item.ClaimType, [Validators.required]),
+          Code: new FormControl(item.Code, [Validators.required]),
+          CreationDate: new FormControl(item.CreationDate, [Validators.required]),
+          Currency: new FormControl(item.Currency, [Validators.required]),
+          Deadline: new FormControl(item.Deadline, [Validators.required]),
+          TransactionDate: new FormControl(item.TransactionDate, [Validators.required]),
+          TransactionId: new FormControl(item.TransactionId, [Validators.required])
+        };
+        this.Chargebacks.push(Chargeback);
+        this.validateChargeback(Chargeback, i);
       });
+      this.ChargebackFile = importFile.file.name;
     }).catch(() => {
       this.app.say('warn', 'File error.');
       this.chargebackJson = null;
-      this.chargebackFile = null;
+      this.ChargebackFile = null;
     });
+  }
+
+  validateChargeback(Chargeback: ChargebackFields, index) {
+    const item = {
+      CaseId: Chargeback.CaseId.value,
+      Amount: Chargeback.Amount.value,
+      ClaimType: Chargeback.ClaimType.value,
+      Code: Chargeback.Code.value,
+      CreationDate: Chargeback.CreationDate.value,
+      Currency: Chargeback.Currency.value,
+      Deadline: Chargeback.Deadline.value,
+      TransactionDate: Chargeback.TransactionDate.value,
+      TransactionId: Chargeback.TransactionId.value,
+    } as Chargeback;
+    this.admin.validateChargeback(item).then(result => {
+      result.forEach(error => {
+        Chargeback[error.Field].setErrors({'invalid': error.Text});
+        document.getElementById(error.Field + index).focus();
+        document.getElementById('ConfirmBTN').focus();
+      });
+    }).catch(err => {
+      this.app.say('warn', 'Validation error.');
+      console.log(err);
+    });
+  }
+
+  getFieldErrorMessage(Filed) {
+    if (Filed.hasError('required')) {
+      return 'You must enter a value';
+    }
+    return Filed.hasError('invalid') ? Filed.errors['invalid'] : '';
   }
 
 }
