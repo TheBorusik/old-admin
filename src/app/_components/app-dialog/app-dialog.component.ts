@@ -11,6 +11,7 @@ import {Account, AdminAreaService, Chargeback, Fraud, Merchant, Terminal} from '
 import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
+import {MatTabGroup} from '@angular/material/tabs';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -111,7 +112,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
   chargebackDataSource = new MatTableDataSource<Chargeback>();
   @ViewChild('chargebackSort', {static: false}) chargebackSort: MatSort;
-
+  @ViewChild('ChargebackTabs', {static: false}) ChargebackTabs: MatTabGroup;
   AdapterTypeCondition: boolean;
   baseSection: Section[];
 
@@ -816,6 +817,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             this.Chargebacks.splice(i, 1);
           }
         });
+        if (this.Chargebacks.length <= 0) {
+          this.ChargebackTabs.selectedIndex = 1;
+        }
         this.ValidChargebacks.push(item);
         const ViewItem = Object.assign({}, item);
         console.log(item);

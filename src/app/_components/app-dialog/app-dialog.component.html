@@ -1853,20 +1853,19 @@
     {{title}}
   </h2>
   <div style="width: 100%; display: flex; align-items: center; justify-content: center;">
-    <div *ngIf="Chargebacks.length <= 0" class="on-file-button">
+    <div *ngIf="!ChargebackFile" class="on-file-button">
       <div (fileDropped)="getChargebackFile('drop', $event)" class="on-file-title"
            drag-and-drop>
         <input (change)="getChargebackFile('brows', $event)" accept=".csv,.xlsx"
                type="file"/>
-        <span *ngIf="!ChargebackFile">Drop your file here <br> or <span
+        <span>Drop your file here <br> or <span
           style="margin: 0; color: #2183f3">choose file</span> to upload</span>
       </div>
     </div>
-
-    <mat-tab-group *ngIf="ChargebackFile" animationDuration="500ms" style="width: 100%"
+    <mat-tab-group #ChargebackTabs *ngIf="ChargebackFile" animationDuration="500ms" style="width: 100%"
                    (selectedTabChange)="ChargebackSelectTab = $event.tab.textLabel;"
                    color="primary">
-      <mat-tab label="Invalid">
+      <mat-tab label="Invalid" [disabled]="this.Chargebacks.length <= 0">
         <ng-template matTabLabel>
           <span matBadge="{{Chargebacks.length > 0? Chargebacks.length : null}}"
                 matBadgeColor="warn" matBadgeOverlap="false">
@@ -1900,7 +1899,8 @@
                        [formControl]="chargeback.ClaimType"
                        id="{{'ClaimType'+chargeback.Index}}"
                        matInput>
-                <mat-error *ngIf="chargeback.ClaimType.invalid">{{getFieldErrorMessage(chargeback.ClaimType)}}</mat-error>
+                <mat-error
+                  *ngIf="chargeback.ClaimType.invalid">{{getFieldErrorMessage(chargeback.ClaimType)}}</mat-error>
               </mat-form-field>
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
@@ -2011,7 +2011,8 @@
           </span>
         </ng-template>
         <div class="table-wrapper" style="width: 100%">
-          <table [dataSource]="chargebackDataSource" style="width: 100%;" mat-table #chargebackSort="matSort" matSort multiTemplateDataRows>
+          <table [dataSource]="chargebackDataSource" style="width: 100%;" mat-table #chargebackSort="matSort" matSort
+                 multiTemplateDataRows>
             <!-- CaseId Column -->
             <ng-container matColumnDef="CaseId">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Case ID</th>
@@ -2183,11 +2184,14 @@
     <button *ngIf="!ChargebackFile" disabled mat-button>Download Example</button>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="exportInvalidChargebacks()" *ngIf="ChargebackSelectTab !== 'Success' && ChargebackFile" mat-button id="ConfirmBTN">
+    <button (click)="exportInvalidChargebacks()"
+            *ngIf="ChargebackSelectTab !== 'Success' && ChargebackFile && Chargebacks.length > 0" mat-button
+            id="ConfirmBTN">
       <img alt="" src="../../../assets/icons/export.svg">
       Export data
     </button>
-    <button *ngIf="ChargebackSelectTab === 'Success'" (click)="submit()" mat-button [disabled]="ValidChargebacks.length <= 0">Confirm
+    <button *ngIf="ChargebackSelectTab === 'Success'" (click)="submit()" mat-button
+            [disabled]="ValidChargebacks.length <= 0">Confirm
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>
