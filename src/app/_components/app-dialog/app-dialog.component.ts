@@ -782,7 +782,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       Deadline: new Date(Chargeback.Deadline.value).toJSON(),
       TransactionDate: new Date(Chargeback.TransactionDate.value).toJSON(),
       CaseId: Chargeback.CaseId.value,
-      Amount: Chargeback.Amount.value,
+      Amount: Chargeback.Amount.value * 100,
       ClaimType: Chargeback.ClaimType.value,
       Code: Chargeback.Code.value,
       Currency: Chargeback.Currency.value,
