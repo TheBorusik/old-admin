@@ -42,6 +42,13 @@
                      style="height: 0; display: none;">
       </mat-paginator>
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+        <!-- CaseId Column -->
+        <ng-container matColumnDef="CaseId">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Case ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['CaseId']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['CaseId']}} </td>
+        </ng-container>
         <!-- CreationDate Column -->
         <ng-container matColumnDef="CreationDate">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Creation Date</th>

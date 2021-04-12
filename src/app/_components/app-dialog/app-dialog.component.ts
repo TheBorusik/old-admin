@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -10,6 +10,7 @@ import {CdkDragDrop} from '@angular/cdk/drag-drop';
 import {Account, AdminAreaService, Chargeback, Fraud, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
+import {MatSort} from '@angular/material/sort';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -103,7 +104,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   ChargebackFile;
   Chargebacks: ChargebackFields[] = [];
-  ValidChargeback: Chargeback[] = [];
+  ValidChargebacks: Chargeback[] = [];
+  ChargebackSelectTab: string;
+
+  chargebackDisplayedColumns: string[] = ['CaseId', 'CreationDate', 'ClaimType', 'Code', 'Amount', 'Currency',
+    'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
+  chargebackDataSource = new MatTableDataSource<Chargeback>();
+  @ViewChild('chargebackSort', {static: false}) chargebackSort: MatSort;
 
   AdapterTypeCondition: boolean;
   baseSection: Section[];
@@ -451,7 +458,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Chargebacks': {
-        if (this.ValidChargeback.length > 0) {
+        if (this.ValidChargebacks.length > 0) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
@@ -771,7 +778,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       this.ChargebackFile = importFile.file.name;
     }).catch(() => {
       this.app.say('warn', 'File error.');
-      this.ValidChargeback = [];
+      this.ValidChargebacks = [];
       this.ChargebackFile = null;
     });
   }
@@ -786,7 +793,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       ClaimType: Chargeback.ClaimType.value,
       Code: Chargeback.Code.value,
       Currency: Chargeback.Currency.value,
-      TransactionId: Chargeback.TransactionId.value,
+      TransactionId: Chargeback.TransactionId.value
     } as Chargeback;
     this.admin.validateChargeback(item).then(result => {
       if (result.Validations && result.Validations.length > 0) {
@@ -804,33 +811,47 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       } else {
         Chargeback.Valid = true;
         item = result.ChargeBack;
+        this.Chargebacks.forEach((ChargebackField, i) => {
+          if (ChargebackField.Index === Chargeback.Index) {
+            this.Chargebacks.splice(i, 1);
+          }
+        });
+        this.ValidChargebacks.push(item);
+        const ViewItem = Object.assign({}, item);
+        console.log(item);
+        console.log(ViewItem);
+        ViewItem['Index'] = Chargeback.Index;
+        ViewItem.Amount = ViewItem.Amount / 100;
+        ViewItem.CreationDate = new Date(ViewItem.CreationDate).toLocaleString();
+        ViewItem.TransactionDate = new Date(ViewItem.TransactionDate).toLocaleString();
+        ViewItem.Deadline = new Date(ViewItem.Deadline).toLocaleString();
+        this.chargebackDataSource.data.push(ViewItem); // = new MatTableDataSource<Chargeback>();
+        this.chargebackDataSource.sort = this.chargebackSort;
+        console.log(this.ValidChargebacks);
       }
-      item['Index'] = Chargeback.Index;
-      this.chargebacksSort(Chargeback.Valid, item);
     }).catch(err => {
       this.app.say('warn', 'Validation error.');
       console.log(err);
     });
   }
 
-  chargebacksSort(Valid?: boolean, Chargeback?: Chargeback, Index?: number) {
-    if (Chargeback) {
-      if (Valid) {
-        this.ValidChargeback.push(Chargeback);
-      } else {
-        this.ValidChargeback.forEach((item, i) => {
-          if (item['Index'] === Chargeback['Index']) {
-            this.ValidChargeback.splice(i, 1);
-          }
-        });
-      }
-    } else if (Index) {
-      this.ValidChargeback.forEach((item, i) => {
-        if (item['Index'] === Index) {
-          this.ValidChargeback.splice(i, 1);
-        }
-      });
-    }
+  exportInvalidChargebacks() {
+    const Invalids = [];
+    this.Chargebacks.forEach(item => {
+      let Invalid = {
+        CreationDate: item.CreationDate.value,
+        Deadline: item.Deadline.value,
+        TransactionDate: item.TransactionDate.value,
+        CaseId: item.CaseId.value,
+        Amount: item.Amount.value,
+        ClaimType: item.ClaimType.value,
+        Code: item.Code.value,
+        Currency: item.Currency.value,
+        TransactionId: item.TransactionId.value
+      } as Chargeback;
+      Invalids.push(Invalid);
+    });
+    this.app.exportAsExcelFile(Invalids, 'InvalidChargebacks');
   }
 
   getFieldErrorMessage(Filed) {

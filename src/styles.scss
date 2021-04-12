@@ -441,19 +441,29 @@ $BroAdmin-dark: mat-dark-theme((
     height: calc(100% - 20px);
     overflow: auto;
 
+    .mat-tab-header {
+      position: sticky;
+      top: 35px;
+      background: $background;
+      z-index: 5;
+    }
+
     .chargeback-container {
       border: 1px solid rgba($text, 0.5);
       border-radius: 8px;
       margin: 10px 0;
       padding: 5px;
+
       .field-container {
         padding: 5px 15px 5px 5px;
       }
     }
+
     .chargeback-valid {
       border: 1px solid rgba($accent, 0.5);
       background: rgba($accent, 0.2);
     }
+
     .chargeback-invalid {
       border: 1px solid rgba($warn, 0.5);
       background: rgba($warn, 0.2);

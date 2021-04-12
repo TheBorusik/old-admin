@@ -1862,135 +1862,320 @@
           style="margin: 0; color: #2183f3">choose file</span> to upload</span>
       </div>
     </div>
-    <div *ngIf="Chargebacks.length > 0" style="width: 100%">
-      <div class="chargeback-container" [class.chargeback-invalid]="chargeback.Valid === false"
-           [class.chargeback-valid]="chargeback.Valid === true"
-           *ngFor="let chargeback of Chargebacks, let i = index">
-        <div class="field-container">
-          <mat-form-field (click)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                          appearance="standard" class="field" color="accent">
-            <mat-label>Case ID</mat-label>
-            <input autocapitalize="off"
-                   (keyup)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   (paste)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   autocomplete="CaseId"
-                   [formControl]="chargeback.CaseId"
-                   id="{{'CaseId'+chargeback.Index}}"
-                   matInput>
-            <mat-error *ngIf="chargeback.CaseId.invalid">{{getFieldErrorMessage(chargeback.CaseId)}}</mat-error>
-          </mat-form-field>
-          <mat-form-field (click)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                          appearance="standard" class="field" color="accent">
-            <mat-label>Claim Type</mat-label>
-            <input autocapitalize="off"
-                   (keyup)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   (paste)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   autocomplete="ClaimType"
-                   [formControl]="chargeback.ClaimType"
-                   id="{{'ClaimType'+chargeback.Index}}"
-                   matInput>
-            <mat-error *ngIf="chargeback.ClaimType.invalid">{{getFieldErrorMessage(chargeback.ClaimType)}}</mat-error>
-          </mat-form-field>
-          <mat-form-field (click)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                          appearance="standard" class="field" color="accent">
-            <mat-label>Code</mat-label>
-            <input autocapitalize="off"
-                   (keyup)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   (paste)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   autocomplete="Code"
-                   [formControl]="chargeback.Code"
-                   id="{{'Code'+chargeback.Index}}"
-                   matInput>
-            <mat-error *ngIf="chargeback.Code.invalid">{{getFieldErrorMessage(chargeback.Code)}}</mat-error>
-          </mat-form-field>
-          <mat-form-field (click)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                          appearance="standard" class="field" color="accent">
-            <mat-label>Amount</mat-label>
-            <input autocapitalize="off"
-                   (keyup)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   (paste)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   autocomplete="Amount"
-                   [formControl]="chargeback.Amount"
-                   id="{{'Amount'+chargeback.Index}}"
-                   matInput>
-            <mat-error *ngIf="chargeback.Amount.invalid">{{getFieldErrorMessage(chargeback.Amount)}}</mat-error>
-          </mat-form-field>
-          <mat-form-field (click)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                          appearance="standard" class="field" color="accent">
-            <mat-label>Currency</mat-label>
-            <input autocapitalize="off"
-                   (keyup)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   (paste)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   autocomplete="Currency"
-                   [formControl]="chargeback.Currency"
-                   id="{{'Currency'+chargeback.Index}}"
-                   matInput>
-            <mat-error *ngIf="chargeback.Currency.invalid">{{getFieldErrorMessage(chargeback.Currency)}}</mat-error>
-          </mat-form-field>
-          <mat-form-field (click)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                          appearance="standard" class="field" color="accent">
-            <mat-label>TransactionId</mat-label>
-            <input autocapitalize="off"
-                   (keyup)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   (paste)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   autocomplete="TransactionId"
-                   [formControl]="chargeback.TransactionId"
-                   id="{{'TransactionId'+chargeback.Index}}"
-                   matInput>
-            <mat-error
-              *ngIf="chargeback.TransactionId.invalid">{{getFieldErrorMessage(chargeback.TransactionId)}}</mat-error>
-          </mat-form-field>
+
+    <mat-tab-group *ngIf="ChargebackFile" animationDuration="500ms" style="width: 100%"
+                   (selectedTabChange)="ChargebackSelectTab = $event.tab.textLabel;"
+                   color="primary">
+      <mat-tab label="Invalid">
+        <ng-template matTabLabel>
+          <span matBadge="{{Chargebacks.length > 0? Chargebacks.length : null}}"
+                matBadgeColor="warn" matBadgeOverlap="false">
+            Invalid
+          </span>
+        </ng-template>
+        <div *ngIf="Chargebacks.length > 0" style="width: 100%">
+          <div class="chargeback-container" [class.chargeback-invalid]="chargeback.Valid === false"
+               [class.chargeback-valid]="chargeback.Valid === true"
+               *ngFor="let chargeback of Chargebacks, let i = index">
+            <div class="field-container">
+              <mat-form-field (click)="chargeback.Valid = null;"
+                              appearance="standard" class="field" color="accent">
+                <mat-label>Case ID</mat-label>
+                <input autocapitalize="off"
+                       (keyup)="chargeback.Valid = null;"
+                       (paste)="chargeback.Valid = null;"
+                       autocomplete="CaseId"
+                       [formControl]="chargeback.CaseId"
+                       id="{{'CaseId'+chargeback.Index}}"
+                       matInput>
+                <mat-error *ngIf="chargeback.CaseId.invalid">{{getFieldErrorMessage(chargeback.CaseId)}}</mat-error>
+              </mat-form-field>
+              <mat-form-field (click)="chargeback.Valid = null;"
+                              appearance="standard" class="field" color="accent">
+                <mat-label>Claim Type</mat-label>
+                <input autocapitalize="off"
+                       (keyup)="chargeback.Valid = null;"
+                       (paste)="chargeback.Valid = null;"
+                       autocomplete="ClaimType"
+                       [formControl]="chargeback.ClaimType"
+                       id="{{'ClaimType'+chargeback.Index}}"
+                       matInput>
+                <mat-error *ngIf="chargeback.ClaimType.invalid">{{getFieldErrorMessage(chargeback.ClaimType)}}</mat-error>
+              </mat-form-field>
+              <mat-form-field (click)="chargeback.Valid = null;"
+                              appearance="standard" class="field" color="accent">
+                <mat-label>Code</mat-label>
+                <input autocapitalize="off"
+                       (keyup)="chargeback.Valid = null;"
+                       (paste)="chargeback.Valid = null;"
+                       autocomplete="Code"
+                       [formControl]="chargeback.Code"
+                       id="{{'Code'+chargeback.Index}}"
+                       matInput>
+                <mat-error *ngIf="chargeback.Code.invalid">{{getFieldErrorMessage(chargeback.Code)}}</mat-error>
+              </mat-form-field>
+              <mat-form-field (click)="chargeback.Valid = null;"
+                              appearance="standard" class="field" color="accent">
+                <mat-label>Amount</mat-label>
+                <input autocapitalize="off"
+                       (keyup)="chargeback.Valid = null;"
+                       (paste)="chargeback.Valid = null;"
+                       autocomplete="Amount"
+                       [formControl]="chargeback.Amount"
+                       id="{{'Amount'+chargeback.Index}}"
+                       matInput>
+                <mat-error *ngIf="chargeback.Amount.invalid">{{getFieldErrorMessage(chargeback.Amount)}}</mat-error>
+              </mat-form-field>
+              <mat-form-field (click)="chargeback.Valid = null;"
+                              appearance="standard" class="field" color="accent">
+                <mat-label>Currency</mat-label>
+                <input autocapitalize="off"
+                       (keyup)="chargeback.Valid = null;"
+                       (paste)="chargeback.Valid = null;"
+                       autocomplete="Currency"
+                       [formControl]="chargeback.Currency"
+                       id="{{'Currency'+chargeback.Index}}"
+                       matInput>
+                <mat-error *ngIf="chargeback.Currency.invalid">{{getFieldErrorMessage(chargeback.Currency)}}</mat-error>
+              </mat-form-field>
+              <mat-form-field (click)="chargeback.Valid = null;"
+                              appearance="standard" class="field" color="accent">
+                <mat-label>TransactionId</mat-label>
+                <input autocapitalize="off"
+                       (keyup)="chargeback.Valid = null;"
+                       (paste)="chargeback.Valid = null;"
+                       autocomplete="TransactionId"
+                       [formControl]="chargeback.TransactionId"
+                       id="{{'TransactionId'+chargeback.Index}}"
+                       matInput>
+                <mat-error
+                  *ngIf="chargeback.TransactionId.invalid">{{getFieldErrorMessage(chargeback.TransactionId)}}</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="field-container">
+              <mat-form-field (click)="chargeback.Valid = null;"
+                              appearance="standard" class="field" color="accent">
+                <mat-label>Creation Date</mat-label>
+                <input [matDatepicker]="pickerCreationDate" autocomplete="Deadline"
+                       [formControl]="chargeback.CreationDate"
+                       (keyup)="chargeback.Valid = null;"
+                       (paste)="chargeback.Valid = null;"
+                       id="{{'CreationDate'+chargeback.Index}}" matInput>
+                <mat-datepicker-toggle [for]="pickerCreationDate" matSuffix></mat-datepicker-toggle>
+                <mat-datepicker #pickerCreationDate></mat-datepicker>
+                <mat-error
+                  *ngIf="chargeback.CreationDate.invalid">{{getFieldErrorMessage(chargeback.CreationDate)}}</mat-error>
+              </mat-form-field>
+              <mat-form-field (click)="chargeback.Valid = null;"
+                              appearance="standard" class="field" color="accent">
+                <mat-label>Transaction Date</mat-label>
+                <input [matDatepicker]="pickerTransactionDate" autocomplete="Deadline"
+                       [formControl]="chargeback.TransactionDate"
+                       (keyup)="chargeback.Valid = null;"
+                       (paste)="chargeback.Valid = null;"
+                       id="{{'TransactionDate'+chargeback.Index}}" matInput>
+                <mat-datepicker-toggle [for]="pickerTransactionDate" matSuffix></mat-datepicker-toggle>
+                <mat-datepicker #pickerTransactionDate></mat-datepicker>
+                <mat-error
+                  *ngIf="chargeback.TransactionDate.invalid">{{getFieldErrorMessage(chargeback.TransactionDate)}}</mat-error>
+              </mat-form-field>
+              <mat-form-field (click)="chargeback.Valid = null;"
+                              appearance="standard" class="field" color="accent">
+                <mat-label>Deadline</mat-label>
+                <input [matDatepicker]="pickerDeadline" autocomplete="Deadline"
+                       [formControl]="chargeback.Deadline"
+                       (keyup)="chargeback.Valid = null;"
+                       (paste)="chargeback.Valid = null;"
+                       id="{{'Deadline'+chargeback.Index}}" matInput>
+                <mat-datepicker-toggle [for]="pickerDeadline" matSuffix></mat-datepicker-toggle>
+                <mat-datepicker #pickerDeadline></mat-datepicker>
+                <mat-error *ngIf="chargeback.Deadline.invalid">{{getFieldErrorMessage(chargeback.Deadline)}}</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="field-container">
+              <button *ngIf="chargeback.Valid === true" mat-button>
+                <mat-icon>done_all</mat-icon>
+              </button>
+              <button *ngIf="!chargeback.Valid" (click)="validateChargeback(chargeback)" mat-button>Validate
+                <mat-icon>published_with_changes</mat-icon>
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="field-container">
-          <mat-form-field (click)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                          appearance="standard" class="field" color="accent">
-            <mat-label>Creation Date</mat-label>
-            <input [matDatepicker]="pickerCreationDate" autocomplete="Deadline"
-                   [formControl]="chargeback.CreationDate"
-                   (keyup)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   (paste)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   id="{{'CreationDate'+chargeback.Index}}" matInput>
-            <mat-datepicker-toggle [for]="pickerCreationDate" matSuffix></mat-datepicker-toggle>
-            <mat-datepicker #pickerCreationDate></mat-datepicker>
-            <mat-error
-              *ngIf="chargeback.CreationDate.invalid">{{getFieldErrorMessage(chargeback.CreationDate)}}</mat-error>
-          </mat-form-field>
-          <mat-form-field (click)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                          appearance="standard" class="field" color="accent">
-            <mat-label>Transaction Date</mat-label>
-            <input [matDatepicker]="pickerTransactionDate" autocomplete="Deadline"
-                   [formControl]="chargeback.TransactionDate"
-                   (keyup)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   (paste)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   id="{{'TransactionDate'+chargeback.Index}}" matInput>
-            <mat-datepicker-toggle [for]="pickerTransactionDate" matSuffix></mat-datepicker-toggle>
-            <mat-datepicker #pickerTransactionDate></mat-datepicker>
-            <mat-error
-              *ngIf="chargeback.TransactionDate.invalid">{{getFieldErrorMessage(chargeback.TransactionDate)}}</mat-error>
-          </mat-form-field>
-          <mat-form-field (click)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                          appearance="standard" class="field" color="accent">
-            <mat-label>Deadline</mat-label>
-            <input [matDatepicker]="pickerDeadline" autocomplete="Deadline"
-                   [formControl]="chargeback.Deadline"
-                   (keyup)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   (paste)="chargeback.Valid = null; chargebacksSort(null, null, chargeback.Index)"
-                   id="{{'Deadline'+chargeback.Index}}" matInput>
-            <mat-datepicker-toggle [for]="pickerDeadline" matSuffix></mat-datepicker-toggle>
-            <mat-datepicker #pickerDeadline></mat-datepicker>
-            <mat-error *ngIf="chargeback.Deadline.invalid">{{getFieldErrorMessage(chargeback.Deadline)}}</mat-error>
-          </mat-form-field>
+      </mat-tab>
+      <mat-tab label="Success">
+        <ng-template matTabLabel>
+          <span matBadge="{{ValidChargebacks.length > 0? ValidChargebacks.length : null}}"
+                matBadgeColor="accent" matBadgeOverlap="false">
+            Success
+          </span>
+        </ng-template>
+        <div class="table-wrapper" style="width: 100%">
+          <table [dataSource]="chargebackDataSource" style="width: 100%;" mat-table #chargebackSort="matSort" matSort multiTemplateDataRows>
+            <!-- CaseId Column -->
+            <ng-container matColumnDef="CaseId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Case ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CaseId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CaseId']}} </td>
+            </ng-container>
+            <!-- CreationDate Column -->
+            <ng-container matColumnDef="CreationDate">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Creation Date</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CreationDate']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CreationDate']}} </td>
+            </ng-container>
+            <!-- Category Column -->
+            <ng-container matColumnDef="Category">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Category</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Category']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Category']}} </td>
+            </ng-container>
+            <!-- ClaimType Column -->
+            <ng-container matColumnDef="ClaimType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Claim Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ClaimType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ClaimType']}}
+              </td>
+            </ng-container>
+            <!-- Code -->
+            <ng-container matColumnDef="Code">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Code</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Code']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Code']}}
+              </td>
+            </ng-container>
+            <!-- TransactionId Column -->
+            <ng-container matColumnDef="TransactionId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['TransactionId']}}
+              </td>
+            </ng-container>
+            <!-- Amount Column -->
+            <ng-container matColumnDef="Amount">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Amount']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Amount']}}
+              </td>
+            </ng-container>
+            <!-- Currency Column -->
+            <ng-container matColumnDef="Currency">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Currency</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Currency']}}
+              </td>
+            </ng-container>
+            <!-- TransactionDate Column -->
+            <ng-container matColumnDef="TransactionDate">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Date</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionDate']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['TransactionDate']}}
+              </td>
+            </ng-container>
+            <!-- Deadline Column -->
+            <ng-container matColumnDef="Deadline">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Deadline</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Deadline']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Deadline']}}
+              </td>
+            </ng-container>
+            <!-- AcquiringFee Column -->
+            <ng-container matColumnDef="AcquiringFee">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Acquiring Fee</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['AcquiringFee']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AcquiringFee']}}
+              </td>
+            </ng-container>
+            <!-- AcquiringFeeCurrency Column -->
+            <ng-container matColumnDef="AcquiringFeeCurrency">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Acquiring Fee Currency</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['AcquiringFeeCurrency']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AcquiringFeeCurrency']}}
+              </td>
+            </ng-container>
+            <!-- Fee Column -->
+            <ng-container matColumnDef="Fee">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Fee']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Fee']}}
+              </td>
+            </ng-container>
+            <!-- FeeCurrency Column -->
+            <ng-container matColumnDef="FeeCurrency">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Currency</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['FeeCurrency']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['FeeCurrency']}}
+              </td>
+            </ng-container>
+            <!-- MercId Column -->
+            <ng-container matColumnDef="MercId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['MercId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['MercId']}}
+              </td>
+            </ng-container>
+            <!-- AuthId Column -->
+            <ng-container matColumnDef="AuthId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Auth ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AuthId']}}
+              </td>
+            </ng-container>
+            <!-- OrderId Column -->
+            <ng-container matColumnDef="OrderId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Order ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['OrderId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['OrderId']}}
+              </td>
+            </ng-container>
+            <!--        &lt;!&ndash; Action Column &ndash;&gt;-->
+            <!--        <ng-container matColumnDef="Action">-->
+            <!--          <th *matHeaderCellDef mat-header-cell></th>-->
+            <!--          <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">-->
+            <!--            <button color="primary" (click)="updateAccount(element)"-->
+            <!--                    mat-icon-button-->
+            <!--                    matTooltip="Edit"-->
+            <!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
+            <!--                    [disabled]="!element['Enabled']">-->
+            <!--              <mat-icon>border_color</mat-icon>-->
+            <!--            </button>-->
+            <!--            <section>-->
+            <!--              <mat-slide-toggle (toggleChange)="blockAccount(element)"-->
+            <!--                                [(ngModel)]="element['Enabled']"-->
+            <!--                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"-->
+            <!--                                matTooltipClass="full-content-tooltip primary-tooltip"-->
+            <!--                                color="accent">-->
+            <!--              </mat-slide-toggle>-->
+            <!--            </section>-->
+            <!--          </td>-->
+            <!--        </ng-container>-->
+            <tr *matHeaderRowDef="chargebackDisplayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: chargebackDisplayedColumns;" mat-row>
+            </tr>
+          </table>
+          <div class="tab-content-action">
+            <span class="delimiter"></span>
+          </div>
         </div>
-        <div class="field-container">
-          <button *ngIf="chargeback.Valid === true" mat-button>
-            <mat-icon>done_all</mat-icon>
-          </button>
-          <button *ngIf="!chargeback.Valid" (click)="validateChargeback(chargeback)" mat-button>Validate
-            <mat-icon>published_with_changes</mat-icon>
-          </button>
-        </div>
-      </div>
-    </div>
+      </mat-tab>
+    </mat-tab-group>
   </div>
   <span class="delimiter"></span>
   <div class="form-action">
@@ -1998,7 +2183,11 @@
     <button *ngIf="!ChargebackFile" disabled mat-button>Download Example</button>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="submit()" mat-button id="ConfirmBTN" [disabled]="ValidChargeback.length <= 0">Add all valid
+    <button (click)="exportInvalidChargebacks()" *ngIf="ChargebackSelectTab !== 'Success' && ChargebackFile" mat-button id="ConfirmBTN">
+      <img alt="" src="../../../assets/icons/export.svg">
+      Export data
+    </button>
+    <button *ngIf="ChargebackSelectTab === 'Success'" (click)="submit()" mat-button [disabled]="ValidChargebacks.length <= 0">Confirm
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>
