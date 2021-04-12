@@ -21,6 +21,8 @@ export interface ChargebackFields {
   Deadline: FormControl;
   TransactionDate: FormControl;
   TransactionId: FormControl;
+  Index: number;
+  Valid: boolean;
 }
 
 @Component({
@@ -99,9 +101,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Setting = '{}';
   AdditionalData = '{}';
 
-  chargebackJson: Chargeback[] = [];
-  Chargebacks: ChargebackFields[] = [];
   ChargebackFile;
+  Chargebacks: ChargebackFields[] = [];
+  ValidChargeback: Chargeback[] = [];
 
   AdapterTypeCondition: boolean;
   baseSection: Section[];
@@ -448,6 +450,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
+      case 'Chargebacks': {
+        if (this.ValidChargeback.length > 0) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
       case 'Permissions': {
         this.addPermissionIds();
         this.Submit = true;
@@ -737,51 +746,91 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   getChargebackFile(type, event) {
     this.app.importFromExcelFile(type, event).then(importFile => {
-      importFile.jsonData.forEach((item: Chargeback, i) => {
+      importFile.jsonData.forEach((item: Chargeback, index) => {
         const Chargeback = {
+          CreationDate: new FormControl(new Date(item.CreationDate).toJSON(), [Validators.required]),
+          Deadline: new FormControl(new Date(item.Deadline).toJSON(), [Validators.required]),
+          TransactionDate: new FormControl(new Date(item.TransactionDate).toJSON(), [Validators.required]),
           CaseId: new FormControl(item.CaseId, [Validators.required]),
           Amount: new FormControl(item.Amount, [Validators.required]),
           ClaimType: new FormControl(item.ClaimType, [Validators.required]),
-          Code: new FormControl(item.Code, [Validators.required]),
-          CreationDate: new FormControl(item.CreationDate, [Validators.required]),
+          Code: new FormControl(item.Code),
           Currency: new FormControl(item.Currency, [Validators.required]),
-          Deadline: new FormControl(item.Deadline, [Validators.required]),
-          TransactionDate: new FormControl(item.TransactionDate, [Validators.required]),
-          TransactionId: new FormControl(item.TransactionId, [Validators.required])
+          TransactionId: new FormControl(item.TransactionId, [Validators.required]),
+          Index: index,
+          Valid: null
         };
         this.Chargebacks.push(Chargeback);
-        this.validateChargeback(Chargeback, i);
       });
+      setTimeout(() => {
+        this.Chargebacks.forEach((Chargeback) => {
+          this.validateChargeback(Chargeback);
+        });
+      }, 100);
+
       this.ChargebackFile = importFile.file.name;
     }).catch(() => {
       this.app.say('warn', 'File error.');
-      this.chargebackJson = null;
+      this.ValidChargeback = [];
       this.ChargebackFile = null;
     });
   }
 
-  validateChargeback(Chargeback: ChargebackFields, index) {
-    const item = {
+  validateChargeback(Chargeback: ChargebackFields) {
+    let item = {
+      CreationDate: new Date(Chargeback.CreationDate.value).toJSON(),
+      Deadline: new Date(Chargeback.Deadline.value).toJSON(),
+      TransactionDate: new Date(Chargeback.TransactionDate.value).toJSON(),
       CaseId: Chargeback.CaseId.value,
       Amount: Chargeback.Amount.value,
       ClaimType: Chargeback.ClaimType.value,
       Code: Chargeback.Code.value,
-      CreationDate: Chargeback.CreationDate.value,
       Currency: Chargeback.Currency.value,
-      Deadline: Chargeback.Deadline.value,
-      TransactionDate: Chargeback.TransactionDate.value,
       TransactionId: Chargeback.TransactionId.value,
     } as Chargeback;
     this.admin.validateChargeback(item).then(result => {
-      result.forEach(error => {
-        Chargeback[error.Field].setErrors({'invalid': error.Text});
-        document.getElementById(error.Field + index).focus();
-        document.getElementById('ConfirmBTN').focus();
-      });
+      if (result.Validations && result.Validations.length > 0) {
+        result.Validations.forEach(error => {
+          if (error.Field === 'ChargeBack') {
+            Chargeback.Valid = false;
+            this.app.say('warn', error.Text);
+          } else {
+            Chargeback[error.Field].setErrors({'invalid': error.Text});
+            Chargeback.Valid = false;
+            document.getElementById(error.Field + Chargeback.Index).focus();
+            document.getElementById('ConfirmBTN').focus();
+          }
+        });
+      } else {
+        Chargeback.Valid = true;
+        item = result.ChargeBack;
+      }
+      item['Index'] = Chargeback.Index;
+      this.chargebacksSort(Chargeback.Valid, item);
     }).catch(err => {
       this.app.say('warn', 'Validation error.');
       console.log(err);
     });
+  }
+
+  chargebacksSort(Valid?: boolean, Chargeback?: Chargeback, Index?: number) {
+    if (Chargeback) {
+      if (Valid) {
+        this.ValidChargeback.push(Chargeback);
+      } else {
+        this.ValidChargeback.forEach((item, i) => {
+          if (item['Index'] === Chargeback['Index']) {
+            this.ValidChargeback.splice(i, 1);
+          }
+        });
+      }
+    } else if (Index) {
+      this.ValidChargeback.forEach((item, i) => {
+        if (item['Index'] === Index) {
+          this.ValidChargeback.splice(i, 1);
+        }
+      });
+    }
   }
 
   getFieldErrorMessage(Filed) {

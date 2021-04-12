@@ -1746,19 +1746,19 @@ export class AdminAreaService {
   // region Chargebacks
 
   // Проверить валидность чарджбэка
-  validateChargeback(Chargeback: Chargeback): Promise<[{ Field: string, Text: string }]> {
+  validateChargeback(Chargeback: Chargeback): Promise<any> {
     const ChargebacksValidate = new Request();
     ChargebacksValidate.CorrelationId = 'ChargebacksValidate_' + ((Math.random() * (999)).toString());
     ChargebacksValidate.Payload.Type = 'AdminArea.ChargeBacks.Validate';
     ChargebacksValidate.Payload.Payload = Chargeback;
     this.ws.sendMessage(ChargebacksValidate, true);
-    return new Promise<[{ Field: string, Text: string }]>((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === ChargebacksValidate.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Validations);
+              resolve(Result);
             } else if (ResultCode === 'Error') {
               reject(ResultCode);
             }
@@ -1783,6 +1783,31 @@ export class AdminAreaService {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
               resolve(Result.ChargeBacks);
+            } else {
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+            }
+          } else {
+            reject(result);
+          }
+          sub.unsubscribe();
+        }
+      });
+    });
+  }
+
+  addChargeback(ChargeBacks: Chargeback[] ) {
+    const AddChargeback = new Request();
+    AddChargeback.CorrelationId = 'AddChargeback_' + ((Math.random() * (999)).toString());
+    AddChargeback.Payload.Type = 'AdminArea.ChargeBacks.AddList';
+    AddChargeback.Payload.Payload = {ChargeBacks};
+    this.ws.sendMessage(AddChargeback, true);
+    return new Promise<any>((resolve, reject) => {
+      const sub = this.ws.message.subscribe(result => {
+        if (result.CorrelationId === AddChargeback.CorrelationId) {
+          if (result.Type === 'Response') {
+            const {Payload: {Result, ResultCode, Error}} = result;
+            if (ResultCode === 'Success') {
+              resolve(Result);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }

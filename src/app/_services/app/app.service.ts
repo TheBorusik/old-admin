@@ -429,7 +429,7 @@ export class AppService implements OnDestroy {
           const data = reader.result;
           workBook = XLSX.read(data, {type: 'binary'});
           jsonData = workBook.SheetNames.reduce((initial, name) => {
-            return XLSX.utils.sheet_to_json(workBook.Sheets[name]);
+            return XLSX.utils.sheet_to_json(workBook.Sheets[name], {raw: false});
           }, {});
           resolve({jsonData, file});
         };

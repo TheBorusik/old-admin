@@ -235,6 +235,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
         Host: '',
         IsContainerised: false
       };
+      this.updateAdapterConfiguration(AdapterConfiguration);
     }
   }
 

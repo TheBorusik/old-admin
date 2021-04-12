@@ -64,6 +64,14 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
         Submit: 'Confirm',
       });
     dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const ChargeBacks = dialog.componentInstance.ValidChargeback
+        this.admin.addChargeback(ChargeBacks).then(() => {
+          this.getChargebacks();
+          // this.blockAccountType(result);
+          // this.AccountTypes.push(result);
+        });
+      }
       // ChargeBacks.AddList
     });
   }
