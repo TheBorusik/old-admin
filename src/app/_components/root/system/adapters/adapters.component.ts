@@ -292,6 +292,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   removeBuildTable(Section: Section) {
     Section.BuildRules = null;
     Section.BuildTable = null;
+    Section['TableSetting'] = false;
   }
 
   createSection(AdapterConfiguration: AdapterConfiguration) {
@@ -304,7 +305,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const Inherited = dialog.componentInstance.Section.get('Inherited').value;
-        let JsonData;
+        let JsonData = {};
         this.baseSections.forEach(item => {
           if (item.SectionId === Inherited) {
             JsonData = item.JsonData;
