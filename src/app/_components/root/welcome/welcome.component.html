@@ -25,4 +25,31 @@
       </div>
     </mat-radio-group>
   </div>
+
+  <div style="display: flex; flex-direction: column;">
+    <span class="delimiter" style="height: 10px; border-top: dashed 1px; margin-top: 40px"></span>
+    <h4>Send Files</h4>
+    <mat-form-field style="width: 100%" appearance="outline" class="field" color="accent">
+      <mat-label>Send Url</mat-label>
+      <input matInput [(ngModel)]="SendUrl">
+    </mat-form-field>
+    <form name="form">
+      <button type="button" mat-stroked-button (click)="fileInput.click()">Choose File</button>
+      <input hidden (change)="addFile($event)" #fileInput type="file" id="file">
+      <span style="margin: 10px" *ngIf="files">{{files[0].name}}</span>
+    </form>
+    <button mat-flat-button (click)="submitSendFile()" style="margin: 10px">Send</button>
+    <span>{{SendResult}}</span>
+
+    <span class="delimiter" style="height: 10px; border-top: dashed 1px"></span>
+
+    <h4>Get Files</h4>
+    <mat-form-field style="width: 100%" appearance="outline" class="field" color="accent">
+      <mat-label>Get Url</mat-label>
+      <input matInput [(ngModel)]="GetUrl">
+    </mat-form-field>
+    <button mat-flat-button (click)="getFile()" style="margin: 10px">Get File</button>
+    <span>{{GetResult}}</span>
+  </div>
+
 </div>
