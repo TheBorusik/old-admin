@@ -48,13 +48,6 @@ export class WelcomeComponent implements OnInit {
         console.error('There was an error!', error);
       }
     });
-
-    // this.SendResult = JSON.stringify(this.http.post(this.SendUrl, final_data));
-
-    // this.http.post(this.SendUrl, final_data).subscribe(resp => {
-    //   this.SendResult = resp;
-    //   console.log(resp);
-    // });
   }
 
   getFile() {
@@ -69,11 +62,6 @@ export class WelcomeComponent implements OnInit {
         console.error('There was an error!', error);
       }
     });
-    // this.GetResult = JSON.stringify(this.http.get(this.GetUrl));
-    // this.http.get(this.GetUrl).subscribe(resp => {
-    //   this.GetResult = resp;
-    //   console.log(resp);
-    // });
   }
 
 }
