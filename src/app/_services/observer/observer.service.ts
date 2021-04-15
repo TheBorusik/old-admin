@@ -42,6 +42,7 @@ export interface AdapterConfiguration {
   };
   Name: string;
   Description: string;
+  Enabled: boolean;
 }
 
 export interface AdapterType {
