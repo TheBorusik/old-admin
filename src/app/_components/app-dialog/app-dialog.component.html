@@ -1873,8 +1873,7 @@
           </span>
         </ng-template>
         <div *ngIf="Chargebacks.length > 0" style="width: 100%">
-          <div class="chargeback-container" [class.chargeback-invalid]="chargeback.Valid === false"
-               [class.chargeback-valid]="chargeback.Valid === true"
+          <div class="chargeback-container"
                *ngFor="let chargeback of Chargebacks, let i = index">
             <div class="field-container">
               <mat-form-field (click)="chargeback.Valid = null;"

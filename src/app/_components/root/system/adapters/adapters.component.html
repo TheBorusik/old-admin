@@ -233,8 +233,8 @@
                               [(ngModel)]="config.Condition.IsContainerised"
                               style="margin-right: 15px;">Is Containerised
                 </mat-checkbox>
-                <section>
-                  <mat-slide-toggle (toggleChange)="updateAdapterConfiguration(config)"
+                <section style="margin-right: 15px;">
+                  <mat-slide-toggle (toggleChange)="changeActivity(config)"
                                     [(ngModel)]="config.Enabled"
                                     [matTooltip]="config.Enabled? 'Enabled' : 'Disabled'"
                                     color="accent"

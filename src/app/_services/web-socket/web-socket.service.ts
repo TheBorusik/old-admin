@@ -90,7 +90,7 @@ export class WebSocketService {
             if (ResultCode === 'Success') {
               resolve(Result);
             } else {
-              // reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
               this.app.say('warn', 'Error: ' + Error.Code + (Error.Message ? ' ' + Error.Message : ''),
                 100, null, null, 'OK');
             }

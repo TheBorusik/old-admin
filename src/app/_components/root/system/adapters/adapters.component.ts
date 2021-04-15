@@ -226,6 +226,13 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     this.observer.updateAdapterConfiguration(AdapterConfiguration).then();
   }
 
+  changeActivity(AdapterConfiguration: AdapterConfiguration) {
+    const enabled = !!AdapterConfiguration.Enabled;
+    this.observer.updateAdapterConfiguration(AdapterConfiguration).then().catch(() => {
+      AdapterConfiguration.Enabled = enabled;
+    });
+  }
+
   setCondition(AdapterConfiguration: AdapterConfiguration) {
     if (AdapterConfiguration.Condition) {
       AdapterConfiguration.Condition = null;
@@ -310,7 +317,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
           if (item.SectionId === Inherited) {
             JsonData = item.JsonData;
           }
-        })
+        });
         const NewSection = {
           ConfigurationId: AdapterConfiguration.ConfigurationId,
           Name: dialog.componentInstance.Section.get('Name').value,
