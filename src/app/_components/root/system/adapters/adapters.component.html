@@ -181,11 +181,11 @@
                               (keydown)="$event.stopPropagation()"
                               (keypress)="$event.stopPropagation()"
                               (keyup)="$event.stopPropagation()"
-                              (ngModelChange)="updateAdapterType(AdapterType)"
+                              (ngModelChange)="updateAdapterType(AdapterType, $event)"
                               [(ngModel)]="AdapterType.MaxInstances">
-                    <mat-option value="-1">-1</mat-option>
-                    <mat-option value="0">0</mat-option>
-                    <mat-option value="1">1</mat-option>
+                    <mat-option [value]="-1">-1</mat-option>
+                    <mat-option [value]="0">0</mat-option>
+                    <mat-option [value]="1">1</mat-option>
                   </mat-select>
                 </mat-form-field>
                 <button (click)="$event.stopPropagation(); deleteAdapterType(AdapterType)" color="warn"
