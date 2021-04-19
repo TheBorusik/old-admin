@@ -139,7 +139,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   }
 
   updateAdapterType(AdapterType: AdapterType, event?) {
-    if (event) {
+    if (event !== undefined) {
       console.log('Set MaxInstances: ', event);
     }
     const UpdateType = {
