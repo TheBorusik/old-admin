@@ -106,9 +106,9 @@
         <!-- TransactionDate Column -->
         <ng-container matColumnDef="TransactionDate">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Date</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionDate']}}"
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Order']['DateTime']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['TransactionDate']}}
+              matTooltipPosition="left"> {{element['Order']['DateTime']}}
           </td>
         </ng-container>
         <!-- Deadline Column -->

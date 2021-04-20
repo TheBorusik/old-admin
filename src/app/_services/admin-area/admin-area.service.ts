@@ -169,6 +169,39 @@ export interface Fraud {
   Settings: string;
 }
 
+export interface Order {
+  ToolzoId: number;
+  TransactionId: string;
+  ExtId: string;
+  Website: string;
+  MerchantId: number;
+  DateTime: string;
+  ExecDateTime: string;
+  UpdateDateTime: string;
+  Amount: any;
+  TotalFee?: any;
+  State: string;
+  StatusDescription: string;
+  AdditionalInfo: object;
+  Rrn: string;
+  Arn: string;
+  Provider: string;
+  Channel: string;
+  Currency: string;
+  Terminal: string;
+  PaymentSystem: string;
+  PaymentMethod: string;
+  Description: string;
+  CardNumber: string;
+  CardHolder: string;
+  Country: string;
+  CardHolderEmail: string;
+  CardHolderPhone: string;
+  CardIssuingBank: string;
+  Eci: string;
+  IpAddress: string;
+}
+
 export interface Chargeback {
   CaseId: string;
   Amount: number;
@@ -179,7 +212,6 @@ export interface Chargeback {
   Deadline: string;
   TransactionDate: string;
   TransactionId: string;
-
   Category: string;
   AcquiringFee: number;
   AcquiringFeeCurrency: string;
@@ -188,6 +220,7 @@ export interface Chargeback {
   MercId: number;
   AuthId: number;
   OrderId: number;
+  Order?: Order;
   Errors: [];
 }
 
@@ -1770,19 +1803,19 @@ export class AdminAreaService {
   }
 
   // Получить список чарджебеков
-  getChargebackAll(): Promise<Chargeback[]> {
+  getChargebackAll(): Promise<any> {
     const GetChargebackAll = new Request();
     GetChargebackAll.CorrelationId = 'GetChargebackAll_' + ((Math.random() * (999)).toString());
     GetChargebackAll.Payload.Type = 'AdminArea.ChargeBacks.GetAll';
     GetChargebackAll.Payload.Payload = {};
     this.ws.sendMessage(GetChargebackAll, true);
-    return new Promise<Chargeback[]>((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
       const sub = this.ws.message.subscribe(result => {
         if (result.CorrelationId === GetChargebackAll.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.ChargeBacks);
+              resolve(Result.List);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }

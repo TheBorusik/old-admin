@@ -40,15 +40,32 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
 
   getChargebacks() {
     this.admin.getChargebackAll().then(result => {
+      const Chargebacks = [];
       result.forEach(item => {
-        item.Amount = item.Amount / 100;
-        item.Fee = item.Fee ? item.Fee / 100 : null;
-        item.AcquiringFee = item.AcquiringFee ? item.AcquiringFee / 100 : null;
-        item.CreationDate = item.CreationDate ? new Date(item.CreationDate).toLocaleString() : null;
-        item.TransactionDate = item.TransactionDate ? new Date(item.TransactionDate).toLocaleString() : null;
-        item.Deadline = item.Deadline ? new Date(item.Deadline).toLocaleString() : null;
+        item.Chargeback.CreationDate = new Date(item.Chargeback.CreationDate).toLocaleString();
+        item.Chargeback.Deadline = new Date(item.Chargeback.Deadline).toLocaleString();
+        item.Transaction.DateTime = new Date(item.Transaction.DateTime).toLocaleString();
+        if (item.Chargeback.Amount) {
+          item.Chargeback.Amount = (item.Chargeback.Amount / 100).toFixed(2);
+        }
+        if (item.Chargeback.Fee) {
+          item.Chargeback.Fee = (item.Chargeback.Fee / 100).toFixed(2);
+        }
+
+        const Chargeback = item.Chargeback;
+        Chargeback.Order = item.Transaction;
+        Chargebacks.push(Chargeback);
       });
-      this.admin.GATEWAY_CHARGEBACKS_DATA = result;
+      // result.forEach(item => {
+      //
+      //   item.Amount = item.Amount / 100;
+      //   item.Fee = item.Fee ? item.Fee / 100 : null;
+      //   item.AcquiringFee = item.AcquiringFee ? item.AcquiringFee / 100 : null;
+      //   item.CreationDate = item.CreationDate ? new Date(item.CreationDate).toLocaleString() : null;
+      //   item.TransactionDate = item.TransactionDate ? new Date(item.TransactionDate).toLocaleString() : null;
+      //   item.Deadline = item.Deadline ? new Date(item.Deadline).toLocaleString() : null;
+      // });
+      this.admin.GATEWAY_CHARGEBACKS_DATA = Chargebacks;
       this.dataSource = new MatTableDataSource<Chargeback>(this.admin.GATEWAY_CHARGEBACKS_DATA);
       this.dataSource.sort = this.sort;
       this.message = null;
