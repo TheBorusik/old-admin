@@ -57,7 +57,6 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
         Chargebacks.push(Chargeback);
       });
       // result.forEach(item => {
-      //
       //   item.Amount = item.Amount / 100;
       //   item.Fee = item.Fee ? item.Fee / 100 : null;
       //   item.AcquiringFee = item.AcquiringFee ? item.AcquiringFee / 100 : null;
