@@ -97,6 +97,13 @@
         <mat-icon svgIcon="chargebacks"></mat-icon>
         <span *ngIf="!app.collapsedMenu">Chargebacks</span>
       </button>
+      <button (click)="navigation('/home/gateway/support', 'gateway', 'support')"
+              [class.active]="app.MenuActiveItem === 'support'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'support'" class="marker"></span>
+        <mat-icon>support_agent</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Support</span>
+      </button>
     </div>
     <!--  wfm  -->
     <button (click)="app.MenuActive = 'wfm'" [class.active]="app.MenuActive === 'wfm' || app.MenuActiveItem === 'configurator' ||

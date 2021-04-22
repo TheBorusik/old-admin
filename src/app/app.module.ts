@@ -72,6 +72,7 @@ import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
 import {GatewayComponent} from './_components/root/gateway/gateway.component';
 import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
 import {DragAndDropDirective} from './_directives/drag-and-drop.directive';
+import { SupportComponent } from './_components/root/gateway/support/support.component';
 
 @NgModule({
   declarations: [
@@ -112,7 +113,8 @@ import {DragAndDropDirective} from './_directives/drag-and-drop.directive';
     ApiConfigureComponent,
     FraudComponent,
     GatewayComponent,
-    ChargebacksComponent
+    ChargebacksComponent,
+    SupportComponent
   ],
   imports: [
     BrowserModule,

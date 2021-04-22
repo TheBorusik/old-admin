@@ -224,6 +224,31 @@ export interface Chargeback {
   Errors: [];
 }
 
+export interface Ticket {
+  AuthId: number;
+  Created: string;
+  HasMessages: boolean;
+  Id: number;
+  MercId: number;
+  Reason: string;
+  Status: string;
+  Description: string;
+  Updated: string;
+  Website: string;
+  MessageCount?: number;
+  TicketMessages?: TicketMessage[];
+}
+
+export interface TicketMessage {
+  Id: number;
+  TicketId: number;
+  AuthId: number;
+  From: string;
+  Text: string;
+  Created: string;
+  MerchantReaded: boolean;
+  SupportReaded: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -1828,7 +1853,7 @@ export class AdminAreaService {
     });
   }
 
-  addChargeback(ChargeBacks: Chargeback[] ) {
+  addChargeback(ChargeBacks: Chargeback[]) {
     const AddChargeback = new Request();
     AddChargeback.CorrelationId = 'AddChargeback_' + ((Math.random() * (999)).toString());
     AddChargeback.Payload.Type = 'AdminArea.ChargeBacks.AddList';
@@ -1852,6 +1877,92 @@ export class AdminAreaService {
       });
     });
   }
+
+  // endregion
+
+  // region Support
+
+  // Получить все тикеты
+  getAllTickets(): Promise<Ticket[]> {
+    return new Promise<Ticket[]>((resolve, reject) => {
+      this.ws.Command('GetAllTickets', 'AdminArea.Supports.Tickets.GetAll', {}).then(result => {
+        result.Tickets.forEach(item => {
+          item.Created = new Date(item.Created).toLocaleString();
+          item.Updated = item.Updated ? new Date(item.Updated).toLocaleString() : null;
+        });
+        resolve(result.Tickets);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить сообщения по тикету
+  getTicketMessages(TicketId: number): Promise<TicketMessage[]> {
+    return new Promise<TicketMessage[]>((resolve, reject) => {
+      this.ws.Command('GetAllTicketMessages', 'AdminArea.Supports.TicketMessages.GetAll', {TicketId}).then(result => {
+        resolve(result.TicketMessages);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить сообщения по тикету
+  readAllTicketMessages(TicketId: number): Promise<TicketMessage[]> {
+    return new Promise<TicketMessage[]>((resolve, reject) => {
+      this.ws.Command('ReadAllTicketMessages', 'AdminArea.Supports.TicketMessages.ReadAll', {
+        TicketId,
+        From: 'Merchant'
+      }).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Создать новый текет
+  createTicket(Website, Reason): Promise<Ticket> {
+    return new Promise<Ticket>((resolve, reject) => {
+      this.ws.Command('CreateTicket', 'AdminArea.Supports.Tickets.New', {
+        Website,
+        Reason
+      }).then(result => {
+        resolve(result.Ticket);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Создать новое сообщение по тикету
+  createTicketMessage(TicketId: number, AuthId: number, Text: string): Promise<TicketMessage> {
+    return new Promise<TicketMessage>((resolve, reject) => {
+      this.ws.Command('CreateTicketMessage', 'AdminArea.Supports.Tickets.Answer', {
+        TicketId,
+        Text
+      }).then(result => {
+        resolve(result.TicketMessage);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Удалить сообщение по тикету
+  deleteTicketMessage(TicketMessageId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('CreateTicketMessage', 'AdminArea.Supports.TicketMessages.Delete', {
+        TicketMessageId
+      }).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
 
   // endregion
 }
