@@ -10,17 +10,17 @@ import {MatPaginator} from '@angular/material/paginator';
   templateUrl: './support.component.html',
   styleUrls: ['./support.component.scss']
 })
-//
+
 export class SupportComponent implements OnInit {
   message: string;
   Tab: string;
   Tickets: Ticket[] = [];
   ELEMENT_DATA: Ticket[] = [];
-  displayedColumns: string[] = ['Badge', 'Number', 'Website', 'MercId', 'Reason', 'CreatedAt', 'Status', 'LastUpdate'];
+  displayedColumns: string[] = ['MessageCount', 'Id', 'Website', 'MercId', 'Reason', 'Created', 'Status', 'Updated'];
   dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
   DetailTicket: Ticket | null;
-  sort: MatSort;
-  ticketPaginator: MatPaginator;
+
+  pageIndex: number = 0;
 
   constructor(public app: AppService, public adminArea: AdminAreaService) {
     this.app.MenuActive = 'gateway';
@@ -49,21 +49,6 @@ export class SupportComponent implements OnInit {
         clearInterval(interval);
       }
     }, 100);
-  }
-
-  // getData() {
-  //
-  //   this.getTickets();
-  // }
-
-  getMore() {
-    // const lastCurrentActiveOrder = this.CurrentActiveOrders[this.CurrentActiveOrders.length - 1];
-    // const lastCompleteOrder = this.CompleteOrders[this.CompleteOrders.length - 1];
-    // if (lastCurrentActiveOrder && lastCurrentActiveOrder.ToolzoId && lastCompleteOrder && lastCompleteOrder.ToolzoId) {
-    //   this.getTickets(lastCurrentActiveOrder.ToolzoId, lastCompleteOrder.ToolzoId);
-    // } else if (lastCompleteOrder && lastCompleteOrder.ToolzoId) {
-    //   this.getTickets(null, lastCompleteOrder.ToolzoId);
-    // }
   }
 
   getTickets() {
@@ -163,37 +148,41 @@ export class SupportComponent implements OnInit {
   }
 
   applyFilter(Filter: any) {
+    console.log(this.pageIndex);
     Filter = Filter.replaceAll(' ', '');
+    if (Filter === 'AllRequests') {
+      Filter = '';
+    }
     switch (Filter) {
       case 'InProgress' : {
         this.processTicketSort.direction = 'desc';
         this.processTicketSort.active = 'Id';
         this.dataSource.sort = this.processTicketSort;
+        this.processTicketPaginator.pageIndex = this.pageIndex;
         this.dataSource.paginator = this.processTicketPaginator;
-        break;
-      }
-      case 'AllRequests' : {
-        this.allTicketSort.direction = 'desc';
-        this.allTicketSort.active = 'Id';
-        this.dataSource.sort = this.allTicketSort;
-        this.dataSource.paginator = this.allTicketPaginator;
         break;
       }
       case 'Complete' : {
         this.completeTicketSort.direction = 'desc';
         this.completeTicketSort.active = 'Id';
         this.dataSource.sort = this.completeTicketSort;
+        this.completeTicketPaginator.pageIndex = this.pageIndex;
         this.dataSource.paginator = this.completeTicketPaginator;
+
+        break;
+      }
+      default : {
+        this.allTicketSort.direction = 'desc';
+        this.allTicketSort.active = 'Id';
+        this.dataSource.sort = this.allTicketSort;
+        this.allTicketPaginator.pageIndex = this.pageIndex;
+        this.dataSource.paginator = this.allTicketPaginator;
         break;
       }
     }
-    if (Filter === 'AllRequests') {
-      Filter = '';
-    }
     this.dataSource.filter = Filter.trim().toLowerCase();
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
+    // if (this.dataSource.paginator) {
+    //   this.dataSource.paginator.firstPage();
+    // }
   }
-
 }
