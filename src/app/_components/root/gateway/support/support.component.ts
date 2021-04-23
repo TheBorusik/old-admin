@@ -43,17 +43,18 @@ export class SupportComponent implements OnInit {
     this.app.navigate('home/gateway/support');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getData();
+        this.ELEMENT_DATA = new Array<Ticket>();
+        this.dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
+        this.getTickets();
         clearInterval(interval);
       }
     }, 100);
   }
 
-  getData() {
-    this.ELEMENT_DATA = new Array<Ticket>();
-    this.dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
-    this.getTickets();
-  }
+  // getData() {
+  //
+  //   this.getTickets();
+  // }
 
   getMore() {
     // const lastCurrentActiveOrder = this.CurrentActiveOrders[this.CurrentActiveOrders.length - 1];

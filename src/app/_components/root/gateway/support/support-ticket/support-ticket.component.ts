@@ -11,6 +11,7 @@ import {AdminAreaService, TicketMessage} from '../../../../../_services/admin-ar
 })
 export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy {
   getMessagesInterval;
+
   constructor(public root: RootComponent, public app: AppService, public support: SupportComponent,
               public adminArea: AdminAreaService) {
   }
@@ -56,8 +57,8 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
     if (this.app.MenuActiveItem === 'support') {
       this.app.navigate('/home/gateway/support');
       setTimeout(() => {
-        this.support.applyFilter(this.support.Tab);
-      }, 100)
+        this.support.getTickets();
+      }, 100);
     }
     this.support.DetailTicket = null;
   }
