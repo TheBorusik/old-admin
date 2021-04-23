@@ -1,0 +1,106 @@
+<div *ngIf="support.DetailTicket" class="route-component">
+  <button (click)="goBack()" mat-button
+          style="margin-left: -15px; text-align: inherit;">
+    <mat-icon>arrow_back_ios</mat-icon>
+    Support
+  </button>
+  <div>
+    <h1 class="component-title" style="margin-left: 0; max-width: 610px;">
+      Ticket {{support.DetailTicket.Id}}
+    </h1>
+    <div class="detail-container">
+      <div class="detail-action-buttons" style="position: absolute; top: 0; right: 0; width: unset">
+
+      </div>
+      <div class="detail-content">
+        <div class="detail-item">
+          <span class="name">
+            Number
+          </span>
+          <span class="value">
+            {{support.DetailTicket.Id}}
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="name">
+            Website
+          </span>
+          <span class="value">
+            {{support.DetailTicket.Website}}
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="name">
+            Merchant ID
+          </span>
+          <span class="value">
+            {{support.DetailTicket.MercId}}
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="name">
+            Reason
+          </span>
+          <span class="value">
+            {{support.DetailTicket.Reason}}
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="name">
+            Created At
+          </span>
+          <span class="value">
+            {{support.DetailTicket.Created}}
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="name">
+            Status
+          </span>
+          <span class="value">
+            {{support.DetailTicket.Status}}
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="name">
+            Last Update
+          </span>
+          <span class="value">
+            {{support.DetailTicket.Updated}}
+          </span>
+        </div>
+      </div>
+      <mat-card class="detail-content" style="box-shadow: none; margin-left: 100px">
+        <mat-card-header>
+          <div mat-card-avatar class="chat-image">
+            <mat-icon>support_agent</mat-icon>
+          </div>
+          <mat-card-title>Support</mat-card-title>
+          <mat-card-subtitle>Messenger</mat-card-subtitle>
+        </mat-card-header>
+        <!--        <img mat-card-image src="https://material.angular.io/assets/img/examples/shiba2.jpg" alt="Photo of a Shiba Inu">-->
+        <div id="wrapper" class="ticket-chat">
+          <p class="message" *ngFor="let message of support.DetailTicket.TicketMessages"
+             [class.from]="message.From === 'Support'" [class.to]="message.From !== 'Support' && message.From !== 'DateTime'">
+            {{message.Text}}
+            <span class="date-time">{{message['Time']}}</span>
+          </p>
+          <span *ngIf="support.DetailTicket.TicketMessages.length <= 0"
+                style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
+        </div>
+        <div class="ticket-chat-action">
+          <button mat-icon-button color="primary">
+            <mat-icon svgIcon="attach_file"></mat-icon>
+          </button>
+          <form style="width: 100%" (ngSubmit)="message.value.length > 0 ? support.createMessage(support.DetailTicket, message.value, message) : null">
+            <input matInput #message placeholder="Write a message…" autocomplete="off">
+          </form>
+          <button mat-icon-button color="accent" (click)="support.createMessage(support.DetailTicket, message.value, message)"
+                  [disabled]="message.value.length <= 0">
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div>

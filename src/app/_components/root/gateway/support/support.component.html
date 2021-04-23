@@ -7,257 +7,236 @@
     <mat-tab-group [selectedIndex]="0" animationDuration="500ms" color="primary"
                    (selectedTabChange)="Tab = $event.tab.textLabel; applyFilter(Tab)">
       <mat-tab label="In Progress">
-        <div class="tab-action" style="padding-top: 0; height: 40px"></div>
-        <div>
-          <div class="table-wrapper">
-            <mat-table [dataSource]="dataSource" matSort multiTemplateDataRows>
-              <!-- Badge Column -->
-              <ng-container matColumnDef="Badge">
-                <mat-header-cell *matHeaderCellDef></mat-header-cell>
-                <mat-cell *matCellDef="let element">
-                  <div *ngIf="element['MessageCount']" class="badge">
-                    {{element['MessageCount']}}
-                  </div>
-                </mat-cell>
-                <mat-footer-cell *matFooterCellDef></mat-footer-cell>
-              </ng-container>
-              <!-- Number Column -->
-              <ng-container matColumnDef="Number">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Number</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Id'] ? element['Id'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Number</mat-footer-cell>
-              </ng-container>
-              <!-- Website Column -->
-              <ng-container matColumnDef="Website">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Website</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Website'] ? element['Website'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Website</mat-footer-cell>
-              </ng-container>
-              <!-- Reason Column -->
-              <ng-container matColumnDef="Reason">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Reason</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Reason'] ? element['Reason'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Reason</mat-footer-cell>
-              </ng-container>
-              <!-- CreatedAt Column -->
-              <ng-container matColumnDef="CreatedAt">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Created At</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Created'] ? element['Created'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>CreatedAt</mat-footer-cell>
-              </ng-container>
-              <!-- Status Column -->
-              <ng-container matColumnDef="Status">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Status</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Status'] ? element['Status'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Status</mat-footer-cell>
-              </ng-container>
-              <!-- LastUpdate Column -->
-              <ng-container matColumnDef="LastUpdate">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Last Update</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Updated'] ? element['Updated'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Last Update</mat-footer-cell>
-              </ng-container>
-              <!-- Action Column -->
-              <ng-container matColumnDef="Action">
-                <mat-header-cell *matHeaderCellDef></mat-header-cell>
-                <mat-cell *matCellDef="let element">
-                  <button (click)="getDetail(element)" mat-icon-button>
-                    <mat-icon>keyboard_arrow_right</mat-icon>
-                  </button>
-                </mat-cell>
-                <mat-footer-cell *matFooterCellDef></mat-footer-cell>
-              </ng-container>
-
-              <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
-              <ng-container matColumnDef="expandedDetail">
-                <mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length"></mat-cell>
-              </ng-container>
-
-              <mat-header-row *matHeaderRowDef="displayedColumns;"></mat-header-row>
-              <mat-row *matRowDef="let row; columns: displayedColumns;"
-                       [class.expanded-row]="DetailTicket === row" class="element-row"></mat-row>
-              <mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></mat-row>
-              <!--<mat-footer-row *matFooterRowDef="displayedColumns;"></mat-footer-row>-->
-            </mat-table>
-          </div>
-        </div>
-        <div class="tab-content-action">
-          <button (click)="getMore()" [disabled]="ELEMENT_DATA.length <= 0" class="border-button" mat-button>
-            Show more
+        <div class="expand-action-buttons">
+          <button (click)="getTickets()" [disabled]="message === 'Getting Tickets...'"
+                  mat-button
+                  matTooltip="Get Tickets"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
           </button>
+          <span class="delimiter"></span>
+        </div>
+        <div class="table-wrapper">
+          <table [dataSource]="dataSource" mat-table #processTicketSort="matSort" matSort multiTemplateDataRows>
+            <!-- Badge Column -->
+            <ng-container matColumnDef="Badge">
+              <th *matHeaderCellDef mat-header-cell><mat-icon style="height: 16px; width: 16px; font-size: 16px; padding-top: 10px; text-align: center">mark_chat_unread</mat-icon></th>
+              <td *matCellDef="let element" mat-cell style="width: 30px; text-align: center">
+                <div *ngIf="element['MessageCount']" class="badge">
+                  {{element['MessageCount']}}
+                </div>
+              </td>
+            </ng-container>
+            <!-- Number Column -->
+            <ng-container matColumnDef="Number">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Ticket ID</th>
+              <td *matCellDef="let element" mat-cell>{{element['Id'] ? element['Id'] : '-'}}</td>
+            </ng-container>
+            <!-- Website Column -->
+            <ng-container matColumnDef="Website">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Website</th>
+              <td *matCellDef="let element" mat-cell>{{element['Website'] ? element['Website'] : '-'}}</td>
+            </ng-container>
+            <!-- MercId Column -->
+            <ng-container matColumnDef="MercId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
+              <td *matCellDef="let element" mat-cell>{{element['MercId'] ? element['MercId'] : '-'}}</td>
+            </ng-container>
+            <!-- Reason Column -->
+            <ng-container matColumnDef="Reason">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Reason</th>
+              <td *matCellDef="let element" mat-cell>{{element['Reason'] ? element['Reason'] : '-'}}</td>
+            </ng-container>
+            <!-- CreatedAt Column -->
+            <ng-container matColumnDef="CreatedAt">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Created At</th>
+              <td *matCellDef="let element" mat-cell>{{element['Created'] ? element['Created'] : '-'}}</td>
+            </ng-container>
+            <!-- Status Column -->
+            <ng-container matColumnDef="Status">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+              <td *matCellDef="let element" mat-cell>{{element['Status'] ? element['Status'] : '-'}}</td>
+            </ng-container>
+            <!-- LastUpdate Column -->
+            <ng-container matColumnDef="LastUpdate">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Last Update</th>
+              <td *matCellDef="let element" mat-cell>{{element['Updated'] ? element['Updated'] : '-'}}</td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <mat-header-cell *matHeaderCellDef></mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                <button (click)="getDetail(element)" mat-icon-button>
+                  <mat-icon>keyboard_arrow_right</mat-icon>
+                </button>
+              </mat-cell>
+              <mat-footer-cell *matFooterCellDef></mat-footer-cell>
+            </ng-container>
+
+            <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="getDetail(row)" class="hovered-item"></tr>
+          </table>
+          <mat-paginator #processTicketPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                         [showFirstLastButtons]="true"></mat-paginator>
+          <div class="tab-content-action">
+          </div>
         </div>
       </mat-tab>
       <mat-tab label="Complete">
-        <div class="tab-action" style="padding-top: 0; height: 40px"></div>
-        <div>
-          <div class="table-wrapper">
-            <mat-table [dataSource]="dataSource" matSort multiTemplateDataRows>
-              <!-- Badge Column -->
-              <ng-container matColumnDef="Badge">
-                <mat-header-cell *matHeaderCellDef></mat-header-cell>
-                <mat-cell *matCellDef="let element">
-                  <div *ngIf="element['MessageCount']" class="badge">
-                    {{element['MessageCount']}}
-                  </div>
-                </mat-cell>
-                <mat-footer-cell *matFooterCellDef></mat-footer-cell>
-              </ng-container>
-              <!-- Number Column -->
-              <ng-container matColumnDef="Number">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Number</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Id'] ? element['Id'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Number</mat-footer-cell>
-              </ng-container>
-              <!-- Website Column -->
-              <ng-container matColumnDef="Website">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Website</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Website'] ? element['Website'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Website</mat-footer-cell>
-              </ng-container>
-              <!-- Reason Column -->
-              <ng-container matColumnDef="Reason">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Reason</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Reason'] ? element['Reason'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Reason</mat-footer-cell>
-              </ng-container>
-              <!-- CreatedAt Column -->
-              <ng-container matColumnDef="CreatedAt">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Created At</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Created'] ? element['Created'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>CreatedAt</mat-footer-cell>
-              </ng-container>
-              <!-- Status Column -->
-              <ng-container matColumnDef="Status">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Status</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Status'] ? element['Status'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Status</mat-footer-cell>
-              </ng-container>
-              <!-- LastUpdate Column -->
-              <ng-container matColumnDef="LastUpdate">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Last Update</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Updated'] ? element['Updated'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Last Update</mat-footer-cell>
-              </ng-container>
-              <!-- Action Column -->
-              <ng-container matColumnDef="Action">
-                <mat-header-cell *matHeaderCellDef></mat-header-cell>
-                <mat-cell *matCellDef="let element">
-                  <button (click)="getDetail(element)" mat-icon-button>
-                    <mat-icon>keyboard_arrow_right</mat-icon>
-                  </button>
-                </mat-cell>
-                <mat-footer-cell *matFooterCellDef></mat-footer-cell>
-              </ng-container>
-
-              <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
-              <ng-container matColumnDef="expandedDetail">
-                <mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length"></mat-cell>
-              </ng-container>
-
-              <mat-header-row *matHeaderRowDef="displayedColumns;"></mat-header-row>
-              <mat-row *matRowDef="let row; columns: displayedColumns;"
-                       [class.expanded-row]="DetailTicket === row" class="element-row"></mat-row>
-              <mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></mat-row>
-              <!--<mat-footer-row *matFooterRowDef="displayedColumns;"></mat-footer-row>-->
-            </mat-table>
-          </div>
-        </div>
-        <div class="tab-content-action">
-          <button (click)="getMore()" [disabled]="ELEMENT_DATA.length <= 0" class="border-button" mat-button>
-            Show more
+        <div class="expand-action-buttons">
+          <button (click)="getTickets()" [disabled]="message === 'Getting Tickets...'"
+                  mat-button
+                  matTooltip="Get Tickets"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
           </button>
+          <span class="delimiter"></span>
+        </div>
+        <div class="table-wrapper">
+          <table [dataSource]="dataSource" mat-table #processTicketSort="matSort" matSort multiTemplateDataRows>
+            <!-- Badge Column -->
+            <ng-container matColumnDef="Badge">
+              <th *matHeaderCellDef mat-header-cell><mat-icon style="height: 16px; width: 16px; font-size: 16px; padding-top: 10px; text-align: center">mark_chat_unread</mat-icon></th>
+              <td *matCellDef="let element" mat-cell style="width: 30px; text-align: center">
+                <div *ngIf="element['MessageCount']" class="badge">
+                  {{element['MessageCount']}}
+                </div>
+              </td>
+            </ng-container>
+            <!-- Number Column -->
+            <ng-container matColumnDef="Number">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Ticket ID</th>
+              <td *matCellDef="let element" mat-cell>{{element['Id'] ? element['Id'] : '-'}}</td>
+            </ng-container>
+            <!-- Website Column -->
+            <ng-container matColumnDef="Website">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Website</th>
+              <td *matCellDef="let element" mat-cell>{{element['Website'] ? element['Website'] : '-'}}</td>
+            </ng-container>
+            <!-- MercId Column -->
+            <ng-container matColumnDef="MercId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
+              <td *matCellDef="let element" mat-cell>{{element['MercId'] ? element['MercId'] : '-'}}</td>
+            </ng-container>
+            <!-- Reason Column -->
+            <ng-container matColumnDef="Reason">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Reason</th>
+              <td *matCellDef="let element" mat-cell>{{element['Reason'] ? element['Reason'] : '-'}}</td>
+            </ng-container>
+            <!-- CreatedAt Column -->
+            <ng-container matColumnDef="CreatedAt">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Created At</th>
+              <td *matCellDef="let element" mat-cell>{{element['Created'] ? element['Created'] : '-'}}</td>
+            </ng-container>
+            <!-- Status Column -->
+            <ng-container matColumnDef="Status">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+              <td *matCellDef="let element" mat-cell>{{element['Status'] ? element['Status'] : '-'}}</td>
+            </ng-container>
+            <!-- LastUpdate Column -->
+            <ng-container matColumnDef="LastUpdate">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Last Update</th>
+              <td *matCellDef="let element" mat-cell>{{element['Updated'] ? element['Updated'] : '-'}}</td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <mat-header-cell *matHeaderCellDef></mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                <button (click)="getDetail(element)" mat-icon-button>
+                  <mat-icon>keyboard_arrow_right</mat-icon>
+                </button>
+              </mat-cell>
+              <mat-footer-cell *matFooterCellDef></mat-footer-cell>
+            </ng-container>
+
+            <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="getDetail(row)" class="hovered-item"></tr>
+          </table>
+          <mat-paginator #completeTicketPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                         [showFirstLastButtons]="true"></mat-paginator>
+          <div class="tab-content-action">
+          </div>
         </div>
       </mat-tab>
       <mat-tab label="All Requests">
-        <div class="tab-action" style="padding-top: 0; height: 40px"></div>
-        <div>
-          <div class="table-wrapper">
-            <mat-table [dataSource]="dataSource" matSort multiTemplateDataRows>
-              <!-- Badge Column -->
-              <ng-container matColumnDef="Badge">
-                <mat-header-cell *matHeaderCellDef></mat-header-cell>
-                <mat-cell *matCellDef="let element">
-                  <div *ngIf="element['MessageCount']" class="badge">
-                    {{element['MessageCount']}}
-                  </div>
-                </mat-cell>
-                <mat-footer-cell *matFooterCellDef></mat-footer-cell>
-              </ng-container>
-              <!-- Number Column -->
-              <ng-container matColumnDef="Number">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Number</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Id'] ? element['Id'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Number</mat-footer-cell>
-              </ng-container>
-              <!-- Website Column -->
-              <ng-container matColumnDef="Website">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Website</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Website'] ? element['Website'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Website</mat-footer-cell>
-              </ng-container>
-              <!-- Reason Column -->
-              <ng-container matColumnDef="Reason">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Reason</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Reason'] ? element['Reason'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Reason</mat-footer-cell>
-              </ng-container>
-              <!-- CreatedAt Column -->
-              <ng-container matColumnDef="CreatedAt">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Created At</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Created'] ? element['Created'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>CreatedAt</mat-footer-cell>
-              </ng-container>
-              <!-- Status Column -->
-              <ng-container matColumnDef="Status">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Status</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Status'] ? element['Status'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Status</mat-footer-cell>
-              </ng-container>
-              <!-- LastUpdate Column -->
-              <ng-container matColumnDef="LastUpdate">
-                <mat-header-cell *matHeaderCellDef mat-sort-header>Last Update</mat-header-cell>
-                <mat-cell *matCellDef="let element">{{element['Updated'] ? element['Updated'] : '-'}}</mat-cell>
-                <mat-footer-cell *matFooterCellDef>Last Update</mat-footer-cell>
-              </ng-container>
-              <!-- Action Column -->
-              <ng-container matColumnDef="Action">
-                <mat-header-cell *matHeaderCellDef></mat-header-cell>
-                <mat-cell *matCellDef="let element">
-                  <button (click)="getDetail(element)" mat-icon-button>
-                    <mat-icon>keyboard_arrow_right</mat-icon>
-                  </button>
-                </mat-cell>
-                <mat-footer-cell *matFooterCellDef></mat-footer-cell>
-              </ng-container>
-
-              <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
-              <ng-container matColumnDef="expandedDetail">
-                <mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length"></mat-cell>
-              </ng-container>
-
-              <mat-header-row *matHeaderRowDef="displayedColumns;"></mat-header-row>
-              <mat-row *matRowDef="let row; columns: displayedColumns;"
-                       [class.expanded-row]="DetailTicket === row" class="element-row"></mat-row>
-              <mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></mat-row>
-              <!--<mat-footer-row *matFooterRowDef="displayedColumns;"></mat-footer-row>-->
-            </mat-table>
-          </div>
-        </div>
-        <div class="tab-content-action">
-          <button (click)="getMore()" [disabled]="ELEMENT_DATA.length <= 0" class="border-button" mat-button>
-            Show more
+        <div class="expand-action-buttons">
+          <button (click)="getTickets()" [disabled]="message === 'Getting Tickets...'"
+                  mat-button
+                  matTooltip="Get Tickets"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
           </button>
+          <span class="delimiter"></span>
+        </div>
+        <div class="table-wrapper">
+          <table [dataSource]="dataSource" mat-table #processTicketSort="matSort" matSort multiTemplateDataRows>
+            <!-- Badge Column -->
+            <ng-container matColumnDef="Badge">
+              <th *matHeaderCellDef mat-header-cell><mat-icon style="height: 16px; width: 16px; font-size: 16px; padding-top: 10px; text-align: center">mark_chat_unread</mat-icon></th>
+              <td *matCellDef="let element" mat-cell style="width: 30px; text-align: center">
+                <div *ngIf="element['MessageCount']" class="badge">
+                  {{element['MessageCount']}}
+                </div>
+              </td>
+            </ng-container>
+            <!-- Number Column -->
+            <ng-container matColumnDef="Number">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Ticket ID</th>
+              <td *matCellDef="let element" mat-cell>{{element['Id'] ? element['Id'] : '-'}}</td>
+            </ng-container>
+            <!-- Website Column -->
+            <ng-container matColumnDef="Website">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Website</th>
+              <td *matCellDef="let element" mat-cell>{{element['Website'] ? element['Website'] : '-'}}</td>
+            </ng-container>
+            <!-- MercId Column -->
+            <ng-container matColumnDef="MercId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
+              <td *matCellDef="let element" mat-cell>{{element['MercId'] ? element['MercId'] : '-'}}</td>
+            </ng-container>
+            <!-- Reason Column -->
+            <ng-container matColumnDef="Reason">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Reason</th>
+              <td *matCellDef="let element" mat-cell>{{element['Reason'] ? element['Reason'] : '-'}}</td>
+            </ng-container>
+            <!-- CreatedAt Column -->
+            <ng-container matColumnDef="CreatedAt">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Created At</th>
+              <td *matCellDef="let element" mat-cell>{{element['Created'] ? element['Created'] : '-'}}</td>
+            </ng-container>
+            <!-- Status Column -->
+            <ng-container matColumnDef="Status">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+              <td *matCellDef="let element" mat-cell>{{element['Status'] ? element['Status'] : '-'}}</td>
+            </ng-container>
+            <!-- LastUpdate Column -->
+            <ng-container matColumnDef="LastUpdate">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Last Update</th>
+              <td *matCellDef="let element" mat-cell>{{element['Updated'] ? element['Updated'] : '-'}}</td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <mat-header-cell *matHeaderCellDef></mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                <button (click)="getDetail(element)" mat-icon-button>
+                  <mat-icon>keyboard_arrow_right</mat-icon>
+                </button>
+              </mat-cell>
+              <mat-footer-cell *matFooterCellDef></mat-footer-cell>
+            </ng-container>
+
+            <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="getDetail(row)" class="hovered-item"></tr>
+          </table>
+          <mat-paginator #allTicketPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                         [showFirstLastButtons]="true"></mat-paginator>
+          <div class="tab-content-action">
+          </div>
         </div>
       </mat-tab>
     </mat-tab-group>
-    <div class="tab-action" style="position: absolute; top: 59px; right: 140px; z-index: 9;">
+    <div class="tab-action">
       <span class="delimiter"></span>
-      <div class="export-menu">
-<!--        <button (click)="openRequestDrawer(drawer)" class="export-button" mat-button>-->
-<!--          <mat-icon>add</mat-icon>-->
-<!--          New Request-->
-<!--        </button>-->
-      </div>
     </div>
   </div>
   <router-outlet *ngIf="DetailTicket"></router-outlet>

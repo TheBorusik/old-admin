@@ -76,12 +76,12 @@ export class WebSocketService {
     // this.ping();
   }
 
-  Command(CorrelationId, Type, Payload): Promise<any> {
+  Command(CorrelationId, Type, Payload, noLoader?: boolean): Promise<any> {
     const Command = new Request();
     Command.CorrelationId = CorrelationId + '_' + ((Math.random() * (999)).toString());
     Command.Payload.Type = Type;
     Command.Payload.Payload = Payload;
-    this.sendMessage(Command, true);
+    this.sendMessage(Command, true, noLoader);
     return new Promise<any>((resolve, reject) => {
       const sub = this.message.subscribe(result => {
         if (result.CorrelationId === Command.CorrelationId) {
@@ -149,7 +149,7 @@ export class WebSocketService {
     );
   }
 
-  public sendMessage(data: Request | Payload, encrypted: boolean): void {
+  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
     // data.CorrelationId = this.generateCorrelationId(data.Payload['Type'] ? data.Payload['Type'] : data.Type);
     if (this.isConnected) {
       let sendMessage;
@@ -172,7 +172,9 @@ export class WebSocketService {
               if (data.Type !== 'Ping' && data.Type !== 'Pong') {
                 this.app.log('req', 'REQUEST:', data);
               }
-              this.app.isLoaded = true;
+              if (!noLoader) {
+                this.app.isLoaded = true;
+              }
             });
           });
         } else {

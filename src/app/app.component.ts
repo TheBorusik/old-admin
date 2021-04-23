@@ -34,6 +34,10 @@ export class AppComponent {
       `remove_table`,
       this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/remove_table.svg')
     );
+    this.matIconRegistry.addSvgIcon(
+      `attach_file`,
+      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/Attach.svg')
+    );
   }
 
 }

@@ -32,6 +32,7 @@ import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
 import {GatewayComponent} from './_components/root/gateway/gateway.component';
 import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
 import {SupportComponent} from './_components/root/gateway/support/support.component';
+import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
 // endregion
 
 const routes: Routes = [
@@ -84,6 +85,11 @@ const routes: Routes = [
           },
           {
             path: 'support', component: SupportComponent,
+            children: [
+              {
+                path: 'ticket/:id', component: SupportTicketComponent,
+              }
+            ]
           },
         ]
       },

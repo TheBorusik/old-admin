@@ -1900,7 +1900,7 @@ export class AdminAreaService {
   // Получить сообщения по тикету
   getTicketMessages(TicketId: number): Promise<TicketMessage[]> {
     return new Promise<TicketMessage[]>((resolve, reject) => {
-      this.ws.Command('GetAllTicketMessages', 'AdminArea.Supports.TicketMessages.GetAll', {TicketId}).then(result => {
+      this.ws.Command('GetAllTicketMessages', 'AdminArea.Supports.TicketMessages.GetAll', {TicketId}, true).then(result => {
         resolve(result.TicketMessages);
       }).catch(error => {
         reject(error);
@@ -1908,13 +1908,13 @@ export class AdminAreaService {
     });
   }
 
-  // Получить сообщения по тикету
+  // Отметить прочитанными все сообщения по тикету
   readAllTicketMessages(TicketId: number): Promise<TicketMessage[]> {
     return new Promise<TicketMessage[]>((resolve, reject) => {
       this.ws.Command('ReadAllTicketMessages', 'AdminArea.Supports.TicketMessages.ReadAll', {
         TicketId,
-        From: 'Merchant'
-      }).then(result => {
+        From: 'Support'
+      }, true).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);

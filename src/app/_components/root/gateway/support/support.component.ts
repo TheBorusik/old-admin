@@ -1,47 +1,39 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {FormBuilder} from '@angular/forms';
-import {HttpClient} from '@angular/common/http';
 import {MatSort} from '@angular/material/sort';
-import {RootComponent} from '../../root.component';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, Ticket, TicketMessage} from '../../../../_services/admin-area/admin-area.service';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-support',
   templateUrl: './support.component.html',
   styleUrls: ['./support.component.scss']
 })
+//
 export class SupportComponent implements OnInit {
+  message: string;
   Tab: string;
-
   Tickets: Ticket[] = [];
   ELEMENT_DATA: Ticket[] = [];
-  displayedColumns: string[] = ['Badge', 'Number', 'Website', 'Reason', 'CreatedAt', 'Status', 'LastUpdate', 'Action'];
+  displayedColumns: string[] = ['Badge', 'Number', 'Website', 'MercId', 'Reason', 'CreatedAt', 'Status', 'LastUpdate'];
   dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
-
   DetailTicket: Ticket | null;
-
-  // requestDrawer;
-  // Websites: Auth[];
-  // ticketForm: FormGroup;
-  // CreatedTicket: boolean;
-
   sort: MatSort;
+  ticketPaginator: MatPaginator;
 
-  constructor(private root: RootComponent, public app: AppService, public adminArea: AdminAreaService, private http: HttpClient, private formBuilder: FormBuilder) {
+  constructor(public app: AppService, public adminArea: AdminAreaService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'support';
   }
 
-  @ViewChild(MatSort) set MatSort(matSort: MatSort) {
-    this.sort = matSort;
-    if (this.sort) {
-      this.sort.direction = 'desc';
-      this.sort.active = 'Id';
-      this.dataSource.sort = this.sort;
-    }
-  }
+  @ViewChild('processTicketSort', {static: false}) processTicketSort: MatSort;
+  @ViewChild('completeTicketSort', {static: false}) completeTicketSort: MatSort;
+  @ViewChild('allTicketSort', {static: false}) allTicketSort: MatSort;
+
+  @ViewChild('processTicketPaginator', {static: false}) processTicketPaginator: MatPaginator;
+  @ViewChild('completeTicketPaginator', {static: false}) completeTicketPaginator: MatPaginator;
+  @ViewChild('allTicketPaginator', {static: false}) allTicketPaginator: MatPaginator;
 
   ngOnInit(): void {
     this.Tab = 'In Progress';
@@ -52,15 +44,12 @@ export class SupportComponent implements OnInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getData();
-        this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
   }
 
   getData() {
-    // this.CompleteOrders = new Array<Ticket>();
-    // this.CurrentActiveOrders = new Array<Ticket>();
     this.ELEMENT_DATA = new Array<Ticket>();
     this.dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
     this.getTickets();
@@ -83,7 +72,7 @@ export class SupportComponent implements OnInit {
           item.MessageCount = 0;
           this.adminArea.getTicketMessages(item.Id).then(messages => {
             messages.forEach(message => {
-              if (!message.MerchantReaded) {
+              if (!message.SupportReaded) {
                 item.MessageCount += 1;
               }
             });
@@ -94,9 +83,6 @@ export class SupportComponent implements OnInit {
       this.ELEMENT_DATA = this.Tickets;
       this.dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
       setTimeout(() => {
-        this.sort.direction = 'desc';
-        this.sort.active = 'Id';
-        this.dataSource.sort = this.sort;
         this.applyFilter(this.Tab);
       });
     });
@@ -125,7 +111,7 @@ export class SupportComponent implements OnInit {
       });
       Ticket.TicketMessages = Messages;
       this.DetailTicket = Ticket;
-      this.app.navigate('/home/support/ticket/' + Ticket.Id);
+      this.app.navigate('/home/gateway/support/ticket/' + Ticket.Id);
     });
   }
 
@@ -177,6 +163,29 @@ export class SupportComponent implements OnInit {
 
   applyFilter(Filter: any) {
     Filter = Filter.replaceAll(' ', '');
+    switch (Filter) {
+      case 'InProgress' : {
+        this.processTicketSort.direction = 'desc';
+        this.processTicketSort.active = 'Id';
+        this.dataSource.sort = this.processTicketSort;
+        this.dataSource.paginator = this.processTicketPaginator;
+        break;
+      }
+      case 'AllRequests' : {
+        this.allTicketSort.direction = 'desc';
+        this.allTicketSort.active = 'Id';
+        this.dataSource.sort = this.allTicketSort;
+        this.dataSource.paginator = this.allTicketPaginator;
+        break;
+      }
+      case 'Complete' : {
+        this.completeTicketSort.direction = 'desc';
+        this.completeTicketSort.active = 'Id';
+        this.dataSource.sort = this.completeTicketSort;
+        this.dataSource.paginator = this.completeTicketPaginator;
+        break;
+      }
+    }
     if (Filter === 'AllRequests') {
       Filter = '';
     }
