@@ -202,6 +202,13 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
             });
             break;
           }
+          case 'INHERITED': {
+            newConfiguration['CloningConfigurationId'] = dialog.componentInstance.AdapterConfiguration.get('CloningConfigurationId').value;
+            this.observer.cloneInheritedAdapterConfiguration(newConfiguration).then(result => {
+              AdapterType.Configurations.push(result);
+            });
+            break;
+          }
           case 'FRONT': {
             this.observer.createBaseFrontAdapterConfiguration(newConfiguration).then(result => {
               AdapterType.Configurations.push(result);
@@ -346,13 +353,11 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       Name: Section.Name,
       LastModifyTimeStamp: Section.ModifyTimeStamp
     } as Section;
-    if (Section.JsonData) {
-      this.app.prettyJson(Section.JsonData).then(() => {
-        UpdateSection.JsonData = JSON.parse(Section.JsonData);
-      }).catch(error => {
-        this.app.say('warn', 'Json Data ' + error.name + ': ' + error.message, 30, null, null, 'OK');
-      });
-    }
+    this.app.prettyJson(Section.JsonData).then(() => {
+      UpdateSection.JsonData = JSON.parse(Section.JsonData);
+    }).catch(error => {
+      this.app.say('warn', 'Json Data ' + error.name + ': ' + error.message, 30, null, null, 'OK');
+    });
     if (Section.BuildRules) {
       this.app.prettyJson(Section.BuildRules).then(() => {
         UpdateSection.BuildRules = JSON.parse(Section.BuildRules);
@@ -368,6 +373,19 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     } else {
       this.updateSection(Section, UpdateSection);
     }
+  }
+
+  restoreSection(Section: Section) {
+    const UpdateSection = {
+      SectionId: Section.SectionId,
+      Inherited: Section.Inherited,
+      BuildTable: null,
+      BuildRules: null,
+      JsonData: null,
+      Name: Section.Name,
+      LastModifyTimeStamp: Section.ModifyTimeStamp
+    } as Section;
+    this.updateSection(Section, UpdateSection);
   }
 
   updateSection(Section: Section, UpdateSection: Section) {
@@ -413,10 +431,28 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
 
   showCompleteSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
     AdapterConfiguration['Code'] = Section.JsonData;
-    this.observer.getCompleteSection(Section.SectionId).then(result => {
-      Section['CompleteJsonData'] = JSON.stringify(result, null, 2);
+    this.observer.getLastModifySection(Section.SectionId).then(result => {
+      Section['CompleteJsonData'] = JSON.stringify(result.JsonConfiguration, null, 2);
       Section['BuildSetting'] = false;
+      Section['LastModifyData'] = result;
     });
+  }
+
+  acceptLAstModifyDate(Section: Section) {
+    if (Section['LastModifyData']) {
+      Section.JsonData = Section['CompleteJsonData'];
+      Section.ModifyTimeStamp = Section['LastModifyData'].ModifyTimeStamp;
+      Section.BuildTable = Section['LastModifyData'].BuildTable;
+      if (Section['LastModifyData'].BuildRules) {
+        Section.BuildRules = JSON.stringify(Section['LastModifyData'].BuildRules, null, 2);
+      } else {
+        Section.BuildRules = Section['LastModifyData'].BuildRules;
+      }
+
+      Section['CompleteJsonData'] = null;
+      Section['LastModifyData'] = null;
+      this.saveSection(Section);
+    }
   }
 
   typesUpdate() {
@@ -431,6 +467,32 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     this.typesDataSource = new MatTableDataSource<AdapterType>(this.observer.SYSTEM_TYPES_DATA);
     this.typesDataSource.paginator = this.typesPaginator;
   }
+
+  exportConfigurations() {
+    const dialog = this.app.dialogue('ExportProcesses', 'archive',
+      'Export Configurations', null, null, {Names: [], NoDef: true});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        let LastModifyTimeStamp = dialog.componentInstance.ExportProcesses.get('LastModifyTimeStamp').value;
+        if (LastModifyTimeStamp) {
+          const timeZone = -LastModifyTimeStamp.getTimezoneOffset() / 60;
+          LastModifyTimeStamp = new Date(LastModifyTimeStamp.getFullYear(), LastModifyTimeStamp.getMonth(), LastModifyTimeStamp.getDate(), timeZone).toJSON();
+        }
+        this.observer.ExportConfiguration(LastModifyTimeStamp);
+      }
+    });
+  }
+
+  uploadFile() {
+    document.getElementById('upload-file').click();
+  }
+
+  importConfigurations(event) {
+    this.observer.ImportConfiguration(event).then(() => {
+      this.getAdapterTypes();
+    });
+  }
+
 
   applyFilter(type: string, event: Event) {
     switch (type) {

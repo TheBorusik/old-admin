@@ -159,7 +159,7 @@
       {{ExportProcesses.get('LastModifyTimeStamp').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-checkbox class="checkbox" formControlName="OnlyDefault">Only Default Versions</mat-checkbox>
+  <mat-checkbox *ngIf="!additional['NoDef']" class="checkbox" formControlName="OnlyDefault">Only Default Versions</mat-checkbox>
   <div class="form-action">
     <span style="opacity: 0.5;">{{subtitle}}</span>
     <span class="delimiter"></span>
@@ -1528,9 +1528,10 @@
       <mat-option value="FRONT">FRONT</mat-option>
       <mat-option value="BACK">BACK</mat-option>
       <mat-option value="CLONE">CLONE</mat-option>
+      <mat-option value="INHERITED">CLONE INHERITED</mat-option>
     </mat-select>
   </mat-form-field>
-  <mat-form-field (click)="validation()" *ngIf="AdapterConfiguration.get('Base').value === 'CLONE'"
+  <mat-form-field (click)="validation()" *ngIf="AdapterConfiguration.get('Base').value === 'CLONE' || AdapterConfiguration.get('Base').value === 'INHERITED'"
                   appearance="standard" class="field"
                   color="accent">
     <mat-label>Cloning Configuration ID</mat-label>

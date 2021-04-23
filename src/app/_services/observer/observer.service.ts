@@ -216,6 +216,17 @@ export class ObserverService {
     });
   }
 
+  // Клонировать наследие конфигурации
+  cloneInheritedAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('CloneInheritedAdapterConfiguration', 'Config.AdapterConfiguration.CloneInherited', AdapterConfigurations).then(result => {
+        resolve(result.ConfigurationInfo);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // Обновить конфигурацию адаптера
   updateAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
     return new Promise<any>((resolve, reject) => {
@@ -283,10 +294,10 @@ export class ObserverService {
   }
 
   // Получить скомпелированную секцию
-  getCompleteSection(SectionId: string): Promise<any> {
+  getLastModifySection(SectionId: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('GetAdapterConfiguration', 'Config.GetCompletedSectionData', {SectionId}).then(result => {
-        resolve(result.JsonConfiguration);
+        resolve(result);
       }).catch(error => {
         reject(error);
       });
@@ -314,6 +325,83 @@ export class ObserverService {
       });
     });
   }
+
+  // Экспортировать конфигурации
+  ExportConfiguration(LastModifyTimeStamp?: string) {
+    const ExportConfiguration = new Request();
+    ExportConfiguration.CorrelationId = 'ExportConfiguration_' + ((Math.random() * (999)).toString());
+    ExportConfiguration.Payload.Type = 'Config.Export';
+    ExportConfiguration.Payload.Payload = {
+      LastModifyTimeStamp: LastModifyTimeStamp ? LastModifyTimeStamp : null
+    };
+    this.ws.sendMessage(ExportConfiguration, true);
+    const sub = this.ws.message.subscribe(result => {
+      if (result.CorrelationId === ExportConfiguration.CorrelationId) {
+        if (result.Type === 'Response') {
+          const {Payload: {Result, ResultCode}} = result;
+          if (ResultCode === 'Success') {
+            const Mime = 'application/octet-stream';
+            const a = document.createElement('a');
+            a.href = 'data:' + Mime + ';base64,' + Result['B64Data'];
+            a.download = 'Export Adapter Config from ' + new Date(result.TimeStamp).toLocaleString() + '.cpf';
+            a.click();
+          }
+        }
+        sub.unsubscribe();
+      }
+    });
+  }
+
+  // Импортировать процессы
+  ImportConfiguration(event, IgnoreTimeStamp?: boolean): Promise<string> {
+    return new Promise<string>((resolve) => {
+      this.app.onFileHandler('browse', event).then(fileList => {
+        const ImportConfiguration = new Request();
+        ImportConfiguration.CorrelationId = 'ImportConfiguration_' + ((Math.random() * (999)).toString());
+        ImportConfiguration.Payload.Type = 'Config.Import';
+        ImportConfiguration.Payload.Payload = {
+          B64Data: fileList[0]['Body'],
+          IgnoreTimeStamp
+        };
+        this.ws.sendMessage(ImportConfiguration, true);
+        const sub = this.ws.message.subscribe(result => {
+          if (result.CorrelationId === ImportConfiguration.CorrelationId) {
+            if (result.Type === 'Response') {
+              const {Payload: {ResultCode}} = result;
+              if (ResultCode === 'Success') {
+                resolve(ResultCode);
+              }
+            } else {
+              // TODO: If error show dialog Ignore TimeStamp?
+              // this.ImportProcesses(event, true);
+            }
+            sub.unsubscribe();
+          }
+        });
+      });
+    });
+  }
+
+  // // Config.Export
+  //     public class ExportCommand : IHaveResult<ExportResult>
+  //     {
+  //         public DateTime? LastModifyTimeStamp { get; set; }
+  //     }
+  //     public class ExportResult : ICommandResult
+  //     {
+  //         public string B64Data { get; set; }
+  //     }
+  //
+  //     // Config.Import
+  //     public class ImportCommand : IHaveResult<ImportResult>
+  //     {
+  //         [Required]
+  //         public string B64Data { get; set; }
+  //         public bool IgnoreTimeStamp { get; set; }
+  //     }
+  //     public class ImportResult : ICommandResult
+  //     {
+  //     }
 
   // endregion
 

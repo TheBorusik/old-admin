@@ -163,6 +163,22 @@
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>add_box</mat-icon>
           </button>
+          <button (click)="exportConfigurations()" [disabled]="message === 'Getting Adapter Types...'"
+                  mat-button
+                  matTooltip="Export Processes"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>archive</mat-icon>
+          </button>
+          <div class="upload-file">
+            <button (click)="uploadFile()" [disabled]="message === 'Getting Adapter Types...'"
+                    mat-button
+                    matTooltip="Import Processes"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>unarchive</mat-icon>
+            </button>
+            <input (change)="importConfigurations($event)"
+                   accept=".cpf" hidden="hidden" id="upload-file" type="file"/>
+          </div>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
         </div>
@@ -242,13 +258,12 @@
                   </mat-slide-toggle>
                 </section>
                 <div class="adapter-config-action">
-                  <button (click)="getConfiguration(config)"
-                          [disabled]="config['ConfigSections']"
+                  <button (click)="!config['ConfigSections']? getConfiguration(config):config['ConfigSections'] = null "
                           mat-icon-button
                           matTooltip="Configure"
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after">
-                    <mat-icon>plumbing</mat-icon>
+                    <mat-icon>{{config['ConfigSections'] ? 'keyboard_arrow_up' : 'plumbing'}}</mat-icon>
                   </button>
                   <button
                     (click)="config['CompleteData']? config['CompleteData'] = null : showCompleteConfiguration(config)"
@@ -336,7 +351,7 @@
                             matTooltipPosition="above">{{config['SelectedSection']['Inherited']}}</span>
                     </div>
                     <div class="script-action">
-                      <button *ngIf="!AutoUpdateSection" mat-icon-button
+                      <button *ngIf="!AutoUpdateSection && !config['SelectedSection']['CompleteJsonData']" mat-icon-button
                               (click)="saveSection(config['SelectedSection'])"
                               [disabled]="config['SelectedSection']['CompleteJsonData']">
                         <mat-icon
@@ -344,6 +359,15 @@
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after">
                           save
+                        </mat-icon>
+                      </button>
+                      <button *ngIf="config['SelectedSection']['CompleteJsonData']" mat-icon-button
+                              (click)="acceptLAstModifyDate(config['SelectedSection'])">
+                        <mat-icon
+                          matTooltip="Accept Modify Data"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="after">
+                          task_alt
                         </mat-icon>
                       </button>
                       <!--                      <button mat-icon-button>-->
@@ -385,6 +409,16 @@
                         </mat-icon>
                       </button>
                       <span class="delimiter"></span>
+                      <button *ngIf="!AutoUpdateSection" mat-icon-button color="warn"
+                              (click)="restoreSection(config['SelectedSection'])"
+                              [disabled]="config['SelectedSection']['CompleteJsonData']">
+                        <mat-icon
+                          matTooltip="Restore Section"
+                          matTooltipClass="full-content-tooltip warn-tooltip"
+                          matTooltipPosition="before">
+                          settings_backup_restore
+                        </mat-icon>
+                      </button>
                       <button (click)="deleteSection(config, config['SelectedSection'])" color="warn"
                               mat-icon-button>
                         <mat-icon

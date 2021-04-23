@@ -494,9 +494,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'AdapterConfiguration': {
         if (!this.AdapterConfiguration.invalid) {
-          if (this.AdapterTypeCondition && this.AdapterConfiguration.get('Host').value.length <= 0) {
-            this.AdapterConfiguration.get('Host').setErrors({'invalid': 'Field is required'});
-          } else if (this.AdapterConfiguration.get('Base').value === 'CLONE' && this.AdapterConfiguration.get('CloningConfigurationId').value.length <= 0) {
+          // if (this.AdapterTypeCondition && this.AdapterConfiguration.get('Host').value.length <= 0) {
+          //   this.AdapterConfiguration.get('Host').setErrors({'invalid': 'Field is required'});
+          // } else
+          if (this.AdapterConfiguration.get('Base').value === 'CLONE' && this.AdapterConfiguration.get('CloningConfigurationId').value.length <= 0) {
             this.AdapterConfiguration.get('CloningConfigurationId').setErrors({'invalid': 'Field is required'});
           } else {
             this.Submit = true;
