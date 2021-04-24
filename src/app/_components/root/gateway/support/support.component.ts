@@ -148,7 +148,6 @@ export class SupportComponent implements OnInit {
   }
 
   applyFilter(Filter: any) {
-    console.log(this.pageIndex);
     Filter = Filter.replaceAll(' ', '');
     if (Filter === 'AllRequests') {
       Filter = '';
