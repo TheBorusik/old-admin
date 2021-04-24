@@ -183,8 +183,8 @@ export class ConfiguratorComponent implements OnInit {
                 '+S6gX3MjYmEPC939Q8=').then(process => {
                 newVersion['ProcessConfig'] = process['ProcessConfig'];
                 newVersion['LastModifyTimeStamp'] = newVersion['ModifyTimeStamp'];
-                console.log(newVersion);
-                console.log(process);
+                // console.log(newVersion);
+                // console.log(process);
                 this.wfm.storeProcessVersion(newVersion as unknown as Process).then().catch();
               });
               this.dataUpdate();
@@ -316,7 +316,7 @@ export class ConfiguratorComponent implements OnInit {
   }
 
   exportProcesses(Names?: string[]) {
-    console.log(Names);
+    // console.log(Names);
     const dialog = this.app.dialogue('ExportProcesses', this.Names.length > 0 ? 'library_add_check' : 'archive',
       this.Names.length > 0 ? 'Export Selected Processes' : 'Export Processes', null, null, {Names});
     dialog.afterClosed().subscribe(() => {

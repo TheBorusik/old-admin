@@ -823,8 +823,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         this.ValidChargebacks.push(item);
         const ViewItem = Object.assign({}, item);
-        console.log(item);
-        console.log(ViewItem);
+        // console.log(item);
+        // console.log(ViewItem);
         ViewItem['Index'] = Chargeback.Index;
         ViewItem.Amount = ViewItem.Amount / 100;
         ViewItem.CreationDate = new Date(ViewItem.CreationDate).toLocaleString();
@@ -832,11 +832,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         ViewItem.Deadline = new Date(ViewItem.Deadline).toLocaleString();
         this.chargebackDataSource.data.push(ViewItem); // = new MatTableDataSource<Chargeback>();
         this.chargebackDataSource.sort = this.chargebackSort;
-        console.log(this.ValidChargebacks);
+        // console.log(this.ValidChargebacks);
       }
     }).catch(err => {
       this.app.say('warn', 'Validation error.');
-      console.log(err);
+      // console.log(err);
     });
   }
 

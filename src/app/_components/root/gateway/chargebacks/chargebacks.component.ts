@@ -92,7 +92,7 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
   }
 
   validateChargeback(Chargeback: Chargeback) {
-    console.log(Chargeback);
+    // console.log(Chargeback);
     // ChargeBacks.Validate
   }
 
