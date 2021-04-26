@@ -355,24 +355,24 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     } as Section;
     this.app.prettyJson(Section.JsonData).then(() => {
       UpdateSection.JsonData = JSON.parse(Section.JsonData);
+      if (Section.BuildRules) {
+        this.app.prettyJson(Section.BuildRules).then(() => {
+          UpdateSection.BuildRules = JSON.parse(Section.BuildRules);
+          if (!Section.BuildTable) {
+            this.app.say('warn', 'Build Table can not be null', 30, null, null, 'OK');
+          } else {
+            UpdateSection.BuildTable = Section.BuildTable;
+            this.updateSection(Section, UpdateSection);
+          }
+        }).catch(error => {
+          this.app.say('warn', 'Build Rules ' + error.name + ': ' + error.message, 30, null, null, 'OK');
+        });
+      } else {
+        this.updateSection(Section, UpdateSection);
+      }
     }).catch(error => {
       this.app.say('warn', 'Json Data ' + error.name + ': ' + error.message, 30, null, null, 'OK');
     });
-    if (Section.BuildRules) {
-      this.app.prettyJson(Section.BuildRules).then(() => {
-        UpdateSection.BuildRules = JSON.parse(Section.BuildRules);
-        if (!Section.BuildTable) {
-          this.app.say('warn', 'Build Table can not be null', 30, null, null, 'OK');
-        } else {
-          UpdateSection.BuildTable = Section.BuildTable;
-          this.updateSection(Section, UpdateSection);
-        }
-      }).catch(error => {
-        this.app.say('warn', 'Build Rules ' + error.name + ': ' + error.message, 30, null, null, 'OK');
-      });
-    } else {
-      this.updateSection(Section, UpdateSection);
-    }
   }
 
   restoreSection(Section: Section) {
