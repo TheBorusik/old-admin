@@ -732,26 +732,29 @@ export class WfmService {
   ImportProcesses(event, IgnoreTimeStamp?: boolean): Promise<string> {
     return new Promise<string>((resolve) => {
       this.app.onFileHandler('browse', event).then(fileList => {
-        const ImportProcesses = new Request();
-        ImportProcesses.CorrelationId = 'ImportProcesses_' + ((Math.random() * (999)).toString());
-        ImportProcesses.Payload.Type = 'WFM.ImportProcesses';
-        ImportProcesses.Payload.Payload = {
-          B64Data: fileList[0]['Body'],
+        const B64Data = fileList[0]['Body'];
+        this.ws.Command('ImportProcesses', 'WFM.ImportProcesses', {
+          B64Data,
           IgnoreTimeStamp
-        };
-        this.ws.sendMessage(ImportProcesses, true);
-        const sub = this.ws.message.subscribe(result => {
-          if (result.CorrelationId === ImportProcesses.CorrelationId) {
-            if (result.Type === 'Response') {
-              const {Payload: {ResultCode}} = result;
-              if (ResultCode === 'Success') {
-                resolve(ResultCode);
+        }).then(() => {
+          resolve('Success');
+          this.app.say('accent', 'Import Success');
+        }).catch(result => {
+          if (result === 'InvalidExportDate') {
+            this.app.say();
+            const dialog = this.app.dialogue('SubmitWarn', 'query_builder',
+              'Invalid export date, there are changes in the processes. Ignore time stamp and accept file?', null, null, {Submit: 'Ignore & Accept'});
+            dialog.afterClosed().subscribe(() => {
+              if (dialog.componentInstance.Submit) {
+                this.ws.Command('ImportProcesses', 'WFM.ImportProcesses', {
+                  B64Data,
+                  IgnoreTimeStamp: true
+                }).then(() => {
+                  resolve('Success');
+                  this.app.say('accent', 'Import Success');
+                });
               }
-            } else {
-              // TODO: If error show dialog Ignore TimeStamp?
-              // this.ImportProcesses(event, true);
-            }
-            sub.unsubscribe();
+            });
           }
         });
       });
@@ -808,50 +811,24 @@ export class WfmService {
 
   // Проверка скрипта
   validateScript(ScriptType: string, Text: string) {
-    const ValidateScript = new Request();
-    ValidateScript.CorrelationId = 'ValidateWfmProcessScript_' + ((Math.random() * (999)).toString());
-    ValidateScript.Payload.Type = 'WFM.ValidateScript';
-    ValidateScript.Payload.Payload = {
+    this.ws.Command('ValidateWfmProcessScript', 'WFM.ValidateScript', {
       ScriptType, Text
-    };
-    this.ws.sendMessage(ValidateScript, true);
-    const sub = this.ws.message.subscribe(result => {
-      if (result.CorrelationId === ValidateScript.CorrelationId) {
-        if (result.Type === 'Response') {
-          const {Payload: {ResultCode}} = result;
-          if (ResultCode === 'Success') {
-            this.app.say('accent', ScriptType + ' ' + ResultCode);
-          }
-        }
-        sub.unsubscribe();
-      }
+    }).then(() => {
+      this.app.say('accent', ScriptType + ' Success');
     });
   }
 
   // Проверка процесса
   validateProcess(Process: Process) {
-    const validateProcess = new Request();
-    validateProcess.CorrelationId = 'ValidateWfmProcess_' + ((Math.random() * (999)).toString());
-    validateProcess.Payload.Type = 'WFM.ValidateProcess';
-    validateProcess.Payload.Payload = {
+    this.ws.Command('ValidateWfmProcess', 'WFM.ValidateProcess', {
       Name: Process.Name,
       Version: Process.Version,
       MaxPriority: Process.MaxPriority,
       Enable: Process.Enable,
       ProcessConfig: Process.ProcessConfig,
       LastModifyTimeStamp: Process.ModifyTimeStamp
-    };
-    this.ws.sendMessage(validateProcess, true);
-    const sub = this.ws.message.subscribe(result => {
-      if (result.CorrelationId === validateProcess.CorrelationId) {
-        if (result.Type === 'Response') {
-          const {Payload: {ResultCode}} = result;
-          if (ResultCode === 'Success') {
-            this.app.say('accent', Process.Name + ' ' + ResultCode);
-          }
-        }
-        sub.unsubscribe();
-      }
+    }).then(() => {
+      this.app.say('accent', Process.Name + ' Success');
     });
   }
 
