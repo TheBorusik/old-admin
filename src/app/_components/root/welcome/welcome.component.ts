@@ -11,7 +11,7 @@ export class WelcomeComponent implements OnInit {
 
   files: any;
   SendUrl: string = 'http://localhost/files/2b24be749d0e41c38b76494f273296e8';
-  GetUrl: string = 'http://localhost/files/1031f49880b24eea9a834f63203ae9c2';
+  GetUrl: string = '/files/e132288c7ca6400f841e792cf3e1b278';
   SendResult: any;
   GetResult: any;
 
@@ -53,8 +53,8 @@ export class WelcomeComponent implements OnInit {
   getFile() {
     const sub = this.http.get(this.GetUrl).subscribe({
       next: data => {
-        this.GetResult = JSON.stringify(data, null, 2);
-        this.app.log('Warn', 'Get file result: ', this.GetResult);
+        // this.GetResult = JSON.stringify(data, null, 2);
+        this.app.log('Warn', 'Get file result: ', data);
         sub.unsubscribe();
       },
       error: error => {
