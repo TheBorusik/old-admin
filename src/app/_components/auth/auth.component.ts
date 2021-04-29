@@ -31,7 +31,7 @@ export class AuthComponent implements OnInit {
 
   login() {
     if (!this.AuthForm.invalid) {
-      this.ws.auth(this.AuthForm.get('Login').value, this.AuthForm.get('Password').value);
+      this.ws.login(this.AuthForm.get('Login').value, this.AuthForm.get('Password').value);
     }
   }
 }

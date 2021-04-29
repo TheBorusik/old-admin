@@ -25,6 +25,7 @@
     "@materia-ui/ngx-monaco-editor": "^5.0.0",
     "codemirror": "^5.59.2",
     "file-saver": "^2.0.5",
+    "hmacsha1": "^1.0.0",
     "monaco-editor": "^0.22.3",
     "rxjs": "~6.6.3",
     "tslib": "^2.1.0",

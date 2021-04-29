@@ -4,6 +4,8 @@ import {distinctUntilChanged, share, takeWhile} from 'rxjs/operators';
 import {interval, Observable, Observer, Subject, SubscriptionLike} from 'rxjs';
 import {AppService} from '../app/app.service';
 
+import hmac_sha1 from 'hmacsha1';
+
 export enum MessageTypes {
   Login = 'Login',
   Auth = 'Auth',
@@ -227,18 +229,19 @@ export class WebSocketService {
 
   generateCorrelationId = (type: string): string => `${type}_${(Math.random() * (999)).toString()}`;
 
-  auth(login: string, password: string) {
+  login(login: string, password: string) {
     if (!this.isConnected) {
       this.start();
     }
     this.app.generateRSAKey().then(key => {
+      const hash = hmac_sha1(password, this.app.DeviceId);
       const authMessage = {} as Payload;
-      authMessage.CorrelationId = 'Auth_' + ((Math.random() * (999)).toString());
+      authMessage.CorrelationId = 'Login_' + ((Math.random() * (999)).toString());
       authMessage.TimeStamp = new Date().toJSON();
-      authMessage.Type = MessageTypes.Auth;
+      authMessage.Type = MessageTypes.Login;
       authMessage.Payload = {
         Login: login,
-        Password: this.app.b64EncodeUnicode(password),
+        Password: hash,
         DeviceId: this.app.DeviceId,
         Encrypted: this.app.settings.encrypted,
         PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
@@ -249,7 +252,6 @@ export class WebSocketService {
             this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
               MessageKeyCount: 0
             }));
-            // this.app.setStorage('MessageKeyCount', 0);
             this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
               this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
             });
@@ -262,9 +264,6 @@ export class WebSocketService {
                 TokenId: data.Payload.TokenId,
                 HOTP: this.app.HOTPKey
               }));
-              // this.app.setStorage('Login', login);
-              // this.app.setStorage('TokenId', data.Payload.TokenId);
-              // this.app.setStorage('HOTP', this.app.HOTPKey);
               this.app.Authorized = true;
               setTimeout(() => {
                 this.app.navigate('/home');
