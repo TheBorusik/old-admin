@@ -264,6 +264,7 @@ export class WebSocketService {
                 TokenId: data.Payload.TokenId,
                 HOTP: this.app.HOTPKey
               }));
+              document.cookie = 'FileAccessCookie' + "=" + (data.Payload.FileAccessCookie || "") + "; path=/";
               this.app.Authorized = true;
               setTimeout(() => {
                 this.app.navigate('/home');
@@ -302,7 +303,6 @@ export class WebSocketService {
                 this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
                   MessageKeyCount: 0
                 }));
-                // this.app.setStorage('MessageKeyCount', 0);
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
                   this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
                 });
@@ -314,8 +314,7 @@ export class WebSocketService {
                     TokenId: data.Payload.TokenId,
                     HOTP: this.app.HOTPKey
                   }));
-                  // this.app.setStorage('TokenId', data.Payload.TokenId);
-                  // this.app.setStorage('HOTP', this.app.HOTPKey);
+                  document.cookie = 'FileAccessCookie' + "=" + (data.Payload.FileAccessCookie || "") + "; path=/";
                   this.app.Authorized = true;
                 });
                 this.webChecked();
