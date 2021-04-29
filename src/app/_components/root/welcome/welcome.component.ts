@@ -51,17 +51,21 @@ export class WelcomeComponent implements OnInit {
   }
 
   getFile() {
-    const sub = this.http.get(this.GetUrl).subscribe({
-      next: data => {
-        // this.GetResult = JSON.stringify(data, null, 2);
-        this.app.log('Warn', 'Get file result: ', data);
-        sub.unsubscribe();
-      },
-      error: error => {
-        this.GetResult = error.message;
-        console.error('There was an error!', error);
-      }
-    });
+    const link = document.createElement('a');
+    link.href = this.GetUrl;
+    link.target = "_blank";
+    link.click();
+    // const sub = this.http.get(this.GetUrl).subscribe({
+    //   next: data => {
+    //     // this.GetResult = JSON.stringify(data, null, 2);
+    //     this.app.log('Warn', 'Get file result: ', data);
+    //     sub.unsubscribe();
+    //   },
+    //   error: error => {
+    //     this.GetResult = error.message;
+    //     console.error('There was an error!', error);
+    //   }
+    // });
   }
 
 }
