@@ -122,8 +122,10 @@ export class SupportComponent implements OnInit {
         Ticket.Updated = new Date(result.Created).toLocaleString();
         this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
           Ticket.MessageCount = null;
-          const wrapper = document.getElementById('wrapper');
-          wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
+          setTimeout(() => {
+            const wrapper = document.getElementById('wrapper');
+            wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
+          }, 1000);
         });
         if (input) {
           input.value = '';
@@ -181,8 +183,10 @@ export class SupportComponent implements OnInit {
           Ticket.Updated = new Date(result.Created).toLocaleString();
           this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
             Ticket.MessageCount = null;
-            const wrapper = document.getElementById('wrapper');
-            wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
+            setTimeout(() => {
+              const wrapper = document.getElementById('wrapper');
+              wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
+            }, 1000);
           });
           if (input) {
             input.value = '';

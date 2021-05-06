@@ -21,8 +21,11 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   ngAfterViewInit() {
-    const wrapper = document.getElementById('wrapper');
-    wrapper.scrollTop = wrapper.scrollHeight;
+    setTimeout(() => {
+      const wrapper = document.getElementById('wrapper');
+      wrapper.scrollTop = wrapper.scrollHeight;
+    }, 1000);
+
     this.getMessagesInterval = setInterval(() => {
       this.getMessages();
     }, 5000);
