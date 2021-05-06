@@ -80,8 +80,8 @@
         </mat-card-header>
         <div id="wrapper" class="ticket-chat">
           <p class="message" *ngFor="let message of support.DetailTicket.TicketMessages"
-             [class.from]="message.From === 'Merchant'"
-             [class.to]="message.From !== 'Merchant' && message.From !== 'DateTime'">
+             [class.from]="message.From === 'Support'"
+             [class.to]="message.From !== 'Support' && message.From !== 'DateTime'">
             {{message.Text}}
             <span class="fileLink" *ngFor="let file of message.Files"
                   (click)="adminArea.getFile(file.FileLink)">
