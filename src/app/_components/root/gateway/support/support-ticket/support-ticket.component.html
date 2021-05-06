@@ -85,10 +85,10 @@
             {{message.Text}}
             <span class="fileLink" *ngFor="let file of message.Files"
                   (click)="adminArea.getFile(file.FileLink)">
-              <span *ngIf="file.FileType !== 'png' && file.FileType !== 'jpg' && file.FileType !== 'jpeg' && file.FileType !== 'gif'">
+              <span *ngIf="file.FileType !== 'svg' && file.FileType !== 'png' && file.FileType !== 'jpg' && file.FileType !== 'jpeg' && file.FileType !== 'gif'">
                 {{file.FileName}}
               </span>
-              <img width="100%" *ngIf="file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'" src="{{file.FileLink}}" alt="{{file.FileName}}">
+              <img width="100%" *ngIf="file.FileType === 'svg' || file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'" src="{{file.FileLink}}" alt="{{file.FileName}}">
             </span>
             <span class="date-time">{{message['Time']}}</span>
           </p>
