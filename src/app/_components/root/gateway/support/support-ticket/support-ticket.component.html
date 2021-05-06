@@ -103,7 +103,7 @@
             <mat-menu #menu="matMenu">
               <ng-template matMenuContent let-item="item">
                 <button mat-menu-item (click)="support.unreadMessage(item)">
-                  <mat-icon color="accent">mark_chat_unread</mat-icon>
+                  <mat-icon color="accent">{{item.SupportReaded? 'mark_chat_unread' : 'mark_chat_read'}}</mat-icon>
                   {{item.SupportReaded? 'Mark unread':'Mark read'}}
                 </button>
                 <button mat-menu-item (click)="support.deleteMessage(support.DetailTicket, item.Id)">
