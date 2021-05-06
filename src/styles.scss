@@ -1739,6 +1739,7 @@ $BroAdmin-dark: mat-dark-theme((
                 margin: 5px 20px;
                 padding: 5px;
                 user-select: text;
+                word-break: break-all;
                 font-size: 12px;
                 line-height: 16px;
                 opacity: 0.3;
@@ -1821,6 +1822,19 @@ $BroAdmin-dark: mat-dark-theme((
                   clip-path: polygon(100% 0, 0 0, 100% 100%, 0 100%, 0 0);
                 }
               }
+
+              .message-active {
+                transition: 0.5s;
+                box-shadow: 0 0 20px $primary;
+              }
+
+              .message.to.unread-message {
+                border-right: 3px solid $accent;
+              }
+
+              .message.from.unread-message {
+                border-left: 3px solid if($is-dark-theme, $text, $background);
+              }
             }
 
             .ticket-chat-action {
@@ -1860,8 +1874,7 @@ $BroAdmin-dark: mat-dark-theme((
 
           .badge {
             @include FlexBox(row, center, center, nowrap);
-            width: 18px;
-            height: 18px;
+            width: 10px;
             background: $info;
             color: if($is-dark-theme, $text, $background);
             border-radius: 50%

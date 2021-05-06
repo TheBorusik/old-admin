@@ -19,12 +19,11 @@
         <div class="table-wrapper">
           <table [dataSource]="dataSource" mat-table #processTicketSort="matSort" matSort multiTemplateDataRows>
             <!-- Badge Column -->
-            <ng-container matColumnDef="MessageCount">
+            <ng-container matColumnDef="UnreadedCount">
               <th *matHeaderCellDef mat-header-cell mat-sort-header><mat-icon style="height: 16px; width: 16px; font-size: 16px; text-align: center">mark_chat_unread</mat-icon></th>
               <td *matCellDef="let element" mat-cell style="width: 30px; text-align: center">
-                <div *ngIf="element['MessageCount']" class="badge">
-                  {{element['MessageCount']}}
-                </div>
+                <div *ngIf="element['UnreadedCount']" class="badge"
+                     matBadge="{{element['UnreadedCount']}}" matBadgeColor="accent"></div>
               </td>
             </ng-container>
             <!-- Id Column -->
@@ -95,11 +94,11 @@
         <div class="table-wrapper">
           <table [dataSource]="dataSource" mat-table #completeTicketSort="matSort" matSort multiTemplateDataRows>
             <!-- Badge Column -->
-            <ng-container matColumnDef="MessageCount">
+            <ng-container matColumnDef="UnreadedCount">
               <th *matHeaderCellDef mat-header-cell mat-sort-header><mat-icon style="height: 16px; width: 16px; font-size: 16px; text-align: center">mark_chat_unread</mat-icon></th>
               <td *matCellDef="let element" mat-cell style="width: 30px; text-align: center">
-                <div *ngIf="element['MessageCount']" class="badge">
-                  {{element['MessageCount']}}
+                <div *ngIf="element['UnreadedCount']" class="badge" matBadge="{{element['UnreadedCount']}}">
+                  <!--                  {{element['UnreadedCount']}}-->
                 </div>
               </td>
             </ng-container>
@@ -171,11 +170,11 @@
         <div class="table-wrapper">
           <table [dataSource]="dataSource" mat-table #allTicketSort="matSort" matSort multiTemplateDataRows>
             <!-- Badge Column -->
-            <ng-container matColumnDef="MessageCount">
+            <ng-container matColumnDef="UnreadedCount">
               <th *matHeaderCellDef mat-header-cell mat-sort-header><mat-icon style="height: 16px; width: 16px; font-size: 16px; text-align: center">mark_chat_unread</mat-icon></th>
               <td *matCellDef="let element" mat-cell style="width: 30px; text-align: center">
-                <div *ngIf="element['MessageCount']" class="badge">
-                  {{element['MessageCount']}}
+                <div *ngIf="element['UnreadedCount']" class="badge" matBadge="{{element['UnreadedCount']}}">
+<!--                  {{element['UnreadedCount']}}-->
                 </div>
               </td>
             </ng-container>

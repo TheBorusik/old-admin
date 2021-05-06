@@ -228,7 +228,6 @@ export interface Chargeback {
 export interface Ticket {
   AuthId: number;
   Created: string;
-  HasMessages: boolean;
   Id: number;
   MercId: number;
   Reason: string;
@@ -236,7 +235,7 @@ export interface Ticket {
   Description: string;
   Updated: string;
   Website: string;
-  MessageCount?: number;
+  UnreadedCount: number;
   TicketMessages?: TicketMessage[];
 }
 
@@ -1927,6 +1926,20 @@ export class AdminAreaService {
         From: 'Support'
       }, true).then(result => {
         resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Отметить прочитанными сообщение по тикету
+  readTicketMessages(TicketMessageId: number): Promise<TicketMessage> {
+    return new Promise<TicketMessage>((resolve, reject) => {
+      this.ws.Command('ReadTicketMessages', 'AdminArea.Supports.TicketMessages.Read', {
+        TicketMessageId,
+        From: 'Support'
+      }, true).then(result => {
+        resolve(result.TicketMessage);
       }).catch(error => {
         reject(error);
       });

@@ -16,7 +16,7 @@ export class SupportComponent implements OnInit {
   Tab: string;
   Tickets: Ticket[] = [];
   ELEMENT_DATA: Ticket[] = [];
-  displayedColumns: string[] = ['MessageCount', 'Id', 'Website', 'MercId', 'Reason', 'Created', 'Status', 'Updated'];
+  displayedColumns: string[] = ['UnreadedCount', 'Id', 'Website', 'MercId', 'Reason', 'Created', 'Status', 'Updated'];
   dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
   DetailTicket: Ticket | null;
 
@@ -55,16 +55,11 @@ export class SupportComponent implements OnInit {
 
   getTickets() {
     this.adminArea.getAllTickets().then(result => {
-      result.forEach(item => {
-        if (item.HasMessages) {
-          item.MessageCount = 0;
-          this.adminArea.getTicketMessages(item.Id).then(messages => {
-            messages.forEach(message => {
-              if (!message.SupportReaded) {
-                item.MessageCount += 1;
-              }
-            });
-          });
+      result.sort((a, b) => {
+        if (a.Id > b.Id) {
+          return -1;
+        } else {
+          return 1;
         }
       });
       this.Tickets = result;
@@ -95,7 +90,7 @@ export class SupportComponent implements OnInit {
         Messages.push(item);
       });
       this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
-        Ticket.MessageCount = null;
+        Ticket.UnreadedCount = null;
       });
       Ticket.TicketMessages = Messages;
       this.DetailTicket = Ticket;
@@ -121,7 +116,7 @@ export class SupportComponent implements OnInit {
         Ticket.TicketMessages.push(result);
         Ticket.Updated = new Date(result.Created).toLocaleString();
         this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
-          Ticket.MessageCount = null;
+          Ticket.UnreadedCount = null;
           setTimeout(() => {
             const wrapper = document.getElementById('wrapper');
             wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
@@ -132,6 +127,22 @@ export class SupportComponent implements OnInit {
         }
       });
     }
+  }
+
+  unreadMessage(Message: TicketMessage) {
+    this.adminArea.readTicketMessages(Message.Id).then(result => {
+      Message.SupportReaded = result.SupportReaded;
+    });
+  }
+
+  deleteMessage(Ticket: Ticket, MessageId: number) {
+    this.adminArea.deleteTicketMessage(MessageId).then(() => {
+      Ticket.TicketMessages.forEach((message, i) => {
+        if (message.Id === MessageId) {
+          Ticket.TicketMessages.splice(i, 1);
+        }
+      });
+    });
   }
 
   getMessageTime(item: TicketMessage, localDate) {
@@ -165,7 +176,7 @@ export class SupportComponent implements OnInit {
           FileName: this.files[0].name,
           FileType: this.files[0].name.slice(this.files[0].name.indexOf('.') + 1),
           Description: null
-        }
+        };
         this.adminArea.attachTicketFiles(Ticket.Id, Message, [file]).then(result => {
           const currentDate = new Date(new Date(result.Created).getFullYear(), new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
           const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
@@ -182,7 +193,7 @@ export class SupportComponent implements OnInit {
           Ticket.TicketMessages.push(result);
           Ticket.Updated = new Date(result.Created).toLocaleString();
           this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
-            Ticket.MessageCount = null;
+            Ticket.UnreadedCount = null;
             setTimeout(() => {
               const wrapper = document.getElementById('wrapper');
               wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
@@ -208,7 +219,7 @@ export class SupportComponent implements OnInit {
     switch (Filter) {
       case 'InProgress' : {
         this.processTicketSort.direction = 'desc';
-        this.processTicketSort.active = 'Id';
+        this.processTicketSort.active = 'UnreadedCount';
         this.dataSource.sort = this.processTicketSort;
         this.processTicketPaginator.pageIndex = this.pageIndex;
         this.dataSource.paginator = this.processTicketPaginator;
@@ -216,7 +227,7 @@ export class SupportComponent implements OnInit {
       }
       case 'Complete' : {
         this.completeTicketSort.direction = 'desc';
-        this.completeTicketSort.active = 'Id';
+        this.completeTicketSort.active = 'UnreadedCount';
         this.dataSource.sort = this.completeTicketSort;
         this.completeTicketPaginator.pageIndex = this.pageIndex;
         this.dataSource.paginator = this.completeTicketPaginator;
@@ -225,7 +236,7 @@ export class SupportComponent implements OnInit {
       }
       default : {
         this.allTicketSort.direction = 'desc';
-        this.allTicketSort.active = 'Id';
+        this.allTicketSort.active = 'UnreadedCount';
         this.dataSource.sort = this.allTicketSort;
         this.allTicketPaginator.pageIndex = this.pageIndex;
         this.dataSource.paginator = this.allTicketPaginator;

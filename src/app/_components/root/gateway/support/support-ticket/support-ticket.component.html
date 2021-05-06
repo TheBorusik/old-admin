@@ -79,19 +79,41 @@
           <mat-card-subtitle>Messenger</mat-card-subtitle>
         </mat-card-header>
         <div id="wrapper" class="ticket-chat">
-          <p class="message" *ngFor="let message of support.DetailTicket.TicketMessages"
+          <p class="message" *ngFor="let message of support.DetailTicket.TicketMessages" id="{{message.Id}}"
+             [class.unread-message]="message.SupportReaded === false"
+             (contextmenu)="onRightClick($event, message)"
              [class.from]="message.From === 'Support'"
              [class.to]="message.From !== 'Support' && message.From !== 'DateTime'">
             {{message.Text}}
             <span class="fileLink" *ngFor="let file of message.Files"
                   (click)="adminArea.getFile(file.FileLink)">
-              <span *ngIf="file.FileType !== 'svg' && file.FileType !== 'png' && file.FileType !== 'jpg' && file.FileType !== 'jpeg' && file.FileType !== 'gif'">
+              <span
+                *ngIf="file.FileType !== 'svg' && file.FileType !== 'png' && file.FileType !== 'jpg' && file.FileType !== 'jpeg' && file.FileType !== 'gif'">
                 {{file.FileName}}
               </span>
-              <img width="100%" *ngIf="file.FileType === 'svg' || file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'" src="{{file.FileLink}}" alt="{{file.FileName}}">
+              <img width="100%"
+                   *ngIf="file.FileType === 'svg' || file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'"
+                   src="{{file.FileLink}}" alt="{{file.FileName}}">
             </span>
             <span class="date-time">{{message['Time']}}</span>
+            <span style="visibility: hidden; position: fixed;"
+                  [style.left]="menuTopLeftPosition.x"
+                  [style.top]="menuTopLeftPosition.y"
+                  [matMenuTriggerFor]="menu"></span>
+            <mat-menu #menu="matMenu">
+              <ng-template matMenuContent let-item="item">
+                <button mat-menu-item (click)="support.unreadMessage(item)">
+                  <mat-icon color="accent">mark_chat_unread</mat-icon>
+                  {{item.SupportReaded? 'Mark unread':'Mark read'}}
+                </button>
+                <button mat-menu-item (click)="support.deleteMessage(support.DetailTicket, item.Id)">
+                  <mat-icon color="warn">delete</mat-icon>Delete
+                </button>
+              </ng-template>
+            </mat-menu>
           </p>
+
+
           <span *ngIf="support.DetailTicket.TicketMessages.length <= 0"
                 style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
         </div>
