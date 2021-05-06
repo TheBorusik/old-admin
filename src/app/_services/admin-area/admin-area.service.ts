@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
+import {HttpClient} from '@angular/common/http';
 
 export interface SendCommandPayload {
   SessionFields: [{
@@ -246,8 +247,18 @@ export interface TicketMessage {
   From: string;
   Text: string;
   Created: string;
+  Files: File[];
   MerchantReaded: boolean;
   SupportReaded: boolean;
+}
+
+export interface File {
+  DateTime: string;
+  StoreId: string;
+  FileName: string;
+  FileType: string;
+  Description: string;
+  FileLink: string;
 }
 
 @Injectable({
@@ -263,7 +274,7 @@ export class AdminAreaService {
   public MerchantDetail: Merchant;
   public UserDetail: Auth;
 
-  constructor(private ws: WebSocketService, public app: AppService) {
+  constructor(private ws: WebSocketService, public app: AppService, private http: HttpClient) {
   }
 
   // region Merchants
@@ -1963,6 +1974,67 @@ export class AdminAreaService {
     });
   }
 
+  // Прикрепить файл к тикету
+  attachTicketFiles(TicketId: number, Text: string, Files: [{ StoreId: string, FileName: string, FileType: string, Description: string }]): Promise<TicketMessage> {
+    return new Promise<TicketMessage>((resolve, reject) => {
+      this.ws.Command('AttachTicketFiles', 'AdminArea.Supports.Tickets.Answer.AttachFiles', {
+        TicketId,
+        Text,
+        Files
+      }).then(result => {
+        resolve(result.TicketMessage);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+  // region Other
+
+  registerUploadFile(FileName): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('RegisterUploadFile', 'FileAccessServer.RegisterUploadFile', {FileName}).then(result => {
+        resolve(result.FileId);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  sendFile(FileId, AttachFiles): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      let files: FileList = AttachFiles;
+      const formData = new FormData();
+      for (let i = 0; i < files.length; i++) {
+        formData.append('file', files[i]);
+      }
+      const sub = this.http.post('/files/' + FileId, formData).subscribe({
+        next: data => {
+          console.log(data);
+          resolve(data);
+          // this.SendResult = JSON.stringify(data, null, 2);
+          // this.app.log('Warn', 'Send file result: ', this.SendResult);
+          sub.unsubscribe();
+        },
+        error: error => {
+          console.log(error);
+          reject(error);
+          // this.SendResult = error.message;
+          // console.error('There was an error!', error);
+        }
+      });
+    });
+
+  }
+
+  getFile(GetUrl) {
+    const link = document.createElement('a');
+    link.href = GetUrl;
+    link.target = '_blank';
+    link.click();
+  }
 
   // endregion
 }

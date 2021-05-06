@@ -64,6 +64,7 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   ngOnDestroy() {
+    this.support.files = null;
     clearInterval(this.getMessagesInterval);
   }
 }

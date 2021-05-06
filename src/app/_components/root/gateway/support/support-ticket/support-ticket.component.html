@@ -78,25 +78,44 @@
           <mat-card-title>Support</mat-card-title>
           <mat-card-subtitle>Messenger</mat-card-subtitle>
         </mat-card-header>
-        <!--        <img mat-card-image src="https://material.angular.io/assets/img/examples/shiba2.jpg" alt="Photo of a Shiba Inu">-->
         <div id="wrapper" class="ticket-chat">
           <p class="message" *ngFor="let message of support.DetailTicket.TicketMessages"
-             [class.from]="message.From === 'Support'" [class.to]="message.From !== 'Support' && message.From !== 'DateTime'">
+             [class.from]="message.From === 'Merchant'"
+             [class.to]="message.From !== 'Merchant' && message.From !== 'DateTime'">
             {{message.Text}}
+            <span class="fileLink" *ngFor="let file of message.Files"
+                  (click)="adminArea.getFile(file.FileLink)">
+              <span *ngIf="file.FileType !== 'png' && file.FileType !== 'jpg' && file.FileType !== 'jpeg' && file.FileType !== 'gif'">
+                {{file.FileName}}
+              </span>
+              <img width="100%" *ngIf="file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'" src="{{file.FileLink}}" alt="{{file.FileName}}">
+            </span>
             <span class="date-time">{{message['Time']}}</span>
           </p>
           <span *ngIf="support.DetailTicket.TicketMessages.length <= 0"
                 style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
         </div>
         <div class="ticket-chat-action">
-          <button mat-icon-button color="primary">
-            <mat-icon svgIcon="attach_file"></mat-icon>
-          </button>
-          <form style="width: 100%" (ngSubmit)="message.value.length > 0 ? support.createMessage(support.DetailTicket, message.value, message) : null">
-            <input matInput #message placeholder="Write a message…" autocomplete="off">
+
+          <form name="form">
+            <button mat-icon-button color="primary" (click)="fileInput.click()">
+              <mat-icon svgIcon="attach_file"></mat-icon>
+            </button>
+            <input hidden (change)="support.addFile($event)" #fileInput type="file" id="file">
           </form>
-          <button mat-icon-button color="accent" (click)="support.createMessage(support.DetailTicket, message.value, message)"
-                  [disabled]="message.value.length <= 0">
+
+          <form style="width: 100%"
+                (ngSubmit)="!support.files && message.value.length > 0 ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)">
+            <input matInput #message placeholder="Write a message…" autocomplete="off">
+
+            <span *ngIf="support.files" class="file">
+              {{support.files[0].name}}
+              <mat-icon (click)="support.files = null">clear</mat-icon>
+            </span>
+          </form>
+          <button mat-icon-button color="accent"
+                  (click)="!support.files ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)"
+                  [disabled]="!support.files && message.value.length <= 0">
             <mat-icon>send</mat-icon>
           </button>
         </div>

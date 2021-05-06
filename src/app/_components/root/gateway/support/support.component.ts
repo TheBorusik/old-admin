@@ -20,6 +20,8 @@ export class SupportComponent implements OnInit {
   dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
   DetailTicket: Ticket | null;
 
+  files: any;
+
   pageIndex: number = 0;
 
   constructor(public app: AppService, public adminArea: AdminAreaService) {
@@ -145,6 +147,53 @@ export class SupportComponent implements OnInit {
     }
     item['Time'] = Hours + ':' + Minutes;
     return item;
+  }
+
+  addFile(event) {
+    if (event.target.files.length > 0) {
+      this.files = event.target.files;
+    }
+  }
+
+  submitSendFile(Ticket: Ticket, Message: string, input?) {
+    this.adminArea.registerUploadFile(this.files[0].name).then(fileId => {
+      this.adminArea.sendFile(fileId, this.files).then(() => {
+        const file = {
+          StoreId: fileId,
+          FileName: this.files[0].name,
+          FileType: this.files[0].name.slice(this.files[0].name.indexOf('.') + 1),
+          Description: null
+        }
+        this.adminArea.attachTicketFiles(Ticket.Id, Message, [file]).then(result => {
+          const currentDate = new Date(new Date(result.Created).getFullYear(), new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
+          const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
+          result = this.getMessageTime(result, localDate);
+          const lastMessage = Ticket.TicketMessages ? Ticket.TicketMessages[Ticket.TicketMessages.length - 1] : null;
+          const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(), new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
+          if (currentDate !== date) {
+            const dateTime = {
+              Text: currentDate.slice(0, currentDate.length - 13),
+              From: 'DateTime'
+            } as TicketMessage;
+            Ticket.TicketMessages.push(dateTime);
+          }
+          Ticket.TicketMessages.push(result);
+          Ticket.Updated = new Date(result.Created).toLocaleString();
+          this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
+            Ticket.MessageCount = null;
+            const wrapper = document.getElementById('wrapper');
+            wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
+          });
+          if (input) {
+            input.value = '';
+          }
+          this.files = null;
+        });
+      }).catch(error => {
+        this.app.say('warn', 'Error: ' + error.message,
+          100, null, null, 'OK');
+      });
+    });
   }
 
   applyFilter(Filter: any) {
