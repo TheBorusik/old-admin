@@ -397,17 +397,31 @@ export class AppService implements OnDestroy {
   //   this.saveFile(file, fileName, 'test/json', '.json');
   // }
 
-  exportAsExcelFile(json: any[], excelFileName: string) {
+  exportAsExcelFile(json: any[], fileName: string) {
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
+    // const jsonData: XLSX.WorkSheet = XLSX.utils.sheet_to_json(worksheet);
     const workbook: XLSX.WorkBook = {Sheets: {'data': worksheet}, SheetNames: ['data']};
     const excelBuffer: any = XLSX.write(workbook, {bookType: 'xlsx', type: 'array'});
-    this.saveFile(excelBuffer, excelFileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8', '.xlsx');
+    this.saveFile(excelBuffer, fileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8', '.xlsx');
   }
 
-  exportAsCsvFile(json: any[], excelFileName: string) {
+  exportAsCsvFile(json: any[], fileName: string) {
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
-    const csvBook = XLSX.utils.sheet_to_csv(worksheet);
-    this.saveFile(csvBook, excelFileName, 'text/csv;charset=utf-8', '.csv');
+    const csvBook = XLSX.utils.sheet_to_csv(worksheet, {FS: ';'});
+    this.saveFile(csvBook, fileName, 'text/csv;charset=utf-8', '.csv');
+
+    // const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
+    // const workbook: XLSX.WorkBook = {Sheets: {'data': worksheet}, SheetNames: ['data']};
+    // const buffer: any = XLSX.write(workbook, {bookType: 'csv', type: 'array'});
+    // const csv = XLSX.utils.sheet_to_csv(worksheet, {FS: ';'});
+    // this.saveFile(csv, fileName, 'text/csv;charset=utf-8', '.csv');
+
+    // const wb = XLSX.utils.book_new()
+    // const ws = XLSX.utils.json_to_sheet(json)
+    // XLSX.utils.book_append_sheet(wb, ws, excelFileName);
+    // XLSX.utils.sheet_to_csv(ws, {FS: ';'});
+    //
+    // XLSX.writeFile(wb,  excelFileName + '.csv')
   }
 
   // endregion

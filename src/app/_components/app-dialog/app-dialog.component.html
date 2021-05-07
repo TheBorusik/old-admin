@@ -2181,7 +2181,7 @@
   <span class="delimiter"></span>
   <div class="form-action">
     <span style="opacity: 0.5;" *ngIf="ChargebackFile">{{ChargebackFile}}</span>
-    <button *ngIf="!ChargebackFile" disabled mat-button>Download Example</button>
+    <button *ngIf="!ChargebackFile" mat-button (click)="downloadChargebackExample()">Download Example</button>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
     <button (click)="exportInvalidChargebacks()"

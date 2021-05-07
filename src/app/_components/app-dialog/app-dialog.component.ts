@@ -12,6 +12,7 @@ import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
+import {HttpClient} from '@angular/common/http';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -864,6 +865,28 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       return 'You must enter a value';
     }
     return Filed.hasError('invalid') ? Filed.errors['invalid'] : '';
+  }
+
+  downloadChargebackExample() {
+    const chargebacks = [];
+    const ClaimType = ['Retrieval request', 'Chargeback', 'Pre-arbitration', 'Arbitration', 'Pre-compliance', 'Compliance'];
+    const Code = ['28', '30', '33', '34', '05', '21', 'Нарушение технологии совершения операции', 'Товар не получен', 'Фрод', '4853', '13.8'];
+    const Currency = ['RUB', 'USD', 'EUR'];
+    for (let i = 0; i < 15; i++) {
+      const chargeback = {
+        CaseId: (Math.floor(Math.random() * 10000)).toString(),
+        Amount: Number((Math.random() * (1000)).toFixed(2)),
+        ClaimType: ClaimType[Math.floor(Math.random() * ClaimType.length)],
+        Code: Code[Math.floor(Math.random() * Code.length)],
+        CreationDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString(),
+        Currency: Currency[Math.floor(Math.random() * Currency.length)],
+        Deadline: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString(),
+        TransactionDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 5).toLocaleString(),
+        TransactionId: 'String'
+      } as Chargeback;
+      chargebacks.push(chargeback);
+    }
+    this.app.exportAsCsvFile(chargebacks, 'ChargebacksExample');
   }
 
 }
