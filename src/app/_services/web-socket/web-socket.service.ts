@@ -8,7 +8,7 @@ import hmac_sha1 from 'hmacsha1';
 
 export enum MessageTypes {
   Login = 'Login',
-  Auth = 'Auth',
+  // Auth = 'Auth',
   AuthResult = 'AuthResult',
   ReAuth = 'ReAuth',
   ReAuthResult = 'ReAuthResult',
@@ -19,12 +19,21 @@ export enum MessageTypes {
   Error = 'Error',
   Ping = 'Ping',
   Pong = 'Pong',
-  // ChangePassword = 'ChangePassword',
+  ChangePassword = 'ChangePassword',
   RequireConfirm = 'RequireConfirm',
   ConfirmOperation = 'ConfirmOperation',
   CancelConfirmOperation = 'CancelConfirmOperation',
   RenewConfirmationCode = 'RenewConfirmationCode',
+  Subscribe = 'Subscribe',
+  Unsubscribe = 'Unsubscribe',
+  UnsubscribeAll = 'UnsubscribeAll',
 }
+
+export enum EventTypes {
+  NewTicketAnswerEvent = 'NewTicketAnswerEvent',
+  NewTicketQuestionEvent = 'NewTicketQuestionEvent',
+}
+
 
 export interface Payload {
   Type: MessageTypes;
@@ -53,8 +62,8 @@ export class Request {
 export class WebSocketService {
   websocket: WebSocketSubject<any>;
   webCheckInterval;
-  public message: Subject<any> = new Subject<any>();
-  public event: Subject<any> = new Subject<any>();
+  public messages: Subject<any> = new Subject<any>();
+  public events: Subject<any> = new Subject<any>();
   public isConnected: boolean;
 
   public status: Observable<boolean>;
@@ -85,7 +94,7 @@ export class WebSocketService {
     Command.Payload.Payload = Payload;
     this.sendMessage(Command, true, noLoader);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.message.subscribe(result => {
+      const sub = this.messages.subscribe(result => {
         if (result.CorrelationId === Command.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -133,289 +142,22 @@ export class WebSocketService {
           this.app.decryptAES(data.Payload, data.Nonce).then(result => {
             const response = JSON.parse(this.app.textDecode(new Uint8Array(result)));
             if (response.Type === MessageTypes.Event) {
-              this.event.next(response);
+              this.events.next(response);
             } else {
-              this.message.next(response);
+              this.messages.next(response);
             }
           });
         } else {
           const response = JSON.parse(this.app.b64DecodeUnicode(data.Payload));
           if (response.Type === MessageTypes.Event) {
-            this.event.next(response);
+            this.events.next(response);
           } else {
-            this.message.next(response);
+            this.messages.next(response);
           }
         }
       },
-      (error: Event) => this.message.error(error)
+      (error: Event) => this.messages.error(error)
     );
-  }
-
-  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
-    // data.CorrelationId = this.generateCorrelationId(data.Payload['Type'] ? data.Payload['Type'] : data.Type);
-    if (this.isConnected) {
-      let sendMessage;
-      data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
-      if (data.Type !== 'Auth') {
-        if (encrypted) {
-          this.app.getMessageKey(this.app.HOTPKey).then(messageKey => {
-            const nonce = window.crypto.getRandomValues(new Uint8Array(12));
-            const additional = {
-              MessageCode: messageKey,
-              MessageKeyCount: this.app.MessageKeyCount
-            };
-            this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
-              sendMessage = {
-                AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
-                Payload: this.app.arrayBufferToBase64(result),
-                Encrypted: encrypted,
-                Nonce: this.app.arrayBufferToBase64(nonce)
-              };
-              this.websocket.next(sendMessage);
-              if (data.Type !== 'Ping' && data.Type !== 'Pong') {
-                this.app.log('req', 'REQUEST:', data);
-              }
-              if (!noLoader) {
-                this.app.isLoaded = true;
-              }
-            });
-          });
-        } else {
-          this.app.getMessageKey(this.app.HOTPKey).then(messageKey => {
-            const additional = {
-              MessageCode: messageKey,
-              MessageKeyCount: this.app.MessageKeyCount
-            };
-            sendMessage = {
-              AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
-              Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
-            };
-            this.websocket.next(sendMessage);
-            if (data.Type !== 'Ping' && data.Type !== 'Pong') {
-              this.app.log('req', 'REQUEST:', data);
-            }
-          });
-        }
-      } else {
-        sendMessage = {
-          Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
-        };
-        this.websocket.next(sendMessage);
-        this.app.log('req', 'REQUEST:', data);
-      }
-    } else {
-      this.app.log('warn', 'REQUEST DON\'T SEND', data);
-      const webSocketError = {
-        CorrelationId: null,
-        Payload: {Code: 'REQUEST DON\'T SEND'},
-        Type: 'Error',
-        SessionInfo: null,
-        TimeStamp: null,
-      } as any;
-      this.message.next(webSocketError);
-    }
-  }
-
-  public stop(disconnect?: boolean): void {
-    if (disconnect) {
-      this.reconnectInterval = 0;
-      this.reconnectAttempts = 0;
-    }
-    if (this.websocket) {
-      this.message.complete();
-      this.websocket.unsubscribe();
-      this.websocket = null;
-      this.connection.next(false);
-    }
-  }
-
-  generateCorrelationId = (type: string): string => `${type}_${(Math.random() * (999)).toString()}`;
-
-  login(login: string, password: string) {
-    if (!this.isConnected) {
-      this.start();
-    }
-    this.app.generateRSAKey().then(key => {
-      const hash = hmac_sha1(password, this.app.DeviceId);
-      const authMessage = {} as Payload;
-      authMessage.CorrelationId = 'Login_' + ((Math.random() * (999)).toString());
-      authMessage.TimeStamp = new Date().toJSON();
-      authMessage.Type = MessageTypes.Login;
-      authMessage.Payload = {
-        Login: login,
-        Password: hash,
-        DeviceId: this.app.DeviceId,
-        Encrypted: this.app.settings.encrypted,
-        PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
-      };
-      const auth = this.message.subscribe(data => {
-        if (data.CorrelationId === authMessage.CorrelationId) {
-          if (data.Type === MessageTypes.AuthResult) {
-            this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
-              MessageKeyCount: 0
-            }));
-            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
-              this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
-            });
-            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
-              this.app.Login = login;
-              this.app.TokenId = data.Payload.TokenId;
-              this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-              this.app.setStorage('Admin', JSON.stringify({
-                Login: login,
-                TokenId: data.Payload.TokenId,
-                HOTP: this.app.HOTPKey
-              }));
-              document.cookie = 'FileAccessCookie' + "=" + (data.Payload.FileAccessCookie || "") + "; path=/";
-              this.app.Authorized = true;
-              setTimeout(() => {
-                this.app.navigate('/home');
-              }, 100);
-            });
-          }
-          auth.unsubscribe();
-        }
-      });
-      this.sendMessage(authMessage, false);
-    });
-  }
-
-  reAuth() {
-    clearInterval(this.webCheckInterval);
-    const interval = setInterval(() => {
-      if (!this.isConnected) {
-        this.start();
-      }
-      if (this.isConnected && this.app.DeviceId) {
-        clearInterval(interval);
-        this.app.generateRSAKey().then(key => {
-          const reAuthMessage = {} as Payload;
-          reAuthMessage.CorrelationId = 'ReAuth_' + ((Math.random() * (999)).toString());
-          reAuthMessage.TimeStamp = new Date().toJSON();
-          reAuthMessage.Type = MessageTypes.ReAuth;
-          reAuthMessage.Payload = {
-            TokenId: this.app.TokenId,
-            Encrypted: this.app.settings.encrypted,
-            DeviceId: this.app.DeviceId,
-            PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
-          };
-          const reAuth = this.message.subscribe(data => {
-            if (data.CorrelationId === reAuthMessage.CorrelationId) {
-              if (data.Type === MessageTypes.ReAuthResult) {
-                this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
-                  MessageKeyCount: 0
-                }));
-                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
-                  this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
-                });
-                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
-                  this.app.TokenId = data.Payload.TokenId;
-                  this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-                  this.app.setStorage('Admin', JSON.stringify({
-                    Login: this.app.Login,
-                    TokenId: data.Payload.TokenId,
-                    HOTP: this.app.HOTPKey
-                  }));
-                  document.cookie = 'FileAccessCookie' + "=" + (data.Payload.FileAccessCookie || "") + "; path=/";
-                  this.app.Authorized = true;
-                });
-                this.webChecked();
-              } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
-                this.webChecked();
-              }
-              reAuth.unsubscribe();
-            }
-          });
-          this.sendMessage(reAuthMessage, false);
-        });
-      }
-    }, 100);
-  }
-
-  logOut() {
-    const logOutMessage = {} as Payload;
-    logOutMessage.CorrelationId = 'LogOut_' + ((Math.random() * (999)).toString());
-    logOutMessage.TimeStamp = new Date().toJSON();
-    logOutMessage.Type = MessageTypes.Logout;
-    logOutMessage.Payload = {};
-    const sub = this.message.subscribe(result => {
-      if (result.CorrelationId === logOutMessage.CorrelationId) {
-        if (result.Type === 'LogoutResult') {
-          this.app.clearSession();
-        }
-      }
-      sub.unsubscribe();
-    });
-    this.sendMessage(logOutMessage, false);
-  }
-
-  ping() {
-    setInterval(() => {
-      if (this.isConnected && this.app.DeviceId) {
-        const PingMessage = {} as Payload;
-        PingMessage.CorrelationId = 'Ping_' + ((Math.random() * (999)).toString());
-        PingMessage.TimeStamp = new Date().toJSON();
-        PingMessage.Type = MessageTypes.Ping;
-        PingMessage.Payload = {
-          Timestamp: new Date().toJSON(),
-        };
-        this.sendMessage(PingMessage, false);
-      }
-    }, 120000);
-  }
-
-  pong() {
-    const PongMessage = {} as Payload;
-    PongMessage.CorrelationId = 'Pong_' + ((Math.random() * (999)).toString());
-    PongMessage.TimeStamp = new Date().toJSON();
-    PongMessage.Type = MessageTypes.Pong;
-    PongMessage.Payload = {
-      Timestamp: new Date().toJSON(),
-    };
-    this.sendMessage(PongMessage, false);
-  }
-
-  ConfirmOperation(data) {
-    const title = data.Payload.Type ===
-    'Token' ? 'Your confirmation code from token ' + data.Payload.AdditionalData.TokenName :
-      'Your confirmation code send to ' + '+ * *** *** ' + data.Payload.AdditionalData.LastPhoneNumber;
-    const dialog = this.app.dialogue('InputRequest', 'contactless',
-      title, null, null,
-      {
-        width: '20%',
-        InputRequest: 'Confirmation code',
-        Submit: 'Submit'
-      });
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        const requireConfirm = this.message.subscribe(result => {
-          if (result.CorrelationId === data.CorrelationId) {
-            if (result.Type === MessageTypes.Error) {
-              this.ConfirmOperation(data);
-              requireConfirm.unsubscribe();
-            }
-          }
-        });
-        const ConfirmOperation = {} as Payload;
-        ConfirmOperation.CorrelationId = data.CorrelationId;
-        ConfirmOperation.TimeStamp = new Date().toJSON();
-        ConfirmOperation.Type = MessageTypes.ConfirmOperation;
-        ConfirmOperation.Payload = {
-          OperationCorrelationId: data.Payload.OperationCorrelationId,
-          ConfirmCode: dialog.componentInstance.InputRequestForm.get('InputRequest').value
-        };
-        this.sendMessage(ConfirmOperation, true);
-      } else {
-        const CancelConfirmOperation = {} as Payload;
-        CancelConfirmOperation.CorrelationId = data.CorrelationId;
-        CancelConfirmOperation.TimeStamp = new Date().toJSON();
-        CancelConfirmOperation.Type = MessageTypes.CancelConfirmOperation;
-        CancelConfirmOperation.Payload = {
-          OperationCorrelationId: data.Payload.OperationCorrelationId
-        };
-        this.sendMessage(CancelConfirmOperation, true);
-      }
-    });
   }
 
   private init() {
@@ -438,7 +180,7 @@ export class WebSocketService {
     this.status = new Observable<boolean>((observer) => {
       this.connection = observer;
     }).pipe(share(), distinctUntilChanged());
-    this.message = new Subject<any>();
+    this.messages = new Subject<any>();
     this.websocket = new WebSocketSubject(this.config);
     this.statusSub = this.status.subscribe((isConnected) => {
       this.isConnected = isConnected;
@@ -453,7 +195,7 @@ export class WebSocketService {
         this.reAuth();
       }
     });
-    this.websocketSub = this.message.subscribe({
+    this.websocketSub = this.messages.subscribe({
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
         if (data.Type !== 'Ping' && data.Type !== 'Pong') {
@@ -563,7 +305,7 @@ export class WebSocketService {
         this.app.log('warn', 'WebSocket_COMPLETE!');
       }
     });
-    this.eventsSub = this.event.subscribe({
+    this.eventsSub = this.events.subscribe({
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
         this.app.log('res', 'EVENT:', data);
@@ -584,11 +326,317 @@ export class WebSocketService {
       complete: () => {
         this.reconnection = null;
         if (!this.websocket) {
-          this.message.complete();
+          this.messages.complete();
           this.connection.next(false);
           this.app.log('warn', 'reconnecting failure');
         }
       }
     });
   }
+
+  public stop(disconnect?: boolean): void {
+    if (disconnect) {
+      this.reconnectInterval = 0;
+      this.reconnectAttempts = 0;
+    }
+    if (this.websocket) {
+      this.messages.complete();
+      this.websocket.unsubscribe();
+      this.websocket = null;
+      this.connection.next(false);
+    }
+  }
+
+  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
+    // data.CorrelationId = this.generateCorrelationId(data.Payload['Type'] ? data.Payload['Type'] : data.Type);
+    if (this.isConnected) {
+      let sendMessage;
+      data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
+      if (data.Type !== 'Login') {
+        if (encrypted) {
+          this.app.getMessageKey(this.app.HOTPKey).then(messageKey => {
+            const nonce = window.crypto.getRandomValues(new Uint8Array(12));
+            const additional = {
+              MessageCode: messageKey,
+              MessageKeyCount: this.app.MessageKeyCount
+            };
+            this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
+              sendMessage = {
+                AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
+                Payload: this.app.arrayBufferToBase64(result),
+                Encrypted: encrypted,
+                Nonce: this.app.arrayBufferToBase64(nonce)
+              };
+              this.websocket.next(sendMessage);
+              if (data.Type !== 'Ping' && data.Type !== 'Pong') {
+                this.app.log('req', 'REQUEST:', data);
+              }
+              if (!noLoader) {
+                this.app.isLoaded = true;
+              }
+            });
+          });
+        } else {
+          this.app.getMessageKey(this.app.HOTPKey).then(messageKey => {
+            const additional = {
+              MessageCode: messageKey,
+              MessageKeyCount: this.app.MessageKeyCount
+            };
+            sendMessage = {
+              AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
+              Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
+            };
+            this.websocket.next(sendMessage);
+            if (data.Type !== 'Ping' && data.Type !== 'Pong') {
+              this.app.log('req', 'REQUEST:', data);
+            }
+          });
+        }
+      } else {
+        sendMessage = {
+          Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
+        };
+        this.websocket.next(sendMessage);
+        this.app.log('req', 'REQUEST:', data);
+      }
+    } else {
+      this.app.log('warn', 'REQUEST DON\'T SEND', data);
+      const webSocketError = {
+        CorrelationId: null,
+        Payload: {Code: 'REQUEST DON\'T SEND'},
+        Type: 'Error',
+        SessionInfo: null,
+        TimeStamp: null,
+      } as any;
+      this.messages.next(webSocketError);
+    }
+  }
+
+  generateCorrelationId = (type: string): string => `${type}_${(Math.random() * (999)).toString()}`;
+
+  // region Auth
+  login(login: string, password: string) {
+    if (!this.isConnected) {
+      this.start();
+    }
+    this.app.generateRSAKey().then(key => {
+      const hash = hmac_sha1(password, this.app.DeviceId);
+      const authMessage = {} as Payload;
+      authMessage.CorrelationId = 'Login_' + ((Math.random() * (999)).toString());
+      authMessage.TimeStamp = new Date().toJSON();
+      authMessage.Type = MessageTypes.Login;
+      authMessage.Payload = {
+        Login: login,
+        Password: hash,
+        DeviceId: this.app.DeviceId,
+        Encrypted: this.app.settings.encrypted,
+        PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
+      };
+      const auth = this.messages.subscribe(data => {
+        if (data.CorrelationId === authMessage.CorrelationId) {
+          if (data.Type === MessageTypes.AuthResult) {
+            this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
+              MessageKeyCount: 0
+            }));
+            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
+              this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
+            });
+            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+              this.app.Login = login;
+              this.app.TokenId = data.Payload.TokenId;
+              this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
+              this.app.setStorage('Admin', JSON.stringify({
+                Login: login,
+                TokenId: data.Payload.TokenId,
+                HOTP: this.app.HOTPKey
+              }));
+              document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
+              this.app.Authorized = true;
+              this.eventSubscribe();
+              setTimeout(() => {
+                this.app.navigate('/home');
+              }, 100);
+            });
+          }
+          auth.unsubscribe();
+        }
+      });
+      this.sendMessage(authMessage, false);
+    });
+  }
+
+  reAuth() {
+    clearInterval(this.webCheckInterval);
+    const interval = setInterval(() => {
+      if (!this.isConnected) {
+        this.start();
+      }
+      if (this.isConnected && this.app.DeviceId) {
+        clearInterval(interval);
+        this.app.generateRSAKey().then(key => {
+          const reAuthMessage = {} as Payload;
+          reAuthMessage.CorrelationId = 'ReAuth_' + ((Math.random() * (999)).toString());
+          reAuthMessage.TimeStamp = new Date().toJSON();
+          reAuthMessage.Type = MessageTypes.ReAuth;
+          reAuthMessage.Payload = {
+            TokenId: this.app.TokenId,
+            Encrypted: this.app.settings.encrypted,
+            DeviceId: this.app.DeviceId,
+            PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
+          };
+          const reAuth = this.messages.subscribe(data => {
+            if (data.CorrelationId === reAuthMessage.CorrelationId) {
+              if (data.Type === MessageTypes.ReAuthResult) {
+                this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
+                  MessageKeyCount: 0
+                }));
+                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
+                  this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
+                });
+                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+                  this.app.TokenId = data.Payload.TokenId;
+                  this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
+                  this.app.setStorage('Admin', JSON.stringify({
+                    Login: this.app.Login,
+                    TokenId: data.Payload.TokenId,
+                    HOTP: this.app.HOTPKey
+                  }));
+                  document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
+                  this.app.Authorized = true;
+                  this.eventSubscribe();
+                });
+                this.webChecked();
+              } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
+                this.webChecked();
+              }
+              reAuth.unsubscribe();
+            }
+          });
+          this.sendMessage(reAuthMessage, false);
+        });
+      }
+    }, 100);
+  }
+
+  logOut() {
+    const logOutMessage = {} as Payload;
+    logOutMessage.CorrelationId = 'LogOut_' + ((Math.random() * (999)).toString());
+    logOutMessage.TimeStamp = new Date().toJSON();
+    logOutMessage.Type = MessageTypes.Logout;
+    logOutMessage.Payload = {};
+    const sub = this.messages.subscribe(result => {
+      if (result.CorrelationId === logOutMessage.CorrelationId) {
+        if (result.Type === 'LogoutResult') {
+          this.app.clearSession();
+        }
+      }
+      sub.unsubscribe();
+    });
+    this.sendMessage(logOutMessage, false);
+  }
+
+  // endregion
+
+  ping() {
+    setInterval(() => {
+      if (this.isConnected && this.app.DeviceId) {
+        const PingMessage = {} as Payload;
+        PingMessage.CorrelationId = 'Ping_' + ((Math.random() * (999)).toString());
+        PingMessage.TimeStamp = new Date().toJSON();
+        PingMessage.Type = MessageTypes.Ping;
+        PingMessage.Payload = {
+          Timestamp: new Date().toJSON(),
+        };
+        this.sendMessage(PingMessage, false);
+      }
+    }, 120000);
+  }
+
+  pong() {
+    const PongMessage = {} as Payload;
+    PongMessage.CorrelationId = 'Pong_' + ((Math.random() * (999)).toString());
+    PongMessage.TimeStamp = new Date().toJSON();
+    PongMessage.Type = MessageTypes.Pong;
+    PongMessage.Payload = {
+      Timestamp: new Date().toJSON(),
+    };
+    this.sendMessage(PongMessage, false);
+  }
+
+  ConfirmOperation(data) {
+    const title = data.Payload.Type ===
+    'Token' ? 'Your confirmation code from token ' + data.Payload.AdditionalData.TokenName :
+      'Your confirmation code send to ' + '+ * *** *** ' + data.Payload.AdditionalData.LastPhoneNumber;
+    const dialog = this.app.dialogue('InputRequest', 'contactless',
+      title, null, null,
+      {
+        width: '20%',
+        InputRequest: 'Confirmation code',
+        Submit: 'Submit'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const requireConfirm = this.messages.subscribe(result => {
+          if (result.CorrelationId === data.CorrelationId) {
+            if (result.Type === MessageTypes.Error) {
+              this.ConfirmOperation(data);
+              requireConfirm.unsubscribe();
+            }
+          }
+        });
+        const ConfirmOperation = {} as Payload;
+        ConfirmOperation.CorrelationId = data.CorrelationId;
+        ConfirmOperation.TimeStamp = new Date().toJSON();
+        ConfirmOperation.Type = MessageTypes.ConfirmOperation;
+        ConfirmOperation.Payload = {
+          OperationCorrelationId: data.Payload.OperationCorrelationId,
+          ConfirmCode: dialog.componentInstance.InputRequestForm.get('InputRequest').value
+        };
+        this.sendMessage(ConfirmOperation, true);
+      } else {
+        const CancelConfirmOperation = {} as Payload;
+        CancelConfirmOperation.CorrelationId = data.CorrelationId;
+        CancelConfirmOperation.TimeStamp = new Date().toJSON();
+        CancelConfirmOperation.Type = MessageTypes.CancelConfirmOperation;
+        CancelConfirmOperation.Payload = {
+          OperationCorrelationId: data.Payload.OperationCorrelationId
+        };
+        this.sendMessage(CancelConfirmOperation, true);
+      }
+    });
+  }
+
+  // region Events
+  eventSubscribe(EventMask?: [string]) {
+    const eventMessage = {} as Payload;
+    eventMessage.CorrelationId = 'EventsSubscribe_' + ((Math.random() * (999)).toString());
+    eventMessage.TimeStamp = new Date().toJSON();
+    eventMessage.Type = MessageTypes.Subscribe;
+    eventMessage.Payload = {
+      EventMask: EventMask ? EventMask : ['.*']
+    };
+    this.sendMessage(eventMessage, true);
+  }
+
+  eventUnsubscribe(EventMask?: [string]) {
+    const eventMessage = {} as Payload;
+    eventMessage.CorrelationId = 'EventsUnsubscribe_' + ((Math.random() * (999)).toString());
+    eventMessage.TimeStamp = new Date().toJSON();
+    eventMessage.Type = MessageTypes.Unsubscribe;
+    eventMessage.Payload = {
+      EventMask: EventMask ? EventMask : ['.*']
+    };
+    this.sendMessage(eventMessage, true);
+  }
+
+  eventUnsubscribeAll() {
+    const eventMessage = {} as Payload;
+    eventMessage.CorrelationId = 'EventsUnsubscribeAll_' + ((Math.random() * (999)).toString());
+    eventMessage.TimeStamp = new Date().toJSON();
+    eventMessage.Type = MessageTypes.Unsubscribe;
+    eventMessage.Payload = {};
+    this.sendMessage(eventMessage, true);
+  }
+
+  // endregion
 }

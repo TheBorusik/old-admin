@@ -158,7 +158,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           return -1;
         }
       });
-      this.admin.getTerminalAccesses(Merchant.MercId).then(terminalAccess => {
+      this.admin.getTerminalAccesses(Merchant.Id).then(terminalAccess => {
         terminalAccess.sort((a, b) => {
           if (a.TerminalAccessId > b.TerminalAccessId) {
             return 1;
@@ -167,7 +167,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             return -1;
           }
         });
-        this.admin.getAccountByOwner(Merchant.MercId, false).then(accountAccess => {
+        this.admin.getAccountByOwner(Merchant.Id, false).then(accountAccess => {
           accountAccess.sort((a, b) => {
             if (a.AccountId > b.AccountId) {
               return 1;
@@ -176,15 +176,15 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
               return -1;
             }
           });
-          this.admin.getScanFraudGetByMerchant(Merchant.MercId).then(frauds => {
+          this.admin.getScanFraudGetByMerchant(Merchant.Id).then(frauds => {
             const dialog = this.app.dialogue('TerminalAccess', 'engineering',
-              'Terminal Access', 'Merchant ID: ' + Merchant.MercId, null, {
+              'Terminal Access', 'Merchant ID: ' + Merchant.Id, null, {
                 edit: false,
                 width: '60%',
                 height: '80%',
                 disableClose: false,
                 Submit: 'Confirm',
-                MerchantId: Merchant.MercId
+                MerchantId: Merchant.Id
               });
             dialog.afterOpened().subscribe(() => {
               let availableTerminals = [];
@@ -229,7 +229,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           }
         });
         const dialog = this.app.dialogue('EntityRoles', 'rule_folder',
-          'Roles', 'Merchant ID: ' + node.MercId + ' Auth ID: ' + node.AuthId, null, {
+          'Roles', 'Merchant ID: ' + node.Id + ' Auth ID: ' + node.AuthId, null, {
             edit: false,
             width: '60%',
             height: '80%',
@@ -287,7 +287,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           }
         });
         const dialog = this.app.dialogue('EntityPermissions', 'admin_panel_settings',
-          'Permissions', 'Merchant ID: ' + node.MercId + ' Auth ID: ' + node.AuthId, null, {
+          'Permissions', 'Merchant ID: ' + node.Id + ' Auth ID: ' + node.AuthId, null, {
             edit: false,
             width: '60%',
             height: '80%',
@@ -327,7 +327,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   getRates(node) {
     if (!this.treeControl.isExpanded(node)) {
-      this.admin.getRates(node.SettingId).then(rates => {
+      this.admin.getRates(node.Id).then(rates => {
         if (rates.length > 0) {
           rates.forEach(rate => {
             rate.Entity = 'Rate';
@@ -414,6 +414,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   addAuth(node) {
+    console.log(node)
     const dialog = this.app.dialogue('User', 'add_circle',
       'Create User', null, null, {
         edit: false,
@@ -621,7 +622,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const updateMerchant = {
-          MercId: Merchant.MercId,
+          Id: Merchant.Id,
           AdminId: Merchant.AdminId,
           Name: dialog.componentInstance.Merchant.get('Name').value,
           Company: dialog.componentInstance.Merchant.get('Company').value,
@@ -851,7 +852,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   merchantChangeActivity(Merchant: Merchant) {
     const enabled = Merchant.Enabled;
-    this.admin.merchantChangeActivity(Merchant.MercId).then(resolve => {
+    this.admin.merchantChangeActivity(Merchant.Id).then(resolve => {
       Merchant.Enabled = resolve.Enabled;
       Merchant['Children'][0].Children.forEach(item => {
         item.Enabled = false;
@@ -911,12 +912,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   getMerchantDetail(Merchant: Merchant) {
     Merchant['Children'].forEach(i => {
-      i['MercId'] = Merchant.MercId;
+      i['MercId'] = Merchant.Id;
       i['Children'].forEach(j => {
-        j['MercId'] = Merchant.MercId;
+        j['MercId'] = Merchant.Id;
         if (j['Children']) {
           j['Children'].forEach(k => {
-            k['MercId'] = Merchant.MercId;
+            k['MercId'] = Merchant.Id;
           });
         }
       });

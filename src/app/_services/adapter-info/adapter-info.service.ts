@@ -45,7 +45,7 @@ export class AdapterInfoService {
     GetAdaptersInfo.Payload.Type = 'AdapterInfo.GetAdaptersInfo';
     this.ws.sendMessage(GetAdaptersInfo, true);
     return new Promise<AdapterInfo[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAdaptersInfo.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;

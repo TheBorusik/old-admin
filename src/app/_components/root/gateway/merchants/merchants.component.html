@@ -149,7 +149,7 @@
                 manage_accounts
               </mat-icon>
             </button>
-            <span style="flex: 1;">{{node['SettingId']}} - {{node['Name']}}</span>
+            <span style="flex: 1;">{{node['Id']}} - {{node['Name']}}</span>
             <div class="node-row">
               <span *ngIf="node['Gate']" class="node-row-col">{{node['Gate']}}</span>
               <span *ngIf="node['OperType']" class="node-row-col">{{node['OperType']}}</span>
@@ -288,7 +288,7 @@
                 {{treeControl.isExpanded(node) ? 'assignment_returned' : 'assignment_ind'}}
               </mat-icon>
             </button>
-            <span style="flex: 1;">{{node['MercId']}} - {{node['Name']}} <span
+            <span style="flex: 1;">{{node['Id']}} - {{node['Name']}} <span
               *ngIf="node['CompanyEng'] || node['Company']">({{node['CompanyEng'] ? node['CompanyEng'] : node['Company']}}
               )</span></span>
             <!--            <span style="flex: 1; font-family: monospace; white-space: pre; margin: 0 10px;">-->
@@ -410,7 +410,7 @@
                 <!--                {{treeControl.isExpanded(node) ? 'expand_more' : 'manage_accounts'}}-->
               </mat-icon>
             </button>
-            <span style="flex: 1;">{{node['SettingId']}} - {{node['Name']}}</span>
+            <span style="flex: 1;">{{node['Id']}} - {{node['Name']}}</span>
             <div class="node-row">
               <span *ngIf="node['Gate']" class="node-row-col">{{node['Gate']}}</span>
               <span *ngIf="node['OperType']" class="node-row-col">{{node['OperType']}}</span>

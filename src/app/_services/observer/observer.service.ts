@@ -335,7 +335,7 @@ export class ObserverService {
       LastModifyTimeStamp: LastModifyTimeStamp ? LastModifyTimeStamp : null
     };
     this.ws.sendMessage(ExportConfiguration, true);
-    const sub = this.ws.message.subscribe(result => {
+    const sub = this.ws.messages.subscribe(result => {
       if (result.CorrelationId === ExportConfiguration.CorrelationId) {
         if (result.Type === 'Response') {
           const {Payload: {Result, ResultCode}} = result;
@@ -364,7 +364,7 @@ export class ObserverService {
           IgnoreTimeStamp
         };
         this.ws.sendMessage(ImportConfiguration, true);
-        const sub = this.ws.message.subscribe(result => {
+        const sub = this.ws.messages.subscribe(result => {
           if (result.CorrelationId === ImportConfiguration.CorrelationId) {
             if (result.Type === 'Response') {
               const {Payload: {ResultCode}} = result;
@@ -453,7 +453,7 @@ export class ObserverService {
     }
     this.ws.sendMessage(GetErrors, true);
     return new Promise<ErrorOperation[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetErrors.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -487,7 +487,7 @@ export class ObserverService {
     };
     this.ws.sendMessage(ResendOperation, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ResendOperation.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode, Error}} = result;
@@ -516,7 +516,7 @@ export class ObserverService {
     };
     this.ws.sendMessage(ResendOperationWithNewData, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ResendOperationWithNewData.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode, Error}} = result;
@@ -549,7 +549,7 @@ export class ObserverService {
     };
     this.ws.sendMessage(SendCommandResult, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === SendCommandResult.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode, Error}} = result;
@@ -578,7 +578,7 @@ export class ObserverService {
     };
     this.ws.sendMessage(DeleteNotHandled, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === DeleteNotHandled.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;

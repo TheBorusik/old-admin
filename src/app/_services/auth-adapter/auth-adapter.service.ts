@@ -88,7 +88,7 @@ export class AuthAdapterService {
     GetPermissionId.Payload.Payload = {};
     this.ws.sendMessage(GetPermissionId, true);
     return new Promise<number>(resolve => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetPermissionId.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -110,7 +110,7 @@ export class AuthAdapterService {
     GetPermissionTree.Payload.Payload = {};
     this.ws.sendMessage(GetPermissionTree, true);
     return new Promise<PermissionTree[]>(resolve => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetPermissionTree.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -132,7 +132,7 @@ export class AuthAdapterService {
     GetPermissionCatalogs.Payload.Payload = {};
     this.ws.sendMessage(GetPermissionCatalogs, true);
     return new Promise<PermissionCatalog[]>(resolve => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetPermissionCatalogs.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -154,7 +154,7 @@ export class AuthAdapterService {
     GetPermissions.Payload.Payload = {};
     this.ws.sendMessage(GetPermissions, true);
     return new Promise<Permission[]>(resolve => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetPermissions.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -176,7 +176,7 @@ export class AuthAdapterService {
     GetAuthIdPermissions.Payload.Payload = {AuthId};
     this.ws.sendMessage(GetAuthIdPermissions, true);
     return new Promise<Permission[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAuthIdPermissions.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -200,7 +200,7 @@ export class AuthAdapterService {
     GetAuthIdRoles.Payload.Payload = {AuthId};
     this.ws.sendMessage(GetAuthIdRoles, true);
     return new Promise<Role[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAuthIdRoles.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -224,7 +224,7 @@ export class AuthAdapterService {
     GetRoles.Payload.Payload = {};
     this.ws.sendMessage(GetRoles, true);
     return new Promise<Role[]>(resolve => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetRoles.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -246,7 +246,7 @@ export class AuthAdapterService {
     GetRolePermissions.Payload.Payload = {RoleId};
     this.ws.sendMessage(GetRolePermissions, true);
     return new Promise<Permission[]>(resolve => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetRolePermissions.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -270,7 +270,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(UpsertCatalog, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpsertCatalog.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -298,7 +298,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(RemoveCatalog, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === RemoveCatalog.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -324,7 +324,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(UpsertPermission, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpsertPermission.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -350,7 +350,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(RemovePermission, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === RemovePermission.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -376,7 +376,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(UpsertRole, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpsertRole.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -402,7 +402,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(AssignPermissionsToRole, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AssignPermissionsToRole.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -428,7 +428,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(DenyPermissionsForRole, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === DenyPermissionsForRole.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -454,7 +454,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(RemoveRole, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === RemoveRole.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -480,7 +480,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(RemovePermissionsFromRole, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === RemovePermissionsFromRole.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -507,7 +507,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(AddRolesToAuthId, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddRolesToAuthId.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -534,7 +534,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(RemoveRolesToAuthId, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === RemoveRolesToAuthId.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -561,7 +561,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(AssignPermissionsToAuthId, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AssignPermissionsToAuthId.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -588,7 +588,7 @@ export class AuthAdapterService {
     };
     this.ws.sendMessage(RemovePermissionsFromAuthId, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === RemovePermissionsFromAuthId.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;

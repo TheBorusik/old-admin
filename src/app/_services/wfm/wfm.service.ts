@@ -166,7 +166,7 @@ export class WfmService {
     GetWfmProcesses.Payload.Payload = {};
     this.ws.sendMessage(GetWfmProcesses, true);
     return new Promise<Process[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetWfmProcesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -333,7 +333,7 @@ export class WfmService {
     };
     this.ws.sendMessage(getWfmProcessConfiguration, true);
     return new Promise<Process>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === getWfmProcessConfiguration.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -371,7 +371,7 @@ export class WfmService {
     };
     this.ws.sendMessage(SetProcessDefaultVersion, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === SetProcessDefaultVersion.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;
@@ -395,7 +395,7 @@ export class WfmService {
     };
     this.ws.sendMessage(EnableWfmProcesses, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === EnableWfmProcesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;
@@ -419,7 +419,7 @@ export class WfmService {
     };
     this.ws.sendMessage(LockWfmProcesses, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === LockWfmProcesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;
@@ -443,7 +443,7 @@ export class WfmService {
     };
     this.ws.sendMessage(UnLockWfmProcessVersion, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UnLockWfmProcessVersion.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;
@@ -467,7 +467,7 @@ export class WfmService {
     };
     this.ws.sendMessage(SetWfmProcessDescription, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === SetWfmProcessDescription.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;
@@ -492,7 +492,7 @@ export class WfmService {
       ProcessConfig: Process.ProcessConfig
     };
     this.ws.sendMessage(SaveWfmProcessVersion, true);
-    const sub = this.ws.message.subscribe(result => {
+    const sub = this.ws.messages.subscribe(result => {
       if (result.CorrelationId === SaveWfmProcessVersion.CorrelationId) {
         if (result.Type === 'Response') {
           const {Payload: {Result, ResultCode}} = result;
@@ -542,7 +542,7 @@ export class WfmService {
     };
     this.ws.sendMessage(LoadProcessVersion, true);
     return new Promise<Process>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === LoadProcessVersion.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -620,7 +620,7 @@ export class WfmService {
     };
     return new Promise<string>((resolve, reject) => {
       this.ws.sendMessage(StoreWfmProcessVersion, true);
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === StoreWfmProcessVersion.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -657,7 +657,7 @@ export class WfmService {
     };
     this.ws.sendMessage(CreateProcess, true);
     return new Promise<Process>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === CreateProcess.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -684,7 +684,7 @@ export class WfmService {
     };
     this.ws.sendMessage(CreateProcessVersion, true);
     return new Promise<ProcessVersion>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === CreateProcessVersion.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -711,7 +711,7 @@ export class WfmService {
       OnlyDefault: OnlyDefault ? OnlyDefault : null,
     };
     this.ws.sendMessage(ExportProcesses, true);
-    const sub = this.ws.message.subscribe(result => {
+    const sub = this.ws.messages.subscribe(result => {
       if (result.CorrelationId === ExportProcesses.CorrelationId) {
         if (result.Type === 'Response') {
           const {Payload: {Result, ResultCode}} = result;
@@ -771,7 +771,7 @@ export class WfmService {
     };
     this.ws.sendMessage(RemoveProcess, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === RemoveProcess.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;
@@ -795,7 +795,7 @@ export class WfmService {
     };
     this.ws.sendMessage(RemoveProcessVersion, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === RemoveProcessVersion.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;
@@ -1269,7 +1269,7 @@ export class WfmService {
     }
     this.ws.sendMessage(GetViewProcesses, true);
     return new Promise<ViewProcess[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetViewProcesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -1381,7 +1381,7 @@ export class WfmService {
     }
     this.ws.sendMessage(GetProcessDetail, true);
     return new Promise<ProcessInfo>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetProcessDetail.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -1479,7 +1479,7 @@ export class WfmService {
     };
     this.ws.sendMessage(RestartProcess, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === RestartProcess.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode}} = result;

@@ -4,6 +4,8 @@ import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, Ticket, TicketMessage} from '../../../../_services/admin-area/admin-area.service';
 import {MatPaginator} from '@angular/material/paginator';
+import {SubscriptionLike} from 'rxjs';
+import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
 
 @Component({
   selector: 'app-support',
@@ -13,18 +15,18 @@ import {MatPaginator} from '@angular/material/paginator';
 
 export class SupportComponent implements OnInit {
   message: string;
+  eventSub: SubscriptionLike;
   Tab: string;
   Tickets: Ticket[] = [];
-  ELEMENT_DATA: Ticket[] = [];
   displayedColumns: string[] = ['UnreadedCount', 'Id', 'Website', 'MercId', 'Reason', 'Created', 'Status', 'Updated'];
-  dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
+  dataSource = new MatTableDataSource<Ticket>(this.Tickets);
   DetailTicket: Ticket | null;
 
   files: any;
 
   pageIndex: number = 0;
 
-  constructor(public app: AppService, public adminArea: AdminAreaService) {
+  constructor(public app: AppService, public adminArea: AdminAreaService, private ws: WebSocketService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'support';
   }
@@ -45,13 +47,46 @@ export class SupportComponent implements OnInit {
     this.app.navigate('home/gateway/support');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.ELEMENT_DATA = new Array<Ticket>();
-        this.dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
+        this.dataSource = new MatTableDataSource<Ticket>(this.Tickets);
         this.getTickets();
+        this.eventsListener();
         clearInterval(interval);
       }
     }, 100);
   }
+
+  eventsListener() {
+    this.eventSub = this.ws.events.subscribe(event => {
+      const {Payload: {Type}} = event;
+      switch (Type) {
+        case EventTypes.NewTicketQuestionEvent : {
+          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
+          if (this.DetailTicket && this.DetailTicket.Id === NewTicketMessage.TicketId) {
+            NewTicketMessage.SupportReaded = true;
+            this.DetailTicket.TicketMessages.push(NewTicketMessage);
+            this.adminArea.readAllTicketMessages(this.DetailTicket.Id).then(() => {
+              this.DetailTicket.UnreadedCount = null;
+            });
+            setTimeout(() => {
+              const wrapper = document.getElementById('wrapper');
+              wrapper.scrollTop = wrapper.scrollHeight;
+            }, 1000);
+          } else {
+            this.Tickets.forEach(ticket => {
+              if (ticket.Id === NewTicketMessage.TicketId) {
+                ticket.UnreadedCount += 1;
+                this.viewUpdate();
+              }
+            });
+          }
+          break;
+        }
+        default : {
+          break;
+        }
+      }
+    });
+  };
 
   getTickets() {
     this.adminArea.getAllTickets().then(result => {
@@ -63,11 +98,14 @@ export class SupportComponent implements OnInit {
         }
       });
       this.Tickets = result;
-      this.ELEMENT_DATA = this.Tickets;
-      this.dataSource = new MatTableDataSource<Ticket>(this.ELEMENT_DATA);
-      setTimeout(() => {
-        this.applyFilter(this.Tab);
-      });
+      this.viewUpdate();
+    });
+  }
+
+  viewUpdate() {
+    this.dataSource = new MatTableDataSource<Ticket>(this.Tickets);
+    setTimeout(() => {
+      this.applyFilter(this.Tab);
     });
   }
 
@@ -101,11 +139,13 @@ export class SupportComponent implements OnInit {
   createMessage(Ticket: Ticket, Message: string, input?) {
     if (Message.length > 0) {
       this.adminArea.createTicketMessage(Ticket.Id, Ticket.AuthId, Message).then(result => {
-        const currentDate = new Date(new Date(result.Created).getFullYear(), new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
+        const currentDate = new Date(new Date(result.Created).getFullYear(),
+          new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
         const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
         result = this.getMessageTime(result, localDate);
         const lastMessage = Ticket.TicketMessages ? Ticket.TicketMessages[Ticket.TicketMessages.length - 1] : null;
-        const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(), new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
+        const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
+          new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
         if (currentDate !== date) {
           const dateTime = {
             Text: currentDate.slice(0, currentDate.length - 13),
@@ -113,6 +153,7 @@ export class SupportComponent implements OnInit {
           } as TicketMessage;
           Ticket.TicketMessages.push(dateTime);
         }
+        result.SupportReaded = true;
         Ticket.TicketMessages.push(result);
         Ticket.Updated = new Date(result.Created).toLocaleString();
         this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
@@ -178,11 +219,13 @@ export class SupportComponent implements OnInit {
           Description: null
         };
         this.adminArea.attachTicketFiles(Ticket.Id, Message, [file]).then(result => {
-          const currentDate = new Date(new Date(result.Created).getFullYear(), new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
+          const currentDate = new Date(new Date(result.Created).getFullYear(),
+            new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
           const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
           result = this.getMessageTime(result, localDate);
           const lastMessage = Ticket.TicketMessages ? Ticket.TicketMessages[Ticket.TicketMessages.length - 1] : null;
-          const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(), new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
+          const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
+            new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
           if (currentDate !== date) {
             const dateTime = {
               Text: currentDate.slice(0, currentDate.length - 13),
@@ -190,6 +233,7 @@ export class SupportComponent implements OnInit {
             } as TicketMessage;
             Ticket.TicketMessages.push(dateTime);
           }
+          result.SupportReaded = true;
           Ticket.TicketMessages.push(result);
           Ticket.Updated = new Date(result.Created).toLocaleString();
           this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {

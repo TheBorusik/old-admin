@@ -17,7 +17,7 @@ export interface SendCommandPayload {
 }
 
 export interface Merchant {
-  MercId: number;
+  Id: number;
   AdminId: number;
   Name: string;
   Company: string;
@@ -286,16 +286,16 @@ export class AdminAreaService {
     GetMerchantsTree.Payload.Payload = {};
     this.ws.sendMessage(GetMerchantsTree, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetMerchantsTree.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
               Result.Tree.sort((a, b) => {
-                if (a.MercId > b.MercId) {
+                if (a.Id > b.Id) {
                   return 1;
                 }
-                if (a.MercId < b.MercId) {
+                if (a.Id < b.Id) {
                   return -1;
                 }
               });
@@ -388,7 +388,7 @@ export class AdminAreaService {
     GetAllMerchants.Payload.Payload = {};
     this.ws.sendMessage(GetAllMerchants, true);
     return new Promise<Merchant[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAllMerchants.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -422,7 +422,7 @@ export class AdminAreaService {
     GetMerchantAuths.Payload.Payload = {MercId};
     this.ws.sendMessage(GetMerchantAuths, true);
     return new Promise<Auth[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetMerchantAuths.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -456,7 +456,7 @@ export class AdminAreaService {
     GetMerchantOperators.Payload.Payload = {MercId};
     this.ws.sendMessage(GetMerchantOperators, true);
     return new Promise<Operator[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetMerchantOperators.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -490,7 +490,7 @@ export class AdminAreaService {
     AddMerchants.Payload.Payload = Merchant;
     this.ws.sendMessage(AddMerchants, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddMerchants.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -519,7 +519,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(UpdateMerchants, true);
     return new Promise<Merchant>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpdateMerchants.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -545,7 +545,7 @@ export class AdminAreaService {
     MerchantChangeActivity.Payload.Payload = {MercId};
     this.ws.sendMessage(MerchantChangeActivity, true);
     return new Promise<Merchant>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === MerchantChangeActivity.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -575,7 +575,7 @@ export class AdminAreaService {
     GetAllAuths.Payload.Payload = {};
     this.ws.sendMessage(GetAllAuths, true);
     return new Promise<Auth[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAllAuths.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -601,7 +601,7 @@ export class AdminAreaService {
     AddAuth.Payload.Payload = User;
     this.ws.sendMessage(AddAuth, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddAuth.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -627,7 +627,7 @@ export class AdminAreaService {
     UpdateAuth.Payload.Payload = {Auth: User, CreateHistory: true};
     this.ws.sendMessage(UpdateAuth, true);
     return new Promise<Auth>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpdateAuth.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -653,7 +653,7 @@ export class AdminAreaService {
     ChangeActivityAuth.Payload.Payload = {AuthId};
     this.ws.sendMessage(ChangeActivityAuth, true);
     return new Promise<Auth>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChangeActivityAuth.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -683,7 +683,7 @@ export class AdminAreaService {
     GetSettingRelatedData.Payload.Payload = {MercId};
     this.ws.sendMessage(GetSettingRelatedData, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetSettingRelatedData.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -720,7 +720,7 @@ export class AdminAreaService {
     GetAuthSetting.Payload.Payload = {AuthId};
     this.ws.sendMessage(GetAuthSetting, true);
     return new Promise<AuthSetting[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAuthSetting.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -754,7 +754,7 @@ export class AdminAreaService {
     AddSetting.Payload.Payload = UserSetting;
     this.ws.sendMessage(AddSetting, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddSetting.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -783,7 +783,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(UpdateSetting, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpdateSetting.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -820,7 +820,7 @@ export class AdminAreaService {
     ChangeActivitySetting.Payload.Payload = {SettingId};
     this.ws.sendMessage(ChangeActivitySetting, true);
     return new Promise<AuthSetting>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChangeActivitySetting.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -850,7 +850,7 @@ export class AdminAreaService {
     GetRates.Payload.Payload = {SettingId};
     this.ws.sendMessage(GetRates, true);
     return new Promise<Rate[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetRates.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -876,7 +876,7 @@ export class AdminAreaService {
     AddRates.Payload.Payload = Rate;
     this.ws.sendMessage(AddRates, true);
     return new Promise<Rate>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddRates.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -902,7 +902,7 @@ export class AdminAreaService {
     DeleteRate.Payload.Payload = {RateId};
     this.ws.sendMessage(DeleteRate, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === DeleteRate.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode, Error}} = result;
@@ -943,7 +943,7 @@ export class AdminAreaService {
     AddOperator.Payload.Payload = Operator;
     this.ws.sendMessage(AddOperator, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddOperator.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -972,7 +972,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(UpdateOperator, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpdateOperator.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1008,7 +1008,7 @@ export class AdminAreaService {
     ChangeActivityOperator.Payload.Payload = {AuthId};
     this.ws.sendMessage(ChangeActivityOperator, true);
     return new Promise<Operator>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChangeActivityOperator.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1034,7 +1034,7 @@ export class AdminAreaService {
     ResetOperatorPassword.Payload.Payload = {AuthId};
     this.ws.sendMessage(ResetOperatorPassword, true);
     return new Promise<Operator>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ResetOperatorPassword.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode, Error}} = result;
@@ -1064,7 +1064,7 @@ export class AdminAreaService {
     GetAllTerminals.Payload.Payload = {};
     this.ws.sendMessage(GetAllTerminals, true);
     return new Promise<Terminal[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAllTerminals.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1090,7 +1090,7 @@ export class AdminAreaService {
     GetTerminalAccesses.Payload.Payload = {MercId};
     this.ws.sendMessage(GetTerminalAccesses, true);
     return new Promise<Terminal[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetTerminalAccesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1116,7 +1116,7 @@ export class AdminAreaService {
     AddTerminalAccesses.Payload.Payload = {MercId, TerminalId, Name};
     this.ws.sendMessage(AddTerminalAccesses, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddTerminalAccesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1142,7 +1142,7 @@ export class AdminAreaService {
     ChangeActivityTerminalAccess.Payload.Payload = {TerminalAccessId};
     this.ws.sendMessage(ChangeActivityTerminalAccess, true);
     return new Promise<Operator>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChangeActivityTerminalAccess.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1168,7 +1168,7 @@ export class AdminAreaService {
     DeleteTerminalAccesses.Payload.Payload = {MercId, TerminalAccessId};
     this.ws.sendMessage(DeleteTerminalAccesses, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === DeleteTerminalAccesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {ResultCode, Error}} = result;
@@ -1194,7 +1194,7 @@ export class AdminAreaService {
     UpdateTerminalAccesses.Payload.Payload = {TerminalAccess};
     this.ws.sendMessage(UpdateTerminalAccesses, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpdateTerminalAccesses.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1220,7 +1220,7 @@ export class AdminAreaService {
     AddTerminal.Payload.Payload = Terminal;
     this.ws.sendMessage(AddTerminal, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddTerminal.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1257,7 +1257,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(UpdateTerminal, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpdateTerminal.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1294,7 +1294,7 @@ export class AdminAreaService {
     ChangeActivityTerminal.Payload.Payload = {TerminalId};
     this.ws.sendMessage(ChangeActivityTerminal, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChangeActivityTerminal.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1332,7 +1332,7 @@ export class AdminAreaService {
     GetAccountingTypes.Payload.Payload = {};
     this.ws.sendMessage(GetAccountingTypes, true);
     return new Promise<AccountingType[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAccountingTypes.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1359,7 +1359,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(GetByAccountType, true);
     return new Promise<Account[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetByAccountType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1383,7 +1383,7 @@ export class AdminAreaService {
     GetAllAccount.Payload.Payload = {};
     this.ws.sendMessage(GetAllAccount, true);
     return new Promise<Account[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAllAccount.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1411,7 +1411,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(GetAccountByOwner, true);
     return new Promise<Account[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetAccountByOwner.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1437,7 +1437,7 @@ export class AdminAreaService {
     AddAccount.Payload.Payload = Account;
     this.ws.sendMessage(AddAccount, true);
     return new Promise<Account>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddAccount.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1463,7 +1463,7 @@ export class AdminAreaService {
     UpdateAccount.Payload.Payload = Account;
     this.ws.sendMessage(UpdateAccount, true);
     return new Promise<Account>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpdateAccount.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1489,7 +1489,7 @@ export class AdminAreaService {
     ChangeActivityAccount.Payload.Payload = {AccountId};
     this.ws.sendMessage(ChangeActivityAccount, true);
     return new Promise<Operator>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChangeActivityAccount.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1515,7 +1515,7 @@ export class AdminAreaService {
     AddAccountingType.Payload.Payload = AccountingType;
     this.ws.sendMessage(AddAccountingType, true);
     return new Promise<AccountingType>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddAccountingType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1541,7 +1541,7 @@ export class AdminAreaService {
     ChangeActivityAccountingType.Payload.Payload = {AccountingTypeId};
     this.ws.sendMessage(ChangeActivityAccountingType, true);
     return new Promise<AccountingType>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChangeActivityAccountingType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1569,7 +1569,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(SetRestAmount, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === SetRestAmount.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1598,7 +1598,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(ChangeRestAmount, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChangeRestAmount.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1626,7 +1626,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(SetExecutiveAmount, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === SetExecutiveAmount.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1655,7 +1655,7 @@ export class AdminAreaService {
     };
     this.ws.sendMessage(ChangeExecutiveAmount, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChangeExecutiveAmount.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1685,7 +1685,7 @@ export class AdminAreaService {
     ConfigurationGetApis.Payload.Payload = {};
     this.ws.sendMessage(ConfigurationGetApis, true);
     return new Promise<Api[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ConfigurationGetApis.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1713,7 +1713,7 @@ export class AdminAreaService {
     GetScanFraudGetAll.Payload.Payload = {};
     this.ws.sendMessage(GetScanFraudGetAll, true);
     return new Promise<Fraud[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetScanFraudGetAll.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1739,7 +1739,7 @@ export class AdminAreaService {
     GetScanFraudGetByMerchant.Payload.Payload = {MercId};
     this.ws.sendMessage(GetScanFraudGetByMerchant, true);
     return new Promise<Fraud[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetScanFraudGetByMerchant.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1765,7 +1765,7 @@ export class AdminAreaService {
     AddScanFraud.Payload.Payload = Fraud;
     this.ws.sendMessage(AddScanFraud, true);
     return new Promise<Fraud>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddScanFraud.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1791,7 +1791,7 @@ export class AdminAreaService {
     UpdateScanFraud.Payload.Payload = {ScanFraud: Fraud};
     this.ws.sendMessage(UpdateScanFraud, true);
     return new Promise<Fraud>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === UpdateScanFraud.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1821,7 +1821,7 @@ export class AdminAreaService {
     ChargebacksValidate.Payload.Payload = Chargeback;
     this.ws.sendMessage(ChargebacksValidate, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === ChargebacksValidate.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -1845,7 +1845,7 @@ export class AdminAreaService {
     GetChargebackAll.Payload.Payload = {};
     this.ws.sendMessage(GetChargebackAll, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetChargebackAll.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -1870,7 +1870,7 @@ export class AdminAreaService {
     AddChargeback.Payload.Payload = {ChargeBacks};
     this.ws.sendMessage(AddChargeback, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === AddChargeback.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;

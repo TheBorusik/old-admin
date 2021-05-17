@@ -39,9 +39,9 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
       });
     }, 2000);
 
-    this.getMessagesInterval = setInterval(() => {
-      this.getMessages();
-    }, 5000);
+    // this.getMessagesInterval = setInterval(() => {
+    //   this.getMessages();
+    // }, 5000);
   }
 
   getMessages(ReadAll?: boolean) {

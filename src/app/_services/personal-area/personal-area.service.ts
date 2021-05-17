@@ -21,7 +21,7 @@ export class PersonalAreaService {
     };
     this.ws.sendMessage(DebitCurrentActivities, true);
     return new Promise<Object>(resolve => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === DebitCurrentActivities.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
@@ -50,7 +50,7 @@ export class PersonalAreaService {
     };
     this.ws.sendMessage(DebitOrders, true);
     return new Promise<Object>(resolve => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === DebitOrders.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;

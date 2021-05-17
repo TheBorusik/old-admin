@@ -1,6 +1,5 @@
 import {Injectable} from '@angular/core';
 import {AdapterInfoService} from '../adapter-info/adapter-info.service';
-import * as process from 'process';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 
 export interface Type {
@@ -30,7 +29,7 @@ export interface Processor {
   providedIn: 'root'
 })
 export class ReferencesService {
-  public PROCESSORS_DATA: process[] = [];
+  public PROCESSORS_DATA: Processor[] = [];
   public FEE_TYPE_DATA: Type[] = [];
   public CHANNEL_TYPE_DATA: Type[] = [];
   public GATE_TYPE_DATA: Type[] = [];
@@ -48,7 +47,7 @@ export class ReferencesService {
     GetFeeType.Payload.Type = 'References.FeeTypes.GetAll';
     this.ws.sendMessage(GetFeeType, true);
     return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetFeeType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -74,7 +73,7 @@ export class ReferencesService {
     GetOperType.Payload.Type = 'References.OperTypes.GetAll';
     this.ws.sendMessage(GetOperType, true);
     return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetOperType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -100,7 +99,7 @@ export class ReferencesService {
     GetChannelType.Payload.Type = 'References.ChannelTypes.GetAll';
     this.ws.sendMessage(GetChannelType, true);
     return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetChannelType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -126,7 +125,7 @@ export class ReferencesService {
     GetGateType.Payload.Type = 'References.GateTypes.GetAll';
     this.ws.sendMessage(GetGateType, true);
     return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetGateType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -152,7 +151,7 @@ export class ReferencesService {
     GetPaymentSystemType.Payload.Type = 'References.PaymentSystemTypes.GetAll';
     this.ws.sendMessage(GetPaymentSystemType, true);
     return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetPaymentSystemType.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -178,7 +177,7 @@ export class ReferencesService {
     GetRateProcessor.Payload.Type = 'References.RateProcessorTypes.GetAll';
     this.ws.sendMessage(GetRateProcessor, true);
     return new Promise<Processor[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetRateProcessor.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
@@ -204,7 +203,7 @@ export class ReferencesService {
     GetCurrencies.Payload.Type = 'References.CurrencyTypes.GetAvailable';
     this.ws.sendMessage(GetCurrencies, true);
     return new Promise<Currency[]>((resolve, reject) => {
-      const sub = this.ws.message.subscribe(result => {
+      const sub = this.ws.messages.subscribe(result => {
         if (result.CorrelationId === GetCurrencies.CorrelationId) {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
