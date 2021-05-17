@@ -250,6 +250,7 @@ $BroAdmin-dark: mat-dark-theme((
   }
 
   .mat-snack-bar-container {
+    max-width: 100%;
     color: white;
     transition: 0.5s;
 
