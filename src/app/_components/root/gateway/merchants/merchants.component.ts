@@ -75,10 +75,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
                 item.Updated = new Date(item.Updated).toLocaleString();
                 if (item.Children) {
                   item.Children.sort((a, b) => {
-                    if (a.SettingId > b.SettingId) {
+                    if (a.Id > b.Id) {
                       return 1;
                     }
-                    if (a.SettingId < b.SettingId) {
+                    if (a.Id < b.Id) {
                       return -1;
                     }
                   });
@@ -569,7 +569,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const NewRate = {
-            SettingId: node.SettingId,
+            SettingId: node.Id,
             DateBegin: new Date().toJSON(),
             Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
             FeeName: dialog.componentInstance.Rate.get('FeeName').value,
@@ -741,7 +741,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const updateSetting = {
-            SettingId: Setting.SettingId,
+            SettingId: Setting.Id,
             Name: dialog.componentInstance.Settings.get('Name').value,
             AuthId: dialog.componentInstance.Settings.get('AuthId').value,
             Mps: dialog.componentInstance.Settings.get('Mps').value,
@@ -878,7 +878,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   settingChangeActivity(Setting: AuthSetting) {
     const enabled = Setting.Enabled;
-    this.admin.settingChangeActivity(Setting.SettingId).then(resolve => {
+    this.admin.settingChangeActivity(Setting.Id).then(resolve => {
       Setting.Enabled = resolve.Enabled;
     }).catch(reject => {
       Setting.Enabled = enabled;
@@ -931,7 +931,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           folder.Children.forEach(item => {
             if (item.Children) {
               item.Children.forEach(child => {
-                if (child.SettingId === Rate.UserSettingId) {
+                if (child.Id === Rate.UserSettingId) {
                   child.Children.forEach((rate, i) => {
                     if (rate.RateId === Rate.RateId) {
                       child.Children.splice(i, 1);

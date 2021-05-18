@@ -118,7 +118,7 @@ export interface Terminal {
 }
 
 export interface AuthSetting {
-  SettingId: number;
+  Id: number;
   MercId: number;
   Name: string;
   AuthId: number;
@@ -726,10 +726,10 @@ export class AdminAreaService {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
               Result.Settings.sort((a, b) => {
-                if (a.SettingId > b.SettingId) {
+                if (a.Id > b.Id) {
                   return 1;
                 }
-                if (a.SettingId < b.SettingId) {
+                if (a.Id < b.Id) {
                   return -1;
                 }
               });
