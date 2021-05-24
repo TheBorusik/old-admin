@@ -31,7 +31,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
       if (this.app.Authorized) {
         this.getTerminals();
         this.sort.direction = 'asc';
-        this.sort.active = 'TerminalId';
+        this.sort.active = 'Id';
         this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
@@ -53,7 +53,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
       this.admin.GATEWAY_TERMINALS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Terminal>(this.admin.GATEWAY_TERMINALS_DATA);
       this.sort.direction = 'asc';
-      this.sort.active = 'TerminalId';
+      this.sort.active = 'Id';
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
@@ -89,7 +89,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
               this.admin.GATEWAY_TERMINALS_DATA.push(resolve);
               this.dataSource = new MatTableDataSource<Terminal>(this.admin.GATEWAY_TERMINALS_DATA);
               this.sort.direction = 'asc';
-              this.sort.active = 'TerminalId';
+              this.sort.active = 'Id';
               this.dataSource.sort = this.sort;
               this.message = null;
             }).catch(reject => {
@@ -125,7 +125,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
         dialog.afterClosed().subscribe(() => {
           if (dialog.componentInstance.Submit) {
             const updateTerminal = {
-              TerminalId: terminal.TerminalId,
+              Id: terminal.Id,
               Name: dialog.componentInstance.Terminal.get('Name').value,
               Gate: dialog.componentInstance.Terminal.get('Gate').value,
               Currency: dialog.componentInstance.Terminal.get('Currency').value,
@@ -133,7 +133,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
             } as Terminal;
             this.admin.updateTerminal(updateTerminal).then(resolve => {
               this.admin.GATEWAY_TERMINALS_DATA.forEach(item => {
-                if (terminal.TerminalId === item.TerminalId) {
+                if (terminal.Id === item.Id) {
                   resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
                   resolve.Created = new Date(resolve.Created).toLocaleString();
                   resolve.Updated = new Date(resolve.Updated).toLocaleString();
@@ -157,7 +157,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
 
   blockTerminal(Terminal: Terminal) {
     const enabled = Terminal.Enabled;
-    this.admin.blockedTerminal(Terminal.TerminalId).then(resolve => {
+    this.admin.blockedTerminal(Terminal.Id).then(resolve => {
       Terminal.Enabled = resolve.Enabled;
     }).catch(reject => {
       Terminal.Enabled = enabled;

@@ -103,6 +103,7 @@ export interface Account {
 }
 
 export interface Terminal {
+  Id: number;
   TerminalId: number;
   TerminalName: string;
   TerminalAccessId: number;

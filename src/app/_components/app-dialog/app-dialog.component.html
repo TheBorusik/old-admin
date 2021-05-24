@@ -565,7 +565,7 @@
                   color="accent">
     <mat-label>Merchant ID</mat-label>
     <mat-select formControlName="MercId" id="FraudMercId">
-      <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.MercId">{{Merchant.MercId}}
+      <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.Id">{{Merchant.Id}}
         - {{Merchant.Name}}</mat-option>
     </mat-select>
     <mat-error *ngIf="Fraud.get('MercId').hasError('required')">
@@ -669,7 +669,7 @@
                     color="accent">
       <mat-label>Merchant ID</mat-label>
       <mat-select formControlName="MercId">
-        <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.MercId">{{Merchant.MercId}}
+        <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.Id">{{Merchant.Id}}
           - {{Merchant.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Account.get('MercId').hasError('required')">
@@ -1772,8 +1772,8 @@
       <div *ngFor="let item of AvailableTerminals" [cdkDragDisabled]="!item['Enabled']"
            [style]="!item['Enabled']? 'opacity: 0.3' : ''" cdkDrag
            class="box"
-           id="{{item.TerminalId}}">
-        <span>{{item.TerminalId}} - {{item.Name}}</span>
+           id="{{item.Id}}">
+        <span>{{item.Id}} - {{item.Name}}</span>
         <span>{{item.Gate}} - {{item.Currency}}</span>
       </div>
     </div>
@@ -1791,12 +1791,12 @@
            [style]="!item['OriginalEnabled']? 'color: red':''"
            cdkDrag
            class="box"
-           id="{{item.TerminalAccessId}}"
+           id="{{item.Id}}"
            matTooltipPosition="after">
-        <span matTooltip="{{item.TerminalAccessId}} - {{item.Name}}"
+        <span matTooltip="{{item.Id}} - {{item.Name}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               style="margin: 0 10px; width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-          {{item.TerminalAccessId}} - {{item.Name}}
+          {{item.Id}} - {{item.Name}}
         </span>
         <span class="delimiter"></span>
         <form style="font-size: 10px; height: 46px; margin: 0 5px;">

@@ -12,7 +12,6 @@ import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
-import {HttpClient} from '@angular/common/http';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -648,7 +647,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.TerminalAccessId).then(() => {
             this.TerminalsAccess.splice(i, 1);
             this.AllTerminals.forEach(terminal => {
-              if (terminal.TerminalId === item.TerminalId) {
+              if (terminal.Id === item.Id) {
                 this.AvailableTerminals.push(terminal);
                 this.AvailableTerminals.sort((a, b) => {
                   if (a.Gate > b.Gate) {
@@ -670,9 +669,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (event.previousContainer !== event.container) {
       const id = Number(event.item.element.nativeElement.id);
       this.AvailableTerminals.forEach((item, i) => {
-        if (item.TerminalId === id) {
+        if (item.Id === id) {
           const Name = item.Name + `: ` + item.Gate + ' - ' + item.Currency;
-          this.admin.addTerminalAccesses(this.additional['MerchantId'], item.TerminalId, Name).then(result => {
+          this.admin.addTerminalAccesses(this.additional['MerchantId'], item.Id, Name).then(result => {
             result['OriginalEnabled'] = item.Enabled;
             this.TerminalsAccess.push(result);
             this.AvailableTerminals.splice(i, 1);
@@ -835,7 +834,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.chargebackDataSource.sort = this.chargebackSort;
         // console.log(this.ValidChargebacks);
       }
-    }).catch(err => {
+    }).catch(() => {
       this.app.say('warn', 'Validation error.');
       // console.log(err);
     });

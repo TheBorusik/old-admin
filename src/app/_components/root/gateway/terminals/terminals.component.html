@@ -45,9 +45,9 @@
         <!-- TerminalId Column -->
         <ng-container matColumnDef="TerminalId">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Terminal ID</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['TerminalId']}}"
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['TerminalId']}} </td>
+              matTooltipPosition="left"> {{element['Id']}} </td>
         </ng-container>
         <!-- Name Column -->
         <ng-container matColumnDef="Name">
@@ -92,7 +92,7 @@
         <ng-container matColumnDef="Settings">
           <th *matHeaderCellDef mat-header-cell>Settings</th>
           <td *matCellDef="let element" mat-cell>
-            <button (click)="app.showContext(element['Settings'], 'Terminal ID: ' + element['TerminalId'], 'Settings')"
+            <button (click)="app.showContext(element['Settings'], 'Terminal ID: ' + element['Id'], 'Settings')"
                     class="border-button" mat-button
                     style="width: 100%">
               <mat-icon>settings_ethernet</mat-icon>
