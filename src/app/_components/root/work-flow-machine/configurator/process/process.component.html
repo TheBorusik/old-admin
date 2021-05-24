@@ -166,7 +166,6 @@
                 Delete Stage
               </button>
             </mat-menu>
-
             <mat-menu #stageLine="matMenu">
               <div *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return']
               && wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return'].length > 0">
@@ -389,7 +388,6 @@
                 No Returns
               </button>
             </mat-menu>
-
             <span (click)="wfm.editStage(stage); wfm.ProcessConfigure['Saved'] = false;" class="stage-name"
                   matTooltip="{{wfm.ProcessConfigure.Locked ? 'View Stage' : 'Configure Stage'}}"
                   matTooltipClass="full-content-tooltip primary-tooltip">

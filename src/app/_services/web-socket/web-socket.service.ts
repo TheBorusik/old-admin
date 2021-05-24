@@ -358,7 +358,9 @@ export class WebSocketService {
             const nonce = window.crypto.getRandomValues(new Uint8Array(12));
             const additional = {
               MessageCode: messageKey,
-              MessageKeyCount: this.app.MessageKeyCount
+              MessageKeyCount: this.app.MessageKeyCount,
+              StartHOTP: this.app.HOTPKey.slice(0,4),
+              EndHOTP: this.app.HOTPKey.slice(this.app.HOTPKey.length - 4)
             };
             this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
               sendMessage = {
