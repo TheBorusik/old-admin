@@ -683,7 +683,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   terminalAccessChangeActivity(Terminal: Terminal) {
     const enabled = Terminal.Enabled;
-    this.admin.terminalAccessChangeActivity(Terminal.TerminalAccessId).then(resolve => {
+    this.admin.terminalAccessChangeActivity(Terminal.Id).then(resolve => {
       Terminal.Enabled = resolve.Enabled;
     }).catch(() => {
       Terminal.Enabled = enabled;
