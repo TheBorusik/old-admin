@@ -105,7 +105,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     if (!this.wfm.viewerSelectTab) {
       const interval = setInterval(() => {
         if (this.app.Authorized) {
-          this.wfm.viewerSelectTab = 'Manual';
+          this.wfm.viewerSelectTab = 'Completed';
           this.wfm.viewerTabIndex = 0;
           this.getProcesses('Manual', false, 10);
           this.getProcesses('Idle', false, 0);

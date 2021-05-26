@@ -4,266 +4,6 @@
                  getProcesses($event.tab.textLabel, false, 10)" [(selectedIndex)]="wfm.viewerTabIndex"
                  animationDuration="500ms"
                  color="primary">
-    <mat-tab label="Manual">
-      <ng-template matTabLabel>
-        <span matBadge="{{wfm.ManualCount > 0? wfm.ManualCount : null}}" matBadgeColor="warn" matBadgeOverlap="false">Manual</span>
-      </ng-template>
-      <div class="secondary-router">
-        <div class="tab-action">
-          <mat-form-field appearance="fill" class="field" color="accent">
-            <mat-label>Search</mat-label>
-            <label for="searchManual"></label>
-            <mat-icon matPrefix>search</mat-icon>
-            <input (keyup)="applyFilter($event, 'Manual')"
-                   [disabled]="manualDataSource.data.length <= 0"
-                   autocapitalize="off"
-                   autocomplete="search"
-                   id="searchManual"
-                   matInput>
-          </mat-form-field>
-        </div>
-        <div class="expand-action-buttons">
-          <button (click)="getProcesses('Manual', false, 10)"
-                  *ngIf="wfm.ProcessFilters.length <= 0"
-                  [disabled]="message != null"
-                  mat-button
-                  matTooltip="Get First 10 Processes"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>save_alt</mat-icon>
-          </button>
-          <button (click)="clear()" *ngIf="wfm.ProcessFilters.length > 0"
-                  mat-button
-                  matTooltip="Clear filter"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>clear</mat-icon>
-          </button>
-          <h4 *ngIf="message" class="data-message">{{message}}</h4>
-          <span class="delimiter"></span>
-        </div>
-        <table #manualSort="matSort" [dataSource]="manualDataSource" class="table-viewer-process" mat-table matSort>
-          <!-- ProcessId Column -->
-          <ng-container matColumnDef="ProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ProcessId']}} </td>
-          </ng-container>
-          <!-- Name Column -->
-          <ng-container matColumnDef="Name">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Name (Worker)</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}} ({{element['Worker']}})"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Name']}} ({{element['Worker']}})
-            </td>
-          </ng-container>
-          <!-- Version Column -->
-          <ng-container matColumnDef="Version">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Version</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Version']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Version']}} </td>
-          </ng-container>
-          <!-- Priority Column -->
-          <ng-container matColumnDef="Priority">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Priority</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Priority']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Priority']}} </td>
-          </ng-container>
-          <!-- Status Column -->
-          <ng-container matColumnDef="Status">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Status']}} </td>
-          </ng-container>
-          <!-- StatusTimeStamp Column -->
-          <ng-container matColumnDef="StatusTimeStamp">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status Time Stamp</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['StatusTimeStamp']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['StatusTimeStamp']}} </td>
-          </ng-container>
-          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-          <tr (click)="showProcessDetail('Manual', row['ProcessId'])" *matRowDef="let row; columns: displayedColumns;"
-              mat-row></tr>
-        </table>
-        <mat-paginator #manualPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
-                       [showFirstLastButtons]="true"></mat-paginator>
-        <div class="tab-content-action" style="margin-bottom: 40px;">
-          <button (click)="getProcesses('Manual', true, 10)"
-                  [disabled]="message !== null" class="border-button"
-                  mat-button>
-            Show more
-          </button>
-        </div>
-      </div>
-    </mat-tab>
-    <mat-tab label="Corrupted">
-      <ng-template matTabLabel>
-        <span matBadge="{{wfm.CorruptedCount > 0? wfm.CorruptedCount : null}}" matBadgeColor="warn"
-              matBadgeOverlap="false">Corrupted</span>
-      </ng-template>
-      <div class="secondary-router">
-        <div class="tab-action">
-          <mat-form-field appearance="fill" class="field" color="accent">
-            <mat-label>Search</mat-label>
-            <label for="searchCorrupted"></label>
-            <mat-icon matPrefix>search</mat-icon>
-            <input (keyup)="applyFilter($event, 'Corrupted')"
-                   [disabled]="corruptedDataSource.data.length <= 0"
-                   autocapitalize="off"
-                   autocomplete="search"
-                   id="searchCorrupted"
-                   matInput>
-          </mat-form-field>
-        </div>
-        <div class="expand-action-buttons">
-          <button (click)="getProcesses('Corrupted', false, 10)"
-                  [disabled]="message != null && message !== 'Filter data displayed'"
-                  mat-button
-                  matTooltip="Get First 10 Processes"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>save_alt</mat-icon>
-          </button>
-          <h4 *ngIf="message && message !== 'Filter data displayed'" class="data-message">{{message}}</h4>
-          <span class="delimiter"></span>
-        </div>
-        <table #corruptedSort="matSort" [dataSource]="corruptedDataSource" class="table-viewer-process" mat-table
-               matSort>
-          <!-- ProcessId Column -->
-          <ng-container matColumnDef="ProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ProcessId']}} </td>
-          </ng-container>
-          <!-- Cause Column -->
-          <ng-container matColumnDef="Cause">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Cause</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Cause']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Cause']}} </td>
-          </ng-container>
-          <!-- TimeStamp Column -->
-          <ng-container matColumnDef="TimeStamp">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['LocalTimeStamp']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['LocalTimeStamp']}} </td>
-          </ng-container>
-          <tr *matHeaderRowDef="corruptedColumns" mat-header-row></tr>
-          <tr (click)="showProcessDetail('Corrupted', row['ProcessId'], row['TimeStamp'])"
-              *matRowDef="let row; columns: corruptedColumns;"
-              mat-row></tr>
-        </table>
-        <mat-paginator #corruptedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
-                       [showFirstLastButtons]="true"></mat-paginator>
-        <div class="tab-content-action" style="margin-bottom: 40px;">
-          <button (click)="getProcesses('Corrupted', true, 10)"
-                  [disabled]="message !== null && message !== 'Filter data displayed'" class="border-button"
-                  mat-button>
-            Show more
-          </button>
-        </div>
-      </div>
-    </mat-tab>
-    <mat-tab label="Idle">
-      <ng-template matTabLabel>
-        <span matBadge="{{wfm.IdleCount > 0? wfm.IdleCount : null}}" matBadgeColor="primary" matBadgeOverlap="false">Idle</span>
-      </ng-template>
-      <div class="secondary-router">
-        <div class="tab-action">
-          <mat-form-field appearance="fill" class="field" color="accent">
-            <mat-label>Search</mat-label>
-            <label for="searchIdle"></label>
-            <mat-icon matPrefix>search</mat-icon>
-            <input (keyup)="applyFilter($event, 'Idle')"
-                   [disabled]="idleDataSource.data.length <= 0"
-                   autocapitalize="off"
-                   autocomplete="search"
-                   id="searchIdle"
-                   matInput>
-          </mat-form-field>
-        </div>
-        <div class="expand-action-buttons">
-          <button (click)="getProcesses('Idle', false, 10)"
-                  *ngIf="wfm.ProcessFilters.length <= 0"
-                  [disabled]="message != null"
-                  mat-button
-                  matTooltip="Get First 10 Processes"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>save_alt</mat-icon>
-          </button>
-          <button (click)="clear()" *ngIf="wfm.ProcessFilters.length > 0"
-                  mat-button
-                  matTooltip="Clear filter"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>clear</mat-icon>
-          </button>
-          <h4 *ngIf="message" class="data-message">{{message}}</h4>
-          <span class="delimiter"></span>
-        </div>
-        <table #idleSort="matSort" [dataSource]="idleDataSource" class="table-viewer-process" mat-table matSort>
-          <!-- ProcessId Column -->
-          <ng-container matColumnDef="ProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ProcessId']}} </td>
-          </ng-container>
-          <!-- Name Column -->
-          <ng-container matColumnDef="Name">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Name (Worker)</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}} ({{element['Worker']}})"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Name']}} ({{element['Worker']}})
-            </td>
-          </ng-container>
-          <!-- Version Column -->
-          <ng-container matColumnDef="Version">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Version</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Version']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Version']}} </td>
-          </ng-container>
-          <!-- Priority Column -->
-          <ng-container matColumnDef="Priority">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Priority</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Priority']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Priority']}} </td>
-          </ng-container>
-          <!-- Status Column -->
-          <ng-container matColumnDef="Status">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Status']}} </td>
-          </ng-container>
-          <!-- StatusTimeStamp Column -->
-          <ng-container matColumnDef="StatusTimeStamp">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status Time Stamp</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['StatusTimeStamp']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['StatusTimeStamp']}} </td>
-          </ng-container>
-          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-          <tr (click)="showProcessDetail('Idle', row['ProcessId'])" *matRowDef="let row; columns: displayedColumns;"
-              [class.line-accent]="row['Status'] === 'Waiting'"
-              mat-row></tr>
-        </table>
-        <mat-paginator #idlePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
-                       [showFirstLastButtons]="true"></mat-paginator>
-        <div class="tab-content-action" style="margin-bottom: 40px;">
-          <button (click)="getProcesses('Idle', true, 10)"
-                  [disabled]="message !== null" class="border-button"
-                  mat-button>
-            Show more
-          </button>
-        </div>
-      </div>
-    </mat-tab>
     <mat-tab label="Completed">
       <ng-template matTabLabel>
         <span matBadge="{{wfm.CompletedCount > 0? wfm.CompletedCount : null}}" matBadgeColor="primary"
@@ -372,6 +112,266 @@
         <div class="tab-content-action" style="margin-bottom: 40px;">
           <button (click)="getProcesses('Completed', true, 10)"
                   [disabled]="message !== null" class="border-button"
+                  mat-button>
+            Show more
+          </button>
+        </div>
+      </div>
+    </mat-tab>
+    <mat-tab label="Manual">
+      <ng-template matTabLabel>
+        <span matBadge="{{wfm.ManualCount > 0? wfm.ManualCount : null}}" matBadgeColor="warn" matBadgeOverlap="false">Manual</span>
+      </ng-template>
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <label for="searchManual"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event, 'Manual')"
+                   [disabled]="manualDataSource.data.length <= 0"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="searchManual"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getProcesses('Manual', false, 10)"
+                  *ngIf="wfm.ProcessFilters.length <= 0"
+                  [disabled]="message != null"
+                  mat-button
+                  matTooltip="Get First 10 Processes"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="clear()" *ngIf="wfm.ProcessFilters.length > 0"
+                  mat-button
+                  matTooltip="Clear filter"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>clear</mat-icon>
+          </button>
+          <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <span class="delimiter"></span>
+        </div>
+        <table #manualSort="matSort" [dataSource]="manualDataSource" class="table-viewer-process" mat-table matSort>
+          <!-- ProcessId Column -->
+          <ng-container matColumnDef="ProcessId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['ProcessId']}} </td>
+          </ng-container>
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Name (Worker)</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}} ({{element['Worker']}})"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Name']}} ({{element['Worker']}})
+            </td>
+          </ng-container>
+          <!-- Version Column -->
+          <ng-container matColumnDef="Version">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Version</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Version']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Version']}} </td>
+          </ng-container>
+          <!-- Priority Column -->
+          <ng-container matColumnDef="Priority">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Priority</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Priority']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Priority']}} </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Status']}} </td>
+          </ng-container>
+          <!-- StatusTimeStamp Column -->
+          <ng-container matColumnDef="StatusTimeStamp">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status Time Stamp</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['StatusTimeStamp']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['StatusTimeStamp']}} </td>
+          </ng-container>
+          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+          <tr (click)="showProcessDetail('Manual', row['ProcessId'])" *matRowDef="let row; columns: displayedColumns;"
+              mat-row></tr>
+        </table>
+        <mat-paginator #manualPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                       [showFirstLastButtons]="true"></mat-paginator>
+        <div class="tab-content-action" style="margin-bottom: 40px;">
+          <button (click)="getProcesses('Manual', true, 10)"
+                  [disabled]="message !== null" class="border-button"
+                  mat-button>
+            Show more
+          </button>
+        </div>
+      </div>
+    </mat-tab>
+    <mat-tab label="Idle">
+      <ng-template matTabLabel>
+        <span matBadge="{{wfm.IdleCount > 0? wfm.IdleCount : null}}" matBadgeColor="primary" matBadgeOverlap="false">Idle</span>
+      </ng-template>
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <label for="searchIdle"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event, 'Idle')"
+                   [disabled]="idleDataSource.data.length <= 0"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="searchIdle"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getProcesses('Idle', false, 10)"
+                  *ngIf="wfm.ProcessFilters.length <= 0"
+                  [disabled]="message != null"
+                  mat-button
+                  matTooltip="Get First 10 Processes"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="clear()" *ngIf="wfm.ProcessFilters.length > 0"
+                  mat-button
+                  matTooltip="Clear filter"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>clear</mat-icon>
+          </button>
+          <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <span class="delimiter"></span>
+        </div>
+        <table #idleSort="matSort" [dataSource]="idleDataSource" class="table-viewer-process" mat-table matSort>
+          <!-- ProcessId Column -->
+          <ng-container matColumnDef="ProcessId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['ProcessId']}} </td>
+          </ng-container>
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Name (Worker)</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}} ({{element['Worker']}})"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Name']}} ({{element['Worker']}})
+            </td>
+          </ng-container>
+          <!-- Version Column -->
+          <ng-container matColumnDef="Version">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Version</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Version']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Version']}} </td>
+          </ng-container>
+          <!-- Priority Column -->
+          <ng-container matColumnDef="Priority">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Priority</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Priority']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Priority']}} </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Status']}} </td>
+          </ng-container>
+          <!-- StatusTimeStamp Column -->
+          <ng-container matColumnDef="StatusTimeStamp">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status Time Stamp</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['StatusTimeStamp']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['StatusTimeStamp']}} </td>
+          </ng-container>
+          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+          <tr (click)="showProcessDetail('Idle', row['ProcessId'])" *matRowDef="let row; columns: displayedColumns;"
+              [class.line-accent]="row['Status'] === 'Waiting'"
+              mat-row></tr>
+        </table>
+        <mat-paginator #idlePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                       [showFirstLastButtons]="true"></mat-paginator>
+        <div class="tab-content-action" style="margin-bottom: 40px;">
+          <button (click)="getProcesses('Idle', true, 10)"
+                  [disabled]="message !== null" class="border-button"
+                  mat-button>
+            Show more
+          </button>
+        </div>
+      </div>
+    </mat-tab>
+    <mat-tab label="Corrupted">
+      <ng-template matTabLabel>
+        <span matBadge="{{wfm.CorruptedCount > 0? wfm.CorruptedCount : null}}" matBadgeColor="warn"
+              matBadgeOverlap="false">Corrupted</span>
+      </ng-template>
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <label for="searchCorrupted"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event, 'Corrupted')"
+                   [disabled]="corruptedDataSource.data.length <= 0"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="searchCorrupted"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getProcesses('Corrupted', false, 10)"
+                  [disabled]="message != null && message !== 'Filter data displayed'"
+                  mat-button
+                  matTooltip="Get First 10 Processes"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>save_alt</mat-icon>
+          </button>
+          <h4 *ngIf="message && message !== 'Filter data displayed'" class="data-message">{{message}}</h4>
+          <span class="delimiter"></span>
+        </div>
+        <table #corruptedSort="matSort" [dataSource]="corruptedDataSource" class="table-viewer-process" mat-table
+               matSort>
+          <!-- ProcessId Column -->
+          <ng-container matColumnDef="ProcessId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['ProcessId']}} </td>
+          </ng-container>
+          <!-- Cause Column -->
+          <ng-container matColumnDef="Cause">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Cause</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Cause']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Cause']}} </td>
+          </ng-container>
+          <!-- TimeStamp Column -->
+          <ng-container matColumnDef="TimeStamp">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['LocalTimeStamp']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['LocalTimeStamp']}} </td>
+          </ng-container>
+          <tr *matHeaderRowDef="corruptedColumns" mat-header-row></tr>
+          <tr (click)="showProcessDetail('Corrupted', row['ProcessId'], row['TimeStamp'])"
+              *matRowDef="let row; columns: corruptedColumns;"
+              mat-row></tr>
+        </table>
+        <mat-paginator #corruptedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                       [showFirstLastButtons]="true"></mat-paginator>
+        <div class="tab-content-action" style="margin-bottom: 40px;">
+          <button (click)="getProcesses('Corrupted', true, 10)"
+                  [disabled]="message !== null && message !== 'Filter data displayed'" class="border-button"
                   mat-button>
             Show more
           </button>
