@@ -581,14 +581,15 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
               MinSum: Number(dialog.componentInstance.Rate.get('MinSum').value)
             }
           };
-          this.admin.createRate(NewRate).then(resolve => {
-            resolve['TimeOfAction'] = new FormGroup({
-              start: new FormControl(new Date(resolve.DateBegin)),
-              end: new FormControl(new Date(resolve.DateEnd))
-            });
-            resolve.Entity = 'Rate';
-            node.Children.push(resolve);
-            this.updateTree();
+          this.admin.createRate(NewRate).then(() => {
+            this.getRates(node);
+            // resolve['TimeOfAction'] = new FormGroup({
+            //   start: new FormControl(new Date(resolve.DateBegin)),
+            //   end: new FormControl(new Date(resolve.DateEnd))
+            // });
+            // resolve.Entity = 'Rate';
+            // node.Children.push(resolve);
+            // this.updateTree();
           }).catch(reject => {
             this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
           });
