@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {ProcessFilter, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
+import {ProcessFilter, ViewProcess, WfmService, FilterInfo} from '../../../../_services/wfm/wfm.service';
 import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
@@ -47,7 +47,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   // region Filter
   showFilters: boolean;
   processFilterFormGroup: FormGroup;
-  fields = ['ProcessId', 'Name', 'Version', 'Status', 'RegisterTimestamp'];
+  fields: FilterInfo[] = [];
   comparisons = [
     'Equal',
     'NotEqual',
@@ -240,6 +240,14 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     });
   }
 
+  getFilters() {
+    this.wfm.GetCompletedProcessFilters().then(result => {
+      this.fields = result;
+      this.showFilters = !this.showFilters;
+      this.processFilterFormGroup.get('Count').setValue(100);
+    })
+  }
+
   applyFilter(event: Event, type: string) {
     const filterValue = (event.target as HTMLInputElement).value;
     switch (type) {
@@ -277,7 +285,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   addFilterTab(FieldName: string, ComparisonOperator?: string, Values?: string) {
     this.ProcessFilter.push(
       this.formBuilder.group({
-        FieldName: [FieldName, Validators.required],
+        FilterName: [FieldName, Validators.required],
         ComparisonOperator: [ComparisonOperator, Validators.required],
         Values: [Values, Validators.required]
       })
@@ -343,7 +351,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         }
       });
     } else {
-
       this.wfm.ProcessFilters = this.ProcessFilter.value;
       this.wfm.ProcessFilters.forEach(item => {
         if (typeof item.Values === 'string') {

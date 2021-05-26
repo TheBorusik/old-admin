@@ -118,6 +118,21 @@ export interface ProcessTree {
   Child: [ProcessTree]
 }
 
+export interface FilterInfo {
+  FilterName: string
+  FieldType: FilterFieldType;
+  ObjectFiendName: string;
+  IsPrimaryKey: boolean;
+}
+
+export enum FilterFieldType {
+  Long,
+  Decimal,
+  DateTime,
+  TimeStamp,
+  String
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -1343,6 +1358,16 @@ export class WfmService {
           }
           sub.unsubscribe();
         }
+      });
+    });
+  }
+
+  GetCompletedProcessFilters(): Promise<FilterInfo[]> {
+    return new Promise<FilterInfo[]>((resolve, reject) => {
+      this.ws.Command('GetCompletedProcessFilters', 'WFM.GetCompletedProcessFilters', {}).then(result => {
+        resolve(result.FilterInfo);
+      }).catch(error => {
+        reject(error);
       });
     });
   }

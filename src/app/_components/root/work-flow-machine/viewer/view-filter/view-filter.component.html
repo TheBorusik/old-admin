@@ -1,5 +1,5 @@
 <div [class]="viewer.showFilters? 'slideInUp' : 'slideOutDown'" class="filter-menu">
-  <div (click)="viewer.showFilters = !viewer.showFilters; viewer.processFilterFormGroup.get('Count').setValue(100)"
+  <div (click)="viewer.getFilters();"
        class="filter-title">
     <span matBadge="{{viewer.wfm.ProcessFilters.length <= 0 ? null : viewer.wfm.ProcessFilters.length}}"
           matBadgeColor="primary"
@@ -13,18 +13,18 @@
         <ng-template matTabLabel>
           <mat-icon>add</mat-icon>
         </ng-template>
-        <div class="filter-fields">
-          <button (click)="viewer.addFilterTab(fieldName, 'Contains')" *ngFor="let fieldName of viewer.fields"
+        <div class="filter-fields" >
+          <button (click)="viewer.addFilterTab(field.FilterName, 'Contains')" *ngFor="let field of viewer.fields"
                   class="field-button"
                   mat-button>
-            {{fieldName}}
+            {{field.ObjectFiendName}}
           </button>
         </div>
       </mat-tab>
       <mat-tab *ngFor="let ProcessFilter of viewer.ProcessFilter.controls, let i = index"
-               [label]="ProcessFilter.value['FieldName']">
+               [label]="ProcessFilter.value['FilterName']">
         <ng-template matTabLabel>
-          <span>{{ProcessFilter.value['FieldName']}}</span>
+          <span>{{ProcessFilter.value['FilterName']}}</span>
           <button (click)="viewer.removeTab(i)"
                   class="delete-tab-button"
                   mat-icon-button>
