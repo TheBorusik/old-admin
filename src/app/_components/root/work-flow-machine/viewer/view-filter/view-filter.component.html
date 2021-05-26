@@ -14,7 +14,7 @@
           <mat-icon>add</mat-icon>
         </ng-template>
         <div class="filter-fields" >
-          <button (click)="viewer.addFilterTab(field.FilterName, 'Contains')" *ngFor="let field of viewer.fields"
+          <button (click)="viewer.addFilterTab(field.FilterName, 'Equal')" *ngFor="let field of viewer.fields"
                   class="field-button"
                   mat-button>
             {{field.ObjectFiendName}}
