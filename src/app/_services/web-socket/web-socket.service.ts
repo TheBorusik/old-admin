@@ -34,7 +34,6 @@ export enum EventTypes {
   NewTicketQuestionEvent = 'NewTicketQuestionEvent',
 }
 
-
 export interface Payload {
   Type: MessageTypes;
   CorrelationId: string;
