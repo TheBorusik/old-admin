@@ -8,6 +8,7 @@ export interface CoursesModel {
   Created?: string;
   Updated?: string;
   CourseType?: string;
+  AddingTime?: string;
 
   StrongCurrencyISO: string;
   StrongCurrencyCode: string;
@@ -17,7 +18,6 @@ export interface CoursesModel {
   CourseOwner: string;
   StartTime: string;
   Initiator: string;
-  AddingTime: string;
 }
 
 export interface ReferenceModel {

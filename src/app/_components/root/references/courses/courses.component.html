@@ -27,7 +27,7 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <button (click)="addCourse()"
+    <button (click)="addOrUpdateCourse()"
             mat-button
             matTooltip="Add New Course"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -79,20 +79,31 @@
         </ng-container>
         <!-- Action Column -->
         <ng-container matColumnDef="Action">
-          <th *matHeaderCellDef mat-header-cell></th>
+          <th *matHeaderCellDef mat-header-cell style="width: 120px;"></th>
           <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-            <!--            <button color="primary"-->
-            <!--                    mat-icon-button-->
-            <!--                    matTooltip="Edit"-->
-            <!--                    matTooltipClass="full-content-tooltip primary-tooltip">-->
-            <!--              <mat-icon>build</mat-icon>-->
-            <!--            </button>-->
-            <!--            <section>-->
-            <!--              <mat-slide-toggle-->
-            <!--                [(ngModel)]="element['Blocked']"-->
-            <!--                color="accent">-->
-            <!--              </mat-slide-toggle>-->
-            <!--            </section>-->
+            <button color="primary"
+                    mat-icon-button
+                    matTooltip="Edit"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    (click)="addOrUpdateCourse(element, true)">
+              <mat-icon>border_color</mat-icon>
+            </button>
+            <section>
+              <mat-slide-toggle (toggleChange)="changeActivity(element)"
+                                [(ngModel)]="element['Enabled']"
+                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                color="accent"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
+              </mat-slide-toggle>
+            </section>
+            <button color="warn"
+                    mat-icon-button
+                    matTooltip="Delete"
+                    matTooltipPosition="left"
+                    matTooltipClass="full-content-tooltip warn-tooltip"
+                    (click)="deleteCourse(element['Id'])">
+              <mat-icon>delete_forever</mat-icon>
+            </button>
           </td>
         </ng-container>
         <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
