@@ -57,6 +57,10 @@ export class CoursesComponent implements OnInit {
     // });
   }
 
+  addCourse() {
+
+  }
+
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();

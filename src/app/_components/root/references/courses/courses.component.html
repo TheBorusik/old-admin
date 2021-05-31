@@ -27,6 +27,12 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addCourse()"
+            mat-button
+            matTooltip="Add New Course"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>add_box</mat-icon>
+    </button>
     <span class="delimiter"></span>
   </div>
   <div>
