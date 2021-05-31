@@ -43,30 +43,33 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Id']}} </td>
         </ng-container>
-        <!-- Module Column -->
-        <ng-container matColumnDef="Module">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Module</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Module']}}"
+        <!-- StrongCurrencyISO Column -->
+        <ng-container matColumnDef="StrongCurrencyISO">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Strong ISO</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['StrongCurrencyISO']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Module']}} </td>
+              matTooltipPosition="left"> {{element['StrongCurrencyISO']}} </td>
         </ng-container>
-        <!-- Name Column -->
-        <ng-container matColumnDef="Name">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+        <!-- WeakCurrencyISO Column -->
+        <ng-container matColumnDef="WeakCurrencyISO">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Weak ISO</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['WeakCurrencyISO']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Name']}} </td>
+              matTooltipPosition="left"> {{element['WeakCurrencyISO']}} </td>
         </ng-container>
-        <!-- Scheme Column -->
-        <ng-container matColumnDef="Scheme">
-          <th *matHeaderCellDef mat-header-cell>Scheme</th>
-          <td *matCellDef="let element" mat-cell>
-            <button (click)="app.showContext(element['Scheme'], 'Processor ID: ' + element['Id'], 'Scheme')"
-                    class="border-button" mat-button
-                    style="width: 100%">
-              <mat-icon>settings_ethernet</mat-icon>
-            </button>
-          </td>
+        <!-- Multiplier Column -->
+        <ng-container matColumnDef="Multiplier">
+          <th *matHeaderCellDef mat-header-cell>Multiplier</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Multiplier']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Multiplier']}} </td>
+        </ng-container>
+        <!-- CourseOwner Column -->
+        <ng-container matColumnDef="CourseOwner">
+          <th *matHeaderCellDef mat-header-cell>Course Owner</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['CourseOwner']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['CourseOwner']}} </td>
         </ng-container>
         <!-- Action Column -->
         <ng-container matColumnDef="Action">

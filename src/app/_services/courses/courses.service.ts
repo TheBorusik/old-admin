@@ -46,6 +46,7 @@ export enum Command {
 export class CoursesService {
 
   AllCourses: CoursesModel[] = [];
+  AllReferences: ReferenceModel[] = [];
 
   constructor(private ws: WebSocketService) {
   }

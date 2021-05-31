@@ -10,13 +10,22 @@ import {AppService} from '../../../../_services/app/app.service';
   styleUrls: ['./courses.component.scss']
 })
 export class CoursesComponent implements OnInit {
-  displayedColumns: string[] = ['Module', 'Name', 'Scheme', 'Action'];
+  displayedColumns: string[] = ['Id', 'StrongCurrencyISO', 'WeakCurrencyISO', 'Multiplier', 'CourseOwner', 'Action'];
+  // StrongCurrencyISO: string;
+  //   StrongCurrencyCode: string;
+  //   WeakCurrencyISO: string;
+  //   WeakCurrencyCode: string;
+  //   Multiplier: number;
+  //   CourseOwner: string;
+  //   StartTime: string;
+  //   Initiator: string;
+  //   AddingTime: string;
   dataSource = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, private courses: CoursesService ) {
+  constructor(public app: AppService, private courses: CoursesService) {
     this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'courses';
   }
@@ -36,9 +45,16 @@ export class CoursesComponent implements OnInit {
   }
 
   getCourses() {
-    this.courses.GetAllCourses().then(() => {
-
+    this.message = 'Getting Courses...';
+    this.courses.GetAllCourses().then(result => {
+      this.courses.AllCourses = result;
+      this.dataSource = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
+      this.dataSource.sort = this.sort;
+      this.message = null;
     });
+    // this.courses.GetReferencesCourses().then(result => {
+    //   this.courses.AllReferences = result;
+    // });
   }
 
   applyFilter(event: Event) {
