@@ -1,181 +1,141 @@
-import { Injectable } from '@angular/core';
+import {Injectable} from '@angular/core';
+import {WebSocketService} from '../web-socket/web-socket.service';
+
+export interface CoursesModel {
+  Id?: number;
+  Name?: string;
+  Enabled?: boolean;
+  Created?: string;
+  Updated?: string;
+  CourseType?: string;
+
+  StrongCurrencyISO: string;
+  StrongCurrencyCode: string;
+  WeakCurrencyISO: string;
+  WeakCurrencyCode: string;
+  Multiplier: number;
+  CourseOwner: string;
+  StartTime: string;
+  Initiator: string;
+  AddingTime: string;
+}
+
+export interface ReferenceModel {
+  Id: number;
+  Name: string;
+  Enabled: boolean;
+  Created: string;
+  Updated: string;
+  CourseType: string;
+  Settings: object;
+}
+
+export enum Command {
+  CoursesGetAll = 'Courses.GetAll',
+  CoursesAdd = 'Courses.Add',
+  CoursesUpdate = 'Courses.Update',
+  CoursesDelete = 'Courses.Delete',
+  GetReferences = 'Courses.GetReferences',
+  AddReference = 'Courses.AddReference',
+  DeleteReference = 'Courses.DeleteReference'
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class CoursesService {
 
-  constructor() { }
+  constructor(private ws: WebSocketService) {
+  }
 
-// Courses.AddReference - пополнение справочника
-//
-// Запрос
-//
-// CourseType string - название источника курса (VISA/Центробанк/Manual)
-// Settings JObject - настройки интеграции для курса
-//
-// {
-//   "CourseType" : "Manual"
-//
-// }
-//
-//   "CommandResult": {
-//     "Result": {
-//       "ReferenceModel": {
-//         "Id": 1,
-//         "Enabled": false,
-//         "Created": "2021-05-26T12:33:31.8439207+00:00",
-//         "Name": null,
-//         "Updated": "2021-05-26T12:33:31.8439207+00:00",
-//         "CourseType": "Manual",
-//         "Settings": {}
-//       }
-//     },
-//     "ResultCode": "Success"
-//   }
-//
-//   Courses.GetReferences - получение списка возможных источников курса
-//
-//   Без входящих параметров
-//
-//      "Result": {
-//       "CourseReferences": [
-//         {
-//           "Id": 1,
-//           "Enabled": false,
-//           "Created": "2021-05-26T12:33:31.8439207+00:00",
-//           "Name": null,
-//           "Updated": "2021-05-26T12:33:31.8439207+00:00",
-//           "CourseType": "Manual",
-//           "Settings": {}
-//         }
-//       ]
-//     },
-//     "ResultCode": "Success"
-//   }
-//
-//
-//   Courses.DeleteReference - удаление записи об источнике
-//   Id long
-//
-//   {
-//   "Id" : 1
-// }
-//
-//    "CommandResult": {
-//     "Result": {},
-//     "ResultCode": "Success"
-//   }
-//
-//
-//   Courses.Add - добавление курса
-//
-//   {
-//     "StrongCurrencyISO" : "USD",
-//     "StrongCurrencyCode" : 840,
-//     "WeakCurrencyISO" : "RUB",
-//     "WeakCurrencyCode" : 643,
-//     "Multiplier" : 72.5,
-//     "CourseType" : "IN",
-//     "CourseOwner" : "Manual",
-//     "StartTime" : "2021-05-26T12:33:31.8439207+00:00",
-//     "Initiator" : "User@mail.ru"
-// }
-//
-//  "CommandResult": {
-//     "Result": {
-//       "Course": {
-//         "Id": 1,
-//         "Enabled": false,
-//         "Created": "2021-05-26T13:03:30.4765677+00:00",
-//         "Name": null,
-//         "Updated": "2021-05-26T13:03:30.4765677+00:00",
-//         "StrongCurrencyISO": "USD",
-//         "StrongCurrencyCode": "840",
-//         "WeakCurrencyISO": "RUB",
-//         "WeakCurrencyCode": "643",
-//         "Multiplier": 72,
-//         "CourseType": "IN",
-//         "CourseOwner": "Manual",
-//         "StartTime": "2021-05-26T12:33:31.8439207+00:00",
-//         "Initiator": "User@mail.ru",
-//         "AddingTime": "2021-05-26T13:03:30.3598382+00:00"
-//       }
-//     },
-//     "ResultCode": "Success"
-//   }
-//
-//   Courses.GetAll - получение списка курсов
-// без входных параметров
-// "CommandResult": {
-//     "Result": {
-//       "CoursesModels": [
-//         {
-//           "Id": 1,
-//           "Enabled": false,
-//           "Created": "2021-05-26T13:03:30.4765677+00:00",
-//           "Name": null,
-//           "Updated": "2021-05-26T13:03:30.4765677+00:00",
-//           "StrongCurrencyISO": "USD",
-//           "StrongCurrencyCode": "840",
-//           "WeakCurrencyISO": "RUB",
-//           "WeakCurrencyCode": "643",
-//           "Multiplier": 72,
-//           "CourseType": "IN",
-//           "CourseOwner": "Manual",
-//           "StartTime": "2021-05-26T12:33:31.8439207+00:00",
-//           "Initiator": "User@mail.ru",
-//           "AddingTime": "2021-05-26T13:03:30.3598382+00:00"
-//         }
-//       ]
-//     },
-//     "ResultCode": "Success"
-//   }
-//
-//   Courses.Update
-// {
-//    "Id" : 1,
-//     "StrongCurrencyISO" : "USD",
-//     "StrongCurrencyCode" : 840,
-//     "WeakCurrencyISO" : "RUB",
-//     "WeakCurrencyCode" : 643,
-//     "Multiplier" : 80,
-//     "CourseType" : "IN",
-//     "CourseOwner" : "Manual",
-//     "StartTime" : "2021-05-26T12:33:31.8439207+00:00",
-//     "Initiator" : "User@mail.ru"
-//
-// }
-//
-//   "CommandResult": {
-//     "Result": {
-//       "Model": {
-//         "Id": 1,
-//         "Enabled": false,
-//         "Created": "2021-05-26T13:03:30.476567",
-//         "Name": null,
-//         "Updated": "2021-05-26T13:15:07.8259063+00:00",
-//         "StrongCurrencyISO": "USD",
-//         "StrongCurrencyCode": "840",
-//         "WeakCurrencyISO": "RUB",
-//         "WeakCurrencyCode": "643",
-//         "Multiplier": 80,
-//         "CourseType": "IN",
-//         "CourseOwner": "Manual",
-//         "StartTime": "2021-05-26T12:33:31.8439207+00:00",
-//         "Initiator": "User@mail.ru",
-//         "AddingTime": "2021-05-26T13:15:07.8172177+00:00"
-//       }
-//     },
-//     "ResultCode": "Success"
-//   }
-//
-//   Courses.Delete
-//
-//   { "Id" : 1 }
-//
-//  "CommandResult": {
-//     "Result": {},
-//     "ResultCode": "Success"
-//   }
+  // region Courses
+
+  // получение списка курсов
+  GetAllCourses(): Promise<CoursesModel[]> {
+    return new Promise<CoursesModel[]>((resolve, reject) => {
+      this.ws.Command('GetAllCourses', Command.CoursesGetAll, {}).then(result => {
+        resolve(result.CoursesModels);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // добавление курса
+  AddCourses(Course: CoursesModel): Promise<CoursesModel> {
+    return new Promise<CoursesModel>((resolve, reject) => {
+      this.ws.Command('AddCourses', Command.CoursesAdd, Course).then(result => {
+        resolve(result.Course);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // обновление курса
+  UpdateCourses(Course: CoursesModel): Promise<CoursesModel> {
+    return new Promise<CoursesModel>((resolve, reject) => {
+      this.ws.Command('UpdateCourses', Command.CoursesUpdate, Course).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // удаление курса
+  DeleteCourses(Id: number): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('DeleteCourses', Command.CoursesDelete, {Id}).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+  // region CourseReferences
+
+  // получение списка источников курса
+  GetReferencesCourses(): Promise<ReferenceModel[]> {
+    return new Promise<ReferenceModel[]>((resolve, reject) => {
+      this.ws.Command('GetReferencesCourses', Command.GetReferences, {}).then(result => {
+        resolve(result.CourseReferences);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Дополнение справочника
+  AddReferenceCourses(CourseType: string, Settings: object): Promise<ReferenceModel> {
+    return new Promise<ReferenceModel>((resolve, reject) => {
+      this.ws.Command('AddReferenceCourses', Command.AddReference, {
+        CourseType,
+        Settings
+      }).then(result => {
+        resolve(result.ReferenceModel);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // удаление записи об источнике
+  DeleteReferenceCourses(Id: number): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('DeleteReferenceCourses', Command.DeleteReference, {
+        Id
+      }).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
 }
