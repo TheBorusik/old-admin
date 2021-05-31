@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {ProcessFilter, ViewProcess, WfmService, FilterInfo} from '../../../../_services/wfm/wfm.service';
+import {FilterInfo, ProcessFilter, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
@@ -48,21 +48,27 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   showFilters: boolean;
   processFilterFormGroup: FormGroup;
   fields: FilterInfo[] = [];
-  comparisons = [
-    'Equal',
-    'NotEqual',
-    'LessThan',
-    'LessThanOrEqual',
-    'GreaterThan',
-    'GreaterThanOrEqual',
-    'StartsWith',
-    'Contains',
-    'EndsWith',
-    'Regex',
-    'RegexCase',
-    'In',
-    'NotIn',
-    'Between'
+  comparisonsForAll = [
+    'Equal', // - для все типов
+    'NotEqual', // - для все типов
+  ];
+  comparisonsForString = [
+    'StartsWith', // - String
+    'Contains', // - String
+    'EndsWith', // - String
+    'Regex', // - String
+    'RegexCase', // - String
+  ];
+  comparisonsForLong = [
+    'LessThan', // - Long, Decimal, DateTime, TimeStamp (со строкам работает но не имеет смысла)
+    'LessThanOrEqual', // - Long, Decimal, DateTime, TimeStamp (со строкам работает но не имеет смысла)
+    'GreaterThan', // - Long, Decimal, DateTime, TimeStamp  (со строкам работает но не имеет смысла)
+    'GreaterThanOrEqual', // - Long, Decimal, DateTime, TimeStamp (со строкам работает но не имеет смысла)
+  ];
+  comparisonsForOther = [
+    'In', // - все (предлагаю исключить DateTime, TimeStamp)
+    'NotIn', // - все (предлагаю исключить DateTime, TimeStamp)
+    'Between', // - все (предлагаю исключить TimeStamp, String)
   ];
   selectedTab: number;
 
@@ -91,7 +97,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       Count: [100, Validators.required]
     });
     this.wfm.ProcessFilters.forEach(item => {
-      this.addFilterTab(item.FieldName, item.ComparisonOperator, item.Values.join());
+      this.addFilterTab(item, item.Values.join());
     });
   }
 
@@ -245,7 +251,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       this.fields = result;
       this.showFilters = !this.showFilters;
       this.processFilterFormGroup.get('Count').setValue(100);
-    })
+    });
   }
 
   applyFilter(event: Event, type: string) {
@@ -282,11 +288,12 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     }
   }
 
-  addFilterTab(FieldName: string, ComparisonOperator?: string, Values?: string) {
+  addFilterTab(Field: any, Values?: string) {
     this.ProcessFilter.push(
       this.formBuilder.group({
-        FilterName: [FieldName, Validators.required],
-        ComparisonOperator: [ComparisonOperator, Validators.required],
+        FilterName: [Field.FilterName, Validators.required],
+        FieldType: [Field.FieldType, Validators.required],
+        ComparisonOperator: [Field.FieldType === 'String' ? 'Regex' : 'Equal', Validators.required],
         Values: [Values, Validators.required]
       })
     );

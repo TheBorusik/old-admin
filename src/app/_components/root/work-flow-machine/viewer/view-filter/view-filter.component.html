@@ -13,8 +13,9 @@
         <ng-template matTabLabel>
           <mat-icon>add</mat-icon>
         </ng-template>
-        <div class="filter-fields" >
-          <button (click)="viewer.addFilterTab(field.FilterName, 'Equal')" *ngFor="let field of viewer.fields"
+        <div class="filter-fields">
+          <button (click)="viewer.addFilterTab(field)"
+                  *ngFor="let field of viewer.fields"
                   class="field-button"
                   mat-button>
             {{field.ObjectFiendName}}
@@ -37,7 +38,24 @@
                           color="accent">
             <mat-label>Comparison Operator</mat-label>
             <mat-select formControlName="ComparisonOperator">
-              <mat-option *ngFor="let comparison of viewer.comparisons" [value]="comparison">{{comparison}}</mat-option>
+              <span>
+                <mat-option *ngFor="let comparison of viewer.comparisonsForAll"
+                            [value]="comparison">{{comparison}}</mat-option>
+              </span>
+              <span *ngIf="ProcessFilter.value['FieldType'] === 'String'">
+                <mat-option *ngFor="let comparison of viewer.comparisonsForString"
+                            [value]="comparison">{{comparison}}</mat-option>
+              </span>
+              <span *ngIf="ProcessFilter.value['FieldType'] === 'Long' || ProcessFilter.value['FieldType'] === 'Decimal'
+               || ProcessFilter.value['FieldType'] === 'DateTime' || ProcessFilter.value['FieldType'] === 'TimeStamp'">
+                <mat-option *ngFor="let comparison of viewer.comparisonsForLong"
+                            [value]="comparison">{{comparison}}</mat-option>
+              </span>
+              <span
+                *ngIf="ProcessFilter.value['FieldType'] !== 'DateTime' && ProcessFilter.value['FieldType'] !== 'TimeStamp'">
+                <mat-option *ngFor="let comparison of viewer.comparisonsForOther"
+                            [value]="comparison">{{comparison}}</mat-option>
+              </span>
             </mat-select>
             <mat-error *ngIf="ProcessFilter.get('ComparisonOperator').hasError('required')">
               Field is <strong>required</strong>

@@ -133,6 +133,23 @@ export enum FilterFieldType {
   String
 }
 
+export enum ComparisonOperators {
+  Equal,     //                                     - для все типов
+  NotEqual,    //                          - для все типов
+  LessThan,        //                          - Long, Decimal, DateTime, TimeStamp (со строкам работает но не имеет смысла)
+  LessThanOrEqual, //                - Long, Decimal, DateTime, TimeStamp (со строкам работает но не имеет смысла)
+  GreaterThan,       //                    - Long, Decimal, DateTime, TimeStamp  (со строкам работает но не имеет смысла)
+  GreaterThanOrEqual,  //        - Long, Decimal, DateTime, TimeStamp (со строкам работает но не имеет смысла)
+  StartsWith,            //                  - String
+  Contains,                //                 - String
+  EndsWith,                  //             - String
+  Regex,                       //               - String
+  RegexCase,                     //       - String
+  In, //      - все (предлагаю исключить DateTime, TimeStamp)
+  NotIn,//   - все (предлагаю исключить DateTime, TimeStamp)
+  Between,// - все (предлагаю исключить TimeStamp, String)
+}
+
 @Injectable({
   providedIn: 'root'
 })
