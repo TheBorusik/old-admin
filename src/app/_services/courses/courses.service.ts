@@ -45,12 +45,14 @@ export enum Command {
 })
 export class CoursesService {
 
+  AllCourses: CoursesModel[] = [];
+
   constructor(private ws: WebSocketService) {
   }
 
   // region Courses
 
-  // получение списка курсов
+  // Получение списка курсов
   GetAllCourses(): Promise<CoursesModel[]> {
     return new Promise<CoursesModel[]>((resolve, reject) => {
       this.ws.Command('GetAllCourses', Command.CoursesGetAll, {}).then(result => {
@@ -61,7 +63,7 @@ export class CoursesService {
     });
   }
 
-  // добавление курса
+  // Добавление курса
   AddCourses(Course: CoursesModel): Promise<CoursesModel> {
     return new Promise<CoursesModel>((resolve, reject) => {
       this.ws.Command('AddCourses', Command.CoursesAdd, Course).then(result => {
@@ -72,7 +74,7 @@ export class CoursesService {
     });
   }
 
-  // обновление курса
+  // Обновление курса
   UpdateCourses(Course: CoursesModel): Promise<CoursesModel> {
     return new Promise<CoursesModel>((resolve, reject) => {
       this.ws.Command('UpdateCourses', Command.CoursesUpdate, Course).then(result => {
@@ -83,7 +85,7 @@ export class CoursesService {
     });
   }
 
-  // удаление курса
+  // Удаление курса
   DeleteCourses(Id: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command('DeleteCourses', Command.CoursesDelete, {Id}).then(() => {
@@ -96,9 +98,9 @@ export class CoursesService {
 
   // endregion
 
-  // region CourseReferences
+  // region References
 
-  // получение списка источников курса
+  // Получение списка источников курса
   GetReferencesCourses(): Promise<ReferenceModel[]> {
     return new Promise<ReferenceModel[]>((resolve, reject) => {
       this.ws.Command('GetReferencesCourses', Command.GetReferences, {}).then(result => {
@@ -109,7 +111,7 @@ export class CoursesService {
     });
   }
 
-  // Дополнение справочника
+  // Добавление источника курса
   AddReferenceCourses(CourseType: string, Settings: object): Promise<ReferenceModel> {
     return new Promise<ReferenceModel>((resolve, reject) => {
       this.ws.Command('AddReferenceCourses', Command.AddReference, {
@@ -123,7 +125,7 @@ export class CoursesService {
     });
   }
 
-  // удаление записи об источнике
+  // Удаление источника курса
   DeleteReferenceCourses(Id: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command('DeleteReferenceCourses', Command.DeleteReference, {

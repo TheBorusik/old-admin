@@ -144,7 +144,15 @@
      || app.MenuActiveItem === 'processors' || app.MenuActiveItem === 'fee-type' || app.MenuActiveItem === 'payment-system-type'
      || app.MenuActiveItem === 'operation-type' || app.MenuActiveItem === 'gate-type' || app.MenuActiveItem === 'channel-type'
           ? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 270px; height: auto">
+         style="max-height: 360px; height: auto">
+      <button (click)="navigation('/home/references/courses', 'references', 'courses')"
+              [class.active]="app.MenuActiveItem === 'courses'"
+              [disabled]="app.MenuActiveItem === 'courses'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'courses'" class="marker"></span>
+        <mat-icon>golf_course</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Courses</span>
+      </button>
       <button (click)="navigation('/home/references/processors', 'references', 'processors')"
               [class.active]="app.MenuActiveItem === 'processors'"
               [disabled]="app.MenuActiveItem === 'processors'"

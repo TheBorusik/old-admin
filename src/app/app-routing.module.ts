@@ -33,6 +33,7 @@ import {GatewayComponent} from './_components/root/gateway/gateway.component';
 import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
 import {SupportComponent} from './_components/root/gateway/support/support.component';
 import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
+import {CoursesComponent} from './_components/root/references/courses/courses.component';
 // endregion
 
 const routes: Routes = [
@@ -123,6 +124,9 @@ const routes: Routes = [
       {
         path: 'references', component: References,
         children: [
+          {
+            path: 'courses', component: CoursesComponent,
+          },
           {
             path: 'processors', component: RateProcessorsComponent,
           },
