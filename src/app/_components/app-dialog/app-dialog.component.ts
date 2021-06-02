@@ -44,6 +44,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
   ExportProcesses: FormGroup;
+  WfmRelease: FormGroup;
   Permission: FormGroup;
   Merchant: FormGroup;
   Fraud: FormGroup;
@@ -143,6 +144,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.ExportProcesses = this.formBuilder.group({
           OnlyDefault: [true, Validators.required],
           LastModifyTimeStamp: [''],
+        });
+        break;
+      }
+      case 'WfmRelease': {
+        this.WfmRelease = this.formBuilder.group({
+          IsPath: [false, Validators.required],
+          ReleaseVersion: ['', Validators.required],
         });
         break;
       }
@@ -422,6 +430,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'ExportProcesses': {
         if (!this.ExportProcesses.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'WfmRelease': {
+        if (!this.WfmRelease.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

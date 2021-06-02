@@ -793,6 +793,67 @@ export class WfmService {
     });
   }
 
+  GetReleases() {
+
+  }
+
+  CreateRelease(ReleaseVersion: number, IsPath: boolean, ProcessNames: string[]) {
+    this.ws.Command('CreateRelease', 'WFM.CreateRelease', {
+      ReleaseVersion, IsPath, ProcessNames
+    }).then(result => {
+      const Mime = 'application/octet-stream';
+      const a = document.createElement('a');
+      a.href = 'data:' + Mime + ';base64,' + result['B64Data'];
+      a.download = result['FileName'] + '.sql';
+      a.click();
+    });
+  }
+
+  //
+  //     [SalExternalMethod("WFM.GetReleases")]
+  //
+  //     public class GetReleasesCommand : IHaveResult<GetReleasesResult>
+  //     {
+  //     }
+  //
+  //     public class GetReleasesResult : ICommandResult
+  //     {
+  //         public ReleaseInfo[] Releases { get; set; }
+  //     }
+  //
+  //
+  //     public class ReleaseInfo
+  //     {
+  //         public string ReleaseName { get; set; }
+  //         public string[] ProcessNames { get; set; }
+  //         public DateTime ReleaseDate { get; set; }
+  //     }
+  //
+  //     [SalExternalMethod("WFM.GetReleaseFile")]
+  //
+  //
+  //     public class GetReleaseFileCommand : IHaveResult<GetReleaseFileResult>
+  //     {
+  //         public string ReleaseName { get; set; }
+  //     }
+  //
+  //     public class GetReleaseFileResult : ICommandResult
+  //     {
+  //         public string B64Data { get; set; }
+  //         public string FileName { get; set; }
+  //     }
+  //
+  //     [SalExternalMethod("WFM.DeleteRelease")]
+  //
+  //
+  //     public class DeleteReleaseCommand : IHaveResult<DeleteReleaseResult>
+  //     {
+  //         public string ReleaseName { get; set; }
+  //     }
+  //     public class DeleteReleaseResult : ICommandResult
+  //     {
+  //     }
+
   // Удалить конфигурацию всех версий процесса из БД
   removeProcess(Name: string): Promise<string> {
     const RemoveProcess = new Request();

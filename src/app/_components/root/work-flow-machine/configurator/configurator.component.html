@@ -37,28 +37,28 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
-    <button (click)="exportProcesses()" *ngIf="Names.length <= 0" [disabled]="message === 'Getting Processes...'"
+    <button (click)="createRelease()" *ngIf="Names.length <= 0" [disabled]="message === 'Getting Processes...'"
             mat-button
-            matTooltip="Export Processes"
+            matTooltip="Release Processes"
             matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>archive</mat-icon>
+      <mat-icon>new_releases</mat-icon>
     </button>
-    <button (click)="exportProcesses(Names)" *ngIf="Names.length > 0" [disabled]="message === 'Getting Processes...'"
+    <button (click)="createRelease(Names)" *ngIf="Names.length > 0" [disabled]="message === 'Getting Processes...'"
             mat-button
-            matTooltip="Export Selected Processes"
+            matTooltip="Release as Selected Processes"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>library_add_check</mat-icon>
     </button>
-    <div class="upload-file">
-      <button (click)="uploadFile()" [disabled]="message === 'Getting Processes...'"
-              mat-button
-              matTooltip="Import Processes"
-              matTooltipClass="full-content-tooltip primary-tooltip">
-        <mat-icon>unarchive</mat-icon>
-      </button>
-      <input (change)="importProcesses($event)"
-             accept=".wpf" hidden="hidden" id="upload-file" type="file"/>
-    </div>
+<!--    <div class="upload-file">-->
+<!--      <button (click)="uploadFile()" [disabled]="message === 'Getting Processes...'"-->
+<!--              mat-button-->
+<!--              matTooltip="Import Processes"-->
+<!--              matTooltipClass="full-content-tooltip primary-tooltip">-->
+<!--        <mat-icon>unarchive</mat-icon>-->
+<!--      </button>-->
+<!--      <input (change)="importProcesses($event)"-->
+<!--             accept=".wpf" hidden="hidden" id="upload-file" type="file"/>-->
+<!--    </div>-->
     <span class="delimiter"></span>
     <div>Process count: {{dataSource.data.length}}</div>
     <button (click)="treeControl.expandAll();" *ngIf="ViewList === 'false'" [disabled]="dataSource.data.length <= 0"

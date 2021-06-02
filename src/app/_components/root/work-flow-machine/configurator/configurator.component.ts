@@ -315,30 +315,36 @@ export class ConfiguratorComponent implements OnInit {
     }
   }
 
-  exportProcesses(Names?: string[]) {
-    // console.log(Names);
-    const dialog = this.app.dialogue('ExportProcesses', this.Names.length > 0 ? 'library_add_check' : 'archive',
-      this.Names.length > 0 ? 'Export Selected Processes' : 'Export Processes', null, null, {Names});
+  // deprecated
+  // exportProcesses(Names?: string[]) {
+  //   const dialog = this.app.dialogue('ExportProcesses', this.Names.length > 0 ? 'library_add_check' : 'archive',
+  //     this.Names.length > 0 ? 'Export Selected Processes' : 'Export Processes', null, null, {Names});
+  //   dialog.afterClosed().subscribe(() => {
+  //     if (dialog.componentInstance.Submit) {
+  //       let OnlyDefault = dialog.componentInstance.ExportProcesses.get('OnlyDefault').value;
+  //       let LastModifyTimeStamp = dialog.componentInstance.ExportProcesses.get('LastModifyTimeStamp').value;
+  //       this.wfm.CreateRelease(LastModifyTimeStamp, OnlyDefault, Names ? Names : []);
+  //     }
+  //   });
+  // }
+  // uploadFile() {
+  //   document.getElementById('upload-file').click();
+  // }
+  // importProcesses(event) {
+  //   this.wfm.ImportProcesses(event).then(() => {
+  //     this.getProcesses(true);
+  //   });
+  // }
+
+  createRelease(Names?: string[]) {
+    const dialog = this.app.dialogue('WfmRelease', 'new_releases',
+      this.Names.length > 0 ? 'Release as Selected Processes' : 'Release Processes', null, null, {Names});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        let OnlyDefault = dialog.componentInstance.ExportProcesses.get('OnlyDefault').value;
-        let LastModifyTimeStamp = dialog.componentInstance.ExportProcesses.get('LastModifyTimeStamp').value;
-        if (LastModifyTimeStamp) {
-          const timeZone = -LastModifyTimeStamp.getTimezoneOffset() / 60;
-          LastModifyTimeStamp = new Date(LastModifyTimeStamp.getFullYear(), LastModifyTimeStamp.getMonth(), LastModifyTimeStamp.getDate(), timeZone).toJSON();
-        }
-        this.wfm.ExportProcesses(OnlyDefault, LastModifyTimeStamp, Names);
+        let IsPath = dialog.componentInstance.WfmRelease.get('IsPath').value;
+        let ReleaseVersion = dialog.componentInstance.WfmRelease.get('ReleaseVersion').value;
+        this.wfm.CreateRelease(ReleaseVersion, IsPath, Names? Names : []);
       }
-    });
-  }
-
-  uploadFile() {
-    document.getElementById('upload-file').click();
-  }
-
-  importProcesses(event) {
-    this.wfm.ImportProcesses(event).then(() => {
-      this.getProcesses(true);
     });
   }
 
