@@ -12,7 +12,7 @@ import {MatTabGroup} from '@angular/material/tabs';
   styleUrls: ['./courses.component.scss']
 })
 export class CoursesComponent implements OnInit {
-  displayedCourseColumns: string[] = ['Id', 'StrongCurrencyISO', 'WeakCurrencyISO', 'Multiplier', 'CourseOwner', 'Action'];
+  displayedCourseColumns: string[] = ['Id', 'StrongCurrencyISO', 'WeakCurrencyISO', 'CourseType', 'Multiplier', 'CourseOwner', 'Action'];
   displayedReferenceColumns: string[] = ['Id', 'CourseType', 'Action'];
 
   dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);

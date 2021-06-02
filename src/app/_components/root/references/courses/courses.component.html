@@ -70,6 +70,13 @@
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="left"> {{element['WeakCurrencyISO']}} </td>
             </ng-container>
+            <!-- CourseType Column -->
+            <ng-container matColumnDef="CourseType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CourseType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CourseType']}} </td>
+            </ng-container>
             <!-- Multiplier Column -->
             <ng-container matColumnDef="Multiplier">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Multiplier</th>

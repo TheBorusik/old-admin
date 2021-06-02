@@ -342,7 +342,7 @@ export class ConfiguratorComponent implements OnInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         let IsPath = dialog.componentInstance.WfmRelease.get('IsPath').value;
-        let ReleaseVersion = dialog.componentInstance.WfmRelease.get('ReleaseVersion').value;
+        let ReleaseVersion = Number(dialog.componentInstance.WfmRelease.get('ReleaseVersion').value);
         this.wfm.CreateRelease(ReleaseVersion, IsPath, Names? Names : []);
       }
     });
