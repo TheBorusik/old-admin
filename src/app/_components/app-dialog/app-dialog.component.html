@@ -321,12 +321,11 @@
       </mat-option>
     </mat-select>
   </mat-form-field>
-  <div *ngIf="WfmRelease.get('IsPath').value">
-    <button mat-button (click)="wfm.GetReleaseFile(selectedRelease.ReleaseName)">Download Release</button>
-    <button mat-button>Delete Release</button>
-  </div>
   <div class="form-action">
-    <span style="opacity: 0.5;">{{subtitle}}</span>
+    <button *ngIf="WfmRelease.get('IsPath').value" mat-button
+            (click)="wfm.GetReleaseFile(selectedRelease.ReleaseName)">
+      <mat-icon>get_app</mat-icon>
+    </button>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>Create {{WfmRelease.get('IsPath').value ? 'Patch' : 'Release'}}

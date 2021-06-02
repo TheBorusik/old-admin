@@ -799,6 +799,7 @@ export class WfmService {
     });
   }
 
+  // Получить список всех релизов
   GetReleases(): Promise<ReleaseInfo[]> {
     return new Promise<ReleaseInfo[]>((resolve, reject) => {
       this.ws.Command('GetReleases', 'WFM.GetReleases', {}).then(result => {
@@ -809,6 +810,7 @@ export class WfmService {
     });
   }
 
+  // Создать новый релиз
   CreateRelease(ReleaseVersion: number, IsPath: boolean, ProcessNames: string[]) {
     this.ws.Command('CreateRelease', 'WFM.CreateRelease', {
       ReleaseVersion, IsPath, ProcessNames
@@ -821,6 +823,7 @@ export class WfmService {
     });
   }
 
+  // Получить файл существующего релиза
   GetReleaseFile(ReleaseName: string) {
     this.ws.Command('GetReleaseFile', 'WFM.GetReleaseFile', {
       ReleaseName
@@ -833,30 +836,15 @@ export class WfmService {
     });
   }
 
-  //     [SalExternalMethod("WFM.GetReleaseFile")]
-  //
-  //
-  //     public class GetReleaseFileCommand : IHaveResult<GetReleaseFileResult>
-  //     {
-  //         public string ReleaseName { get; set; }
-  //     }
-  //
-  //     public class GetReleaseFileResult : ICommandResult
-  //     {
-  //         public string B64Data { get; set; }
-  //         public string FileName { get; set; }
-  //     }
-  //
-  //     [SalExternalMethod("WFM.DeleteRelease")]
-  //
-  //
-  //     public class DeleteReleaseCommand : IHaveResult<DeleteReleaseResult>
-  //     {
-  //         public string ReleaseName { get; set; }
-  //     }
-  //     public class DeleteReleaseResult : ICommandResult
-  //     {
-  //     }
+  // Удалить существующий релиз
+  DeleteRelease(ReleaseName: string) {
+    this.ws.Command('DeleteRelease', 'WFM.DeleteRelease', {
+      ReleaseName
+    }).then(() => {
+
+    });
+  }
+
 
   // Удалить конфигурацию всех версий процесса из БД
   removeProcess(Name: string): Promise<string> {

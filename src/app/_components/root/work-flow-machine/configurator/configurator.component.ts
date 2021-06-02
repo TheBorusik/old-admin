@@ -53,7 +53,7 @@ export class ConfiguratorComponent implements OnInit {
     }
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        // this.getProcesses(!this.wfm.PROCESSES_DATA);
+        this.getProcesses(!this.wfm.PROCESSES_DATA);
         clearInterval(interval);
       }
     }, 100);
