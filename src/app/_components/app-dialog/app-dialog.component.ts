@@ -12,6 +12,7 @@ import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
+import {ReferenceModel} from '../../_services/courses/courses.service';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -54,11 +55,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Operator: FormGroup;
   Balance: FormGroup;
   Course: FormGroup;
+  CourseReference: FormGroup;
   AdapterType: FormGroup;
   AdapterConfiguration: FormGroup;
   Section: FormGroup;
   GateTypes: Type[];
   Currencies: Currency[];
+  References: ReferenceModel[];
   InputRequest: string;
   CodeMirror: string;
   Submit: boolean;
@@ -269,6 +272,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
         break;
       }
+      case 'CourseReference': {
+        this.CourseReference = this.formBuilder.group({
+          // Name: ['', Validators.required],
+          CourseType: ['', Validators.required],
+        });
+        break;
+      }
       case 'AdapterType': {
         this.AdapterType = this.formBuilder.group({
           AdapterType: ['', Validators.required],
@@ -320,6 +330,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Terminal': {
+        // this.Setting.codeMirror.setValue('{}');
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: false,
+        };
+        break;
+      }
+      case 'CourseReference': {
         // this.Setting.codeMirror.setValue('{}');
         this.monacoOption = {
           theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -493,6 +512,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Course': {
         if (!this.Course.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'CourseReference': {
+        if (!this.CourseReference.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

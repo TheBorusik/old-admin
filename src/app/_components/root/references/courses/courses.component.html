@@ -1,117 +1,224 @@
 <div class="route-component">
   <h1 class="component-title">References - Courses</h1>
-  <div class="tab-action">
-    <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search Course</mat-label>
-      <label for="search"></label>
-      <mat-icon matPrefix>search</mat-icon>
-      <input (keyup)="applyFilter($event)"
-             autocapitalize="off"
-             autocomplete="search"
-             id="search"
-             matInput>
-    </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Courses')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Courses...'"
-            class="export-button"
-            mat-button>
-      <img alt="" src="assets/icons/export.svg">
-      Export data
-    </button>
-  </div>
-  <div class="expand-action-buttons">
-    <button (click)="getCourses()" [disabled]="message === 'Getting Courses...'"
-            mat-button
-            matTooltip="Get Courses"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>get_app</mat-icon>
-    </button>
-    <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <button (click)="addOrUpdateCourse()"
-            mat-button
-            matTooltip="Add New Course"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>add_box</mat-icon>
-    </button>
-    <span class="delimiter"></span>
-  </div>
-  <div>
-    <div class="table-wrapper">
-      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
-                     [showFirstLastButtons]="true"
-                     style="height: 0; display: none;">
-      </mat-paginator>
-      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
-        <!-- Id Column -->
-        <ng-container matColumnDef="Id">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Id']}} </td>
-        </ng-container>
-        <!-- StrongCurrencyISO Column -->
-        <ng-container matColumnDef="StrongCurrencyISO">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Strong ISO</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['StrongCurrencyISO']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['StrongCurrencyISO']}} </td>
-        </ng-container>
-        <!-- WeakCurrencyISO Column -->
-        <ng-container matColumnDef="WeakCurrencyISO">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Weak ISO</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['WeakCurrencyISO']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['WeakCurrencyISO']}} </td>
-        </ng-container>
-        <!-- Multiplier Column -->
-        <ng-container matColumnDef="Multiplier">
-          <th *matHeaderCellDef mat-header-cell>Multiplier</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Multiplier']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Multiplier']}} </td>
-        </ng-container>
-        <!-- CourseOwner Column -->
-        <ng-container matColumnDef="CourseOwner">
-          <th *matHeaderCellDef mat-header-cell>Course Owner</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['CourseOwner']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['CourseOwner']}} </td>
-        </ng-container>
-        <!-- Action Column -->
-        <ng-container matColumnDef="Action">
-          <th *matHeaderCellDef mat-header-cell style="width: 120px;"></th>
-          <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-            <button color="primary"
-                    mat-icon-button
-                    matTooltip="Edit"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    (click)="addOrUpdateCourse(element, true)">
-              <mat-icon>border_color</mat-icon>
-            </button>
-            <section>
-              <mat-slide-toggle (toggleChange)="changeActivity(element)"
-                                [(ngModel)]="element['Enabled']"
-                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
-                                color="accent"
-                                matTooltipClass="full-content-tooltip primary-tooltip">
-              </mat-slide-toggle>
-            </section>
-            <button color="warn"
-                    mat-icon-button
-                    matTooltip="Delete"
-                    matTooltipPosition="left"
-                    matTooltipClass="full-content-tooltip warn-tooltip"
-                    (click)="deleteCourse(element['Id'])">
-              <mat-icon>delete_forever</mat-icon>
-            </button>
-          </td>
-        </ng-container>
-        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
-        </tr>
-      </table>
-      <div class="tab-content-action">
+  <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.toLowerCase())"
+                 animationDuration="500ms"
+                 color="primary">
+    <mat-tab label="Courses">
+      <ng-template matTabLabel>
+        Courses
+      </ng-template>
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Course</mat-label>
+          <label for="search"></label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event)"
+                 autocapitalize="off"
+                 autocomplete="search"
+                 id="search"
+                 matInput>
+        </mat-form-field>
+        <button (click)="this.app.exportAsExcelFile(dataCourse.data, 'Courses')"
+                [disabled]="dataCourse.data.length <= 0 || message === 'Getting Courses...'"
+                class="export-button"
+                mat-button>
+          <img alt="" src="assets/icons/export.svg">
+          Export data
+        </button>
       </div>
-    </div>
-  </div>
+      <div class="expand-action-buttons">
+        <button (click)="getCourses()" [disabled]="message === 'Getting Courses...'"
+                mat-button
+                matTooltip="Get Courses"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <button (click)="addOrUpdateCourse()"
+                mat-button
+                matTooltip="Add New Course"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+      <div>
+        <div class="table-wrapper">
+          <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                         [showFirstLastButtons]="true"
+                         style="height: 0; display: none;">
+          </mat-paginator>
+          <table [dataSource]="dataCourse" mat-table matSort multiTemplateDataRows>
+            <!-- Id Column -->
+            <ng-container matColumnDef="Id">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Id']}} </td>
+            </ng-container>
+            <!-- StrongCurrencyISO Column -->
+            <ng-container matColumnDef="StrongCurrencyISO">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Strong ISO</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['StrongCurrencyISO']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['StrongCurrencyISO']}} </td>
+            </ng-container>
+            <!-- WeakCurrencyISO Column -->
+            <ng-container matColumnDef="WeakCurrencyISO">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Weak ISO</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['WeakCurrencyISO']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['WeakCurrencyISO']}} </td>
+            </ng-container>
+            <!-- Multiplier Column -->
+            <ng-container matColumnDef="Multiplier">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Multiplier</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Multiplier']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Multiplier']}} </td>
+            </ng-container>
+            <!-- CourseOwner Column -->
+            <ng-container matColumnDef="CourseOwner">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Owner</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CourseOwner']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CourseOwner']}} </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell style="width: 120px;"></th>
+              <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+                <button color="primary"
+                        mat-icon-button
+                        matTooltip="Edit"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        (click)="addOrUpdateCourse(element, true)">
+                  <mat-icon>border_color</mat-icon>
+                </button>
+                <section>
+                  <mat-slide-toggle (toggleChange)="changeActivity(element)"
+                                    [(ngModel)]="element['Enabled']"
+                                    [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                    color="accent"
+                                    matTooltipClass="full-content-tooltip primary-tooltip">
+                  </mat-slide-toggle>
+                </section>
+                <button color="warn"
+                        mat-icon-button
+                        matTooltip="Delete"
+                        matTooltipPosition="left"
+                        matTooltipClass="full-content-tooltip warn-tooltip"
+                        (click)="deleteCourse(element['Id'])">
+                  <mat-icon>delete_forever</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <tr *matHeaderRowDef="displayedCourseColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedCourseColumns;" mat-row>
+            </tr>
+          </table>
+          <div class="tab-content-action">
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+    <mat-tab label="Sources">
+      <ng-template matTabLabel>
+        Sources
+      </ng-template>
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Source</mat-label>
+          <label for="search"></label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event)"
+                 autocapitalize="off"
+                 autocomplete="searchSource"
+                 id="searchSource"
+                 matInput>
+        </mat-form-field>
+        <button (click)="this.app.exportAsExcelFile(dataCourse.data, 'Course Sources')"
+                [disabled]="dataCourse.data.length <= 0 || message === 'Getting Sources...'"
+                class="export-button"
+                mat-button>
+          <img alt="" src="assets/icons/export.svg">
+          Export data
+        </button>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="getReferences()" [disabled]="message === 'Getting Sources...'"
+                mat-button
+                matTooltip="Get Sources"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <button (click)="addReference()"
+                mat-button
+                matTooltip="Add New Source"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+      <div>
+        <div class="table-wrapper">
+          <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                         [showFirstLastButtons]="true"
+                         style="height: 0; display: none;">
+          </mat-paginator>
+          <table [dataSource]="dataReference" mat-table matSort multiTemplateDataRows>
+            <!-- Id Column -->
+            <ng-container matColumnDef="Id">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Id']}} </td>
+            </ng-container>
+            <!-- CourseType Column -->
+            <ng-container matColumnDef="CourseType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Course Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CourseType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CourseType']}} </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell style="width: 120px;"></th>
+              <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+                <button
+                  (click)="app.showContext(element['Settings'], 'Source ID: ' + element['Id'], 'Settings')"
+                  class="border-button" mat-button
+                  style="width: 100%; margin-right: 15px">
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+                <span class="delimiter"></span>
+                <section>
+                  <mat-slide-toggle (toggleChange)="changeRefActivity(element)"
+                                    [(ngModel)]="element['Enabled']"
+                                    [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                    color="accent"
+                                    matTooltipClass="full-content-tooltip primary-tooltip">
+                  </mat-slide-toggle>
+                </section>
+                <button color="warn"
+                        mat-icon-button
+                        matTooltip="Delete"
+                        matTooltipPosition="left"
+                        matTooltipClass="full-content-tooltip warn-tooltip"
+                        (click)="deleteReference(element['Id'])">
+                  <mat-icon>delete_forever</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <tr *matHeaderRowDef="displayedReferenceColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedReferenceColumns;" mat-row>
+            </tr>
+          </table>
+          <div class="tab-content-action">
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
 </div>

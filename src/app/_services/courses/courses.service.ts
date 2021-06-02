@@ -27,16 +27,19 @@ export interface ReferenceModel {
   Created: string;
   Updated: string;
   CourseType: string;
-  Settings: object;
+  Settings: any;
 }
 
 export enum Command {
   CoursesGetAll = 'Courses.GetAll',
   CoursesAdd = 'Courses.Add',
   CoursesUpdate = 'Courses.Update',
+  ChangeActivity = 'Courses.ChangeActivity',
   CoursesDelete = 'Courses.Delete',
+
   GetReferences = 'Courses.GetReferences',
   AddReference = 'Courses.AddReference',
+  ChangeRefActivity = 'Courses.ChangeRefActivity',
   DeleteReference = 'Courses.DeleteReference'
 }
 
@@ -86,6 +89,17 @@ export class CoursesService {
     });
   }
 
+  // Установка активности курса
+  ChangeActivity(Id: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('ChangeActivity', Command.ChangeActivity, {Id}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // Удаление курса
   DeleteCourses(Id: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
@@ -113,13 +127,21 @@ export class CoursesService {
   }
 
   // Добавление источника курса
-  AddReferenceCourses(CourseType: string, Settings: object): Promise<ReferenceModel> {
+  AddReferenceCourses(Reference: ReferenceModel): Promise<ReferenceModel> {
     return new Promise<ReferenceModel>((resolve, reject) => {
-      this.ws.Command('AddReferenceCourses', Command.AddReference, {
-        CourseType,
-        Settings
-      }).then(result => {
+      this.ws.Command('AddReferenceCourses', Command.AddReference, Reference).then(result => {
         resolve(result.ReferenceModel);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Установка активности источника курса
+  ChangeRefActivity(Id: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('ChangeRefActivity', Command.ChangeRefActivity, {Id}).then(result => {
+        resolve(result);
       }).catch(error => {
         reject(error);
       });

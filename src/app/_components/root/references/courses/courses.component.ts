@@ -1,9 +1,10 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {CoursesModel, CoursesService} from '../../../../_services/courses/courses.service';
+import {CoursesModel, CoursesService, ReferenceModel} from '../../../../_services/courses/courses.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {ReferencesService} from '../../../../_services/references/references.service';
+import {MatTabGroup} from '@angular/material/tabs';
 
 @Component({
   selector: 'app-courses',
@@ -11,18 +12,13 @@ import {ReferencesService} from '../../../../_services/references/references.ser
   styleUrls: ['./courses.component.scss']
 })
 export class CoursesComponent implements OnInit {
-  displayedColumns: string[] = ['Id', 'StrongCurrencyISO', 'WeakCurrencyISO', 'Multiplier', 'CourseOwner', 'Action'];
-  // StrongCurrencyISO: string;
-  //   StrongCurrencyCode: string;
-  //   WeakCurrencyISO: string;
-  //   WeakCurrencyCode: string;
-  //   Multiplier: number;
-  //   CourseOwner: string;
-  //   StartTime: string;
-  //   Initiator: string;
-  //   AddingTime: string;
-  dataSource = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
+  displayedCourseColumns: string[] = ['Id', 'StrongCurrencyISO', 'WeakCurrencyISO', 'Multiplier', 'CourseOwner', 'Action'];
+  displayedReferenceColumns: string[] = ['Id', 'CourseType', 'Action'];
+
+  dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
+  dataReference = new MatTableDataSource<ReferenceModel>(this.courses.AllReferences);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
+  @ViewChild('TabGroup', {static: true}) TabGroup: MatTabGroup;
 
   message: string;
 
@@ -39,93 +35,109 @@ export class CoursesComponent implements OnInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getCourses();
-        this.dataSource.sort = this.sort;
+        this.dataCourse.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
+  }
+
+  selectTab(Type: string) {
+    console.log(Type);
+    switch (Type) {
+      case 'courses': {
+        this.getCourses();
+        break;
+      }
+      case 'sources': {
+        this.getReferences();
+        break;
+      }
+      default : {
+        break;
+      }
+    }
   }
 
   getCourses() {
     this.message = 'Getting Courses...';
     this.courses.GetAllCourses().then(result => {
       this.courses.AllCourses = result;
-      this.dataSource = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
-      this.dataSource.sort = this.sort;
+      this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
+      this.dataCourse.sort = this.sort;
       this.message = null;
     });
   }
 
   addOrUpdateCourse(Course?: CoursesModel, Update?: boolean) {
-    this.references.getCurrencies().then(result => {
-      const dialog = this.app.dialogue('Course', 'add_circle',
-        'Create ' + ' Course', null, null, {
-          edit: false,
-          width: '40%',
-          Submit: 'Create'
-        });
-      dialog.afterOpened().subscribe(() => {
-        dialog.componentInstance.Currencies = result;
-        if (Course) {
-          result.forEach(item => {
-            if (item.Number === Course.StrongCurrencyCode) {
-              dialog.componentInstance.Course.get('StrongCurrency').setValue(item);
-            }
-            if (item.Number === Course.WeakCurrencyCode) {
-              dialog.componentInstance.Course.get('WeakCurrency').setValue(item);
-            }
+    this.references.getCurrencies().then(currencies => {
+      this.courses.GetReferencesCourses().then(references => {
+        const dialog = this.app.dialogue('Course', Update ? 'border_color' : 'add_circle',
+          (Update ? 'Edit ' : 'Create ') + ' Course', Update ? Course.Id : null, null, {
+            edit: Update,
+            width: '40%',
+            Submit: Update ? 'Save' : 'Create'
           });
-          dialog.componentInstance.Course.get('Multiplier').setValue(Course.Multiplier);
-          dialog.componentInstance.Course.get('CourseType').setValue(Course.CourseType);
-          dialog.componentInstance.Course.get('CourseOwner').setValue(Course.CourseOwner);
-        }
-      });
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const NewCourse = {
-            StrongCurrencyISO: dialog.componentInstance.Course.get('StrongCurrency').value['Code'],
-            StrongCurrencyCode: dialog.componentInstance.Course.get('StrongCurrency').value['Number'],
-            WeakCurrencyISO: dialog.componentInstance.Course.get('WeakCurrency').value['Code'],
-            WeakCurrencyCode: dialog.componentInstance.Course.get('WeakCurrency').value['Number'],
-            Multiplier: dialog.componentInstance.Course.get('Multiplier').value,
-            CourseType: dialog.componentInstance.Course.get('CourseType').value,
-            CourseOwner: dialog.componentInstance.Course.get('CourseOwner').value,
-            StartTime: new Date().toJSON(),
-            Initiator: this.app.Login,
-            Enabled: true
-          } as CoursesModel;
-          if (!Update) {
-            this.courses.AddCourses(NewCourse).then(result => {
-              this.courses.AllCourses.push(result);
-              this.dataSource = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
-              this.dataSource.sort = this.sort;
-            }).catch(() => {
-              this.addOrUpdateCourse(NewCourse);
+        dialog.afterOpened().subscribe(() => {
+          dialog.componentInstance.Currencies = currencies;
+          dialog.componentInstance.References = references;
+          if (Course) {
+            currencies.forEach(item => {
+              if (item.Number === Course.StrongCurrencyCode) {
+                dialog.componentInstance.Course.get('StrongCurrency').setValue(item);
+              }
+              if (item.Number === Course.WeakCurrencyCode) {
+                dialog.componentInstance.Course.get('WeakCurrency').setValue(item);
+              }
             });
-          } else {
-            NewCourse.Id = Course.Id;
-            NewCourse.Name = Course.Name;
-            NewCourse.Enabled = Course.Enabled;
-            this.courses.UpdateCourses(NewCourse).then(result => {
-              Object.assign(Course, result);
-              this.dataSource = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
-              this.dataSource.sort = this.sort;
-            }).catch(() => {
-              this.addOrUpdateCourse(NewCourse);
-            });
+            dialog.componentInstance.Course.get('Multiplier').setValue(Course.Multiplier);
+            dialog.componentInstance.Course.get('CourseType').setValue(Course.CourseType);
+            dialog.componentInstance.Course.get('CourseOwner').setValue(Course.CourseOwner);
           }
-        }
+        });
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const NewCourse = {
+              StrongCurrencyISO: dialog.componentInstance.Course.get('StrongCurrency').value['Code'],
+              StrongCurrencyCode: dialog.componentInstance.Course.get('StrongCurrency').value['Number'],
+              WeakCurrencyISO: dialog.componentInstance.Course.get('WeakCurrency').value['Code'],
+              WeakCurrencyCode: dialog.componentInstance.Course.get('WeakCurrency').value['Number'],
+              Multiplier: dialog.componentInstance.Course.get('Multiplier').value,
+              CourseType: dialog.componentInstance.Course.get('CourseType').value,
+              CourseOwner: dialog.componentInstance.Course.get('CourseOwner').value,
+              StartTime: new Date().toJSON(),
+              Initiator: this.app.Login,
+              Enabled: true
+            } as CoursesModel;
+            if (!Update) {
+              this.courses.AddCourses(NewCourse).then(result => {
+                this.courses.AllCourses.push(result);
+                this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
+                this.dataCourse.sort = this.sort;
+              }).catch(() => {
+                this.addOrUpdateCourse(NewCourse);
+              });
+            } else {
+              NewCourse.Id = Course.Id;
+              NewCourse.Name = Course.Name;
+              NewCourse.Enabled = Course.Enabled;
+              this.courses.UpdateCourses(NewCourse).then(result => {
+                Object.assign(Course, result);
+                this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
+                this.dataCourse.sort = this.sort;
+              }).catch(() => {
+                this.addOrUpdateCourse(NewCourse);
+              });
+            }
+          }
+        });
       });
     });
   }
 
   changeActivity(Course: CoursesModel) {
     const enabled = Course.Enabled;
-    Course.Enabled = !Course.Enabled;
-    console.log(Course.Enabled);
-    this.courses.UpdateCourses(Course).then(result => {
-      Object.assign(Course, result);
-      this.dataSource = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
-      this.dataSource.sort = this.sort;
+    this.courses.ChangeActivity(Course.Id).then(resolve => {
+      Course.Enabled = resolve.Enabled;
     }).catch(() => {
       Course.Enabled = enabled;
     });
@@ -140,8 +152,80 @@ export class CoursesComponent implements OnInit {
           this.courses.AllCourses.forEach((item, i) => {
             if (item.Id === Id) {
               this.courses.AllCourses.splice(i, 1);
-              this.dataSource = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
-              this.dataSource.sort = this.sort;
+              this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
+              this.dataCourse.sort = this.sort;
+            }
+          });
+        });
+      }
+    });
+
+  }
+
+  getReferences() {
+    this.message = 'Getting Source...';
+    this.courses.GetReferencesCourses().then(result => {
+      result.forEach(item => {
+        item.Settings = JSON.stringify(item.Settings, null, 2);
+      });
+      this.courses.AllReferences = result;
+      this.dataReference = new MatTableDataSource<ReferenceModel>(this.courses.AllReferences);
+      this.dataReference.sort = this.sort;
+      this.message = null;
+    });
+  }
+
+  addReference(Reference?: ReferenceModel) {
+    const dialog = this.app.dialogue('CourseReference', 'add_circle',
+      'Create ' + ' Source', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterOpened().subscribe(() => {
+      if (Reference) {
+        dialog.componentInstance.CourseReference.get('CourseType').setValue(Reference.CourseType);
+        dialog.componentInstance.Setting = Reference.Settings;
+      }
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewReference = {
+          CourseType: dialog.componentInstance.CourseReference.get('CourseType').value,
+          Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}')
+        } as ReferenceModel;
+        this.courses.AddReferenceCourses(NewReference).then(result => {
+          result.Settings = JSON.stringify(result.Settings, null, 2);
+          this.courses.AllReferences.push(result);
+          this.dataReference = new MatTableDataSource<ReferenceModel>(this.courses.AllReferences);
+          this.dataReference.sort = this.sort;
+        }).catch(() => {
+          this.addReference(NewReference);
+        });
+      }
+    });
+  }
+
+  changeRefActivity(Reference: ReferenceModel) {
+    const enabled = Reference.Enabled;
+    this.courses.ChangeRefActivity(Reference.Id).then(resolve => {
+      Reference.Enabled = resolve.Enabled;
+    }).catch(() => {
+      Reference.Enabled = enabled;
+    });
+  }
+
+  deleteReference(Id: number) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete Source Id ' + Id + ' ?', null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.courses.DeleteReferenceCourses(Id).then(() => {
+          this.courses.AllReferences.forEach((item, i) => {
+            if (item.Id === Id) {
+              this.courses.AllReferences.splice(i, 1);
+              this.dataReference = new MatTableDataSource<ReferenceModel>(this.courses.AllReferences);
+              this.dataReference.sort = this.sort;
             }
           });
         });
@@ -152,9 +236,13 @@ export class CoursesComponent implements OnInit {
 
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
+    this.dataCourse.filter = filterValue.trim().toLowerCase();
+    this.dataReference.filter = filterValue.trim().toLowerCase();
+    if (this.dataCourse.paginator) {
+      this.dataCourse.paginator.firstPage();
+    }
+    if (this.dataReference.paginator) {
+      this.dataReference.paginator.firstPage();
     }
   }
 }
