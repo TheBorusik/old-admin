@@ -338,7 +338,7 @@ export class ConfiguratorComponent implements OnInit {
 
   createRelease(Names?: string[]) {
     const dialog = this.app.dialogue('WfmRelease', 'new_releases',
-      this.Names.length > 0 ? 'Release as Selected Processes' : 'Release Processes', null, null, {Names});
+      this.Names.length > 0 ? 'New Release from Selected Processes' : 'New Release Processes', null, null, {Names});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         let IsPath = dialog.componentInstance.WfmRelease.get('IsPath').value;
