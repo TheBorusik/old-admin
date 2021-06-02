@@ -13,6 +13,7 @@ import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
 import {ReferenceModel} from '../../_services/courses/courses.service';
+import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -63,6 +64,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   GateTypes: Type[];
   Currencies: Currency[];
   References: ReferenceModel[];
+  Releases: ReleaseInfo[];
+  selectedRelease: ReleaseInfo;
+  NewRelease: ReleaseInfo;
   InputRequest: string;
   CodeMirror: string;
   Submit: boolean;
@@ -122,7 +126,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   baseSection: Section[];
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
-              private auth: AuthAdapterService, public app: AppService) {
+              private auth: AuthAdapterService, public app: AppService, public wfm: WfmService) {
   }
 
   ngOnInit(): void {
@@ -949,4 +953,29 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     this.app.exportAsCsvFile(chargebacks, 'ChargebacksExample');
   }
 
+  addNewRelease() {
+    const LustRelease = this.Releases[0];
+    let increment = Number(LustRelease.ReleaseName.slice(2, 3));
+    increment += 1;
+    this.NewRelease = {
+      ReleaseName: 'v.' + increment,
+      ProcessNames: this.additional['Names']
+    } as ReleaseInfo;
+    // this.Releases.push(NewRelease);
+    // this.Releases.sort((a, b) => {
+    //   if (a.ReleaseName < b.ReleaseName) {
+    //     return 1;
+    //   } else {
+    //     return -1;
+    //   }
+    // });
+    this.WfmRelease.get('ReleaseVersion').setValue(increment.toString());
+    // this.WfmRelease.get('ReleaseVersion').disable();
+    this.WfmRelease.get('IsPath').setValue(false);
+  }
+
+  setRelease(Release: ReleaseInfo) {
+    this.WfmRelease.get('IsPath').setValue(true);
+    this.selectedRelease = Release;
+  }
 }

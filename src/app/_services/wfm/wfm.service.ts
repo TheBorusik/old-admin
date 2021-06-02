@@ -125,6 +125,12 @@ export interface FilterInfo {
   IsPrimaryKey: boolean;
 }
 
+export interface ReleaseInfo {
+  ReleaseName: string;
+  ProcessNames: string[];
+  ReleaseDate: string;
+}
+
 export enum FilterFieldType {
   Long,
   Decimal,
@@ -793,8 +799,14 @@ export class WfmService {
     });
   }
 
-  GetReleases() {
-
+  GetReleases(): Promise<ReleaseInfo[]> {
+    return new Promise<ReleaseInfo[]>((resolve, reject) => {
+      this.ws.Command('GetReleases', 'WFM.GetReleases', {}).then(result => {
+        resolve(result.Releases);
+      }).catch(error => {
+        reject(error);
+      });
+    });
   }
 
   CreateRelease(ReleaseVersion: number, IsPath: boolean, ProcessNames: string[]) {
@@ -804,31 +816,23 @@ export class WfmService {
       const Mime = 'application/octet-stream';
       const a = document.createElement('a');
       a.href = 'data:' + Mime + ';base64,' + result['B64Data'];
-      a.download = result['FileName'] + '.sql';
+      a.download = result['FileName'];
       a.click();
     });
   }
 
-  //
-  //     [SalExternalMethod("WFM.GetReleases")]
-  //
-  //     public class GetReleasesCommand : IHaveResult<GetReleasesResult>
-  //     {
-  //     }
-  //
-  //     public class GetReleasesResult : ICommandResult
-  //     {
-  //         public ReleaseInfo[] Releases { get; set; }
-  //     }
-  //
-  //
-  //     public class ReleaseInfo
-  //     {
-  //         public string ReleaseName { get; set; }
-  //         public string[] ProcessNames { get; set; }
-  //         public DateTime ReleaseDate { get; set; }
-  //     }
-  //
+  GetReleaseFile(ReleaseName: string) {
+    this.ws.Command('GetReleaseFile', 'WFM.GetReleaseFile', {
+      ReleaseName
+    }).then(result => {
+      const Mime = 'application/octet-stream';
+      const a = document.createElement('a');
+      a.href = 'data:' + Mime + ';base64,' + result['B64Data'];
+      a.download = result['FileName'];
+      a.click();
+    });
+  }
+
   //     [SalExternalMethod("WFM.GetReleaseFile")]
   //
   //

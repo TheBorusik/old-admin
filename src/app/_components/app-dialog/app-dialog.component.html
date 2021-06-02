@@ -293,24 +293,43 @@
       {{Name}}
     </div>
   </div>
-  <mat-form-field appearance="standard" class="field" color="accent">
-    <mat-label>Release Version</mat-label>
-    <input autocapitalize="off"
-           autocomplete="ReleaseVersion"
-           formControlName="ReleaseVersion" matInput>
-    <mat-error *ngIf="WfmRelease.get('ReleaseVersion').hasError('required')">
-      Field is <strong>required</strong>
-    </mat-error>
-    <mat-error *ngIf="WfmRelease.get('ReleaseVersion').hasError('invalid')">
-      {{WfmRelease.get('ReleaseVersion').errors['invalid']}}
-    </mat-error>
+  <!--  <mat-form-field appearance="standard" class="field" color="accent">-->
+  <!--    <mat-label>Release Version</mat-label>-->
+  <!--    <input autocapitalize="off"-->
+  <!--           autocomplete="ReleaseVersion"-->
+  <!--           formControlName="ReleaseVersion" matInput>-->
+  <!--    <mat-error *ngIf="WfmRelease.get('ReleaseVersion').hasError('required')">-->
+  <!--      Field is <strong>required</strong>-->
+  <!--    </mat-error>-->
+  <!--    <mat-error *ngIf="WfmRelease.get('ReleaseVersion').hasError('invalid')">-->
+  <!--      {{WfmRelease.get('ReleaseVersion').errors['invalid']}}-->
+  <!--    </mat-error>-->
+  <!--  </mat-form-field>-->
+
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Release</mat-label>
+    <mat-select formControlName="ReleaseVersion">
+      <mat-option *ngIf="!NewRelease" (click)="addNewRelease()">
+        New Release
+      </mat-option>
+      <mat-option (click)="WfmRelease.get('IsPath').setValue(false);" *ngIf="NewRelease" [value]="NewRelease.ReleaseName.slice(2, 3)">
+        {{NewRelease.ReleaseName}}
+      </mat-option>
+      <mat-option (click)="setRelease(Release)" *ngFor="let Release of Releases" [value]="Release.ReleaseName.slice(2, 3)">
+        {{Release.ReleaseName}}
+      </mat-option>
+    </mat-select>
   </mat-form-field>
-  <mat-checkbox *ngIf="!additional['NoDef']" class="checkbox" formControlName="IsPath">Is Path</mat-checkbox>
+  <div *ngIf="WfmRelease.get('IsPath').value">
+    <button mat-button (click)="wfm.GetReleaseFile(selectedRelease.ReleaseName)">Download Release</button>
+    <button mat-button>Delete Release</button>
+  </div>
   <div class="form-action">
     <span style="opacity: 0.5;">{{subtitle}}</span>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="submit()" mat-button>Release
+    <button (click)="submit()" mat-button>Create {{WfmRelease.get('IsPath').value ? 'Patch' : 'Release'}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>

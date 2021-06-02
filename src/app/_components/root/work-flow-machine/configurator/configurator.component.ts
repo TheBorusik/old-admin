@@ -53,7 +53,7 @@ export class ConfiguratorComponent implements OnInit {
     }
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getProcesses(!this.wfm.PROCESSES_DATA);
+        // this.getProcesses(!this.wfm.PROCESSES_DATA);
         clearInterval(interval);
       }
     }, 100);
@@ -337,14 +337,27 @@ export class ConfiguratorComponent implements OnInit {
   // }
 
   createRelease(Names?: string[]) {
-    const dialog = this.app.dialogue('WfmRelease', 'new_releases',
-      this.Names.length > 0 ? 'New Release from Selected Processes' : 'New Release Processes', null, null, {Names});
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        let IsPath = dialog.componentInstance.WfmRelease.get('IsPath').value;
-        let ReleaseVersion = Number(dialog.componentInstance.WfmRelease.get('ReleaseVersion').value);
-        this.wfm.CreateRelease(ReleaseVersion, IsPath, Names? Names : []);
-      }
+    this.wfm.GetReleases().then(Releases => {
+      Releases.sort((a, b) => {
+        if (a.ReleaseName < b.ReleaseName) {
+          return 1;
+        } else {
+          return -1;
+        }
+      });
+      const dialog = this.app.dialogue('WfmRelease', 'new_releases',
+        'Releases',
+        null, null, {Names});
+      dialog.afterOpened().subscribe(() => {
+        dialog.componentInstance.Releases = Releases;
+      });
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          let IsPath = dialog.componentInstance.WfmRelease.get('IsPath').value;
+          let ReleaseVersion = Number(dialog.componentInstance.WfmRelease.get('ReleaseVersion').value);
+          this.wfm.CreateRelease(ReleaseVersion, IsPath, Names ? Names : []);
+        }
+      });
     });
   }
 
