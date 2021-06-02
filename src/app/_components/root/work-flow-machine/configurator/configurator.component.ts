@@ -62,6 +62,9 @@ export class ConfiguratorComponent implements OnInit {
   getProcesses(update: boolean) {
     if (update) {
       this.message = 'Getting Processes...';
+      this.app.getStorage('ViewList').then(result => {
+        this.ViewList = result ? result : 'false';
+      });
       this.wfm.getWfmProcesses().then((result: Process[]) => {
         this.wfm.PROCESSES_DATA = result;
         this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
@@ -71,9 +74,6 @@ export class ConfiguratorComponent implements OnInit {
         this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA).then(resolve => {
           this.treeSource.data = resolve;
           this.treeControl.dataNodes = resolve;
-        });
-        this.app.getStorage('ViewList').then(result => {
-          this.ViewList = result ? result : 'false';
         });
       }).catch(reject => {
         // console.log(reject);

@@ -845,7 +845,6 @@ export class WfmService {
     });
   }
 
-
   // Удалить конфигурацию всех версий процесса из БД
   removeProcess(Name: string): Promise<string> {
     const RemoveProcess = new Request();
