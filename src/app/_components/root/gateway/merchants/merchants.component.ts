@@ -742,7 +742,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const updateSetting = {
-            SettingId: Setting.Id,
+            Id: Setting.Id,
             Name: dialog.componentInstance.Settings.get('Name').value,
             AuthId: dialog.componentInstance.Settings.get('AuthId').value,
             Mps: dialog.componentInstance.Settings.get('Mps').value,
