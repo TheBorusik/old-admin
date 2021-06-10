@@ -104,6 +104,7 @@ export interface Account {
 
 export interface Terminal {
   Id: number;
+  MercId: number;
   TerminalId: number;
   TerminalName: string;
   TerminalAccessId: number;
@@ -1081,6 +1082,16 @@ export class AdminAreaService {
         }
       });
     });
+  }
+
+  getMerchantTerminals(MercId: number) : Promise<Terminal[]> {
+    return new Promise<Terminal[]>((resolve, reject) => {
+      this.ws.Command('GetAvailableForMerchant', 'Terminals.AvailableForMerchant', {MercId}).then(result => {
+        resolve(result.Terminals);
+      }).catch(error => {
+        reject(error);
+      });
+    })
   }
 
   // Получить список доступных мерчанту терминалов

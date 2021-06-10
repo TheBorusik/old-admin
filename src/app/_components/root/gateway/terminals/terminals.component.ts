@@ -64,38 +64,45 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
   addTerminal() {
     this.references.getCurrencies().then(Currencies => {
       this.references.getGateType().then(Gates => {
-        const dialog = this.app.dialogue('Terminal', 'add_circle',
-          'Create Terminal', null, null, {
-            edit: false,
-            width: '40%',
-            Submit: 'Create'
-          });
-        dialog.afterOpened().subscribe(() => {
-          dialog.componentInstance.GateTypes = Gates;
-          dialog.componentInstance.Currencies = Currencies;
-        });
-        dialog.afterClosed().subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            const NewTerminal = {
-              Name: dialog.componentInstance.Terminal.get('Name').value,
-              Gate: dialog.componentInstance.Terminal.get('Gate').value,
-              Currency: dialog.componentInstance.Terminal.get('Currency').value,
-              Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
-            } as Terminal;
-            this.admin.createTerminal(NewTerminal).then(resolve => {
-              resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
-              resolve.Created = new Date(resolve.Created).toLocaleString();
-              resolve.Updated = new Date(resolve.Updated).toLocaleString();
-              this.admin.GATEWAY_TERMINALS_DATA.push(resolve);
-              this.dataSource = new MatTableDataSource<Terminal>(this.admin.GATEWAY_TERMINALS_DATA);
-              this.sort.direction = 'asc';
-              this.sort.active = 'Id';
-              this.dataSource.sort = this.sort;
-              this.message = null;
-            }).catch(reject => {
-              this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        this.admin.getMerchants().then(Merchants => {
+          const dialog = this.app.dialogue('Terminal', 'add_circle',
+            'Create Terminal', null, null, {
+              edit: false,
+              width: '40%',
+              Submit: 'Create'
             });
-          }
+          dialog.afterOpened().subscribe(() => {
+            dialog.componentInstance.GateTypes = Gates;
+            dialog.componentInstance.Currencies = Currencies;
+            dialog.componentInstance.Merchants = Merchants;
+          });
+          dialog.afterClosed().subscribe(() => {
+            if (dialog.componentInstance.Submit) {
+              const MercId = dialog.componentInstance.Terminal.get('MercId').value;
+              const NewTerminal = {
+                Name: dialog.componentInstance.Terminal.get('Name').value,
+                Gate: dialog.componentInstance.Terminal.get('Gate').value,
+                Currency: dialog.componentInstance.Terminal.get('Currency').value,
+                MercId: MercId ? MercId : null,
+                Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
+              } as Terminal;
+              this.admin.createTerminal(NewTerminal).then(resolve => {
+                resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+                resolve.Created = new Date(resolve.Created).toLocaleString();
+                resolve.Updated = new Date(resolve.Updated).toLocaleString();
+                this.admin.GATEWAY_TERMINALS_DATA.push(resolve);
+                this.dataSource = new MatTableDataSource<Terminal>(this.admin.GATEWAY_TERMINALS_DATA);
+                this.sort.direction = 'asc';
+                this.sort.active = 'Id';
+                this.dataSource.sort = this.sort;
+                this.message = null;
+              }).catch(reject => {
+                this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+              });
+            }
+          });
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }).catch(reject => {
         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
@@ -108,44 +115,54 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
   updateTerminal(terminal: Terminal) {
     this.references.getCurrencies().then(Currencies => {
       this.references.getGateType().then(Gate => {
-        const dialog = this.app.dialogue('Terminal', 'build',
-          'Edit Terminal', null, null, {
-            edit: false,
-            width: '40%',
-            Submit: 'Save'
-          });
-        dialog.afterOpened().subscribe(() => {
-          dialog.componentInstance.GateTypes = Gate;
-          dialog.componentInstance.Currencies = Currencies;
-          dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
-          dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
-          dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
-          dialog.componentInstance.Setting = terminal.Settings;
-        });
-        dialog.afterClosed().subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            const updateTerminal = {
-              Id: terminal.Id,
-              Name: dialog.componentInstance.Terminal.get('Name').value,
-              Gate: dialog.componentInstance.Terminal.get('Gate').value,
-              Currency: dialog.componentInstance.Terminal.get('Currency').value,
-              Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
-            } as Terminal;
-            this.admin.updateTerminal(updateTerminal).then(resolve => {
-              this.admin.GATEWAY_TERMINALS_DATA.forEach(item => {
-                if (terminal.Id === item.Id) {
-                  resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
-                  resolve.Created = new Date(resolve.Created).toLocaleString();
-                  resolve.Updated = new Date(resolve.Updated).toLocaleString();
-                  Object.assign(item, resolve);
-                }
-              });
-              this.message = null;
-            }).catch(reject => {
-              this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-              this.updateTerminal(updateTerminal);
+        this.admin.getMerchants().then(Merchants => {
+          const dialog = this.app.dialogue('Terminal', 'build',
+            'Edit Terminal', null, null, {
+              edit: false,
+              width: '40%',
+              Submit: 'Save'
             });
-          }
+          dialog.afterOpened().subscribe(() => {
+            dialog.componentInstance.GateTypes = Gate;
+            dialog.componentInstance.Currencies = Currencies;
+            dialog.componentInstance.Merchants = Merchants;
+            dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
+            dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
+            dialog.componentInstance.Terminal.get('Gate').disable();
+            dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
+            dialog.componentInstance.Terminal.get('Currency').disable();
+            dialog.componentInstance.Terminal.get('MercId').setValue(terminal.MercId);
+            dialog.componentInstance.Terminal.get('MercId').disable();
+            dialog.componentInstance.Setting = terminal.Settings;
+          });
+          dialog.afterClosed().subscribe(() => {
+            if (dialog.componentInstance.Submit) {
+              const updateTerminal = {
+                Id: terminal.Id,
+                Name: dialog.componentInstance.Terminal.get('Name').value,
+                Gate: dialog.componentInstance.Terminal.get('Gate').value,
+                Currency: dialog.componentInstance.Terminal.get('Currency').value,
+                MercId: dialog.componentInstance.Terminal.get('MercId').value,
+                Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
+              } as Terminal;
+              this.admin.updateTerminal(updateTerminal).then(resolve => {
+                this.admin.GATEWAY_TERMINALS_DATA.forEach(item => {
+                  if (terminal.Id === item.Id) {
+                    resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+                    resolve.Created = new Date(resolve.Created).toLocaleString();
+                    resolve.Updated = new Date(resolve.Updated).toLocaleString();
+                    Object.assign(item, resolve);
+                  }
+                });
+                this.message = null;
+              }).catch(reject => {
+                this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+                this.updateTerminal(updateTerminal);
+              });
+            }
+          });
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
       }).catch(reject => {
         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');

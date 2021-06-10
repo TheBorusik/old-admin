@@ -209,6 +209,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.Terminal = this.formBuilder.group({
           Name: ['', Validators.required],
           Gate: ['', Validators.required],
+          MercId: [''],
           Currency: ['', Validators.required]
         });
         break;
@@ -708,8 +709,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (event.previousContainer !== event.container) {
       const id = Number(event.item.element.nativeElement.id);
       this.TerminalsAccess.forEach((item, i) => {
-        if (item.TerminalAccessId === id) {
-          this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.TerminalAccessId).then(() => {
+        if (item.Id === id) {
+          this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.Id).then(() => {
             this.TerminalsAccess.splice(i, 1);
             this.AllTerminals.forEach(terminal => {
               if (terminal.Id === item.Id) {
@@ -735,9 +736,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       const id = Number(event.item.element.nativeElement.id);
       this.AvailableTerminals.forEach((item, i) => {
         if (item.Id === id) {
-          const Name = item.Name + `: ` + item.Gate + ' - ' + item.Currency;
+          // Provider + PaymentSystem + Currency + ?Description
+          const Name = item.Gate + ' - ' + item.Currency;
           this.admin.addTerminalAccesses(this.additional['MerchantId'], item.Id, Name).then(result => {
             result['OriginalEnabled'] = item.Enabled;
+            console.log(result);
             this.TerminalsAccess.push(result);
             this.AvailableTerminals.splice(i, 1);
           });
@@ -954,9 +957,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   addNewRelease() {
-    const LustRelease = this.Releases[0];
-    let increment = Number(LustRelease.ReleaseName.slice(2, 3));
-    increment += 1;
+    let increment;
+    if(this.Releases.length > 0) {
+      const LustRelease = this.Releases[0];
+      increment = Number(LustRelease.ReleaseName.slice(2, 3));
+      increment += 1;
+    } else {
+      increment = 1;
+    }
     this.NewRelease = {
       ReleaseName: 'v.' + increment,
       ProcessNames: this.additional['Names']

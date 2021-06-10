@@ -178,6 +178,13 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               });
               if (canCreate) {
                 this.admin.addAccount(NewAccount).then(resolve => {
+                  if (!resolve.Attribute) {
+                    resolve.Attribute = JSON.stringify({}, null, 2);
+                  } else {
+                    resolve.Attribute = JSON.stringify(resolve.Attribute, null, 2);
+                  }
+                  resolve.RestAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.RestAmount / 100);
+                  resolve.ExecutiveAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.ExecutiveAmount / 100);
                   this.admin.GATEWAY_ACCOUNTS_DATA.push(resolve);
                   this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
                   this.dataSource.sort = this.sort;
