@@ -72,9 +72,13 @@ import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
 import {GatewayComponent} from './_components/root/gateway/gateway.component';
 import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
 import {DragAndDropDirective} from './_directives/drag-and-drop.directive';
-import { SupportComponent } from './_components/root/gateway/support/support.component';
-import { SupportTicketComponent } from './_components/root/gateway/support/support-ticket/support-ticket.component';
-import { CoursesComponent } from './_components/root/references/courses/courses.component';
+import {SupportComponent} from './_components/root/gateway/support/support.component';
+import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
+import {CoursesComponent} from './_components/root/references/courses/courses.component';
+import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
+import {CrudComponent} from './_components/root/crud/crud.component';
+import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
+import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 
 @NgModule({
   declarations: [
@@ -118,7 +122,11 @@ import { CoursesComponent } from './_components/root/references/courses/courses.
     ChargebacksComponent,
     SupportComponent,
     SupportTicketComponent,
-    CoursesComponent
+    CoursesComponent,
+    GenericEditorComponent,
+    CrudComponent,
+    JsonEditorDialogComponent,
+    AddUpdateDeleteDialogComponent
   ],
   imports: [
     BrowserModule,

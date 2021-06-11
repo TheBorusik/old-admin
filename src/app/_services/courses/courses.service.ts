@@ -40,7 +40,9 @@ export enum Command {
   GetReferences = 'Courses.GetReferences',
   AddReference = 'Courses.AddReference',
   ChangeRefActivity = 'Courses.ChangeRefActivity',
-  DeleteReference = 'Courses.DeleteReference'
+  DeleteReference = 'Courses.DeleteReference',
+
+  GenericCRUDAction = 'GenericCRUD.Action'
 }
 
 @Injectable({
@@ -116,7 +118,7 @@ export class CoursesService {
   // region References
 
   // Получение списка источников курса
-  GetReferencesCourses(): Promise<ReferenceModel[]> {
+   GetReferencesCourses(): Promise<ReferenceModel[]> {
     return new Promise<ReferenceModel[]>((resolve, reject) => {
       this.ws.Command('GetReferencesCourses', Command.GetReferences, {}).then(result => {
         resolve(result.CourseReferences);

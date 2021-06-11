@@ -1,0 +1,17 @@
+<div class="add-dialog">
+  <span class="code-title">
+    {{data.title}}
+    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+    {{data.subtitle}}
+    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+  </span>
+  <div mat-dialog-content>
+    <ngx-monaco-editor [(ngModel)]="json"
+                       [options]="monacoOption"
+                       style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div mat-dialog-actions align="center">
+    <button (click)="onClose()" mat-button>SAVE</button>
+  </div>
+</div>
