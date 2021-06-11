@@ -494,7 +494,7 @@ $BroAdmin-dark: mat-dark-theme((
 
   .on-file-button {
     position: relative;
-    @include FlexBox(column, nowrap, flex-start, flex-start);
+    @include FlexBox(column, flex-start, flex-start, nowrap);
     width: 328px;
     height: 328px;
     margin-top: 20px;
@@ -526,7 +526,7 @@ $BroAdmin-dark: mat-dark-theme((
     }
 
     .on-file-title {
-      @include FlexBox(column, wrap, space-between, center);
+      @include FlexBox(column, space-between, center, wrap);
       width: 330px;
       height: 330px;
       background-image: url(assets/SVG/Rectangle.svg);

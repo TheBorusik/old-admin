@@ -406,8 +406,8 @@ export class ConfiguratorComponent implements OnInit {
   confirm(process: Process) {
     if (process.Versions.length > 1) {
       process.Versions.forEach(item => {
-        if (item.Version === process.DefaultVersion) {
-          this.enableDisableProcessVersion(process, item, item.Enable);
+        if (item.Locked) {
+          this.enableDisableProcessVersion(process, item, true);
         }
       });
     }
