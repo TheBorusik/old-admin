@@ -149,7 +149,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   // }
 
   merchantTerminalAccess(Merchant: Merchant) {
-    this.admin.getTerminals().then(allTerminals => {
+    this.admin.getMerchantTerminals(Merchant.Id).then(allTerminals => {
       allTerminals.sort((a, b) => {
         if (a.Gate > b.Gate) {
           return 1;
@@ -543,8 +543,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         this.admin.createOperator(NewOperator).then(resolve => {
           resolve.Operator.Created = new Date(resolve.Operator.Created).toLocaleString();
           resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
-          resolve.Operator.AdditionalData = JSON.stringify(resolve.Operator.AdditionalData, null, 2);
           resolve.Operator['Entity'] = 'Operator';
+          resolve.Operator['MercId'] = NewOperator.MercId;
           node.Children.push(resolve.Operator);
           this.updateTree();
         }).catch(reject => {
@@ -742,7 +742,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const updateSetting = {
-            SettingId: Setting.Id,
+            Id: Setting.Id,
             Name: dialog.componentInstance.Settings.get('Name').value,
             AuthId: dialog.componentInstance.Settings.get('AuthId').value,
             Mps: dialog.componentInstance.Settings.get('Mps').value,
@@ -856,7 +856,9 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     this.admin.merchantChangeActivity(Merchant.Id).then(resolve => {
       Merchant.Enabled = resolve.Enabled;
       Merchant['Children'][0].Children.forEach(item => {
-        item.Enabled = false;
+        if(!resolve.Enabled) {
+          item.Enabled = false;
+        }
       });
       Merchant['Children'][1].Children.forEach(item => {
         item.Enabled = resolve.Enabled && item.AuthId === Merchant.AdminId;

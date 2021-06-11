@@ -293,23 +293,17 @@
       {{Name}}
     </div>
   </div>
-  <!--  <mat-form-field appearance="standard" class="field" color="accent">-->
-  <!--    <mat-label>Release Version</mat-label>-->
-  <!--    <input autocapitalize="off"-->
-  <!--           autocomplete="ReleaseVersion"-->
-  <!--           formControlName="ReleaseVersion" matInput>-->
-  <!--    <mat-error *ngIf="WfmRelease.get('ReleaseVersion').hasError('required')">-->
-  <!--      Field is <strong>required</strong>-->
-  <!--    </mat-error>-->
-  <!--    <mat-error *ngIf="WfmRelease.get('ReleaseVersion').hasError('invalid')">-->
-  <!--      {{WfmRelease.get('ReleaseVersion').errors['invalid']}}-->
-  <!--    </mat-error>-->
-  <!--  </mat-form-field>-->
-
+  <div *ngIf="selectedRelease" style="max-height: 350px; overflow: auto">
+    <div *ngFor="let Name Of selectedRelease.ProcessNames"
+         style="user-select: text; display: flex; justify-content: flex-start; align-items: center; margin: 5px 0">
+      <mat-icon>memory</mat-icon>
+      {{Name}}
+    </div>
+  </div>
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Release</mat-label>
-    <mat-select formControlName="ReleaseVersion">
+    <mat-select formControlName="ReleaseVersion" panelClass="my-panel">
       <mat-option *ngIf="!NewRelease" (click)="addNewRelease()">
         New Release
       </mat-option>
@@ -600,24 +594,40 @@
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
-  <mat-form-field (click)="validation()" appearance="standard" class="field"
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <label for="TerminalName"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             id="TerminalName"
+             matInput>
+      <mat-error *ngIf="Terminal.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Terminal.get('Name').hasError('invalid')">
+        {{Terminal.get('Name').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
-    <mat-label>Name</mat-label>
-    <label for="TerminalName"></label>
-    <input (keyup)="validation()"
-           (paste)="validation()"
-           autocapitalize="off"
-           autocomplete="Name"
-           formControlName="Name"
-           id="TerminalName"
-           matInput>
-    <mat-error *ngIf="Terminal.get('Name').hasError('required')">
+    <mat-label>Merchant</mat-label>
+    <mat-select formControlName="MercId" id="MercId">
+      <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.Id">{{Merchant.Id}}
+        - {{Merchant.Name}}</mat-option>
+    </mat-select>
+    <mat-error *ngIf="Terminal.get('MercId').hasError('required')">
       Field is <strong>required</strong>
     </mat-error>
-    <mat-error *ngIf="Terminal.get('Name').hasError('invalid')">
-      {{Terminal.get('Name').errors['invalid']}}
+    <mat-error *ngIf="Terminal.get('MercId').hasError('invalid')">
+      {{Terminal.get('MercId').errors['invalid']}}
     </mat-error>
   </mat-form-field>
+  </div>
   <div class="field-container">
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">

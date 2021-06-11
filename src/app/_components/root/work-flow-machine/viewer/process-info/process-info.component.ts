@@ -64,6 +64,7 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
       Name: Process.ProcessName
     } as Process;
     this.wfm.getProcessConfiguration(process, Process.ProcessVersion).then(result => {
+      this.wfm.SearchValue = result.Name;
       const id = result.Name.replace(/\s/g, '') + '-' + Process.ProcessVersion;
       this.wfm.ProcessConfigureName = result.Name + ' - ' + Process.ProcessVersion;
       this.app.navigate('/home/wfm/configurator', id);

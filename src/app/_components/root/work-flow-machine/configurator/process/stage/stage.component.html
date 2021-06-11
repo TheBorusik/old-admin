@@ -68,27 +68,26 @@
             {{ProcessForm.get('ProcessName').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Process Version</mat-label>
-          <label for="ProcessVersion"></label>
-          <input [matAutocomplete]="ProcessVersionAutocomplete"
-                 autocapitalize="off"
-                 formControlName="ProcessVersion"
-                 id="ProcessVersion"
-                 matInput>
-          <mat-autocomplete #ProcessVersionAutocomplete="matAutocomplete" autoActiveFirstOption>
-            <mat-option *ngFor="let option of filteredProcessVersion | async"
-                        [value]="option.Version">
-              {{option.Version}}
-            </mat-option>
-          </mat-autocomplete>
-          <mat-error *ngIf="ProcessForm.get('ProcessVersion').hasError('required')">
-            Field is <strong>required</strong>
-          </mat-error>
-          <mat-error *ngIf="ProcessForm.get('ProcessVersion').hasError('invalid')">
-            {{ProcessForm.get('ProcessVersion').errors['invalid']}}
-          </mat-error>
-        </mat-form-field>
+<!--        <mat-form-field appearance="standard" class="field" color="accent">-->
+<!--          <mat-label>Process Version</mat-label>-->
+<!--          <label for="ProcessVersion"></label>-->
+<!--          <input autocapitalize="off"-->
+<!--                 formControlName="ProcessVersion"-->
+<!--                 id="ProcessVersion"-->
+<!--                 matInput>-->
+<!--&lt;!&ndash;          <mat-autocomplete #ProcessVersionAutocomplete="matAutocomplete" autoActiveFirstOption>&ndash;&gt;-->
+<!--&lt;!&ndash;            <mat-option *ngFor="let option of filteredProcessVersion | async"&ndash;&gt;-->
+<!--&lt;!&ndash;                        [value]="option.Version">&ndash;&gt;-->
+<!--&lt;!&ndash;              {{option.Version}}&ndash;&gt;-->
+<!--&lt;!&ndash;            </mat-option>&ndash;&gt;-->
+<!--&lt;!&ndash;          </mat-autocomplete>&ndash;&gt;-->
+<!--          <mat-error *ngIf="ProcessForm.get('ProcessVersion').hasError('required')">-->
+<!--            Field is <strong>required</strong>-->
+<!--          </mat-error>-->
+<!--          <mat-error *ngIf="ProcessForm.get('ProcessVersion').hasError('invalid')">-->
+<!--            {{ProcessForm.get('ProcessVersion').errors['invalid']}}-->
+<!--          </mat-error>-->
+<!--        </mat-form-field>-->
       </form>
       <form *ngIf="wfm.Stage['Type'] === 'Event'" [formGroup]="EventForm" class="form">
         <mat-form-field appearance="standard" class="field" color="accent">

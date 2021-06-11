@@ -170,6 +170,7 @@ export class WfmService {
   public StageTypes = ['Transform', 'Command', 'SubStart', 'Event', 'Final'];
   public ProcessTree;
   public ProcessUpdated: string;
+  public SearchValue: string;
   // endregion
 
   // region WFM Viewer
@@ -198,43 +199,25 @@ export class WfmService {
 
   // Получить список процессов WFM
   getWfmProcesses(): Promise<Process[]> {
-    const GetWfmProcesses = new Request();
-    GetWfmProcesses.CorrelationId = 'GetWfmProcesses_' + ((Math.random() * (999)).toString());
-    GetWfmProcesses.Payload.Type = 'WFM.GetProcesses';
-    GetWfmProcesses.Payload.Payload = {};
-    this.ws.sendMessage(GetWfmProcesses, true);
     return new Promise<Process[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetWfmProcesses.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              Result.Processes.sort((a, b) => {
-                if (a.Name > b.Name) {
-                  return 1;
-                }
-                if (a.Name < b.Name) {
-                  return -1;
-                }
-                return 0;
-              });
-              Result.Processes.forEach(process => {
-                process.Versions.sort((a, b) => {
-                  if (a.Version > b.Version) {
-                    return -1;
-                  }
-                  if (a.Version < b.Version) {
-                    return 1;
-                  }
-                });
-              });
-              resolve(Result.Processes);
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('GetWfmProcesses', 'WFM.GetProcesses', {}).then(result => {
+        // result.Processes.sort((a, b) => {
+        //   if (a.Name > b.Name) {
+        //     return 1;
+        //   }
+        //   if (a.Name < b.Name) {
+        //     return -1;
+        //   }
+        //   return 0;
+        // });
+        // result.Processes.forEach(process => {
+        //   process.Versions.sort(function compareNumbers(a, b) {
+        //     return Number(b.Version) - Number(a.Version);
+        //   });
+        // });
+        resolve(result.Processes);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
@@ -847,24 +830,11 @@ export class WfmService {
 
   // Удалить конфигурацию всех версий процесса из БД
   removeProcess(Name: string): Promise<string> {
-    const RemoveProcess = new Request();
-    RemoveProcess.CorrelationId = 'RemoveWfmProcess_' + ((Math.random() * (999)).toString());
-    RemoveProcess.Payload.Type = 'WFM.RemoveProcess';
-    RemoveProcess.Payload.Payload = {
-      Name
-    };
-    this.ws.sendMessage(RemoveProcess, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === RemoveProcess.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode}} = result;
-            resolve(ResultCode);
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('RemoveWfmProcess', 'WFM.RemoveProcess', {Name}).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
       });
     });
   }

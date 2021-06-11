@@ -1,53 +1,59 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {MatAccordion} from '@angular/material/expansion';
 import {AppService} from '../../../../_services/app/app.service';
 import {Process, ProcessVersion, StageData, WfmService} from '../../../../_services/wfm/wfm.service';
-import {MatTreeNestedDataSource} from '@angular/material/tree';
-import {NestedTreeControl} from '@angular/cdk/tree';
+import {MatPaginator} from '@angular/material/paginator';
+import {animate, state, style, transition, trigger} from '@angular/animations';
+import {map, startWith} from 'rxjs/operators';
+import {Observable} from 'rxjs';
+import {FormBuilder, FormGroup} from '@angular/forms';
+import {SelectionModel} from '@angular/cdk/collections';
 
 @Component({
   selector: 'app-configurator',
   templateUrl: './configurator.component.html',
-  styleUrls: ['./configurator.component.scss']
+  styleUrls: ['./configurator.component.scss'],
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
 })
 export class ConfiguratorComponent implements OnInit {
   objectKeys = Object.keys;
+  displayedColumns = ['select', 'Action'];
   dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
-  @ViewChild(MatAccordion) accordion: MatAccordion;
+  filteredProcessName: Observable<Process[]>;
+  expandedElement: Process | null;
+  paginator: MatPaginator;
+  paginatorPageIndex;
+  search: FormGroup;
 
-  message: string;
-
-
-  ViewList: string;
-  treeControl = new NestedTreeControl<{
-    Name: string,
-    Childes: [],
-    Processes: []
-  }>(node => node.Childes);
-  treeSource = new MatTreeNestedDataSource<{
-    Name: string,
-    Childes: [],
-    Processes: []
-  }>();
-
-  PreviewProcesses = new Array<Process>();
-
-  Names: string[] = [];
-
-  constructor(public app: AppService, public wfm: WfmService) {
-    this.app.MenuActive = 'wfm';
-    this.app.MenuActiveItem = 'configurator';
-    this.ViewList = 'false';
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    // this.paginator.pageIndex = this.paginatorPageIndex;
+    this.dataSource.paginator = this.paginator;
   }
 
-  hasChild = (_: number, node: {
-    Name: string,
-    Childes: [],
-    Processes: []
-  }) => !!node.Childes && node.Childes.length > 0;
+  message: string;
+  PreviewProcesses = new Array<Process>();
+
+  selection = new SelectionModel<Process>(true, []);
+  Names: string[] = [];
+
+  manualVersionControl: boolean;
+
+  constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
+    this.app.MenuActive = 'wfm';
+    this.app.MenuActiveItem = 'configurator';
+  }
 
   ngOnInit(): void {
+    this.search = this.formBuilder.group({
+      ProcessName: [this.wfm.SearchValue]
+    });
     if (!this.wfm.ProcessConfigureName) {
       this.app.navigate('home/wfm/configurator');
     }
@@ -62,21 +68,20 @@ export class ConfiguratorComponent implements OnInit {
   getProcesses(update: boolean) {
     if (update) {
       this.message = 'Getting Processes...';
-      this.app.getStorage('ViewList').then(result => {
-        this.ViewList = result ? result : 'false';
-      });
       this.wfm.getWfmProcesses().then((result: Process[]) => {
         this.wfm.PROCESSES_DATA = result;
-        this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
+        this.wfm.PROCESSES_DATA.forEach(process => {
+          process.Versions.forEach(version => {
+            if (!version.Locked) {
+              process['Edited'] = true;
+            }
+          });
+        });
         this.Names = new Array<string>();
         this.message = null;
         this.wfm.ProcessUpdated = new Date().toLocaleString();
-        this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA).then(resolve => {
-          this.treeSource.data = resolve;
-          this.treeControl.dataNodes = resolve;
-        });
+        this.dataUpdate();
       }).catch(reject => {
-        // console.log(reject);
         this.message = 'Error: ' + reject;
       });
     } else {
@@ -84,9 +89,41 @@ export class ConfiguratorComponent implements OnInit {
     }
   }
 
-  applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+  dataUpdate() {
+    this.wfm.PROCESSES_DATA.sort((a, b) => {
+      if (a.Name > b.Name) {
+        return 1;
+      }
+      if (a.Name < b.Name) {
+        return -1;
+      }
+    });
+    this.wfm.PROCESSES_DATA.forEach(process => {
+      process.Versions.sort(function compareNumbers(a, b) {
+        return Number(b.Version) - Number(a.Version);
+      });
+    });
+    this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
+    this.filteredProcessName = this.search.get('ProcessName').valueChanges.pipe(
+      startWith(''),
+      map(value => typeof value === 'string' ? value : value.Name),
+      map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
+    );
+    this.applyFilter();
+  }
+
+  applyFilter() {
+    this.wfm.SearchValue = this.search.get('ProcessName').value;
+    if (this.wfm.SearchValue) {
+      this.dataSource.filter = this.wfm.SearchValue.trim().toLowerCase();
+    } else {
+      this.dataSource.filter = '';
+    }
+  }
+
+  private _ProcessName(value): Process[] {
+    const filterValue = value.toLowerCase();
+    return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().includes(filterValue));
   }
 
   subProcessConfigure(Stage) {
@@ -164,8 +201,9 @@ export class ConfiguratorComponent implements OnInit {
               Description,
               Versions: new Array<ProcessVersion>()
             } as Process;
-            this.wfm.createProcessVersion(newProcess.Name, 'NEW').then(newVersion => {
+            this.wfm.createProcessVersion(newProcess.Name, '1').then(newVersion => {
               newProcess.Versions.push(newVersion);
+              newProcess['Edited'] = true;
               this.wfm.PROCESSES_DATA.push(newProcess);
               this.setDefaultProcessVersion(newProcess, newVersion);
               this.wfm.loadProcessVersion('nVTLitswFP0Vo25mIFPsJB5adxWSBgp' +
@@ -183,8 +221,6 @@ export class ConfiguratorComponent implements OnInit {
                 '+S6gX3MjYmEPC939Q8=').then(process => {
                 newVersion['ProcessConfig'] = process['ProcessConfig'];
                 newVersion['LastModifyTimeStamp'] = newVersion['ModifyTimeStamp'];
-                // console.log(newVersion);
-                // console.log(process);
                 this.wfm.storeProcessVersion(newVersion as unknown as Process).then().catch();
               });
               this.dataUpdate();
@@ -277,6 +313,7 @@ export class ConfiguratorComponent implements OnInit {
             item.IsDefault = false;
           });
           version.IsDefault = true;
+          process.DefaultVersion = version.Version;
         }
       });
     }
@@ -296,45 +333,32 @@ export class ConfiguratorComponent implements OnInit {
             });
             this.dataUpdate();
           }
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
+        }).catch(() => {
         });
       }
     });
   }
 
-  selectProcess(event, Process: string) {
-    if (event.checked) {
-      this.Names.push(Process);
-    } else {
-      this.Names.forEach((Name, i) => {
-        if (Process === Name) {
-          this.Names.splice(i, 1);
-        }
-      });
-    }
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.dataSource.filteredData.length;
+    return numSelected === numRows;
   }
 
-  // deprecated
-  // exportProcesses(Names?: string[]) {
-  //   const dialog = this.app.dialogue('ExportProcesses', this.Names.length > 0 ? 'library_add_check' : 'archive',
-  //     this.Names.length > 0 ? 'Export Selected Processes' : 'Export Processes', null, null, {Names});
-  //   dialog.afterClosed().subscribe(() => {
-  //     if (dialog.componentInstance.Submit) {
-  //       let OnlyDefault = dialog.componentInstance.ExportProcesses.get('OnlyDefault').value;
-  //       let LastModifyTimeStamp = dialog.componentInstance.ExportProcesses.get('LastModifyTimeStamp').value;
-  //       this.wfm.CreateRelease(LastModifyTimeStamp, OnlyDefault, Names ? Names : []);
-  //     }
-  //   });
-  // }
-  // uploadFile() {
-  //   document.getElementById('upload-file').click();
-  // }
-  // importProcesses(event) {
-  //   this.wfm.ImportProcesses(event).then(() => {
-  //     this.getProcesses(true);
-  //   });
-  // }
+  masterToggle() {
+    if (this.isAllSelected()) {
+      this.selection.clear();
+      return;
+    }
+    this.selection.select(...this.dataSource.filteredData);
+  }
+
+  selectProcess() {
+    this.Names = [];
+    this.selection.selected.forEach(item => {
+      this.Names.push(item.Name);
+    });
+  }
 
   createRelease(Names?: string[]) {
     this.wfm.GetReleases().then(Releases => {
@@ -361,29 +385,49 @@ export class ConfiguratorComponent implements OnInit {
     });
   }
 
-  dataUpdate() {
-    this.wfm.PROCESSES_DATA.sort((a, b) => {
-      if (a.Name > b.Name) {
-        return -1;
-      }
-      if (a.Name < b.Name) {
-        return 1;
-      }
-    });
-    this.wfm.PROCESSES_DATA.forEach(process => {
-      process.Versions.sort((a, b) => {
-        if (a.Version > b.Version) {
-          return -1;
-        }
-        if (a.Version < b.Version) {
-          return 1;
-        }
+  new(process: Process) {
+    this.wfm.getProcessConfiguration(process, process.DefaultVersion).then(ClonedVersion => {
+      this.wfm.createProcessVersion(process.Name, (process.Versions.length + 1).toString()).then(NewVersion => {
+        process.Versions.unshift(NewVersion);
+        process.Versions.sort(function compareNumbers(a, b) {
+          return Number(b.Version) - Number(a.Version);
+        });
+        NewVersion['ProcessConfig'] = ClonedVersion['ProcessConfig'];
+        this.wfm.storeProcessVersion(NewVersion as unknown as Process).then(() => {
+          this.app.say();
+        }).catch();
+        process['Edited'] = true;
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
       });
     });
-    this.wfm.updateProcessTree(this.wfm.PROCESSES_DATA).then(resolve => {
-      this.treeSource.data = resolve;
-      this.treeControl.dataNodes = resolve;
-    });
-    this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
   }
+
+  confirm(process: Process) {
+    if (process.Versions.length > 1) {
+      process.Versions.forEach(item => {
+        if (item.Version === process.DefaultVersion) {
+          this.enableDisableProcessVersion(process, item, item.Enable);
+        }
+      });
+    }
+    process.Versions.forEach(item => {
+      if (!item.Locked) {
+        this.setDefaultProcessVersion(process, item);
+        this.lockUnlockProcessVersion(process, item);
+        process.DefaultVersion = item.Version;
+      }
+    });
+    process['Edited'] = false;
+  }
+
+  edit(process: Process) {
+    process.Versions.forEach(item => {
+      if (!item.Locked) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+        this.getProcessConfiguration(process, item);
+      }
+    });
+  }
+
 }

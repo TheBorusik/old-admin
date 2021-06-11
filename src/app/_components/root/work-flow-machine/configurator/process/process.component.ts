@@ -19,7 +19,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     this.keyListen = function(e) {
       if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
         e.preventDefault();
-        if (wfm.ProcessConfigure && !wfm.ProcessConfigure['Locked']) {
+        if (wfm.ProcessConfigure && !wfm.ProcessConfigure.Locked) {
           wfm.storeProcessVersion(wfm.ProcessConfigure).then(() => {
             // TODO обрабатывать маркер
             wfm.ProcessConfigure['Saved'] = true;
@@ -92,12 +92,15 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           this.app.navigate('/home/wfm/configurator/');
+          // this.configurator.paginator.pageIndex = this.configurator.paginatorPageIndex;
           this.wfm.ProcessView = null;
           this.wfm.ProcessConfigure = null;
         }
       });
     } else {
       this.app.navigate('/home/wfm/configurator/');
+
+      // this.configurator.paginator.pageIndex = this.configurator.paginatorPageIndex;
       this.wfm.ProcessView = null;
       this.wfm.ProcessConfigure = null;
     }
@@ -156,6 +159,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy() {
     this.wfm.ProcessConfigureName = null;
     this.wfm.ProcessConfigure = null;
+    this.wfm.PreviewProcess = null;
     this.configurator.PreviewProcesses = new Array<Process>();
     this.wfm.lineRemove();
     document.removeEventListener('keydown', this.keyListen);

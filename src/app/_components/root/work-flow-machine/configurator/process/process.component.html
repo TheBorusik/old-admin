@@ -3,7 +3,7 @@
     <mat-icon>arrow_back_ios</mat-icon>
     Work Flow Machine - Configurator
   </button>
-  <div *ngIf="wfm.ProcessView" class="component-action">
+  <div *ngIf="wfm.ProcessView && !wfm.PreviewProcess" class="component-action">
     <button (click)="goViewer()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - View process id: {{wfm.ProcessView.ProcessId}}
@@ -91,6 +91,7 @@
         <span>Priority:
           <mat-select (ngModelChange)="wfm.ProcessConfigure['Saved'] = false;"
                       [(ngModel)]="wfm.ProcessConfigure.MaxPriority"
+                      [disabled]="wfm.ProcessConfigure.Locked"
                       class="select">
             <mat-option [value]="3">Very low</mat-option>
             <mat-option [value]="4">Low</mat-option>
@@ -415,12 +416,12 @@
               matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon>save</mat-icon>
       </button>
-      <button (click)="wfm.storeProcessNewVersion(wfm.ProcessConfigure); wfm.ProcessConfigure['Saved'] = true;"
-              mat-button
-              matTooltip="Save as..."
-              matTooltipClass="full-content-tooltip primary-tooltip">
-        <mat-icon>sd_card</mat-icon>
-      </button>
+<!--      <button (click)="wfm.storeProcessNewVersion(wfm.ProcessConfigure); wfm.ProcessConfigure['Saved'] = true;"-->
+<!--              mat-button-->
+<!--              matTooltip="Save as..."-->
+<!--              matTooltipClass="full-content-tooltip primary-tooltip">-->
+<!--        <mat-icon>sd_card</mat-icon>-->
+<!--      </button>-->
       <button (click)="wfm.saveFileProcessVersion(wfm.ProcessConfigure)" mat-button
               matTooltip="Load dump"
               matTooltipClass="full-content-tooltip primary-tooltip">
@@ -476,9 +477,9 @@
     </div>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="removeVersion()" [disabled]="wfm.ProcessConfigure.Locked" color="warn"
-            mat-button>Delete Version
-    </button>
+<!--    <button (click)="removeVersion()" [disabled]="wfm.ProcessConfigure.Locked" color="warn"-->
+<!--            mat-button>Delete Version-->
+<!--    </button>-->
   </div>
 </div>
 <router-outlet></router-outlet>
