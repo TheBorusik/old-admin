@@ -1,0 +1,17 @@
+.crud-models-select.mat-select-panel {
+  max-height: 700px !important;
+  height: 700px !important;
+}
+
+::ng-deep .crud-models-select.mat-select-trigger {
+  min-width: 700px !important;
+}
+
+::ng-deep .crud-models-select.mat-select-panel {
+  max-height: 700px !important;
+}
+
+.mat-column-Action {
+  flex: none;
+  width: 100px;
+}

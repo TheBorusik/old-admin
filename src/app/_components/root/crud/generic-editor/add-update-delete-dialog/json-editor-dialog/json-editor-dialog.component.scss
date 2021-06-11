@@ -1,0 +1,14 @@
+.add-dialog {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.code-title {
+  display: grid;
+  align-items: center;
+  grid-auto-flow: column;
+  grid-auto-columns: min-content;
+  margin-bottom: 10px;
+
+}
