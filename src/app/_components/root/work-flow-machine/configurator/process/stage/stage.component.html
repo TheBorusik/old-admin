@@ -71,17 +71,16 @@
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Process Version</mat-label>
           <label for="ProcessVersion"></label>
-          <input [matAutocomplete]="ProcessVersionAutocomplete"
-                 autocapitalize="off"
+          <input autocapitalize="off"
                  formControlName="ProcessVersion"
                  id="ProcessVersion"
                  matInput>
-          <mat-autocomplete #ProcessVersionAutocomplete="matAutocomplete" autoActiveFirstOption>
-            <mat-option *ngFor="let option of filteredProcessVersion | async"
-                        [value]="option.Version">
-              {{option.Version}}
-            </mat-option>
-          </mat-autocomplete>
+<!--          <mat-autocomplete #ProcessVersionAutocomplete="matAutocomplete" autoActiveFirstOption>-->
+<!--            <mat-option *ngFor="let option of filteredProcessVersion | async"-->
+<!--                        [value]="option.Version">-->
+<!--              {{option.Version}}-->
+<!--            </mat-option>-->
+<!--          </mat-autocomplete>-->
           <mat-error *ngIf="ProcessForm.get('ProcessVersion').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>

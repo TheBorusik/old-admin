@@ -1,0 +1,29 @@
+.wfm-process {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  height: 40px;
+  border: 1px solid #0F8B8D;
+  border-radius: 5px;
+  padding: 5px;
+  margin: 5px;
+}
+
+tr.detail-row {
+  height: 0;
+}
+
+.element-row td {
+  border-bottom-width: 0;
+}
+
+.element-detail {
+  overflow: hidden;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  //background: #1f1f1f;
+}
+

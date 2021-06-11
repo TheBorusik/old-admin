@@ -26,8 +26,8 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   dictionary = new Array<string>();
 
   filteredProcessName: Observable<Process[]>;
-  Versions: ProcessVersion[] = [];
-  filteredProcessVersion: Observable<ProcessVersion[]>;
+  // Versions: ProcessVersion[] = [];
+  // filteredProcessVersion: Observable<ProcessVersion[]>;
 
   Commands = new Array<Command>();
   filteredCommand: Observable<Command[]>;
@@ -46,7 +46,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   monacoOptions = {
     theme: this.getTheme(),
     language: 'csharp',
-    readOnly: this.wfm.ProcessConfigure.Locked
+    readOnly: this.wfm.ProcessConfigure ? this.wfm.ProcessConfigure.Locked : true
   };
 
   ngOnInit(): void {
@@ -73,9 +73,17 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
-          this.wfm.PROCESSES_DATA.forEach(item => {
-            if (item.Name === this.ProcessForm.get('ProcessName').value) {
-              this.Versions = item.Versions;
+          this.wfm.PROCESSES_DATA.forEach(process => {
+            if (process.Name === this.ProcessForm.get('ProcessName').value) {
+              process.Versions.forEach(version => {
+                if (version.Version === process.DefaultVersion) {
+                  // this.Versions = [version];
+                  console.log(version);
+                  console.log(this.wfm.Stage['ProcessVersion']);
+                  this.ProcessForm.get('ProcessVersion').setValue(version.Version);
+                  this.ProcessForm.get('ProcessVersion').disable();
+                }
+              });
             }
           });
           this.filteredProcessName = this.ProcessForm.get('ProcessName').valueChanges.pipe(
@@ -311,24 +319,32 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private _ProcessName(value: string): Process[] {
     const filterValue = value.toLowerCase();
-    this.wfm.PROCESSES_DATA.forEach(item => {
-      if (item.Name === value) {
-        this.Versions = item.Versions;
+    this.wfm.PROCESSES_DATA.forEach(process => {
+      if (process.Name === value) {
+        process.Versions.forEach(version => {
+          if (version.Version === process.DefaultVersion) {
+            // this.Versions = [version];
+            console.log(version);
+            // console.log(this.filteredProcessVersion);
+            this.ProcessForm.get('ProcessVersion').setValue(version.Version);
+            this.ProcessForm.get('ProcessVersion').disable();
+          }
+        });
       }
     });
-    this.filteredProcessVersion = this.ProcessForm.get('ProcessVersion').valueChanges.pipe(
-      startWith(''),
-      map(value => typeof value === 'string' ? value : value.Version),
-      map(version => version ? this._ProcessVersion(version) : this.Versions.slice())
-    );
-    this.ProcessForm.get('ProcessVersion').setValue('');
+    // this.filteredProcessVersion = this.ProcessForm.get('ProcessVersion').valueChanges.pipe(
+    //   startWith(''),
+    //   map(value => typeof value === 'string' ? value : value.Version),
+    //   map(version => version ? this._ProcessVersion(version) : this.Versions.slice())
+    // );
+    // this.ProcessForm.get('ProcessVersion').setValue('');
     return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().includes(filterValue));
   }
 
-  private _ProcessVersion(value: string): ProcessVersion[] {
-    const filterValue = value.toLowerCase();
-    return this.Versions.filter(option => option.Version.toLowerCase().includes(filterValue));
-  }
+  // private _ProcessVersion(value: string): ProcessVersion[] {
+  //   const filterValue = value.toLowerCase();
+  //   return this.Versions.filter(option => option.Version.toLowerCase().includes(filterValue));
+  // }
 
   // endregion
 }
