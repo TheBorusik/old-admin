@@ -313,6 +313,7 @@ export class ConfiguratorComponent implements OnInit {
             item.IsDefault = false;
           });
           version.IsDefault = true;
+          process.DefaultVersion = version.Version;
         }
       });
     }
