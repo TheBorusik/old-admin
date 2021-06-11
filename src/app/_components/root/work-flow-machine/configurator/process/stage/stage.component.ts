@@ -95,7 +95,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
             this.wfm.Stage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
           });
           this.ProcessForm.get('ProcessVersion').valueChanges.subscribe(() => {
-            this.wfm.Stage['ProcessVersion'] = this.ProcessForm.get('ProcessVersion').value;
+            this.wfm.Stage['ProcessVersion'] = null;
           });
           break;
         }
@@ -191,7 +191,8 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         }
         case 'SubStart': {
           this.wfm.Stage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
-          this.wfm.Stage['ProcessVersion'] = this.ProcessForm.get('ProcessVersion').value;
+          // this.wfm.Stage['ProcessVersion'] = this.ProcessForm.get('ProcessVersion').value;
+          this.wfm.Stage['ProcessVersion'] = null;
           break;
         }
         case 'Event': {
