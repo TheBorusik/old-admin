@@ -16,11 +16,16 @@
   opacity: 0.4;
 }
 
-
 .add-dialog {
   height: 100%;
   display: grid;
   grid-template-rows: auto 1fr auto;
+}
+
+.edit-header {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: 1fr max-content;
 }
 
 .spinner {

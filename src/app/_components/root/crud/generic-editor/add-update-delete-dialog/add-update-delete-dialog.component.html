@@ -1,7 +1,17 @@
 <div class="add-dialog">
-  <h1 mat-dialog-title>{{data.crudModel.Name}}</h1>
+  <div class="edit-header">
+    <h1 mat-dialog-title style="margin: 0">{{data.crudModel.Name}}</h1>
+    <button (click)="showFullJsonEditor(data.crudModel.Name,'FullViewEdit')"
+            [disabled]="pending"
+            mat-button
+            matTooltip="Full view edit{{data.crudModel?.Name}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">visibility</mat-icon>
+    </button>
+    <mat-divider style="grid-column: span 2"></mat-divider>
+  </div>
   <div mat-dialog-content>
-    <div [ngClass]="{'property-list':true,'blocked':pending || data.action==='Delete' }">
+    <div [ngClass]="{'property-list':true,'blocked':pending || data.action==='Delete' }" style="margin-top: 20px">
 
       <mat-form-field *ngIf="data.action==='Delete' && data.crudModel.Identity" floatLabel="always">
         <mat-label>{{data.crudModel.KeyName}}</mat-label>

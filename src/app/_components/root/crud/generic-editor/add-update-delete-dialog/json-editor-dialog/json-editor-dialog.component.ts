@@ -4,6 +4,7 @@ import {AppService} from '../../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../../_services/crud/crud.service';
 
 export interface JsonEditorDialogData {
+  readOnly: boolean;
   value: object;
   title: string;
   subtitle?: string;
@@ -27,7 +28,10 @@ export class JsonEditorDialogComponent implements OnInit {
     public app: AppService,
     public crud: CrudService,
     @Inject(MAT_DIALOG_DATA) public data: JsonEditorDialogData) {
-    this.json = typeof data.value === 'string' ? data.value : JSON.stringify(data.value, null, 2);
+    this.monacoOption.readOnly = data.readOnly;
+    this.json = typeof data.value === 'string' ? data.value : JSON.stringify(data.value, (key: string, value: any) => {
+      return value;
+    }, 2);
   }
 
   ngOnInit(): void {

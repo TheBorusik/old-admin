@@ -94,6 +94,15 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
     });
   }
 
+  copyToClipboard(): void {
+    const data = JSON.stringify(this.dataSource.data);
+    navigator.clipboard.writeText(data).then(() => {
+      this.app.say('primary', `Скопировано ${this.dataSource.data.length} ${this.crudModel.Name} записей в буфер`, 100, null, null, 'OK');
+    }, (_) => {
+      this.app.say('warn', `Не удалось скопировать в буфер`, 100, null, null, 'OK');
+    });
+  }
+
   applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
@@ -105,7 +114,10 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
   getProperties = () => this.crudModel?.Properties;
 
   getObjectFromProperties = (model = {}): object => ({
-    ...this.crudModel.Properties.reduce((obj, property) => ({...obj, [property.Name]: model[property.Name]}), {}),
+    ...this.crudModel.Properties.reduce((obj, property) => ({
+      ...obj,
+      [property.Name]: model[property.Name] ?? null
+    }), {}),
     [this.crudModel.KeyName]: model[this.crudModel.KeyName]
   })
 }
