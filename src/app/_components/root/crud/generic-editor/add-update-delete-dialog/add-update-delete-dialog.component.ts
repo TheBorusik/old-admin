@@ -35,11 +35,18 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
     this.setValue(name, value);
   }
 
-  validateProperty = (property: Property) => (property.IsRequired || property.Name === 'Name') && !this.getValue[property.Name];
+  validateProperty = (property: Property) => {
+    const value = this.getValue(property.Name);
+    if (property.IsRequired || property.Name === 'Name') {
+      return value != null;
+    } else {
+      return true;
+    }
+  }
 
   validateModel(success, error): void {
-    const errors = this.getModel().Properties.reduce((result, property) =>
-      this.validateProperty(property) ? result : [...result, property.Name], []);
+    const errors = this.getModel().Properties.reduce(
+      (result, property) => this.validateProperty(property) ? result : [...result, property.Name], []);
 
     errors.length === 0 ? success() : error(errors);
   }
@@ -66,6 +73,7 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
   }
 
   genericAction(action: Promise<any>): void {
+    this.pending = true;
     action.then(_ => this.dialogRef.close())
       .catch(error => this.app.say('warn', error, 100, null, null, 'OK'))
       .finally(() => this.pending = false);
@@ -76,6 +84,7 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
       width: '40%',
       height: '80%',
       data: {
+        readOnly: false,
         title,
         subtitle,
         value: this.getValue(name)
@@ -88,10 +97,37 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
     });
   }
 
+  showFullJsonEditor(title: string, subtitle?: string): void {
+    const dialogRef = this.dialog.open(JsonEditorDialogComponent, {
+      width: '40%',
+      height: '80%',
+      data: {
+        readOnly: this.getAction() === 'Delete',
+        title,
+        subtitle,
+        value: this.getModelDataToEdit()
+      } as JsonEditorDialogData
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if (result !== undefined) {
+        this.setModelData(result);
+      }
+    });
+  }
+
+  getModelDataToEdit(): any {
+    const data = {...this.getModelData()};
+    if (this.getModel().Identity && this.getAction() !== 'Delete') {
+      delete data[this.getModel().KeyName];
+    }
+    return data;
+  }
+
   getColumnSpan = (name: string): number => this.getValue(name)?.length > 50 ? 2 : 1;
   getProperties = () => sortProperties(this.data.crudModel.Properties);
   getModel = () => this.data.crudModel;
   getModelData = () => this.data.crudModelData;
+  setModelData = (value: any) => this.data.crudModelData = value;
   getAction = () => this.data.action;
   getValue = (name: string) => this.data.crudModelData[name];
   setValue = (name: string, value: any) => this.data.crudModelData[name] = value;

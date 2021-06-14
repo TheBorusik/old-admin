@@ -42,6 +42,13 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
+    <button (click)="copyToClipboard()"
+            [disabled]="crudModel===null"
+            mat-button
+            matTooltip="Add {{crudModel?.Name}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">content_copy</mat-icon>
+    </button>
     <span class="delimiter"></span>
   </div>
   <div>
