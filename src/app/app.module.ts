@@ -32,7 +32,6 @@ import {DragDropModule} from '@angular/cdk/drag-drop';
 import {MatSelectModule} from '@angular/material/select';
 import {AppDialogComponent} from './_components/app-dialog/app-dialog.component';
 import {MatCardModule} from '@angular/material/card';
-import {CodemirrorModule} from '@ctrl/ngx-codemirror';
 import {StageComponent} from './_components/root/work-flow-machine/configurator/process/stage/stage.component';
 import {SystemComponent} from './_components/root/system/system.component';
 import {WorkFlowMachineComponent} from './_components/root/work-flow-machine/work-flow-machine.component';
@@ -79,6 +78,7 @@ import {GenericEditorComponent} from './_components/root/crud/generic-editor/gen
 import {CrudComponent} from './_components/root/crud/crud.component';
 import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
 import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
+import {MatDividerModule} from '@angular/material/divider';
 
 @NgModule({
   declarations: [
@@ -155,7 +155,6 @@ import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-ed
     MatButtonToggleModule,
     FormsModule,
     MatCardModule,
-    CodemirrorModule,
     MatAutocompleteModule,
     MatProgressSpinnerModule,
     MatBadgeModule,
@@ -166,6 +165,7 @@ import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-ed
     MonacoEditorModule,
     MatRippleModule,
     MonacoEditorModule,
+    MatDividerModule
   ],
   providers: [],
   bootstrap: [AppComponent]
