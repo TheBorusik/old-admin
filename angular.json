@@ -31,7 +31,11 @@
             "styles": [
               "src/styles.scss"
             ],
-            "showCircularDependencies": false
+            "showCircularDependencies": false,
+            "allowedCommonJsDependencies": [
+              "file-saver",
+              "xlsx"
+            ]
           },
           "configurations": {
             "production": {

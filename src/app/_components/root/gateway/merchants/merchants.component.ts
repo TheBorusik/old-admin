@@ -1,7 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, Auth, AuthSetting, Merchant, Operator, Rate, Terminal} from '../../../../_services/admin-area/admin-area.service';
-import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
@@ -17,7 +16,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   treeControl = new NestedTreeControl<any>(
     node => node.Children);
   treeDataSource = new MatTreeNestedDataSource<any>();
-  AdditionalData: CodemirrorComponent;
   message: string;
   FilterBy = 'Name';
 
