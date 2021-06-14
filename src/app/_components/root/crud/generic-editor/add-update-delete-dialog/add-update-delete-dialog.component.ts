@@ -35,11 +35,18 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
     this.setValue(name, value);
   }
 
-  validateProperty = (property: Property) => (property.IsRequired || property.Name === 'Name') && this.getValue(property.Name) != null;
+  validateProperty = (property: Property) => {
+    const value = this.getValue(property.Name);
+    if (property.IsRequired || property.Name === 'Name') {
+      return value != null;
+    } else {
+      return true;
+    }
+  }
 
   validateModel(success, error): void {
-    const errors = this.getModel().Properties.reduce((result, property) =>
-      this.validateProperty(property) ? result : [...result, property.Name], []);
+    const errors = this.getModel().Properties.reduce(
+      (result, property) => this.validateProperty(property) ? result : [...result, property.Name], []);
 
     errors.length === 0 ? success() : error(errors);
   }
