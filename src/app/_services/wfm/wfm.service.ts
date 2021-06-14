@@ -1222,6 +1222,7 @@ export class WfmService {
           });
         }
       });
+      console.log(this.Lines);
     }
     const updateInterval = setInterval(() => {
       this.linesUpdate();
