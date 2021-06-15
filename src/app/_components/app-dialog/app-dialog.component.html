@@ -307,10 +307,10 @@
       <mat-option *ngIf="!NewRelease" (click)="addNewRelease()">
         New Release
       </mat-option>
-      <mat-option (click)="WfmRelease.get('IsPath').setValue(false);" *ngIf="NewRelease" [value]="NewRelease.ReleaseName.slice(2, 3)">
+      <mat-option (click)="WfmRelease.get('IsPath').setValue(false);" *ngIf="NewRelease" [value]="NewRelease.ReleaseName.slice(2)">
         {{NewRelease.ReleaseName}}
       </mat-option>
-      <mat-option (click)="setRelease(Release)" *ngFor="let Release of Releases" [value]="Release.ReleaseName.slice(2, 3)">
+      <mat-option (click)="setRelease(Release)" *ngFor="let Release of Releases" [value]="Release.ReleaseName.slice(2)">
         {{Release.ReleaseName}}
       </mat-option>
     </mat-select>

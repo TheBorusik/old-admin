@@ -672,7 +672,7 @@ export class WfmService {
   createProcess(Name: string, Description: string): Promise<Process> {
     const CreateProcess = new Request();
     CreateProcess.CorrelationId = 'CreateWfmProcess' + ((Math.random() * (999)).toString());
-    CreateProcess.Payload.Type = 'WFM.CreateProcess';
+    CreateProcess.Payload.Type = 'WFM.Process.Add';
     CreateProcess.Payload.Payload = {
       Name, Description
     };

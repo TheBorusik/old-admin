@@ -362,13 +362,9 @@ export class ConfiguratorComponent implements OnInit {
 
   createRelease(Names?: string[]) {
     this.wfm.GetReleases().then(Releases => {
-      Releases.sort((a, b) => {
-        if (a.ReleaseName < b.ReleaseName) {
-          return 1;
-        } else {
-          return -1;
-        }
-      });
+      Releases.sort((function compareNumbers(a, b) {
+        return Number(b.ReleaseName.slice(2)) - Number(a.ReleaseName.slice(2));
+      }));
       const dialog = this.app.dialogue('WfmRelease', 'new_releases',
         'Releases',
         null, null, {Names});
