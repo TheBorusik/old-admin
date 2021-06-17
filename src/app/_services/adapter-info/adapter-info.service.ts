@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {Request, WebSocketService} from '../web-socket/web-socket.service';
+import {WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 
 export interface Info {
@@ -33,33 +33,21 @@ export interface AdapterInfo {
   providedIn: 'root'
 })
 export class AdapterInfoService {
+  Commands = new Array<Command>();
+  Events = new Array<Event>();
 
   constructor(private ws: WebSocketService, public app: AppService) {
   }
 
   // Получить список доступных команд
-  GetAdaptersInfo(): Promise<AdapterInfo[]> {
-    const GetAdaptersInfo = new Request();
-    GetAdaptersInfo.Payload.Payload = {};
-    GetAdaptersInfo.CorrelationId = 'GetAdaptersInfo_' + ((Math.random() * (999)).toString());
-    GetAdaptersInfo.Payload.Type = 'AdapterInfo.GetAdaptersInfo';
-    this.ws.sendMessage(GetAdaptersInfo, true);
-    return new Promise<AdapterInfo[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetAdaptersInfo.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Adapters);
-            } else {
-              reject(JSON.stringify(result.Payload, null, 2));
-            }
-          } else if (result.Type === 'Error') {
-            reject(JSON.stringify(result.Payload.Code, null, 2));
-          }
-          sub.unsubscribe();
-        }
+  GetAdaptersInfo() {
+    this.ws.Command('GetAdaptersInfo', 'AdapterInfo.GetAdaptersInfo', {}, true).then(result => {
+      result.Adapters.forEach(item => {
+        this.Events = this.Events.concat(item.Events);
+        this.Commands = this.Commands.concat(item.Commands);
       });
+      this.Events = this.app.uniq_array(this.Events, 'Name');
+      this.Commands = this.app.uniq_array(this.Commands, 'Name');
     });
   }
 

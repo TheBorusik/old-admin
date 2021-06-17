@@ -20,7 +20,7 @@
     </mat-form-field>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getProcesses(true)" [disabled]="message === 'Getting Processes...'"
+    <button (click)="getProcesses(true); selection.clear()" [disabled]="message === 'Getting Processes...'"
             mat-button
             matTooltip="Get Processes"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -58,34 +58,18 @@
         <mat-checkbox (click)="$event.stopPropagation()"
                       (change)="$event ? selection.toggle(element) : null; selectProcess()"
                       [checked]="selection.isSelected(element)" style="padding-left: 12px">
-          <span style="padding-left: 12px">{{element['Name']}}</span>
+          <span style="padding-left: 12px; user-select: text">{{element['Name']}}</span>
         </mat-checkbox>
       </td>
     </ng-container>
-
-<!--    &lt;!&ndash; Name Column &ndash;&gt;-->
-<!--    <ng-container matColumnDef="Name">-->
-<!--      <th *matHeaderCellDef mat-header-cell>-->
-<!--        <mat-checkbox (click)="$event.stopPropagation();" (change)="selectProcess($event)"-->
-<!--                      matTooltip="Select All To Release"-->
-<!--                      matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                      style="padding: 0 12px"></mat-checkbox>-->
-<!--        Process Name-->
-<!--      </th>-->
-<!--      <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"-->
-<!--          matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--          matTooltipPosition="left">-->
-<!--        <mat-checkbox (change)="selectProcess($event, element['Name'])" class="mat-tree-toggle"-->
-<!--                      matTooltip="Select To Release"-->
-<!--                      matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                      style="padding: 0 12px"></mat-checkbox>-->
-<!--        {{element['Name']}}-->
-<!--      </td>-->
-<!--    </ng-container>-->
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let element" mat-cell>
+        <button style="margin: 0 5px" mat-stroked-button *ngIf="!element['Edited']" (click)="view(element)" color="primary">
+          <mat-icon style="padding-right: 5px">preview</mat-icon>
+          View
+        </button>
         <button style="margin: 0 5px" mat-stroked-button *ngIf="!element['Edited']" (click)="new(element)">
           <mat-icon style="padding-right: 5px">post_add</mat-icon>
           New
@@ -99,7 +83,7 @@
           Confirm
         </button>
         <button mat-icon-button
-                (click)="manualVersionControl = false; expandedElement = expandedElement === element ? null : element">
+                (click)="manualVersionControl = false; viewDisableVersion = false; expandedElement = expandedElement === element ? null : element">
           <mat-icon>{{element == expandedElement ? 'expand_less' : 'expand_more'}}</mat-icon>
         </button>
       </td>
@@ -119,52 +103,63 @@
                    (ngModelChange)="wfm.setProcessDescription(element['Name'], $event)"
                    [(ngModel)]="element['Description']"
                    autocapitalize="off"
+                   autocomplete="Description"
                    matInput>
           </mat-form-field>
-
-          <span class="expand-title">Versions:</span>
-          <div *ngFor="let version of element['Versions']" style="width: 100%"
-               [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'">
-            <button (click)="getProcessConfiguration(element, version)"
-                    mat-icon-button [disabled]="!version['Locked'] && !manualVersionControl"
-                    matTooltip="{{version['Locked']? 'View' : 'Configure'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>{{version['Locked'] ? 'preview' : 'construction'}}</mat-icon>
-            </button>
-            <button (click)="setDefaultProcessVersion(element, version)"
-                    [class]="version['IsDefault'] ? 'accentColor' : ''"
-                    mat-icon-button [disabled]="!manualVersionControl"
-                    matTooltip="{{version['IsDefault']? 'This default version' : 'Set default'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>{{version['IsDefault'] ? 'flag' : 'outlined_flag'}}</mat-icon>
-            </button>
-            <div>{{version['Version']}} (Priority:
-              <span *ngIf="version['MaxPriority'] === 3">Very low)</span>
-              <span *ngIf="version['MaxPriority'] === 4">Low)</span>
-              <span *ngIf="version['MaxPriority'] === 5">Normal)</span>
-              <span *ngIf="version['MaxPriority'] === 6">High)</span>
-              <span *ngIf="version['MaxPriority'] === 7">Very high)</span>
+          <span *ngIf="element['isEnabled']" class="expand-title">Versions:</span>
+          <span *ngIf="!element['isEnabled']" class="expand-title">No active versions</span>
+          <div *ngFor="let version of element['Versions']" style="width: 100%" >
+            <div *ngIf="version['Enable'] || viewDisableVersion" style="width: 100%"
+                 [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'">
+              <button (click)="getProcessConfiguration(element, version)"
+                      mat-icon-button [disabled]="!version['Locked'] && !manualVersionControl"
+                      matTooltip="{{version['Locked']? 'View' : 'Configure'}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+                <mat-icon>{{version['Locked'] ? 'preview' : 'construction'}}</mat-icon>
+              </button>
+              <button (click)="setDefaultProcessVersion(element, version)"
+                      [class]="version['IsDefault'] ? 'accentColor' : ''"
+                      mat-icon-button [disabled]="!manualVersionControl"
+                      matTooltip="{{version['IsDefault']? 'This default version' : 'Set default'}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+                <mat-icon>{{version['IsDefault'] ? 'flag' : 'outlined_flag'}}</mat-icon>
+              </button>
+              <div>{{version['Version']}} (Priority:
+                <span *ngIf="version['MaxPriority'] === 3">Very low)</span>
+                <span *ngIf="version['MaxPriority'] === 4">Low)</span>
+                <span *ngIf="version['MaxPriority'] === 5">Normal)</span>
+                <span *ngIf="version['MaxPriority'] === 6">High)</span>
+                <span *ngIf="version['MaxPriority'] === 7">Very high)</span>
+              </div>
+              <span class="delimiter"></span>
+              <button (click)="lockUnlockProcessVersion(element, version)"
+                      [class]="version['Locked'] ? 'accentColor' : ''"
+                      mat-icon-button [disabled]="!manualVersionControl"
+                      matTooltip="{{version['Locked'] ? 'Lock' : 'Unlock'}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+                <mat-icon>{{version['Locked'] ? 'lock' : 'lock_open'}}</mat-icon>
+              </button>
+              <mat-slide-toggle (toggleChange)="enableDisableProcessVersion(element, version, version['Enable'])"
+                                [checked]="version['Enable']" [disabled]="!manualVersionControl"
+                                matTooltip="{{version['Enable'] ? 'Enable' : 'Disable'}}"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
+              </mat-slide-toggle>
             </div>
-            <span class="delimiter"></span>
-            <button (click)="lockUnlockProcessVersion(element, version)"
-                    [class]="version['Locked'] ? 'accentColor' : ''"
-                    mat-icon-button [disabled]="!manualVersionControl"
-                    matTooltip="{{version['Locked'] ? 'Lock' : 'Unlock'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>{{version['Locked'] ? 'lock' : 'lock_open'}}</mat-icon>
-            </button>
-            <mat-slide-toggle (toggleChange)="enableDisableProcessVersion(element, version, version['Enable'])"
-                              [checked]="version['Enable']" [disabled]="!manualVersionControl"
-                              matTooltip="{{version['Enable'] ? 'Enable' : 'Disable'}}"
-                              matTooltipClass="full-content-tooltip primary-tooltip">
-            </mat-slide-toggle>
           </div>
-          <button (click)="removeProcess(element['Name'])" color="warn" mat-button>Delete Process</button>
+          <button (click)="removeProcess(element['Name'])" color="warn" mat-button>
+            <mat-icon>delete_forever</mat-icon>
+            Delete Process
+          </button>
           <span class="delimiter"></span>
-         <button (click)="manualVersionControl = !manualVersionControl"
-                 [color]="!manualVersionControl? 'warn' : 'primary'" mat-button>Manual version control
-           <mat-icon>{{!manualVersionControl ? 'back_hand' : 'do_not_touch'}}</mat-icon>
-         </button>
+          <button *ngIf="element['isEnabled'] || viewDisableVersion" (click)="manualVersionControl = !manualVersionControl"
+                  [color]="!manualVersionControl? 'warn' : 'primary'" mat-button>
+            <mat-icon>{{!manualVersionControl ? 'back_hand' : 'do_not_touch'}}</mat-icon>
+            Manual version control
+          </button>
+          <button *ngIf="element['isDisabled']" (click)="viewDisableVersion = !viewDisableVersion; manualVersionControl = false;" color="primary" mat-button>
+            <mat-icon>{{!viewDisableVersion ? 'visibility' : 'visibility_off'}}</mat-icon>
+            {{!viewDisableVersion? 'Show' : 'Hide'}} disable version
+          </button>
         </div>
       </td>
     </ng-container>

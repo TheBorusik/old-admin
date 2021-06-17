@@ -2,6 +2,7 @@ import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {LeaderLine} from 'src/assets/leader-line.js';
+import {Subject} from 'rxjs';
 
 export interface ProcessVersion {
   Enable: boolean,
@@ -171,6 +172,8 @@ export class WfmService {
   public ProcessTree;
   public ProcessUpdated: string;
   public SearchValue: string;
+  public ProcessList: boolean = false;
+  public update: Subject<any> = new Subject<any>();
   // endregion
 
   // region WFM Viewer
@@ -670,29 +673,33 @@ export class WfmService {
 
   // Создать процесс в БД
   createProcess(Name: string, Description: string): Promise<Process> {
-    const CreateProcess = new Request();
-    CreateProcess.CorrelationId = 'CreateWfmProcess' + ((Math.random() * (999)).toString());
-    CreateProcess.Payload.Type = 'WFM.Process.Add';
-    CreateProcess.Payload.Payload = {
-      Name, Description
-    };
-    this.ws.sendMessage(CreateProcess, true);
     return new Promise<Process>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === CreateProcess.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              this.app.say('accent', ResultCode);
-              resolve(Result);
-            } else {
-              reject(JSON.stringify(result.Payload.Error, null, 2));
-            }
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('CreateWfmProcess', 'WFM.Process.Add', {
+        Name, Description
+      }).then(result => {
+        this.app.say('accent', 'Process Created');
+        resolve(result);
+      }).catch(error => {
+        reject(error);
       });
     });
+
+    // return new Promise<Process>((resolve, reject) => {
+    //   const sub = this.ws.messages.subscribe(result => {
+    //     if (result.CorrelationId === CreateProcess.CorrelationId) {
+    //       if (result.Type === 'Response') {
+    //         const {Payload: {Result, ResultCode}} = result;
+    //         if (ResultCode === 'Success') {
+    //           this.app.say('accent', ResultCode);
+    //           resolve(Result);
+    //         } else {
+    //           reject(JSON.stringify(result.Payload.Error, null, 2));
+    //         }
+    //       }
+    //       sub.unsubscribe();
+    //     }
+    //   });
+    // });
   }
 
   // Создать версию процесса в БД
@@ -1022,22 +1029,19 @@ export class WfmService {
       Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages, newName,
         Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages, oldName));
       delete this.ProcessConfigure.ProcessConfig.Stages[oldName];
+
       Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(item => {
-        if (this.ProcessConfigure.ProcessConfig.Stages[item].Type === 'Event' && this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName === oldName) {
-          this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName = newName;
-          Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, newName,
-            Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, oldName));
-          delete this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[oldName];
-        }
         const regexp = RegExp('return\\s+"(.*)"', 'g') as any;
         const script = this.ProcessConfigure.ProcessConfig.Stages[item].Script;
+        if (this.ProcessConfigure.ProcessConfig.Stages[item].Type === 'Event' && this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName === oldName) {
+          this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName = newName;
+          this.changeArrows(item, oldName, newName);
+        }
         if (script !== undefined) {
           [...script.matchAll(regexp)].forEach(returns => {
             if (returns[1] === oldName) {
-              this.ProcessConfigure.ProcessConfig.Stages[item].Script = script.replace(returns[1], newName);
-              Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, newName,
-                Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, oldName));
-              delete this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[oldName];
+              this.ProcessConfigure.ProcessConfig.Stages[item].Script = script.replaceAll(returns[1], newName);
+              this.changeArrows(item, oldName, newName);
             }
           });
         }
@@ -1052,11 +1056,21 @@ export class WfmService {
     }
   }
 
+  changeArrows(item, oldName, newName) {
+    if (this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[oldName]) {
+      Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, newName,
+        Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, oldName));
+      delete this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[oldName];
+    }
+  }
+
   // Редактировать шаг проесса
   editStage(stage: string) {
     this.StageConfigure = stage;
     this.Stage = this.ProcessConfigure.ProcessConfig.Stages[stage];
+    this.getStageReturns();
     this.app.navigate('/home/wfm/configurator/' + this.ProcessConfigureName.replace(/\s/g, '') + '/stage', stage);
+    this.update.next('update');
   }
 
   // Установить старотовый шаг
@@ -1072,6 +1086,9 @@ export class WfmService {
   deleteStage(stage: string) {
     delete this.ProcessConfigure.ProcessConfig.Stages[stage];
     this.getStageReturns();
+    if (this.ProcessList) {
+      this.editStage(this.ProcessConfigure.ProcessConfig.StartupStageName);
+    }
     setTimeout(() => {
       this.lineCreate();
     }, 100);
@@ -1280,6 +1297,19 @@ export class WfmService {
         y: Number(transform[1].replace('px', ''))
       };
     }
+  }
+
+  ProcessListView(select) {
+    this.ProcessList = select.value;
+    this.app.setStorage('ConfigureView', select.value);
+    setTimeout(() => {
+      if (!this.ProcessList) {
+        this.lineCreate();
+      } else {
+        this.lineRemove();
+        this.editStage(this.ProcessConfigure.ProcessConfig.StartupStageName);
+      }
+    });
   }
 
   // endregion

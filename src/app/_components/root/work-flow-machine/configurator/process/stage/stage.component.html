@@ -1,5 +1,6 @@
-<div *ngIf="wfm.StageConfigure" class="route-component wfm-configure">
-  <div class="component-action">
+<div *ngIf="wfm.StageConfigure" class="route-component wfm-configure"
+     [style]="wfm.ProcessList? 'margin: 0 10px 0 0; height: 100%' : ''">
+  <div class="component-action" *ngIf="!wfm.ProcessList">
     <button (click)="goBack()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
       {{wfm.ProcessConfigureName}}
@@ -11,240 +12,225 @@
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
   </div>
-  <!--  <h1 class="component-title">-->
-  <!--    {{wfm.StageConfigure}}-->
-  <!--  </h1>-->
-  <label style="width: 100%; margin-bottom: 16px">
-    <input (ngModelChange)="wfm.changeStageName($event, wfm.StageConfigure)"
-           [(ngModel)]="stageName"
-           autocapitalize="off"
-           matInput
-           style="font-weight: bold; font-size: 40px; line-height: 55px;">
-  </label>
-  <div [style]="'border: 3px solid ' + wfm.Stage['WebData']['Color']" class="process-container"
-       id="stageContent">
-    <div class="stage-container">
-      <form *ngIf="wfm.Stage['Type'] === 'Command'" [formGroup]="CommandForm" class="form">
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Command Name</mat-label>
-          <label for="CommandName"></label>
-          <input [matAutocomplete]="commands"
-                 autocapitalize="off"
-                 autocomplete="off"
-                 formControlName="CommandName"
-                 id="CommandName"
-                 matInput>
-          <mat-autocomplete #commands="matAutocomplete" (optionSelected)="setMakePayload($event)">
-            <mat-option *ngFor="let option of filteredCommand | async" [value]="option.Name">
-              {{option.Name}}
-            </mat-option>
-          </mat-autocomplete>
-          <mat-error *ngIf="CommandForm.get('CommandName').hasError('required')">
-            Field is <strong>required</strong>
-          </mat-error>
-          <mat-error *ngIf="CommandForm.get('CommandName').hasError('invalid')">
-            {{CommandForm.get('CommandName').errors['invalid']}}
-          </mat-error>
-        </mat-form-field>
-      </form>
-      <form *ngIf="wfm.Stage['Type'] === 'SubStart'" [formGroup]="ProcessForm" class="form">
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Process Name</mat-label>
-          <label for="ProcessName"></label>
-          <input [matAutocomplete]="ProcessNameAutocomplete"
-                 autocapitalize="off"
-                 formControlName="ProcessName"
-                 id="ProcessName"
-                 matInput>
-          <mat-autocomplete #ProcessNameAutocomplete="matAutocomplete" autoActiveFirstOption>
-            <mat-option *ngFor="let option of filteredProcessName | async" [value]="option.Name">
-              {{option.Name}}
-            </mat-option>
-          </mat-autocomplete>
-          <mat-error *ngIf="ProcessForm.get('ProcessName').hasError('required')">
-            Field is <strong>required</strong>
-          </mat-error>
-          <mat-error *ngIf="ProcessForm.get('ProcessName').hasError('invalid')">
-            {{ProcessForm.get('ProcessName').errors['invalid']}}
-          </mat-error>
-        </mat-form-field>
-<!--        <mat-form-field appearance="standard" class="field" color="accent">-->
-<!--          <mat-label>Process Version</mat-label>-->
-<!--          <label for="ProcessVersion"></label>-->
-<!--          <input autocapitalize="off"-->
-<!--                 formControlName="ProcessVersion"-->
-<!--                 id="ProcessVersion"-->
-<!--                 matInput>-->
-<!--&lt;!&ndash;          <mat-autocomplete #ProcessVersionAutocomplete="matAutocomplete" autoActiveFirstOption>&ndash;&gt;-->
-<!--&lt;!&ndash;            <mat-option *ngFor="let option of filteredProcessVersion | async"&ndash;&gt;-->
-<!--&lt;!&ndash;                        [value]="option.Version">&ndash;&gt;-->
-<!--&lt;!&ndash;              {{option.Version}}&ndash;&gt;-->
-<!--&lt;!&ndash;            </mat-option>&ndash;&gt;-->
-<!--&lt;!&ndash;          </mat-autocomplete>&ndash;&gt;-->
-<!--          <mat-error *ngIf="ProcessForm.get('ProcessVersion').hasError('required')">-->
-<!--            Field is <strong>required</strong>-->
-<!--          </mat-error>-->
-<!--          <mat-error *ngIf="ProcessForm.get('ProcessVersion').hasError('invalid')">-->
-<!--            {{ProcessForm.get('ProcessVersion').errors['invalid']}}-->
-<!--          </mat-error>-->
-<!--        </mat-form-field>-->
-      </form>
-      <form *ngIf="wfm.Stage['Type'] === 'Event'" [formGroup]="EventForm" class="form">
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Event Name</mat-label>
-          <label for="EventName"></label>
-          <input [matAutocomplete]="events"
-                 autocapitalize="off"
-                 autocomplete="off"
-                 formControlName="EventName"
-                 id="EventName"
-                 matInput>
-          <mat-autocomplete #events="matAutocomplete">
-            <mat-option *ngFor="let option of filteredEvent | async" [value]="option.Name">
-              {{option.Name}}
-            </mat-option>
-          </mat-autocomplete>
-          <mat-error *ngIf="EventForm.get('EventName').hasError('required')">
-            Field is <strong>required</strong>
-          </mat-error>
-          <mat-error *ngIf="EventForm.get('EventName').hasError('invalid')">
-            {{EventForm.get('EventName').errors['invalid']}}
-          </mat-error>
-        </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Next Stage Name</mat-label>
-          <label for="NextStageName"></label>
-          <mat-select autocapitalize="off"
-                      formControlName="NextStageName"
-                      id="NextStageName">
-            <mat-option *ngFor="let stage of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages)"
-                        [class]="'stage' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] + 'Color'"
-                        [disabled]="stage === this.wfm.StageConfigure"
-                        [value]="stage">
-              {{stage}}
-            </mat-option>
-          </mat-select>
-          <mat-hint *ngIf="EventForm.get('NextStageName').value &&
+  <div [style]="'border: 3px solid ' + wfm.Stage['WebData']['Color']" style="width: 100%;
+            height: 100%">
+    <label>
+      <input (ngModelChange)="wfm.changeStageName($event, wfm.StageConfigure)"
+             [(ngModel)]="stageName"
+             [disabled]="wfm.ProcessConfigure.Locked"
+             autocapitalize="off"
+             matInput
+             style="font-weight: bold; font-size: 30px; line-height: 40px; padding-left: 10px; width: calc(100% - 10px);">
+    </label>
+    <div class="process-container" style="height: calc(100% - 40px);"
+         id="stageContent">
+      <div class="stage-container">
+        <form *ngIf="wfm.Stage['Type'] === 'Command'" [formGroup]="CommandForm" class="form">
+          <mat-form-field appearance="standard" class="field" color="accent">
+            <mat-label>Command Name</mat-label>
+            <label for="CommandName"></label>
+            <input [matAutocomplete]="commands" (input)="stageUpdate()"
+                   autocapitalize="off"
+                   autocomplete="off"
+                   formControlName="CommandName"
+                   id="CommandName"
+                   matInput>
+            <mat-autocomplete #commands="matAutocomplete" (optionSelected)="setMakePayload($event); stageUpdate()">
+              <mat-option *ngFor="let option of filteredCommand | async" [value]="option.Name">
+                {{option.Name}}
+              </mat-option>
+            </mat-autocomplete>
+            <mat-error *ngIf="CommandForm.get('CommandName').hasError('required')">
+              Field is <strong>required</strong>
+            </mat-error>
+            <mat-error *ngIf="CommandForm.get('CommandName').hasError('invalid')">
+              {{CommandForm.get('CommandName').errors['invalid']}}
+            </mat-error>
+          </mat-form-field>
+        </form>
+        <form *ngIf="wfm.Stage['Type'] === 'SubStart'" [formGroup]="ProcessForm" class="form">
+          <mat-form-field appearance="standard" class="field" color="accent">
+            <mat-label>Process Name</mat-label>
+            <label for="ProcessName"></label>
+            <input [matAutocomplete]="ProcessNameAutocomplete" (input)="stageUpdate()"
+                   autocapitalize="off"
+                   formControlName="ProcessName"
+                   id="ProcessName"
+                   matInput>
+            <mat-autocomplete #ProcessNameAutocomplete="matAutocomplete" (optionSelected)="stageUpdate()">
+              <mat-option *ngFor="let option of filteredProcessName | async" [value]="option.Name">
+                {{option.Name}}
+              </mat-option>
+            </mat-autocomplete>
+            <mat-error *ngIf="ProcessForm.get('ProcessName').hasError('required')">
+              Field is <strong>required</strong>
+            </mat-error>
+            <mat-error *ngIf="ProcessForm.get('ProcessName').hasError('invalid')">
+              {{ProcessForm.get('ProcessName').errors['invalid']}}
+            </mat-error>
+          </mat-form-field>
+        </form>
+        <form *ngIf="wfm.Stage['Type'] === 'Event'" [formGroup]="EventForm" class="form">
+          <mat-form-field appearance="standard" class="field" color="accent">
+            <mat-label>Event Name</mat-label>
+            <label for="EventName"></label>
+            <input [matAutocomplete]="events" (input)="stageUpdate()"
+                   autocapitalize="off"
+                   autocomplete="off"
+                   formControlName="EventName"
+                   id="EventName"
+                   matInput>
+            <mat-autocomplete #events="matAutocomplete" (optionSelected)="stageUpdate()">
+              <mat-option *ngFor="let option of filteredEvent | async" [value]="option.Name">
+                {{option.Name}}
+              </mat-option>
+            </mat-autocomplete>
+            <mat-error *ngIf="EventForm.get('EventName').hasError('required')">
+              Field is <strong>required</strong>
+            </mat-error>
+            <mat-error *ngIf="EventForm.get('EventName').hasError('invalid')">
+              {{EventForm.get('EventName').errors['invalid']}}
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="standard" class="field" color="accent">
+            <mat-label>Next Stage Name</mat-label>
+            <label for="NextStageName"></label>
+            <mat-select autocapitalize="off" (selectionChange)="stageUpdate()"
+                        formControlName="NextStageName"
+                        id="NextStageName">
+              <mat-option *ngFor="let stage of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages)"
+                          [class]="'stage' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] + 'Color'"
+                          [disabled]="stage === this.wfm.StageConfigure"
+                          [value]="stage">
+                {{stage}}
+              </mat-option>
+            </mat-select>
+            <mat-hint *ngIf="EventForm.get('NextStageName').value &&
           wfm.ProcessConfigure.ProcessConfig.Stages[EventForm.get('NextStageName').value]">
-            {{wfm.ProcessConfigure.ProcessConfig.Stages[EventForm.get('NextStageName').value]['Type']}}
-          </mat-hint>
-          <mat-error *ngIf="EventForm.get('NextStageName').hasError('required')">
-            Field is <strong>required</strong>
-          </mat-error>
-          <mat-error *ngIf="EventForm.get('NextStageName').hasError('invalid')">
-            {{EventForm.get('NextStageName').errors['invalid']}}
-          </mat-error>
-        </mat-form-field>
-      </form>
-      <div class="scripts">
-        <div *ngIf="wfm.Stage['Type'] === 'Command'" class="code-mirror-container">
-          <span class="code-title">Make Command Payload Script:</span>
-          <div class="code-mirror">
-            <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeCommandPayloadScript']"
-                               [options]="monacoOptions"
-                               style="height: 100%; width: 100%">
-            </ngx-monaco-editor>
-          </div>
-          <div class="script-action">
-            <button (click)="wfm.validateScript('MakeCommand',
+              {{wfm.ProcessConfigure.ProcessConfig.Stages[EventForm.get('NextStageName').value]['Type']}}
+            </mat-hint>
+            <mat-error *ngIf="EventForm.get('NextStageName').hasError('required')">
+              Field is <strong>required</strong>
+            </mat-error>
+            <mat-error *ngIf="EventForm.get('NextStageName').hasError('invalid')">
+              {{EventForm.get('NextStageName').errors['invalid']}}
+            </mat-error>
+          </mat-form-field>
+        </form>
+        <div class="scripts">
+          <div *ngIf="wfm.Stage['Type'] === 'Command'" class="code-mirror-container">
+            <span class="code-title">Make Command Payload Script:</span>
+            <div class="code-mirror">
+              <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeCommandPayloadScript']"
+                                 [options]="monacoOptions"
+                                 style="height: 100%; width: 100%">
+              </ngx-monaco-editor>
+            </div>
+            <div class="script-action">
+              <button (click)="wfm.validateScript('MakeCommand',
                 wfm.Stage['MakeCommandPayloadScript'])" mat-button>
-              Validate
-            </button>
+                Validate script
+              </button>
+            </div>
           </div>
-        </div>
-        <div *ngIf="wfm.Stage['Type'] === 'SubStart'" class="code-mirror-container">
-          <span class="code-title">Make Init Params Script:</span>
-          <div class="code-mirror">
-            <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeInitParamsScript']"
-                               [options]="monacoOptions"
-                               style="height: 100%; width: 100%">
-            </ngx-monaco-editor>
-          </div>
-          <div class="script-action">
-            <button (click)="wfm.validateScript('MakeSub',
+          <div *ngIf="wfm.Stage['Type'] === 'SubStart'" class="code-mirror-container">
+            <span class="code-title">Make Init Params Script:</span>
+            <div class="code-mirror">
+              <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeInitParamsScript']"
+                                 [options]="monacoOptions"
+                                 style="height: 100%; width: 100%">
+              </ngx-monaco-editor>
+            </div>
+            <div class="script-action">
+              <button (click)="wfm.validateScript('MakeSub',
                 wfm.Stage['MakeInitParamsScript'])" mat-button>
-              Validate
-            </button>
+                Validate script
+              </button>
+            </div>
           </div>
-        </div>
-        <div *ngIf="wfm.Stage['Type'] === 'Event'" class="code-mirror-container">
-          <span class="code-title">Make Event Payload Script:</span>
-          <div class="code-mirror">
-            <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeEventPayloadScript']"
-                               [options]="monacoOptions"
-                               style="height: 100%; width: 100%">
-            </ngx-monaco-editor>
-          </div>
-          <div class="script-action">
-            <button (click)="wfm.validateScript('MakeEvent',
+          <div *ngIf="wfm.Stage['Type'] === 'Event'" class="code-mirror-container">
+            <span class="code-title">Make Event Payload Script:</span>
+            <div class="code-mirror">
+              <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeEventPayloadScript']"
+                                 [options]="monacoOptions"
+                                 style="height: 100%; width: 100%">
+              </ngx-monaco-editor>
+            </div>
+            <div class="script-action">
+              <button (click)="wfm.validateScript('MakeEvent',
                 wfm.Stage['MakeEventPayloadScript'])" mat-button>
-              Validate
-            </button>
+                Validate script
+              </button>
+            </div>
           </div>
-        </div>
-        <div *ngIf="wfm.Stage['Type'] === 'Final'" class="code-mirror-container">
-          <span class="code-title">Make Result Payload Script:</span>
-          <div class="code-mirror">
-            <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeResultPayloadScript']"
-                               [options]="monacoOptions"
-                               style="height: 100%; width: 100%">
-            </ngx-monaco-editor>
-          </div>
-          <div class="script-action">
-            <button (click)="wfm.validateScript('MakeResult',
+          <div *ngIf="wfm.Stage['Type'] === 'Final'" class="code-mirror-container">
+            <span class="code-title">Make Result Payload Script:</span>
+            <div class="code-mirror">
+              <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeResultPayloadScript']"
+                                 [options]="monacoOptions"
+                                 style="height: 100%; width: 100%">
+              </ngx-monaco-editor>
+            </div>
+            <div class="script-action">
+              <button (click)="wfm.validateScript('MakeResult',
                 wfm.Stage['MakeResultPayloadScript'])" mat-button>
-              Validate
-            </button>
+                Validate script
+              </button>
+            </div>
           </div>
-        </div>
-        <div *ngIf="wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Final'" class="code-mirror-container">
-          <span class="code-title">Script:</span>
-          <div class="code-mirror">
-            <ngx-monaco-editor [(ngModel)]="wfm.Stage['Script']"
-                               [options]="monacoOptions"
-                               style="height: 100%; width: 100%">
-            </ngx-monaco-editor>
-          </div>
-          <div class="script-action">
-            <button (click)="wfm.validateScript(wfm.Stage['Type'] !== 'Transform' ?
+          <div *ngIf="wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Final'" class="code-mirror-container">
+            <span class="code-title">Script:</span>
+            <div class="code-mirror">
+              <ngx-monaco-editor [(ngModel)]="wfm.Stage['Script']"
+                                 (ngModelChange)="stageUpdate()"
+                                 [options]="monacoOptions"
+                                 style="height: 100%; width: 100%">
+              </ngx-monaco-editor>
+            </div>
+            <div class="script-action">
+              <button (click)="wfm.validateScript(wfm.Stage['Type'] !== 'Transform' ?
                 'ProcessResult' : 'Script', wfm.Stage['Script'])" mat-button>
-              Validate
-            </button>
+                Validate script
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="process-action">
-      <button (click)="wfm.setStartupStage(wfm.StageConfigure)" [disabled]="wfm.ProcessConfigure.Locked ||
+      <div class="process-action">
+        <button (click)="wfm.setStartupStage(wfm.StageConfigure)" [disabled]="wfm.ProcessConfigure.Locked ||
               wfm.ProcessConfigure.ProcessConfig.StartupStageName === wfm.StageConfigure"
-              mat-button
-              matTooltip="Set Startup Stage"
-              matTooltipClass="full-content-tooltip primary-tooltip">
-        <mat-icon [style]="wfm.ProcessConfigure.ProcessConfig.StartupStageName === wfm.StageConfigure ?
+                mat-button
+                matTooltip="Set Startup Stage"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon [style]="wfm.ProcessConfigure.ProcessConfig.StartupStageName === wfm.StageConfigure ?
               'transform: rotate(45deg); color: ' + wfm.ProcessConfigure.ProcessConfig.Stages[wfm.StageConfigure]['WebData']['Color'] :
               'transform: rotate(45deg);'" color="primary">
-          double_arrow
-        </mat-icon>
-      </button>
-      <button (click)="wfm.copyStage(wfm.StageConfigure, wfm.ProcessConfigure.ProcessConfig.Stages[wfm.StageConfigure])"
-              [disabled]="wfm.ProcessConfigure.Locked"
-              mat-button
-              matTooltip="Clone Stage"
-              matTooltipClass="full-content-tooltip primary-tooltip">
-        <mat-icon color="primary">content_copy</mat-icon>
-      </button>
-      <span class="delimiter"></span>
-      <button (click)="changeMonacoLang()" color="primary" mat-button
-              matTooltip="Editor language - {{monacoOptions.language === 'typescript' ? 'typescript' : 'csharp'}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              style="font-weight: bold; font-family: sans-serif;">
-        {{monacoOptions.language === 'typescript' ? 'TS' : 'C#'}}
-      </button>
+            double_arrow
+          </mat-icon>
+        </button>
+        <button
+          (click)="wfm.copyStage(wfm.StageConfigure, wfm.ProcessConfigure.ProcessConfig.Stages[wfm.StageConfigure])"
+          [disabled]="wfm.ProcessConfigure.Locked"
+          mat-button
+          matTooltip="Clone Stage"
+          matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon color="primary">content_copy</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+        <button (click)="changeMonacoLang()" color="primary" mat-button
+                matTooltip="Editor language - {{monacoOptions.language === 'typescript' ? 'typescript' : 'csharp'}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                style="font-weight: bold; font-family: sans-serif;">
+          {{monacoOptions.language === 'typescript' ? 'TS' : 'C#'}}
+        </button>
+      </div>
     </div>
   </div>
-  <div class="expand-action-buttons">
-    <button (click)="remove()" [disabled]="wfm.ProcessConfigure.Locked" color="warn"
+  <div class="expand-action-buttons" style="width: 100%; z-index: 5">
+    <span class="delimiter"></span>
+    <button (click)="remove()" [disabled]="wfm.ProcessConfigure.Locked || wfm.ProcessConfigure.ProcessConfig.StartupStageName === wfm.StageConfigure" color="warn"
             mat-button>
+      <mat-icon>delete_forever</mat-icon>
       Delete Stage
     </button>
   </div>

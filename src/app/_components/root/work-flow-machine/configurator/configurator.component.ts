@@ -44,6 +44,7 @@ export class ConfiguratorComponent implements OnInit {
   Names: string[] = [];
 
   manualVersionControl: boolean;
+  viewDisableVersion: boolean;
 
   constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
@@ -74,6 +75,12 @@ export class ConfiguratorComponent implements OnInit {
           process.Versions.forEach(version => {
             if (!version.Locked) {
               process['Edited'] = true;
+            }
+            if (!version.Enable) {
+              process['isDisabled'] = true;
+            }
+            if (version.Enable) {
+              process['isEnabled'] = true;
             }
           });
         });
@@ -204,6 +211,8 @@ export class ConfiguratorComponent implements OnInit {
             this.wfm.createProcessVersion(newProcess.Name, '1').then(newVersion => {
               newProcess.Versions.push(newVersion);
               newProcess['Edited'] = true;
+              newProcess['isDisabled'] = false;
+              newProcess['isEnabled'] = true;
               this.wfm.PROCESSES_DATA.push(newProcess);
               this.setDefaultProcessVersion(newProcess, newVersion);
               this.wfm.loadProcessVersion('nVTLitswFP0Vo25mIFPsJB5adxWSBgp' +
@@ -328,7 +337,11 @@ export class ConfiguratorComponent implements OnInit {
           if (resolve === 'Success') {
             this.wfm.PROCESSES_DATA.forEach((item, i) => {
               if (item.Name === Process) {
+                if (this.selection.isSelected(item)) {
+                  this.selection.toggle(item);
+                }
                 this.wfm.PROCESSES_DATA.splice(i, 1);
+                this.selectProcess();
               }
             });
             this.dataUpdate();
@@ -367,7 +380,7 @@ export class ConfiguratorComponent implements OnInit {
       }));
       const dialog = this.app.dialogue('WfmRelease', 'new_releases',
         'Releases',
-        null, null, {Names});
+        null, null, {width: '40%', Names});
       dialog.afterOpened().subscribe(() => {
         dialog.componentInstance.Releases = Releases;
       });
@@ -378,6 +391,15 @@ export class ConfiguratorComponent implements OnInit {
           this.wfm.CreateRelease(ReleaseVersion, IsPath, Names ? Names : []);
         }
       });
+    });
+  }
+
+  view(process: Process) {
+    process.Versions.forEach(item => {
+      if (item.IsDefault) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+        this.getProcessConfiguration(process, item);
+      }
     });
   }
 
@@ -412,6 +434,8 @@ export class ConfiguratorComponent implements OnInit {
         this.setDefaultProcessVersion(process, item);
         this.lockUnlockProcessVersion(process, item);
         process.DefaultVersion = item.Version;
+        this.manualVersionControl = false;
+        this.viewDisableVersion = false;
       }
     });
     process['Edited'] = false;

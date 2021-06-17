@@ -553,7 +553,8 @@ $BroAdmin-dark: mat-dark-theme((
     .code-title {
       @include FlexBox(row, flex-start, center, nowrap);
       padding: 10px;
-      background: $background; //  #1f1f1f; //#fffffe
+      //background: $background; //  #1e1e1e; //#fffffe
+      background: if($is-dark-theme, #1e1e1e, #fffffe);
       width: calc(100% - 20px);
       color: $text;
       //border-top: 1px solid black;
@@ -572,7 +573,8 @@ $BroAdmin-dark: mat-dark-theme((
     .script-action {
       @include FlexBox(row, flex-end, center, nowrap);
       width: 100%;
-      background: $background; //#1f1f1f;
+      //background: $background; //#1e1e1e;
+      background: if($is-dark-theme, #1e1e1e, #fffffe);
 
       .mat-button {
         border-radius: 0;
@@ -1399,6 +1401,8 @@ $BroAdmin-dark: mat-dark-theme((
                 position: absolute;
                 @include FlexBox(row, flex-start, center, wrap);
                 width: 100%;
+                height: 40px;
+                //background: if($is-dark-theme, #1e1e1e, #fffffe);
                 z-index: 1;
 
                 .select {
@@ -1604,7 +1608,8 @@ $BroAdmin-dark: mat-dark-theme((
 
                   .code-title {
                     padding-left: 10px;
-                    background: $background; // #1e1e1e;
+                    //background: $background; // #1e1e1e;
+                    background: if($is-dark-theme, #1e1e1e, #fffffe);
                     width: calc(100% - 10px);
                     height: 25px;
                     color: $text;
@@ -1624,7 +1629,8 @@ $BroAdmin-dark: mat-dark-theme((
                     @include FlexBox(row, flex-end, center, nowrap);
                     width: 100%;
                     height: 36px;
-                    background: $background; // #1e1e1e;
+                    //background: $background; // #1e1e1e;
+                    background: if($is-dark-theme, #1e1e1e, #fffffe);
 
                     .mat-button {
                       border-radius: 0;
@@ -1939,7 +1945,7 @@ $BroAdmin-dark: mat-dark-theme((
                 }
 
                 .section.select {
-                  background: if($is-dark-theme, #1f1f1f, #fffffe);
+                  background: if($is-dark-theme, #1e1e1e, #fffffe);
                 }
 
                 .add-section {
@@ -1973,7 +1979,7 @@ $BroAdmin-dark: mat-dark-theme((
                 margin: 0 15px;
               }
 
-              background: if($is-dark-theme, #1f1f1f, #fffffe);
+              background: if($is-dark-theme, #1e1e1e, #fffffe);
             }
 
             mat-form-field {

@@ -2,6 +2,7 @@ import {AfterViewInit, Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
 import {Process, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {ConfiguratorComponent} from '../configurator.component';
+import {AdapterInfoService} from '../../../../../_services/adapter-info/adapter-info.service';
 
 @Component({
   selector: 'app-process',
@@ -15,7 +16,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   scrollSub;
   keyListen;
 
-  constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService) {
+  constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService, private adapterInfo: AdapterInfoService) {
     this.keyListen = function(e) {
       if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
         e.preventDefault();
@@ -30,6 +31,10 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
         return false;
       }
     };
+    this.app.getStorage('ConfigureView').then(result => {
+      this.wfm.ProcessList = result === 'true';
+    });
+    this.adapterInfo.GetAdaptersInfo();
   }
 
   @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
@@ -46,6 +51,9 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       this.wfm.ProcessConfigure['Saved'] = true;
       this.wfm.lineCreate();
       document.addEventListener('keydown', this.keyListen);
+    }
+    if(this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
+      this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
     }
   }
 
@@ -94,15 +102,15 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
           this.app.navigate('/home/wfm/configurator/');
           // this.configurator.paginator.pageIndex = this.configurator.paginatorPageIndex;
           this.wfm.ProcessView = null;
-          this.wfm.ProcessConfigure = null;
+          // this.wfm.ProcessConfigure = null;
         }
       });
     } else {
       this.app.navigate('/home/wfm/configurator/');
-
-      // this.configurator.paginator.pageIndex = this.configurator.paginatorPageIndex;
       this.wfm.ProcessView = null;
-      this.wfm.ProcessConfigure = null;
+      // this.configurator.paginator.pageIndex = this.configurator.paginatorPageIndex;
+      // this.wfm.ProcessView = null;
+      // this.wfm.ProcessConfigure = null;
     }
   }
 
@@ -160,6 +168,8 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     this.wfm.ProcessConfigureName = null;
     this.wfm.ProcessConfigure = null;
     this.wfm.PreviewProcess = null;
+    this.wfm.Stage = null;
+    // this.wfm.ProcessView = null;
     this.configurator.PreviewProcesses = new Array<Process>();
     this.wfm.lineRemove();
     document.removeEventListener('keydown', this.keyListen);

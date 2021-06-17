@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, OnDestroy, OnInit} from '@angular/core';
 import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {Observable} from 'rxjs';
+import {Observable, Subscription} from 'rxjs';
 import {filter, map, startWith, take} from 'rxjs/operators';
 import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
 import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
@@ -25,20 +25,20 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   EventForm: FormGroup;
   dictionary = new Array<string>();
 
-  filteredProcessName: Observable<Process[]>;
-  // Versions: ProcessVersion[] = [];
-  // filteredProcessVersion: Observable<ProcessVersion[]>;
-
-  Commands = new Array<Command>();
   filteredCommand: Observable<Command[]>;
-  Events = new Array<Event>();
   filteredEvent: Observable<Event[]>;
+  filteredProcessName: Observable<Process[]>;
 
   stageName: string;
   registerCompletionItemProvider;
 
+  viewUpdateSub: Subscription;
+
   constructor(public app: AppService, public wfm: WfmService, public configurator: ConfiguratorComponent, private adapterInfo: AdapterInfoService,
               private formBuilder: FormBuilder, private monacoLoaderService: MonacoEditorLoaderService) {
+    this.viewUpdateSub = this.wfm.update.subscribe(() => {
+      this.viewUpdate();
+    });
   }
 
   getTheme = () => this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark';
@@ -50,6 +50,33 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   ngOnInit(): void {
+    this.viewUpdate();
+    if (this.wfm.ProcessConfigure) {
+      this.monacoLoaderService.isMonacoLoaded$.pipe(filter((isLoaded: boolean) => isLoaded), take(1)).subscribe(() => {
+        monaco.editor.defineTheme(this.getTheme(),
+          {
+            base: this.getTheme(),
+            inherit: true,
+            rules,
+            colors: {}
+          });
+        setTimeout(() => {
+          this.updateMonaco('csharp');
+        }, 500);
+        // TODO: do not apply custom theme for typescript or includes TS theme.
+      });
+    }
+  }
+
+  ngAfterViewInit() {
+    if (!this.wfm.StageConfigure) {
+      this.goBack();
+    } else {
+      this.wfm.lineRemove();
+    }
+  }
+
+  viewUpdate() {
     if (this.wfm.Stage) {
       switch (this.wfm.Stage['Type']) {
         case 'Command': {
@@ -59,7 +86,12 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
-          this.getCommands();
+          this.filteredCommand = this.CommandForm.get('CommandName').valueChanges
+            .pipe(
+              startWith(''),
+              map(value => typeof value === 'string' ? value : value.Name),
+              map(Name => Name ? this._commandName(Name) : this.adapterInfo.Commands.slice())
+            );
           break;
         }
         case 'SubStart': {
@@ -77,8 +109,6 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
             if (process.Name === this.ProcessForm.get('ProcessName').value) {
               process.Versions.forEach(version => {
                 if (version.Version === process.DefaultVersion) {
-                  // this.Versions = [version];
-                  console.log(version);
                   console.log(this.wfm.Stage['ProcessVersion']);
                   this.ProcessForm.get('ProcessVersion').setValue(version.Version);
                   this.ProcessForm.get('ProcessVersion').disable();
@@ -110,32 +140,47 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
-          this.getEvents();
+          this.filteredEvent = this.EventForm.get('EventName').valueChanges
+            .pipe(
+              startWith(''),
+              map(value => typeof value === 'string' ? value : value.Name),
+              map(Name => Name ? this._eventName(Name) : this.adapterInfo.Events.slice())
+            );
           break;
         }
       }
     }
     if (this.wfm.ProcessConfigure) {
       this.stageName = this.wfm.StageConfigure;
+      this.dictionary = [];
       Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
         if (stage !== this.wfm.StageConfigure) {
           this.dictionary.push('\"' + stage + '\"');
         }
       });
-      this.monacoLoaderService.isMonacoLoaded$.pipe(filter((isLoaded: boolean) => isLoaded), take(1)).subscribe(() => {
-        monaco.editor.defineTheme(this.getTheme(),
-          {
-            base: this.getTheme(),
-            inherit: true,
-            rules,
-            colors: {}
-          });
-        setTimeout(() => {
-          this.updateMonaco('csharp');
-        }, 500);
-        // TODO: do not apply custom theme for typescript or includes TS theme.
-      });
     }
+  }
+
+  stageUpdate() {
+    if (this.wfm.Stage) {
+      switch (this.wfm.Stage['Type']) {
+        case 'Command': {
+          this.wfm.Stage['CommandName'] = this.CommandForm.get('CommandName').value;
+          break;
+        }
+        case 'SubStart': {
+          this.wfm.Stage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
+          this.wfm.Stage['ProcessVersion'] = null;
+          break;
+        }
+        case 'Event': {
+          this.wfm.Stage['EventName'] = this.EventForm.get('EventName').value;
+          this.wfm.Stage['NextStageName'] = this.EventForm.get('NextStageName').value;
+          break;
+        }
+      }
+    }
+    this.wfm.getStageReturns();
   }
 
   changeMonacoLang() {
@@ -174,34 +219,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
-  ngAfterViewInit() {
-    if (!this.wfm.StageConfigure) {
-      this.goBack();
-    } else {
-      this.wfm.lineRemove();
-    }
-  }
-
   goBack() {
-    if (this.wfm.Stage) {
-      switch (this.wfm.Stage['Type']) {
-        case 'Command': {
-          this.wfm.Stage['CommandName'] = this.CommandForm.get('CommandName').value;
-          break;
-        }
-        case 'SubStart': {
-          this.wfm.Stage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
-          // this.wfm.Stage['ProcessVersion'] = this.ProcessForm.get('ProcessVersion').value;
-          this.wfm.Stage['ProcessVersion'] = null;
-          break;
-        }
-        case 'Event': {
-          this.wfm.Stage['EventName'] = this.EventForm.get('EventName').value;
-          this.wfm.Stage['NextStageName'] = this.EventForm.get('NextStageName').value;
-          break;
-        }
-      }
-    }
     let process;
     if (this.wfm.ProcessConfigureName) {
       process = this.wfm.ProcessConfigureName.replace(/\s/g, '');
@@ -209,37 +227,19 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.app.navigate('/home/wfm/configurator/' + process);
   }
 
-  getCommands() {
-    this.adapterInfo.GetAdaptersInfo().then(result => {
-      result.forEach(item => {
-        this.Commands = this.Commands.concat(item.Commands);
-      });
-      this.filteredCommand = this.CommandForm.get('CommandName').valueChanges
-        .pipe(
-          startWith(''),
-          map(value => typeof value === 'string' ? value : value.Name),
-          map(Name => Name ? this._commandName(Name) : this.Commands.slice())
-        );
-    });
-  }
-
-  getEvents() {
-    this.adapterInfo.GetAdaptersInfo().then(result => {
-      result.forEach(item => {
-        this.Events = this.Events.concat(item.Events);
-      });
-      this.Events = this.app.uniq_array(this.Events, 'Name');
-      this.filteredEvent = this.EventForm.get('EventName').valueChanges
-        .pipe(
-          startWith(''),
-          map(value => typeof value === 'string' ? value : value.Name),
-          map(Name => Name ? this._eventName(Name) : this.Events.slice())
-        );
-    });
-  }
+  // getAdapterInfo() {
+  //   this.adapterInfo.GetAdaptersInfo().then(result => {
+  //     result.forEach(item => {
+  //       this.Events = this.Events.concat(item.Events);
+  //       this.Commands = this.Commands.concat(item.Commands);
+  //     });
+  //     this.Events = this.app.uniq_array(this.Events, 'Name');
+  //     this.Commands = this.app.uniq_array(this.Commands, 'Name');
+  //   });
+  // }
 
   setMakePayload(event) {
-    this.Commands.forEach(command => {
+    this.adapterInfo.Commands.forEach(command => {
       if (command.Name === event.option.value) {
         if (!this.wfm.Stage['MakeCommandPayloadScript']) {
           const commandScript = JSON.parse(command.Json);
@@ -289,7 +289,9 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.wfm.deleteStage(this.wfm.StageConfigure);
-        this.goBack();
+        if (!this.wfm.ProcessList) {
+          this.goBack();
+        }
       }
     });
   }
@@ -305,17 +307,20 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.registerCompletionItemProvider) {
       this.registerCompletionItemProvider.dispose();
     }
+    if (this.viewUpdateSub) {
+      this.viewUpdateSub.unsubscribe();
+    }
   }
 
   // region Filtered
   private _commandName(name: string): Command[] {
     const filterValue = name.toLowerCase();
-    return this.Commands.filter(command => command.Name.toLowerCase().includes(filterValue));
+    return this.adapterInfo.Commands.filter(command => command.Name.toLowerCase().includes(filterValue));
   }
 
   private _eventName(name: string): Event[] {
     const filterValue = name.toLowerCase();
-    return this.Events.filter(event => event.Name.toLowerCase().includes(filterValue));
+    return this.adapterInfo.Events.filter(event => event.Name.toLowerCase().includes(filterValue));
   }
 
   private _ProcessName(value: string): Process[] {
@@ -341,11 +346,6 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     // this.ProcessForm.get('ProcessVersion').setValue('');
     return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().includes(filterValue));
   }
-
-  // private _ProcessVersion(value: string): ProcessVersion[] {
-  //   const filterValue = value.toLowerCase();
-  //   return this.Versions.filter(option => option.Version.toLowerCase().includes(filterValue));
-  // }
 
   // endregion
 }

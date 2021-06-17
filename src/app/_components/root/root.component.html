@@ -206,7 +206,7 @@
     <button (click)="app.MenuActive = 'crud'" [class.active]="app.MenuActive === 'generic-editor'"
             color="accent"
             mat-flat-button>
-      <mat-icon>storefront</mat-icon>
+      <mat-icon>app_registration</mat-icon>
       <span *ngIf="!app.collapsedMenu">CRUD</span>
     </button>
 
@@ -218,7 +218,7 @@
               [disabled]="app.MenuActiveItem === 'generic-editor'"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'generic-editor'" class="marker"></span>
-        <mat-icon>golf_course</mat-icon>
+        <mat-icon>auto_fix_high</mat-icon>
         <span *ngIf="!app.collapsedMenu">Generic Editor</span>
       </button>
 
