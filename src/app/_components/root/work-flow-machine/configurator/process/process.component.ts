@@ -100,18 +100,15 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           this.app.navigate('/home/wfm/configurator/');
-          // this.configurator.paginator.pageIndex = this.configurator.paginatorPageIndex;
           this.wfm.ProcessView = null;
-          // this.wfm.ProcessConfigure = null;
         }
       });
     } else {
       this.app.navigate('/home/wfm/configurator/');
       this.wfm.ProcessView = null;
-      // this.configurator.paginator.pageIndex = this.configurator.paginatorPageIndex;
-      // this.wfm.ProcessView = null;
-      // this.wfm.ProcessConfigure = null;
     }
+    this.configurator.search.get('ProcessName').setValue(this.wfm.ProcessConfigure.Name);
+    this.configurator.dataUpdate();
   }
 
   goPreview() {
@@ -140,6 +137,9 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       this.wfm.PreviewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
       setTimeout(() => {
         this.wfm.lineCreate();
+        if(this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
+          this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
+        }
       }, 100);
     });
   }

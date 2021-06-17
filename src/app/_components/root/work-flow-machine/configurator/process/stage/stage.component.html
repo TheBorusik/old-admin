@@ -1,18 +1,18 @@
 <div *ngIf="wfm.StageConfigure" class="route-component wfm-configure"
-     [style]="wfm.ProcessList? 'margin: 0 10px 0 0; height: 100%' : ''">
+     [style]="wfm.ProcessList? 'margin: 0; height: 100%' : ''">
   <div class="component-action" *ngIf="!wfm.ProcessList">
     <button (click)="goBack()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
       {{wfm.ProcessConfigureName}}
     </button>
-    <button (click)="configurator.subProcessConfigure(wfm.Stage);"
-            *ngIf="wfm.Stage['Type'] === 'SubStart' && wfm.Stage['ProcessName']  && wfm.Stage['ProcessVersion']"
+    <button (click)="configurator.subProcessConfigure(wfm.Stage); "
+            *ngIf="wfm.Stage['Type'] === 'SubStart' && wfm.Stage['ProcessName']"
             mat-button>
       Work Flow Machine - {{wfm.Stage['ProcessName']}}
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
   </div>
-  <div [style]="'border: 3px solid ' + wfm.Stage['WebData']['Color']" style="width: 100%;
+  <div [style]="'border: 3px solid ' + wfm.Stage['WebData']['Color']" style="width: calc(100% - 6px);
             height: 100%">
     <label>
       <input (ngModelChange)="wfm.changeStageName($event, wfm.StageConfigure)"

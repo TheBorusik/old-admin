@@ -11,6 +11,9 @@
              formControlName="ProcessName"
              autocapitalize="off"
              matInput>
+      <button *ngIf="wfm.SearchValue" matSuffix mat-icon-button aria-label="Clear" (click)="search.get('ProcessName').setValue(''); applyFilter()">
+        <mat-icon>close</mat-icon>
+      </button>
       <mat-autocomplete #ProcessNameAutocomplete="matAutocomplete" autoActiveFirstOption
                         (optionSelected)="applyFilter()">
         <mat-option *ngFor="let option of filteredProcessName | async" [value]="option.Name">
@@ -165,10 +168,10 @@
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" mat-row [style]="!row['isEnabled']? 'opacity: 0.5':'opacity: 1'"></tr>
     <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></tr>
   </table>
-  <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="5"
+  <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"></mat-paginator>
   <div class="tab-content-action">
     <span *ngIf="wfm.PROCESSES_DATA">Updated: {{wfm.ProcessUpdated}}</span>

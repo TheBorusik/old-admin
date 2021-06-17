@@ -1,13 +1,23 @@
 <div *ngIf="wfm.ProcessConfigureName && !wfm.StageConfigure || wfm.ProcessList" class="route-component wfm-configure">
-  <button (click)="goConfigure()" *ngIf="!wfm.ProcessView && !wfm.PreviewProcess" mat-button>
-    <mat-icon>arrow_back_ios</mat-icon>
-    Work Flow Machine - Configurator
-  </button>
+  <div class="component-action">
+    <button (click)="goConfigure()" *ngIf="!wfm.ProcessView && !wfm.PreviewProcess" mat-button>
+      <mat-icon>arrow_back_ios</mat-icon>
+      Work Flow Machine - Configurator
+    </button>
+    <span class="delimiter"></span>
+    <button (click)="configurator.subProcessConfigure(wfm.Stage);"
+            *ngIf="wfm.Stage && wfm.Stage['Type'] === 'SubStart' && wfm.Stage['ProcessName']"
+            mat-button>
+      Work Flow Machine - {{wfm.Stage['ProcessName']}}
+      <mat-icon>arrow_forward_ios</mat-icon>
+    </button>
+  </div>
   <div *ngIf="wfm.ProcessView && !wfm.PreviewProcess" class="component-action">
     <button (click)="goViewer()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - View process id: {{wfm.ProcessView.ProcessId}}
     </button>
+    <span class="delimiter"></span>
     <button (click)="goConfigure()" mat-button>
       Work Flow Machine - Configurator
       <mat-icon>arrow_forward_ios</mat-icon>
@@ -18,6 +28,7 @@
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - Process: {{wfm.PreviewProcess.Name}}
     </button>
+    <span class="delimiter"></span>
     <button (click)="goConfigure()" mat-button>
       Work Flow Machine - Configurator
       <mat-icon>arrow_forward_ios</mat-icon>

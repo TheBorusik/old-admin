@@ -28,13 +28,15 @@ export class ConfiguratorComponent implements OnInit {
   filteredProcessName: Observable<Process[]>;
   expandedElement: Process | null;
   paginator: MatPaginator;
-  paginatorPageIndex;
+  paginatorPageIndex: number;
+  pageSize: number;
   search: FormGroup;
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
-    // this.paginator.pageIndex = this.paginatorPageIndex;
+    this.paginatorPageIndex = this.paginator.pageIndex;
     this.dataSource.paginator = this.paginator;
+    this.app.setStorage('ConfiguratorPageSize', this.paginator.pageSize);
   }
 
   message: string;
@@ -49,6 +51,9 @@ export class ConfiguratorComponent implements OnInit {
   constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
+    this.app.getStorage('ConfiguratorPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
   }
 
   ngOnInit(): void {
@@ -71,19 +76,6 @@ export class ConfiguratorComponent implements OnInit {
       this.message = 'Getting Processes...';
       this.wfm.getWfmProcesses().then((result: Process[]) => {
         this.wfm.PROCESSES_DATA = result;
-        this.wfm.PROCESSES_DATA.forEach(process => {
-          process.Versions.forEach(version => {
-            if (!version.Locked) {
-              process['Edited'] = true;
-            }
-            if (!version.Enable) {
-              process['isDisabled'] = true;
-            }
-            if (version.Enable) {
-              process['isEnabled'] = true;
-            }
-          });
-        });
         this.Names = new Array<string>();
         this.message = null;
         this.wfm.ProcessUpdated = new Date().toLocaleString();
@@ -109,6 +101,9 @@ export class ConfiguratorComponent implements OnInit {
       process.Versions.sort(function compareNumbers(a, b) {
         return Number(b.Version) - Number(a.Version);
       });
+      process['isEnabled'] = !!process.Versions.find(el => el.Enable === true);
+      process['isDisabled'] = !!process.Versions.find(el => el.Enable === false);
+      process['Edited'] = !!process.Versions.find(el => el.Locked === false);
     });
     this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
     this.filteredProcessName = this.search.get('ProcessName').valueChanges.pipe(
@@ -154,18 +149,19 @@ export class ConfiguratorComponent implements OnInit {
       if (process.Name === Stage.ProcessName) {
         process.Versions.forEach(version => {
           if (this.wfm.ProcessConfigure.Name !== Stage.ProcessName) {
-            if (version.Version && version.Version === Stage.ProcessVersion) {
-              const process = {
-                Name: Stage.ProcessName
-              } as Process;
+            if (version.Version && version.Version === process.DefaultVersion) {
               this.wfm.lineRemove();
-              this.wfm.getProcessConfiguration(process, Stage.ProcessVersion).then(result => {
-                const id = result.Name.replace(/\s/g, '') + '-' + Stage.ProcessVersion;
-                this.wfm.ProcessConfigureName = result.Name + ' - ' + Stage.ProcessVersion;
+              this.wfm.getProcessConfiguration(process, process.DefaultVersion).then(result => {
+                this.wfm.Stage = null;
+                const id = result.Name.replace(/\s/g, '') + '-' + process.DefaultVersion;
+                this.wfm.ProcessConfigureName = result.Name + ' - ' + process.DefaultVersion;
                 this.app.navigate('/home/wfm/configurator', id);
                 this.wfm.ProcessConfigure['Saved'] = true;
                 setTimeout(() => {
                   this.wfm.lineCreate();
+                  if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
+                    this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
+                  }
                 }, 100);
               });
             }
@@ -290,6 +286,7 @@ export class ConfiguratorComponent implements OnInit {
       this.wfm.unlockProcess(process.Name, version.Version).then(result => {
         if (result === 'Success') {
           version.Locked = false;
+          process['Edited'] = !!process.Versions.find(el => el.Locked === false);
         }
       }).catch(reject => {
         this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
@@ -298,6 +295,7 @@ export class ConfiguratorComponent implements OnInit {
       this.wfm.lockProcess(process.Name, version.Version).then(result => {
         if (result === 'Success') {
           version.Locked = true;
+          process['Edited'] = !!process.Versions.find(el => el.Locked === false);
         }
       });
     }
@@ -308,6 +306,8 @@ export class ConfiguratorComponent implements OnInit {
     this.wfm.enableProcess(process.Name, version.Version, Enable).then(result => {
       if (result === 'Success') {
         version.Enable = Enable;
+        process['isEnabled'] = !!process.Versions.find(el => el.Enable === true);
+        process['isDisabled'] = !!process.Versions.find(el => el.Enable === false);
       }
     });
   }
