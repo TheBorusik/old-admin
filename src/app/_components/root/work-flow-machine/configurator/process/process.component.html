@@ -1,6 +1,6 @@
 <div *ngIf="wfm.ProcessConfigureName && !wfm.StageConfigure || wfm.ProcessList" class="route-component wfm-configure">
   <div class="component-action">
-    <button (click)="goConfigure()" *ngIf="!wfm.ProcessView && !wfm.PreviewProcess" mat-button>
+    <button (click)="goConfigure(true)" *ngIf="!wfm.ProcessView && !wfm.PreviewProcess" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - Configurator
     </button>

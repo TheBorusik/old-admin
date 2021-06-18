@@ -93,7 +93,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  goConfigure() {
+  goConfigure(noSearch?: boolean) {
     if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
       const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
         'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
@@ -107,8 +107,10 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       this.app.navigate('/home/wfm/configurator/');
       this.wfm.ProcessView = null;
     }
-    this.configurator.search.get('ProcessName').setValue(this.wfm.ProcessConfigure.Name);
-    this.configurator.dataUpdate();
+    if(!noSearch) {
+      this.configurator.search.get('ProcessName').setValue(this.wfm.ProcessConfigure.Name);
+      this.configurator.dataUpdate();
+    }
   }
 
   goPreview() {

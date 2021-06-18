@@ -34,9 +34,11 @@ export class ConfiguratorComponent implements OnInit {
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
-    this.paginatorPageIndex = this.paginator.pageIndex;
-    this.dataSource.paginator = this.paginator;
-    this.app.setStorage('ConfiguratorPageSize', this.paginator.pageSize);
+    if(this.paginator) {
+      this.paginatorPageIndex = this.paginator.pageIndex;
+      this.app.setStorage('ConfiguratorPageSize', this.paginator.pageSize);
+      this.dataSource.paginator = this.paginator;
+    }
   }
 
   message: string;
@@ -52,6 +54,7 @@ export class ConfiguratorComponent implements OnInit {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
     this.app.getStorage('ConfiguratorPageSize').then(result => {
+      console.log(result);
       this.pageSize = result ? Number(result) : 5;
     });
   }
@@ -112,6 +115,9 @@ export class ConfiguratorComponent implements OnInit {
       map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
     );
     this.applyFilter();
+    this.app.getStorage('ConfiguratorPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
   }
 
   applyFilter() {
