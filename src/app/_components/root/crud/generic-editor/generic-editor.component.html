@@ -9,8 +9,9 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
-    <button (click)="this.loadModels()"
-            mat-button style="align-self: center;">
+    <button (click)="this.loadModels()" matTooltip="Get CRUD Models"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            mat-button style="align-self: stretch;">
       <mat-icon>get_app</mat-icon>
     </button>
   </div>
@@ -45,7 +46,7 @@
     <button (click)="copyToClipboard()"
             [disabled]="crudModel===null"
             mat-button
-            matTooltip="Add {{crudModel?.Name}}"
+            matTooltip="Copy {{crudModel?.Name}}"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">content_copy</mat-icon>
     </button>

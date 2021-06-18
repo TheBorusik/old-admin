@@ -125,8 +125,10 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
       this.pageSize = result ? Number(result) : 5;
     });
     setTimeout(() => {
-      this.paginator.pageIndex = this.paginatorPageIndex;
-      this.dataSource.paginator = this.paginator;
+      if(this.paginator) {
+        this.paginator.pageIndex = this.paginatorPageIndex;
+        this.dataSource.paginator = this.paginator;
+      }
     });
   }
 

@@ -202,14 +202,13 @@
         <span *ngIf="!app.collapsedMenu">Payment System Type</span>
       </button>
     </div>
-
-    <button (click)="app.MenuActive = 'crud'" [class.active]="app.MenuActive === 'generic-editor'"
+    <!--  CRUD  -->
+    <button (click)="app.MenuActive = 'crud'" [class.active]="app.MenuActive === 'crud' || app.MenuActiveItem === 'generic-editor'"
             color="accent"
             mat-flat-button>
       <mat-icon>app_registration</mat-icon>
       <span *ngIf="!app.collapsedMenu">CRUD</span>
     </button>
-
     <div [class]="app.MenuActive === 'crud' || app.MenuActiveItem === 'generic-editor' ? 'show' : 'hidden'"
          class="side-menu-expandable"
          style="max-height: 360px; height: auto">
@@ -221,9 +220,7 @@
         <mat-icon>auto_fix_high</mat-icon>
         <span *ngIf="!app.collapsedMenu">Generic Editor</span>
       </button>
-
     </div>
-
   </mat-drawer>
   <mat-drawer-content #wrapper class="main-side-drawer">
     <!--    <button (click)="drawer.toggle()" mat-icon-button color="primary" class="drawer-toggle">-->
