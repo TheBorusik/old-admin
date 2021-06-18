@@ -137,6 +137,7 @@
                 <span *ngIf="version['MaxPriority'] === 5">Normal)</span>
                 <span *ngIf="version['MaxPriority'] === 6">High)</span>
                 <span *ngIf="version['MaxPriority'] === 7">Very high)</span>
+                <span *ngIf="version['MaxPriority'] === 9">Real time)</span>
               </div>
               <span class="delimiter"></span>
               <button (click)="lockUnlockProcessVersion(element, version)"

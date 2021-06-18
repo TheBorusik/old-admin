@@ -1416,6 +1416,10 @@ export class WfmService {
                     item.Priority = 'Very high';
                     break;
                   }
+                  case 9: {
+                    item.Priority = 'Real time';
+                    break;
+                  }
                 }
               });
               resolve(Result.Processes);
