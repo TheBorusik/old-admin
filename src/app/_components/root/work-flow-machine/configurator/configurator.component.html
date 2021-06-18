@@ -165,7 +165,7 @@
             Manual version control
           </button>
           <button *ngIf="element['isDisabled']"
-                  (click)="viewDisableVersion = !viewDisableVersion; manualVersionControl = false;" color="primary"
+                  (click)="viewDisableVersion = !viewDisableVersion;" color="primary"
                   mat-button>
             <mat-icon>{{!viewDisableVersion ? 'visibility' : 'visibility_off'}}</mat-icon>
             {{!viewDisableVersion ? 'Show' : 'Hide'}} disable version

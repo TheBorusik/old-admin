@@ -295,6 +295,8 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
                 return 1;
               }
             });
+            Process['isEnabled'] = !!Process.Versions.find(el => el.Enable === true);
+            Process['isDisabled'] = !!Process.Versions.find(el => el.Enable === false);
           }).catch(reject => {
             this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
           });
@@ -420,12 +422,8 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
   }
 
   view(process: Process) {
-    process.Versions.forEach(item => {
-      if (item.IsDefault) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
-        this.getProcessConfiguration(process, item);
-      }
-    });
+    this.paginatorPageIndex = this.paginator.pageIndex;
+    this.getProcessConfiguration(process, process.Versions.find(el => el.IsDefault === true));
   }
 
   new(process: Process) {
@@ -439,6 +437,7 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
         this.wfm.storeProcessVersion(NewVersion as unknown as Process).then(() => {
           this.app.say();
         }).catch();
+        process['isEnabled'] = true;
         process['Edited'] = true;
       }).catch(reject => {
         this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
@@ -447,32 +446,50 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
   }
 
   confirm(process: Process) {
-    if (process.Versions.length > 1) {
-      process.Versions.forEach(item => {
-        if (item.Locked) {
+    // блокируем ручное управление версиями
+    this.manualVersionControl = false;
+    // находим все заблокированные версии
+    const lockedVersions = process.Versions.filter(el => el.Locked === true);
+    lockedVersions.forEach(item => {
+      // если включена - выключаем
+      if (item.Enable) {
+        this.enableDisableProcessVersion(process, item, true);
+      }
+    });
+    // находим новую версию по умолчанию
+    const newDefaultVersion = process.Versions.find(el => el.Locked === false);
+    // если выключена - включаем
+    if (!newDefaultVersion.Enable) {
+      this.enableDisableProcessVersion(process, newDefaultVersion, false);
+    }
+    // если не заблокирована - блокируем версию по умолчанию
+    if (!newDefaultVersion.Locked) {
+      this.lockUnlockProcessVersion(process, newDefaultVersion);
+    }
+    // устанавливаем версию по умолчанию
+    this.setDefaultProcessVersion(process, newDefaultVersion);
+    process.DefaultVersion = newDefaultVersion.Version;
+    setTimeout(() => {
+      // находим все не заблокированные версии
+      const unlockedVersions = process.Versions.filter(el => el.Locked === false);
+      unlockedVersions.forEach(item => {
+        // блокируем
+        this.lockUnlockProcessVersion(process, item);
+        // если включена - выключаем
+        if (item.Enable) {
           this.enableDisableProcessVersion(process, item, true);
         }
       });
-    }
-    process.Versions.forEach(item => {
-      if (!item.Locked) {
-        this.setDefaultProcessVersion(process, item);
-        this.lockUnlockProcessVersion(process, item);
-        process.DefaultVersion = item.Version;
-        this.manualVersionControl = false;
-        this.viewDisableVersion = false;
-      }
-    });
-    process['Edited'] = false;
+      // скрываем все выключенные версии
+      this.viewDisableVersion = false;
+      // завершаем редактирование процесса
+      process['Edited'] = false;
+    }, 500);
   }
 
   edit(process: Process) {
-    process.Versions.forEach(item => {
-      if (!item.Locked) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
-        this.getProcessConfiguration(process, item);
-      }
-    });
+    this.paginatorPageIndex = this.paginator.pageIndex;
+    this.getProcessConfiguration(process, process.Versions.find(el => el.Locked === false));
   }
 
 }
