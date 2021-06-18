@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {AppService} from '../../../../_services/app/app.service';
 import {Process, ProcessVersion, StageData, WfmService} from '../../../../_services/wfm/wfm.service';
@@ -21,22 +21,25 @@ import {SelectionModel} from '@angular/cdk/collections';
     ]),
   ],
 })
-export class ConfiguratorComponent implements OnInit {
+export class ConfiguratorComponent implements OnInit, AfterViewInit {
   objectKeys = Object.keys;
   displayedColumns = ['select', 'Action'];
   dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
   filteredProcessName: Observable<Process[]>;
   expandedElement: Process | null;
   paginator: MatPaginator;
-  paginatorPageIndex: number;
+  paginatorPageIndex: number = 0;
   pageSize: number;
   search: FormGroup;
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
-    if(this.paginator) {
-      this.paginatorPageIndex = this.paginator.pageIndex;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
       this.app.setStorage('ConfiguratorPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
       this.dataSource.paginator = this.paginator;
     }
   }
@@ -54,7 +57,6 @@ export class ConfiguratorComponent implements OnInit {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
     this.app.getStorage('ConfiguratorPageSize').then(result => {
-      console.log(result);
       this.pageSize = result ? Number(result) : 5;
     });
   }
@@ -74,6 +76,10 @@ export class ConfiguratorComponent implements OnInit {
     }, 100);
   }
 
+  ngAfterViewInit() {
+
+  }
+
   getProcesses(update: boolean) {
     if (update) {
       this.message = 'Getting Processes...';
@@ -82,6 +88,23 @@ export class ConfiguratorComponent implements OnInit {
         this.Names = new Array<string>();
         this.message = null;
         this.wfm.ProcessUpdated = new Date().toLocaleString();
+        this.wfm.PROCESSES_DATA.sort((a, b) => {
+          if (a.Name > b.Name) {
+            return 1;
+          }
+          if (a.Name < b.Name) {
+            return -1;
+          }
+        });
+        this.wfm.PROCESSES_DATA.forEach(process => {
+          process.Versions.sort(function compareNumbers(a, b) {
+            return Number(b.Version) - Number(a.Version);
+          });
+          process['isEnabled'] = !!process.Versions.find(el => el.Enable === true);
+          process['isDisabled'] = !!process.Versions.find(el => el.Enable === false);
+          process['Edited'] = !!process.Versions.find(el => el.Locked === false);
+        });
+        this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
         this.dataUpdate();
       }).catch(reject => {
         this.message = 'Error: ' + reject;
@@ -92,23 +115,6 @@ export class ConfiguratorComponent implements OnInit {
   }
 
   dataUpdate() {
-    this.wfm.PROCESSES_DATA.sort((a, b) => {
-      if (a.Name > b.Name) {
-        return 1;
-      }
-      if (a.Name < b.Name) {
-        return -1;
-      }
-    });
-    this.wfm.PROCESSES_DATA.forEach(process => {
-      process.Versions.sort(function compareNumbers(a, b) {
-        return Number(b.Version) - Number(a.Version);
-      });
-      process['isEnabled'] = !!process.Versions.find(el => el.Enable === true);
-      process['isDisabled'] = !!process.Versions.find(el => el.Enable === false);
-      process['Edited'] = !!process.Versions.find(el => el.Locked === false);
-    });
-    this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
     this.filteredProcessName = this.search.get('ProcessName').valueChanges.pipe(
       startWith(''),
       map(value => typeof value === 'string' ? value : value.Name),
@@ -117,6 +123,10 @@ export class ConfiguratorComponent implements OnInit {
     this.applyFilter();
     this.app.getStorage('ConfiguratorPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
+    });
+    setTimeout(() => {
+      this.paginator.pageIndex = this.paginatorPageIndex;
+      this.dataSource.paginator = this.paginator;
     });
   }
 
@@ -234,6 +244,7 @@ export class ConfiguratorComponent implements OnInit {
                 newVersion['LastModifyTimeStamp'] = newVersion['ModifyTimeStamp'];
                 this.wfm.storeProcessVersion(newVersion as unknown as Process).then().catch();
               });
+              this.search.get('ProcessName').setValue(newProcess.Name);
               this.dataUpdate();
             }).catch(reject => {
               this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');

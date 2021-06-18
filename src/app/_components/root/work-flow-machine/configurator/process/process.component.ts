@@ -109,8 +109,8 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     }
     if(!noSearch) {
       this.configurator.search.get('ProcessName').setValue(this.wfm.ProcessConfigure.Name);
-      this.configurator.dataUpdate();
     }
+    this.configurator.dataUpdate();
   }
 
   goPreview() {
