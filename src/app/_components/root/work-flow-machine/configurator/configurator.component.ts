@@ -226,6 +226,14 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
               newProcess['isDisabled'] = false;
               newProcess['isEnabled'] = true;
               this.wfm.PROCESSES_DATA.push(newProcess);
+              this.wfm.PROCESSES_DATA.sort((a, b) => {
+                if (a.Name > b.Name) {
+                  return 1;
+                }
+                if (a.Name < b.Name) {
+                  return -1;
+                }
+              });
               this.setDefaultProcessVersion(newProcess, newVersion);
               this.wfm.loadProcessVersion('nVTLitswFP0Vo25mIFPsJB5adxWSBgp' +
                 'JG5pMu9FGsZVEjC0ZSSaThiy6GOg3dNHN/MAUWiilj19Q/qiS7DiJk0Ao2Ng6995zr' +
