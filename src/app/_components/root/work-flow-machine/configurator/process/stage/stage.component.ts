@@ -109,7 +109,6 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
             if (process.Name === this.ProcessForm.get('ProcessName').value) {
               process.Versions.forEach(version => {
                 if (version.Version === process.DefaultVersion) {
-                  console.log(this.wfm.Stage['ProcessVersion']);
                   this.ProcessForm.get('ProcessVersion').setValue(version.Version);
                   this.ProcessForm.get('ProcessVersion').disable();
                 }
