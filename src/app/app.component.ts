@@ -1,5 +1,5 @@
 import {Component} from '@angular/core';
-import {version} from 'package.json';
+import packageInfo from '../../package.json';
 import {AppService} from './_services/app/app.service';
 import {MatIconRegistry} from '@angular/material/icon';
 import {DomSanitizer} from '@angular/platform-browser';
@@ -11,7 +11,7 @@ import {DomSanitizer} from '@angular/platform-browser';
 })
 export class AppComponent {
   title = 'BroAdmin';
-  version = version;
+  version = packageInfo.version;
 
   constructor(private matIconRegistry: MatIconRegistry, private domSanitizer: DomSanitizer, public app: AppService) {
     this.matIconRegistry.addSvgIcon(
