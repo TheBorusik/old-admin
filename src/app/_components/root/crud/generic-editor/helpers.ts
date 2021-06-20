@@ -7,9 +7,7 @@ export const sortProperties = (properties: Property[]): Property[] => {
   const dates = properties.filter(x => ['DateTime', 'DateTime?'].includes(x.Type));
   const booleans = properties.filter(x => ['bool', 'bool?'].includes(x.Type));
   const objects = properties.filter(x => ['JObject', 'JArray'].includes(x.Type));
-  const sorted = [...numbers, ...strings, ...dates, ...booleans, ...objects];
-
-  return sorted;
+  return [...numbers, ...strings, ...dates, ...booleans, ...objects];
 };
 
 export const sortCrudModels = (a: CrudModel, b: CrudModel): number => {
@@ -21,5 +19,3 @@ export const sortCrudModels = (a: CrudModel, b: CrudModel): number => {
   }
   return 0;
 };
-
-

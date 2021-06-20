@@ -7,7 +7,7 @@ export interface SendCommandPayload {
   SessionFields: [{
     Name: string;
     Value: string;
-  }],
+  }];
   CreateNewSession: boolean;
   Level: string;
   CommandName: string;
@@ -154,9 +154,9 @@ export interface Rate {
     MinSum: string;
     MaxSum: string;
     FixSum: string;
-  },
+  };
   Processor: string;
-  Entity: 'Rate'
+  Entity: 'Rate';
 }
 
 export interface Api {
@@ -1084,14 +1084,14 @@ export class AdminAreaService {
     });
   }
 
-  getMerchantTerminals(MercId: number) : Promise<Terminal[]> {
+  getMerchantTerminals(MercId: number): Promise<Terminal[]> {
     return new Promise<Terminal[]>((resolve, reject) => {
       this.ws.Command('GetAvailableForMerchant', 'Terminals.AvailableForMerchant', {MercId}).then(result => {
         resolve(result.Terminals);
       }).catch(error => {
         reject(error);
       });
-    })
+    });
   }
 
   // Получить список доступных мерчанту терминалов
@@ -2030,7 +2030,7 @@ export class AdminAreaService {
 
   sendFile(FileId, AttachFiles): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      let files: FileList = AttachFiles;
+      const files: FileList = AttachFiles;
       const formData = new FormData();
       for (let i = 0; i < files.length; i++) {
         formData.append('file', files[i]);

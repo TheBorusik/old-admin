@@ -3,20 +3,20 @@
     <h1 class="component-title">Work Flow Machine - Configurator</h1>
   </div>
   <div class="tab-action">
-    <mat-form-field appearance="fill" class="field" color="accent" [formGroup]="search">
+    <mat-form-field [formGroup]="search" appearance="fill" class="field" color="accent">
       <mat-label>Search Process</mat-label>
       <mat-icon matPrefix>search</mat-icon>
-      <input [matAutocomplete]="ProcessNameAutocomplete"
-             (keyup)="applyFilter()"
-             formControlName="ProcessName"
+      <input (keyup)="applyFilter()"
+             [matAutocomplete]="ProcessNameAutocomplete"
              autocapitalize="off"
+             formControlName="ProcessName"
              matInput>
-      <button *ngIf="wfm.SearchValue" matSuffix mat-icon-button aria-label="Clear"
-              (click)="search.get('ProcessName').setValue(''); applyFilter()">
+      <button (click)="search.get('ProcessName').setValue(''); applyFilter()" *ngIf="wfm.SearchValue" aria-label="Clear" mat-icon-button
+              matSuffix>
         <mat-icon>close</mat-icon>
       </button>
-      <mat-autocomplete #ProcessNameAutocomplete="matAutocomplete" autoActiveFirstOption
-                        (optionSelected)="applyFilter()">
+      <mat-autocomplete #ProcessNameAutocomplete="matAutocomplete" (optionSelected)="applyFilter()"
+                        autoActiveFirstOption>
         <mat-option *ngFor="let option of filteredProcessName | async" [value]="option.Name">
           {{option.Name}}
         </mat-option>
@@ -37,8 +37,8 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
-    <button (click)="createRelease(Names)" color="warn"
-            [disabled]="message === 'Getting Processes...' || Names.length <= 0"
+    <button (click)="createRelease(Names)" [disabled]="message === 'Getting Processes...' || Names.length <= 0"
+            color="warn"
             mat-button
             matTooltip="Releases"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -50,7 +50,7 @@
   <table [dataSource]="dataSource" class="table-process" mat-table multiTemplateDataRows>
     <!-- Checkbox Column -->
     <ng-container matColumnDef="select">
-      <th mat-header-cell *matHeaderCellDef>
+      <th *matHeaderCellDef mat-header-cell>
         <mat-checkbox (change)="$event ? masterToggle(): null; selectProcess()"
                       [checked]="selection.hasValue() && isAllSelected()"
                       [indeterminate]="selection.hasValue() && !isAllSelected()"
@@ -58,9 +58,9 @@
           <span style="padding-left: 12px">Process Name</span>
         </mat-checkbox>
       </th>
-      <td mat-cell *matCellDef="let element">
-        <mat-checkbox (click)="$event.stopPropagation()"
-                      (change)="$event ? selection.toggle(element) : null; selectProcess()"
+      <td *matCellDef="let element" mat-cell>
+        <mat-checkbox (change)="$event ? selection.toggle(element) : null; selectProcess()"
+                      (click)="$event.stopPropagation()"
                       [checked]="selection.isSelected(element)" style="padding-left: 12px">
           <span style="padding-left: 12px; user-select: text">{{element['Name']}}</span>
         </mat-checkbox>
@@ -70,27 +70,27 @@
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let element" mat-cell>
-        <button style="margin: 0 5px" mat-stroked-button *ngIf="!element['Edited']" (click)="view(element)"
-                color="primary">
+        <button (click)="view(element)" *ngIf="!element['Edited']" color="primary" mat-stroked-button
+                style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">preview</mat-icon>
           View
         </button>
-        <button style="margin: 0 5px" mat-stroked-button *ngIf="!element['Edited']" (click)="new(element)">
+        <button (click)="new(element)" *ngIf="!element['Edited']" mat-stroked-button style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">post_add</mat-icon>
           New
         </button>
-        <button style="margin: 0 5px" mat-stroked-button *ngIf="element['Edited']" (click)="edit(element)"
-                color="primary">
+        <button (click)="edit(element)" *ngIf="element['Edited']" color="primary" mat-stroked-button
+                style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">edit_note</mat-icon>
           Edit
         </button>
-        <button style="margin: 0 5px" mat-stroked-button *ngIf="element['Edited']" (click)="confirm(element)"
-                color="accent">
+        <button (click)="confirm(element)" *ngIf="element['Edited']" color="accent" mat-stroked-button
+                style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">check</mat-icon>
           Confirm
         </button>
-        <button mat-icon-button
-                (click)="manualVersionControl = false; viewDisableVersion = false; expandedElement = expandedElement === element ? null : element">
+        <button (click)="manualVersionControl = false; viewDisableVersion = false; expandedElement = expandedElement === element ? null : element"
+                mat-icon-button>
           <mat-icon>{{element == expandedElement ? 'expand_less' : 'expand_more'}}</mat-icon>
         </button>
       </td>
@@ -98,9 +98,9 @@
 
     <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
     <ng-container matColumnDef="expandedDetail">
-      <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length">
-        <div *ngIf="!message" class="element-detail"
-             [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'">
+      <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
+        <div *ngIf="!message" [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'"
+             class="element-detail">
           <mat-form-field style="width: 100%">
             <mat-label>Description</mat-label>
             <input (click)="$event.stopPropagation()"
@@ -116,17 +116,17 @@
           <span *ngIf="element['isEnabled']" class="expand-title">Versions:</span>
           <span *ngIf="!element['isEnabled']" class="expand-title">No active versions</span>
           <div *ngFor="let version of element['Versions']" style="width: 100%">
-            <div *ngIf="version['Enable'] || viewDisableVersion" style="width: 100%"
-                 [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'">
+            <div *ngIf="version['Enable'] || viewDisableVersion" [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'"
+                 style="width: 100%">
               <button (click)="getProcessConfiguration(element, version)"
-                      mat-icon-button [disabled]="!version['Locked'] && !manualVersionControl"
+                      [disabled]="!version['Locked'] && !manualVersionControl" mat-icon-button
                       matTooltip="{{version['Locked']? 'View' : 'Configure'}}"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon>{{version['Locked'] ? 'preview' : 'construction'}}</mat-icon>
               </button>
               <button (click)="setDefaultProcessVersion(element, version)"
                       [class]="version['IsDefault'] ? 'accentColor' : ''"
-                      mat-icon-button [disabled]="!manualVersionControl"
+                      [disabled]="!manualVersionControl" mat-icon-button
                       matTooltip="{{version['IsDefault']? 'This default version' : 'Set default'}}"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon>{{version['IsDefault'] ? 'flag' : 'outlined_flag'}}</mat-icon>
@@ -142,7 +142,7 @@
               <span class="delimiter"></span>
               <button (click)="lockUnlockProcessVersion(element, version)"
                       [class]="version['Locked'] ? 'accentColor' : ''"
-                      mat-icon-button [disabled]="!manualVersionControl"
+                      [disabled]="!manualVersionControl" mat-icon-button
                       matTooltip="{{version['Locked'] ? 'Lock' : 'Unlock'}}"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon>{{version['Locked'] ? 'lock' : 'lock_open'}}</mat-icon>
@@ -159,14 +159,14 @@
             Delete Process
           </button>
           <span class="delimiter"></span>
-          <button *ngIf="element['isEnabled'] || viewDisableVersion"
-                  (click)="manualVersionControl = !manualVersionControl"
+          <button (click)="manualVersionControl = !manualVersionControl"
+                  *ngIf="element['isEnabled'] || viewDisableVersion"
                   [color]="!manualVersionControl? 'warn' : 'primary'" mat-button>
             <mat-icon>{{!manualVersionControl ? 'back_hand' : 'do_not_touch'}}</mat-icon>
             Manual version control
           </button>
-          <button *ngIf="element['isDisabled']"
-                  (click)="viewDisableVersion = !viewDisableVersion;" color="primary"
+          <button (click)="viewDisableVersion = !viewDisableVersion;"
+                  *ngIf="element['isDisabled']" color="primary"
                   mat-button>
             <mat-icon>{{!viewDisableVersion ? 'visibility' : 'visibility_off'}}</mat-icon>
             {{!viewDisableVersion ? 'Show' : 'Hide'}} disable version
@@ -176,9 +176,9 @@
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" mat-row
-        [style]="!row['isEnabled']? 'opacity: 0.5':'opacity: 1'"></tr>
-    <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" [style]="!row['isEnabled']? 'opacity: 0.5':'opacity: 1'"
+        mat-row></tr>
+    <tr *matRowDef="let row; columns: ['expandedDetail']" class="detail-row" mat-row></tr>
   </table>
   <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"></mat-paginator>

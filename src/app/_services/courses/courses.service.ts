@@ -118,7 +118,7 @@ export class CoursesService {
   // region References
 
   // Получение списка источников курса
-   GetReferencesCourses(): Promise<ReferenceModel[]> {
+  GetReferencesCourses(): Promise<ReferenceModel[]> {
     return new Promise<ReferenceModel[]>((resolve, reject) => {
       this.ws.Command('GetReferencesCourses', Command.GetReferences, {}).then(result => {
         resolve(result.CourseReferences);

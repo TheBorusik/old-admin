@@ -354,7 +354,7 @@ export class AppService implements OnDestroy {
   }
 
   // Окрыть окно редактора кода
-  showContext(context: string , title?: string, subtitle?: string): void {
+  showContext(context: string, title?: string, subtitle?: string): void {
     this.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
         CodeMirror: context,
@@ -504,7 +504,7 @@ export class AppService implements OnDestroy {
   // Убрать повторяющиеся значения в массиве по ключу
   uniq_array(arr, key) {
     const seen = {};
-    return arr.filter(function (item) {
+    return arr.filter(function(item) {
       const k = item[key];
       return seen.hasOwnProperty(k) ? false : (seen[k] = true);
     });
@@ -637,7 +637,7 @@ export class AppService implements OnDestroy {
         },
         false,
         ['sign', 'verify']
-      ).then(function (key) {
+      ).then(function(key) {
         const data = new Uint8Array((counter));
         window.crypto.subtle.sign(
           {
@@ -645,7 +645,7 @@ export class AppService implements OnDestroy {
           },
           key,
           data
-        ).then(function (signature) {
+        ).then(function(signature) {
           const h = new Uint8Array(signature);
           const offset = h[19] & 0xf;
           let v = ((h[offset] & 0x7f) << 24 | (h[offset + 1] & 0xff) << 16 | (h[offset + 2] & 0xff) << 8 | h[offset + 3] & 0xff).toString();

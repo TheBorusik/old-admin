@@ -42,7 +42,7 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
     } else {
       return true;
     }
-  }
+  };
 
   validateModel(success, error): void {
     const errors = this.getModel().Properties.reduce(
@@ -70,7 +70,7 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
 
   onError = (errors) => {
     this.app.say('warn', `${errors.join(' , ')} is required`, 100, null, null, 'OK');
-  }
+  };
 
   genericAction(action: Promise<any>): void {
     this.pending = true;

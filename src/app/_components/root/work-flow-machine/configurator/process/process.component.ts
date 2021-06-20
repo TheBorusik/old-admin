@@ -52,7 +52,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       this.wfm.lineCreate();
       document.addEventListener('keydown', this.keyListen);
     }
-    if(this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
+    if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
       this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
     }
   }
@@ -109,7 +109,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       this.wfm.ProcessView = null;
       this.configurator.dataUpdate();
     }
-    if(!noSearch) {
+    if (!noSearch) {
       this.configurator.search.get('ProcessName').setValue(this.wfm.ProcessConfigure.Name);
     }
   }
@@ -140,7 +140,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       this.wfm.PreviewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
       setTimeout(() => {
         this.wfm.lineCreate();
-        if(this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
+        if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
           this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
         }
       }, 100);

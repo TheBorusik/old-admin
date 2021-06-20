@@ -309,10 +309,11 @@
                   color="accent">
     <mat-label>Release</mat-label>
     <mat-select formControlName="ReleaseVersion" panelClass="my-panel">
-      <mat-option *ngIf="!NewRelease" (click)="addNewRelease()">
+      <mat-option (click)="addNewRelease()" *ngIf="!NewRelease">
         New Release
       </mat-option>
-      <mat-option (click)="WfmRelease.get('IsPath').setValue(false);" *ngIf="NewRelease" [value]="NewRelease.ReleaseName.slice(2)">
+      <mat-option (click)="WfmRelease.get('IsPath').setValue(false);" *ngIf="NewRelease"
+                  [value]="NewRelease.ReleaseName.slice(2)">
         {{NewRelease.ReleaseName}}
       </mat-option>
       <mat-option (click)="setRelease(Release)" *ngFor="let Release of Releases" [value]="Release.ReleaseName.slice(2)">
@@ -321,8 +322,8 @@
     </mat-select>
   </mat-form-field>
   <div class="form-action">
-    <button *ngIf="WfmRelease.get('IsPath').value" mat-button
-            (click)="wfm.GetReleaseFile(selectedRelease.ReleaseName)">
+    <button (click)="wfm.GetReleaseFile(selectedRelease.ReleaseName)" *ngIf="WfmRelease.get('IsPath').value"
+            mat-button>
       <mat-icon>get_app</mat-icon>
     </button>
     <span class="delimiter"></span>
@@ -619,19 +620,19 @@
       </mat-error>
     </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
-                  color="accent">
-    <mat-label>Merchant</mat-label>
-    <mat-select formControlName="MercId" id="MercId">
-      <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.Id">{{Merchant.Id}}
-        - {{Merchant.Name}}</mat-option>
-    </mat-select>
-    <mat-error *ngIf="Terminal.get('MercId').hasError('required')">
-      Field is <strong>required</strong>
-    </mat-error>
-    <mat-error *ngIf="Terminal.get('MercId').hasError('invalid')">
-      {{Terminal.get('MercId').errors['invalid']}}
-    </mat-error>
-  </mat-form-field>
+                    color="accent">
+      <mat-label>Merchant</mat-label>
+      <mat-select formControlName="MercId" id="MercId">
+        <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.Id">{{Merchant.Id}}
+          - {{Merchant.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Terminal.get('MercId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Terminal.get('MercId').hasError('invalid')">
+        {{Terminal.get('MercId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
   </div>
   <div class="field-container">
     <mat-form-field (click)="validation()" appearance="standard" class="field"
@@ -1765,8 +1766,8 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Inherited</mat-label>
-    <mat-select formControlName="Inherited"
-                (selectionChange)="Section.get('Name').setValue(Section.get('Inherited').value)">
+    <mat-select (selectionChange)="Section.get('Name').setValue(Section.get('Inherited').value)"
+                formControlName="Inherited">
       <mat-option [value]="null">NO INHERITED</mat-option>
       <mat-option *ngFor="let base of baseSection" [value]="base.SectionId">{{base.SectionId}}</mat-option>
     </mat-select>
@@ -2043,10 +2044,10 @@
           style="margin: 0; color: #2183f3">choose file</span> to upload</span>
       </div>
     </div>
-    <mat-tab-group #ChargebackTabs *ngIf="ChargebackFile" animationDuration="500ms" style="width: 100%"
-                   (selectedTabChange)="ChargebackSelectTab = $event.tab.textLabel;"
-                   color="primary">
-      <mat-tab label="Invalid" [disabled]="this.Chargebacks.length <= 0">
+    <mat-tab-group #ChargebackTabs (selectedTabChange)="ChargebackSelectTab = $event.tab.textLabel;" *ngIf="ChargebackFile" animationDuration="500ms"
+                   color="primary"
+                   style="width: 100%">
+      <mat-tab [disabled]="this.Chargebacks.length <= 0" label="Invalid">
         <ng-template matTabLabel>
           <span matBadge="{{Chargebacks.length > 0? Chargebacks.length : null}}"
                 matBadgeColor="warn" matBadgeOverlap="false">
@@ -2054,17 +2055,17 @@
           </span>
         </ng-template>
         <div *ngIf="Chargebacks.length > 0" style="width: 100%">
-          <div class="chargeback-container"
-               *ngFor="let chargeback of Chargebacks, let i = index">
+          <div *ngFor="let chargeback of Chargebacks, let i = index"
+               class="chargeback-container">
             <div class="field-container">
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
                 <mat-label>Case ID</mat-label>
-                <input autocapitalize="off"
-                       (keyup)="chargeback.Valid = null;"
+                <input (keyup)="chargeback.Valid = null;"
                        (paste)="chargeback.Valid = null;"
-                       autocomplete="CaseId"
                        [formControl]="chargeback.CaseId"
+                       autocapitalize="off"
+                       autocomplete="CaseId"
                        id="{{'CaseId'+chargeback.Index}}"
                        matInput>
                 <mat-error *ngIf="chargeback.CaseId.invalid">{{getFieldErrorMessage(chargeback.CaseId)}}</mat-error>
@@ -2072,11 +2073,11 @@
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
                 <mat-label>Claim Type</mat-label>
-                <input autocapitalize="off"
-                       (keyup)="chargeback.Valid = null;"
+                <input (keyup)="chargeback.Valid = null;"
                        (paste)="chargeback.Valid = null;"
-                       autocomplete="ClaimType"
                        [formControl]="chargeback.ClaimType"
+                       autocapitalize="off"
+                       autocomplete="ClaimType"
                        id="{{'ClaimType'+chargeback.Index}}"
                        matInput>
                 <mat-error
@@ -2085,11 +2086,11 @@
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
                 <mat-label>Code</mat-label>
-                <input autocapitalize="off"
-                       (keyup)="chargeback.Valid = null;"
+                <input (keyup)="chargeback.Valid = null;"
                        (paste)="chargeback.Valid = null;"
-                       autocomplete="Code"
                        [formControl]="chargeback.Code"
+                       autocapitalize="off"
+                       autocomplete="Code"
                        id="{{'Code'+chargeback.Index}}"
                        matInput>
                 <mat-error *ngIf="chargeback.Code.invalid">{{getFieldErrorMessage(chargeback.Code)}}</mat-error>
@@ -2097,11 +2098,11 @@
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
                 <mat-label>Amount</mat-label>
-                <input autocapitalize="off"
-                       (keyup)="chargeback.Valid = null;"
+                <input (keyup)="chargeback.Valid = null;"
                        (paste)="chargeback.Valid = null;"
-                       autocomplete="Amount"
                        [formControl]="chargeback.Amount"
+                       autocapitalize="off"
+                       autocomplete="Amount"
                        id="{{'Amount'+chargeback.Index}}"
                        matInput>
                 <mat-error *ngIf="chargeback.Amount.invalid">{{getFieldErrorMessage(chargeback.Amount)}}</mat-error>
@@ -2109,11 +2110,11 @@
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
                 <mat-label>Currency</mat-label>
-                <input autocapitalize="off"
-                       (keyup)="chargeback.Valid = null;"
+                <input (keyup)="chargeback.Valid = null;"
                        (paste)="chargeback.Valid = null;"
-                       autocomplete="Currency"
                        [formControl]="chargeback.Currency"
+                       autocapitalize="off"
+                       autocomplete="Currency"
                        id="{{'Currency'+chargeback.Index}}"
                        matInput>
                 <mat-error *ngIf="chargeback.Currency.invalid">{{getFieldErrorMessage(chargeback.Currency)}}</mat-error>
@@ -2121,11 +2122,11 @@
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
                 <mat-label>TransactionId</mat-label>
-                <input autocapitalize="off"
-                       (keyup)="chargeback.Valid = null;"
+                <input (keyup)="chargeback.Valid = null;"
                        (paste)="chargeback.Valid = null;"
-                       autocomplete="TransactionId"
                        [formControl]="chargeback.TransactionId"
+                       autocapitalize="off"
+                       autocomplete="TransactionId"
                        id="{{'TransactionId'+chargeback.Index}}"
                        matInput>
                 <mat-error
@@ -2136,10 +2137,10 @@
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
                 <mat-label>Creation Date</mat-label>
-                <input [matDatepicker]="pickerCreationDate" autocomplete="Deadline"
+                <input (keyup)="chargeback.Valid = null;" (paste)="chargeback.Valid = null;"
                        [formControl]="chargeback.CreationDate"
-                       (keyup)="chargeback.Valid = null;"
-                       (paste)="chargeback.Valid = null;"
+                       [matDatepicker]="pickerCreationDate"
+                       autocomplete="Deadline"
                        id="{{'CreationDate'+chargeback.Index}}" matInput>
                 <mat-datepicker-toggle [for]="pickerCreationDate" matSuffix></mat-datepicker-toggle>
                 <mat-datepicker #pickerCreationDate></mat-datepicker>
@@ -2149,10 +2150,10 @@
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
                 <mat-label>Transaction Date</mat-label>
-                <input [matDatepicker]="pickerTransactionDate" autocomplete="Deadline"
+                <input (keyup)="chargeback.Valid = null;" (paste)="chargeback.Valid = null;"
                        [formControl]="chargeback.TransactionDate"
-                       (keyup)="chargeback.Valid = null;"
-                       (paste)="chargeback.Valid = null;"
+                       [matDatepicker]="pickerTransactionDate"
+                       autocomplete="Deadline"
                        id="{{'TransactionDate'+chargeback.Index}}" matInput>
                 <mat-datepicker-toggle [for]="pickerTransactionDate" matSuffix></mat-datepicker-toggle>
                 <mat-datepicker #pickerTransactionDate></mat-datepicker>
@@ -2162,10 +2163,10 @@
               <mat-form-field (click)="chargeback.Valid = null;"
                               appearance="standard" class="field" color="accent">
                 <mat-label>Deadline</mat-label>
-                <input [matDatepicker]="pickerDeadline" autocomplete="Deadline"
+                <input (keyup)="chargeback.Valid = null;" (paste)="chargeback.Valid = null;"
                        [formControl]="chargeback.Deadline"
-                       (keyup)="chargeback.Valid = null;"
-                       (paste)="chargeback.Valid = null;"
+                       [matDatepicker]="pickerDeadline"
+                       autocomplete="Deadline"
                        id="{{'Deadline'+chargeback.Index}}" matInput>
                 <mat-datepicker-toggle [for]="pickerDeadline" matSuffix></mat-datepicker-toggle>
                 <mat-datepicker #pickerDeadline></mat-datepicker>
@@ -2176,7 +2177,7 @@
               <button *ngIf="chargeback.Valid === true" mat-button>
                 <mat-icon>done_all</mat-icon>
               </button>
-              <button *ngIf="!chargeback.Valid" (click)="validateChargeback(chargeback)" mat-button>Validate
+              <button (click)="validateChargeback(chargeback)" *ngIf="!chargeback.Valid" mat-button>Validate
                 <mat-icon>published_with_changes</mat-icon>
               </button>
             </div>
@@ -2191,8 +2192,8 @@
           </span>
         </ng-template>
         <div class="table-wrapper" style="width: 100%">
-          <table [dataSource]="chargebackDataSource" style="width: 100%;" mat-table #chargebackSort="matSort" matSort
-                 multiTemplateDataRows>
+          <table #chargebackSort="matSort" [dataSource]="chargebackDataSource" mat-table matSort multiTemplateDataRows
+                 style="width: 100%;">
             <!-- CaseId Column -->
             <ng-container matColumnDef="CaseId">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Case ID</th>
@@ -2360,18 +2361,18 @@
   </div>
   <span class="delimiter"></span>
   <div class="form-action">
-    <span style="opacity: 0.5;" *ngIf="ChargebackFile">{{ChargebackFile}}</span>
-    <button *ngIf="!ChargebackFile" mat-button (click)="downloadChargebackExample()">Download Example</button>
+    <span *ngIf="ChargebackFile" style="opacity: 0.5;">{{ChargebackFile}}</span>
+    <button (click)="downloadChargebackExample()" *ngIf="!ChargebackFile" mat-button>Download Example</button>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
     <button (click)="exportInvalidChargebacks()"
-            *ngIf="ChargebackSelectTab !== 'Success' && ChargebackFile && Chargebacks.length > 0" mat-button
-            id="ConfirmBTN">
+            *ngIf="ChargebackSelectTab !== 'Success' && ChargebackFile && Chargebacks.length > 0" id="ConfirmBTN"
+            mat-button>
       <img alt="" src="../../../assets/icons/export.svg">
       Export data
     </button>
-    <button *ngIf="ChargebackSelectTab === 'Success'" (click)="submit()" mat-button
-            [disabled]="ValidChargebacks.length <= 0">Confirm
+    <button (click)="submit()" *ngIf="ChargebackSelectTab === 'Success'" [disabled]="ValidChargebacks.length <= 0"
+            mat-button>Confirm
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>

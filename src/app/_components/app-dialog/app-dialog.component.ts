@@ -958,7 +958,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   addNewRelease() {
     let increment;
-    if(this.Releases.length > 0) {
+    if (this.Releases.length > 0) {
       const LustRelease = this.Releases[0];
       increment = Number(LustRelease.ReleaseName.slice(2));
       increment += 1;

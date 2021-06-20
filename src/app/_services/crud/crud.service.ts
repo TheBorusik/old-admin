@@ -39,7 +39,7 @@ export class CrudService {
     })
       .then(result => resolve(result.Models))
       .catch(error => reject(error))
-  )
+  );
 
   addModel = (action: string, model: CrudModel, data: any): Promise<CrudModel> => new Promise<CrudModel>((resolve, reject) =>
     this.ws.SendCommand(Command.GenericCRUDAction, {
@@ -49,7 +49,7 @@ export class CrudService {
     })
       .then(result => resolve(result.Model))
       .catch(error => reject(error))
-  )
+  );
 
   updateModel = (action: string, model: CrudModel, data: any): Promise<CrudModel> => new Promise<CrudModel>((resolve, reject) =>
     this.ws.SendCommand(Command.GenericCRUDAction, {
@@ -61,7 +61,7 @@ export class CrudService {
     })
       .then(result => resolve(result.Model))
       .catch(error => reject(error))
-  )
+  );
 
   deleteModel = (action: string, model: CrudModel, data: any): Promise<CrudModel> => new Promise<CrudModel>((resolve, reject) =>
     this.ws.SendCommand(Command.GenericCRUDAction, {
@@ -73,7 +73,7 @@ export class CrudService {
     })
       .then(result => resolve(result))
       .catch(error => reject(error))
-  )
+  );
 
 
   getModelData = (model: CrudModel): Promise<CrudModel[]> => new Promise<CrudModel[]>((resolve, reject) =>
@@ -84,6 +84,6 @@ export class CrudService {
     })
       .then(result => resolve(result.Models))
       .catch(error => reject(error))
-  )
+  );
 
 }

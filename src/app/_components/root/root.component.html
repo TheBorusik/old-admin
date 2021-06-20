@@ -203,7 +203,8 @@
       </button>
     </div>
     <!--  CRUD  -->
-    <button (click)="app.MenuActive = 'crud'" [class.active]="app.MenuActive === 'crud' || app.MenuActiveItem === 'generic-editor'"
+    <button (click)="app.MenuActive = 'crud'"
+            [class.active]="app.MenuActive === 'crud' || app.MenuActiveItem === 'generic-editor'"
             color="accent"
             mat-flat-button>
       <mat-icon>app_registration</mat-icon>

@@ -40,16 +40,16 @@
     </h1>
     <span class="delimiter"></span>
     <mat-button-toggle-group [(ngModel)]="wfm.ProcessList">
-      <mat-button-toggle [value]="false" (change)="wfm.ProcessListView($event);">
+      <mat-button-toggle (change)="wfm.ProcessListView($event);" [value]="false">
         <mat-icon>account_tree</mat-icon>
       </mat-button-toggle>
-      <mat-button-toggle [value]="true" (change)="wfm.ProcessListView($event);">
+      <mat-button-toggle (change)="wfm.ProcessListView($event);" [value]="true">
         <mat-icon>list</mat-icon>
       </mat-button-toggle>
     </mat-button-toggle-group>
   </div>
   <div class="process-container">
-    <div *ngIf="!wfm.ProcessList" #boundary class="boundary" id="boundary" style="overflow: auto">
+    <div #boundary *ngIf="!wfm.ProcessList" class="boundary" id="boundary" style="overflow: auto">
       <div class="boundary-action" style="position: sticky; top: 0; left: 0;">
         <button [disabled]="wfm.ProcessConfigure.Locked" [matMenuTriggerFor]="view" color="primary"
                 mat-icon-button>
@@ -181,7 +181,8 @@
                 <mat-icon color="primary">alt_route</mat-icon>
                 Line Settings
               </button>
-              <button (click)="removeStage(stage)" [disabled]="wfm.ProcessConfigure.Locked || wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage"
+              <button (click)="removeStage(stage)"
+                      [disabled]="wfm.ProcessConfigure.Locked || wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage"
                       mat-menu-item>
                 <mat-icon color="warn">delete_forever</mat-icon>
                 Delete Stage
@@ -428,9 +429,9 @@
         </button>
       </div>
     </div>
-    <div *ngIf="wfm.ProcessList" #boundary_list class="boundary-list" id="boundary-list" style="overflow: auto">
+    <div #boundary_list *ngIf="wfm.ProcessList" class="boundary-list" id="boundary-list" style="overflow: auto">
       <div class="boundary-action" style="position: sticky; top: 0; left: 0;">
-        <button disabled [matMenuTriggerFor]="view" color="primary"
+        <button [matMenuTriggerFor]="view" color="primary" disabled
                 mat-icon-button>
           <mat-icon>menu</mat-icon>
         </button>
@@ -548,7 +549,8 @@
                   <mat-icon color="primary">content_copy</mat-icon>
                   Clone Stage
                 </button>
-                <button (click)="removeStage(stage)" [disabled]="wfm.ProcessConfigure.Locked || wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage"
+                <button (click)="removeStage(stage)"
+                        [disabled]="wfm.ProcessConfigure.Locked || wfm.ProcessConfigure.ProcessConfig.StartupStageName === stage"
                         mat-menu-item>
                   <mat-icon color="warn">delete_forever</mat-icon>
                   Delete Stage
@@ -560,16 +562,18 @@
                 {{stage}}
               </span>
             </div>
-            <div [style]="wfm.StageConfigure === stage? 'opacity: 1' : 'opacity: 0'" class="handle"
-                 style="cursor: pointer"
-                 (click)="wfm.editStage(stage); wfm.ProcessConfigure['Saved'] = false;">
+            <div (click)="wfm.editStage(stage); wfm.ProcessConfigure['Saved'] = false;" [style]="wfm.StageConfigure === stage? 'opacity: 1' : 'opacity: 0'"
+                 class="handle"
+                 style="cursor: pointer">
               <mat-icon [style]="'color: ' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Color']">
                 play_arrow
               </mat-icon>
             </div>
-            <div [style]="wfm.Stage && wfm.Stage['Type'] !== 'Final' && wfm.Stage['Return'] && wfm.Stage['Return'].indexOf(stage) >= 0? 'opacity: 1' : 'opacity: 0'" class="handle"
-                 style="cursor: pointer; position: absolute; right: 0;"
-                 (click)="wfm.editStage(stage); wfm.ProcessConfigure['Saved'] = false;">
+            <div
+              (click)="wfm.editStage(stage); wfm.ProcessConfigure['Saved'] = false;"
+              [style]="wfm.Stage && wfm.Stage['Type'] !== 'Final' && wfm.Stage['Return'] && wfm.Stage['Return'].indexOf(stage) >= 0? 'opacity: 1' : 'opacity: 0'"
+              class="handle"
+              style="cursor: pointer; position: absolute; right: 0;">
               <mat-icon [style]="'color: ' + wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Color']">
                 fast_rewind
               </mat-icon>

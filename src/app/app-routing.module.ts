@@ -34,8 +34,8 @@ import {ChargebacksComponent} from './_components/root/gateway/chargebacks/charg
 import {SupportComponent} from './_components/root/gateway/support/support.component';
 import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
 import {CoursesComponent} from './_components/root/references/courses/courses.component';
-import {CrudComponent} from "./_components/root/crud/crud.component";
-import {GenericEditorComponent} from "./_components/root/crud/generic-editor/generic-editor.component";
+import {CrudComponent} from './_components/root/crud/crud.component';
+import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 // endregion
 
 const routes: Routes = [

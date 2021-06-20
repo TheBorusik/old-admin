@@ -1,6 +1,6 @@
-<div *ngIf="wfm.StageConfigure" class="route-component wfm-configure"
-     [style]="wfm.ProcessList? 'margin: 0; height: 100%' : ''">
-  <div class="component-action" *ngIf="!wfm.ProcessList">
+<div *ngIf="wfm.StageConfigure" [style]="wfm.ProcessList? 'margin: 0; height: 100%' : ''"
+     class="route-component wfm-configure">
+  <div *ngIf="!wfm.ProcessList" class="component-action">
     <button (click)="goBack()" mat-button>
       <mat-icon>arrow_back_ios</mat-icon>
       {{wfm.ProcessConfigureName}}
@@ -22,14 +22,14 @@
              matInput
              style="font-weight: bold; font-size: 30px; line-height: 40px; padding-left: 10px; width: calc(100% - 10px);">
     </label>
-    <div class="process-container" style="height: calc(100% - 40px);"
-         id="stageContent">
+    <div class="process-container" id="stageContent"
+         style="height: calc(100% - 40px);">
       <div class="stage-container">
         <form *ngIf="wfm.Stage['Type'] === 'Command'" [formGroup]="CommandForm" class="form">
           <mat-form-field appearance="standard" class="field" color="accent">
             <mat-label>Command Name</mat-label>
             <label for="CommandName"></label>
-            <input [matAutocomplete]="commands" (input)="stageUpdate()"
+            <input (input)="stageUpdate()" [matAutocomplete]="commands"
                    autocapitalize="off"
                    autocomplete="off"
                    formControlName="CommandName"
@@ -52,7 +52,7 @@
           <mat-form-field appearance="standard" class="field" color="accent">
             <mat-label>Process Name</mat-label>
             <label for="ProcessName"></label>
-            <input [matAutocomplete]="ProcessNameAutocomplete" (input)="stageUpdate()"
+            <input (input)="stageUpdate()" [matAutocomplete]="ProcessNameAutocomplete"
                    autocapitalize="off"
                    formControlName="ProcessName"
                    id="ProcessName"
@@ -74,7 +74,7 @@
           <mat-form-field appearance="standard" class="field" color="accent">
             <mat-label>Event Name</mat-label>
             <label for="EventName"></label>
-            <input [matAutocomplete]="events" (input)="stageUpdate()"
+            <input (input)="stageUpdate()" [matAutocomplete]="events"
                    autocapitalize="off"
                    autocomplete="off"
                    formControlName="EventName"
@@ -95,7 +95,7 @@
           <mat-form-field appearance="standard" class="field" color="accent">
             <mat-label>Next Stage Name</mat-label>
             <label for="NextStageName"></label>
-            <mat-select autocapitalize="off" (selectionChange)="stageUpdate()"
+            <mat-select (selectionChange)="stageUpdate()" autocapitalize="off"
                         formControlName="NextStageName"
                         id="NextStageName">
               <mat-option *ngFor="let stage of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages)"
@@ -181,8 +181,8 @@
           <div *ngIf="wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Final'" class="code-mirror-container">
             <span class="code-title">Script:</span>
             <div class="code-mirror">
-              <ngx-monaco-editor [(ngModel)]="wfm.Stage['Script']"
-                                 (ngModelChange)="stageUpdate()"
+              <ngx-monaco-editor (ngModelChange)="stageUpdate()"
+                                 [(ngModel)]="wfm.Stage['Script']"
                                  [options]="monacoOptions"
                                  style="height: 100%; width: 100%">
               </ngx-monaco-editor>
@@ -228,7 +228,9 @@
   </div>
   <div class="expand-action-buttons" style="width: 100%; z-index: 5">
     <span class="delimiter"></span>
-    <button (click)="remove()" [disabled]="wfm.ProcessConfigure.Locked || wfm.ProcessConfigure.ProcessConfig.StartupStageName === wfm.StageConfigure" color="warn"
+    <button (click)="remove()"
+            [disabled]="wfm.ProcessConfigure.Locked || wfm.ProcessConfigure.ProcessConfig.StartupStageName === wfm.StageConfigure"
+            color="warn"
             mat-button>
       <mat-icon>delete_forever</mat-icon>
       Delete Stage

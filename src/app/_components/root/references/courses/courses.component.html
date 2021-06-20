@@ -95,11 +95,11 @@
             <ng-container matColumnDef="Action">
               <th *matHeaderCellDef mat-header-cell style="width: 120px;"></th>
               <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-                <button color="primary"
+                <button (click)="addOrUpdateCourse(element, true)"
+                        color="primary"
                         mat-icon-button
                         matTooltip="Edit"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        (click)="addOrUpdateCourse(element, true)">
+                        matTooltipClass="full-content-tooltip primary-tooltip">
                   <mat-icon>border_color</mat-icon>
                 </button>
                 <section>
@@ -110,12 +110,12 @@
                                     matTooltipClass="full-content-tooltip primary-tooltip">
                   </mat-slide-toggle>
                 </section>
-                <button color="warn"
+                <button (click)="deleteCourse(element['Id'])"
+                        color="warn"
                         mat-icon-button
                         matTooltip="Delete"
-                        matTooltipPosition="left"
                         matTooltipClass="full-content-tooltip warn-tooltip"
-                        (click)="deleteCourse(element['Id'])">
+                        matTooltipPosition="left">
                   <mat-icon>delete_forever</mat-icon>
                 </button>
               </td>
@@ -208,12 +208,12 @@
                                     matTooltipClass="full-content-tooltip primary-tooltip">
                   </mat-slide-toggle>
                 </section>
-                <button color="warn"
+                <button (click)="deleteReference(element['Id'])"
+                        color="warn"
                         mat-icon-button
                         matTooltip="Delete"
-                        matTooltipPosition="left"
                         matTooltipClass="full-content-tooltip warn-tooltip"
-                        (click)="deleteReference(element['Id'])">
+                        matTooltipPosition="left">
                   <mat-icon>delete_forever</mat-icon>
                 </button>
               </td>

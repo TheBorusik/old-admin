@@ -412,7 +412,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   addAuth(node) {
-    console.log(node)
+    console.log(node);
     const dialog = this.app.dialogue('User', 'add_circle',
       'Create User', null, null, {
         edit: false,
@@ -854,7 +854,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     this.admin.merchantChangeActivity(Merchant.Id).then(resolve => {
       Merchant.Enabled = resolve.Enabled;
       Merchant['Children'][0].Children.forEach(item => {
-        if(!resolve.Enabled) {
+        if (!resolve.Enabled) {
           item.Enabled = false;
         }
       });

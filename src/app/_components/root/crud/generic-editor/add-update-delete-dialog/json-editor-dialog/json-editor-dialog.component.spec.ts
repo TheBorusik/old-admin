@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { JsonEditorDialogComponent } from './json-editor-dialog.component';
+import {JsonEditorDialogComponent} from './json-editor-dialog.component';
 
 describe('JsonEditorDialogComponent', () => {
   let component: JsonEditorDialogComponent;
@@ -8,9 +8,9 @@ describe('JsonEditorDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ JsonEditorDialogComponent ]
+      declarations: [JsonEditorDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

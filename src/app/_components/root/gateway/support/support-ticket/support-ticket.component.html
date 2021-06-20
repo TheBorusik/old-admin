@@ -72,42 +72,43 @@
       </div>
       <mat-card class="detail-content" style="box-shadow: none; margin-left: 100px">
         <mat-card-header>
-          <div mat-card-avatar class="chat-image">
+          <div class="chat-image" mat-card-avatar>
             <mat-icon>support_agent</mat-icon>
           </div>
           <mat-card-title>Support</mat-card-title>
           <mat-card-subtitle>Messenger</mat-card-subtitle>
         </mat-card-header>
-        <div id="wrapper" class="ticket-chat">
-          <p class="message" *ngFor="let message of support.DetailTicket.TicketMessages" id="{{message.Id}}"
+        <div class="ticket-chat" id="wrapper">
+          <p (contextmenu)="onRightClick($event, message)" *ngFor="let message of support.DetailTicket.TicketMessages" [class.from]="message.From === 'Support'"
+             [class.to]="message.From !== 'Support' && message.From !== 'DateTime'"
              [class.unread-message]="message.SupportReaded === false"
-             (contextmenu)="onRightClick($event, message)"
-             [class.from]="message.From === 'Support'"
-             [class.to]="message.From !== 'Support' && message.From !== 'DateTime'">
+             class="message"
+             id="{{message.Id}}">
             {{message.Text}}
-            <span class="fileLink" *ngFor="let file of message.Files"
-                  (click)="adminArea.getFile(file.FileLink)">
+            <span (click)="adminArea.getFile(file.FileLink)" *ngFor="let file of message.Files"
+                  class="fileLink">
               <span
                 *ngIf="file.FileType !== 'svg' && file.FileType !== 'png' && file.FileType !== 'jpg' && file.FileType !== 'jpeg' && file.FileType !== 'gif'">
                 {{file.FileName}}
               </span>
-              <img width="100%"
-                   *ngIf="file.FileType === 'svg' || file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'"
-                   src="{{file.FileLink}}" alt="{{file.FileName}}">
+              <img *ngIf="file.FileType === 'svg' || file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'"
+                   alt="{{file.FileName}}"
+                   src="{{file.FileLink}}" width="100%">
             </span>
             <span class="date-time">{{message['Time']}}</span>
-            <span style="visibility: hidden; position: fixed;"
+            <span [matMenuTriggerFor]="menu"
                   [style.left]="menuTopLeftPosition.x"
                   [style.top]="menuTopLeftPosition.y"
-                  [matMenuTriggerFor]="menu"></span>
+                  style="visibility: hidden; position: fixed;"></span>
             <mat-menu #menu="matMenu">
-              <ng-template matMenuContent let-item="item">
-                <button mat-menu-item (click)="support.unreadMessage(item)">
-                  <mat-icon color="accent">{{item.SupportReaded? 'mark_chat_unread' : 'mark_chat_read'}}</mat-icon>
-                  {{item.SupportReaded? 'Mark unread':'Mark read'}}
+              <ng-template let-item="item" matMenuContent>
+                <button (click)="support.unreadMessage(item)" mat-menu-item>
+                  <mat-icon color="accent">{{item.SupportReaded ? 'mark_chat_unread' : 'mark_chat_read'}}</mat-icon>
+                  {{item.SupportReaded ? 'Mark unread' : 'Mark read'}}
                 </button>
-                <button mat-menu-item (click)="support.deleteMessage(support.DetailTicket, item.Id)">
-                  <mat-icon color="warn">delete</mat-icon>Delete
+                <button (click)="support.deleteMessage(support.DetailTicket, item.Id)" mat-menu-item>
+                  <mat-icon color="warn">delete</mat-icon>
+                  Delete
                 </button>
               </ng-template>
             </mat-menu>
@@ -120,24 +121,24 @@
         <div class="ticket-chat-action">
 
           <form name="form">
-            <button mat-icon-button color="primary" (click)="fileInput.click()">
+            <button (click)="fileInput.click()" color="primary" mat-icon-button>
               <mat-icon svgIcon="attach_file"></mat-icon>
             </button>
-            <input hidden (change)="support.addFile($event)" #fileInput type="file" id="file">
+            <input #fileInput (change)="support.addFile($event)" hidden id="file" type="file">
           </form>
 
-          <form style="width: 100%"
-                (ngSubmit)="!support.files && message.value.length > 0 ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)">
-            <input matInput #message placeholder="Write a message…" autocomplete="off">
+          <form (ngSubmit)="!support.files && message.value.length > 0 ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)"
+                style="width: 100%">
+            <input #message autocomplete="off" matInput placeholder="Write a message…">
 
             <span *ngIf="support.files" class="file">
               {{support.files[0].name}}
               <mat-icon (click)="support.files = null">clear</mat-icon>
             </span>
           </form>
-          <button mat-icon-button color="accent"
-                  (click)="!support.files ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)"
-                  [disabled]="!support.files && message.value.length <= 0">
+          <button (click)="!support.files ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)" [disabled]="!support.files && message.value.length <= 0"
+                  color="accent"
+                  mat-icon-button>
             <mat-icon>send</mat-icon>
           </button>
         </div>

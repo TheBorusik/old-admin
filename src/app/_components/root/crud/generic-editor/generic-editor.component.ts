@@ -119,6 +119,6 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
       [property.Name]: model[property.Name] ?? null
     }), {}),
     [this.crudModel.KeyName]: model[this.crudModel.KeyName]
-  })
+  });
 }
 

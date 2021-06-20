@@ -25,19 +25,17 @@ export class SupportComponent implements OnInit {
   files: any;
 
   pageIndex: number = 0;
+  @ViewChild('processTicketSort', {static: false}) processTicketSort: MatSort;
+  @ViewChild('completeTicketSort', {static: false}) completeTicketSort: MatSort;
+  @ViewChild('allTicketSort', {static: false}) allTicketSort: MatSort;
+  @ViewChild('processTicketPaginator', {static: false}) processTicketPaginator: MatPaginator;
+  @ViewChild('completeTicketPaginator', {static: false}) completeTicketPaginator: MatPaginator;
+  @ViewChild('allTicketPaginator', {static: false}) allTicketPaginator: MatPaginator;
 
   constructor(public app: AppService, public adminArea: AdminAreaService, private ws: WebSocketService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'support';
   }
-
-  @ViewChild('processTicketSort', {static: false}) processTicketSort: MatSort;
-  @ViewChild('completeTicketSort', {static: false}) completeTicketSort: MatSort;
-  @ViewChild('allTicketSort', {static: false}) allTicketSort: MatSort;
-
-  @ViewChild('processTicketPaginator', {static: false}) processTicketPaginator: MatPaginator;
-  @ViewChild('completeTicketPaginator', {static: false}) completeTicketPaginator: MatPaginator;
-  @ViewChild('allTicketPaginator', {static: false}) allTicketPaginator: MatPaginator;
 
   ngOnInit(): void {
     this.Tab = 'In Progress';

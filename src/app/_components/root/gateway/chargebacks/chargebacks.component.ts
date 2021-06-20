@@ -80,7 +80,7 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const ChargeBacks = dialog.componentInstance.ValidChargeback
+        const ChargeBacks = dialog.componentInstance.ValidChargeback;
         this.admin.addChargeback(ChargeBacks).then(() => {
           this.getChargebacks();
           // this.blockAccountType(result);

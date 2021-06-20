@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { AddUpdateDeleteDialogComponent } from './add-update-delete-dialog.component';
+import {AddUpdateDeleteDialogComponent} from './add-update-delete-dialog.component';
 
 describe('AddUpdateDeleteDialogComponent', () => {
   let component: AddUpdateDeleteDialogComponent;
@@ -8,9 +8,9 @@ describe('AddUpdateDeleteDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddUpdateDeleteDialogComponent ]
+      declarations: [AddUpdateDeleteDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

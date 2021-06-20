@@ -31,6 +31,20 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
   paginatorPageIndex: number = 0;
   pageSize: number;
   search: FormGroup;
+  message: string;
+  PreviewProcesses = new Array<Process>();
+  selection = new SelectionModel<Process>(true, []);
+  Names: string[] = [];
+  manualVersionControl: boolean;
+  viewDisableVersion: boolean;
+
+  constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
+    this.app.MenuActive = 'wfm';
+    this.app.MenuActiveItem = 'configurator';
+    this.app.getStorage('ConfiguratorPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
+  }
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
@@ -42,23 +56,6 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
       }
       this.dataSource.paginator = this.paginator;
     }
-  }
-
-  message: string;
-  PreviewProcesses = new Array<Process>();
-
-  selection = new SelectionModel<Process>(true, []);
-  Names: string[] = [];
-
-  manualVersionControl: boolean;
-  viewDisableVersion: boolean;
-
-  constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
-    this.app.MenuActive = 'wfm';
-    this.app.MenuActiveItem = 'configurator';
-    this.app.getStorage('ConfiguratorPageSize').then(result => {
-      this.pageSize = result ? Number(result) : 5;
-    });
   }
 
   ngOnInit(): void {
@@ -125,7 +122,7 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
       this.pageSize = result ? Number(result) : 5;
     });
     setTimeout(() => {
-      if(this.paginator) {
+      if (this.paginator) {
         this.paginator.pageIndex = this.paginatorPageIndex;
         this.dataSource.paginator = this.paginator;
       }
@@ -139,11 +136,6 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
     } else {
       this.dataSource.filter = '';
     }
-  }
-
-  private _ProcessName(value): Process[] {
-    const filterValue = value.toLowerCase();
-    return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().includes(filterValue));
   }
 
   subProcessConfigure(Stage) {
@@ -492,6 +484,11 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
   edit(process: Process) {
     this.paginatorPageIndex = this.paginator.pageIndex;
     this.getProcessConfiguration(process, process.Versions.find(el => el.Locked === false));
+  }
+
+  private _ProcessName(value): Process[] {
+    const filterValue = value.toLowerCase();
+    return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().includes(filterValue));
   }
 
 }

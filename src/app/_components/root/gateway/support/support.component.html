@@ -2,10 +2,10 @@
   <mat-drawer #drawer class="right-drawer" mode="over" position="end">
     <!---->
   </mat-drawer>
-  <div class="route-component" *ngIf="!DetailTicket">
+  <div *ngIf="!DetailTicket" class="route-component">
     <h1 class="component-title">Support</h1>
-    <mat-tab-group [selectedIndex]="0" animationDuration="500ms" color="primary"
-                   (selectedTabChange)="Tab = $event.tab.textLabel; applyFilter(Tab)">
+    <mat-tab-group (selectedTabChange)="Tab = $event.tab.textLabel; applyFilter(Tab)" [selectedIndex]="0" animationDuration="500ms"
+                   color="primary">
       <mat-tab label="In Progress">
         <div class="expand-action-buttons">
           <button (click)="getTickets()" [disabled]="message === 'Getting Tickets...'"
@@ -17,10 +17,13 @@
           <span class="delimiter"></span>
         </div>
         <div class="table-wrapper">
-          <table [dataSource]="dataSource" mat-table #processTicketSort="matSort" matSort multiTemplateDataRows>
+          <table #processTicketSort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
             <!-- Badge Column -->
             <ng-container matColumnDef="UnreadedCount">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header><mat-icon style="height: 16px; width: 16px; font-size: 16px; text-align: center">mark_chat_unread</mat-icon></th>
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>
+                <mat-icon style="height: 16px; width: 16px; font-size: 16px; text-align: center">mark_chat_unread
+                </mat-icon>
+              </th>
               <td *matCellDef="let element" mat-cell style="width: 30px; text-align: center">
                 <div *ngIf="element['UnreadedCount']" class="badge"
                      matBadge="{{element['UnreadedCount']}}" matBadgeColor="accent"></div>
@@ -73,7 +76,8 @@
             </ng-container>
 
             <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="getDetail(row); pageIndex = processTicketPaginator.pageIndex" class="hovered-item"></tr>
+            <tr (click)="getDetail(row); pageIndex = processTicketPaginator.pageIndex" *matRowDef="let row; columns: displayedColumns;"
+                class="hovered-item" mat-row></tr>
           </table>
           <mat-paginator #processTicketPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
                          [showFirstLastButtons]="true"></mat-paginator>
@@ -92,10 +96,13 @@
           <span class="delimiter"></span>
         </div>
         <div class="table-wrapper">
-          <table [dataSource]="dataSource" mat-table #completeTicketSort="matSort" matSort multiTemplateDataRows>
+          <table #completeTicketSort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
             <!-- Badge Column -->
             <ng-container matColumnDef="UnreadedCount">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header><mat-icon style="height: 16px; width: 16px; font-size: 16px; text-align: center">mark_chat_unread</mat-icon></th>
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>
+                <mat-icon style="height: 16px; width: 16px; font-size: 16px; text-align: center">mark_chat_unread
+                </mat-icon>
+              </th>
               <td *matCellDef="let element" mat-cell style="width: 30px; text-align: center">
                 <div *ngIf="element['UnreadedCount']" class="badge" matBadge="{{element['UnreadedCount']}}">
                   <!--                  {{element['UnreadedCount']}}-->
@@ -149,7 +156,8 @@
             </ng-container>
 
             <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="getDetail(row)" class="hovered-item"></tr>
+            <tr (click)="getDetail(row)" *matRowDef="let row; columns: displayedColumns;" class="hovered-item"
+                mat-row></tr>
           </table>
           <mat-paginator #completeTicketPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
                          [showFirstLastButtons]="true"></mat-paginator>
@@ -168,13 +176,16 @@
           <span class="delimiter"></span>
         </div>
         <div class="table-wrapper">
-          <table [dataSource]="dataSource" mat-table #allTicketSort="matSort" matSort multiTemplateDataRows>
+          <table #allTicketSort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
             <!-- Badge Column -->
             <ng-container matColumnDef="UnreadedCount">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header><mat-icon style="height: 16px; width: 16px; font-size: 16px; text-align: center">mark_chat_unread</mat-icon></th>
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>
+                <mat-icon style="height: 16px; width: 16px; font-size: 16px; text-align: center">mark_chat_unread
+                </mat-icon>
+              </th>
               <td *matCellDef="let element" mat-cell style="width: 30px; text-align: center">
                 <div *ngIf="element['UnreadedCount']" class="badge" matBadge="{{element['UnreadedCount']}}">
-<!--                  {{element['UnreadedCount']}}-->
+                  <!--                  {{element['UnreadedCount']}}-->
                 </div>
               </td>
             </ng-container>
@@ -225,7 +236,8 @@
             </ng-container>
 
             <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: displayedColumns;" mat-row (click)="getDetail(row)" class="hovered-item"></tr>
+            <tr (click)="getDetail(row)" *matRowDef="let row; columns: displayedColumns;" class="hovered-item"
+                mat-row></tr>
           </table>
           <mat-paginator #allTicketPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
                          [showFirstLastButtons]="true"></mat-paginator>

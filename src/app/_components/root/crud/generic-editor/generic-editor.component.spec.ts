@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { GenericEditorComponent } from './generic-editor.component';
+import {GenericEditorComponent} from './generic-editor.component';
 
 describe('GenericEditorComponent', () => {
   let component: GenericEditorComponent;
@@ -8,9 +8,9 @@ describe('GenericEditorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ GenericEditorComponent ]
+      declarations: [GenericEditorComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

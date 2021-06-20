@@ -53,7 +53,7 @@ export class WelcomeComponent implements OnInit {
   getFile() {
     const link = document.createElement('a');
     link.href = this.GetUrl;
-    link.target = "_blank";
+    link.target = '_blank';
     link.click();
     // const sub = this.http.get(this.GetUrl).subscribe({
     //   next: data => {
