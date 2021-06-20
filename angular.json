@@ -31,7 +31,6 @@
             "styles": [
               "src/styles.scss"
             ],
-            "showCircularDependencies": false,
             "allowedCommonJsDependencies": [
               "file-saver",
               "xlsx"
