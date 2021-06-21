@@ -3,19 +3,6 @@ import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 
-export interface SendCommandPayload {
-  SessionFields: [{
-    Name: string;
-    Value: string;
-  }];
-  CreateNewSession: boolean;
-  Level: string;
-  CommandName: string;
-  CommandBody: string;
-  AdapterName: string;
-  AdapterType: string;
-}
-
 export interface Merchant {
   Id: number;
   AdminId: number;
@@ -271,6 +258,7 @@ export class AdminAreaService {
   public GATEWAY_FRAUD_DATA: Fraud[] = [];
   public GATEWAY_ACCOUNTS_DATA: Account[] = [];
   public GATEWAY_CHARGEBACKS_DATA: Chargeback[] = [];
+  public SYSTEM_USERS_DATA: Operator[] = [];
 
   public MerchantDetail: Merchant;
   public UserDetail: Auth;
@@ -927,15 +915,25 @@ export class AdminAreaService {
   // region Operators
 
   // // Получить список пользователей личного кабинета
-  // getOperators(): Promise<Operator[]> {
-  //   return new Promise<Operator[]>((resolve, reject) => {
-  //     this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.GetAll', {}).then(result => {
-  //       resolve(result.Result.Operators);
-  //     }).catch(Error => {
-  //       reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-  //     });
-  //   });
-  // }
+  getSystemOperators(): Promise<Operator[]> {
+    return new Promise<Operator[]>((resolve, reject) => {
+      this.ws.Command('SupportOperatorsGetAll', 'Supports.SupportOperators.GetAll', {}).then(result => {
+        resolve(result.SupportOperators);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  createSystemOperators(SystemOperator): Promise<Operator> {
+    return new Promise<Operator>((resolve, reject) => {
+      this.ws.Command('SupportOperatorsGetAll', 'Supports.SupportOperators.Add', SystemOperator).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 
   // Создать нового пользователя личного кабинета
   createOperator(Operator: Operator): Promise<any> {

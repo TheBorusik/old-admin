@@ -36,6 +36,7 @@ import {SupportTicketComponent} from './_components/root/gateway/support/support
 import {CoursesComponent} from './_components/root/references/courses/courses.component';
 import {CrudComponent} from './_components/root/crud/crud.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
+import {UsersComponent} from './_components/root/system/users/users.component';
 // endregion
 
 const routes: Routes = [
@@ -59,6 +60,9 @@ const routes: Routes = [
           },
           {
             path: 'api_config', component: ApiConfigureComponent,
+          },
+          {
+            path: 'users', component: UsersComponent,
           },
           {
             path: 'permissions', component: PermissionsComponent,

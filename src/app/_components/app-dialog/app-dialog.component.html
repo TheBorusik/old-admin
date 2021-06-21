@@ -991,13 +991,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Merchant ID</mat-label>
-      <label for="MercId"></label>
+      <label for="UserMercId"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
              autocomplete="MercId"
              formControlName="MercId"
-             id="MercId"
+             id="UserMercId"
              matInput>
       <mat-error *ngIf="User.get('MercId').hasError('required')">
         Field is <strong>required</strong>
@@ -1174,6 +1174,105 @@
     <!--                      readOnly: false-->
     <!--                    }">-->
     <!--    </ngx-codemirror>-->
+    <ngx-monaco-editor [(ngModel)]="AdditionalData"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
+<form *ngIf="type === 'SystemOperator'" [formGroup]="SystemOperator" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <label for="SystemOperatorName"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             id="SystemOperatorName"
+             matInput>
+      <mat-error *ngIf="SystemOperator.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="SystemOperator.get('Name').hasError('invalid')">
+        {{SystemOperator.get('Name').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Email</mat-label>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="off"
+               formControlName="Email"
+               matInput>
+      </label>
+      <mat-error *ngIf="SystemOperator.get('Email').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="SystemOperator.get('Email').hasError('invalid')">
+        {{SystemOperator.get('Email').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Phone</mat-label>
+      <label>
+        <input (keyup)="validation()"
+               (paste)="validation()"
+               autocapitalize="off"
+               autocomplete="off"
+               formControlName="Phone"
+               matInput>
+      </label>
+      <mat-error *ngIf="SystemOperator.get('Phone').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="SystemOperator.get('Phone').hasError('invalid')">
+        {{SystemOperator.get('Phone').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Password</mat-label>
+      <label for="OperatorPassword"></label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="off"
+             formControlName="Password"
+             id="OperatorPassword"
+             matInput>
+      <mat-error *ngIf="SystemOperator.get('Password').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="SystemOperator.get('Password').hasError('invalid')">
+        {{SystemOperator.get('Password').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <span class="code-title">
+      Additional Data:
+    </span>
+  <div class="code-mirror" style="height: 150px">
     <ngx-monaco-editor [(ngModel)]="AdditionalData"
                        [ngModelOptions]="{standalone: true}"
                        [options]="monacoOption" style="height: 100%; width: 100%">

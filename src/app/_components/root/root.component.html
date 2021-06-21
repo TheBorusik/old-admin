@@ -48,6 +48,13 @@
         <mat-icon>rule_folder</mat-icon>
         <span *ngIf="!app.collapsedMenu">Roles</span>
       </button>
+      <button (click)="navigation('/home/system/users', 'system', 'users')"
+              [class.active]="app.MenuActiveItem === 'users'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'users'" class="marker"></span>
+        <mat-icon>people</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Users</span>
+      </button>
     </div>
     <!--  payment gateway  -->
     <button (click)="app.MenuActive = 'gateway'" [class.active]="app.MenuActive === 'gateway'

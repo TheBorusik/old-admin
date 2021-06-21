@@ -55,6 +55,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Rate: FormGroup;
   User: FormGroup;
   Operator: FormGroup;
+  SystemOperator: FormGroup;
   Balance: FormGroup;
   Course: FormGroup;
   CourseReference: FormGroup;
@@ -227,11 +228,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'Operator': {
         this.Operator = this.formBuilder.group({
           Name: ['', Validators.required],
-          Surname: ['', Validators.required],
+          Surname: [''],
           Phone: ['', Validators.required],
           Email: ['', Validators.required],
           AuthId: [''],
           MercId: ['', Validators.required]
+        });
+        break;
+      }
+      case 'SystemOperator': {
+        this.SystemOperator = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Phone: ['', Validators.required],
+          Email: ['', Validators.required],
+          Password: ['', Validators.required]
         });
         break;
       }
@@ -505,6 +515,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Operator': {
         if (!this.Operator.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'SystemOperator': {
+        if (!this.SystemOperator.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
