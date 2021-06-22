@@ -421,7 +421,7 @@ export class WebSocketService {
           OperationCorrelationId: data.Payload.OperationCorrelationId,
           ConfirmCode: dialog.componentInstance.InputRequestForm.get('InputRequest').value
         };
-        this.sendMessage(ConfirmOperation, true);
+        this.sendMessage(ConfirmOperation, this.app.Authorized);
       } else {
         const CancelConfirmOperation = {} as Payload;
         CancelConfirmOperation.CorrelationId = data.CorrelationId;
@@ -430,7 +430,7 @@ export class WebSocketService {
         CancelConfirmOperation.Payload = {
           OperationCorrelationId: data.Payload.OperationCorrelationId
         };
-        this.sendMessage(CancelConfirmOperation, true);
+        this.sendMessage(CancelConfirmOperation, this.app.Authorized);
       }
     });
   }

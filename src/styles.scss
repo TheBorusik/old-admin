@@ -5,8 +5,6 @@
 $mat-theme-ignore-duplication-warnings: true;
 //mat.$theme-ignore-duplication-warnings: true;
 
-@include mat.core();
-
 @font-face {
   font-family: Manrope;
   src: url(assets/Manrope/Manrope-VariableFont_wght.ttf);
@@ -35,6 +33,7 @@ $BroAdmin-dark: mat.define-dark-theme((
   )
 ));
 
+@include mat.all-component-themes($BroAdmin-dark);
 @mixin FlexBox($direction, $justify, $align, $wrap) {
   display: flex;
   display: -webkit-box;

@@ -1,5 +1,5 @@
 <mat-drawer-container class="content">
-  <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" class="side-menu" mode="side" opened>
+  <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" class="side-menu" mode="side" [opened]="false">
     <div (click)="navigation('/home', null, null)" class="side-menu-title"></div>
     <!--  system  -->
     <button (click)="app.MenuActive = 'system'" [class.active]="app.MenuActive === 'system'

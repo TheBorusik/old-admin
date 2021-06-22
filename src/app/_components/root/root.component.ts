@@ -1,7 +1,7 @@
 import {Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../_services/app/app.service';
 import {MatMenu} from '@angular/material/menu';
-import {MatDrawerContainer} from '@angular/material/sidenav';
+import {MatDrawer, MatDrawerContainer} from '@angular/material/sidenav';
 import {WfmService} from '../../_services/wfm/wfm.service';
 import {WebSocketService} from '../../_services/web-socket/web-socket.service';
 
@@ -12,6 +12,7 @@ import {WebSocketService} from '../../_services/web-socket/web-socket.service';
 })
 export class RootComponent implements OnDestroy {
   UserMenuTrigger: boolean;
+  drawer: MatDrawer;
 
   @ViewChild(MatMenu, {static: false}) UserMenu: MatMenu;
 
@@ -20,6 +21,13 @@ export class RootComponent implements OnDestroy {
 
   @ViewChild('wrapper', {static: false}) set Wrapper(wrapper: MatDrawerContainer) {
     this.app.wrapper = wrapper;
+  }
+
+  @ViewChild('drawer', {static: false}) set Drawer(drawer: MatDrawer) {
+    this.drawer = drawer;
+    setTimeout(() => {
+      this.drawer.open().then();
+    }, 100);
   }
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {

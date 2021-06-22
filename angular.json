@@ -34,7 +34,12 @@
             "allowedCommonJsDependencies": [
               "file-saver",
               "xlsx"
-            ]
+            ],
+            "sourceMap": {
+              "scripts": true,
+              "styles": true,
+              "vendor": true
+            }
           },
           "configurations": {
             "production": {
@@ -70,11 +75,6 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "browserTarget": "ancestor-admin:build"
-          },
-          "configurations": {
-            "production": {
-              "browserTarget": "ancestor-admin:build:production"
-            }
           }
         },
         "extract-i18n": {
