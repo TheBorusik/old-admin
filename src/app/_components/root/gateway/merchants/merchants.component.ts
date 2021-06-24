@@ -5,8 +5,8 @@ import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {FormControl, FormGroup} from '@angular/forms';
-import {MatDialog} from "@angular/material/dialog";
-import {AddSettingsDialogComponent} from "./add-settings-dialog/add-settings-dialog.component";
+import {MatDialog} from '@angular/material/dialog';
+import {AddSettingsDialogComponent} from './add-settings-dialog/add-settings-dialog.component';
 
 @Component({
   selector: 'app-merchants',
@@ -101,52 +101,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
-
-  // merchantAccountAccess(Merchant: Merchant) {
-  //   this.admin.getAccountByMerchant(Merchant.MercId).then(allAccounts => {
-  //     allAccounts.sort((a, b) => {
-  //       if (a.AccountId > b.AccountId) {
-  //         return 1;
-  //       }
-  //       if (a.AccountId < b.AccountId) {
-  //         return -1;
-  //       }
-  //     });
-  //     this.admin.getAccountAccesses(Merchant.MercId).then(accountAccess => {
-  //       accountAccess.sort((a, b) => {
-  //         if (a.AccountId > b.AccountId) {
-  //           return 1;
-  //         }
-  //         if (a.AccountId < b.AccountId) {
-  //           return -1;
-  //         }
-  //       });
-  //       const dialog = this.app.dialogue('AccountAccess', 'credit_score',
-  //         'Account Access', 'Merchant ID: ' + Merchant.MercId, null, {
-  //           edit: false,
-  //           width: '60%',
-  //           height: '80%',
-  //           disableClose: false,
-  //           Submit: 'Confirm',
-  //           MerchantId: Merchant.MercId
-  //         });
-  //       dialog.afterOpened().subscribe(() => {
-  //         let availableAccounts = [];
-  //         Object.assign(availableAccounts, allAccounts);
-  //         accountAccess.forEach(access => {
-  //           availableAccounts.forEach((account, i) => {
-  //             if (account.Acc === access.Account) {
-  //               availableAccounts.splice(i, 1);
-  //             }
-  //           });
-  //         });
-  //         dialog.componentInstance.AllAccounts = allAccounts;
-  //         dialog.componentInstance.AvailableAccounts = availableAccounts;
-  //         dialog.componentInstance.AccountsAccess = accountAccess;
-  //       });
-  //     });
-  //   });
-  // }
 
   merchantTerminalAccess(Merchant: Merchant) {
     this.admin.getMerchantTerminals(Merchant.Id).then(allTerminals => {
@@ -450,13 +404,13 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   addSetting(node) {
     const dialogRef = this.dialog.open(AddSettingsDialogComponent, {
-      width: '40%',
-      height: '80%',
-      disableClose:true,
       data: {
         MercId: node.MercId,
         AuthId: node.AuthId
-      }
+      },
+      disableClose: true,
+      autoFocus: false,
+      panelClass: 'dialog'
     });
 
     dialogRef.afterClosed().subscribe(settings => {

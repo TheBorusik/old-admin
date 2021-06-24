@@ -1,66 +1,69 @@
-.mat-select {
-  margin-top: 5px !important;
-  margin-bottom: 5px !important;
-}
-
-
-.settings-form {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: auto repeat(6, max-content) 1fr;
-  grid-gap: 10px;
-
-  h1 {
-    grid-column: span 3;
-  }
-
-  .payment-systems {
-    grid-column: span 3;
-  }
-
-  .channels {
-    grid-column: span 3;
-  }
-
-  .operations {
-    grid-column: span 3;
-  }
-
-  .terminals {
-    grid-column: span 3;
-    margin-bottom: 20px;
-  }
-
-  .fee-name {
-
-  }
-
-  .rate {
-
-  }
-
-  .fix-rate {
-
-  }
-
-  .fix-sum {
-
-  }
-
-  .min-sum {
-
-  }
-
-  .max-sum {
-
-  }
-
-  .cancel {
-    align-self: end;
-  }
-
-  .create {
-    grid-column: 3;
-    align-self: end;
-  }
-}
+//.mat-select {
+//  margin-top: 5px !important;
+//  margin-bottom: 5px !important;
+//}
+//
+//.settings-form {
+//  display: grid;
+//  grid-template-columns: repeat(3, 1fr);
+//  grid-template-rows: auto repeat(6, max-content) 1fr;
+//  grid-gap: 10px;
+//
+//  h2 {
+//    grid-column: span 3;
+//  }
+//
+//  .payment-systems {
+//    grid-column: span 3;
+//  }
+//
+//  .channels {
+//    grid-column: span 3;
+//  }
+//
+//  .operations {
+//    grid-column: span 3;
+//  }
+//
+//  .terminals {
+//    grid-column: span 3;
+//    margin-bottom: 20px;
+//  }
+//
+//  .fee-name {
+//
+//  }
+//
+//  .rate {
+//
+//  }
+//
+//  .fix-rate {
+//
+//  }
+//
+//  .fix-sum {
+//
+//  }
+//
+//  .min-sum {
+//
+//  }
+//
+//  .max-sum {
+//
+//  }
+//
+//  .form-action {
+//    grid-column: span 3;
+//  }
+//
+//  .cancel {
+//    align-self: end;
+//  }
+//
+//  .create {
+//    grid-column: 3;
+//    align-self: end;
+//  }
+//}

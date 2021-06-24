@@ -1,8 +1,8 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {AdminAreaService} from '../../../../../_services/admin-area/admin-area.service';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
-import {AppService} from "../../../../../_services/app/app.service";
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {AppService} from '../../../../../_services/app/app.service';
 
 interface AddSettingsDialogData {
   MercId: number;
@@ -10,23 +10,22 @@ interface AddSettingsDialogData {
 }
 
 interface TerminalAccess {
-  TerminalAccessId: number,
-  TerminalId: number,
-  Account: string,
-  Currency: string,
-  Gate: string
-  AccessName: string,
-  TerminalName: string
+  TerminalAccessId: number;
+  TerminalId: number;
+  Account: string;
+  Currency: string;
+  Gate: string;
+  AccessName: string;
+  TerminalName: string;
 }
 
 interface RelatedData {
-  PaymentSystems: string[],
-  OperationTypes: string[],
-  TerminalAccesses: TerminalAccess[],
-  ChannelTypes: string[],
-  FeeTypes: string[]
+  PaymentSystems: string[];
+  OperationTypes: string[];
+  TerminalAccesses: TerminalAccess[];
+  ChannelTypes: string[];
+  FeeTypes: string[];
 }
-
 
 @Component({
   selector: 'app-add-settings-dialog',
@@ -61,8 +60,9 @@ export class AddSettingsDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.Settings.get('FeeName').disable();
     this.admin.getSettingRelatedData(this.data.MercId).then(relatedData => {
-      this.RelatedData = relatedData
+      this.RelatedData = relatedData;
     });
   }
 
@@ -71,7 +71,6 @@ export class AddSettingsDialogComponent implements OnInit {
     this.removeFirst(list, value);
     this.Settings.setValue({...this.Settings.value, [control]: list});
   }
-
 
   onSubmit(): void {
     if (this.Settings.valid) {
@@ -88,7 +87,7 @@ export class AddSettingsDialogComponent implements OnInit {
           FeeName,
           Context: {Rate, FixRate, FixSum, MaxSum, MinSum}
         }]
-      }
+      };
 
       this.admin.createSettings(data)
         .then(result => {
@@ -100,10 +99,10 @@ export class AddSettingsDialogComponent implements OnInit {
     }
   }
 
-  private removeFirst<T>(array: T[], toRemove: T): void {
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
     const index = array.indexOf(toRemove);
     if (index !== -1) {
       array.splice(index, 1);
     }
-  }
+  };
 }

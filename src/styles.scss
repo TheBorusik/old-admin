@@ -342,17 +342,20 @@ $BroAdmin-dark: mat.define-dark-theme((
       @include FlexBox(row, space-between, flex-start, wrap);
       padding: 10px 0 0 0;
 
-      .field:nth-child(1) {
-        margin-right: 5px;
+      .field {
+        margin: 0 5px;
       }
-
-      .field:nth-child(2) {
-        margin-left: 5px;
-      }
-
-      .field:nth-child(3) {
-        margin-left: 10px;
-      }
+      //.field:nth-child(1) {
+      //  margin-right: 5px;
+      //}
+      //
+      //.field:nth-child(2) {
+      //  margin-left: 5px;
+      //}
+      //
+      //.field:nth-child(3) {
+      //  margin-left: 10px;
+      //}
     }
 
     .checkbox-container {
