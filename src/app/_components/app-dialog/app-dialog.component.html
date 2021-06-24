@@ -240,47 +240,6 @@
   </div>
 </form>
 
-<!--<form *ngIf="type === 'ExportProcesses'" [formGroup]="ExportProcesses" class="form">-->
-<!--  <h2 class="form-title">-->
-<!--    <mat-icon class="icon">{{icon}}</mat-icon>-->
-<!--    {{title}}-->
-<!--  </h2>-->
-<!--  <div style="max-height: 350px; overflow: auto">-->
-<!--    <div *ngFor="let Name Of additional['Names']"-->
-<!--         style="user-select: text; display: flex; justify-content: flex-start; align-items: center; margin: 5px 0">-->
-<!--      <mat-icon>memory</mat-icon>-->
-<!--      {{Name}}-->
-<!--    </div>-->
-<!--  </div>-->
-<!--  <mat-form-field appearance="standard" class="field" color="accent">-->
-<!--    <mat-label>Last Modify TimeStamp</mat-label>-->
-<!--    <input [matDatepicker]="picker"-->
-<!--           autocapitalize="off"-->
-<!--           autocomplete="LastModifyTimeStamp"-->
-<!--           formControlName="LastModifyTimeStamp" matInput>-->
-<!--    <mat-datepicker-toggle [for]="picker" matSuffix>-->
-<!--      <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>-->
-<!--    </mat-datepicker-toggle>-->
-<!--    <mat-datepicker #picker></mat-datepicker>-->
-<!--    <mat-error *ngIf="ExportProcesses.get('LastModifyTimeStamp').hasError('required')">-->
-<!--      Field is <strong>required</strong>-->
-<!--    </mat-error>-->
-<!--    <mat-error *ngIf="ExportProcesses.get('LastModifyTimeStamp').hasError('invalid')">-->
-<!--      {{ExportProcesses.get('LastModifyTimeStamp').errors['invalid']}}-->
-<!--    </mat-error>-->
-<!--  </mat-form-field>-->
-<!--  <mat-checkbox *ngIf="!additional['NoDef']" class="checkbox" formControlName="OnlyDefault">Only Default Versions-->
-<!--  </mat-checkbox>-->
-<!--  <div class="form-action">-->
-<!--    <span style="opacity: 0.5;">{{subtitle}}</span>-->
-<!--    <span class="delimiter"></span>-->
-<!--    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>-->
-<!--    <button (click)="submit()" mat-button>Export-->
-<!--      <mat-icon>arrow_forward</mat-icon>-->
-<!--    </button>-->
-<!--  </div>-->
-<!--</form>-->
-
 <form *ngIf="type === 'WfmRelease'" [formGroup]="WfmRelease" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>

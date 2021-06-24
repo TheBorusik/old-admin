@@ -326,7 +326,7 @@ export class AppService implements OnDestroy {
     }
   }
 
-  // Показать диалоговое окно
+  // Создать диалоговое окно
   dialogue(type: string, icon: string, title: string, subtitle?: any, message?: string, additional?: any): MatDialogRef<any> {
     if (!this.dialog.getDialogById(type + '-dialog')) {
       let dialog;
