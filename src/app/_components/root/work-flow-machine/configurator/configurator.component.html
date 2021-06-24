@@ -6,12 +6,13 @@
     <mat-form-field [formGroup]="search" appearance="fill" class="field" color="accent">
       <mat-label>Search Process</mat-label>
       <mat-icon matPrefix>search</mat-icon>
-      <input (keyup)="applyFilter()" (keydown.enter)="autocompleteTrigger.closePanel()"
+      <input (keydown.enter)="autocompleteTrigger.closePanel()" (keyup)="applyFilter()"
              [matAutocomplete]="ProcessNameAutocomplete"
              autocapitalize="off"
              formControlName="ProcessName"
              matInput>
-      <button (click)="search.get('ProcessName').setValue(''); applyFilter()" *ngIf="wfm.SearchValue" aria-label="Clear" mat-icon-button
+      <button (click)="search.get('ProcessName').setValue(''); applyFilter()" *ngIf="wfm.SearchValue" aria-label="Clear"
+              mat-icon-button
               matSuffix>
         <mat-icon>close</mat-icon>
       </button>
@@ -89,8 +90,9 @@
           <mat-icon style="padding-right: 5px">check</mat-icon>
           Confirm
         </button>
-        <button (click)="manualVersionControl = false; viewDisableVersion = false; expandedElement = expandedElement === element ? null : element"
-                mat-icon-button>
+        <button
+          (click)="manualVersionControl = false; viewDisableVersion = false; expandedElement = expandedElement === element ? null : element"
+          mat-icon-button>
           <mat-icon>{{element == expandedElement ? 'expand_less' : 'expand_more'}}</mat-icon>
         </button>
       </td>
@@ -116,7 +118,8 @@
           <span *ngIf="element['isEnabled']" class="expand-title">Versions:</span>
           <span *ngIf="!element['isEnabled']" class="expand-title">No active versions</span>
           <div *ngFor="let version of element['Versions']" style="width: 100%">
-            <div *ngIf="version['Enable'] || viewDisableVersion" [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'"
+            <div *ngIf="version['Enable'] || viewDisableVersion"
+                 [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'"
                  style="width: 100%">
               <button (click)="getProcessConfiguration(element, version)"
                       [disabled]="!version['Locked'] && !manualVersionControl" mat-icon-button

@@ -81,6 +81,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       }
     });
   }
+
 //
 //   updateUser(user: Auth) {
 //     const dialog = this.app.dialogue('User', 'border_color',
@@ -270,5 +271,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
       this.dataSource.paginator.firstPage();
     }
   }
+
 //
 }

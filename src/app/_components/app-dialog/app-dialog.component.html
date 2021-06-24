@@ -2143,7 +2143,8 @@
           style="margin: 0; color: #2183f3">choose file</span> to upload</span>
       </div>
     </div>
-    <mat-tab-group #ChargebackTabs (selectedTabChange)="ChargebackSelectTab = $event.tab.textLabel;" *ngIf="ChargebackFile" animationDuration="500ms"
+    <mat-tab-group #ChargebackTabs (selectedTabChange)="ChargebackSelectTab = $event.tab.textLabel;"
+                   *ngIf="ChargebackFile" animationDuration="500ms"
                    color="primary"
                    style="width: 100%">
       <mat-tab [disabled]="this.Chargebacks.length <= 0" label="Invalid">

@@ -4,7 +4,8 @@
   </mat-drawer>
   <div *ngIf="!DetailTicket" class="route-component">
     <h1 class="component-title">Support</h1>
-    <mat-tab-group (selectedTabChange)="Tab = $event.tab.textLabel; applyFilter(Tab)" [selectedIndex]="0" animationDuration="500ms"
+    <mat-tab-group (selectedTabChange)="Tab = $event.tab.textLabel; applyFilter(Tab)" [selectedIndex]="0"
+                   animationDuration="500ms"
                    color="primary">
       <mat-tab label="In Progress">
         <div class="expand-action-buttons">
@@ -76,7 +77,8 @@
             </ng-container>
 
             <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-            <tr (click)="getDetail(row); pageIndex = processTicketPaginator.pageIndex" *matRowDef="let row; columns: displayedColumns;"
+            <tr (click)="getDetail(row); pageIndex = processTicketPaginator.pageIndex"
+                *matRowDef="let row; columns: displayedColumns;"
                 class="hovered-item" mat-row></tr>
           </table>
           <mat-paginator #processTicketPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"

@@ -304,12 +304,13 @@
                   <div *ngIf="config['ConfigSections'].length > 0" class="code-container" style="height: 650px">
                     <div class="code-container-row">
                       <div class="code-mirror" style="height: 100%">
-                        <ngx-monaco-editor (ngModelChange)="AutoUpdateSection? saveSection(config['SelectedSection']) : null"
-                                           [(ngModel)]="config['SelectedSection']['CompleteJsonData'] ?
+                        <ngx-monaco-editor
+                          (ngModelChange)="AutoUpdateSection? saveSection(config['SelectedSection']) : null"
+                          [(ngModel)]="config['SelectedSection']['CompleteJsonData'] ?
                                          config['SelectedSection']['CompleteJsonData'] :
                                          config['SelectedSection']['JsonData']"
-                                           [ngModelOptions]="{standalone: true}"
-                                           [options]="{
+                          [ngModelOptions]="{standalone: true}"
+                          [options]="{
                                             theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
                                             language: 'json',
                                             readOnly: !!config['SelectedSection']['CompleteJsonData']
@@ -334,10 +335,11 @@
                             </mat-icon>
                           </button>
                         </div>
-                        <ngx-monaco-editor (ngModelChange)="AutoUpdateSection? saveSection(config['SelectedSection']) : null"
-                                           [(ngModel)]="config['SelectedSection']['BuildRules']"
-                                           [ngModelOptions]="{standalone: true}"
-                                           [options]="{
+                        <ngx-monaco-editor
+                          (ngModelChange)="AutoUpdateSection? saveSection(config['SelectedSection']) : null"
+                          [(ngModel)]="config['SelectedSection']['BuildRules']"
+                          [ngModelOptions]="{standalone: true}"
+                          [options]="{
                                             theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
                                             language: 'json',
                                             readOnly: false
@@ -362,7 +364,8 @@
                           save
                         </mat-icon>
                       </button>
-                      <button (click)="acceptLAstModifyDate(config['SelectedSection'])" *ngIf="config['SelectedSection']['CompleteJsonData']"
+                      <button (click)="acceptLAstModifyDate(config['SelectedSection'])"
+                              *ngIf="config['SelectedSection']['CompleteJsonData']"
                               mat-icon-button>
                         <mat-icon
                           matTooltip="Accept Modify Data"
@@ -410,7 +413,8 @@
                         </mat-icon>
                       </button>
                       <span class="delimiter"></span>
-                      <button (click)="restoreSection(config['SelectedSection'])" *ngIf="!AutoUpdateSection" [disabled]="config['SelectedSection']['CompleteJsonData']"
+                      <button (click)="restoreSection(config['SelectedSection'])" *ngIf="!AutoUpdateSection"
+                              [disabled]="config['SelectedSection']['CompleteJsonData']"
                               color="warn"
                               mat-icon-button>
                         <mat-icon

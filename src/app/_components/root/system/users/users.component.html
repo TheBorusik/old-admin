@@ -84,8 +84,8 @@
           <td *matCellDef="let element" mat-cell>
             <button
               (click)="app.showContext(element['AdditionalData'], 'Auth ID: ' + element['AuthId'], 'Additional Data')"
-              class="border-button" style="width: 100%"
-              mat-button>
+              class="border-button" mat-button
+              style="width: 100%">
               <mat-icon>settings_ethernet</mat-icon>
             </button>
           </td>
@@ -94,13 +94,13 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">
-<!--            <button color="primary" (click)="updateUser(element)"-->
-<!--                    mat-icon-button-->
-<!--                    matTooltip="Edit"-->
-<!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                    [disabled]="!element['Enabled']">-->
-<!--              <mat-icon>border_color</mat-icon>-->
-<!--            </button>-->
+            <!--            <button color="primary" (click)="updateUser(element)"-->
+            <!--                    mat-icon-button-->
+            <!--                    matTooltip="Edit"-->
+            <!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
+            <!--                    [disabled]="!element['Enabled']">-->
+            <!--              <mat-icon>border_color</mat-icon>-->
+            <!--            </button>-->
             <button (click)="$event.stopPropagation(); getRoles(element)"
                     mat-icon-button
                     matTooltip="Roles" matTooltipClass="full-content-tooltip primary-tooltip"
@@ -141,12 +141,12 @@
       </table>
       <div class="tab-content-action">
         <span class="delimiter"></span>
-<!--        <button (click)="addUser()" class="add-button" [disabled]="message !== null" color="primary"-->
-<!--                mat-fab-->
-<!--                matTooltip="Create New User"-->
-<!--                matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--          <mat-icon>add</mat-icon>-->
-<!--        </button>-->
+        <!--        <button (click)="addUser()" class="add-button" [disabled]="message !== null" color="primary"-->
+        <!--                mat-fab-->
+        <!--                matTooltip="Create New User"-->
+        <!--                matTooltipClass="full-content-tooltip primary-tooltip">-->
+        <!--          <mat-icon>add</mat-icon>-->
+        <!--        </button>-->
       </div>
     </div>
   </div>

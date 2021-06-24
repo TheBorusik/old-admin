@@ -2,6 +2,7 @@
 @import '_animate';
 
 @import '~@angular/material/theming';
+
 $mat-theme-ignore-duplication-warnings: true;
 //mat.$theme-ignore-duplication-warnings: true;
 
@@ -2123,7 +2124,7 @@ h1 {
 }
 
 .icon {
-  padding: 0 14px;
+  margin: 0 14px;
 }
 
 .cdk-drag-preview {

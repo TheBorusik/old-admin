@@ -79,7 +79,8 @@
           <mat-card-subtitle>Messenger</mat-card-subtitle>
         </mat-card-header>
         <div class="ticket-chat" id="wrapper">
-          <p (contextmenu)="onRightClick($event, message)" *ngFor="let message of support.DetailTicket.TicketMessages" [class.from]="message.From === 'Support'"
+          <p (contextmenu)="onRightClick($event, message)" *ngFor="let message of support.DetailTicket.TicketMessages"
+             [class.from]="message.From === 'Support'"
              [class.to]="message.From !== 'Support' && message.From !== 'DateTime'"
              [class.unread-message]="message.SupportReaded === false"
              class="message"
@@ -91,9 +92,10 @@
                 *ngIf="file.FileType !== 'svg' && file.FileType !== 'png' && file.FileType !== 'jpg' && file.FileType !== 'jpeg' && file.FileType !== 'gif'">
                 {{file.FileName}}
               </span>
-              <img *ngIf="file.FileType === 'svg' || file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'"
-                   alt="{{file.FileName}}"
-                   src="{{file.FileLink}}" width="100%">
+              <img
+                *ngIf="file.FileType === 'svg' || file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'"
+                alt="{{file.FileName}}"
+                src="{{file.FileLink}}" width="100%">
             </span>
             <span class="date-time">{{message['Time']}}</span>
             <span [matMenuTriggerFor]="menu"
@@ -127,8 +129,9 @@
             <input #fileInput (change)="support.addFile($event)" hidden id="file" type="file">
           </form>
 
-          <form (ngSubmit)="!support.files && message.value.length > 0 ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)"
-                style="width: 100%">
+          <form
+            (ngSubmit)="!support.files && message.value.length > 0 ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)"
+            style="width: 100%">
             <input #message autocomplete="off" matInput placeholder="Write a message…">
 
             <span *ngIf="support.files" class="file">
@@ -136,9 +139,11 @@
               <mat-icon (click)="support.files = null">clear</mat-icon>
             </span>
           </form>
-          <button (click)="!support.files ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)" [disabled]="!support.files && message.value.length <= 0"
-                  color="accent"
-                  mat-icon-button>
+          <button
+            (click)="!support.files ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)"
+            [disabled]="!support.files && message.value.length <= 0"
+            color="accent"
+            mat-icon-button>
             <mat-icon>send</mat-icon>
           </button>
         </div>

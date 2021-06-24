@@ -38,6 +38,7 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
   Names: string[] = [];
   manualVersionControl: boolean;
   viewDisableVersion: boolean;
+  @ViewChild(MatAutocompleteTrigger, {static: false}) autocompleteTrigger: MatAutocompleteTrigger;
 
   constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
@@ -46,7 +47,6 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
       this.pageSize = result ? Number(result) : 5;
     });
   }
-  @ViewChild(MatAutocompleteTrigger, {static: false}) autocompleteTrigger: MatAutocompleteTrigger;
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
