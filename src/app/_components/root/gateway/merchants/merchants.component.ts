@@ -5,6 +5,8 @@ import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {FormControl, FormGroup} from '@angular/forms';
+import {MatDialog} from "@angular/material/dialog";
+import {AddSettingsDialogComponent} from "./add-settings-dialog/add-settings-dialog.component";
 
 @Component({
   selector: 'app-merchants',
@@ -21,7 +23,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   @ViewChild('MerchantTree') tree: MatTree<any>;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private auth: AuthAdapterService, public authAdapter: AuthAdapterService) {
+  constructor(public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private auth: AuthAdapterService, public authAdapter: AuthAdapterService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'merchants';
   }
@@ -447,73 +449,24 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   addSetting(node) {
-    this.admin.getSettingRelatedData(node.MercId).then(relatedData => {
-      const dialog = this.app.dialogue('Settings', 'settings_suggest',
-        'Create Setting', null, null, {
-          edit: false,
-          width: '40%',
-          maxHeight: '600px',
-          Submit: 'Create',
-          SettingRate: true
-        });
-      dialog.afterOpened().subscribe(() => {
-        dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
-        dialog.componentInstance.PaymentsSystems = relatedData.PaymentsSysytems;
-        dialog.componentInstance.TransactionTypes = relatedData.TransactionTypes;
-        dialog.componentInstance.FeeTypes = relatedData.FeeTypes;
-        dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
-        dialog.componentInstance.AvailableTerminals = relatedData.TerminalAccesses;
-        let Gate = [];
-        let Currency = [];
-        relatedData.TerminalAccesses.forEach((terminal: Terminal) => {
-          if (Gate.indexOf(terminal.Gate) === -1) {
-            Gate.push(terminal.Gate);
-          }
-          if (Currency.indexOf(terminal.Currency) === -1) {
-            Currency.push(terminal.Currency);
-          }
-        });
-        dialog.componentInstance.Gate = Gate;
-        dialog.componentInstance.Currency = Currency;
-        dialog.componentInstance.Settings.get('AuthId').setValue(node.AuthId);
-        dialog.componentInstance.Settings.get('AuthId').disable();
-        dialog.componentInstance.Settings.get('FeeName').setValue('TOTALFEE');
-        dialog.componentInstance.Settings.get('FeeName').disable();
-      });
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const NewSetting = {
-            Name: dialog.componentInstance.Settings.get('Name').value,
-            AuthId: dialog.componentInstance.Settings.get('AuthId').value,
-            Mps: dialog.componentInstance.Settings.get('Mps').value,
-            Channel: dialog.componentInstance.Settings.get('Channel').value,
-            OperType: dialog.componentInstance.Settings.get('OperType').value,
-            Currency: dialog.componentInstance.Settings.get('Currency').value,
-            Gate: dialog.componentInstance.Settings.get('Gate').value,
-            TerminalAccessId: dialog.componentInstance.Settings.get('TerminalAccessId').value,
-            Rates: [{
-              DateBegin: new Date().toJSON(),
-              Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
-              FeeName: dialog.componentInstance.Settings.get('FeeName').value,
-              Context: {
-                Rate: Number(dialog.componentInstance.Settings.get('Rate').value),
-                FixRate: Number(dialog.componentInstance.Settings.get('FixRate').value),
-                FixSum: Number(dialog.componentInstance.Settings.get('FixSum').value),
-                MaxSum: Number(dialog.componentInstance.Settings.get('MaxSum').value),
-                MinSum: Number(dialog.componentInstance.Settings.get('MinSum').value)
-              }
-            }]
-          };
-          this.admin.createSetting(NewSetting).then(resolve => {
-            resolve.Setting.Updated = new Date(resolve.Setting.Updated).toLocaleString();
-            resolve.Setting['Entity'] = 'Setting';
-            node.Children.push(resolve.Setting);
-            this.updateTree();
-          }).catch(reject => {
-            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-          });
+    const dialogRef = this.dialog.open(AddSettingsDialogComponent, {
+      width: '40%',
+      height: '80%',
+      disableClose:true,
+      data: {
+        MercId: node.MercId,
+        AuthId: node.AuthId
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(settings => {
+      if (settings) {
+        settings = settings.map(x => ({...x, Updated: new Date(x.Updated).toLocaleString(), Entity: 'Setting'}));
+        for (const setting of settings) {
+          node.Children.push(setting);
         }
-      });
+        this.updateTree();
+      }
     });
   }
 
@@ -710,8 +663,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         });
       dialog.afterOpened().subscribe(() => {
         dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
-        dialog.componentInstance.PaymentsSystems = relatedData.PaymentsSysytems;
-        dialog.componentInstance.TransactionTypes = relatedData.TransactionTypes;
+        dialog.componentInstance.PaymentsSystems = relatedData.PaymentSystems;
+        dialog.componentInstance.TransactionTypes = relatedData.OperationTypes;
         dialog.componentInstance.FeeTypes = relatedData.FeeTypes;
         dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
         dialog.componentInstance.AvailableTerminals = relatedData.TerminalAccesses;

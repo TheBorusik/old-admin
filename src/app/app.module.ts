@@ -19,6 +19,7 @@ import {RootComponent} from './_components/root/root.component';
 import {WelcomeComponent} from './_components/root/welcome/welcome.component';
 import {MatTabsModule} from '@angular/material/tabs';
 import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatChipsModule} from '@angular/material/chips';
 import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatSortModule} from '@angular/material/sort';
@@ -79,6 +80,7 @@ import {CrudComponent} from './_components/root/crud/crud.component';
 import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
 import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 import {MatDividerModule} from '@angular/material/divider';
+import {AddSettingsDialogComponent} from "./_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component";
 
 @NgModule({
   declarations: [
@@ -126,7 +128,8 @@ import {MatDividerModule} from '@angular/material/divider';
     GenericEditorComponent,
     CrudComponent,
     JsonEditorDialogComponent,
-    AddUpdateDeleteDialogComponent
+    AddUpdateDeleteDialogComponent,
+    AddSettingsDialogComponent
   ],
   imports: [
     BrowserModule,
@@ -141,6 +144,7 @@ import {MatDividerModule} from '@angular/material/divider';
     MatButtonModule,
     MatTabsModule,
     MatCheckboxModule,
+    MatChipsModule,
     MatTableModule,
     MatPaginatorModule,
     MatSortModule,
