@@ -4,9 +4,8 @@
     Create Setting for User {{data.AuthId}}
   </h2>
 
-  <ng-template #selectField let-control='control' let-label='label' let-options='options' let-prop='prop'
-               let-className='className'>
-    <mat-form-field class="field {{className}}" color="accent">
+  <ng-template #selectField let-control='control' let-label='label' let-options='options' let-prop='prop'>
+    <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
       <mat-select multiple formControlName="{{control}}">
         <mat-select-trigger>
@@ -23,8 +22,8 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #inputField let-label='label' let-control='control' let-className='className'>
-    <mat-form-field class="field {{className}}" color="accent">
+  <ng-template #inputField let-label='label' let-control='control'>
+    <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
       <input formControlName="{{control}}" matInput>
     </mat-form-field>
@@ -32,51 +31,51 @@
 
   <ng-container
     [ngTemplateOutlet]="selectField"
-    [ngTemplateOutletContext]="{className:'operations',label:'Operations',control:'OperationTypes',options:RelatedData?.OperationTypes}">
+    [ngTemplateOutletContext]="{label:'Operations',control:'OperationTypes',options:RelatedData?.OperationTypes}">
   </ng-container>
 
   <ng-container
     [ngTemplateOutlet]="selectField"
-    [ngTemplateOutletContext]="{className:'payment-systems',label:'Payment Systems',control:'PaymentSystems',options:RelatedData?.PaymentSystems}">
+    [ngTemplateOutletContext]="{label:'Payment Systems',control:'PaymentSystems',options:RelatedData?.PaymentSystems}">
   </ng-container>
 
   <ng-container
     [ngTemplateOutlet]="selectField"
-    [ngTemplateOutletContext]="{className:'channels',label:'Channels',control:'ChannelTypes',options:RelatedData?.ChannelTypes}">
+    [ngTemplateOutletContext]="{label:'Channels',control:'ChannelTypes',options:RelatedData?.ChannelTypes}">
   </ng-container>
 
   <ng-container
     [ngTemplateOutlet]="selectField"
-    [ngTemplateOutletContext]="{className:'terminals',label:'Terminals',control:'TerminalAccesses', prop:'AccessName',options:RelatedData?.TerminalAccesses}">
+    [ngTemplateOutletContext]="{label:'Terminals',control:'TerminalAccesses', prop:'AccessName',options:RelatedData?.TerminalAccesses}">
   </ng-container>
 
   <div class="field-container">
     <ng-container
       [ngTemplateOutlet]="inputField"
-      [ngTemplateOutletContext]="{className:'fee-name',label:'Fee Type',control:'FeeName'}">
+      [ngTemplateOutletContext]="{label:'Fee Type',control:'FeeName'}">
     </ng-container>
     <ng-container
       [ngTemplateOutlet]="inputField"
-      [ngTemplateOutletContext]="{className:'rate',label:'Rate',control:'Rate'}">
+      [ngTemplateOutletContext]="{label:'Rate',control:'Rate'}">
     </ng-container>
     <ng-container
       [ngTemplateOutlet]="inputField"
-      [ngTemplateOutletContext]="{className:'fix-rate',label:'Fix Rate',control:'FixRate'}">
+      [ngTemplateOutletContext]="{label:'Fix Rate',control:'FixRate'}">
     </ng-container>
   </div>
 
   <div class="field-container">
     <ng-container
       [ngTemplateOutlet]="inputField"
-      [ngTemplateOutletContext]="{className:'fix-sum',label:'Fix Sum',control:'FixSum'}">
+      [ngTemplateOutletContext]="{label:'Fix Sum',control:'FixSum'}">
     </ng-container>
     <ng-container
       [ngTemplateOutlet]="inputField"
-      [ngTemplateOutletContext]="{className:'min-sum',label:'Min Sum',control:'MinSum'}">
+      [ngTemplateOutletContext]="{label:'Min Sum',control:'MinSum'}">
     </ng-container>
     <ng-container
       [ngTemplateOutlet]="inputField"
-      [ngTemplateOutletContext]="{className:'max-sum',label:'Max Sum',control:'MaxSum'}">
+      [ngTemplateOutletContext]="{label:'Max Sum',control:'MaxSum'}">
     </ng-container>
   </div>
 
