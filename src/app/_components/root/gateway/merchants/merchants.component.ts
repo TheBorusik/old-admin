@@ -554,7 +554,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   addRate(node) {
     this.admin.getSettingRelatedData(node.MercId).then(relatedData => {
-      const dialog = this.app.dialogue('Rate', 'add_eco',
+      const dialog = this.app.dialogue('Rate', 'add_circle',
         'Create Rate', null, null, {
           edit: false,
           width: '40%',
@@ -763,7 +763,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   updateRate(Rate: Rate) {
-    const dialog = this.app.dialogue('Rate', 'add_eco',
+    const dialog = this.app.dialogue('Rate', 'add_circle',
       'Edit Rate', null, null, {
         edit: false,
         width: '40%',

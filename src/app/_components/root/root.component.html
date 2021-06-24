@@ -101,7 +101,7 @@
               [class.active]="app.MenuActiveItem === 'chargebacks'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'chargebacks'" class="marker"></span>
-        <mat-icon svgIcon="chargebacks"></mat-icon>
+        <mat-icon>reply_all</mat-icon>
         <span *ngIf="!app.collapsedMenu">Chargebacks</span>
       </button>
       <button (click)="navigation('/home/gateway/support', 'gateway', 'support')"

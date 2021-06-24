@@ -14,14 +14,14 @@ export class AppComponent {
   version = packageInfo.version;
 
   constructor(private matIconRegistry: MatIconRegistry, private domSanitizer: DomSanitizer, public app: AppService) {
-    this.matIconRegistry.addSvgIcon(
-      `add_eco`,
-      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/add_eco.svg')
-    );
-    this.matIconRegistry.addSvgIcon(
-      `chargebacks`,
-      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/Chargebacks.svg')
-    );
+    // this.matIconRegistry.addSvgIcon(
+    //   `add_eco`,
+    //   this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/add_eco.svg')
+    // );
+    // this.matIconRegistry.addSvgIcon(
+    //   `chargebacks`,
+    //   this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/Chargebacks.svg')
+    // );
     this.matIconRegistry.addSvgIcon(
       `show_table`,
       this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/show_table.svg')
