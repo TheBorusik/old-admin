@@ -3,6 +3,11 @@ import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 
+enum Command {
+  SettingsAddList = 'AdminArea.Settings.AddList'
+}
+
+
 export interface Merchant {
   Id: number;
   AdminId: number;
@@ -252,7 +257,6 @@ export interface File {
 @Injectable({
   providedIn: 'root'
 })
-
 export class AdminAreaService {
   public GATEWAY_TERMINALS_DATA: Terminal[] = [];
   public GATEWAY_FRAUD_DATA: Fraud[] = [];
@@ -761,6 +765,12 @@ export class AdminAreaService {
       });
     });
   }
+
+  createSettings = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.SendCommand(Command.SettingsAddList, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  )
 
   // Обновить существующую настройку
   updateSetting(UserSetting): Promise<AuthSetting> {
