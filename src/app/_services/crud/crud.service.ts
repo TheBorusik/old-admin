@@ -5,6 +5,7 @@ import {AppService} from '../app/app.service';
 export interface CrudModel {
   Name: string;
   Table: string;
+  ConfigTable: string;
   ServiceType: string;
   KeyName: string;
   KeyType: string;
@@ -21,7 +22,8 @@ export interface Property {
 }
 
 enum Command {
-  GenericCRUDAction = 'GenericCRUD.Action'
+  GenericCRUDAction = 'GenericCRUD.Action',
+  GenericCRUDUpdateConfigTable = 'GenericCRUD.UpdateConfigTable',
 }
 
 
@@ -86,6 +88,15 @@ export class CrudService {
       Data: {}
     })
       .then(result => resolve(result.Models))
+      .catch(error => reject(error))
+  );
+
+  updateConfigTable = (model: CrudModel, data: any): Promise<CrudModel[]> => new Promise<any>((resolve, reject) =>
+    this.ws.SendCommand(Command.GenericCRUDUpdateConfigTable, {
+      Model: model,
+      Data: data
+    })
+      .then(result => resolve(result))
       .catch(error => reject(error))
   );
 
