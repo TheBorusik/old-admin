@@ -50,6 +50,14 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">content_copy</mat-icon>
     </button>
+    <button *ngIf="crudModel?.ConfigTable!=null"
+            (click)="updateConfigTable()"
+            [disabled]="crudModel===null"
+            mat-button
+            matTooltip="Update {{crudModel?.ConfigTable}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">file_upload</mat-icon>
+    </button>
     <span class="delimiter"></span>
   </div>
   <div>

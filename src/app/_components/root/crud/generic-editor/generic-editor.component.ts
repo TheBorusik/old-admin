@@ -56,6 +56,14 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
     this.getModelData();
   }
 
+  updateConfigTable(): void {
+    this.crud.updateConfigTable(this.crudModel, this.dataSource.data)
+      .then(models => {
+        this.app.say('primary', `Конфиг адаптера для ${this.crudModel.Name} обновлен`, 100, null, null, 'OK');
+      })
+      .catch(e => console.log(e))
+  }
+
   getModelData(): void {
     this.message = `Getting ${this.crudModel.Name}...`;
     this.crud.getModelData(this.crudModel)
