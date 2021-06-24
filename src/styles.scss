@@ -268,6 +268,7 @@ $BroAdmin-dark: mat.define-dark-theme((
   .dialog {
     .mat-dialog-container {
       max-width: 95vw !important;
+      max-height: 95vh !important;
       padding: 0;
       border-radius: 0;
 
@@ -276,6 +277,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         font-size: 26px;
         font-weight: bold;
         line-height: 35px;
+        background: $background;
 
         .icon {
           height: 30px;
@@ -286,6 +288,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
       .form-action {
         @include FlexBox(row, space-between, center, wrap);
+        background: $background;
         margin: 10px 0;
 
         button {

@@ -7,7 +7,6 @@ enum Command {
   SettingsAddList = 'AdminArea.Settings.AddList'
 }
 
-
 export interface Merchant {
   Id: number;
   AdminId: number;
@@ -65,22 +64,6 @@ export interface AccountingType {
   Enabled: string;
   Description: string;
 }
-
-// export interface AccountOLD {
-//   Name: string;
-//   InstitutionId: number;
-//   AccountId: number;
-//   AccountAccessId: number;
-//   Acc: string;
-//   Account: string;
-//   AccountImg: string;
-//   RestAmount: number;
-//   ExecutiveAmount: number;
-//   Status: string;
-//   TypeAccount: string;
-//   FundIso: string;
-//   Enabled: boolean;
-// }
 
 export interface Account {
   AccountId: number;
@@ -304,74 +287,6 @@ export class AdminAreaService {
         }
       });
     });
-
-    // return new Promise<any>(resolve => {
-    //   const MerchantTree = [];
-    //   this.getMerchants().then(merchants => {
-    //     let count = merchants.length;
-    //     // let userCount = 0;
-    //     merchants.forEach(merchant => {
-    //       merchant['Type'] = 'Merchant';
-    //       merchant['Children'] = [
-    //         {
-    //           Name: 'Auth',
-    //           Type: 'Folder',
-    //           Children: []
-    //         },
-    //         {
-    //           Name: 'Operators',
-    //           Type: 'Folder',
-    //           Children: []
-    //         }
-    //       ];
-    //       this.getMerchantUsers(merchant.MercId).then(users => {
-    //         let userCount = users.length;
-    //         users.forEach(user => {
-    //           this.getUserSettings(user.AuthId).then(settings => {
-    //             user['Type'] = 'User';
-    //             user['Children'] = [];
-    //             settings.forEach(setting => {
-    //               setting['Type'] = 'Setting';
-    //               user['Children'].push(setting)
-    //             });
-    //             merchant['Children'][0].Children.push(user);
-    //             userCount--;
-    //           });
-    //         });
-    //         this.getMerchantOperators(merchant.MercId).then(operators => {
-    //           operators.forEach(operator => {
-    //             operator['Type'] = 'Operator';
-    //             merchant['Children'][1].Children.push(operator);
-    //           });
-    //           let interval = setInterval(() => {
-    //             // console.log('User - ', userCount);
-    //             if(userCount <= 0) {
-    //               clearInterval(interval);
-    //               MerchantTree.push(merchant);
-    //               count--;
-    //             }
-    //           }, 1000);
-    //         });
-    //       });
-    //       let interval = setInterval(() => {
-    //         // console.log(count);
-    //         if(count <= 0) {
-    //           clearInterval(interval);
-    //           MerchantTree.sort((a, b) => {
-    //             if (a.MercId > b.MercId) {
-    //               return 1;
-    //             }
-    //             if (a.MercId < b.MercId) {
-    //               return -1;
-    //             }
-    //           });
-    //           resolve(MerchantTree);
-    //         }
-    //       }, 1000);
-    //     });
-    //   });
-    //
-    // });
   }
 
   // Получить список мерчантов
