@@ -117,6 +117,14 @@
                 admin_panel_settings
               </mat-icon>
             </button>
+            <button (click)="$event.stopPropagation(); resetOperatorPassword(element)"
+                    mat-icon-button
+                    matTooltip="Reset Password" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #dc3545!important">
+              <mat-icon>
+                password
+              </mat-icon>
+            </button>
             <section style="margin: 10px;">
               <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="userChangeActivity(element)"
                                 [(ngModel)]="element['Enabled']"

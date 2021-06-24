@@ -14,7 +14,7 @@
   </div>
   <div [style]="'border: 3px solid ' + wfm.Stage['WebData']['Color']" style="width: calc(100% - 6px);
             height: 100%">
-    <label>
+    <label style="width: 100%">
       <input (ngModelChange)="wfm.changeStageName($event, wfm.StageConfigure)"
              [(ngModel)]="stageName"
              [disabled]="wfm.ProcessConfigure.Locked"

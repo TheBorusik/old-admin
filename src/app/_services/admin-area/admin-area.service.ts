@@ -917,7 +917,7 @@ export class AdminAreaService {
   // // Получить список пользователей личного кабинета
   getSystemOperators(): Promise<Operator[]> {
     return new Promise<Operator[]>((resolve, reject) => {
-      this.ws.Command('SupportOperatorsGetAll', 'Supports.SupportOperators.GetAll', {}).then(result => {
+      this.ws.Command('GetSystemOperators', 'System.Operators.GetAll', {}).then(result => {
         resolve(result.SupportOperators);
       }).catch(error => {
         reject(error);
@@ -927,7 +927,7 @@ export class AdminAreaService {
 
   createSystemOperators(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.ws.Command('SupportOperatorsGetAll', 'Supports.SupportOperators.Add', SystemOperator).then(result => {
+      this.ws.Command('AddSystemOperators', 'System.Operators.Add', SystemOperator).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);

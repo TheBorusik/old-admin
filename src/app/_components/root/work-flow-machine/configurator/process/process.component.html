@@ -195,6 +195,7 @@
                   *ngFor="let arrow of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Arrows'])"
                   [matMenuTriggerFor]="returnLine"
                   mat-menu-item>{{arrow}}
+                  mat-menu-item>{{arrow}}
                   <mat-menu #returnLine="matMenu">
                     <button [matMenuTriggerFor]="lineOut" mat-menu-item>Start Position</button>
                     <button [matMenuTriggerFor]="lineIn" mat-menu-item>End Position</button>

@@ -38,15 +38,9 @@ export class UsersComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-//
   getUsers() {
     this.message = 'Getting Users...';
     this.admin.getSystemOperators().then(resolve => {
-      // resolve.forEach(user => {
-      //   user.Created = new Date(user.Created).toLocaleString();
-      //   user.Updated = new Date(user.Updated).toLocaleString();
-      //   user.AdditionalData = JSON.stringify(user.AdditionalData, null, 2);
-      // });
       this.admin.SYSTEM_USERS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
       this.sort.direction = 'asc';
@@ -242,6 +236,20 @@ export class UsersComponent implements OnInit, AfterViewInit {
       }).catch(reject => {
         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
       });
+    });
+  }
+
+  resetOperatorPassword(Operator: Operator) {
+    const dialog = this.app.dialogue('SubmitWarn', 'password',
+      'Reset password to System User ' + Operator.AuthId + ' (' + Operator.Name + ') ?', null, null, {Submit: 'Reset password'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.resetOperatorPassword(Operator.AuthId).then(result => {
+          this.app.say('accent', 'Password reset ' + result);
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
     });
   }
 

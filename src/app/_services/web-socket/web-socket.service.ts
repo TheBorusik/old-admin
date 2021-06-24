@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {WebSocketSubject, WebSocketSubjectConfig} from 'rxjs/internal-compatibility';
+import {WebSocketSubject, WebSocketSubjectConfig} from 'rxjs/webSocket';
 import {distinctUntilChanged, share, takeWhile} from 'rxjs/operators';
 import {interval, Observable, Observer, Subject, SubscriptionLike} from 'rxjs';
 import {AppService} from '../app/app.service';

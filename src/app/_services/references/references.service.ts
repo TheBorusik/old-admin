@@ -1,11 +1,25 @@
 import {Injectable} from '@angular/core';
 import {AdapterInfoService} from '../adapter-info/adapter-info.service';
-import {Request, WebSocketService} from '../web-socket/web-socket.service';
+import {WebSocketService} from '../web-socket/web-socket.service';
 
 export interface Type {
   Id: number,
   Name: string,
   Description: string
+}
+
+export interface Gate {
+  Id: number;
+  Name: string;
+  FullName: string;
+  Description: string;
+  Logo: string;
+  AcquiringSystems: string;
+  PayoutSystems: string;
+  TargetTerms: string;
+  ProhibitedTerms: string;
+  AmountInMinorUnits: boolean;
+  AspEnabled: boolean;
 }
 
 export interface Currency {
@@ -25,6 +39,17 @@ export interface Processor {
   Scheme: any
 }
 
+enum Command {
+  GetFeeTypes = 'References.FeeTypes.GetAll',
+  GetOperTypes = 'References.OperTypes.GetAll',
+  GetChannelType = 'References.ChannelTypes.GetAll',
+  GetGateType = 'References.GateTypes.GetAll',
+  UpdateGateTypes = 'References.GateTypes.Update',
+  GetPaymentSystemType = 'References.PaymentSystemTypes.GetAll',
+  GetRateProcessor = 'References.RateProcessorTypes.GetAll',
+  GetCurrencies = 'References.CurrencyTypes.GetAvailable',
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -41,156 +66,83 @@ export class ReferencesService {
 
   // Получить список типов комиссий
   getFeeType(): Promise<Type[]> {
-    const GetFeeType = new Request();
-    GetFeeType.Payload.Payload = {};
-    GetFeeType.CorrelationId = 'GetFeeType_' + ((Math.random() * (999)).toString());
-    GetFeeType.Payload.Type = 'References.FeeTypes.GetAll';
-    this.ws.sendMessage(GetFeeType, true);
     return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetFeeType.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Views);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(null);
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('GetFeeTypes', Command.GetFeeTypes,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Получить список типов операций
   getOperationType(): Promise<Type[]> {
-    const GetOperType = new Request();
-    GetOperType.Payload.Payload = {};
-    GetOperType.CorrelationId = 'GetOperType_' + ((Math.random() * (999)).toString());
-    GetOperType.Payload.Type = 'References.OperTypes.GetAll';
-    this.ws.sendMessage(GetOperType, true);
     return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetOperType.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Views);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(null);
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('GetOperTypes', Command.GetOperTypes,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Получить список типов каналов
   getChannelType(): Promise<Type[]> {
-    const GetChannelType = new Request();
-    GetChannelType.Payload.Payload = {};
-    GetChannelType.CorrelationId = 'GetChannelType_' + ((Math.random() * (999)).toString());
-    GetChannelType.Payload.Type = 'References.ChannelTypes.GetAll';
-    this.ws.sendMessage(GetChannelType, true);
     return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetChannelType.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Views);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(null);
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('GetChannelType', Command.GetChannelType,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Получить список шлюзов
-  getGateType(): Promise<Type[]> {
-    const GetGateType = new Request();
-    GetGateType.Payload.Payload = {};
-    GetGateType.CorrelationId = 'GetGateType_' + ((Math.random() * (999)).toString());
-    GetGateType.Payload.Type = 'References.GateTypes.GetAll';
-    this.ws.sendMessage(GetGateType, true);
-    return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetGateType.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Views);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(null);
-          }
-          sub.unsubscribe();
-        }
+  getGateType(): Promise<Gate[]> {
+    return new Promise<Gate[]>((resolve, reject) => {
+      this.ws.Command('GetGateType', Command.GetGateType,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Изменить параметры шлюза
+  updateGateType(Gate: Gate) {
+    return new Promise<Gate[]>((resolve, reject) => {
+      this.ws.Command('GetGateType', Command.UpdateGateTypes, Gate).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Получить список платежных систем
   getPaymentSystemType(): Promise<Type[]> {
-    const GetPaymentSystemType = new Request();
-    GetPaymentSystemType.Payload.Payload = {};
-    GetPaymentSystemType.CorrelationId = 'GetPaymentSystemType_' + ((Math.random() * (999)).toString());
-    GetPaymentSystemType.Payload.Type = 'References.PaymentSystemTypes.GetAll';
-    this.ws.sendMessage(GetPaymentSystemType, true);
     return new Promise<Type[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetPaymentSystemType.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Views);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(null);
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('GetPaymentSystemType', Command.GetPaymentSystemType,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Получить список процессоров
   getProcessors(): Promise<Processor[]> {
-    const GetRateProcessor = new Request();
-    GetRateProcessor.Payload.Payload = {};
-    GetRateProcessor.CorrelationId = 'GetRateProcessor_' + ((Math.random() * (999)).toString());
-    GetRateProcessor.Payload.Type = 'References.RateProcessorTypes.GetAll';
-    this.ws.sendMessage(GetRateProcessor, true);
     return new Promise<Processor[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetRateProcessor.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Views);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(null);
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('GetRateProcessor', Command.GetRateProcessor,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
@@ -198,7 +150,7 @@ export class ReferencesService {
   // Получить список доступных валют
   getCurrencies(): Promise<Currency[]> {
     return new Promise<Currency[]>((resolve, reject) => {
-      this.ws.Command('GetCurrencies', 'References.CurrencyTypes.GetAvailable',
+      this.ws.Command('GetCurrencies', Command.GetCurrencies,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
