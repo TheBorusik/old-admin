@@ -14,6 +14,7 @@ import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
 import {ReferenceModel} from '../../_services/courses/courses.service';
 import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
+import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -42,6 +43,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   message?: string;
   additional?: any;
 
+  file: SafeResourceUrl;
+
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
   ExportProcesses: FormGroup;
@@ -53,6 +56,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Account: FormGroup;
   Settings: FormGroup;
   Rate: FormGroup;
+  GateType: FormGroup;
   User: FormGroup;
   Operator: FormGroup;
   SystemOperator: FormGroup;
@@ -127,7 +131,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   baseSection: Section[];
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
-              private auth: AuthAdapterService, public app: AppService, public wfm: WfmService) {
+              private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, private sanitizer: DomSanitizer) {
   }
 
   ngOnInit(): void {
@@ -272,6 +276,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           FixSum: [''],
           MaxSum: [''],
           MinSum: ['']
+        });
+        break;
+      }
+      case 'Gate': {
+        this.GateType = this.formBuilder.group({
+          FullName: ['', Validators.required],
+          Description: ['', Validators.required],
+          AcquiringSystems: [''],
+          PayoutSystems: [''],
+          TargetTerms: [''],
+          ProhibitedTerms: [''],
+          Logo: ['']
         });
         break;
       }
@@ -426,6 +442,17 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     document.body.removeChild(el);
   }
 
+  addFile(event) {
+    if (event.target.files.length > 0) {
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        this.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
+      };
+    }
+  }
+
   submit() {
     switch (this.type) {
       case 'InputRequest': {
@@ -494,6 +521,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Rate': {
         if (!this.Rate.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Gate': {
+        if (!this.GateType.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

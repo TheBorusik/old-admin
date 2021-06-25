@@ -256,11 +256,10 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   userChangeActivity(Operator: Operator) {
     const enabled = Operator.Enabled;
-    this.admin.operatorChangeActivity(Operator.AuthId).then(resolve => {
+    this.admin.systemOperatorChangeActivity(Operator.AuthId).then(resolve => {
       Operator.Enabled = resolve.Enabled;
-    }).catch(reject => {
+    }).catch(() => {
       Operator.Enabled = enabled;
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
