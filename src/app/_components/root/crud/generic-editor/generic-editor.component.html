@@ -71,8 +71,9 @@
               {{element[crudModel?.KeyName]}}
             </td>
           </ng-container>
+
           <!-- PROPS -->
-          <ng-container *ngFor="let property of getProperties()">
+          <ng-container *ngFor="let property of properties">
             <ng-container [ngSwitch]="property.Type">
 
               <ng-container *ngSwitchCase="'JObject'" matColumnDef="{{property.Name}}">

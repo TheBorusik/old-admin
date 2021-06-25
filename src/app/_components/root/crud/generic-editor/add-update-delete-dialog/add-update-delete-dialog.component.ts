@@ -2,7 +2,7 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {CrudModel, CrudService, Property} from '../../../../../_services/crud/crud.service';
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
-import {sortProperties} from '../helpers';
+import {getCRUDProperties, sortProperties} from '../helpers';
 import {JsonEditorDialogComponent, JsonEditorDialogData} from './json-editor-dialog/json-editor-dialog.component';
 
 export interface DialogData {
@@ -18,6 +18,7 @@ export interface DialogData {
 })
 export class AddUpdateDeleteDialogComponent implements OnInit {
   pending: boolean;
+  properties: Property[]
 
   constructor(
     public dialogRef: MatDialogRef<AddUpdateDeleteDialogComponent>,
@@ -26,6 +27,7 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
     public crud: CrudService,
     @Inject(MAT_DIALOG_DATA) public data: DialogData) {
     this.pending = false;
+    this.properties = sortProperties(getCRUDProperties(data.crudModel))
   }
 
   ngOnInit(): void {
@@ -124,7 +126,6 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
   }
 
   getColumnSpan = (name: string): number => this.getValue(name)?.length > 50 ? 2 : 1;
-  getProperties = () => sortProperties(this.data.crudModel.Properties);
   getModel = () => this.data.crudModel;
   getModelData = () => this.data.crudModelData;
   setModelData = (value: any) => this.data.crudModelData = value;

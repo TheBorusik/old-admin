@@ -23,7 +23,7 @@
         <input [(ngModel)]="data.crudModelData[data.crudModel.KeyName]" matInput type="number">
       </mat-form-field>
 
-      <ng-container *ngFor="let property of getProperties()">
+      <ng-container *ngFor="let property of properties">
         <ng-container [ngSwitch]="property.Type">
 
           <mat-form-field *ngSwitchCase="'int'" floatLabel="always">
@@ -44,6 +44,26 @@
           <mat-form-field *ngSwitchCase="'long?'" floatLabel="always">
             <mat-label>{{property.Name}}</mat-label>
             <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number">
+          </mat-form-field>
+
+          <mat-form-field *ngSwitchCase="'decimal'" floatLabel="always">
+            <mat-label>{{property.Name}}</mat-label>
+            <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number" step="0.01">
+          </mat-form-field>
+
+          <mat-form-field *ngSwitchCase="'decimal?'" floatLabel="always">
+            <mat-label>{{property.Name}}</mat-label>
+            <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number" step="0.01">
+          </mat-form-field>
+
+          <mat-form-field *ngSwitchCase="'double'" floatLabel="always">
+            <mat-label>{{property.Name}}</mat-label>
+            <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number" step="0.01">
+          </mat-form-field>
+
+          <mat-form-field *ngSwitchCase="'double?'" floatLabel="always">
+            <mat-label>{{property.Name}}</mat-label>
+            <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number" step="0.01">
           </mat-form-field>
 
           <mat-form-field *ngSwitchCase="'string'" floatLabel="always"
