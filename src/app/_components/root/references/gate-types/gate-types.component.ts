@@ -60,7 +60,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
 
   updateGateType(Gate: Gate) {
     const dialog = this.app.dialogue('Gate', 'border_color',
-      'Edit Gate ' + Gate.Id, null, null, {
+      'Edit ' + Gate.Name, null, null, {
         edit: true,
         Submit: 'Save'
       });
