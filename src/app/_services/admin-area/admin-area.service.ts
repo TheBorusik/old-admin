@@ -4,7 +4,9 @@ import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 
 enum Command {
-  SettingsAddList = 'AdminArea.Settings.AddList'
+  SettingsAddList = 'AdminArea.Settings.AddList',
+  SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
+
 }
 
 export interface Merchant {
@@ -685,7 +687,7 @@ export class AdminAreaService {
     this.ws.SendCommand(Command.SettingsAddList, data)
       .then(result => resolve(result))
       .catch(error => reject(error))
-  )
+  );
 
   // Обновить существующую настройку
   updateSetting(UserSetting): Promise<AuthSetting> {
@@ -850,6 +852,7 @@ export class AdminAreaService {
     });
   }
 
+  // Создать системного пользователя
   createSystemOperators(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
       this.ws.Command('AddSystemOperators', 'System.Operators.Add', SystemOperator).then(result => {
@@ -857,6 +860,15 @@ export class AdminAreaService {
       }).catch(error => {
         reject(error);
       });
+    });
+  }
+
+  // System.Operators.ChangeActivity
+  systemOperatorChangeActivity(AuthId: number): Promise<Operator> {
+    return new Promise<Operator>((resolve, reject) => {
+      this.ws.Command('SystemOperatorsChangeActivity', Command.SystemOperatorsChangeActivity, {AuthId})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
     });
   }
 

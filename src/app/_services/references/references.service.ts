@@ -13,7 +13,7 @@ export interface Gate {
   Name: string;
   FullName: string;
   Description: string;
-  Logo: string;
+  Logo: any;
   AcquiringSystems: string;
   PayoutSystems: string;
   TargetTerms: string;
@@ -113,10 +113,10 @@ export class ReferencesService {
   }
 
   // Изменить параметры шлюза
-  updateGateType(Gate: Gate) {
-    return new Promise<Gate[]>((resolve, reject) => {
+  updateGateType(Gate: Gate): Promise<Gate> {
+    return new Promise<Gate>((resolve, reject) => {
       this.ws.Command('GetGateType', Command.UpdateGateTypes, Gate).then(result => {
-        resolve(result.Views);
+        resolve(result);
       }).catch(error => {
         reject(error);
       });

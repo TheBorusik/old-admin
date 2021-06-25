@@ -3,6 +3,7 @@ import {Gate, ReferencesService, Type} from '../../../../_services/references/re
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
+import {DomSanitizer} from '@angular/platform-browser';
 
 @Component({
   selector: 'app-gate-types',
@@ -10,13 +11,13 @@ import {MatTableDataSource} from '@angular/material/table';
   styleUrls: ['./gate-types.component.scss']
 })
 export class GateTypesComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Name', 'Description', 'Action'];
+  displayedColumns: string[] = ['Id', 'Name', 'Logo', 'FullName', 'Description', 'AcquiringSystems', 'PayoutSystems', 'TargetTerms', 'ProhibitedTerms', 'AmountInMinorUnits', 'AspEnabled', 'Action'];
   dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
 
-  constructor(public app: AppService, public references: ReferencesService) {
+  constructor(public app: AppService, public references: ReferencesService, private sanitizer: DomSanitizer) {
     this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'gate-type';
   }
@@ -40,6 +41,9 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
   getGateType() {
     this.message = 'Getting Gate Type...';
     this.references.getGateType().then(resolve => {
+      resolve.forEach(item => {
+        item.Logo = item.Logo ? this.sanitizer.bypassSecurityTrustUrl(item.Logo) : null;
+      });
       this.references.GATE_TYPE_DATA = resolve;
       this.dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
       this.sort.direction = 'asc';
@@ -56,36 +60,33 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
 
   updateGateType(Gate: Gate) {
     const dialog = this.app.dialogue('Gate', 'border_color',
-      'Edit Gate', null, null, {
-        edit: false,
-        width: '40%',
+      'Edit ' + Gate.Name, null, null, {
+        edit: true,
         Submit: 'Save'
       });
     dialog.afterOpened().subscribe(() => {
-      dialog.componentInstance.Gate.get('Name').setValue(Gate.Name);
-      // dialog.componentInstance.Operator.get('Surname').setValue(Gate.Surname);
-      // dialog.componentInstance.Operator.get('Phone').setValue(Gate.Phone);
-      // dialog.componentInstance.Operator.get('Email').setValue(Gate.Email);
-      // dialog.componentInstance.Operator.get('Email').disable();
-      // dialog.componentInstance.Operator.get('AuthId').setValue(Gate.AuthId);
-      // dialog.componentInstance.Operator.get('AuthId').disable();
-      // dialog.componentInstance.Operator.get('MercId').setValue(Gate.MercId);
-      // dialog.componentInstance.Operator.get('MercId').disable();
-      // dialog.componentInstance.AdditionalData = JSON.stringify(Gate.AdditionalData, null, 2);
+      dialog.componentInstance.GateType.get('FullName').setValue(Gate.FullName);
+      dialog.componentInstance.GateType.get('Description').setValue(Gate.Description);
+      dialog.componentInstance.GateType.get('AcquiringSystems').setValue(Gate.AcquiringSystems);
+      dialog.componentInstance.GateType.get('PayoutSystems').setValue(Gate.PayoutSystems);
+      dialog.componentInstance.GateType.get('TargetTerms').setValue(Gate.TargetTerms);
+      dialog.componentInstance.GateType.get('ProhibitedTerms').setValue(Gate.ProhibitedTerms);
+      dialog.componentInstance.file = Gate.Logo;
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const updateGate = {
           Id: Gate.Id,
-
-          // Name: dialog.componentInstance.Operator.get('Name').value,
-          // Phone: dialog.componentInstance.Operator.get('Phone').value,
-          // Email: dialog.componentInstance.Operator.get('Email').value,
-          // Surname: dialog.componentInstance.Operator.get('Surname').value,
-          // MercId: dialog.componentInstance.Operator.get('MercId').value,
-          // AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData),
+          FullName: dialog.componentInstance.GateType.get('FullName').value,
+          Description: dialog.componentInstance.GateType.get('Description').value,
+          AcquiringSystems: dialog.componentInstance.GateType.get('AcquiringSystems').value,
+          PayoutSystems: dialog.componentInstance.GateType.get('PayoutSystems').value,
+          TargetTerms: dialog.componentInstance.GateType.get('TargetTerms').value,
+          ProhibitedTerms: dialog.componentInstance.GateType.get('ProhibitedTerms').value,
+          Logo: dialog.componentInstance.file ? dialog.componentInstance.file['changingThisBreaksApplicationSecurity'] : null,
         } as Gate;
         this.references.updateGateType(updateGate).then(resolve => {
+          resolve.Logo = resolve.Logo ? this.sanitizer.bypassSecurityTrustUrl(resolve.Logo) : null;
           Object.assign(Gate, resolve);
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');

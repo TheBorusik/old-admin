@@ -6,7 +6,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>{{subtitle}}</mat-label>
-    <label for="InputRequest"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
@@ -38,7 +37,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>{{additional['InputOne']}}</mat-label>
-    <label for="InputOne"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
@@ -56,7 +54,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>{{additional['InputTow']}}</mat-label>
-    <label for="InputTow"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
@@ -80,6 +77,65 @@
     </button>
   </div>
 </form>
+
+<form *ngIf="type === 'SubmitWarn'" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = true;" [mat-dialog-close]="true" class="warn-button"
+            mat-button>{{additional['Submit']}}</button>
+  </div>
+</form>
+
+<div *ngIf="type === 'CodeMirror'" class="code-container">
+  <span class="code-title">
+    {{title}}
+    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+    {{subtitle}}
+    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+  </span>
+  <div class="code-mirror">
+    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
+                       [options]="monacoOption"
+                       style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="script-action">
+    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Close</button>
+  </div>
+</div>
+
+<div *ngIf="type === 'EditCodeMirror'" class="code-container">
+  <span class="code-title">
+      <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
+    {{title}}
+    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+    {{subtitle}}
+    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+  </span>
+  <div class="code-mirror">
+    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="script-action">
+    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = true;" [mat-dialog-close]="true" color="warn" mat-button
+            style="color: red">{{additional['Submit']}}
+      <mat-icon>send</mat-icon>
+    </button>
+  </div>
+</div>
+
 
 <form *ngIf="type === 'Balance'" [formGroup]="Balance" class="form">
   <h2 class="form-title">
@@ -207,7 +263,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Course Type</mat-label>
-    <label for="CourseType"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
@@ -239,6 +294,7 @@
     </button>
   </div>
 </form>
+
 
 <form *ngIf="type === 'WfmRelease'" [formGroup]="WfmRelease" class="form">
   <h2 class="form-title">
@@ -293,19 +349,6 @@
   </div>
 </form>
 
-<form *ngIf="type === 'SubmitWarn'" class="form">
-  <h2 class="form-title">
-    <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
-    {{title}}
-  </h2>
-  <div class="form-action">
-    <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="Submit = true;" [mat-dialog-close]="true" class="warn-button"
-            mat-button>{{additional['Submit']}}</button>
-  </div>
-</form>
-
 <form *ngIf="type === 'Merchant'" [formGroup]="Merchant" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -314,7 +357,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Name</mat-label>
-    <label for="Name"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
@@ -333,7 +375,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Phone</mat-label>
-      <label for="Phone"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -351,7 +392,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Email</mat-label>
-      <label for="Email"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -371,7 +411,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Company</mat-label>
-      <label for="Company"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -389,7 +428,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Company Eng</mat-label>
-      <label for="CompanyEng"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -409,7 +447,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Agreement Number</mat-label>
-      <label for="AgreementNumber"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -427,7 +464,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Agreement Date</mat-label>
-      <label for="AgreementDate"></label>
       <input [matDatepicker]="picker" formControlName="AgreementDate" id="AgreementDate" matInput>
       <mat-datepicker-toggle [for]="picker" matSuffix></mat-datepicker-toggle>
       <mat-datepicker #picker></mat-datepicker>
@@ -437,7 +473,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>INN</mat-label>
-      <label for="INN"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -455,7 +490,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>OKPP</mat-label>
-      <label for="OKPP"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -473,7 +507,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>OGRN</mat-label>
-      <label for="OGRN"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -492,7 +525,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>License</mat-label>
-    <label for="License"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
@@ -511,7 +543,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Director Name</mat-label>
-      <label for="DirectorName"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -529,7 +560,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Director Surname</mat-label>
-      <label for="DirectorSurname"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -563,7 +593,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Name</mat-label>
-      <label for="TerminalName"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -666,7 +695,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Name</mat-label>
-      <label for="FraudName"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -684,7 +712,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Description</mat-label>
-      <label for="FraudDescription"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -741,7 +768,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Name</mat-label>
-      <label for="AccountName"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -875,7 +901,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Name</mat-label>
-    <label for="UserName"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
@@ -894,7 +919,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Failed Url</mat-label>
-      <label for="FailedUrl"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -912,7 +936,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Success Url</mat-label>
-      <label for="SuccessUrl"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -932,7 +955,6 @@
     <mat-form-field (click)="validation()" *ngIf="User.get('AuthId').value" appearance="standard" class="field"
                     color="accent">
       <mat-label>Auth ID</mat-label>
-      <label for="AuthId"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -950,7 +972,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Merchant ID</mat-label>
-      <label for="UserMercId"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -1008,7 +1029,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Name</mat-label>
-      <label for="OperatorName"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -1026,7 +1046,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Surname</mat-label>
-      <label for="OperatorSurname"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -1046,14 +1065,14 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Phone</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               autocomplete="Phone"
-               formControlName="Phone"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Phone"
+             formControlName="Phone"
+             matInput>
+
       <mat-error *ngIf="Operator.get('Phone').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1064,14 +1083,14 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Email</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               autocomplete="Email"
-               formControlName="Email"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Email"
+             formControlName="Email"
+             matInput>
+
       <mat-error *ngIf="Operator.get('Email').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1084,14 +1103,14 @@
     <mat-form-field (click)="validation()" *ngIf="Operator.get('AuthId').value" appearance="standard" class="field"
                     color="accent">
       <mat-label>Auth ID</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               autocomplete="AuthId"
-               formControlName="AuthId"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="AuthId"
+             formControlName="AuthId"
+             matInput>
+
       <mat-error *ngIf="Operator.get('AuthId').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1102,7 +1121,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Merchant ID</mat-label>
-      <label for="OperatorMercId"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -1156,7 +1174,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Name</mat-label>
-      <label for="SystemOperatorName"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -1174,14 +1191,14 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Email</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               autocomplete="off"
-               formControlName="Email"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="off"
+             formControlName="Email"
+             matInput>
+
       <mat-error *ngIf="SystemOperator.get('Email').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1194,14 +1211,14 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Phone</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               autocomplete="off"
-               formControlName="Phone"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="off"
+             formControlName="Phone"
+             matInput>
+
       <mat-error *ngIf="SystemOperator.get('Phone').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1212,7 +1229,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Password</mat-label>
-      <label for="OperatorPassword"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -1255,7 +1271,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Name</mat-label>
-      <label for="SettingName"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -1273,7 +1288,6 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Auth ID</mat-label>
-      <label for="SettingAuthId"></label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -1394,13 +1408,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Rate</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="Rate"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="Rate"
+             matInput>
+
       <mat-error *ngIf="Settings.get('Rate').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1411,13 +1425,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Fix Rate</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="FixRate"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="FixRate"
+             matInput>
+
       <mat-error *ngIf="Settings.get('FixRate').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1430,13 +1444,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Fix Sum</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="FixSum"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="FixSum"
+             matInput>
+
       <mat-error *ngIf="Settings.get('FixSum').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1447,13 +1461,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Min Sum</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="MinSum"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="MinSum"
+             matInput>
+
       <mat-error *ngIf="Settings.get('MinSum').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1464,13 +1478,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Max Sum</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="MaxSum"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="MaxSum"
+             matInput>
+
       <mat-error *ngIf="Settings.get('MaxSum').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1510,13 +1524,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Rate</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="Rate"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="Rate"
+             matInput>
+
       <mat-error *ngIf="Rate.get('Rate').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1527,13 +1541,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Fix Rate</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="FixRate"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="FixRate"
+             matInput>
+
       <mat-error *ngIf="Rate.get('FixRate').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1546,13 +1560,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Fix Sum</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="FixSum"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="FixSum"
+             matInput>
+
       <mat-error *ngIf="Rate.get('FixSum').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1563,13 +1577,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Min Sum</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="MinSum"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="MinSum"
+             matInput>
+
       <mat-error *ngIf="Rate.get('MinSum').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1580,13 +1594,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Max Sum</mat-label>
-      <label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
-               formControlName="MaxSum"
-               matInput>
-      </label>
+
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="MaxSum"
+             matInput>
+
       <mat-error *ngIf="Rate.get('MaxSum').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1604,6 +1618,141 @@
   </div>
 </form>
 
+<form *ngIf="type === 'Gate'" [formGroup]="GateType" class="form" style="height: calc(100% - 20px);">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Full Name</mat-label>
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           formControlName="FullName"
+           matInput>
+    <mat-error *ngIf="GateType.get('FullName').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="GateType.get('FullName').hasError('invalid')">
+      {{GateType.get('FullName').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Description</mat-label>
+
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           formControlName="Description"
+           matInput>
+
+    <mat-error *ngIf="GateType.get('Description').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="GateType.get('Description').hasError('invalid')">
+      {{GateType.get('Description').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Acquiring Systems</mat-label>
+
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           formControlName="AcquiringSystems"
+           matInput>
+
+    <mat-error *ngIf="GateType.get('AcquiringSystems').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="GateType.get('AcquiringSystems').hasError('invalid')">
+      {{GateType.get('AcquiringSystems').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Payout Systems</mat-label>
+
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           formControlName="PayoutSystems"
+           matInput>
+
+    <mat-error *ngIf="GateType.get('PayoutSystems').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="GateType.get('PayoutSystems').hasError('invalid')">
+      {{GateType.get('PayoutSystems').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Target Terms</mat-label>
+
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           formControlName="TargetTerms"
+           matInput>
+
+    <mat-error *ngIf="GateType.get('TargetTerms').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="GateType.get('TargetTerms').hasError('invalid')">
+      {{GateType.get('TargetTerms').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>ProhibitedTerms</mat-label>
+
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           formControlName="ProhibitedTerms"
+           matInput>
+
+    <mat-error *ngIf="GateType.get('ProhibitedTerms').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="GateType.get('ProhibitedTerms').hasError('invalid')">
+      {{GateType.get('ProhibitedTerms').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field class="field">
+    <mat-label>Logo</mat-label>
+    <input hidden matInput value=" ">
+    <button (click)="file = null" *ngIf="file" aria-label="Clear"
+            mat-icon-button matSuffix>
+      <mat-icon>close</mat-icon>
+    </button>
+    <button (click)="fileInput.click()" color="primary" mat-icon-button>
+      <mat-icon svgIcon="attach_file"></mat-icon>
+    </button>
+    <input #fileInput (change)="addFile($event)" hidden id="file" type="file" accept="image/*">
+    <img *ngIf="file" style="max-height: 38px; max-width: 100px" [src]="file" alt="Logo">
+  </mat-form-field>
+
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <form *ngIf="type === 'Permission'" [formGroup]="Permission" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -1612,7 +1761,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Name</mat-label>
-    <label for="PermissionName"></label>
     <input autocapitalize="off"
            autocomplete="PermissionName"
            formControlName="Name"
@@ -1628,7 +1776,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Description</mat-label>
-    <label for="PermissionDescription"></label>
     <input autocapitalize="off"
            autocomplete="PermissionDescription"
            formControlName="Description"
@@ -1680,7 +1827,6 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Name</mat-label>
-    <label for="AdapterType"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
@@ -1861,9 +2007,8 @@
     {{title}}
   </h2>
   <mat-form-field appearance="fill" class="field" color="accent"
-                  style="width: 100%; position: sticky; top: 35px; z-index: 1">
+                  style="width: 100%; position: sticky; top: 35px; z-index: 1; background: #424242">
     <mat-label>Search</mat-label>
-    <label for="searchPermission"></label>
     <mat-icon matPrefix>search</mat-icon>
     <input (keyup)="applyFilter($event, 'permission')"
            [disabled]="permissionDataSource.data.length <= 0"
@@ -2437,47 +2582,4 @@
   </div>
 </div>
 
-<div *ngIf="type === 'CodeMirror'" class="code-container">
-  <span class="code-title">
-    {{title}}
-    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-    {{subtitle}}
-    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-  </span>
-  <div class="code-mirror">
-    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
-                       [options]="monacoOption"
-                       style="height: 100%; width: 100%">
-    </ngx-monaco-editor>
-  </div>
-  <div class="script-action">
-    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
-    <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Close</button>
-  </div>
-</div>
 
-<div *ngIf="type === 'EditCodeMirror'" class="code-container">
-  <span class="code-title">
-      <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
-    {{title}}
-    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-    {{subtitle}}
-    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-  </span>
-  <div class="code-mirror">
-    <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
-                       [ngModelOptions]="{standalone: true}"
-                       [options]="monacoOption" style="height: 100%; width: 100%">
-    </ngx-monaco-editor>
-  </div>
-  <div class="script-action">
-    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
-    <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
-    <button (click)="Submit = true;" [mat-dialog-close]="true" color="warn" mat-button
-            style="color: red">{{additional['Submit']}}
-      <mat-icon>send</mat-icon>
-    </button>
-  </div>
-</div>
