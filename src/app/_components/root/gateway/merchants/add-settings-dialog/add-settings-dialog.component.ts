@@ -69,7 +69,7 @@ export class AddSettingsDialogComponent implements OnInit {
   onChipRemove(value: any, control: string) {
     const list = this.Settings.get(control).value;
     this.removeFirst(list, value);
-    this.Settings.setValue({...this.Settings.value, [control]: list});
+    this.Settings.controls[control].setValue(list);
   }
 
   onSubmit(): void {

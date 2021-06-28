@@ -10,7 +10,7 @@
       <mat-select multiple formControlName="{{control}}">
         <mat-select-trigger>
           <mat-chip-list>
-            <mat-chip *ngFor="let value of Settings.get(control)?.value"
+            <mat-chip *ngFor="let value of Settings.controls[control].value"
                       [removable]="true" (removed)="onChipRemove(value,control)">
               {{ prop ? value[prop] : value }}
               <mat-icon matChipRemove>cancel</mat-icon>
