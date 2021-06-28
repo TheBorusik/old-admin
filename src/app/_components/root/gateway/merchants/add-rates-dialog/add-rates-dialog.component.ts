@@ -80,11 +80,10 @@ export class AddRatesDialogComponent implements OnInit {
         let paymentSystems = [...new Set(this.data.Settings.map(x => x.Mps))];
         let operationTypes = [...new Set(this.data.Settings.map(x => x.OperType))];
         let channelTypes = [...new Set(this.data.Settings.map(x => x.Channel))];
-
-        let terminalAccesses = relatedData.TerminalAccesses.reduce((arr, e) => {
-          arr.push(Object.assign({}, e, this.data.Settings.find(a => a.TerminalAccessId == e.TerminalAccessId)))
+        let terminalAccesses = [...new Set(this.data.Settings.reduce((arr, setting) => {
+          arr.push(relatedData.TerminalAccesses.find(t => t.TerminalAccessId == setting.TerminalAccessId))
           return arr;
-        }, [])
+        }, []))];
 
         this.RelatedData = {
           FeeTypes: feeTypes,
