@@ -22,7 +22,7 @@
   </mat-form-field>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>Confirm
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -71,7 +71,7 @@
   <div class="form-action">
     <span style="opacity: 0.5;">{{subtitle}}</span>
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>Confirm
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -85,7 +85,7 @@
   </h2>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="Submit = true;" [mat-dialog-close]="true" class="warn-button"
             mat-button>{{additional['Submit']}}</button>
   </div>
@@ -128,7 +128,7 @@
   <div class="script-action">
     <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="Submit = true;" [mat-dialog-close]="true" color="warn" mat-button
             style="color: red">{{additional['Submit']}}
       <mat-icon>send</mat-icon>
@@ -179,7 +179,7 @@
   <div class="form-action">
     <span style="opacity: 0.5;">Account ID: {{subtitle}}</span>
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>Confirm
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -248,7 +248,7 @@
   <div class="form-action">
     <span *ngIf="subtitle" style="opacity: 0.5;">Course ID: {{subtitle}}</span>
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -288,7 +288,7 @@
   </div>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -342,7 +342,7 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>Create {{WfmRelease.get('IsPath').value ? 'Patch' : 'Release'}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -381,6 +381,7 @@
              autocomplete="Phone"
              formControlName="Phone"
              id="Phone"
+             pattern="[+][0-9]{1,}[0-9]{3}[0-9]{3}[0-9]{3}"
              matInput>
       <mat-error *ngIf="Merchant.get('Phone').hasError('required')">
         Field is <strong>required</strong>
@@ -398,6 +399,7 @@
              autocomplete="Email"
              formControlName="Email"
              id="Email"
+             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
              matInput>
       <mat-error *ngIf="Merchant.get('Email').hasError('required')">
         Field is <strong>required</strong>
@@ -577,7 +579,7 @@
   </div>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -679,7 +681,7 @@
   </div>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -752,7 +754,7 @@
   </div>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -886,7 +888,7 @@
   </div>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1013,7 +1015,7 @@
   </div>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1065,14 +1067,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Phone</mat-label>
-
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
              autocomplete="Phone"
              formControlName="Phone"
+             pattern="[+][0-9]{1,}[0-9]{3}[0-9]{3}[0-9]{3}"
              matInput>
-
       <mat-error *ngIf="Operator.get('Phone').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1083,14 +1084,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Email</mat-label>
-
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
              autocomplete="Email"
              formControlName="Email"
+             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
              matInput>
-
       <mat-error *ngIf="Operator.get('Email').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1158,7 +1158,7 @@
   </div>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1191,14 +1191,13 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Email</mat-label>
-
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
              autocomplete="off"
              formControlName="Email"
+             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
              matInput>
-
       <mat-error *ngIf="SystemOperator.get('Email').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1208,17 +1207,16 @@
     </mat-form-field>
   </div>
   <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
+    <mat-form-field *ngIf="tfa" (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Phone</mat-label>
-
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
              autocomplete="off"
              formControlName="Phone"
+             pattern="[+][0-9]{1,}[0-9]{3}[0-9]{3}[0-9]{3}"
              matInput>
-
       <mat-error *ngIf="SystemOperator.get('Phone').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1226,7 +1224,7 @@
         {{SystemOperator.get('Phone').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
+    <mat-form-field *ngIf="!additional['edit']" (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Password</mat-label>
       <input (keyup)="validation()"
@@ -1244,6 +1242,31 @@
       </mat-error>
     </mat-form-field>
   </div>
+  <div class="field-container">
+    <mat-form-field *ngIf="!additional['edit']" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Role</mat-label>
+      <mat-select formControlName="RoleId" id="RoleId">
+        <mat-option *ngFor="let Role of AllRoles" [value]="Role.RoleId"
+                    matTooltip="{{Role.Name}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="right">{{Role.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="SystemOperator.get('RoleId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="SystemOperator.get('RoleId').hasError('invalid')">
+        {{SystemOperator.get('RoleId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <section class="checkbox-container">
+    <mat-checkbox class="checkbox" [(ngModel)]="tfa" [ngModelOptions]="{standalone: true}"
+                  (change)="Validator(SystemOperator, 'Phone', $event.checked, '')">2Fa
+    </mat-checkbox>
+    <mat-checkbox class="checkbox" formControlName="IgnoreOwner">Ignore Owner</mat-checkbox>
+    <mat-checkbox class="checkbox" formControlName="IgnoreGrantOptions">Ignore Grant</mat-checkbox>
+  </section>
   <span class="code-title">
       Additional Data:
     </span>
@@ -1255,7 +1278,7 @@
   </div>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1495,7 +1518,7 @@
   </div>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1611,7 +1634,7 @@
   </div>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1715,13 +1738,11 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>ProhibitedTerms</mat-label>
-
     <input (keyup)="validation()"
            (paste)="validation()"
            autocapitalize="off"
            formControlName="ProhibitedTerms"
            matInput>
-
     <mat-error *ngIf="GateType.get('ProhibitedTerms').hasError('required')">
       Field is <strong>required</strong>
     </mat-error>
@@ -1729,6 +1750,40 @@
       {{GateType.get('ProhibitedTerms').errors['invalid']}}
     </mat-error>
   </mat-form-field>
+
+  <div class="field-container" style="padding: 0">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Acquiring Ratio</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="AcquiringRatio"
+             matInput>
+      <mat-error *ngIf="GateType.get('AcquiringRatio').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="GateType.get('AcquiringRatio').hasError('invalid')">
+        {{GateType.get('AcquiringRatio').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Payout Ratio</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="PayoutRatio"
+             matInput>
+      <mat-error *ngIf="GateType.get('PayoutRatio').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="GateType.get('PayoutRatio').hasError('invalid')">
+        {{GateType.get('PayoutRatio').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
 
   <mat-form-field class="field">
     <mat-label>Logo</mat-label>
@@ -1746,7 +1801,7 @@
 
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1812,7 +1867,7 @@
   <div class="form-action">
     <span style="opacity: 0.5;">{{subtitle}}</span>
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>Confirm
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1858,7 +1913,7 @@
   </mat-form-field>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1955,7 +2010,7 @@
   </mat-checkbox>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -1994,7 +2049,7 @@
   </mat-form-field>
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -2054,7 +2109,7 @@
   </table>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" [disabled]="selection.selected.length <= 0" mat-button>Submit
       <mat-icon>arrow_forward</mat-icon>
     </button>
@@ -2568,7 +2623,7 @@
     <span *ngIf="ChargebackFile" style="opacity: 0.5;">{{ChargebackFile}}</span>
     <button (click)="downloadChargebackExample()" *ngIf="!ChargebackFile" mat-button>Download Example</button>
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button>Cancel</button>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="exportInvalidChargebacks()"
             *ngIf="ChargebackSelectTab !== 'Success' && ChargebackFile && Chargebacks.length > 0" id="ConfirmBTN"
             mat-button>

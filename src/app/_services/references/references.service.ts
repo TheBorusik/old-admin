@@ -20,6 +20,8 @@ export interface Gate {
   ProhibitedTerms: string;
   AmountInMinorUnits: boolean;
   AspEnabled: boolean;
+  AcquiringRatio: number;
+  PayoutRatio: number;
 }
 
 export interface Currency {

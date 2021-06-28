@@ -6,6 +6,8 @@ import {HttpClient} from '@angular/common/http';
 enum Command {
   SettingsAddList = 'AdminArea.Settings.AddList',
   SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
+  SystemOperatorsResetPassword = 'System.Operators.ResetPassword',
+  SystemOperatorsUpdate = 'System.Operators.Update',
 
 }
 
@@ -856,10 +858,19 @@ export class AdminAreaService {
   createSystemOperators(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
       this.ws.Command('AddSystemOperators', 'System.Operators.Add', SystemOperator).then(result => {
-        resolve(result);
+        resolve(result.Model);
       }).catch(error => {
         reject(error);
       });
+    });
+  }
+
+  // System.Operators.Update
+  systemOperatorsUpdate(SystemOperator): Promise<Operator> {
+    return new Promise<Operator>((resolve, reject) => {
+      this.ws.Command('SystemOperatorsUpdate', Command.SystemOperatorsUpdate, SystemOperator)
+        .then(result => resolve(result.Model))
+        .catch(error => reject(error));
     });
   }
 
@@ -867,7 +878,16 @@ export class AdminAreaService {
   systemOperatorChangeActivity(AuthId: number): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
       this.ws.Command('SystemOperatorsChangeActivity', Command.SystemOperatorsChangeActivity, {AuthId})
-        .then(result => resolve(result))
+        .then(result => resolve(result.Model))
+        .catch(error => reject(error));
+    });
+  }
+
+  // System.Operators.ResetPassword
+  systemOperatorsResetPassword(AuthId: number): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('SystemOperatorsResetPassword', Command.SystemOperatorsResetPassword, {AuthId})
+        .then(() => resolve('Success'))
         .catch(error => reject(error));
     });
   }

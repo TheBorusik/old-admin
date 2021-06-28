@@ -50,7 +50,7 @@
         <ng-container matColumnDef="Logo">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Logo</th>
           <td *matCellDef="let element" mat-cell>
-            <img  *ngIf="element['Logo']" style="max-height: 38px; max-width: 100px" [src]="element['Logo']" alt="Logo">
+            <img *ngIf="element['Logo']" style="max-height: 38px; max-width: 100px" [src]="element['Logo']" alt="Logo">
           </td>
         </ng-container>
         <!-- Name Column -->
@@ -102,20 +102,34 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['ProhibitedTerms']}} </td>
         </ng-container>
-        <!-- AmountInMinorUnits Column -->
-        <ng-container matColumnDef="AmountInMinorUnits">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount In Minor Units</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['AmountInMinorUnits']}}"
+        <!-- AcquiringRatio Column -->
+        <ng-container matColumnDef="AcquiringRatio">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Acquiring Ratio</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['AcquiringRatio']}} %"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['AmountInMinorUnits']}} </td>
+              matTooltipPosition="left"> {{element['AcquiringRatio']}} % </td>
         </ng-container>
-        <!-- AspEnabled Column -->
-        <ng-container matColumnDef="AspEnabled">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Asp</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['AspEnabled']}}"
+        <!-- PayoutRatio Column -->
+        <ng-container matColumnDef="PayoutRatio">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Payout Ratio</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['PayoutRatio']}} %"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['AspEnabled']}} </td>
+              matTooltipPosition="left"> {{element['PayoutRatio']}} % </td>
         </ng-container>
+<!--        &lt;!&ndash; AmountInMinorUnits Column &ndash;&gt;-->
+<!--        <ng-container matColumnDef="AmountInMinorUnits">-->
+<!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount In Minor Units</th>-->
+<!--          <td *matCellDef="let element" mat-cell matTooltip="{{element['AmountInMinorUnits']}}"-->
+<!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
+<!--              matTooltipPosition="left"> {{element['AmountInMinorUnits']}} </td>-->
+<!--        </ng-container>-->
+<!--        &lt;!&ndash; AspEnabled Column &ndash;&gt;-->
+<!--        <ng-container matColumnDef="AspEnabled">-->
+<!--          <th *matHeaderCellDef mat-header-cell mat-sort-header>Asp</th>-->
+<!--          <td *matCellDef="let element" mat-cell matTooltip="{{element['AspEnabled']}}"-->
+<!--              matTooltipClass="full-content-tooltip primary-tooltip"-->
+<!--              matTooltipPosition="left"> {{element['AspEnabled']}} </td>-->
+<!--        </ng-container>-->
         <!-- Action Column -->
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
