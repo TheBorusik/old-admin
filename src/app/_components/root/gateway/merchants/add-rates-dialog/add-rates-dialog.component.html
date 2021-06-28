@@ -1,0 +1,91 @@
+<form class="form"
+      [ngClass]="{'form':true,'block': pending }"
+      [formGroup]="Settings" (ngSubmit)="onSubmit()">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+    <mat-icon class="icon">add_circle</mat-icon>
+    Create Rates for User {{data.AuthId}}
+  </h2>
+
+  <ng-template #selectField let-control='control' let-label='label' let-options='options' let-prop='prop'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <mat-select multiple formControlName="{{control}}">
+        <mat-select-trigger>
+          <mat-chip-list>
+            <mat-chip *ngFor="let value of Settings.controls[control].value"
+                      [removable]="true" (removed)="onChipRemove(value,control)">
+              {{ prop ? value[prop] : value }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </mat-chip-list>
+        </mat-select-trigger>
+        <mat-option *ngFor="let option of options" [value]="option">{{prop ? option[prop] : option}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #inputField let-label='label' let-control='control'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <input formControlName="{{control}}" matInput>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-container
+    [ngTemplateOutlet]="selectField"
+    [ngTemplateOutletContext]="{label:'Operations',control:'OperationTypes',options:RelatedData?.OperationTypes}">
+  </ng-container>
+
+  <ng-container
+    [ngTemplateOutlet]="selectField"
+    [ngTemplateOutletContext]="{label:'Payment Systems',control:'PaymentSystems',options:RelatedData?.PaymentSystems}">
+  </ng-container>
+
+  <ng-container
+    [ngTemplateOutlet]="selectField"
+    [ngTemplateOutletContext]="{label:'Channels',control:'ChannelTypes',options:RelatedData?.ChannelTypes}">
+  </ng-container>
+
+  <ng-container
+    [ngTemplateOutlet]="selectField"
+    [ngTemplateOutletContext]="{label:'Terminals',control:'TerminalAccesses', prop:'AccessName',options:RelatedData?.TerminalAccesses}">
+  </ng-container>
+
+  <ng-container
+    [ngTemplateOutlet]="selectField"
+    [ngTemplateOutletContext]="{label:'Fee Types',control:'FeeTypes', prop:'Name', options:RelatedData?.FeeTypes}">
+  </ng-container>
+
+  <div class="field-container">
+    <ng-container
+      [ngTemplateOutlet]="inputField"
+      [ngTemplateOutletContext]="{label:'Rate',control:'Rate'}">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutlet]="inputField"
+      [ngTemplateOutletContext]="{label:'Fix Rate',control:'FixRate'}">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutlet]="inputField"
+      [ngTemplateOutletContext]="{label:'Fix Sum',control:'FixSum'}">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutlet]="inputField"
+      [ngTemplateOutletContext]="{label:'Min Sum',control:'MinSum'}">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutlet]="inputField"
+      [ngTemplateOutletContext]="{label:'Max Sum',control:'MaxSum'}">
+    </ng-container>
+  </div>
+
+
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <span class="delimiter"></span>
+    <button class="cancel" mat-dialog-close mat-button>Cancel</button>
+    <button class="create" type="submit" mat-button>Create
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
+</form>

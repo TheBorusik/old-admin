@@ -1,10 +1,10 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {CrudModel, CrudService} from '../../../../_services/crud/crud.service';
+import {CrudModel, CrudService, Property} from '../../../../_services/crud/crud.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatDialog} from '@angular/material/dialog';
-import {sortCrudModels} from './helpers';
+import {getCRUDProperties, sortCrudModels} from './helpers';
 import {AddUpdateDeleteDialogComponent} from './add-update-delete-dialog/add-update-delete-dialog.component';
 
 @Component({
@@ -16,11 +16,9 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
 
   crudModels: CrudModel[];
   crudModel: CrudModel;
-
+  properties: Property[];
   loading: boolean;
-
   message: string;
-
   dataSource: MatTableDataSource<any>;
   columns: string[];
 
@@ -51,7 +49,12 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
   }
 
   onSelectCrudModel(model: CrudModel): void {
-    this.columns = [model.KeyName].concat(model.Properties.map(p => p.Name)).concat(['Action']);
+    this.columns = [model.KeyName];
+    if (model.Type == 'History') {
+      this.columns.push('Name')
+    }
+    this.properties = getCRUDProperties(model)
+    this.columns = this.columns.concat(model.Properties.map(p => p.Name)).concat(['Action']);
     this.crudModel = model;
     this.getModelData();
   }
@@ -119,10 +122,9 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
 
   toJson = (value: any): string => JSON.stringify(value, null, 2);
 
-  getProperties = () => this.crudModel?.Properties;
 
   getObjectFromProperties = (model = {}): object => ({
-    ...this.crudModel.Properties.reduce((obj, property) => ({
+    ...this.properties.reduce((obj, property) => ({
       ...obj,
       [property.Name]: model[property.Name] ?? null
     }), {}),

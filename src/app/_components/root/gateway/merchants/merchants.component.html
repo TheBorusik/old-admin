@@ -377,6 +377,12 @@
                 admin_panel_settings
               </mat-icon>
             </button>
+            <button (click)="$event.stopPropagation(); addRates(node)"
+                    mat-icon-button
+                    matTooltip="Rates" matTooltipClass="full-content-tooltip primary-tooltip"
+                    style="color: #28a745!important">
+              <mat-icon>attach_money</mat-icon>
+            </button>
             <section style="margin: 10px;">
               <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="authChangeActivity(node)"
                                 [(ngModel)]="node['Enabled']"

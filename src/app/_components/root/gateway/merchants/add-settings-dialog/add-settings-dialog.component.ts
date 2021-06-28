@@ -69,14 +69,14 @@ export class AddSettingsDialogComponent implements OnInit {
   onChipRemove(value: any, control: string) {
     const list = this.Settings.get(control).value;
     this.removeFirst(list, value);
-    this.Settings.setValue({...this.Settings.value, [control]: list});
+    this.Settings.controls[control].setValue(list);
   }
 
   onSubmit(): void {
     if (this.Settings.valid) {
       const {
         AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes,
-        FeeName, Rate, FixRate, FixSum, MaxSum, MinSum
+        Rate, FixRate, FixSum, MaxSum, MinSum
       } = this.Settings.value;
 
       const data = {
@@ -84,7 +84,7 @@ export class AddSettingsDialogComponent implements OnInit {
         Rates: [{
           DateBegin: new Date().toJSON(),
           Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
-          FeeName,
+          FeeName: this.Settings.get('FeeName').value,
           Context: {Rate, FixRate, FixSum, MaxSum, MinSum}
         }]
       };
