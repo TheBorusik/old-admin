@@ -9,6 +9,7 @@ enum Command {
   SystemOperatorsResetPassword = 'System.Operators.ResetPassword',
   SystemOperatorsUpdate = 'System.Operators.Update',
 
+  RatesAddList = 'AdminArea.Settings.Rates.AddList',
 }
 
 export interface Merchant {
@@ -812,6 +813,12 @@ export class AdminAreaService {
       });
     });
   }
+
+  createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.SendCommand(Command.RatesAddList, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
 
   // Удалить новую комиссию
   deleteRate(RateId): Promise<string> {
