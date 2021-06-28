@@ -1233,6 +1233,7 @@
              autocomplete="off"
              formControlName="Password"
              id="OperatorPassword"
+             pattern="^(?=.*[a-z]+)(?=.*[A-Z]+)(?=.*[!@#$%^&*]*)(?=.*[0-9]+).{8,32}$"
              matInput>
       <mat-error *ngIf="SystemOperator.get('Password').hasError('required')">
         Field is <strong>required</strong>
