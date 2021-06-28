@@ -81,7 +81,7 @@ export class CrudService {
   );
 
 
-  getModelData = (model: CrudModel): Promise<CrudModel[]> => new Promise<CrudModel[]>((resolve, reject) =>
+  getModelData = (model: CrudModel): Promise<any[]> => new Promise<any[]>((resolve, reject) =>
     this.ws.SendCommand(Command.GenericCRUDAction, {
       ServiceType: model.ServiceType,
       Action: 'GetAll',

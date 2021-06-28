@@ -5,8 +5,8 @@ import {HttpClient} from '@angular/common/http';
 
 enum Command {
   SettingsAddList = 'AdminArea.Settings.AddList',
+  RatesAddList = 'AdminArea.Settings.Rates.AddList',
   SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
-
 }
 
 export interface Merchant {
@@ -685,6 +685,13 @@ export class AdminAreaService {
 
   createSettings = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.SendCommand(Command.SettingsAddList, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+
+  createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.SendCommand(Command.RatesAddList, data)
       .then(result => resolve(result))
       .catch(error => reject(error))
   );

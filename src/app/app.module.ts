@@ -81,6 +81,7 @@ import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/
 import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 import {MatDividerModule} from '@angular/material/divider';
 import {AddSettingsDialogComponent} from "./_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component";
+import {AddRatesDialogComponent} from './_components/root/gateway/merchants/add-rates-dialog/add-rates-dialog.component';
 
 @NgModule({
   declarations: [
@@ -129,7 +130,8 @@ import {AddSettingsDialogComponent} from "./_components/root/gateway/merchants/a
     CrudComponent,
     JsonEditorDialogComponent,
     AddUpdateDeleteDialogComponent,
-    AddSettingsDialogComponent
+    AddSettingsDialogComponent,
+    AddRatesDialogComponent
   ],
   imports: [
     BrowserModule,

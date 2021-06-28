@@ -1,12 +1,21 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Auth, AuthSetting, Merchant, Operator, Rate, Terminal} from '../../../../_services/admin-area/admin-area.service';
+import {
+  AdminAreaService,
+  Auth,
+  AuthSetting,
+  Merchant,
+  Operator,
+  Rate,
+  Terminal
+} from '../../../../_services/admin-area/admin-area.service';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {FormControl, FormGroup} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {AddSettingsDialogComponent} from './add-settings-dialog/add-settings-dialog.component';
+import {AddRatesDialogComponent} from "./add-rates-dialog/add-rates-dialog.component";
 
 @Component({
   selector: 'app-merchants',
@@ -192,6 +201,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             AuthId: node.AuthId,
             MerchantId: node.MerchantId
           });
+        ;
         dialog.afterOpened().subscribe(() => {
           let availableRoles = [];
           Object.assign(availableRoles, allRoles);
@@ -420,6 +430,26 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           node.Children.push(setting);
         }
         this.updateTree();
+      }
+    });
+  }
+
+  addRates(node) {
+    const dialogRef = this.dialog.open(AddRatesDialogComponent, {
+      data: {
+        MercId: node.MercId,
+        AuthId: node.AuthId,
+        Settings: node.Children
+      },
+      disableClose: true,
+      autoFocus: false,
+      panelClass: 'dialog'
+    });
+
+    dialogRef.afterClosed().subscribe(rates => {
+      if (rates) {
+        this.app.say('primary', `Добавлено ${rates.length} комиссий`, 100, null, null, 'OK');
+        this.getRates(node);
       }
     });
   }
