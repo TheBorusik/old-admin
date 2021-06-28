@@ -295,6 +295,12 @@ $BroAdmin-dark: mat.define-dark-theme((
           margin-left: 10px;
         }
 
+        .cancel-button {
+          background: inherit;
+          border: 2px solid $primary;
+          color: $text;
+        }
+
         .accent-button {
           color: white;
           background: $accent;
@@ -345,6 +351,7 @@ $BroAdmin-dark: mat.define-dark-theme((
       .field {
         margin: 0 5px;
       }
+
       //.field:nth-child(1) {
       //  margin-right: 5px;
       //}

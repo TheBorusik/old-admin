@@ -44,6 +44,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   additional?: any;
 
   file: SafeResourceUrl;
+  tfa: boolean;
 
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
@@ -243,9 +244,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'SystemOperator': {
         this.SystemOperator = this.formBuilder.group({
           Name: ['', Validators.required],
-          Phone: ['', Validators.required],
+          Phone: [''],
           Email: ['', Validators.required],
-          Password: ['', Validators.required]
+          Password: this.additional['edit'] ? [''] : ['', Validators.required],
+          IgnoreGrantOptions: [false],
+          IgnoreOwner: [false],
+          RoleId: [458]
         });
         break;
       }
@@ -287,6 +291,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           PayoutSystems: [''],
           TargetTerms: [''],
           ProhibitedTerms: [''],
+          AcquiringRatio: [''],
+          PayoutRatio: [''],
           Logo: ['']
         });
         break;
@@ -1036,5 +1042,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   setRelease(Release: ReleaseInfo) {
     this.WfmRelease.get('IsPath').setValue(true);
     this.selectedRelease = Release;
+  }
+
+  Validator(FormGroup: FormGroup, Field: string, Checked: boolean, Value: string) {
+    FormGroup.removeControl(Field);
+    if (Checked) {
+      FormGroup.registerControl(Field, new FormControl(Value, Validators.required));
+    }
   }
 }

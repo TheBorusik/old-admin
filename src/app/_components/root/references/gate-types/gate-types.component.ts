@@ -11,7 +11,7 @@ import {DomSanitizer} from '@angular/platform-browser';
   styleUrls: ['./gate-types.component.scss']
 })
 export class GateTypesComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Name', 'Logo', 'FullName', 'Description', 'AcquiringSystems', 'PayoutSystems', 'TargetTerms', 'ProhibitedTerms', 'AmountInMinorUnits', 'AspEnabled', 'Action'];
+  displayedColumns: string[] = ['Id', 'Name', 'Logo', 'FullName', 'Description', 'AcquiringSystems', 'PayoutSystems', 'TargetTerms', 'ProhibitedTerms', 'AcquiringRatio', 'PayoutRatio', 'Action'];
   dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -61,6 +61,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
   updateGateType(Gate: Gate) {
     const dialog = this.app.dialogue('Gate', 'border_color',
       'Edit ' + Gate.Name, null, null, {
+        width: '60%',
         edit: true,
         Submit: 'Save'
       });
@@ -71,6 +72,8 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.GateType.get('PayoutSystems').setValue(Gate.PayoutSystems);
       dialog.componentInstance.GateType.get('TargetTerms').setValue(Gate.TargetTerms);
       dialog.componentInstance.GateType.get('ProhibitedTerms').setValue(Gate.ProhibitedTerms);
+      dialog.componentInstance.GateType.get('AcquiringRatio').setValue(Gate.AcquiringRatio);
+      dialog.componentInstance.GateType.get('PayoutRatio').setValue(Gate.PayoutRatio);
       dialog.componentInstance.file = Gate.Logo;
     });
     dialog.afterClosed().subscribe(() => {
@@ -83,7 +86,9 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
           PayoutSystems: dialog.componentInstance.GateType.get('PayoutSystems').value,
           TargetTerms: dialog.componentInstance.GateType.get('TargetTerms').value,
           ProhibitedTerms: dialog.componentInstance.GateType.get('ProhibitedTerms').value,
-          Logo: dialog.componentInstance.file ? dialog.componentInstance.file['changingThisBreaksApplicationSecurity'] : null,
+          AcquiringRatio: dialog.componentInstance.GateType.get('AcquiringRatio').value,
+          PayoutRatio: dialog.componentInstance.GateType.get('PayoutRatio').value,
+          Logo: dialog.componentInstance.file ? dialog.componentInstance.file['changingThisBreaksApplicationSecurity'] : '',
         } as Gate;
         this.references.updateGateType(updateGate).then(resolve => {
           resolve.Logo = resolve.Logo ? this.sanitizer.bypassSecurityTrustUrl(resolve.Logo) : null;

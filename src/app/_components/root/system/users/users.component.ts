@@ -11,7 +11,7 @@ import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapte
   styleUrls: ['./users.component.scss']
 })
 export class UsersComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['AuthId', 'Name', 'PhoneNumber', 'Email', 'AdditionalData', 'Action'];
+  displayedColumns: string[] = ['AuthId', 'Name', 'PhoneNumber', 'Email', 'Action'];
   dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -30,7 +30,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getUsers();
-        this.sort.direction = 'asc';
+        this.sort.direction = 'desc';
         this.sort.active = 'AuthId';
         this.dataSource.sort = this.sort;
         clearInterval(interval);
@@ -41,9 +41,18 @@ export class UsersComponent implements OnInit, AfterViewInit {
   getUsers() {
     this.message = 'Getting Users...';
     this.admin.getSystemOperators().then(resolve => {
+      resolve.forEach(item => {
+        if (!item.AdditionalData) {
+          item.AdditionalData = JSON.stringify({}, null, 2);
+        } else {
+          item.AdditionalData = JSON.stringify(item.AdditionalData, null, 2);
+        }
+        item.Created = new Date(item.Created).toLocaleString();
+        item.Updated = new Date(item.Updated).toLocaleString();
+      });
       this.admin.SYSTEM_USERS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
-      this.sort.direction = 'asc';
+      this.sort.direction = 'desc';
       this.sort.active = 'AuthId';
       this.dataSource.sort = this.sort;
       this.message = null;
@@ -53,79 +62,108 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   addUser() {
-    const dialog = this.app.dialogue('SystemOperator', 'add_circle',
-      'Create System User', null, null, {
-        edit: false,
-        width: '40%',
-        Submit: 'Create'
+    this.auth.getRoles().then(allRoles => {
+      allRoles.sort((a, b) => {
+        if (a.RoleId > b.RoleId) {
+          return 1;
+        }
+        if (a.RoleId < b.RoleId) {
+          return -1;
+        }
       });
+      const dialog = this.app.dialogue('SystemOperator', 'add_circle',
+        'Create System User', null, null, {
+          edit: false,
+          width: '40%',
+          Submit: 'Create'
+        });
+      dialog.afterOpened().subscribe(() => {
+        dialog.componentInstance.AllRoles = allRoles;
+      });
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const NewUser = {
+            Name: dialog.componentInstance.SystemOperator.get('Name').value,
+            Email: dialog.componentInstance.SystemOperator.get('Email').value,
+            PhoneNumber: dialog.componentInstance.tfa ? dialog.componentInstance.SystemOperator.get('Phone').value : null,
+            Password: dialog.componentInstance.SystemOperator.get('Password').value,
+            RoleId: dialog.componentInstance.SystemOperator.get('RoleId').value,
+            AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
+          };
+          NewUser.AdditionalData['IgnoreGrantOptions'] = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
+          NewUser.AdditionalData['IgnoreOwner'] = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
+          this.admin.createSystemOperators(NewUser).then(resolve => {
+            if (!resolve.AdditionalData) {
+              resolve.AdditionalData = JSON.stringify({}, null, 2);
+            } else {
+              resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+            }
+            resolve.Created = new Date(resolve.Created).toLocaleString();
+            resolve.Updated = new Date(resolve.Updated).toLocaleString();
+            this.admin.SYSTEM_USERS_DATA.push(resolve);
+            this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
+            this.sort.direction = 'desc';
+            this.sort.active = 'AuthId';
+            this.dataSource.sort = this.sort;
+            this.message = null;
+          }).catch(reject => {
+            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+          });
+        }
+      });
+    });
+  }
+
+  updateUser(SystemOperator) {
+    const dialog = this.app.dialogue('SystemOperator', 'border_color',
+      'Edit User', null, null, {
+        edit: true,
+        width: '40%',
+        Submit: 'Save'
+      });
+    dialog.afterOpened().subscribe(() => {
+      SystemOperator.AdditionalData = JSON.parse(SystemOperator.AdditionalData);
+      dialog.componentInstance.SystemOperator.get('Name').setValue(SystemOperator.Name);
+      dialog.componentInstance.SystemOperator.get('Email').setValue(SystemOperator.Email);
+      dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').setValue(SystemOperator.AdditionalData['IgnoreGrantOptions']);
+      dialog.componentInstance.SystemOperator.get('IgnoreOwner').setValue(SystemOperator.AdditionalData['IgnoreOwner']);
+      if (SystemOperator.PhoneNumber) {
+        dialog.componentInstance.tfa = true;
+        dialog.componentInstance.Validator(dialog.componentInstance.SystemOperator, 'Phone', true, SystemOperator.PhoneNumber);
+      }
+      delete SystemOperator.AdditionalData['IgnoreGrantOptions'];
+      delete SystemOperator.AdditionalData['IgnoreOwner'];
+      dialog.componentInstance.AdditionalData = JSON.stringify(SystemOperator.AdditionalData, null, 2);
+    });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const NewUser = {
+        const UpdateSystemOperator = {
+          AuthId: SystemOperator.AuthId,
           Name: dialog.componentInstance.SystemOperator.get('Name').value,
           Email: dialog.componentInstance.SystemOperator.get('Email').value,
-          PhoneNumber: dialog.componentInstance.SystemOperator.get('Phone').value,
-          Password: dialog.componentInstance.SystemOperator.get('Password').value,
+          PhoneNumber: dialog.componentInstance.tfa ? dialog.componentInstance.SystemOperator.get('Phone').value : '',
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         };
-        this.admin.createSystemOperators(NewUser).then(resolve => {
-          this.admin.SYSTEM_USERS_DATA.push(resolve);
-          this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
-          this.sort.direction = 'asc';
-          this.sort.active = 'AuthId';
-          this.dataSource.sort = this.sort;
-          this.message = null;
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        UpdateSystemOperator.AdditionalData['IgnoreGrantOptions'] = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
+        UpdateSystemOperator.AdditionalData['IgnoreOwner'] = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
+        this.admin.systemOperatorsUpdate(UpdateSystemOperator).then(resolve => {
+          console.log(resolve);
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          resolve.AdditionalData = JSON.stringify(resolve.AdditionalData ? resolve.AdditionalData : {}, null, 2);
+          Object.assign(SystemOperator, resolve);
+        }).catch(() => {
+          UpdateSystemOperator.AdditionalData = JSON.stringify(UpdateSystemOperator.AdditionalData, null, 2);
+          this.updateUser(UpdateSystemOperator);
         });
+      } else {
+        SystemOperator.AdditionalData['IgnoreGrantOptions'] = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
+        SystemOperator.AdditionalData['IgnoreOwner'] = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
+        SystemOperator.AdditionalData = JSON.stringify(SystemOperator.AdditionalData, null, 2);
       }
     });
   }
 
-//
-//   updateUser(user: Auth) {
-//     const dialog = this.app.dialogue('User', 'border_color',
-//       'Edit User', null, null, {
-//         edit: false,
-//         width: '40%',
-//         Submit: 'Save'
-//       });
-//     dialog.afterOpened().subscribe(() => {
-//       dialog.componentInstance.User.get('Name').setValue(user.Name);
-//       dialog.componentInstance.User.get('AuthId').setValue(user.AuthId);
-//       dialog.componentInstance.User.get('MercId').setValue(user.MercId);
-//       dialog.componentInstance.User.get('EcomAllowed').setValue(user.EcomAllowed);
-//       dialog.componentInstance.User.get('HybridAllowed').setValue(user.HybridAllowed);
-//       dialog.componentInstance.AdditionalData.codeMirror.setValue(user.AdditionalData.toString());
-//     });
-//     dialog.afterClosed().subscribe(() => {
-//       if (dialog.componentInstance.Submit) {
-//         const updateUser = {
-//           AuthId: user.AuthId,
-//           Name: dialog.componentInstance.User.get('Name').value,
-//           MercId: dialog.componentInstance.User.get('MercId').value,
-//           EcomAllowed: dialog.componentInstance.User.get('EcomAllowed').value,
-//           HybridAllowed: dialog.componentInstance.User.get('HybridAllowed').value,
-//           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
-//         } as Auth;
-//         this.admin.updateAuth(updateUser).then(resolve => {
-//           resolve.Created = new Date(resolve.Created).toLocaleString();
-//           resolve.Updated = new Date(resolve.Updated).toLocaleString();
-//           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
-//           this.admin.SYSTEM_USERS_DATA.forEach(item => {
-//             if (user.AuthId === item.AuthId) {
-//               Object.assign(item, resolve);
-//             }
-//           });
-//           this.message = null;
-//         }).catch(reject => {
-//           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-//           this.updateUser(updateUser);
-//         });
-//       }
-//     });
-//   }
-//
   getRoles(Operator: Operator) {
     this.auth.getRoles().then(allRoles => {
       allRoles.sort((a, b) => {
@@ -245,10 +283,9 @@ export class UsersComponent implements OnInit, AfterViewInit {
       'Reset password to System User ' + Operator.AuthId + ' (' + Operator.Name + ') ?', null, null, {Submit: 'Reset password'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.admin.resetOperatorPassword(Operator.AuthId).then(result => {
+        this.admin.systemOperatorsResetPassword(Operator.AuthId).then(result => {
           this.app.say('accent', 'Password reset ' + result);
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        }).catch(() => {
         });
       }
     });

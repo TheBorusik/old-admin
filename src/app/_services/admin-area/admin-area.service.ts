@@ -5,8 +5,11 @@ import {HttpClient} from '@angular/common/http';
 
 enum Command {
   SettingsAddList = 'AdminArea.Settings.AddList',
-  RatesAddList = 'AdminArea.Settings.Rates.AddList',
   SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
+  SystemOperatorsResetPassword = 'System.Operators.ResetPassword',
+  SystemOperatorsUpdate = 'System.Operators.Update',
+
+  RatesAddList = 'AdminArea.Settings.Rates.AddList',
 }
 
 export interface Merchant {
@@ -689,13 +692,6 @@ export class AdminAreaService {
       .catch(error => reject(error))
   );
 
-
-  createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.RatesAddList, data)
-      .then(result => resolve(result))
-      .catch(error => reject(error))
-  );
-
   // Обновить существующую настройку
   updateSetting(UserSetting): Promise<AuthSetting> {
     const UpdateSetting = new Request();
@@ -818,6 +814,12 @@ export class AdminAreaService {
     });
   }
 
+  createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.SendCommand(Command.RatesAddList, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
   // Удалить новую комиссию
   deleteRate(RateId): Promise<string> {
     const DeleteRate = new Request();
@@ -863,10 +865,19 @@ export class AdminAreaService {
   createSystemOperators(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
       this.ws.Command('AddSystemOperators', 'System.Operators.Add', SystemOperator).then(result => {
-        resolve(result);
+        resolve(result.Model);
       }).catch(error => {
         reject(error);
       });
+    });
+  }
+
+  // System.Operators.Update
+  systemOperatorsUpdate(SystemOperator): Promise<Operator> {
+    return new Promise<Operator>((resolve, reject) => {
+      this.ws.Command('SystemOperatorsUpdate', Command.SystemOperatorsUpdate, SystemOperator)
+        .then(result => resolve(result.Model))
+        .catch(error => reject(error));
     });
   }
 
@@ -874,7 +885,16 @@ export class AdminAreaService {
   systemOperatorChangeActivity(AuthId: number): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
       this.ws.Command('SystemOperatorsChangeActivity', Command.SystemOperatorsChangeActivity, {AuthId})
-        .then(result => resolve(result))
+        .then(result => resolve(result.Model))
+        .catch(error => reject(error));
+    });
+  }
+
+  // System.Operators.ResetPassword
+  systemOperatorsResetPassword(AuthId: number): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('SystemOperatorsResetPassword', Command.SystemOperatorsResetPassword, {AuthId})
+        .then(() => resolve('Success'))
         .catch(error => reject(error));
     });
   }
