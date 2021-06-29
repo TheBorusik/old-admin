@@ -201,7 +201,7 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value;
+        const Name = dialog.componentInstance.InputRequestTow.get('InputOne').value.replaceAll(' ', '');
         const Description = dialog.componentInstance.InputRequestTow.get('InputTow').value;
         let canCreate = true;
         this.wfm.PROCESSES_DATA.forEach(item => {

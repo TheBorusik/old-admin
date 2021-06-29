@@ -193,6 +193,7 @@ export class AppService implements OnDestroy {
     this.HOTPKey = null;
     this.MessageKeyCount = null;
     this.Authorized = false;
+    this.dialog.closeAll();
     this.navigate('/');
   }
 
