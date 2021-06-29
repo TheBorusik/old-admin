@@ -17,7 +17,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private auth: AuthAdapterService) {
+  constructor(public app: AppService, public admin: AdminAreaService, public auth: AuthAdapterService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'users';
   }
@@ -25,7 +25,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
   }
 
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     this.app.navigate('home/system/users');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
@@ -38,7 +38,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getUsers() {
+  getUsers(): void {
     this.message = 'Getting Users...';
     this.admin.getSystemOperators().then(resolve => {
       resolve.forEach(item => {
@@ -57,11 +57,11 @@ export class UsersComponent implements OnInit, AfterViewInit {
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      this.message = reject;
     });
   }
 
-  addUser(SystemOperator?) {
+  addUser(SystemOperator?): void {
     this.auth.getRoles().then(allRoles => {
       allRoles.sort((a, b) => {
         if (a.RoleId > b.RoleId) {
@@ -79,18 +79,18 @@ export class UsersComponent implements OnInit, AfterViewInit {
         });
       dialog.afterOpened().subscribe(() => {
         dialog.componentInstance.AllRoles = allRoles;
-        if(SystemOperator) {
+        if (SystemOperator) {
           SystemOperator.AdditionalData = JSON.parse(SystemOperator.AdditionalData);
           dialog.componentInstance.SystemOperator.get('Name').setValue(SystemOperator.Name);
           dialog.componentInstance.SystemOperator.get('Email').setValue(SystemOperator.Email);
-          dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').setValue(SystemOperator.AdditionalData['IgnoreGrantOptions']);
-          dialog.componentInstance.SystemOperator.get('IgnoreOwner').setValue(SystemOperator.AdditionalData['IgnoreOwner']);
+          dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').setValue(SystemOperator.AdditionalData.IgnoreGrantOptions);
+          dialog.componentInstance.SystemOperator.get('IgnoreOwner').setValue(SystemOperator.AdditionalData.IgnoreOwner);
           if (SystemOperator.PhoneNumber) {
             dialog.componentInstance.tfa = true;
             dialog.componentInstance.Validator(dialog.componentInstance.SystemOperator, 'Phone', true, SystemOperator.PhoneNumber);
           }
-          delete SystemOperator.AdditionalData['IgnoreGrantOptions'];
-          delete SystemOperator.AdditionalData['IgnoreOwner'];
+          delete SystemOperator.AdditionalData.IgnoreGrantOptions;
+          delete SystemOperator.AdditionalData.IgnoreOwner;
           dialog.componentInstance.AdditionalData = JSON.stringify(SystemOperator.AdditionalData, null, 2);
         }
       });
@@ -104,8 +104,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
             RoleId: dialog.componentInstance.SystemOperator.get('RoleId').value,
             AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
           };
-          NewSystemOperator.AdditionalData['IgnoreGrantOptions'] = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
-          NewSystemOperator.AdditionalData['IgnoreOwner'] = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
+          NewSystemOperator.AdditionalData.IgnoreGrantOptions = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
+          NewSystemOperator.AdditionalData.IgnoreOwner = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
           this.admin.createSystemOperators(NewSystemOperator).then(resolve => {
             if (!resolve.AdditionalData) {
               resolve.AdditionalData = JSON.stringify({}, null, 2);
@@ -129,7 +129,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateUser(SystemOperator) {
+  updateUser(SystemOperator): void {
     const dialog = this.app.dialogue('SystemOperator', 'border_color',
       'Edit User', null, null, {
         edit: true,
@@ -140,14 +140,14 @@ export class UsersComponent implements OnInit, AfterViewInit {
       SystemOperator.AdditionalData = JSON.parse(SystemOperator.AdditionalData);
       dialog.componentInstance.SystemOperator.get('Name').setValue(SystemOperator.Name);
       dialog.componentInstance.SystemOperator.get('Email').setValue(SystemOperator.Email);
-      dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').setValue(SystemOperator.AdditionalData['IgnoreGrantOptions']);
-      dialog.componentInstance.SystemOperator.get('IgnoreOwner').setValue(SystemOperator.AdditionalData['IgnoreOwner']);
+      dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').setValue(SystemOperator.AdditionalData.IgnoreGrantOptions);
+      dialog.componentInstance.SystemOperator.get('IgnoreOwner').setValue(SystemOperator.AdditionalData.IgnoreOwner);
       if (SystemOperator.PhoneNumber) {
         dialog.componentInstance.tfa = true;
         dialog.componentInstance.Validator(dialog.componentInstance.SystemOperator, 'Phone', true, SystemOperator.PhoneNumber);
       }
-      delete SystemOperator.AdditionalData['IgnoreGrantOptions'];
-      delete SystemOperator.AdditionalData['IgnoreOwner'];
+      delete SystemOperator.AdditionalData.IgnoreGrantOptions;
+      delete SystemOperator.AdditionalData.IgnoreOwner;
       dialog.componentInstance.AdditionalData = JSON.stringify(SystemOperator.AdditionalData, null, 2);
     });
     dialog.afterClosed().subscribe(() => {
@@ -159,8 +159,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
           PhoneNumber: dialog.componentInstance.tfa ? dialog.componentInstance.SystemOperator.get('Phone').value : '',
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         };
-        UpdateSystemOperator.AdditionalData['IgnoreGrantOptions'] = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
-        UpdateSystemOperator.AdditionalData['IgnoreOwner'] = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
+        UpdateSystemOperator.AdditionalData.IgnoreGrantOptions = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
+        UpdateSystemOperator.AdditionalData.IgnoreOwner = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
         this.admin.systemOperatorsUpdate(UpdateSystemOperator).then(resolve => {
           console.log(resolve);
           resolve.Created = new Date(resolve.Created).toLocaleString();
@@ -172,14 +172,14 @@ export class UsersComponent implements OnInit, AfterViewInit {
           this.updateUser(UpdateSystemOperator);
         });
       } else {
-        SystemOperator.AdditionalData['IgnoreGrantOptions'] = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
-        SystemOperator.AdditionalData['IgnoreOwner'] = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
+        SystemOperator.AdditionalData.IgnoreGrantOptions = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
+        SystemOperator.AdditionalData.IgnoreOwner = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
         SystemOperator.AdditionalData = JSON.stringify(SystemOperator.AdditionalData, null, 2);
       }
     });
   }
 
-  getRoles(Operator: Operator) {
+  getRoles(operator: Operator): void {
     this.auth.getRoles().then(allRoles => {
       allRoles.sort((a, b) => {
         if (a.RoleId > b.RoleId) {
@@ -189,7 +189,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
           return -1;
         }
       });
-      this.auth.getAuthIdRoles(Operator.AuthId).then(activeRoles => {
+      this.auth.getAuthIdRoles(operator.AuthId).then(activeRoles => {
         activeRoles.sort((a, b) => {
           if (a.RoleId > b.RoleId) {
             return 1;
@@ -199,21 +199,21 @@ export class UsersComponent implements OnInit, AfterViewInit {
           }
         });
         const dialog = this.app.dialogue('EntityRoles', 'rule_folder',
-          'Roles', ' Auth ID: ' + Operator.AuthId, null, {
+          'Roles', ' Auth ID: ' + operator.AuthId, null, {
             edit: false,
             width: '60%',
             height: '80%',
             disableClose: false,
             Submit: 'Confirm',
-            AuthId: Operator.AuthId
+            AuthId: operator.AuthId
           });
         dialog.afterOpened().subscribe(() => {
-          let availableRoles = [];
+          const availableRoles = [];
           Object.assign(availableRoles, allRoles);
           activeRoles.forEach(active => {
             availableRoles.forEach((role, i) => {
               if (role.RoleId === active.RoleId) {
-                active['OriginalEnabled'] = role.Enabled;
+                active.OriginalEnabled = role.Enabled;
                 availableRoles.splice(i, 1);
               }
             });
@@ -236,7 +236,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  getPermissions(Operator: Operator) {
+  getPermissions(operator: Operator): void {
     this.auth.getPermissions().then(allPermissions => {
       allPermissions.sort((a, b) => {
         if (a.PermissionId > b.PermissionId) {
@@ -246,7 +246,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
           return -1;
         }
       });
-      this.auth.getAuthIdPermissions(Operator.AuthId).then(activePermissions => {
+      this.auth.getAuthIdPermissions(operator.AuthId).then(activePermissions => {
         activePermissions.sort((a, b) => {
           if (a.PermissionId > b.PermissionId) {
             return 1;
@@ -256,21 +256,21 @@ export class UsersComponent implements OnInit, AfterViewInit {
           }
         });
         const dialog = this.app.dialogue('EntityPermissions', 'admin_panel_settings',
-          'Permissions', ' Auth ID: ' + Operator.AuthId, null, {
+          'Permissions', ' Auth ID: ' + operator.AuthId, null, {
             edit: false,
             width: '60%',
             height: '80%',
             disableClose: false,
             Submit: 'Confirm',
-            AuthId: Operator.AuthId
+            AuthId: operator.AuthId
           });
         dialog.afterOpened().subscribe(() => {
-          let availablePermissions = [];
+          const availablePermissions = [];
           Object.assign(availablePermissions, allPermissions);
           activePermissions.forEach(active => {
             availablePermissions.forEach((permission, i) => {
               if (permission.PermissionId === active.PermissionId) {
-                active['OriginalEnabled'] = permission.Enabled;
+                active.OriginalEnabled = permission.Enabled;
                 availablePermissions.splice(i, 1);
               }
             });
@@ -293,12 +293,12 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  resetOperatorPassword(Operator: Operator) {
+  resetOperatorPassword(operator: Operator): void {
     const dialog = this.app.dialogue('SubmitWarn', 'password',
-      'Reset password to System User ' + Operator.AuthId + ' (' + Operator.Name + ') ?', null, null, {Submit: 'Reset password'});
+      'Reset password to System User ' + operator.AuthId + ' (' + operator.Name + ') ?', null, null, {Submit: 'Reset password'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.admin.systemOperatorsResetPassword(Operator.AuthId).then(result => {
+        this.admin.systemOperatorsResetPassword(operator.AuthId).then(result => {
           this.app.say('accent', 'Password reset ' + result);
         }).catch(() => {
         });
@@ -306,16 +306,16 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  userChangeActivity(Operator: Operator) {
-    const enabled = Operator.Enabled;
-    this.admin.systemOperatorChangeActivity(Operator.AuthId).then(resolve => {
-      Operator.Enabled = resolve.Enabled;
+  userChangeActivity(operator: Operator): void {
+    const enabled = operator.Enabled;
+    this.admin.systemOperatorChangeActivity(operator.AuthId).then(resolve => {
+      operator.Enabled = resolve.Enabled;
     }).catch(() => {
-      Operator.Enabled = enabled;
+      operator.Enabled = enabled;
     });
   }
 
-  applyFilter(event: Event) {
+  applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
     if (this.dataSource.paginator) {

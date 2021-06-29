@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
@@ -13,7 +13,7 @@ import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web
   styleUrls: ['./support.component.scss']
 })
 
-export class SupportComponent implements OnInit {
+export class SupportComponent implements OnInit, AfterViewInit {
   message: string;
   eventSub: SubscriptionLike;
   Tab: string;
@@ -24,7 +24,7 @@ export class SupportComponent implements OnInit {
 
   files: any;
 
-  pageIndex: number = 0;
+  pageIndex = 0;
   @ViewChild('processTicketSort', {static: false}) processTicketSort: MatSort;
   @ViewChild('completeTicketSort', {static: false}) completeTicketSort: MatSort;
   @ViewChild('allTicketSort', {static: false}) allTicketSort: MatSort;
@@ -41,7 +41,7 @@ export class SupportComponent implements OnInit {
     this.Tab = 'In Progress';
   }
 
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     this.app.navigate('home/gateway/support');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
@@ -53,7 +53,7 @@ export class SupportComponent implements OnInit {
     }, 100);
   }
 
-  eventsListener() {
+  eventsListener(): void {
     this.eventSub = this.ws.events.subscribe(event => {
       const {Payload: {Type}} = event;
       switch (Type) {
@@ -84,9 +84,9 @@ export class SupportComponent implements OnInit {
         }
       }
     });
-  };
+  }
 
-  getTickets() {
+  getTickets(): void {
     this.adminArea.getAllTickets().then(result => {
       result.sort((a, b) => {
         if (a.Id > b.Id) {
@@ -100,15 +100,15 @@ export class SupportComponent implements OnInit {
     });
   }
 
-  viewUpdate() {
+  viewUpdate(): void {
     this.dataSource = new MatTableDataSource<Ticket>(this.Tickets);
     setTimeout(() => {
       this.applyFilter(this.Tab);
     });
   }
 
-  getDetail(Ticket: Ticket) {
-    this.adminArea.getTicketMessages(Ticket.Id).then(result => {
+  getDetail(ticket: Ticket): void {
+    this.adminArea.getTicketMessages(ticket.Id).then(result => {
       const Messages = new Array<TicketMessage>();
       let currentDate = null;
       result.forEach(item => {
@@ -125,23 +125,23 @@ export class SupportComponent implements OnInit {
         }
         Messages.push(item);
       });
-      this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
-        Ticket.UnreadedCount = null;
+      this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
+        ticket.UnreadedCount = null;
       });
-      Ticket.TicketMessages = Messages;
-      this.DetailTicket = Ticket;
-      this.app.navigate('/home/gateway/support/ticket/' + Ticket.Id);
+      ticket.TicketMessages = Messages;
+      this.DetailTicket = ticket;
+      this.app.navigate('/home/gateway/support/ticket/' + ticket.Id);
     });
   }
 
-  createMessage(Ticket: Ticket, Message: string, input?) {
+  createMessage(ticket: Ticket, Message: string, input?): void {
     if (Message.length > 0) {
-      this.adminArea.createTicketMessage(Ticket.Id, Ticket.AuthId, Message).then(result => {
+      this.adminArea.createTicketMessage(ticket.Id, ticket.AuthId, Message).then(result => {
         const currentDate = new Date(new Date(result.Created).getFullYear(),
           new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
         const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
         result = this.getMessageTime(result, localDate);
-        const lastMessage = Ticket.TicketMessages ? Ticket.TicketMessages[Ticket.TicketMessages.length - 1] : null;
+        const lastMessage = ticket.TicketMessages ? ticket.TicketMessages[ticket.TicketMessages.length - 1] : null;
         const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
           new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
         if (currentDate !== date) {
@@ -149,13 +149,13 @@ export class SupportComponent implements OnInit {
             Text: currentDate.slice(0, currentDate.length - 13),
             From: 'DateTime'
           } as TicketMessage;
-          Ticket.TicketMessages.push(dateTime);
+          ticket.TicketMessages.push(dateTime);
         }
         result.SupportReaded = true;
-        Ticket.TicketMessages.push(result);
-        Ticket.Updated = new Date(result.Created).toLocaleString();
-        this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
-          Ticket.UnreadedCount = null;
+        ticket.TicketMessages.push(result);
+        ticket.Updated = new Date(result.Created).toLocaleString();
+        this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
+          ticket.UnreadedCount = null;
           setTimeout(() => {
             const wrapper = document.getElementById('wrapper');
             wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
@@ -168,23 +168,23 @@ export class SupportComponent implements OnInit {
     }
   }
 
-  unreadMessage(Message: TicketMessage) {
+  unreadMessage(Message: TicketMessage): void {
     this.adminArea.readTicketMessages(Message.Id).then(result => {
       Message.SupportReaded = result.SupportReaded;
     });
   }
 
-  deleteMessage(Ticket: Ticket, MessageId: number) {
+  deleteMessage(ticket: Ticket, MessageId: number): void {
     this.adminArea.deleteTicketMessage(MessageId).then(() => {
-      Ticket.TicketMessages.forEach((message, i) => {
+      ticket.TicketMessages.forEach((message, i) => {
         if (message.Id === MessageId) {
-          Ticket.TicketMessages.splice(i, 1);
+          ticket.TicketMessages.splice(i, 1);
         }
       });
     });
   }
 
-  getMessageTime(item: TicketMessage, localDate) {
+  getMessageTime(item: TicketMessage, localDate): TicketMessage {
     let Hours: string;
     let Minutes: string;
     if (localDate.getHours() < 10) {
@@ -197,17 +197,17 @@ export class SupportComponent implements OnInit {
     } else {
       Minutes = localDate.getMinutes().toString();
     }
-    item['Time'] = Hours + ':' + Minutes;
+    item.Time = Hours + ':' + Minutes;
     return item;
   }
 
-  addFile(event) {
+  addFile(event): void {
     if (event.target.files.length > 0) {
       this.files = event.target.files;
     }
   }
 
-  submitSendFile(Ticket: Ticket, Message: string, input?) {
+  submitSendFile(ticket: Ticket, Message: string, input?): void {
     this.adminArea.registerUploadFile(this.files[0].name).then(fileId => {
       this.adminArea.sendFile(fileId, this.files).then(() => {
         const file = {
@@ -216,12 +216,12 @@ export class SupportComponent implements OnInit {
           FileType: this.files[0].name.slice(this.files[0].name.indexOf('.') + 1),
           Description: null
         };
-        this.adminArea.attachTicketFiles(Ticket.Id, Message, [file]).then(result => {
+        this.adminArea.ticketsAnswerAttachFiles(ticket.Id, Message, [file]).then(result => {
           const currentDate = new Date(new Date(result.Created).getFullYear(),
             new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
           const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
           result = this.getMessageTime(result, localDate);
-          const lastMessage = Ticket.TicketMessages ? Ticket.TicketMessages[Ticket.TicketMessages.length - 1] : null;
+          const lastMessage = ticket.TicketMessages ? ticket.TicketMessages[ticket.TicketMessages.length - 1] : null;
           const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
             new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
           if (currentDate !== date) {
@@ -229,13 +229,13 @@ export class SupportComponent implements OnInit {
               Text: currentDate.slice(0, currentDate.length - 13),
               From: 'DateTime'
             } as TicketMessage;
-            Ticket.TicketMessages.push(dateTime);
+            ticket.TicketMessages.push(dateTime);
           }
           result.SupportReaded = true;
-          Ticket.TicketMessages.push(result);
-          Ticket.Updated = new Date(result.Created).toLocaleString();
-          this.adminArea.readAllTicketMessages(Ticket.Id).then(() => {
-            Ticket.UnreadedCount = null;
+          ticket.TicketMessages.push(result);
+          ticket.Updated = new Date(result.Created).toLocaleString();
+          this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
+            ticket.UnreadedCount = null;
             setTimeout(() => {
               const wrapper = document.getElementById('wrapper');
               wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
@@ -253,7 +253,7 @@ export class SupportComponent implements OnInit {
     });
   }
 
-  applyFilter(Filter: any) {
+  applyFilter(Filter: any): void {
     Filter = Filter.replaceAll(' ', '');
     if (Filter === 'AllRequests') {
       Filter = '';
@@ -286,8 +286,5 @@ export class SupportComponent implements OnInit {
       }
     }
     this.dataSource.filter = Filter.trim().toLowerCase();
-    // if (this.dataSource.paginator) {
-    //   this.dataSource.paginator.firstPage();
-    // }
   }
 }

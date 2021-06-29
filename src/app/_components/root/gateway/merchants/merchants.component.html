@@ -47,7 +47,7 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <button (click)="addMerchant()" [disabled]="message === 'Getting Merchants...'"
+    <button (click)="addMerchant()" [disabled]="message !== null"
             mat-button
             matTooltip="Add New Merchant"
             matTooltipClass="full-content-tooltip primary-tooltip">

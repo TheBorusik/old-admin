@@ -3,12 +3,12 @@ import {AdminAreaService} from '../../../../../_services/admin-area/admin-area.s
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {AppService} from '../../../../../_services/app/app.service';
-import {CrudService} from "../../../../../_services/crud/crud.service";
+import {CrudService} from '../../../../../_services/crud/crud.service';
 
 interface AddRatesDialogData {
   MercId: number;
   AuthId: number;
-  Settings: Setting[]
+  Settings: Setting[];
 }
 
 interface TerminalAccess {
@@ -30,12 +30,12 @@ interface RelatedData {
 }
 
 interface Setting {
-  "TerminalAccessId": number,
-  "Mps": string,
-  "Gate": string,
-  "Channel": string,
-  "OperType": string
-  "Currency": string,
+  TerminalAccessId: number;
+  Mps: string;
+  Gate: string;
+  Channel: string;
+  OperType: string;
+  Currency: string;
 }
 
 
@@ -77,12 +77,14 @@ export class AddRatesDialogComponent implements OnInit {
   ngOnInit(): void {
     this.crud.getModelData({ServiceType: 'FeeTypes'} as any).then(feeTypes => {
       this.admin.getSettingRelatedData(this.data.MercId).then(relatedData => {
-        let paymentSystems = [...new Set(this.data.Settings.map(x => x.Mps))];
-        let operationTypes = [...new Set(this.data.Settings.map(x => x.OperType))];
-        let channelTypes = [...new Set(this.data.Settings.map(x => x.Channel))];
-        let terminalAccesses = [...new Set(this.data.Settings.reduce((arr, setting) => {
-          let terminal = relatedData.TerminalAccesses.find(t => t.TerminalAccessId == setting.TerminalAccessId);
-          if (terminal) arr.push(terminal);
+        const paymentSystems = [...new Set(this.data.Settings.map(x => x.Mps))];
+        const operationTypes = [...new Set(this.data.Settings.map(x => x.OperType))];
+        const channelTypes = [...new Set(this.data.Settings.map(x => x.Channel))];
+        const terminalAccesses = [...new Set(this.data.Settings.reduce((arr, setting) => {
+          const terminal = relatedData.TerminalAccesses.find(t => t.TerminalAccessId === setting.TerminalAccessId);
+          if (terminal) {
+            arr.push(terminal);
+          }
           return arr;
         }, []))];
 
@@ -93,11 +95,11 @@ export class AddRatesDialogComponent implements OnInit {
           OperationTypes: operationTypes,
           TerminalAccesses: terminalAccesses
         };
-      })
-    })
+      });
+    });
   }
 
-  onChipRemove(value: any, control: string) {
+  onChipRemove(value: any, control: string): void {
     const list = this.Settings.get(control).value;
     this.removeFirst(list, value);
     this.Settings.controls[control].setValue(list);
@@ -136,5 +138,5 @@ export class AddRatesDialogComponent implements OnInit {
     if (index !== -1) {
       array.splice(index, 1);
     }
-  };
+  }
 }

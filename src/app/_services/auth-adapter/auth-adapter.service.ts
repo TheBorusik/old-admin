@@ -2,50 +2,52 @@ import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 
 export interface PermissionTree {
-  Type: string,
-  PermissionId?: number,
-  CatalogId?: number,
-  ParentId?: number,
-  Name: string,
-  Description: string,
-  StrId?: string,
-  PermissionSettings?: { Type: string, ConfirmationRequired: boolean },
-  PermissionTree: PermissionTree[]
+  Type: string;
+  PermissionId?: number;
+  CatalogId?: number;
+  ParentId?: number;
+  Name: string;
+  Description: string;
+  StrId?: string;
+  PermissionSettings?: { Type: string, ConfirmationRequired: boolean };
+  PermissionTree: PermissionTree[];
 }
 
 export interface PermissionCatalog {
-  CatalogId: number,
-  ParentId: number,
-  Name: string,
-  Description: string,
+  CatalogId: number;
+  ParentId: number;
+  Name: string;
+  Description: string;
 }
 
 export interface Permission {
-  PermissionId: number,
-  CatalogId: number,
-  Name: string,
-  Description: string,
-  StrId: string,
-  Action: 'Unknown' | 'Allow' | 'Deny',
+  PermissionId: number;
+  CatalogId: number;
+  Name: string;
+  Description: string;
+  StrId: string;
+  Action: 'Unknown' | 'Allow' | 'Deny';
   PermissionSettings: {
     Type: 'Unknown' | 'Api' | 'UI',
     ConfirmationRequired: boolean
-  }
+  };
+  OriginalEnabled?: any;
 }
 
 export interface Role {
-  RoleId: number,
-  Name: string,
-  Description: string,
+  RoleId: number;
+  Name: string;
+  Description: string;
   SessionSettings: {
     TTL: string,
     AutoProlongation: boolean,
     ManualProlongation: boolean,
     EncryptionRequired: boolean,
     ReAuthEnable: boolean
-  },
-  SessionData: object,
-  Permissions: Permission[]
+  };
+  SessionData: object;
+  Permissions: Permission[];
+  OriginalEnabled?: any;
 }
 
 @Injectable({
@@ -59,7 +61,7 @@ export class AuthAdapterService {
   }
 
   // Сброс кэша сервера
-  resetCache(AuthId?: number) {
+  resetCache(AuthId?: number): void {
     const ResetCache = new Request();
     ResetCache.CorrelationId = 'ResetCache_' + ((Math.random() * (999)).toString());
     ResetCache.Payload.Type = 'AuthServer.ResetCache';

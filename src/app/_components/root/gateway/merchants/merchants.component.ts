@@ -1,21 +1,13 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {
-  AdminAreaService,
-  Auth,
-  AuthSetting,
-  Merchant,
-  Operator,
-  Rate,
-  Terminal
-} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Auth, AuthSetting, Merchant, Operator, Rate, Terminal} from '../../../../_services/admin-area/admin-area.service';
 import {NestedTreeControl} from '@angular/cdk/tree';
 import {MatTree, MatTreeNestedDataSource} from '@angular/material/tree';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {FormControl, FormGroup} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {AddSettingsDialogComponent} from './add-settings-dialog/add-settings-dialog.component';
-import {AddRatesDialogComponent} from "./add-rates-dialog/add-rates-dialog.component";
+import {AddRatesDialogComponent} from './add-rates-dialog/add-rates-dialog.component';
 
 @Component({
   selector: 'app-merchants',
@@ -32,25 +24,18 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
 
   @ViewChild('MerchantTree') tree: MatTree<any>;
 
-  constructor(public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private auth: AuthAdapterService, public authAdapter: AuthAdapterService) {
+  constructor(public dialog: MatDialog, public app: AppService, public admin: AdminAreaService,
+              private auth: AuthAdapterService, public authAdapter: AuthAdapterService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'merchants';
   }
-
-  // @ViewChild('AdditionalData', {static: false}) set codeMirror(AdditionalData: CodemirrorComponent) {
-  //   this.AdditionalData = AdditionalData;
-  //   if (this.admin.UserDetail && this.AdditionalData) {
-  //     // this.AdditionalData.codeMirror.setValue(this.admin.UserDetail.AdditionalData);
-  //     this.AdditionalData = this.admin.UserDetail.AdditionalData.toString();
-  //   }
-  // }
 
   hasChild = (_: number, node: any) => !!node.Children && node.Children.length > 0;
 
   ngOnInit(): void {
   }
 
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     this.app.navigate('home/gateway/merchants');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
@@ -65,6 +50,14 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     this.admin.MerchantDetail = null;
     this.admin.UserDetail = null;
     this.admin.getMerchantTree().then(result => {
+      result.sort((a, b) => {
+        if (a.Id > b.Id) {
+          return 1;
+        }
+        if (a.Id < b.Id) {
+          return -1;
+        }
+      });
       result.forEach(merchant => {
         merchant.Created = new Date(merchant.Created).toLocaleString();
         merchant.Updated = new Date(merchant.Updated).toLocaleString();
@@ -106,8 +99,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       this.treeControl.dataNodes = this.merchantTree ? this.merchantTree : [];
       this.message = null;
     }).catch(reject => {
-      this.message = null;
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      this.message = reject;
     });
   }
 
@@ -201,7 +193,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
             AuthId: node.AuthId,
             MerchantId: node.MerchantId
           });
-        ;
         dialog.afterOpened().subscribe(() => {
           let availableRoles = [];
           Object.assign(availableRoles, allRoles);
@@ -578,8 +569,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
           resolve.Created = new Date(resolve.Created).toLocaleString();
           resolve.Updated = new Date(resolve.Updated).toLocaleString();
           Object.assign(Merchant, resolve);
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        }).catch(() => {
         });
       }
     });

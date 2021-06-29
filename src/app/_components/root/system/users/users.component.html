@@ -1,5 +1,14 @@
 <div class="route-component">
-  <h1 class="component-title">System - Users</h1>
+  <div class="component-action">
+    <h1 class="component-title">System - Users</h1>
+    <button (click)="auth.resetCache()" [disabled]="message === 'Getting Users...'"
+            mat-button
+            matTooltip="Auth Server Reset Cache"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>settings_backup_restore</mat-icon>
+      Reset Cache
+    </button>
+  </div>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search User</mat-label>
@@ -27,7 +36,7 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <button (click)="addUser()" [disabled]="message === 'Getting Users...'"
+    <button (click)="addUser()" [disabled]="message !== null"
             mat-button
             matTooltip="Add New User"
             matTooltipClass="full-content-tooltip primary-tooltip">
