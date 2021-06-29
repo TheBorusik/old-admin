@@ -258,20 +258,20 @@
                   </mat-slide-toggle>
                 </section>
                 <div class="adapter-config-action">
-                  <button (click)="!config['ConfigSections']? getConfiguration(config):config['ConfigSections'] = null "
+                  <button (click)="!config.ConfigSections? getConfiguration(config):config.ConfigSections = null "
                           mat-icon-button
                           matTooltip="Configure"
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after">
-                    <mat-icon>{{config['ConfigSections'] ? 'keyboard_arrow_up' : 'plumbing'}}</mat-icon>
+                    <mat-icon>{{config.ConfigSections ? 'keyboard_arrow_up' : 'plumbing'}}</mat-icon>
                   </button>
                   <button
-                    (click)="config['CompleteData']? config['CompleteData'] = null : showCompleteConfiguration(config)"
+                    (click)="config.CompleteData? config.CompleteData = null : showCompleteConfiguration(config)"
                     mat-icon-button
-                    matTooltip="{{config['CompleteData']? 'Hide Complete Configure' : 'Show Complete Configure'}}"
+                    matTooltip="{{config.CompleteData? 'Hide Complete Configure' : 'Show Complete Configure'}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
-                    <mat-icon>{{config['CompleteData'] ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    <mat-icon>{{config.CompleteData ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
                   <mat-checkbox (change)="setCondition(config)" [checked]="!!config.Condition"
                                 style="margin: 15px;">Condition
@@ -284,15 +284,18 @@
                             mat-button>Delete Configuration</button>
                 </span>
                 </div>
-                <div *ngIf="config['ConfigSections']" class="adapter-config-sections">
+                <div *ngIf="config.ConfigSections" class="adapter-config-sections">
                   <div class="sections-container">
-                    <button (click)="config['SelectedSection'] = section;"
-                            *ngFor="let section of config['ConfigSections']"
-                            [class.select]="section === config['SelectedSection']"
+                    <button (click)="config.SelectedSection = section;"
+                            *ngFor="let section of config.ConfigSections"
+                            [class.select]="section === config.SelectedSection"
                             class="section"
                             mat-button>
-                      {{section['Name']}}
-                      <mat-icon *ngIf="section === config['SelectedSection']">play_arrow</mat-icon>
+                      <span class="name">
+                        <mat-icon *ngIf="section.Locked" color="warn">lock</mat-icon>
+                        {{section.Name}}
+                      </span>
+                      <mat-icon *ngIf="section === config.SelectedSection">play_arrow</mat-icon>
                     </button>
                     <span class="delimiter"></span>
                     <button (click)="createSection(config)" class="add-section" mat-button
@@ -301,34 +304,34 @@
                       <mat-icon>add_box</mat-icon>
                     </button>
                   </div>
-                  <div *ngIf="config['ConfigSections'].length > 0" class="code-container" style="height: 650px">
+                  <div *ngIf="config.ConfigSections.length > 0" class="code-container" style="height: 650px">
                     <div class="code-container-row">
                       <div class="code-mirror" style="height: 100%">
                         <ngx-monaco-editor
-                          (ngModelChange)="AutoUpdateSection? saveSection(config['SelectedSection']) : null"
-                          [(ngModel)]="config['SelectedSection']['CompleteJsonData'] ?
-                                         config['SelectedSection']['CompleteJsonData'] :
-                                         config['SelectedSection']['JsonData']"
+                          (ngModelChange)="AutoUpdateSection? saveSection(config.SelectedSection) : null"
+                          [(ngModel)]="config.SelectedSection.CompleteJsonData ?
+                                         config.SelectedSection.CompleteJsonData :
+                                         config.SelectedSection.JsonData"
                           [ngModelOptions]="{standalone: true}"
                           [options]="{
                                             theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
                                             language: 'json',
-                                            readOnly: !!config['SelectedSection']['CompleteJsonData']
+                                            readOnly: !!config.SelectedSection.CompleteJsonData
                                           }" style="height: 100%; width: 100%">
                         </ngx-monaco-editor>
                       </div>
-                      <div *ngIf="config['SelectedSection']['TableSetting']"
+                      <div *ngIf="config.SelectedSection['TableSetting']"
                            class="code-mirror" style="height: calc(100% - 16px)">
                         <div class="script-action">
                           <mat-form-field>
                             <mat-label>Build Table</mat-label>
-                            <input [(ngModel)]="config['SelectedSection']['BuildTable']"
+                            <input [(ngModel)]="config.SelectedSection['BuildTable']"
                                    autocomplete="off"
                                    matInput>
                           </mat-form-field>
                           <button color="warn" mat-icon-button>
                             <mat-icon
-                              (click)="removeBuildTable(config['SelectedSection'])"
+                              (click)="removeBuildTable(config.SelectedSection)"
                               matTooltip="Remove Build Table Config"
                               matTooltipClass="full-content-tooltip warn-tooltip"
                               matTooltipPosition="after" svgIcon="remove_table">
@@ -336,8 +339,8 @@
                           </button>
                         </div>
                         <ngx-monaco-editor
-                          (ngModelChange)="AutoUpdateSection? saveSection(config['SelectedSection']) : null"
-                          [(ngModel)]="config['SelectedSection']['BuildRules']"
+                          (ngModelChange)="AutoUpdateSection? saveSection(config.SelectedSection) : null"
+                          [(ngModel)]="config.SelectedSection['BuildRules']"
                           [ngModelOptions]="{standalone: true}"
                           [options]="{
                                             theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -350,12 +353,11 @@
                     <div class="include-info">
                       <span matTooltip="Inherited"
                             matTooltipClass="full-content-tooltip primary-tooltip"
-                            matTooltipPosition="above">{{config['SelectedSection']['Inherited']}}</span>
+                            matTooltipPosition="above">{{config.SelectedSection['Inherited']}}</span>
                     </div>
                     <div class="script-action">
-                      <button (click)="saveSection(config['SelectedSection'])"
-                              *ngIf="!AutoUpdateSection && !config['SelectedSection']['CompleteJsonData']"
-                              [disabled]="config['SelectedSection']['CompleteJsonData']"
+                      <button (click)="saveSection(config.SelectedSection)"
+                              *ngIf="!AutoUpdateSection && !config.SelectedSection.CompleteJsonData"
                               mat-icon-button>
                         <mat-icon
                           matTooltip="Save Section"
@@ -364,8 +366,8 @@
                           save
                         </mat-icon>
                       </button>
-                      <button (click)="acceptLAstModifyDate(config['SelectedSection'])"
-                              *ngIf="config['SelectedSection']['CompleteJsonData']"
+                      <button (click)="acceptLAstModifyDate(config.SelectedSection)"
+                              *ngIf="config.SelectedSection.CompleteJsonData"
                               mat-icon-button>
                         <mat-icon
                           matTooltip="Accept Modify Data"
@@ -383,38 +385,37 @@
                       <!--                          {{AutoUpdateSection? 'published_with_changes' : 'autorenew'}}-->
                       <!--                        </mat-icon>-->
                       <!--                      </button>-->
-                      <button (click)="config['SelectedSection']['CompleteJsonData'] ?
-                        config['SelectedSection']['CompleteJsonData'] = null :
-                        showCompleteSection(config, config['SelectedSection'])"
+                      <button (click)="config.SelectedSection.CompleteJsonData ?
+                        config.SelectedSection.CompleteJsonData = null :
+                        showCompleteSection(config, config.SelectedSection)"
                               mat-icon-button>
                         <mat-icon
-                          matTooltip="{{config['SelectedSection']['CompleteJsonData'] ? 'Hide Last Modify Data' : 'Show Last Modify Data'}}"
+                          matTooltip="{{config.SelectedSection.CompleteJsonData ? 'Hide Last Modify Data' : 'Show Last Modify Data'}}"
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after">
-                          {{config['SelectedSection']['CompleteJsonData'] ? 'rotate_right' : 'rotate_left'}}
+                          {{config.SelectedSection.CompleteJsonData ? 'rotate_right' : 'rotate_left'}}
                         </mat-icon>
                       </button>
-                      <button *ngIf="!config['SelectedSection']['BuildRules']" mat-icon-button>
+                      <button *ngIf="!config.SelectedSection['BuildRules']" mat-icon-button>
                         <mat-icon
-                          (click)="buildTable(config['SelectedSection'])"
+                          (click)="buildTable(config.SelectedSection)"
                           matTooltip="Create Build Table Config"
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after">
                           backup_table
                         </mat-icon>
                       </button>
-                      <button *ngIf="config['SelectedSection']['BuildRules']" mat-icon-button>
+                      <button *ngIf="config.SelectedSection['BuildRules']" mat-icon-button>
                         <mat-icon
-                          (click)="config['SelectedSection']['TableSetting'] = !config['SelectedSection']['TableSetting']"
-                          [svgIcon]="config['SelectedSection']['TableSetting'] ? 'hide_table': 'show_table'"
-                          matTooltip="{{config['SelectedSection']['TableSetting']? 'Hide Build Table Config' : 'Show Build Table Config'}}"
+                          (click)="config.SelectedSection['TableSetting'] = !config.SelectedSection['TableSetting']"
+                          [svgIcon]="config.SelectedSection['TableSetting'] ? 'hide_table': 'show_table'"
+                          matTooltip="{{config.SelectedSection['TableSetting']? 'Hide Build Table Config' : 'Show Build Table Config'}}"
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after">
                         </mat-icon>
                       </button>
                       <span class="delimiter"></span>
-                      <button (click)="restoreSection(config['SelectedSection'])" *ngIf="!AutoUpdateSection"
-                              [disabled]="config['SelectedSection']['CompleteJsonData']"
+                      <button (click)="restoreSection(config.SelectedSection)" *ngIf="!AutoUpdateSection"
                               color="warn"
                               mat-icon-button>
                         <mat-icon
@@ -424,7 +425,7 @@
                           settings_backup_restore
                         </mat-icon>
                       </button>
-                      <button (click)="deleteSection(config, config['SelectedSection'])" color="warn"
+                      <button (click)="deleteSection(config, config.SelectedSection)" color="warn"
                               mat-icon-button>
                         <mat-icon
                           matTooltip="Delete section"
@@ -435,7 +436,7 @@
                       </button>
                     </div>
                   </div>
-                  <div *ngIf="!config['ConfigSections'].length > 0" class="code-container" style="height: 650px">
+                  <div *ngIf="!config.ConfigSections.length > 0" class="code-container" style="height: 650px">
                     <div class="code-container-row">
                       <div class="code-mirror" style="height: 100%">
                         <ngx-monaco-editor [(ngModel)]="defaultCodeEditorText"
@@ -450,9 +451,9 @@
                     </div>
                   </div>
                 </div>
-                <div *ngIf="config['CompleteData']" class="code-container" style="height: 650px">
+                <div *ngIf="config.CompleteData" class="code-container" style="height: 650px">
                   <div class="code-mirror" style="height: 100%">
-                    <ngx-monaco-editor [(ngModel)]="config['CompleteData']"
+                    <ngx-monaco-editor [(ngModel)]="config.CompleteData"
                                        [ngModelOptions]="{standalone: true}"
                                        [options]="{
                                             theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',

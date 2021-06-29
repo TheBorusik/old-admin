@@ -1964,6 +1964,12 @@ $BroAdmin-dark: mat.define-dark-theme((
                     @include FlexBox(row, space-between, center, nowrap);
                     width: 100%;
                   }
+                  .name {
+                    @include FlexBox(row, center, center, nowrap);
+                    mat-icon {
+                      margin-right: 10px;
+                    }
+                  }
 
                   width: 100%;
                 }

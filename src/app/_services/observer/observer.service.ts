@@ -43,6 +43,9 @@ export interface AdapterConfiguration {
   Name: string;
   Description: string;
   Enabled: boolean;
+  ConfigSections?: Section[];
+  SelectedSection?: Section;
+  CompleteData?: any;
 }
 
 export interface AdapterType {
@@ -59,6 +62,8 @@ export interface Section {
   BuildTable: string;
   BuildRules: string;
   JsonData: string;
+  Locked?: boolean;
+  CompleteJsonData?: string;
   ModifyTimeStamp?: string;
 }
 

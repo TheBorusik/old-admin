@@ -284,9 +284,9 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
           item.BuildRules = JSON.stringify(item.BuildRules, null, 2);
         }
       });
-      AdapterConfiguration['ConfigSections'] = result;
-      AdapterConfiguration['SelectedSection'] = result[0];
-      AdapterConfiguration['CompleteData'] = null;
+      AdapterConfiguration.ConfigSections = result;
+      AdapterConfiguration.SelectedSection = result[0];
+      AdapterConfiguration.CompleteData = null;
     });
   }
 
@@ -336,8 +336,8 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
         } as Section;
         this.observer.createSection(NewSection).then(result => {
           result.JsonData = JSON.stringify(result.JsonData, null, 2);
-          AdapterConfiguration['ConfigSections'].push(result);
-          AdapterConfiguration['SelectedSection'] = AdapterConfiguration['ConfigSections'][AdapterConfiguration['ConfigSections'].length - 1];
+          AdapterConfiguration.ConfigSections.push(result);
+          AdapterConfiguration.SelectedSection = AdapterConfiguration.ConfigSections[AdapterConfiguration.ConfigSections.length - 1];
         });
       }
     });
@@ -410,10 +410,10 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.observer.deleteSection(Section.SectionId).then(() => {
-          AdapterConfiguration['ConfigSections'].forEach((item, i) => {
+          AdapterConfiguration.ConfigSections.forEach((item, i) => {
             if (item.SectionId === Section.SectionId) {
-              AdapterConfiguration['ConfigSections'].splice(i, 1);
-              AdapterConfiguration['SelectedSection'] = AdapterConfiguration['ConfigSections'][0];
+              AdapterConfiguration.ConfigSections.splice(i, 1);
+              AdapterConfiguration.SelectedSection = AdapterConfiguration.ConfigSections[0];
             }
           });
         });
@@ -423,9 +423,9 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
 
   showCompleteConfiguration(AdapterConfiguration: AdapterConfiguration) {
     this.observer.getCompleteConfiguration(AdapterConfiguration.ConfigurationId).then(result => {
-      AdapterConfiguration['CompleteData'] = JSON.stringify(result, null, 2);
-      AdapterConfiguration['ConfigSections'] = null;
-      AdapterConfiguration['SelectedSection'] = null;
+      AdapterConfiguration.CompleteData = JSON.stringify(result, null, 2);
+      AdapterConfiguration.ConfigSections = null;
+      AdapterConfiguration.SelectedSection = null;
     });
   }
 
