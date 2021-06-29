@@ -9,7 +9,7 @@ export interface CoursesModel {
   Updated?: string;
   CourseType?: string;
   AddingTime?: string;
-
+  StrongCurrencyAccuracy: number;
   StrongCurrencyISO: string;
   StrongCurrencyCode: string;
   WeakCurrencyISO: string;

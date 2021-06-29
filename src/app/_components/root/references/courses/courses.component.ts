@@ -92,6 +92,7 @@ export class CoursesComponent implements OnInit {
             dialog.componentInstance.Course.get('Multiplier').setValue(Course.Multiplier);
             dialog.componentInstance.Course.get('CourseType').setValue(Course.CourseType);
             dialog.componentInstance.Course.get('CourseOwner').setValue(Course.CourseOwner);
+            dialog.componentInstance.Course.get('StrongCurrencyAccuracy').setValue(Course.StrongCurrencyAccuracy);
           }
         });
         dialog.afterClosed().subscribe(() => {
@@ -104,6 +105,7 @@ export class CoursesComponent implements OnInit {
               Multiplier: dialog.componentInstance.Course.get('Multiplier').value,
               CourseType: dialog.componentInstance.Course.get('CourseType').value,
               CourseOwner: dialog.componentInstance.Course.get('CourseOwner').value,
+              StrongCurrencyAccuracy: dialog.componentInstance.Course.get('StrongCurrencyAccuracy').value,
               StartTime: new Date().toJSON(),
               Initiator: this.app.Login,
               Enabled: true

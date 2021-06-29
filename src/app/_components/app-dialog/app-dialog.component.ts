@@ -312,6 +312,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Multiplier: ['', Validators.required],
           CourseOwner: ['Manual', Validators.required],
           CourseType: ['IN', Validators.required],
+          StrongCurrencyAccuracy: [1, Validators.required],
           // StartTime: ['', Validators.required],
           // Initiator: ['', Validators.required]
         });

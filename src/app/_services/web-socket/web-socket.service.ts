@@ -107,7 +107,7 @@ export class WebSocketService {
                 100, null, null, 'OK');
             }
           } else {
-            reject(JSON.stringify(result.Payload, null, 2));
+            reject(result.Payload.Code + (result.Payload.Message ? ' ' + result.Payload.Message : ''));
           }
           sub.unsubscribe();
         }
