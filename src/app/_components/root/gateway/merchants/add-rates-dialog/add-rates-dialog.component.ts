@@ -71,30 +71,29 @@ export class AddRatesDialogComponent implements OnInit {
       MaxSum: [''],
       MinSum: ['']
     });
-    this.pending = false;
+    this.pending = true;
   }
 
   ngOnInit(): void {
-    this.crud.getModelData({ServiceType: 'FeeTypes'} as any).then(feeTypes => {
-      this.admin.getSettingRelatedData(this.data.MercId).then(relatedData => {
-        let paymentSystems = [...new Set(this.data.Settings.map(x => x.Mps))];
-        let operationTypes = [...new Set(this.data.Settings.map(x => x.OperType))];
-        let channelTypes = [...new Set(this.data.Settings.map(x => x.Channel))];
-        let terminalAccesses = [...new Set(this.data.Settings.reduce((arr, setting) => {
-          let terminal = relatedData.TerminalAccesses.find(t => t.TerminalAccessId == setting.TerminalAccessId);
-          if (terminal) arr.push(terminal);
-          return arr;
-        }, []))];
+    this.admin.getSettingRelatedData(this.data.MercId).then(relatedData => {
+      let paymentSystems = [...new Set(this.data.Settings.map(x => x.Mps))];
+      let operationTypes = [...new Set(this.data.Settings.map(x => x.OperType))];
+      let channelTypes = [...new Set(this.data.Settings.map(x => x.Channel))];
+      let terminalAccesses = [...new Set(this.data.Settings.reduce((arr, setting) => {
+        let terminal = relatedData.TerminalAccesses.find(t => t.TerminalAccessId == setting.TerminalAccessId);
+        if (terminal) arr.push(terminal);
+        return arr;
+      }, []))];
 
-        this.RelatedData = {
-          FeeTypes: feeTypes,
-          PaymentSystems: paymentSystems,
-          ChannelTypes: channelTypes,
-          OperationTypes: operationTypes,
-          TerminalAccesses: terminalAccesses
-        };
-      })
-    })
+      this.RelatedData = {
+        FeeTypes: relatedData.FeeTypes,
+        PaymentSystems: paymentSystems,
+        ChannelTypes: channelTypes,
+        OperationTypes: operationTypes,
+        TerminalAccesses: terminalAccesses
+      };
+
+    }).finally(() => this.pending = false)
   }
 
   onChipRemove(value: any, control: string) {
