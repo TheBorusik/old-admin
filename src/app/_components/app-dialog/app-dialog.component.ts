@@ -2,12 +2,12 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Currency, Type} from '../../_services/references/references.service';
+import {Currency, GateType} from '../../_services/references/references.service';
 import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {Account, AdminAreaService, Chargeback, Fraud, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {Account, AdminAreaService, Chargeback, Fraud, GateAccess, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
@@ -67,7 +67,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AdapterType: FormGroup;
   AdapterConfiguration: FormGroup;
   Section: FormGroup;
-  GateTypes: Type[];
+  GateTypes: GateType[];
   Currencies: Currency[];
   References: ReferenceModel[];
   Releases: ReleaseInfo[];
@@ -79,6 +79,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   content = '';
 
   Merchants: Merchant[] = [];
+  GateAccesses: GateAccess[] = [];
   Roles: Role[] = [];
   Permissions: Permission[] = [];
   PermissionIds = [];
@@ -1049,6 +1050,36 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     FormGroup.removeControl(Field);
     if (Checked) {
       FormGroup.registerControl(Field, new FormControl(Value, Validators.required));
+    }
+  }
+
+  filterMerchant(Merchants: Merchant[]): Merchant[] {
+    const Gate = this.Terminal.get('Gate').value;
+    if (Gate) {
+      let result: Merchant[] = [];
+      this.GateAccesses.forEach(GateAccess => {
+        if (Gate === GateAccess.Gate) {
+          result = result.concat(Merchants.filter(merchant => merchant.Id === GateAccess.MercId));
+        }
+      });
+      return result;
+    } else {
+      return Merchants;
+    }
+  }
+
+  filterGate(Gates: GateType[]): GateType[] {
+    const MercId = this.Terminal.get('MercId').value;
+    if (MercId) {
+      let result: GateType[] = [];
+      this.GateAccesses.forEach(GateAccess => {
+        if (MercId === GateAccess.MercId) {
+          result = result.concat(Gates.filter(gate => gate.Name === GateAccess.Name));
+        }
+      });
+      return result;
+    } else {
+      return Gates;
     }
   }
 }

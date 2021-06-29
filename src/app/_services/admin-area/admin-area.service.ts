@@ -35,12 +35,16 @@ enum Command {
   TicketMessagesDelete = 'AdminArea.Supports.TicketMessages.Delete',
   SettingsAddList = 'AdminArea.Settings.AddList',
   RatesAddList = 'AdminArea.Settings.Rates.AddList',
+  GateAccessesGetAll = 'AdminArea.GateAccesses.GetAll',
   // endregion
 
   // region FileAccessServer.RegisterUploadFile
   FileAccessServerRegister = 'FileAccessServer.RegisterUploadFile',
   // endregion
 
+  // region Other
+
+  // endregion
 }
 
 export interface Merchant {
@@ -149,6 +153,17 @@ export interface AuthSetting {
   AdditionalData: string;
   Enabled: boolean;
   Created: string;
+  Updated: string;
+}
+
+export interface GateAccess {
+  Created: string;
+  Enabled: boolean;
+  Gate: string;
+  Id: number;
+  MercId: number;
+  Name: string;
+  State: string;
   Updated: string;
 }
 
@@ -365,6 +380,14 @@ export class AdminAreaService {
     return new Promise<Merchant>((resolve, reject) => {
       this.ws.Command('MerchantsChangeActivity', Command.MerchantsChangeActivity, {MercId: mercId})
         .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  getAllGateAccesses(): Promise<GateAccess[]> {
+    return new Promise<GateAccess[]>((resolve, reject) => {
+      this.ws.Command('GateAccessesGetAll', Command.GateAccessesGetAll, {})
+        .then(result => resolve(result.Operators))
         .catch(error => reject(error));
     });
   }

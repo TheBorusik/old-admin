@@ -625,8 +625,12 @@
                     color="accent">
       <mat-label>Merchant</mat-label>
       <mat-select formControlName="MercId" id="MercId">
-        <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.Id">{{Merchant.Id}}
-          - {{Merchant.Name}}</mat-option>
+        <mat-option [value]="null">
+          Clear
+        </mat-option>
+        <mat-option *ngFor="let Merchant of filterMerchant(Merchants)" [value]="Merchant.Id">
+          {{Merchant.Id}} - {{Merchant.Name}}
+        </mat-option>
       </mat-select>
       <mat-error *ngIf="Terminal.get('MercId').hasError('required')">
         Field is <strong>required</strong>
@@ -641,10 +645,15 @@
                     color="accent">
       <mat-label>Gate</mat-label>
       <mat-select formControlName="Gate" id="Gate">
-        <mat-option *ngFor="let Gate of GateTypes" [value]="Gate.Name"
+        <mat-option [value]="null">
+          Clear
+        </mat-option>
+        <mat-option *ngFor="let Gate of filterGate(GateTypes)" [value]="Gate.Name"
                     matTooltip="{{Gate.Description}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
-                    matTooltipPosition="right">{{Gate.Name}}</mat-option>
+                    matTooltipPosition="right">
+          {{Gate.Name}}
+        </mat-option>
       </mat-select>
       <mat-error *ngIf="Terminal.get('Gate').hasError('required')">
         Field is <strong>required</strong>

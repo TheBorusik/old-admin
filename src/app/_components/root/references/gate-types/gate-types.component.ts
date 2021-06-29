@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {Gate, ReferencesService, Type} from '../../../../_services/references/references.service';
+import {GateType, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
@@ -58,7 +58,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateGateType(Gate: Gate) {
+  updateGateType(Gate: GateType) {
     const dialog = this.app.dialogue('Gate', 'border_color',
       'Edit ' + Gate.Name, null, null, {
         width: '60%',
@@ -89,7 +89,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
           AcquiringRatio: dialog.componentInstance.GateType.get('AcquiringRatio').value,
           PayoutRatio: dialog.componentInstance.GateType.get('PayoutRatio').value,
           Logo: dialog.componentInstance.file ? dialog.componentInstance.file['changingThisBreaksApplicationSecurity'] : '',
-        } as Gate;
+        } as GateType;
         this.references.updateGateType(updateGate).then(resolve => {
           resolve.Logo = resolve.Logo ? this.sanitizer.bypassSecurityTrustUrl(resolve.Logo) : null;
           Object.assign(Gate, resolve);

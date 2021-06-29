@@ -8,7 +8,7 @@ export interface Type {
   Description: string
 }
 
-export interface Gate {
+export interface GateType {
   Id: number;
   Name: string;
   FullName: string;
@@ -103,8 +103,8 @@ export class ReferencesService {
   }
 
   // Получить список шлюзов
-  getGateType(): Promise<Gate[]> {
-    return new Promise<Gate[]>((resolve, reject) => {
+  getGateType(): Promise<GateType[]> {
+    return new Promise<GateType[]>((resolve, reject) => {
       this.ws.Command('GetGateType', Command.GetGateType,
         {}).then(result => {
         resolve(result.Views);
@@ -115,8 +115,8 @@ export class ReferencesService {
   }
 
   // Изменить параметры шлюза
-  updateGateType(Gate: Gate): Promise<Gate> {
-    return new Promise<Gate>((resolve, reject) => {
+  updateGateType(Gate: GateType): Promise<GateType> {
+    return new Promise<GateType>((resolve, reject) => {
       this.ws.Command('GetGateType', Command.UpdateGateTypes, Gate).then(result => {
         resolve(result);
       }).catch(error => {
