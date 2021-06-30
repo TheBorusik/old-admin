@@ -9,7 +9,6 @@
       Reset Cache
     </button>
   </div>
-
   <mat-tab-group (selectedTabChange)="selectTab($event.tab.textLabel.toLowerCase())" animationDuration="500ms"
                  color="primary">
     <mat-tab label="Status">
@@ -351,8 +350,14 @@
                       </div>
                     </div>
                     <div class="include-info">
+                      <span matTooltip="SectionId"
+                            matTooltipClass="full-content-tooltip primary-tooltip"
+                            matTooltipPosition="above"
+                            style="user-select: text">{{config.SelectedSection.SectionId}}</span>
+                      <span class="delimiter"></span>
                       <span matTooltip="Inherited"
                             matTooltipClass="full-content-tooltip primary-tooltip"
+                            style="user-select: text"
                             matTooltipPosition="above">{{config.SelectedSection['Inherited']}}</span>
                     </div>
                     <div class="script-action">
@@ -414,6 +419,14 @@
                           matTooltipPosition="after">
                         </mat-icon>
                       </button>
+
+                      <button (click)="config.SelectedSection.Locked = !config.SelectedSection.Locked"
+                              mat-icon-button
+                              matTooltip="{{config.SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon>{{config.SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>
+                      </button>
+
                       <span class="delimiter"></span>
                       <button (click)="restoreSection(config.SelectedSection)" *ngIf="!AutoUpdateSection"
                               color="warn"
@@ -467,12 +480,9 @@
             </div>
           </mat-expansion-panel>
         </mat-accordion>
-        <!--          <mat-paginator #typesPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"-->
-        <!--                         [showFirstLastButtons]="true"></mat-paginator>-->
         <div class="tab-content-action">
         </div>
       </div>
     </mat-tab>
   </mat-tab-group>
-
 </div>

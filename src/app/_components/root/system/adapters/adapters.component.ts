@@ -350,6 +350,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       BuildTable: null,
       BuildRules: null,
       JsonData: null,
+      Locked: Section.Locked,
       Name: Section.Name,
       LastModifyTimeStamp: Section.ModifyTimeStamp
     } as Section;
@@ -382,6 +383,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       BuildTable: null,
       BuildRules: null,
       JsonData: null,
+      Locked: Section.Locked,
       Name: Section.Name,
       LastModifyTimeStamp: Section.ModifyTimeStamp
     } as Section;

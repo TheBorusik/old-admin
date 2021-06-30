@@ -1993,6 +1993,7 @@ $BroAdmin-dark: mat.define-dark-theme((
                 right: 15px;
                 margin: 0 10px;
                 color: rgba($text, 0.5);
+                @include FlexBox(column, flex-end, flex-end, nowrap)
               }
             }
 
