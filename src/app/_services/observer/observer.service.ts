@@ -347,8 +347,8 @@ export class ObserverService {
           if (ResultCode === 'Success') {
             const Mime = 'application/octet-stream';
             const a = document.createElement('a');
-            a.href = 'data:' + Mime + ';base64,' + Result['B64Data'];
-            a.download = 'Export Adapter Config from ' + new Date(result.TimeStamp).toLocaleString() + '.cpf';
+            a.href = 'data:' + Mime + ';base64,' + Result.B64Data;
+            a.download = Result.FileName;
             a.click();
           }
         }
