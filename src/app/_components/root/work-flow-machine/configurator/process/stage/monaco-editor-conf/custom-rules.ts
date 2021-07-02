@@ -33,7 +33,7 @@ export const rules = [
   {token: 'ErrorResult', foreground: colors.Error},
   {token: 'Error', foreground: colors.Error},
   {token: 'Success', foreground: colors.Result},
-  {token: 'InitObject', foreground: colors.Init},
+  {token: 'InitObject', foreground: colors.Command},
   {token: 'Sub', foreground: colors.Init},
   {token: 'JObject', foreground: colors.Type},
   {token: 'JArray', foreground: colors.Type},
