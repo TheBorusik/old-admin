@@ -29,21 +29,29 @@
   </div>
 </form>
 
-<form *ngIf="type === 'InputRequestTow'" [formGroup]="InputRequestTow" class="form">
+<form *ngIf="type === 'InputRequestTow'" [formGroup]="InputRequestTow" class="form" style="position: relative;">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
+  <p *ngIf="additional['Submit'] === 'Submit'">{{subtitle}}</p>
+  <p style="color: red">{{message}}</p>
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>{{additional['InputOne']}}</mat-label>
+    <label for="InputOne"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
+           [readonly]="!!additional['CopyInputs']"
            autocapitalize="off"
            autocomplete="InputOne"
            formControlName="InputOne"
            id="InputOne"
            matInput>
+    <button (click)="copyStringToClipboard(InputRequestTow.get('InputOne').value)" *ngIf="additional['CopyInputs']"
+            mat-icon-button matSuffix>
+      <mat-icon>content_copy</mat-icon>
+    </button>
     <mat-error *ngIf="InputRequestTow.get('InputOne').hasError('required')">
       Field is <strong>required</strong>
     </mat-error>
@@ -54,13 +62,19 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>{{additional['InputTow']}}</mat-label>
+    <label for="InputTow"></label>
     <input (keyup)="validation()"
            (paste)="validation()"
+           [readonly]="!!additional['CopyInputs']"
            autocapitalize="off"
            autocomplete="InputTow"
            formControlName="InputTow"
            id="InputTow"
            matInput>
+    <button (click)="copyStringToClipboard(InputRequestTow.get('InputTow').value)" *ngIf="additional['CopyInputs']"
+            mat-icon-button matSuffix>
+      <mat-icon>content_copy</mat-icon>
+    </button>
     <mat-error *ngIf="InputRequestTow.get('InputTow').hasError('required')">
       Field is <strong>required</strong>
     </mat-error>
@@ -68,14 +82,26 @@
       {{InputRequestTow.get('InputTow').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <div class="form-action">
+  <div *ngIf="additional['Submit'] !== 'Submit'" class="form-action">
     <span style="opacity: 0.5;">{{subtitle}}</span>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
-    <button (click)="submit()" mat-button>Confirm
+    <button (click)="submit()" mat-button>{{additional['Submit'] ? additional['Submit'] : 'Confirm'}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>
+  <div *ngIf="additional['Submit'] === 'Submit'" class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="copyStringToClipboard('API Access for ' + additional['Website'] +
+            ' - ID: ' + InputRequestTow.get('InputOne').value +
+            ' KEY: ' + InputRequestTow.get('InputTow').value)" mat-button
+            style="margin-left: 0; width: 100%;">
+      Copy all
+    </button>
+  </div>
+  <button *ngIf="additional['Submit'] === 'Submit'" [mat-dialog-close]="true" mat-icon-button style="position: absolute; right: 0; top: 0">
+    <mat-icon>close</mat-icon>
+  </button>
 </form>
 
 <form *ngIf="type === 'SubmitWarn'" class="form">
@@ -978,6 +1004,23 @@
       {{User.get('Name').errors['invalid']}}
     </mat-error>
   </mat-form-field>
+  <mat-form-field *ngIf="!additional['edit']" (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>RSA Public Key</mat-label>
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           autocomplete="PublicKey"
+           formControlName="PublicKey"
+           id="UserPublicKey"
+           matInput>
+    <mat-error *ngIf="User.get('PublicKey').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="User.get('PublicKey').hasError('invalid')">
+      {{User.get('PublicKey').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
   <div class="field-container">
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
@@ -1050,10 +1093,6 @@
       </mat-error>
     </mat-form-field>
   </div>
-  <!--  <section class="checkbox-container">-->
-  <!--    <mat-checkbox class="checkbox" formControlName="EcomAllowed">Ecom Allowed</mat-checkbox>-->
-  <!--    <mat-checkbox class="checkbox" formControlName="HybridAllowed">Hybrid Allowed</mat-checkbox>-->
-  <!--  </section>-->
   <span class="code-title">
       Additional Data:
   </span>

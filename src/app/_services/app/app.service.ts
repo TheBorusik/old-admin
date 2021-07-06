@@ -23,6 +23,7 @@ export interface AppSettings {
     reconnectAttempts: number
   };
   state: string;
+  couture: boolean;
   commandTimeOut: string;
   encrypted: boolean;
   console_log: boolean;

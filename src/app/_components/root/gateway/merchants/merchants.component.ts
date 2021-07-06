@@ -384,6 +384,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
       if (dialog.componentInstance.Submit) {
         const NewUser = {
           Name: dialog.componentInstance.User.get('Name').value,
+          ClientPublicKey: dialog.componentInstance.User.get('PublicKey').value,
           FailedUrl: dialog.componentInstance.User.get('FailedUrl').value,
           SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value,
           MercId: dialog.componentInstance.User.get('MercId').value,
@@ -392,10 +393,25 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
         this.admin.addAuth(NewUser).then(resolve => {
           resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
           resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
-          // resolve.Website.AdditionalData = JSON.stringify(resolve.Website.AdditionalData, null, 2);
           resolve.Website['Entity'] = 'User';
           node.Children.push(resolve.Website);
           this.updateTree();
+          const dialog = this.app.dialogue('InputRequestTow', 'api',
+            'API Access for ' + resolve.Website.Name, 'These are your API access credentials.',
+            'Do not close this window until you save your credentials.\n' + 'Toolzo provides these credentials only once.',
+            {
+              width: '40%',
+              InputOne: 'ID',
+              InputTow: resolve.ApiUser.Pwd ? 'API KEY' : 'SERVER PUBLIC KEY',
+              CopyInputs: true,
+              Website: resolve.Website.Name,
+              Submit: 'Submit'
+            });
+          dialog.afterOpened().subscribe(() => {
+            dialog.componentInstance.InputRequestTow.get('InputOne').setValue(resolve.ApiUser.ApiKeyId);
+            dialog.componentInstance.InputRequestTow.get('InputTow').setValue(resolve.ApiUser.Pwd ? resolve.ApiUser.Pwd : resolve.ApiUser.ServerPublicKey);
+          });
+          this.app.say('accent', 'Configure and activate new api access.', 100, null, null, 'OK');
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
@@ -578,7 +594,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   updateAuth(Auth: Auth) {
     const dialog = this.app.dialogue('User', 'border_color',
       'Edit User', null, null, {
-        edit: false,
+        edit: true,
         width: '40%',
         Submit: 'Save'
       });

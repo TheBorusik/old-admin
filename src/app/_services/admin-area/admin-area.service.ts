@@ -80,6 +80,7 @@ export interface Auth {
   Enabled: boolean;
   EcomAllowed: boolean;
   HybridAllowed: boolean;
+  ClientPublicKey: string;
   AdditionalData: string;
   Created: string;
   Updated: string;

@@ -351,18 +351,6 @@ $BroAdmin-dark: mat.define-dark-theme((
       .field {
         margin: 0 5px;
       }
-
-      //.field:nth-child(1) {
-      //  margin-right: 5px;
-      //}
-      //
-      //.field:nth-child(2) {
-      //  margin-left: 5px;
-      //}
-      //
-      //.field:nth-child(3) {
-      //  margin-left: 10px;
-      //}
     }
 
     .checkbox-container {
@@ -413,42 +401,6 @@ $BroAdmin-dark: mat.define-dark-theme((
         }
       }
     }
-
-    //.drag-drop-container {
-    //  width: 50%;
-    //  //max-width: 100%;
-    //  //margin: 0 25px 25px 0;
-    //  display: inline-block;
-    //  vertical-align: top;
-    //}
-    //
-    //.list {
-    //  border: solid 1px $primary;
-    //  min-height: 60px;
-    //  background: $primary;
-    //  border-radius: 4px;
-    //  overflow: hidden;
-    //  display: block;
-    //}
-    //
-    //.box {
-    //  @include FlexBox(row, flex-start, flex-start, nowrap);
-    //  padding: 20px 10px;
-    //  border-bottom: solid 1px $text;
-    //  color: $text;
-    //  box-sizing: border-box;
-    //  cursor: move;
-    //  background: $primary;
-    //  font-size: 14px;
-    //}
-    //
-    //.box:last-child {
-    //  border: none;
-    //}
-    //
-    //.list.cdk-drop-list-dragging .box:not(.cdk-drag-placeholder) {
-    //  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
-    //}
   }
 
   .form.chargebacks {
