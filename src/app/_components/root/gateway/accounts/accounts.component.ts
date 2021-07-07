@@ -144,7 +144,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
             dialog.componentInstance.Currencies = Currencies;
             dialog.componentInstance.GateTypes = Gates;
             if (Account) {
-              dialog.componentInstance.Account.get('Name').setValue('');
+              dialog.componentInstance.Account.get('Name').setValue(Account.Name);
               dialog.componentInstance.Account.get('AccountType').setValue(Account.AccountType);
               dialog.componentInstance.Account.get('Currency').setValue(Account.Currency);
               dialog.componentInstance.Account.get('MercId').setValue(Account.Attribute['MercId']);
@@ -186,6 +186,14 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                   resolve.RestAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.RestAmount / 100);
                   resolve.ExecutiveAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.ExecutiveAmount / 100);
                   this.admin.GATEWAY_ACCOUNTS_DATA.push(resolve);
+                  this.admin.GATEWAY_ACCOUNTS_DATA.sort((a, b) => {
+                    if (a.AccountId > b.AccountId) {
+                      return -1;
+                    }
+                    if (a.AccountId < b.AccountId) {
+                      return 1;
+                    }
+                  });
                   this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
                   this.dataSource.sort = this.sort;
                   this.message = null;

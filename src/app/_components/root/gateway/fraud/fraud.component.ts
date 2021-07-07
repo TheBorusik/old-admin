@@ -29,9 +29,6 @@ export class FraudComponent implements OnInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getFrauds();
-        this.sort.direction = 'asc';
-        this.sort.active = 'Id';
-        this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
@@ -48,9 +45,15 @@ export class FraudComponent implements OnInit {
         }
       });
       this.admin.GATEWAY_FRAUD_DATA = resolve;
+      this.admin.GATEWAY_FRAUD_DATA.sort((a, b) => {
+        if (a.Id > b.Id) {
+          return -1;
+        }
+        if (a.Id < b.Id) {
+          return 1;
+        }
+      });
       this.dataSource = new MatTableDataSource<Fraud>(this.admin.GATEWAY_FRAUD_DATA);
-      this.sort.direction = 'asc';
-      this.sort.active = 'Id';
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
@@ -79,9 +82,15 @@ export class FraudComponent implements OnInit {
           };
           this.admin.addScanFraud(NewFraud).then(resolve => {
             this.admin.GATEWAY_FRAUD_DATA.push(resolve);
+            this.admin.GATEWAY_FRAUD_DATA.sort((a, b) => {
+              if (a.Id > b.Id) {
+                return -1;
+              }
+              if (a.Id < b.Id) {
+                return 1;
+              }
+            });
             this.dataSource = new MatTableDataSource<Fraud>(this.admin.GATEWAY_FRAUD_DATA);
-            this.sort.direction = 'desc';
-            this.sort.active = 'Id';
             this.dataSource.sort = this.sort;
             this.message = null;
           });
@@ -105,6 +114,7 @@ export class FraudComponent implements OnInit {
         dialog.componentInstance.Fraud.get('Name').setValue(Fraud.Name);
         dialog.componentInstance.Fraud.get('Description').setValue(Fraud.Description);
         dialog.componentInstance.Fraud.get('MercId').setValue(Fraud.MercId);
+        dialog.componentInstance.Fraud.get('MercId').disable();
         dialog.componentInstance.Setting = Fraud.Settings;
       });
       dialog.afterClosed().subscribe(() => {

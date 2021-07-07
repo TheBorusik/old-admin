@@ -369,9 +369,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 
   addAuth(node) {
-    console.log(node);
     const dialog = this.app.dialogue('User', 'add_circle',
-      'Create User', null, null, {
+      'Create Website', null, null, {
         edit: false,
         width: '40%',
         Submit: 'Create'
@@ -379,6 +378,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.User.get('MercId').setValue(node.MercId);
       dialog.componentInstance.User.get('MercId').disable();
+      dialog.componentInstance.User.get('Name').setValue('Website_' + (node.Children.length + 1));
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
@@ -471,6 +471,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.Operator.get('MercId').setValue(node.MercId);
       dialog.componentInstance.Operator.get('MercId').disable();
+      dialog.componentInstance.Operator.get('Name').setValue('Operator_' + (node.Children.length + 1));
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
@@ -906,61 +907,4 @@ export class MerchantsComponent implements OnInit, AfterViewInit {
   }
 }
 
-//   updateSetting(Setting: UserSetting) {
-//     const dialog = this.app.dialogue('Settings', 'border_color',
-//       'Edit Settings', null, null, {
-//         edit: false,
-//         width: '40%',
-//         Submit: 'Save'
-//       });
-//     dialog.afterOpened().subscribe(() => {
-//       // dialog.componentInstance.Settings.get('SettingId').setValue(Setting.SettingId);
-//       // dialog.componentInstance.Settings.get('SettingId').disable();
-//       dialog.componentInstance.Settings.get('Name').setValue(Setting.Name);
-//       dialog.componentInstance.Settings.get('AuthId').setValue(Setting.AuthId);
-//       dialog.componentInstance.Settings.get('AuthId').disable();
-//       dialog.componentInstance.Settings.get('TerminalId').setValue(Setting.TerminalId);
-//       dialog.componentInstance.Settings.get('Mps').setValue(Setting.Mps);
-//       dialog.componentInstance.Settings.get('Channel').setValue(Setting.Channel);
-//       dialog.componentInstance.Settings.get('OperType').setValue(Setting.OperType);
-//       dialog.componentInstance.Settings.get('Currency').setValue(Setting.Currency);
-//       dialog.componentInstance.Settings.get('Account').setValue(Setting.Account);
-//       dialog.componentInstance.Settings.get('OnlineEcomEnabled').setValue(Setting.OnlineEcomEnabled);
-//       dialog.componentInstance.Settings.get('OnlineP2PEnabled').setValue(Setting.OnlineP2PEnabled);
-//       dialog.componentInstance.Settings.get('OnlineDirectEnabled').setValue(Setting.OnlineDirectEnabled);
-//       dialog.componentInstance.AdditionalData.codeMirror.setValue(Setting.AdditionalData.toString());
-//     });
-//     dialog.afterClosed().subscribe(() => {
-//       if (dialog.componentInstance.Submit) {
-//         const updateSetting = {
-//           SettingId: Setting.SettingId,
-//           AuthId: Setting.AuthId,
-//           Name: dialog.componentInstance.Settings.get('Name').value,
-//           TerminalId: dialog.componentInstance.Settings.get('TerminalId').value,
-//           Mps: dialog.componentInstance.Settings.get('Mps').value,
-//           Channel: dialog.componentInstance.Settings.get('Channel').value,
-//           OperType: dialog.componentInstance.Settings.get('OperType').value,
-//           Currency: dialog.componentInstance.Settings.get('Currency').value,
-//           Account: dialog.componentInstance.Settings.get('Account').value,
-//           OnlineEcomEnabled: dialog.componentInstance.Settings.get('OnlineEcomEnabled').value,
-//           OnlineP2PEnabled: dialog.componentInstance.Settings.get('OnlineP2PEnabled').value,
-//           OnlineDirectEnabled: dialog.componentInstance.Settings.get('OnlineDirectEnabled').value,
-//           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
-//         } as UserSetting;
-//         this.admin.updateSetting(updateSetting).then(resolve => {
-//           resolve.Created = new Date(resolve.Created).toLocaleString();
-//           resolve.Updated = new Date(resolve.Updated).toLocaleString();
-//           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
-//           this.admin.UserSettings.forEach(item => {
-//             if (resolve.SettingId === item.SettingId) {
-//               Object.assign(item, resolve);
-//             }
-//           });
-//         }).catch(reject => {
-//           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-//         });
-//       }
-//     });
-//   }
-//
 
