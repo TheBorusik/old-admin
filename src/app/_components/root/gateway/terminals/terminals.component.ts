@@ -77,7 +77,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
               dialog.componentInstance.Currencies = Currencies;
               dialog.componentInstance.Merchants = Merchants;
               dialog.componentInstance.GateAccesses = GateAccesses;
-              console.log(dialog.componentInstance.GateAccesses)
+              console.log(dialog.componentInstance.GateAccesses);
             });
             dialog.afterClosed().subscribe(() => {
               if (dialog.componentInstance.Submit) {
@@ -104,10 +104,14 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
                 });
               }
             });
-          }).catch(() =>{});
-        }).catch(() => {});
-      }).catch(() => {});
-    }).catch(() => {});
+          }).catch(() => {
+          });
+        }).catch(() => {
+        });
+      }).catch(() => {
+      });
+    }).catch(() => {
+    });
   }
 
   updateTerminal(terminal: Terminal) {

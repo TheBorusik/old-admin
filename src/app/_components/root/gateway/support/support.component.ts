@@ -61,7 +61,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
           const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
           if (this.DetailTicket && this.DetailTicket.Id === NewTicketMessage.TicketId) {
             NewTicketMessage.SupportReaded = true;
-            this.DetailTicket.TicketMessages.push(NewTicketMessage);
+            this.DetailTicket.Messages.push(NewTicketMessage);
             this.adminArea.readAllTicketMessages(this.DetailTicket.Id).then(() => {
               this.DetailTicket.UnreadedCount = null;
             });
@@ -128,7 +128,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
       this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
         ticket.UnreadedCount = null;
       });
-      ticket.TicketMessages = Messages;
+      ticket.Messages = Messages;
       this.DetailTicket = ticket;
       this.app.navigate('/home/gateway/support/ticket/' + ticket.Id);
     });
@@ -141,7 +141,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
           new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
         const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
         result = this.getMessageTime(result, localDate);
-        const lastMessage = ticket.TicketMessages ? ticket.TicketMessages[ticket.TicketMessages.length - 1] : null;
+        const lastMessage = ticket.Messages ? ticket.Messages[ticket.Messages.length - 1] : null;
         const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
           new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
         if (currentDate !== date) {
@@ -149,10 +149,10 @@ export class SupportComponent implements OnInit, AfterViewInit {
             Text: currentDate.slice(0, currentDate.length - 13),
             From: 'DateTime'
           } as TicketMessage;
-          ticket.TicketMessages.push(dateTime);
+          ticket.Messages.push(dateTime);
         }
         result.SupportReaded = true;
-        ticket.TicketMessages.push(result);
+        ticket.Messages.push(result);
         ticket.Updated = new Date(result.Created).toLocaleString();
         this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
           ticket.UnreadedCount = null;
@@ -170,15 +170,17 @@ export class SupportComponent implements OnInit, AfterViewInit {
 
   unreadMessage(Message: TicketMessage): void {
     this.adminArea.readTicketMessages(Message.Id).then(result => {
+      console.log(Message);
+      console.log(result);
       Message.SupportReaded = result.SupportReaded;
     });
   }
 
   deleteMessage(ticket: Ticket, MessageId: number): void {
     this.adminArea.deleteTicketMessage(MessageId).then(() => {
-      ticket.TicketMessages.forEach((message, i) => {
+      ticket.Messages.forEach((message, i) => {
         if (message.Id === MessageId) {
-          ticket.TicketMessages.splice(i, 1);
+          ticket.Messages.splice(i, 1);
         }
       });
     });
@@ -221,7 +223,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
             new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
           const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
           result = this.getMessageTime(result, localDate);
-          const lastMessage = ticket.TicketMessages ? ticket.TicketMessages[ticket.TicketMessages.length - 1] : null;
+          const lastMessage = ticket.Messages ? ticket.Messages[ticket.Messages.length - 1] : null;
           const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
             new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
           if (currentDate !== date) {
@@ -229,10 +231,10 @@ export class SupportComponent implements OnInit, AfterViewInit {
               Text: currentDate.slice(0, currentDate.length - 13),
               From: 'DateTime'
             } as TicketMessage;
-            ticket.TicketMessages.push(dateTime);
+            ticket.Messages.push(dateTime);
           }
           result.SupportReaded = true;
-          ticket.TicketMessages.push(result);
+          ticket.Messages.push(result);
           ticket.Updated = new Date(result.Created).toLocaleString();
           this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
             ticket.UnreadedCount = null;

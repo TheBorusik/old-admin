@@ -1,0 +1,32 @@
+
+tr.detail-row {
+  height: 0;
+}
+
+.element-row td {
+  border-bottom-width: 0;
+}
+
+.accordion {
+  width: 100%;
+}
+
+.accordion .mat-expansion-panel-header-title,
+.accordion .mat-expansion-panel-header-description {
+  height: 48px;
+  flex-basis: 0;
+  align-items: center;
+
+  mat-icon {
+    margin-right: 10px;
+  }
+}
+
+.accordion .mat-expansion-panel-header-description {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.accordion .mat-form-field + .mat-form-field {
+  margin-left: 8px;
+}

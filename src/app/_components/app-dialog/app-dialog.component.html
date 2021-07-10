@@ -92,7 +92,7 @@
   </div>
   <div *ngIf="additional['Submit'] === 'Submit'" class="form-action">
     <span class="delimiter"></span>
-    <button (click)="copyStringToClipboard('API Access for ' + additional['Website'] +
+    <button (click)="copyStringToClipboard(title +
             ' - ID: ' + InputRequestTow.get('InputOne').value +
             ' KEY: ' + InputRequestTow.get('InputTow').value)" mat-button
             style="margin-left: 0; width: 100%;">
@@ -462,8 +462,8 @@
              autocomplete="Phone"
              formControlName="Phone"
              id="Phone"
-             pattern="[+][0-9]{1,}[0-9]{3}[0-9]{3}[0-9]{3}"
-             matInput>
+             matInput
+             pattern="[+][0-9]{1,}[0-9]{3}[0-9]{3}[0-9]{3}">
       <mat-error *ngIf="Merchant.get('Phone').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -480,8 +480,8 @@
              autocomplete="Email"
              formControlName="Email"
              id="Email"
-             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
-             matInput>
+             matInput
+             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}">
       <mat-error *ngIf="Merchant.get('Email').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -676,13 +676,14 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Merchant</mat-label>
-      <mat-select formControlName="MercId" id="MercId"
-                  (selectionChange)="Terminal.get('Name')
+      <mat-select (selectionChange)="Terminal.get('Name')
                   .setValue(Terminal.get('Gate').value?
                   (Terminal.get('MercId').value?
                   Terminal.get('MercId').value : 'All') + '_' +
                   Terminal.get('Gate').value +
-                  (Terminal.get('Currency').value? '_' + Terminal.get('Currency').value : '') : '')">
+                  (Terminal.get('Currency').value? '_' + Terminal.get('Currency').value : '') : '')"
+                  formControlName="MercId"
+                  id="MercId">
         <mat-option [value]="null">
           Clear
         </mat-option>
@@ -700,13 +701,14 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Gate</mat-label>
-      <mat-select formControlName="Gate" id="Gate"
-                  (selectionChange)="Terminal.get('Name')
+      <mat-select (selectionChange)="Terminal.get('Name')
                   .setValue(Terminal.get('Gate').value?
                   (Terminal.get('MercId').value?
                   Terminal.get('MercId').value : 'All') + '_' +
                   Terminal.get('Gate').value +
-                  (Terminal.get('Currency').value? '_' + Terminal.get('Currency').value : '') : '')">
+                  (Terminal.get('Currency').value? '_' + Terminal.get('Currency').value : '') : '')"
+                  formControlName="Gate"
+                  id="Gate">
         <mat-option [value]="null">
           Clear
         </mat-option>
@@ -746,13 +748,14 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Currency</mat-label>
-      <mat-select formControlName="Currency" id="Currency"
-                  (selectionChange)="Terminal.get('Name')
+      <mat-select (selectionChange)="Terminal.get('Name')
                   .setValue(Terminal.get('Gate').value?
                   (Terminal.get('MercId').value?
                   Terminal.get('MercId').value : 'All') + '_' +
                   Terminal.get('Gate').value +
-                  (Terminal.get('Currency').value? '_' + Terminal.get('Currency').value : '') : '')">
+                  (Terminal.get('Currency').value? '_' + Terminal.get('Currency').value : '') : '')"
+                  formControlName="Currency"
+                  id="Currency">
         <mat-option *ngFor="let Currency of Currencies" [disabled]="!Currency.Enabled" [value]="Currency.Code"
                     matTooltip="{{Currency.Currency}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
@@ -804,8 +807,9 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Merchant ID</mat-label>
-    <mat-select formControlName="MercId" id="FraudMercId"
-                (selectionChange)="Fraud.get('Name').setValue(Fraud.get('MercId').value + '_Fraud')">
+    <mat-select (selectionChange)="Fraud.get('Name').setValue(Fraud.get('MercId').value + '_Fraud')"
+                formControlName="MercId"
+                id="FraudMercId">
       <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.Id">{{Merchant.Id}}
         - {{Merchant.Name}}</mat-option>
     </mat-select>
@@ -879,8 +883,9 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Merchant ID</mat-label>
-      <mat-select formControlName="MercId"
-                  (selectionChange)="Account.get('Name').setValue(Account.get('MercId').value + '_' + Account.get('Gate').value)">
+      <mat-select
+        (selectionChange)="Account.get('Name').setValue(Account.get('MercId').value + '_' + Account.get('Gate').value)"
+        formControlName="MercId">
         <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.Id">{{Merchant.Id}}
           - {{Merchant.Name}}</mat-option>
       </mat-select>
@@ -894,8 +899,9 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Gate</mat-label>
-      <mat-select formControlName="Gate"
-                  (selectionChange)="Account.get('Name').setValue(Account.get('MercId').value + '_' + Account.get('Gate').value)">
+      <mat-select
+        (selectionChange)="Account.get('Name').setValue(Account.get('MercId').value + '_' + Account.get('Gate').value)"
+        formControlName="Gate">
         <mat-option *ngFor="let Gate of GateTypes" [value]="Gate.Name"
                     matTooltip="{{Gate.Description}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
@@ -1030,7 +1036,7 @@
       {{User.get('Name').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field *ngIf="!additional['edit']" (click)="validation()" appearance="standard" class="field"
+  <mat-form-field (click)="validation()" *ngIf="!additional['edit']" appearance="standard" class="field"
                   color="accent">
     <mat-label>RSA Public Key</mat-label>
     <input (keyup)="validation()"
@@ -1198,8 +1204,8 @@
              autocapitalize="off"
              autocomplete="Phone"
              formControlName="Phone"
-             pattern="[+][0-9]{1,}[0-9]{3}[0-9]{3}[0-9]{3}"
-             matInput>
+             matInput
+             pattern="[+][0-9]{1,}[0-9]{3}[0-9]{3}[0-9]{3}">
       <mat-error *ngIf="Operator.get('Phone').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1215,8 +1221,8 @@
              autocapitalize="off"
              autocomplete="Email"
              formControlName="Email"
-             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
-             matInput>
+             matInput
+             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}">
       <mat-error *ngIf="Operator.get('Email').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1322,8 +1328,8 @@
              autocapitalize="off"
              autocomplete="off"
              formControlName="Email"
-             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
-             matInput>
+             matInput
+             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}">
       <mat-error *ngIf="SystemOperator.get('Email').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1333,7 +1339,7 @@
     </mat-form-field>
   </div>
   <div class="field-container">
-    <mat-form-field *ngIf="tfa" (click)="validation()" appearance="standard" class="field"
+    <mat-form-field (click)="validation()" *ngIf="tfa" appearance="standard" class="field"
                     color="accent">
       <mat-label>Phone</mat-label>
       <input (keyup)="validation()"
@@ -1341,8 +1347,8 @@
              autocapitalize="off"
              autocomplete="off"
              formControlName="Phone"
-             pattern="[+][0-9]{1,}[0-9]{3}[0-9]{3}[0-9]{3}"
-             matInput>
+             matInput
+             pattern="[+][0-9]{1,}[0-9]{3}[0-9]{3}[0-9]{3}">
       <mat-error *ngIf="SystemOperator.get('Phone').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1350,7 +1356,7 @@
         {{SystemOperator.get('Phone').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field *ngIf="!additional['edit']" (click)="validation()" appearance="standard" class="field"
+    <mat-form-field (click)="validation()" *ngIf="!additional['edit']" appearance="standard" class="field"
                     color="accent">
       <mat-label>Password</mat-label>
       <input (keyup)="validation()"
@@ -1359,8 +1365,8 @@
              autocomplete="off"
              formControlName="Password"
              id="OperatorPassword"
-             pattern="^(?=.*[a-z]+)(?=.*[A-Z]+)(?=.*[!@#$%^&*]*)(?=.*[0-9]+).{8,32}$"
-             matInput>
+             matInput
+             pattern="^(?=.*[a-z]+)(?=.*[A-Z]+)(?=.*[!@#$%^&*]*)(?=.*[0-9]+).{8,32}$">
       <mat-error *ngIf="SystemOperator.get('Password').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -1388,8 +1394,9 @@
     </mat-form-field>
   </div>
   <section class="checkbox-container">
-    <mat-checkbox class="checkbox" [(ngModel)]="tfa" [ngModelOptions]="{standalone: true}"
-                  (change)="Validator(SystemOperator, 'Phone', $event.checked, '')">2Fa
+    <mat-checkbox (change)="Validator(SystemOperator, 'Phone', $event.checked, '')" [(ngModel)]="tfa"
+                  [ngModelOptions]="{standalone: true}"
+                  class="checkbox">2Fa
     </mat-checkbox>
     <mat-checkbox class="checkbox" formControlName="IgnoreOwner">Ignore Owner</mat-checkbox>
     <mat-checkbox class="checkbox" formControlName="IgnoreGrantOptions">Ignore Grant</mat-checkbox>
@@ -1418,23 +1425,6 @@
     {{title}}
   </h2>
   <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Name</mat-label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Name"
-             formControlName="Name"
-             id="SettingName"
-             matInput>
-      <mat-error *ngIf="Settings.get('Name').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="Settings.get('Name').hasError('invalid')">
-        {{Settings.get('Name').errors['invalid']}}
-      </mat-error>
-    </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Auth ID</mat-label>
@@ -1922,8 +1912,8 @@
     <button (click)="fileInput.click()" color="primary" mat-icon-button>
       <mat-icon svgIcon="attach_file"></mat-icon>
     </button>
-    <input #fileInput (change)="addFile($event)" hidden id="file" type="file" accept="image/*">
-    <img *ngIf="file" style="max-height: 38px; max-width: 100px" [src]="file" alt="Logo">
+    <input #fileInput (change)="addFile($event)" accept="image/*" hidden id="file" type="file">
+    <img *ngIf="file" [src]="file" alt="Logo" style="max-height: 38px; max-width: 100px">
   </mat-form-field>
 
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">

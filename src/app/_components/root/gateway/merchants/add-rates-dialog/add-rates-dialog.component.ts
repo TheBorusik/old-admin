@@ -3,7 +3,7 @@ import {AdminAreaService} from '../../../../../_services/admin-area/admin-area.s
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {AppService} from '../../../../../_services/app/app.service';
-import {CrudService} from "../../../../../_services/crud/crud.service";
+import {CrudService} from '../../../../../_services/crud/crud.service';
 
 interface AddRatesDialogData {
   MercId: number;
@@ -30,12 +30,12 @@ interface RelatedData {
 }
 
 interface Setting {
-  "TerminalAccessId": number,
-  "Mps": string,
-  "Gate": string,
-  "Channel": string,
-  "OperType": string
-  "Currency": string,
+  'TerminalAccessId': number,
+  'Mps': string,
+  'Gate': string,
+  'Channel': string,
+  'OperType': string
+  'Currency': string,
 }
 
 
@@ -81,7 +81,9 @@ export class AddRatesDialogComponent implements OnInit {
       let channelTypes = [...new Set(this.data.Settings.map(x => x.Channel))];
       let terminalAccesses = [...new Set(this.data.Settings.reduce((arr, setting) => {
         let terminal = relatedData.TerminalAccesses.find(t => t.TerminalAccessId == setting.TerminalAccessId);
-        if (terminal) arr.push(terminal);
+        if (terminal) {
+          arr.push(terminal);
+        }
         return arr;
       }, []))];
 
@@ -93,7 +95,7 @@ export class AddRatesDialogComponent implements OnInit {
         TerminalAccesses: terminalAccesses
       };
 
-    }).finally(() => this.pending = false)
+    }).finally(() => this.pending = false);
   }
 
   onChipRemove(value: any, control: string) {
@@ -115,7 +117,7 @@ export class AddRatesDialogComponent implements OnInit {
         Rates: [{
           DateBegin: new Date().toJSON(),
           Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
-          Context: {Rate, FixRate, FixSum, MaxSum, MinSum}
+          Context: {Rate: Number(Rate), FixRate: Number(FixRate), FixSum: Number(FixSum), MaxSum: Number(MaxSum), MinSum: Number(MinSum)}
         }]
       };
 

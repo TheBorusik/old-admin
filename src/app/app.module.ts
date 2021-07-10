@@ -80,7 +80,7 @@ import {CrudComponent} from './_components/root/crud/crud.component';
 import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
 import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 import {MatDividerModule} from '@angular/material/divider';
-import {AddSettingsDialogComponent} from "./_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component";
+import {AddSettingsDialogComponent} from './_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component';
 import {AddRatesDialogComponent} from './_components/root/gateway/merchants/add-rates-dialog/add-rates-dialog.component';
 
 @NgModule({

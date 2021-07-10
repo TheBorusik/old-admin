@@ -34,14 +34,10 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
       wrapper.scrollTop = wrapper.scrollHeight;
     }, 500);
     setTimeout(() => {
-      this.support.DetailTicket.TicketMessages.forEach(item => {
+      this.support.DetailTicket.Messages.forEach(item => {
         item.SupportReaded = true;
       });
     }, 2000);
-
-    // this.getMessagesInterval = setInterval(() => {
-    //   this.getMessages();
-    // }, 5000);
   }
 
   getMessages(ReadAll?: boolean) {
@@ -67,7 +63,7 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
           this.support.DetailTicket.UnreadedCount = null;
         });
       }
-      this.support.DetailTicket.TicketMessages = Messages;
+      this.support.DetailTicket.Messages = Messages;
     });
   }
 

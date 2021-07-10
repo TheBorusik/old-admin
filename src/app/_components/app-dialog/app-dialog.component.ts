@@ -257,7 +257,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Settings': {
         this.Settings = this.formBuilder.group({
-          Name: ['', Validators.required],
           AuthId: ['', Validators.required],
           TerminalAccessId: ['', Validators.required],
           Mps: ['', Validators.required],

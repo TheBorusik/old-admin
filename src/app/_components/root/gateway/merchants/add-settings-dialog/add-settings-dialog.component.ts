@@ -36,6 +36,7 @@ export class AddSettingsDialogComponent implements OnInit {
 
   Settings: FormGroup;
   RelatedData: RelatedData;
+  pending: boolean;
 
   constructor(public dialogRef: MatDialogRef<AddSettingsDialogComponent>,
               public app: AppService,
@@ -57,13 +58,14 @@ export class AddSettingsDialogComponent implements OnInit {
       MaxSum: [''],
       MinSum: ['']
     });
+    this.pending = true;
   }
 
   ngOnInit(): void {
     this.Settings.get('FeeName').disable();
     this.admin.getSettingRelatedData(this.data.MercId).then(relatedData => {
       this.RelatedData = relatedData;
-    });
+    }).finally(() => this.pending = false);
   }
 
   onChipRemove(value: any, control: string) {
@@ -74,6 +76,7 @@ export class AddSettingsDialogComponent implements OnInit {
 
   onSubmit(): void {
     if (this.Settings.valid) {
+      this.pending = true;
       const {
         AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes,
         Rate, FixRate, FixSum, MaxSum, MinSum
@@ -85,7 +88,7 @@ export class AddSettingsDialogComponent implements OnInit {
           DateBegin: new Date().toJSON(),
           Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
           FeeName: this.Settings.get('FeeName').value,
-          Context: {Rate, FixRate, FixSum, MaxSum, MinSum}
+          Context: {Rate: Number(Rate), FixRate: Number(FixRate), FixSum: Number(FixSum), MaxSum: Number(MaxSum), MinSum: Number(MinSum)}
         }]
       };
 
@@ -95,7 +98,8 @@ export class AddSettingsDialogComponent implements OnInit {
         })
         .catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-        });
+        })
+        .finally(() => this.pending = false);
     }
   }
 

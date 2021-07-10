@@ -76,9 +76,10 @@
         <!-- PhoneNumber Column -->
         <ng-container matColumnDef="PhoneNumber">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>2Fa</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['PhoneNumber']? element['PhoneNumber'] : 'No 2Fa'}}"
+          <td *matCellDef="let element" mat-cell
+              matTooltip="{{element['PhoneNumber']? element['PhoneNumber'] : 'No 2Fa'}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['PhoneNumber']? element['PhoneNumber'] : 'No 2Fa'}} </td>
+              matTooltipPosition="left"> {{element['PhoneNumber'] ? element['PhoneNumber'] : 'No 2Fa'}} </td>
         </ng-container>
         <!-- Email Column -->
         <ng-container matColumnDef="Email">
@@ -97,36 +98,36 @@
               style="width: 100%; margin-right: 10px">
               <mat-icon>settings_ethernet</mat-icon>
             </button>
-            <button color="primary" (click)="updateUser(element)"
+            <button (click)="updateUser(element)" [disabled]="!element['Enabled']"
+                    color="primary"
                     mat-icon-button
                     matTooltip="Edit"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    [disabled]="!element['Enabled']">
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>border_color</mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); getRoles(element)"
-                    mat-icon-button
-                    matTooltip="Roles" matTooltipClass="full-content-tooltip primary-tooltip"
                     [disabled]="!element['Enabled']"
-                    [style]="element['Enabled']? 'color: #ffc107!important' : ''">
+                    [style]="element['Enabled']? 'color: #ffc107!important' : ''" mat-icon-button
+                    matTooltip="Roles"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 rule_folder
               </mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); getPermissions(element)"
-                    mat-icon-button
-                    matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
                     [disabled]="!element['Enabled']"
-                    [style]="element['Enabled']? 'color: #dc6f35!important' : ''">
+                    [style]="element['Enabled']? 'color: #dc6f35!important' : ''" mat-icon-button
+                    matTooltip="Permissions"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 admin_panel_settings
               </mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); resetOperatorPassword(element)"
-                    mat-icon-button
-                    matTooltip="Reset Password" matTooltipClass="full-content-tooltip primary-tooltip"
                     [disabled]="!element['Enabled']"
-                    [style]="element['Enabled']? 'color: #dc3545!important' : ''">
+                    [style]="element['Enabled']? 'color: #dc3545!important' : ''" mat-icon-button
+                    matTooltip="Reset Password"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>
                 password
               </mat-icon>

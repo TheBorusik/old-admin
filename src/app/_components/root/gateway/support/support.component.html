@@ -158,7 +158,7 @@
             </ng-container>
 
             <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-            <tr (click)="getDetail(row)" *matRowDef="let row; columns: displayedColumns;" class="hovered-item"
+            <tr (click)="getDetail(row)" *matRowDef="let row; columns: displayedColumns;" class="element"
                 mat-row></tr>
           </table>
           <mat-paginator #completeTicketPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"

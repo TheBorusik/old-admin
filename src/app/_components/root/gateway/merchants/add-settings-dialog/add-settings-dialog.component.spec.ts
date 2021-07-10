@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { AddSettingsDialogComponent } from './add-settings-dialog.component';
+import {AddSettingsDialogComponent} from './add-settings-dialog.component';
 
 describe('AddSettingsDialogComponent', () => {
   let component: AddSettingsDialogComponent;
@@ -8,9 +8,9 @@ describe('AddSettingsDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddSettingsDialogComponent ]
+      declarations: [AddSettingsDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

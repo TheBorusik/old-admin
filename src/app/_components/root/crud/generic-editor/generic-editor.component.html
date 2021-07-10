@@ -50,8 +50,8 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">content_copy</mat-icon>
     </button>
-    <button *ngIf="crudModel?.ConfigTable!=null"
-            (click)="updateConfigTable()"
+    <button (click)="updateConfigTable()"
+            *ngIf="crudModel?.ConfigTable!=null"
             [disabled]="crudModel===null"
             mat-button
             matTooltip="Update {{crudModel?.ConfigTable}}"

@@ -51,9 +51,9 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
   onSelectCrudModel(model: CrudModel): void {
     this.columns = [model.KeyName];
     if (model.Type == 'History') {
-      this.columns.push('Name')
+      this.columns.push('Name');
     }
-    this.properties = getCRUDProperties(model)
+    this.properties = getCRUDProperties(model);
     this.columns = this.columns.concat(model.Properties.map(p => p.Name)).concat(['Action']);
     this.crudModel = model;
     this.getModelData();
@@ -64,7 +64,7 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
       .then(models => {
         this.app.say('primary', `Конфиг адаптера для ${this.crudModel.Name} обновлен`, 100, null, null, 'OK');
       })
-      .catch(e => console.log(e))
+      .catch(e => console.log(e));
   }
 
   getModelData(): void {

@@ -32,6 +32,7 @@ export enum MessageTypes {
 export enum EventTypes {
   NewTicketAnswerEvent = 'NewTicketAnswerEvent',
   NewTicketQuestionEvent = 'NewTicketQuestionEvent',
+  NewTicketEvent = 'NewTicketEvent',
 }
 
 export interface Payload {
@@ -159,181 +160,6 @@ export class WebSocketService {
       },
       (error: Event) => this.messages.error(error)
     );
-  }
-
-  private init() {
-    this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
-    this.reconnectAttempts = this.app.settings.ws_config.reconnectAttempts; // number of connection attempts
-    this.config = {
-      url: this.app.settings.ws_config.url,
-      closeObserver: {
-        next: () => {
-          this.websocket = null;
-          this.connection.next(false);
-        }
-      },
-      openObserver: {
-        next: () => {
-          this.connection.next(true);
-        }
-      }
-    };
-    this.status = new Observable<boolean>((observer) => {
-      this.connection = observer;
-    }).pipe(share(), distinctUntilChanged());
-    this.messages = new Subject<any>();
-    this.websocket = new WebSocketSubject(this.config);
-    this.statusSub = this.status.subscribe((isConnected) => {
-      this.isConnected = isConnected;
-      this.app.log('h3', 'WebSocket connected: ' + isConnected);
-      if (!this.reconnection && !isConnected) {
-        this.reconnect();
-        this.app.log('bold', 'reconnect...');
-      }
-      if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
-        this.app.clearSession();
-      } else if (isConnected === true && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
-        this.reAuth();
-      }
-    });
-    this.websocketSub = this.messages.subscribe({
-      next: (data: any) => {
-        this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
-        if (data.Type !== 'Ping' && data.Type !== 'Pong') {
-          this.app.log('res', 'RESPONSE:', data);
-        }
-        if (data.Type === MessageTypes.Error) {
-          switch (data.Payload.Code) {
-            case 'SessionAlreadyAnonymous': {
-              this.app.clearSession();
-              break;
-            }
-            case 'NotImplemented': {
-              this.app.log('Warn', 'Функция по запросу "' + data.CorrelationId + '" не реализована. Сессия закрыта');
-              this.app.clearSession();
-              break;
-            }
-            case 'InvalidRequest': {
-              this.app.log('Warn', data.Payload.Message);
-              //  Message: "Encrypted Message not supported now"
-              break;
-            }
-            case 'InvalidUserNameOrPassword': {
-              this.app.say('warn', 'Invalid Login Or Password', 5, undefined, 'right');
-              break;
-            }
-            case 'UserNotFound': {
-              this.app.say('warn', 'User not found', 5, undefined, 'right');
-              break;
-            }
-            case 'UserAlreadyAuthenticated': {
-              this.app.Authorized = true;
-              break;
-            }
-            case 'InvalidMessageCode': {
-              this.app.clearSession();
-              this.stop(false);
-              break;
-            }
-            case 'TokenNotFound': {
-              this.app.clearSession();
-              break;
-            }
-            case 'InsufficientPermission': {
-              this.app.say('warn', 'Error: Insufficient Permission',
-                10, undefined, undefined, 'OK');
-              break;
-            }
-            case '2faNotConfigured': {
-              this.app.say('warn', 'Two Factor Authentication: Not Configured',
-                10, undefined, undefined, 'OK');
-              break;
-            }
-            case '2faOperationNotFound': {
-              this.app.say('warn', 'Two Factor Authentication: Operation Not Found',
-                10, undefined, undefined, 'OK');
-              break;
-            }
-            case '2faRenewNotAvailable': {
-              this.app.say('warn', 'Two Factor Authentication: Renew Not Available',
-                10, undefined, undefined, 'OK');
-              break;
-            }
-            case '2faOperationCanceled': {
-              this.app.say('warn', 'Two Factor Authentication: Operation Canceled',
-                10, undefined, undefined, 'OK');
-              break;
-            }
-            case '2faError': {
-              this.app.say('warn', 'Two Factor Authentication: Error',
-                10, undefined, undefined, 'OK');
-              break;
-            }
-            case '2faConfirmationCodeIsInvalid': {
-              this.app.say('warn', 'Two Factor Authentication: Confirmation Code Is Invalid',
-                10, undefined, undefined, 'OK');
-              break;
-            }
-            default: {
-              this.app.log('Error', 'Произошла ошибка: ', data.Payload);
-              this.app.say('warn', 'Error: ' + data.Payload.Code + ' ' + data.Payload.Message,
-                10, undefined, undefined, 'OK');
-              break;
-            }
-          }
-        }
-        if (data.Type === MessageTypes.Ping) {
-          this.pong();
-        }
-        if (data.Type === MessageTypes.Pong) {
-          // public DateTime Timestamp { get; set; }
-          // public string SessionId { get; set; }
-          // public long AuthId { get; set; }
-        }
-        if (data.Type === MessageTypes.RequireConfirm) {
-          this.ConfirmOperation(data);
-        }
-        this.app.isLoaded = false;
-      },
-      error: (error: ErrorEvent) => {
-        if (!this.websocket) {
-          this.reconnect();
-        } else {
-          this.app.log('error', 'WebSocket_ERROR!', error);
-          this.app.say('warn', 'Connection error, retry later...', 10000, null, null, 'OK');
-        }
-      },
-      complete: () => {
-        this.app.log('warn', 'WebSocket_COMPLETE!');
-      }
-    });
-    this.eventsSub = this.events.subscribe({
-      next: (data: any) => {
-        this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
-        this.app.log('res', 'EVENT:', data);
-      },
-      complete: () => {
-        this.app.log('warn', 'Event_COMPLETE!');
-      }
-    });
-  }
-
-  private reconnect(): void {
-    this.reconnection = interval(this.reconnectInterval)
-      .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
-    this.reconnection.subscribe({
-      next: () => {
-        this.start();
-      },
-      complete: () => {
-        this.reconnection = null;
-        if (!this.websocket) {
-          this.messages.complete();
-          this.connection.next(false);
-          this.app.log('warn', 'reconnecting failure');
-        }
-      }
-    });
   }
 
   public stop(disconnect?: boolean): void {
@@ -565,8 +391,6 @@ export class WebSocketService {
     this.sendMessage(PongMessage, false);
   }
 
-  // endregion
-
   ConfirmOperation(data) {
     const title = data.Payload.Type ===
     'Token' ? 'Your confirmation code from token ' + data.Payload.AdditionalData.TokenName :
@@ -622,6 +446,8 @@ export class WebSocketService {
     this.sendMessage(eventMessage, true);
   }
 
+  // endregion
+
   eventUnsubscribe(EventMask?: [string]) {
     const eventMessage = {} as Payload;
     eventMessage.CorrelationId = 'EventsUnsubscribe_' + ((Math.random() * (999)).toString());
@@ -642,8 +468,182 @@ export class WebSocketService {
     this.sendMessage(eventMessage, true);
   }
 
-  // endregion
+  private init() {
+    this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
+    this.reconnectAttempts = this.app.settings.ws_config.reconnectAttempts; // number of connection attempts
+    this.config = {
+      url: this.app.settings.ws_config.url,
+      closeObserver: {
+        next: () => {
+          this.websocket = null;
+          this.connection.next(false);
+        }
+      },
+      openObserver: {
+        next: () => {
+          this.connection.next(true);
+        }
+      }
+    };
+    this.status = new Observable<boolean>((observer) => {
+      this.connection = observer;
+    }).pipe(share(), distinctUntilChanged());
+    this.messages = new Subject<any>();
+    this.websocket = new WebSocketSubject(this.config);
+    this.statusSub = this.status.subscribe((isConnected) => {
+      this.isConnected = isConnected;
+      this.app.log('h3', 'WebSocket connected: ' + isConnected);
+      if (!this.reconnection && !isConnected) {
+        this.reconnect();
+        this.app.log('bold', 'reconnect...');
+      }
+      if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
+        this.app.clearSession();
+      } else if (isConnected === true && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
+        this.reAuth();
+      }
+    });
+    this.websocketSub = this.messages.subscribe({
+      next: (data: any) => {
+        this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
+        if (data.Type !== 'Ping' && data.Type !== 'Pong') {
+          this.app.log('res', 'RESPONSE:', data);
+        }
+        if (data.Type === MessageTypes.Error) {
+          switch (data.Payload.Code) {
+            case 'SessionAlreadyAnonymous': {
+              this.app.clearSession();
+              break;
+            }
+            case 'NotImplemented': {
+              this.app.log('Warn', 'Функция по запросу "' + data.CorrelationId + '" не реализована. Сессия закрыта');
+              this.app.clearSession();
+              break;
+            }
+            case 'InvalidRequest': {
+              this.app.log('Warn', data.Payload.Message);
+              //  Message: "Encrypted Message not supported now"
+              break;
+            }
+            case 'InvalidUserNameOrPassword': {
+              this.app.say('warn', 'Invalid Login Or Password', 5, undefined, 'right');
+              break;
+            }
+            case 'UserNotFound': {
+              this.app.say('warn', 'User not found', 5, undefined, 'right');
+              break;
+            }
+            case 'UserAlreadyAuthenticated': {
+              this.app.Authorized = true;
+              break;
+            }
+            case 'InvalidMessageCode': {
+              this.app.clearSession();
+              this.stop(false);
+              break;
+            }
+            case 'TokenNotFound': {
+              this.app.clearSession();
+              break;
+            }
+            case 'InsufficientPermission': {
+              this.app.say('warn', 'Error: Insufficient Permission',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faNotConfigured': {
+              this.app.say('warn', 'Two Factor Authentication: Not Configured',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faOperationNotFound': {
+              this.app.say('warn', 'Two Factor Authentication: Operation Not Found',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faRenewNotAvailable': {
+              this.app.say('warn', 'Two Factor Authentication: Renew Not Available',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faOperationCanceled': {
+              this.app.say('warn', 'Two Factor Authentication: Operation Canceled',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faError': {
+              this.app.say('warn', 'Two Factor Authentication: Error',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case '2faConfirmationCodeIsInvalid': {
+              this.app.say('warn', 'Two Factor Authentication: Confirmation Code Is Invalid',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            default: {
+              this.app.log('Error', 'Произошла ошибка: ', data.Payload);
+              this.app.say('warn', 'Error: ' + data.Payload.Code + ' ' + data.Payload.Message,
+                10, undefined, undefined, 'OK');
+              break;
+            }
+          }
+        }
+        if (data.Type === MessageTypes.Ping) {
+          this.pong();
+        }
+        if (data.Type === MessageTypes.Pong) {
+          // public DateTime Timestamp { get; set; }
+          // public string SessionId { get; set; }
+          // public long AuthId { get; set; }
+        }
+        if (data.Type === MessageTypes.RequireConfirm) {
+          this.ConfirmOperation(data);
+        }
+        this.app.isLoaded = false;
+      },
+      error: (error: ErrorEvent) => {
+        if (!this.websocket) {
+          this.reconnect();
+        } else {
+          this.app.log('error', 'WebSocket_ERROR!', error);
+          this.app.say('warn', 'Connection error, retry later...', 10000, null, null, 'OK');
+        }
+      },
+      complete: () => {
+        this.app.log('warn', 'WebSocket_COMPLETE!');
+      }
+    });
+    this.eventsSub = this.events.subscribe({
+      next: (data: any) => {
+        this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
+        this.app.log('res', 'EVENT:', data);
+      },
+      complete: () => {
+        this.app.log('warn', 'Event_COMPLETE!');
+      }
+    });
+  }
 
+  private reconnect(): void {
+    this.reconnection = interval(this.reconnectInterval)
+      .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
+    this.reconnection.subscribe({
+      next: () => {
+        this.start();
+      },
+      complete: () => {
+        this.reconnection = null;
+        if (!this.websocket) {
+          this.messages.complete();
+          this.connection.next(false);
+          this.app.log('warn', 'reconnecting failure');
+        }
+      }
+    });
+  }
+
+  // endregion
 
 
 }

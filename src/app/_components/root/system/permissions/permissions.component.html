@@ -132,7 +132,7 @@
           <button [attr.aria-label]="'Toggle ' + node.Name" disabled mat-icon-button
                   matTreeNodeToggle>
             <mat-icon>
-              task_alt
+              {{node['PermissionSettings']['Type'] === 'Api' ? 'stream' : 'widgets'}}
             </mat-icon>
           </button>
           <span>{{node['PermissionId']}}</span>
@@ -213,7 +213,7 @@
           <button [attr.aria-label]="'Toggle ' + node.Name" mat-icon-button
                   matTreeNodeToggle>
             <mat-icon>
-              task_alt
+              {{node['PermissionSettings']['Type'] === 'Api' ? 'stream' : 'widgets'}}
             </mat-icon>
           </button>
           <span>{{node['PermissionId']}}</span>

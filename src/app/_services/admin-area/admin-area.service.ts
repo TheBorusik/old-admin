@@ -2,6 +2,7 @@ import {Injectable} from '@angular/core';
 import {Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
+import {MatTableDataSource} from '@angular/material/table';
 
 enum Command {
   // region Merchants
@@ -68,6 +69,12 @@ export interface Merchant {
   Created: string;
   Updated: string;
   ViewAgreementDate?: string;
+  UnreadMessage?: number;
+  TicketSource?: MatTableDataSource<Ticket>;
+  WebsiteSource?: MatTableDataSource<Auth>;
+  OperatorSource?: MatTableDataSource<Operator>;
+
+  expandedTicket?: Ticket;
 }
 
 export interface Auth {
@@ -84,6 +91,7 @@ export interface Auth {
   AdditionalData: string;
   Created: string;
   Updated: string;
+  SettingSource?: MatTableDataSource<AuthSetting>;
 }
 
 export interface Operator {
@@ -155,6 +163,7 @@ export interface AuthSetting {
   Enabled: boolean;
   Created: string;
   Updated: string;
+  RateSource?: MatTableDataSource<Rate>;
 }
 
 export interface GateAccess {
@@ -265,7 +274,8 @@ export interface Ticket {
   Updated: string;
   Website: string;
   UnreadedCount: number;
-  TicketMessages?: TicketMessage[];
+  Messages?: TicketMessage[];
+  Files?: File[];
 }
 
 export interface TicketMessage {
@@ -1852,7 +1862,7 @@ export class AdminAreaService {
     link.href = GetUrl;
     link.target = '_blank';
     link.click();
-  }
+  };
 
   // endregion
 }

@@ -2,7 +2,7 @@ import {CrudModel, Property} from '../../../../_services/crud/crud.service';
 
 
 export const sortProperties = (properties: Property[]): Property[] => {
-  const numbers = properties.filter(x => ['long', 'long?', 'int', 'int?','decimal','decimal?','double','double?'].includes(x.Type));
+  const numbers = properties.filter(x => ['long', 'long?', 'int', 'int?', 'decimal', 'decimal?', 'double', 'double?'].includes(x.Type));
   const strings = properties.filter(x => ['string'].includes(x.Type));
   const dates = properties.filter(x => ['DateTime', 'DateTime?'].includes(x.Type));
   const booleans = properties.filter(x => ['bool', 'bool?'].includes(x.Type));
@@ -31,9 +31,9 @@ export const getCRUDProperties = (model: CrudModel): Property[] => {
         IsRequired: true
       }]);
     } else {
-      return model?.Properties
+      return model?.Properties;
     }
   } else {
-    return model?.Properties
+    return model?.Properties;
   }
 };

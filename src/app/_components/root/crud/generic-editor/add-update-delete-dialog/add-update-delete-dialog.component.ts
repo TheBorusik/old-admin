@@ -18,7 +18,7 @@ export interface DialogData {
 })
 export class AddUpdateDeleteDialogComponent implements OnInit {
   pending: boolean;
-  properties: Property[]
+  properties: Property[];
 
   constructor(
     public dialogRef: MatDialogRef<AddUpdateDeleteDialogComponent>,
@@ -27,7 +27,7 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
     public crud: CrudService,
     @Inject(MAT_DIALOG_DATA) public data: DialogData) {
     this.pending = false;
-    this.properties = sortProperties(getCRUDProperties(data.crudModel))
+    this.properties = sortProperties(getCRUDProperties(data.crudModel));
   }
 
   ngOnInit(): void {

@@ -833,6 +833,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
           .field {
             flex: 1;
+            background: $background;
             max-height: 50px;
 
             .mat-form-field-flex {
@@ -863,7 +864,31 @@ $BroAdmin-dark: mat.define-dark-theme((
           width: 100%;
           background: inherit;
 
-          .mat-row:nth-child(2n - 1) {
+          .expand-element {
+            //.mat-cell {
+            background: rgb($accent, 0.09);
+            //}
+          }
+
+          .element-detail {
+            overflow: hidden;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+            flex-wrap: wrap;
+
+            .detail-container .mat-card {
+              background: rgb($primary, 0.06);
+              white-space: pre-line;
+            }
+          }
+
+          .mat-row.element:hover {
+            cursor: pointer;
+            background: rgb($accent, 0.09);
+          }
+
+          .mat-row:not(.expand-element, .element:hover):nth-child(2n - 1) {
             background: rgb($primary, 0.06);
           }
 
@@ -1605,7 +1630,6 @@ $BroAdmin-dark: mat.define-dark-theme((
                     @include FlexBox(row, flex-end, center, nowrap);
                     width: 100%;
                     height: 36px;
-                    //background: $background; // #1e1e1e;
                     background: if($is-dark-theme, #1e1e1e, #fffffe);
 
                     .mat-button {
@@ -1676,6 +1700,38 @@ $BroAdmin-dark: mat.define-dark-theme((
 
                 &:nth-child(2n) {
                   background-color: rgb(0 0 0 / 0.03);
+                }
+              }
+
+              .detail-files {
+                @include FlexBox(column, flex-start, flex-start, nowrap);
+                overflow: auto;
+                height: 205px;
+                white-space: pre-line;
+
+                .fileLink {
+                  @include FlexBox(row, flex-start, center, nowrap);
+                  width: 100%;
+                  margin: 5px 0;
+                  background: rgb($primary, 0.06);
+
+                  .file-name {
+                    width: 100%;
+                    padding: 5px;
+                    user-select: text;
+                    word-break: break-all;
+                    font-size: 12px;
+                    line-height: 16px;
+                  }
+                }
+              }
+
+              .detail-action {
+                @include FlexBox(row, flex-start, flex-start, wrap);
+                margin-top: 20px;
+
+                button {
+                  flex: 1;
                 }
               }
             }
@@ -1761,6 +1817,8 @@ $BroAdmin-dark: mat.define-dark-theme((
 
                 &::before {
                   position: absolute;
+                  box-sizing: unset;
+                  border-collapse: unset;
                   left: -10px;
                   bottom: 0;
                   width: 10px;
@@ -1798,6 +1856,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
                 &::after {
                   position: absolute;
+                  box-sizing: unset;
                   right: -10px;
                   bottom: 0;
                   width: 10px;
@@ -1862,7 +1921,7 @@ $BroAdmin-dark: mat.define-dark-theme((
           .badge {
             @include FlexBox(row, center, center, nowrap);
             width: 10px;
-            background: $info;
+            margin-bottom: -5px;
             color: if($is-dark-theme, $text, $background);
             border-radius: 50%
           }
@@ -1916,8 +1975,10 @@ $BroAdmin-dark: mat.define-dark-theme((
                     @include FlexBox(row, space-between, center, nowrap);
                     width: 100%;
                   }
+
                   .name {
                     @include FlexBox(row, center, center, nowrap);
+
                     mat-icon {
                       margin-right: 10px;
                     }
@@ -2069,7 +2130,6 @@ $BroAdmin-dark: mat.define-dark-theme((
 
 .dark-theme {
   @include mat.all-component-themes($BroAdmin-dark);
-
   $background: mat.get-color-from-palette(map-get($BroAdmin-dark, background), card);
   $card: mat.get-color-from-palette(map-get($BroAdmin-dark, background), tooltip);
   $text: mat.get-color-from-palette(map-get($BroAdmin-dark, foreground), text);
