@@ -784,8 +784,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     dialogRef.afterClosed().subscribe(settings => {
       if (settings) {
-        settings = settings.map(x => ({...x, Updated: new Date(x.Updated).toLocaleString()}));
-        const oldSettings = website.SettingSource.data;
+        settings = settings.map(x => ({...x, Updated: new Date(x.Updated).toLocaleString(), RateSource: new MatTableDataSource<Rate>([])}));
+        const oldSettings = website.SettingSource.data ? website.SettingSource.data : [];
         website.SettingSource = new MatTableDataSource<AuthSetting>([...oldSettings, ...settings]);
       }
     });
