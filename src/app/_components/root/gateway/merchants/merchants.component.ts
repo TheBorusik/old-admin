@@ -209,7 +209,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           ticket.Messages.push(dateTime);
         }
         result.SupportReaded = true;
-        this.unreadMessage(merchant, result, true);
+        this.unreadMessage(this.expandedMerchant, result, true);
         ticket.Messages.push(result);
         ticket.Updated = new Date(result.Created).toLocaleString();
         setTimeout(() => {
@@ -286,7 +286,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           ticket.Files = [...ticket.Files, ...result.Files];
           ticket.Messages.push(result);
           ticket.Updated = new Date(result.Created).toLocaleString();
-          this.unreadMessage(merchant, result, true);
+          this.unreadMessage(this.expandedMerchant, result, true);
           setTimeout(() => {
             const wrapper = document.getElementById('wrapper');
             wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;

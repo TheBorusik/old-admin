@@ -202,7 +202,7 @@
                       <button
                         (click)="$event.stopPropagation();
                         merchant['expandedTicket'] = merchant['expandedTicket'] === ticket ? null : ticket;
-                        merchant['expandedTicket']? getTicketMessages(merchant, merchant['expandedTicket']): null;"
+                        merchant['expandedTicket']? getTicketMessages(expandedMerchant, expandedMerchant['expandedTicket']): null;"
                         mat-icon-button>
                         <mat-icon>{{ticket === merchant['expandedTicket'] ? 'expand_less' : 'expand_more'}}</mat-icon>
                       </button>
@@ -223,7 +223,7 @@
                                 </div>
                                 <mat-card-title>Support</mat-card-title>
                                 <mat-card-subtitle>Messenger</mat-card-subtitle>
-                                <button (click)="readAllMessages(merchant, ticket)"
+                                <button (click)="readAllMessages(expandedMerchant, expandedMerchant['expandedTicket'])"
                                         [disabled]="ticket['UnreadedCount'] <= 0" color="accent" mat-flat-button
                                         style="align-self: flex-start; position: absolute; right: 15px;">
                                   <mat-icon style="padding-right: 5px">done_all</mat-icon>
@@ -263,12 +263,12 @@
                                         style="visibility: hidden; position: fixed;"></span>
                                   <mat-menu #menu="matMenu">
                                     <ng-template let-message="item" matMenuContent>
-                                      <button (click)="unreadMessage(merchant, message)" mat-menu-item>
+                                      <button (click)="unreadMessage(expandedMerchant, message)" mat-menu-item>
                                         <mat-icon
                                           color="accent">{{message['SupportReaded'] ? 'mark_chat_unread' : 'mark_chat_read'}}</mat-icon>
                                         {{message['SupportReaded'] ? 'Mark unread' : 'Mark read'}}
                                       </button>
-                                      <button (click)="deleteMessage(merchant, ticket, message)"
+                                      <button (click)="deleteMessage(expandedMerchant, expandedMerchant['expandedTicket'], message)"
                                               mat-menu-item>
                                         <mat-icon color="warn">delete</mat-icon>
                                         Delete
@@ -288,8 +288,8 @@
                                 </form>
                                 <form
                                   (ngSubmit)="!files && message.value.length > 0 ?
-                                  createMessage(merchant, ticket, message.value, message)
-                                  : submitSendFile(merchant, ticket, message.value, message)"
+                                  createMessage(expandedMerchant, expandedMerchant['expandedTicket'], message.value, message)
+                                  : submitSendFile(expandedMerchant, expandedMerchant['expandedTicket'], message.value, message)"
                                   style="width: 100%">
                                   <input #message autocomplete="off" matInput placeholder="Write a message…">
                                   <span *ngIf="files" class="file">
@@ -299,8 +299,8 @@
                                 </form>
                                 <button
                                   (click)="!files ?
-                                  createMessage(merchant, ticket, message.value, message)
-                                  : submitSendFile(merchant, ticket, message.value, message)"
+                                  createMessage(expandedMerchant, expandedMerchant['expandedTicket'], message.value, message)
+                                  : submitSendFile(expandedMerchant, expandedMerchant['expandedTicket'], message.value, message)"
                                   [disabled]="!files && message.value.length <= 0"
                                   color="accent"
                                   mat-icon-button>
@@ -379,7 +379,7 @@
                   <tr *matHeaderRowDef="ticketColumns" mat-header-row></tr>
                   <tr
                     (click)="merchant['expandedTicket'] = merchant['expandedTicket'] === ticket ? null : ticket;
-                     merchant['expandedTicket']? getTicketMessages(merchant, merchant['expandedTicket']): null;"
+                     merchant['expandedTicket']? getTicketMessages(expandedMerchant, expandedMerchant['expandedTicket']): null;"
                     *matRowDef="let ticket; columns: ticketColumns;"
                     [class.expand-element]="ticket === merchant['expandedTicket']"
                     class="element"
