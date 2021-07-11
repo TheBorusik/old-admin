@@ -264,7 +264,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         const file = {
           StoreId: fileId,
           FileName: this.files[0].name,
-          FileType: this.files[0].name.slice(this.files[0].name.indexOf('.') + 1),
+          FileType: this.files[0].name.slice(this.files[0].name.lastIndexOf('.') + 1),
           Description: null
         };
         this.admin.ticketsAnswerAttachFiles(ticket.Id, Message, [file]).then(result => {
