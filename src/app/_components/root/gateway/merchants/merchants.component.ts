@@ -167,7 +167,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           } as TicketMessage;
           Messages.push(dateTime);
         }
-        TicketFiles = [...TicketFiles, ...item.Files];
+        TicketFiles = [...item.Files];
         Messages.push(item);
       });
       ticket.Files = TicketFiles;
@@ -283,6 +283,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
             ticket.Messages.push(dateTime);
           }
           result.SupportReaded = true;
+          ticket.Files = [...ticket.Files, ...result.Files];
           ticket.Messages.push(result);
           ticket.Updated = new Date(result.Created).toLocaleString();
           this.unreadMessage(merchant, result, true);
