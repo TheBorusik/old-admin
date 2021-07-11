@@ -1,7 +1,7 @@
 <mat-drawer-container class="content">
   <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" [opened]="false" class="side-menu" mode="side">
     <div (click)="navigation('/home', null, null)" class="side-menu-title"></div>
-    <!--  system  -->
+    <!-- region System  -->
     <button (click)="app.MenuActive = 'system'" [class.active]="app.MenuActive === 'system'
      || app.MenuActiveItem === 'adapters' || app.MenuActiveItem === 'errors'
      || app.MenuActiveItem === 'permissions' || app.MenuActiveItem === 'roles'"
@@ -27,13 +27,6 @@
         <mat-icon>report</mat-icon>
         <span *ngIf="!app.collapsedMenu">Errors</span>
       </button>
-      <!--      <button (click)="navigation('/home/system/api_config', 'system', 'apiConfig')"-->
-      <!--              [class.active]="app.MenuActiveItem === 'apiConfig'" color="accent"-->
-      <!--              mat-flat-button>-->
-      <!--        <span *ngIf="app.MenuActiveItem === 'apiConfig'" class="marker"></span>-->
-      <!--        <mat-icon>api</mat-icon>-->
-      <!--        <span *ngIf="!app.collapsedMenu">API Configure</span>-->
-      <!--      </button>-->
       <button (click)="navigation('/home/system/permissions', 'system', 'permissions')"
               [class.active]="app.MenuActiveItem === 'permissions'" color="accent"
               mat-flat-button>
@@ -56,7 +49,8 @@
         <span *ngIf="!app.collapsedMenu">Users</span>
       </button>
     </div>
-    <!--  payment gateway  -->
+    <!--  endregion  -->
+    <!-- region Payment Gateway  -->
     <button (click)="app.MenuActive = 'gateway'" [class.active]="app.MenuActive === 'gateway'
     || app.MenuActiveItem === 'merchants' || app.MenuActiveItem === 'fraud'
     || app.MenuActiveItem === 'accounts' || app.MenuActiveItem === 'terminals'"
@@ -112,7 +106,8 @@
         <span *ngIf="!app.collapsedMenu">Support</span>
       </button>
     </div>
-    <!--  wfm  -->
+    <!--  endregion  -->
+    <!-- region WFM  -->
     <button (click)="app.MenuActive = 'wfm'" [class.active]="app.MenuActive === 'wfm' || app.MenuActiveItem === 'configurator' ||
              app.MenuActiveItem === 'viewer'"
             color="accent"
@@ -138,7 +133,8 @@
         <span *ngIf="!app.collapsedMenu">Viewer</span>
       </button>
     </div>
-    <!--  references  -->
+    <!--  endregion  -->
+    <!-- region References  -->
     <button (click)="app.MenuActive = 'references'" [class.active]="app.MenuActive === 'references'
      || app.MenuActiveItem === 'processors' || app.MenuActiveItem === 'fee-type' || app.MenuActiveItem === 'payment-system-type'
      || app.MenuActiveItem === 'operation-type' || app.MenuActiveItem === 'gate-type' || app.MenuActiveItem === 'channel-type'"
@@ -209,7 +205,8 @@
         <span *ngIf="!app.collapsedMenu">Payment System Type</span>
       </button>
     </div>
-    <!--  CRUD  -->
+    <!--  endregion  -->
+    <!-- region CRUD  -->
     <button (click)="app.MenuActive = 'crud'"
             [class.active]="app.MenuActive === 'crud' || app.MenuActiveItem === 'generic-editor'"
             color="accent"
@@ -229,11 +226,9 @@
         <span *ngIf="!app.collapsedMenu">Generic Editor</span>
       </button>
     </div>
+    <!--  endregion  -->
   </mat-drawer>
   <mat-drawer-content #wrapper class="main-side-drawer">
-    <!--    <button (click)="drawer.toggle()" mat-icon-button color="primary" class="drawer-toggle">-->
-    <!--      <mat-icon>{{drawer.opened ? 'menu_open' : 'menu'}}</mat-icon>-->
-    <!--    </button>-->
     <div class="header">
       <button (click)="drawer.toggle()" mat-icon-button>
         <mat-icon>{{drawer.opened ? 'menu_open' : 'menu'}}</mat-icon>

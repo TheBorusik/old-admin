@@ -8,7 +8,6 @@ import hmac_sha1 from 'hmacsha1';
 
 export enum MessageTypes {
   Login = 'Login',
-  // Auth = 'Auth',
   AuthResult = 'AuthResult',
   ReAuth = 'ReAuth',
   ReAuthResult = 'ReAuthResult',
@@ -27,6 +26,7 @@ export enum MessageTypes {
   Subscribe = 'Subscribe',
   Unsubscribe = 'Unsubscribe',
   UnsubscribeAll = 'UnsubscribeAll',
+  GetPermissions = 'GetAllPermissions'
 }
 
 export enum EventTypes {
@@ -282,6 +282,7 @@ export class WebSocketService {
               }));
               document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
               this.app.Authorized = true;
+              this.getPermissions();
               this.eventSubscribe();
               setTimeout(() => {
                 this.app.navigate('/home');
@@ -333,6 +334,7 @@ export class WebSocketService {
                   }));
                   document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
                   this.app.Authorized = true;
+                  this.getPermissions();
                   this.eventSubscribe();
                 });
                 this.webChecked();
@@ -364,6 +366,36 @@ export class WebSocketService {
     });
     this.sendMessage(logOutMessage, false);
   }
+
+  getPermissions() {
+    const GetPermissions = {} as Payload;
+    GetPermissions.CorrelationId = 'GetPermission_' + ((Math.random() * (999)).toString());
+    GetPermissions.TimeStamp = new Date().toJSON();
+    GetPermissions.Type = MessageTypes.GetPermissions;
+    GetPermissions.Payload = {};
+    this.sendMessage(GetPermissions, false);
+    const sub = this.messages.subscribe(result => {
+      if (result.CorrelationId === GetPermissions.CorrelationId) {
+        if (result.Type === MessageTypes.GetPermissions) {
+          this.app.AuthId = result.Payload.AuthId;
+          this.app.Permissions = [...new Set<string>(result.Payload.Permissions.reduce((arr: string[], item) => {
+            let permission: string = item.StrId;
+            arr.push(permission);
+            return arr;
+          }, []))];
+          this.app.Roles = [...new Set<number>(result.Payload.Roles.reduce((arr: string[], item) => {
+            let permission: string = item.RoleId;
+            arr.push(permission);
+            return arr;
+          }, []))];
+          sub.unsubscribe();
+        }
+      }
+    });
+  }
+
+  // endregion
+
 
   ping() {
     setInterval(() => {
@@ -446,8 +478,6 @@ export class WebSocketService {
     this.sendMessage(eventMessage, true);
   }
 
-  // endregion
-
   eventUnsubscribe(EventMask?: [string]) {
     const eventMessage = {} as Payload;
     eventMessage.CorrelationId = 'EventsUnsubscribe_' + ((Math.random() * (999)).toString());
@@ -467,6 +497,8 @@ export class WebSocketService {
     eventMessage.Payload = {};
     this.sendMessage(eventMessage, true);
   }
+
+  // endregion
 
   private init() {
     this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
@@ -642,8 +674,6 @@ export class WebSocketService {
       }
     });
   }
-
-  // endregion
 
 
 }

@@ -167,7 +167,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           } as TicketMessage;
           Messages.push(dateTime);
         }
-        TicketFiles = [...item.Files];
+        TicketFiles = [...TicketFiles, ...item.Files];
         Messages.push(item);
       });
       ticket.Files = TicketFiles;
