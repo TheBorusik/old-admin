@@ -126,7 +126,9 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         case EventTypes.NewTicketAnswerEvent : {
           const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
           if (this.expandedMerchant && this.expandedMerchant.expandedTicket && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
-            this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
+            setTimeout(() => {
+              this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
+            }, 500);
           }
           break;
         }
