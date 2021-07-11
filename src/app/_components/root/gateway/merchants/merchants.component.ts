@@ -123,6 +123,15 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           }
           break;
         }
+        case EventTypes.NewTicketAnswerEvent : {
+          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
+          if (this.expandedMerchant && this.expandedMerchant.expandedTicket && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
+            this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
+            this.expandedMerchant.UnreadMessage += 1;
+            this.expandedMerchant.expandedTicket.UnreadedCount += 1;
+          }
+          break;
+        }
         case EventTypes.NewTicketEvent : {
           const NewTicket = event.Payload.Payload.Ticket as Ticket;
           this.dataSource.data.forEach(merchant => {
@@ -243,6 +252,15 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
       if (!message.SupportReaded) {
         merchant.UnreadMessage -= 1;
         ticket.UnreadedCount -= 1;
+      }
+      if (message.Files) {
+        message.Files.forEach(itemFile => {
+          ticket.Files.forEach((file, i) => {
+            if (file.StoreId === itemFile.StoreId) {
+              ticket.Files.splice(i, 1);
+            }
+          });
+        });
       }
       ticket.Messages.forEach((item, i) => {
         if (item.Id === message.Id) {
