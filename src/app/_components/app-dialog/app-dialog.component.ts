@@ -666,146 +666,177 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.PermissionId + 1}`;
   }
 
-  removeRole(event: CdkDragDrop<Role[]>) {
-    if (event.previousContainer !== event.container) {
-      const id = Number(event.item.element.nativeElement.id.slice(11));
-      this.ActiveRoles.forEach((item, i) => {
-        if (item.RoleId === id) {
-          this.auth.removeRolesFromAuthId(this.additional['AuthId'], [id]).then(() => {
-            this.ActiveRoles.splice(i, 1);
-            this.AllRoles.forEach(role => {
-              if (role.RoleId === item.RoleId) {
-                this.AvailableRoles.push(role);
-                this.AvailableRoles.sort((a, b) => {
-                  if (a.RoleId > b.RoleId) {
-                    return 1;
-                  }
-                  if (a.RoleId < b.RoleId) {
-                    return -1;
-                  }
-                });
-              }
-            });
-          });
-        }
-      });
+  removeRole(event?: CdkDragDrop<Role[]>, role?: Role) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(11));
+      }
+    } else if (role) {
+      id = role.RoleId;
     }
+    this.ActiveRoles.forEach((item, i) => {
+      if (item.RoleId === id) {
+        this.auth.removeRolesFromAuthId(this.additional['AuthId'], [id]).then(() => {
+          this.ActiveRoles.splice(i, 1);
+          this.AllRoles.forEach(role => {
+            if (role.RoleId === item.RoleId) {
+              this.AvailableRoles.push(role);
+              this.AvailableRoles.sort((a, b) => {
+                if (a.RoleId > b.RoleId) {
+                  return 1;
+                }
+                if (a.RoleId < b.RoleId) {
+                  return -1;
+                }
+              });
+            }
+          });
+        });
+      }
+    });
   }
 
-  addRole(event: CdkDragDrop<Role[]>) {
-    if (event.previousContainer !== event.container) {
-      const id = Number(event.item.element.nativeElement.id);
-      this.AvailableRoles.forEach((item, i) => {
-        if (item.RoleId === id) {
-          // console.log(id);
-          this.auth.addRolesToAuthId(this.additional['AuthId'], [id]).then(() => {
-            this.ActiveRoles.push(item);
-            this.ActiveRoles.sort((a, b) => {
-              if (a.RoleId > b.RoleId) {
-                return 1;
-              }
-              if (a.RoleId < b.RoleId) {
-                return -1;
-              }
-            });
-            this.AvailableRoles.splice(i, 1);
-          });
-        }
-      });
+  addRole(event?: CdkDragDrop<Role[]>, role?: Role) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(11));
+      }
+    } else if (role) {
+      id = role.RoleId;
     }
+    this.AvailableRoles.forEach((item, i) => {
+      if (item.RoleId === id) {
+        // console.log(id);
+        this.auth.addRolesToAuthId(this.additional['AuthId'], [id]).then(() => {
+          this.ActiveRoles.push(item);
+          this.ActiveRoles.sort((a, b) => {
+            if (a.RoleId > b.RoleId) {
+              return 1;
+            }
+            if (a.RoleId < b.RoleId) {
+              return -1;
+            }
+          });
+          this.AvailableRoles.splice(i, 1);
+        });
+      }
+    });
   }
 
-  removePermission(event: CdkDragDrop<Permission[]>) {
-    if (event.previousContainer !== event.container) {
-      const id = Number(event.item.element.nativeElement.id.slice(17));
-      this.ActivePermissions.forEach((item, i) => {
-        if (item.PermissionId === id) {
-          this.auth.removePermissionsFromAuthId(this.additional['AuthId'], [id]).then(() => {
-            this.ActivePermissions.splice(i, 1);
-            this.AllPermissions.forEach(permission => {
-              if (permission.PermissionId === item.PermissionId) {
-                this.AvailablePermissions.push(permission);
-                this.AvailablePermissions.sort((a, b) => {
-                  if (a.PermissionId > b.PermissionId) {
-                    return 1;
-                  }
-                  if (a.PermissionId < b.PermissionId) {
-                    return -1;
-                  }
-                });
-              }
-            });
-          });
-        }
-      });
+  removePermission(event?: CdkDragDrop<Permission[]>, permission?: Permission) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(17));
+      }
+    } else if (permission) {
+      id = permission.PermissionId;
     }
+    this.ActivePermissions.forEach((item, i) => {
+      if (item.PermissionId === id) {
+        this.auth.removePermissionsFromAuthId(this.additional['AuthId'], [id]).then(() => {
+          this.ActivePermissions.splice(i, 1);
+          this.AllPermissions.forEach(permission => {
+            if (permission.PermissionId === item.PermissionId) {
+              this.AvailablePermissions.push(permission);
+              this.AvailablePermissions.sort((a, b) => {
+                if (a.PermissionId > b.PermissionId) {
+                  return 1;
+                }
+                if (a.PermissionId < b.PermissionId) {
+                  return -1;
+                }
+              });
+            }
+          });
+        });
+      }
+    });
   }
 
-  addPermission(event: CdkDragDrop<Permission[]>) {
-    if (event.previousContainer !== event.container) {
-      const id = Number(event.item.element.nativeElement.id);
-      this.AvailablePermissions.forEach((item, i) => {
-        if (item.PermissionId === id) {
-          // console.log(id);
-          this.auth.assignPermissionsToAuthId(this.additional['AuthId'], [id]).then(() => {
-            this.ActivePermissions.push(item);
-            this.ActivePermissions.sort((a, b) => {
-              if (a.PermissionId > b.PermissionId) {
-                return 1;
-              }
-              if (a.PermissionId < b.PermissionId) {
-                return -1;
-              }
-            });
-            this.AvailablePermissions.splice(i, 1);
-          });
-        }
-      });
+  addPermission(event?: CdkDragDrop<Permission[]>, permission?: Permission) {
+    let id;
+    console.log(permission);
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id);
+      }
+    } else if (permission) {
+      id = permission.PermissionId;
     }
+    this.AvailablePermissions.forEach((item, i) => {
+      if (item.PermissionId === id) {
+        // console.log(id);
+        this.auth.assignPermissionsToAuthId(this.additional['AuthId'], [id]).then(() => {
+          this.ActivePermissions.push(item);
+          this.ActivePermissions.sort((a, b) => {
+            if (a.PermissionId > b.PermissionId) {
+              return 1;
+            }
+            if (a.PermissionId < b.PermissionId) {
+              return -1;
+            }
+          });
+          this.AvailablePermissions.splice(i, 1);
+        });
+      }
+    });
   }
 
-  removeTerminal(event: CdkDragDrop<Terminal[]>) {
-    if (event.previousContainer !== event.container) {
-      const id = Number(event.item.element.nativeElement.id);
-      this.TerminalsAccess.forEach((item, i) => {
-        if (item.Id === id) {
-          this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.Id).then(() => {
-            this.TerminalsAccess.splice(i, 1);
-            this.AllTerminals.forEach(terminal => {
-              if (terminal.Id === item.Id) {
-                this.AvailableTerminals.push(terminal);
-                this.AvailableTerminals.sort((a, b) => {
-                  if (a.Gate > b.Gate) {
-                    return 1;
-                  }
-                  if (a.Gate < b.Gate) {
-                    return -1;
-                  }
-                });
-              }
-            });
-          });
-        }
-      });
+  removeTerminal(event?: CdkDragDrop<Terminal[]>, terminal?: Terminal) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(7));
+      }
+    } else if (terminal) {
+      id = terminal.Id;
     }
+    this.TerminalsAccess.forEach((item, i) => {
+      if (item.Id === id) {
+        this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.Id).then(() => {
+          this.TerminalsAccess.splice(i, 1);
+          this.AllTerminals.forEach(terminal => {
+            if (terminal.Id === item.TerminalId) {
+              this.AvailableTerminals.push(terminal);
+              this.AvailableTerminals.sort((a, b) => {
+                if (a.Gate > b.Gate) {
+                  return 1;
+                }
+                if (a.Gate < b.Gate) {
+                  return -1;
+                }
+              });
+            }
+          });
+        });
+      }
+    });
   }
 
-  addTerminal(event: CdkDragDrop<Terminal[]>) {
-    if (event.previousContainer !== event.container) {
-      const id = Number(event.item.element.nativeElement.id);
-      this.AvailableTerminals.forEach((item, i) => {
-        if (item.Id === id) {
-          // Provider + PaymentSystem + Currency + ?Description
-          const Name = item.Gate + ' - ' + item.Currency;
-          this.admin.addTerminalAccesses(this.additional['MerchantId'], item.Id, Name).then(result => {
-            result['OriginalEnabled'] = item.Enabled;
-            console.log(result);
-            this.TerminalsAccess.push(result);
-            this.AvailableTerminals.splice(i, 1);
-          });
-        }
-      });
+  addTerminal(event?: CdkDragDrop<Terminal[]>, terminal?: Terminal) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(9));
+      }
+    } else if (terminal) {
+      id = terminal.Id;
     }
+    this.AvailableTerminals.forEach((item, i) => {
+      if (item.Id === id) {
+        const Name = item.Name;
+        this.admin.addTerminalAccesses(this.additional['MerchantId'], item.Id, Name).then(result => {
+          result['OriginalEnabled'] = item.Enabled;
+          result.Gate = item.Gate;
+          result.Currency = item.Currency;
+          this.TerminalsAccess.push(result);
+          this.AvailableTerminals.splice(i, 1);
+        });
+      }
+    });
   }
 
   terminalAccessChangeActivity(Terminal: Terminal) {

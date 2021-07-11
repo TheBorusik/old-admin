@@ -2233,7 +2233,7 @@
   </div>
 </div>
 
-<div *ngIf="type === 'EntityRoles'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
+<div *ngIf="type === 'EntityRoles'" cdkDropListGroup class="form" style="height: calc(100% - 40px);">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
@@ -2248,8 +2248,14 @@
       cdkDropList
       class="list">
       <div *ngFor="let item of AvailableRoles" cdkDrag class="box" id="{{item.RoleId}}">
-        <span>{{item.RoleId}} - {{item.Name}}</span>
-        <span>{{item.Description}}</span>
+        <span matTooltip="{{item.Description}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          {{item.RoleId}} - {{item.Name}}
+        </span>
+        <button mat-icon-button (click)="addRole(null, item)" color="accent">
+          <mat-icon>double_arrow</mat-icon>
+        </button>
       </div>
     </div>
   </div>
@@ -2261,18 +2267,24 @@
       cdkDropList
       class="list">
       <div *ngFor="let item of ActiveRoles" cdkDrag class="box" id="ActiveRole_{{item.RoleId}}">
-        <span>{{item.RoleId}} - {{item.Name}}</span>
-        <span>{{item.Description}}</span>
+        <button mat-icon-button (click)="removeRole(null, item)" color="warn">
+          <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
+        </button>
+        <span matTooltip="{{item.Description}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          {{item.RoleId}} - {{item.Name}}
+        </span>
       </div>
     </div>
   </div>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button
+    <button class="cancel-button" (click)="Submit = false;" [mat-dialog-close]="true" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>
 </div>
 
-<div *ngIf="type === 'EntityPermissions'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
+<div *ngIf="type === 'EntityPermissions'" cdkDropListGroup class="form" style="height: calc(100% - 40px);">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
@@ -2287,8 +2299,14 @@
       cdkDropList
       class="list">
       <div *ngFor="let item of AvailablePermissions" cdkDrag class="box" id="{{item.PermissionId}}">
-        <span>{{item.PermissionId}} - {{item.Name}}</span>
-        <span>{{item.Description}}</span>
+        <span matTooltip="{{item.Description}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          {{item.PermissionId}} - {{item.Name}}
+        </span>
+        <button mat-icon-button (click)="addPermission(null, item)" color="accent">
+          <mat-icon>double_arrow</mat-icon>
+        </button>
       </div>
     </div>
   </div>
@@ -2300,18 +2318,24 @@
       cdkDropList
       class="list">
       <div *ngFor="let item of ActivePermissions" cdkDrag class="box" id="ActivePermission_{{item.PermissionId}}">
-        <span>{{item.PermissionId}} - {{item.Name}}</span>
-        <span>{{item.Description}}</span>
+        <button mat-icon-button (click)="removePermission(null, item)" color="warn">
+          <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
+        </button>
+        <span matTooltip="{{item.Description}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          {{item.PermissionId}} - {{item.Name}}
+        </span>
       </div>
     </div>
   </div>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button
+    <button class="cancel-button" (click)="Submit = false;" [mat-dialog-close]="true" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>
 </div>
 
-<div *ngIf="type === 'TerminalAccess'" cdkDropListGroup class="form" style="height: calc(100% - 20px);">
+<div *ngIf="type === 'TerminalAccess'" cdkDropListGroup class="form" style="height: calc(100% - 40px);">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
@@ -2320,74 +2344,39 @@
   </h2>
   <div class="drag-drop-container">
     <h2 class="drag-drop-container-title">Available Terminals</h2>
-    <div
-      (cdkDropListDropped)="removeTerminal($event)"
-      [cdkDropListData]="AvailableTerminals"
-      cdkDropList
-      class="list">
+    <div (cdkDropListDropped)="removeTerminal($event)" [cdkDropListData]="AvailableTerminals" cdkDropList class="list">
       <div *ngFor="let item of AvailableTerminals" [cdkDragDisabled]="!item['Enabled']"
            [style]="!item['Enabled']? 'opacity: 0.3' : ''" cdkDrag
            class="box"
-           id="{{item.Id}}">
+           id="Terminal_{{item.Id}}">
         <span>{{item.Id}} - {{item.Name}}</span>
         <span>{{item.Gate}} - {{item.Currency}}</span>
+        <button mat-icon-button (click)="addTerminal(null, item)" color="accent">
+          <mat-icon>double_arrow</mat-icon>
+        </button>
       </div>
     </div>
   </div>
   <div class="drag-drop-container">
     <h2 class="drag-drop-container-title">Terminal Access</h2>
-    <div
-      (cdkDropListDropped)="addTerminal($event)"
-      [cdkDropListData]="TerminalsAccess"
-      cdkDropList
-      class="list">
+    <div (cdkDropListDropped)="addTerminal($event)" [cdkDropListData]="TerminalsAccess" cdkDropList class="list">
       <div *ngFor="let item of TerminalsAccess"
            [matTooltipClass]="item['OriginalEnabled']?  'full-content-tooltip primary-tooltip' : 'full-content-tooltip warn-tooltip'"
            [matTooltip]="item['OriginalEnabled']? 'Original Terminal ID: ' + item['TerminalId'] : 'Original Terminal ID: ' + item['TerminalId'] + ' DISABLED'"
            [style]="!item['OriginalEnabled']? 'color: red':''"
            cdkDrag
            class="box"
-           id="{{item.Id}}"
+           id="Access_{{item.Id}}"
            matTooltipPosition="after">
+        <button mat-icon-button (click)="removeTerminal(null, item)" color="warn">
+          <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
+        </button>
         <span matTooltip="{{item.Id}} - {{item.Name}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              style="margin: 0 10px; width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
           {{item.Id}} - {{item.Name}}
         </span>
-        <span class="delimiter"></span>
-        <form style="max-width: 100px; font-size: 10px; height: 46px; margin: 0 5px;">
-          <mat-form-field appearance="outline" class="field"
-                          color="accent">
-            <mat-label>Account</mat-label>
-            <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['Account']"
-                        [ngModelOptions]="{standalone: true}">
-              <mat-option [value]="null"> ---</mat-option>
-              <mat-option *ngFor="let account of AccountsAccess"
-                          [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
-                          [value]="account.AccountId.toString()"
-                          matTooltip="{{account.Name}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip">
-                {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </form>
-        <form style="max-width: 100px; font-size: 10px; height: 46px; margin: 0 5px;">
-          <mat-form-field appearance="outline" class="field"
-                          color="accent">
-            <mat-label>Fraud setting</mat-label>
-            <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['FraudSettingId']"
-                        [ngModelOptions]="{standalone: true}">
-              <mat-option [value]="null"> ---</mat-option>
-              <mat-option *ngFor="let fraud of Frauds" [value]="fraud.Id"
-                          matTooltip="{{fraud.Description}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip">
-                {{fraud.Id}}: {{fraud.Name}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </form>
-        <section style="margin: 10px;">
+        <section style="margin: 5px;">
           <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="terminalAccessChangeActivity(item)"
                             [(ngModel)]="item['Enabled']" [disabled]="!item['Account'] || !item['FraudSettingId']"
                             [matTooltip]="item['Enabled']? 'Enabled' : 'Disabled'"
@@ -2395,11 +2384,45 @@
                             matTooltipClass="full-content-tooltip primary-tooltip">
           </mat-slide-toggle>
         </section>
+        <div style="width: 100%;">
+          <form style="font-size: 10px; height: 46px; margin: 5px;">
+            <mat-form-field appearance="outline" class="field"
+                            color="accent">
+              <mat-label>Account</mat-label>
+              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['Account']"
+                          [ngModelOptions]="{standalone: true}">
+                <mat-option [value]="null"> ---</mat-option>
+                <mat-option *ngFor="let account of AccountsAccess"
+                            [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
+                            [value]="account.AccountId.toString()"
+                            matTooltip="{{account.Name}}"
+                            matTooltipClass="full-content-tooltip primary-tooltip">
+                  {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </form>
+          <form style="font-size: 10px; height: 46px; margin: 5px;">
+            <mat-form-field appearance="outline" class="field"
+                            color="accent">
+              <mat-label>Fraud setting</mat-label>
+              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['FraudSettingId']"
+                          [ngModelOptions]="{standalone: true}">
+                <mat-option [value]="null"> ---</mat-option>
+                <mat-option *ngFor="let fraud of Frauds" [value]="fraud.Id"
+                            matTooltip="{{fraud.Description}}"
+                            matTooltipClass="full-content-tooltip primary-tooltip">
+                  {{fraud.Id}}: {{fraud.Name}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </form>
+        </div>
       </div>
     </div>
   </div>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
-    <button (click)="Submit = false;" [mat-dialog-close]="true" mat-button
+    <button class="cancel-button" (click)="Submit = false;" [mat-dialog-close]="true" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>
 </div>

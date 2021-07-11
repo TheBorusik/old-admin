@@ -2062,8 +2062,8 @@ $BroAdmin-dark: mat.define-dark-theme((
   }
 
   .box {
-    @include FlexBox(row, space-between, center, nowrap);
-    height: 60px;
+    @include FlexBox(row, space-between, center, wrap);
+    min-height: 60px;
     padding: 10px;
     border-bottom: solid 1px $primary;
     color: $text;
