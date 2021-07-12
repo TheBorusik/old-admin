@@ -396,6 +396,29 @@ export class AppService implements OnDestroy {
     });
   }
 
+  // Перемещение к элементу
+  scrollTo(element, className: string, smooth: boolean): void {
+    try {
+      const el = document.getElementsByClassName(className);
+      const elArray = Array.prototype.slice.call(el) as Element[];
+      let count = 0;
+      elArray.forEach(val => {
+        if (val !== element) {
+          count += val.scrollHeight + 10;
+        } else if (val === element) {
+          if (smooth) {
+            this.wrapper['elementRef'].nativeElement.scrollTo({top: count + 160, left: 0, behavior: 'smooth'});
+          } else {
+            this.wrapper['elementRef'].nativeElement.scrollTo({top: count + 160, left: 0, behavior: 'auto'});
+          }
+          return;
+        }
+      });
+    } catch (err) {
+      this.log('Error', 'Ошибка', err);
+    }
+  }
+
   // region export
   // exportAsJsonFile(content, fileName, contentType) {
   //   const file = new Blob([content], {type: contentType});

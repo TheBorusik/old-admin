@@ -54,6 +54,11 @@
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
     <span class="delimiter"></span>
+    <mat-checkbox
+      (change)="app.setStorage('MerchantAuthScroll', autoScroll);"
+      [(ngModel)]="autoScroll">
+      Auto scroll
+    </mat-checkbox>
   </div>
   <div>
     <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
@@ -817,7 +822,7 @@
           *matRowDef="let merchant; columns: displayedColumns;"
           [class.expand-element]="merchant === expandedMerchant"
           [style]="!merchant['Enabled']? 'opacity: 0.5':'opacity: 1'"
-          class="element" mat-row></tr>
+          class="element" mat-row id="{{merchant['Id']}}"></tr>
       <tr *matRowDef="let merchant; columns: ['expandedDetail']"
           [class.expand-element]="merchant === expandedMerchant"
           [style]="!merchant['Enabled']? 'opacity: 0.5':'opacity: 1'" style="height: 0"

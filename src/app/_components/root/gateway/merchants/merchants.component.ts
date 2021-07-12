@@ -55,6 +55,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   dataSource = new MatTableDataSource<Merchant>();
   expandedMerchant: Merchant | null;
 
+  autoScroll: boolean
+
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
   pageSize: number;
@@ -70,6 +72,9 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.app.MenuActiveItem = 'merchants';
     this.app.getStorage('MerchantPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
+    });
+    this.app.getStorage('MerchantAuthScroll').then(result => {
+      this.autoScroll = result === 'true';
     });
     this.RightClickListen = (e) => {
       e.preventDefault();
@@ -941,6 +946,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
       this.expandedMerchant.expandedSetting = null;
     }
     this.expandedMerchant = merchant;
+    if (this.autoScroll) {
+      setTimeout(() => {
+        this.app.scrollTo(document.getElementById(merchant.Id.toString()), 'element', true);
+      }, 300)
+    }
+
   }
 
   expandWebsite(website: Auth | null) {
@@ -949,6 +960,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     this.expandedMerchant.expandedWebsite = website;
   }
+
 
   // region Tickets
 

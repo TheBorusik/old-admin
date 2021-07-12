@@ -1,5 +1,5 @@
 <mat-drawer-container class="content">
-  <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" [opened]="false" class="side-menu" mode="side">
+  <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" [opened]="false" class="side-menu" mode="side" style="min-width: 210px;">
     <div (click)="navigation('/home', null, null)" class="side-menu-title"></div>
     <!-- region System  -->
     <button *ngIf="app.Permissions.includes(487) ||
@@ -247,8 +247,7 @@
     </div>
     <!--  endregion  -->
   </mat-drawer>
-  <mat-drawer-content #wrapper class="main-side-drawer" style="
-        min-width: 210px;">
+  <mat-drawer-content #wrapper class="main-side-drawer">
     <div class="header">
       <button (click)="drawer.toggle()" mat-icon-button>
         <mat-icon>{{drawer.opened ? 'menu_open' : 'menu'}}</mat-icon>
