@@ -398,6 +398,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
               }
             });
             website.SettingSource = new MatTableDataSource<AuthSetting>(website.Children);
+            delete website.Children;
+            delete website.Entity;
           });
           merchant.Children[0].Children.sort((a, b) => {
             if (a.AuthId > b.AuthId) {
@@ -464,6 +466,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
               }
             });
             website.SettingSource = new MatTableDataSource<AuthSetting>(website.Children);
+            delete website.Children;
+            delete website.Entity;
           });
           merchant.Children[0].Children.sort((a, b) => {
             if (a.AuthId > b.AuthId) {
@@ -837,8 +841,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     dialogRef.afterClosed().subscribe(rates => {
       if (rates) {
         this.app.say('primary', `Added ${rates.length} rates`, 100, null, null, 'OK');
-        if (website['expandedSetting']) {
-          this.getRates(website['expandedSetting']);
+        if (merchant.expandedSetting) {
+          this.getRates(merchant.expandedSetting);
         }
       }
     });
@@ -1176,6 +1180,20 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
+  }
+
+  expandMerchant(merchant: Merchant | null) {
+    console.log('merchant', merchant);
+    console.log('expandedMerchant', this.expandedMerchant);
+    if (this.expandedMerchant && this.expandedMerchant !== merchant) {
+      this.expandedMerchant.expandedTicket = null;
+      this.expandedMerchant.expandedWebsite = null;
+      this.expandedMerchant.expandedSetting = null;
+    }
+    this.expandedMerchant = merchant;
+    console.log(merchant.expandedTicket);
+    console.log(merchant.expandedWebsite);
+    console.log(merchant.expandedSetting);
   }
 
   applyFilter(event: Event) {

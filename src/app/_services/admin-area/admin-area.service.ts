@@ -69,11 +69,15 @@ export interface Merchant {
   Created: string;
   Updated: string;
   ViewAgreementDate?: string;
+
   UnreadMessage?: number;
+
   TicketSource?: MatTableDataSource<Ticket>;
   WebsiteSource?: MatTableDataSource<Auth>;
   OperatorSource?: MatTableDataSource<Operator>;
 
+  expandedWebsite?: Auth;
+  expandedSetting?: AuthSetting;
   expandedTicket?: Ticket;
 }
 
