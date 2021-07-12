@@ -53,8 +53,8 @@ export class AppService implements OnDestroy {
   Authorized: boolean;
   MessageKeyCount: number;
   AuthId: number;
-  Permissions: string[];
-  Roles: number[];
+  Permissions: number[] = [];
+  Roles: number[] = [];
 
   consoleStyles = {
     h1: 'font: 2em/1 Arial; color: #1976d2;',

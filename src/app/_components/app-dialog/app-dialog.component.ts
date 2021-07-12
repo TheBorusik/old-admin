@@ -68,10 +68,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AdapterType: FormGroup;
   AdapterConfiguration: FormGroup;
   Section: FormGroup;
-  GateTypes: GateType[];
-  Currencies: Currency[];
-  References: ReferenceModel[];
-  Releases: ReleaseInfo[];
+  GateTypes: GateType[] = [];
+  Currencies: Currency[] = [];
+  References: ReferenceModel[] = [];
+  Releases: ReleaseInfo[] = [];
   selectedRelease: ReleaseInfo;
   NewRelease: ReleaseInfo;
   InputRequest: string;
@@ -109,6 +109,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AvailableTerminals: Terminal[] = [];
   TerminalsAccess: Terminal[] = [];
   Frauds: Fraud[] = [];
+  NewGateAccess: string;
 
   monacoOption = {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -131,7 +132,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   @ViewChild('chargebackSort', {static: false}) chargebackSort: MatSort;
   @ViewChild('ChargebackTabs', {static: false}) ChargebackTabs: MatTabGroup;
   AdapterTypeCondition: boolean;
-  baseSection: Section[];
+  baseSection: Section[] = [];
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
               private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, private sanitizer: DomSanitizer) {
@@ -838,6 +839,44 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           this.AvailableTerminals.splice(i, 1);
         });
       }
+    });
+  }
+
+  addGateAccess() {
+    this.admin.addGateAccess(this.additional['MerchantId'], this.NewGateAccess).then(result => {
+      console.log(result);
+      this.admin.getMerchantTerminals(this.additional['MerchantId']).then(allTerminals => {
+        console.log(allTerminals);
+        allTerminals.sort((a, b) => {
+          if (a.Gate > b.Gate) {
+            return 1;
+          }
+          if (a.Gate < b.Gate) {
+            return -1;
+          }
+        });
+        let availableTerminals: Terminal[] = [];
+        Object.assign(availableTerminals, allTerminals);
+        availableTerminals.forEach(terminal => {
+          this.GateTypes.forEach((gate, i) => {
+            if (gate.Name === terminal.Gate) {
+              this.GateTypes.splice(i, 1);
+            }
+          });
+        });
+        this.TerminalsAccess.forEach(access => {
+          availableTerminals.forEach((terminal, i) => {
+            if (terminal.Id === access.TerminalId) {
+              access['OriginalEnabled'] = terminal.Enabled;
+              availableTerminals.splice(i, 1);
+            }
+          });
+        });
+        this.AllTerminals = allTerminals;
+        this.AvailableTerminals = availableTerminals;
+      }).catch(err => {
+        console.log(err)
+      });
     });
   }
 

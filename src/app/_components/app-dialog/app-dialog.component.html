@@ -2351,10 +2351,30 @@
            id="Terminal_{{item.Id}}">
         <span>{{item.Id}} - {{item.Name}}</span>
         <span>{{item.Gate}} - {{item.Currency}}</span>
-        <button mat-icon-button (click)="addTerminal(null, item)" color="accent">
+        <button [disabled]="!item['Enabled']" mat-icon-button (click)="addTerminal(null, item)" color="accent">
           <mat-icon>double_arrow</mat-icon>
         </button>
       </div>
+    </div>
+    <div *ngIf="GateTypes.length > 0" style="width: 100%; margin-top: 10px">
+      <mat-form-field appearance="outline" class="field"
+                      color="accent">
+        <mat-label>Provider</mat-label>
+        <mat-select [(ngModel)]="NewGateAccess"
+                    [ngModelOptions]="{standalone: true}">
+          <mat-option [value]="null"> ---</mat-option>
+          <mat-option *ngFor="let gate of GateTypes"
+                      [value]="gate.Name"
+                      matTooltip="{{gate.Description}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+            {{gate.Id}}: {{gate.FullName ? gate.FullName : gate.Name}}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button [disabled]="!NewGateAccess" color="accent" style="width: 100%" mat-flat-button (click)="addGateAccess()">
+        <mat-icon style="padding-right: 5px">assistant_direction</mat-icon>
+        New Provider Access
+      </button>
     </div>
   </div>
   <div class="drag-drop-container">

@@ -44,7 +44,7 @@ enum Command {
   // endregion
 
   // region Other
-
+  AddGateAccesses = 'GateAccesses.Add'
   // endregion
 }
 
@@ -870,6 +870,17 @@ export class AdminAreaService {
           }
           sub.unsubscribe();
         }
+      });
+    });
+  }
+
+  // endregion
+
+  // region Gates
+  addGateAccess(MercId: number, Gate: string): Promise<GateAccess> {
+    return new Promise<GateAccess>((resolve) => {
+      this.ws.Command('AddGateAccesses', Command.AddGateAccesses, {MercId, Gate}).then(result => {
+        resolve(result);
       });
     });
   }

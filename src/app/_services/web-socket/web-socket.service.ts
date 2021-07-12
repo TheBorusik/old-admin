@@ -281,10 +281,10 @@ export class WebSocketService {
                 HOTP: this.app.HOTPKey
               }));
               document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
-              this.app.Authorized = true;
               this.getPermissions();
               this.eventSubscribe();
               setTimeout(() => {
+                this.app.Authorized = true;
                 this.app.navigate('/home');
               }, 100);
             });
@@ -333,9 +333,11 @@ export class WebSocketService {
                     HOTP: this.app.HOTPKey
                   }));
                   document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
-                  this.app.Authorized = true;
                   this.getPermissions();
                   this.eventSubscribe();
+                  setTimeout(() => {
+                    this.app.Authorized = true;
+                  }, 100);
                 });
                 this.webChecked();
               } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
@@ -378,14 +380,14 @@ export class WebSocketService {
       if (result.CorrelationId === GetPermissions.CorrelationId) {
         if (result.Type === MessageTypes.GetPermissions) {
           this.app.AuthId = result.Payload.AuthId;
-          this.app.Permissions = [...new Set<string>(result.Payload.Permissions.reduce((arr: string[], item) => {
-            let permission: string = item.StrId;
+          this.app.Permissions = [...new Set<number>(result.Payload.Permissions.reduce((arr: number[], item) => {
+            let permission: number = item.PermissionId;
             arr.push(permission);
             return arr;
           }, []))];
-          this.app.Roles = [...new Set<number>(result.Payload.Roles.reduce((arr: string[], item) => {
-            let permission: string = item.RoleId;
-            arr.push(permission);
+          this.app.Roles = [...new Set<number>(result.Payload.Roles.reduce((arr: number[], item) => {
+            let role: number = item.RoleId;
+            arr.push(role);
             return arr;
           }, []))];
           sub.unsubscribe();

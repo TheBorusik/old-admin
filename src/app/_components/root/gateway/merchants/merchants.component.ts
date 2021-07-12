@@ -22,6 +22,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatMenuTrigger} from '@angular/material/menu';
 import {SubscriptionLike} from 'rxjs';
 import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
+import {ReferencesService} from '../../../../_services/references/references.service';
 
 @Component({
   selector: 'app-merchants',
@@ -62,7 +63,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   files: any;
 
-  constructor(public dialog: MatDialog, public app: AppService, public admin: AdminAreaService,
+  constructor(public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public authAdapter: AuthAdapterService, private ws: WebSocketService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'merchants';
@@ -499,64 +500,75 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getTerminalAccess(Merchant: Merchant) {
-    this.admin.getMerchantTerminals(Merchant.Id).then(allTerminals => {
-      allTerminals.sort((a, b) => {
-        if (a.Gate > b.Gate) {
-          return 1;
-        }
-        if (a.Gate < b.Gate) {
-          return -1;
-        }
-      });
-      this.admin.getTerminalAccesses(Merchant.Id).then(terminalAccess => {
-        terminalAccess.sort((a, b) => {
-          if (a.TerminalAccessId > b.TerminalAccessId) {
+    this.references.getGateType().then(allGate => {
+      this.admin.getMerchantTerminals(Merchant.Id).then(allTerminals => {
+        allTerminals.sort((a, b) => {
+          if (a.Gate > b.Gate) {
             return 1;
           }
-          if (a.TerminalAccessId < b.TerminalAccessId) {
+          if (a.Gate < b.Gate) {
             return -1;
           }
         });
-        this.admin.getAccountByOwner(Merchant.Id, false).then(accountAccess => {
-          accountAccess.sort((a, b) => {
-            if (a.AccountId > b.AccountId) {
+        this.admin.getTerminalAccesses(Merchant.Id).then(terminalAccess => {
+          terminalAccess.sort((a, b) => {
+            if (a.TerminalAccessId > b.TerminalAccessId) {
               return 1;
             }
-            if (a.AccountId < b.AccountId) {
+            if (a.TerminalAccessId < b.TerminalAccessId) {
               return -1;
             }
           });
-          this.admin.getScanFraudGetByMerchant(Merchant.Id).then(frauds => {
-            const dialog = this.app.dialogue('TerminalAccess', 'engineering',
-              'Terminal Access', 'Merchant ID: ' + Merchant.Id, null, {
-                edit: false,
-                width: '60%',
-                height: '80%',
-                disableClose: false,
-                Submit: 'Confirm',
-                MerchantId: Merchant.Id
-              });
-            dialog.afterOpened().subscribe(() => {
-              let availableTerminals = [];
-              Object.assign(availableTerminals, allTerminals);
-              terminalAccess.forEach(access => {
-                availableTerminals.forEach((terminal, i) => {
-                  if (terminal.Id === access.TerminalId) {
-                    access['OriginalEnabled'] = terminal.Enabled;
-                    availableTerminals.splice(i, 1);
-                  }
+          this.admin.getAccountByOwner(Merchant.Id, false).then(accountAccess => {
+            accountAccess.sort((a, b) => {
+              if (a.AccountId > b.AccountId) {
+                return 1;
+              }
+              if (a.AccountId < b.AccountId) {
+                return -1;
+              }
+            });
+            this.admin.getScanFraudGetByMerchant(Merchant.Id).then(frauds => {
+              const dialog = this.app.dialogue('TerminalAccess', 'engineering',
+                'Terminal Access', 'Merchant ID: ' + Merchant.Id, null, {
+                  edit: false,
+                  width: '60%',
+                  height: '80%',
+                  disableClose: false,
+                  Submit: 'Confirm',
+                  MerchantId: Merchant.Id
                 });
+              dialog.afterOpened().subscribe(() => {
+                let availableTerminals: Terminal[] = [];
+                Object.assign(availableTerminals, allTerminals);
+                availableTerminals.forEach(terminal => {
+                  allGate.forEach((gate, i) => {
+                    if (gate.Name === terminal.Gate) {
+                      allGate.splice(i, 1);
+                    }
+                  });
+                });
+                terminalAccess.forEach(access => {
+                  availableTerminals.forEach((terminal, i) => {
+                    if (terminal.Id === access.TerminalId) {
+                      access['OriginalEnabled'] = terminal.Enabled;
+                      availableTerminals.splice(i, 1);
+                    }
+                  });
+                });
+                dialog.componentInstance.AllTerminals = allTerminals;
+                dialog.componentInstance.AvailableTerminals = availableTerminals;
+                dialog.componentInstance.TerminalsAccess = terminalAccess;
+                dialog.componentInstance.AccountsAccess = accountAccess;
+                dialog.componentInstance.Frauds = frauds;
+                dialog.componentInstance.GateTypes = allGate;
               });
-              dialog.componentInstance.AllTerminals = allTerminals;
-              dialog.componentInstance.AvailableTerminals = availableTerminals;
-              dialog.componentInstance.TerminalsAccess = terminalAccess;
-              dialog.componentInstance.AccountsAccess = accountAccess;
-              dialog.componentInstance.Frauds = frauds;
             });
           });
         });
       });
     });
+
   }
 
   getRates(setting: AuthSetting) {

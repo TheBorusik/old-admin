@@ -25,9 +25,12 @@ export class RootComponent implements OnDestroy {
 
   @ViewChild('drawer', {static: false}) set Drawer(drawer: MatDrawer) {
     this.drawer = drawer;
-    setTimeout(() => {
-      this.drawer.open().then();
-    }, 100);
+    const interval = setInterval(() => {
+      if (this.app.Authorized) {
+        this.drawer.open().then();
+        clearInterval(interval);
+      }
+    }, 100)
   }
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {
