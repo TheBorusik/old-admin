@@ -322,18 +322,22 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   }
 
-  getRates(setting: AuthSetting) {
-    this.admin.getRates(setting.Id).then(rates => {
-      rates.forEach(rate => {
-        rate.Entity = 'Rate';
-        rate['TimeOfAction'] = new FormGroup({
-          start: new FormControl(new Date(rate.DateBegin)),
-          end: new FormControl(new Date(rate.DateEnd))
+  getRates(setting?: AuthSetting) {
+    if (setting) {
+      this.admin.getRates(setting.Id).then(rates => {
+        rates.forEach(rate => {
+          rate.Entity = 'Rate';
+          rate['TimeOfAction'] = new FormGroup({
+            start: new FormControl(new Date(rate.DateBegin)),
+            end: new FormControl(new Date(rate.DateEnd))
+          });
         });
+        setting.RateSource = new MatTableDataSource<Rate>(rates);
+        this.expandedMerchant.expandedSetting = setting;
       });
-      setting.RateSource = new MatTableDataSource<Rate>(rates);
-      this.expandedMerchant.expandedSetting = this.expandedMerchant.expandedSetting === setting ? null : setting
-    });
+    } else {
+      this.expandedMerchant.expandedSetting = null;
+    }
   }
 
   getRoles(auth: Auth | AuthSetting) {
@@ -922,9 +926,9 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  deleteRate(rate: Rate, setting: AuthSetting) {
+  deleteRate(rate: Rate) {
     this.admin.deleteRate(rate.RateId).then(() => {
-      this.getRates(setting);
+      this.getRates(this.expandedMerchant.expandedSetting);
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
@@ -1039,7 +1043,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     } else {
       this.expandedMerchant.expandedTicket = null;
     }
-
   }
 
   readAllMessages(merchant: Merchant, ticket: Ticket) {
