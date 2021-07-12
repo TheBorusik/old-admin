@@ -93,9 +93,13 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
       const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
 
       if (dialog.componentInstance.Submit) {
+        const GateType = dialog.componentInstance.GateType;
+        const File = dialog.componentInstance.file;
         if (files.length > 0) {
           this.admin.registerUploadFile(files[0].name).then(fileId => {
+            console.log(fileId);
             this.admin.sendFile(fileId, files).then(() => {
+              console.log('File Send');
               const file = {
                 StoreId: fileId,
                 FileName: files[0].name,
@@ -104,17 +108,17 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
               };
               const updateGate = {
                 Id: Gate.Id,
-                FullName: dialog.componentInstance.GateType.get('FullName').value,
-                Description: dialog.componentInstance.GateType.get('Description').value,
-                AcquiringSystems: dialog.componentInstance.GateType.get('AcquiringSystems').value,
-                PayoutSystems: dialog.componentInstance.GateType.get('PayoutSystems').value,
-                TargetTerms: dialog.componentInstance.GateType.get('TargetTerms').value,
-                ProhibitedTerms: dialog.componentInstance.GateType.get('ProhibitedTerms').value,
-                AcquiringRatio: dialog.componentInstance.GateType.get('AcquiringRatio').value,
-                PayoutRatio: dialog.componentInstance.GateType.get('PayoutRatio').value,
-                File: file,
-                Logo: dialog.componentInstance.file ? file.StoreId : ''
+                FullName: GateType.get('FullName').value,
+                Description: GateType.get('Description').value,
+                AcquiringSystems: GateType.get('AcquiringSystems').value,
+                PayoutSystems: GateType.get('PayoutSystems').value,
+                TargetTerms: GateType.get('TargetTerms').value,
+                ProhibitedTerms: GateType.get('ProhibitedTerms').value,
+                AcquiringRatio: GateType.get('AcquiringRatio').value,
+                PayoutRatio: GateType.get('PayoutRatio').value,
+                File: file
               } as GateType;
+              console.log(updateGate);
               this.references.updateGateType(updateGate).then(result => {
                 if (result.Logo) {
                   result.Files.forEach(file => {
@@ -133,21 +137,23 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
             });
           });
         } else {
+          console.log('No File Update');
           const updateGate = {
             Id: Gate.Id,
-            FullName: dialog.componentInstance.GateType.get('FullName').value,
-            Description: dialog.componentInstance.GateType.get('Description').value,
-            AcquiringSystems: dialog.componentInstance.GateType.get('AcquiringSystems').value,
-            PayoutSystems: dialog.componentInstance.GateType.get('PayoutSystems').value,
-            TargetTerms: dialog.componentInstance.GateType.get('TargetTerms').value,
-            ProhibitedTerms: dialog.componentInstance.GateType.get('ProhibitedTerms').value,
-            AcquiringRatio: dialog.componentInstance.GateType.get('AcquiringRatio').value,
-            PayoutRatio: dialog.componentInstance.GateType.get('PayoutRatio').value,
+            FullName: GateType.get('FullName').value,
+            Description: GateType.get('Description').value,
+            AcquiringSystems: GateType.get('AcquiringSystems').value,
+            PayoutSystems: GateType.get('PayoutSystems').value,
+            TargetTerms: GateType.get('TargetTerms').value,
+            ProhibitedTerms: GateType.get('ProhibitedTerms').value,
+            AcquiringRatio: GateType.get('AcquiringRatio').value,
+            PayoutRatio: GateType.get('PayoutRatio').value,
           } as GateType;
-          if (!dialog.componentInstance.file) {
+          if (!File) {
             updateGate.File = null;
             updateGate.Logo = null;
           }
+          console.log(updateGate);
           this.references.updateGateType(updateGate).then(resolve => {
             // resolve.Logo = resolve.Logo ? this.sanitizer.bypassSecurityTrustUrl(resolve.Logo) : null;
             Object.assign(Gate, resolve);
