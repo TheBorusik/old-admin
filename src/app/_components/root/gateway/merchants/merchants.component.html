@@ -114,7 +114,7 @@
           </section>
           <button (click)="$event.stopPropagation(); getTerminalAccess(merchant)" color="accent" mat-flat-button
                   style="margin: 0 5px; background: #1f91a599!important">
-            <mat-icon style="margin-right: 5px">engineering</mat-icon>
+            <mat-icon style="margin: 0 5px;">engineering</mat-icon>
             Terminals
           </button>
           <button
@@ -351,7 +351,7 @@
                                 <button (click)="$event.stopPropagation();" color="primary" disabled
                                         mat-flat-button
                                         style="margin: 0 5px; background: #3b943d!important;">
-                                  <mat-icon style="margin-right: 5px">support</mat-icon>
+                                  <mat-icon style="margin: 0 5px;">support</mat-icon>
                                   Take over
                                 </button>
                               </div>
@@ -359,13 +359,13 @@
                                 <button (click)="$event.stopPropagation();" color="warn" disabled
                                         mat-flat-button
                                         style="margin: 0 5px;">
-                                  <mat-icon style="margin-right: 5px">keyboard_return</mat-icon>
+                                  <mat-icon style="margin: 0 5px;">keyboard_return</mat-icon>
                                   Drop
                                 </button>
                                 <button (click)="$event.stopPropagation();" color="accent" disabled
                                         mat-flat-button
                                         style="margin: 0 5px;">
-                                  <mat-icon style="margin-right: 5px">verified</mat-icon>
+                                  <mat-icon style="margin: 0 5px;">verified</mat-icon>
                                   Completed
                                 </button>
                               </div>
@@ -479,16 +479,16 @@
                                           matTooltipClass="full-content-tooltip primary-tooltip">
                         </mat-slide-toggle>
                       </section>
+                      <button (click)="$event.stopPropagation(); addSetting(website)" color="accent" mat-flat-button
+                              style="margin: 0 5px; background: #15a9c0!important;">
+                        <mat-icon style="margin: 0 5px;">manage_accounts</mat-icon>
+                        New
+                      </button>
                       <button (click)="$event.stopPropagation(); addRates(merchant, website)"
                               *ngIf="website['SettingSource'].data.length > 0" color="accent"
                               mat-flat-button
                               style="margin: 0 5px; background: #28a745!important">
-                        <mat-icon style="margin-right: 5px">auto_graph</mat-icon>
-                        New
-                      </button>
-                      <button (click)="$event.stopPropagation(); addSetting(website)" color="accent" mat-flat-button
-                              style="margin: 0 5px; background: #15a9c0!important;">
-                        <mat-icon style="margin-right: 5px">manage_accounts</mat-icon>
+                        <mat-icon style="margin: 0 5px;">auto_graph</mat-icon>
                         New
                       </button>
                       <button
@@ -569,7 +569,7 @@
                               </section>
                               <button (click)="$event.stopPropagation(); addRate(merchant, setting)" color="accent"
                                       mat-flat-button style="margin: 0 5px; background: #28a745!important">
-                                <mat-icon style="margin-right: 5px">show_chart</mat-icon>
+                                <mat-icon style="margin: 0 5px;">show_chart</mat-icon>
                                 New
                               </button>
                               <button

@@ -574,6 +574,11 @@ export class WebSocketService {
               this.stop(false);
               break;
             }
+            case 'TokenInvalidTokenId': {
+              this.app.clearSession();
+              this.stop(false);
+              break;
+            }
             case 'TokenNotFound': {
               this.app.clearSession();
               break;

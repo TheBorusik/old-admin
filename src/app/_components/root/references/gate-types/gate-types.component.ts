@@ -3,7 +3,7 @@ import {GateType, ReferencesService, Type} from '../../../../_services/reference
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {DomSanitizer} from '@angular/platform-browser';
+import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 
 @Component({
   selector: 'app-gate-types',
@@ -17,7 +17,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
 
   message: string;
 
-  constructor(public app: AppService, public references: ReferencesService, private sanitizer: DomSanitizer) {
+  constructor(public app: AppService, public references: ReferencesService, private admin: AdminAreaService) {
     this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'gate-type';
   }
@@ -42,7 +42,14 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Gate Type...';
     this.references.getGateType().then(resolve => {
       resolve.forEach(item => {
-        item.Logo = item.Logo ? this.sanitizer.bypassSecurityTrustUrl(item.Logo) : null;
+        if (item.Logo) {
+          item.Files.forEach(file => {
+            if (item.Logo === file.StoreId) {
+              item.Logo = file.FileLink;
+            }
+          });
+        }
+        // item.Logo = item.Logo ? this.sanitizer.bypassSecurityTrustUrl(item.Logo) : null;
       });
       this.references.GATE_TYPE_DATA = resolve;
       this.dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
@@ -75,27 +82,79 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.GateType.get('AcquiringRatio').setValue(Gate.AcquiringRatio);
       dialog.componentInstance.GateType.get('PayoutRatio').setValue(Gate.PayoutRatio);
       dialog.componentInstance.file = Gate.Logo;
+      Gate.Files.forEach(file => {
+        if (Gate.Logo === file.StoreId) {
+          dialog.componentInstance.file = file.FileLink;
+        }
+      });
+
     });
     dialog.afterClosed().subscribe(() => {
+      const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
+
       if (dialog.componentInstance.Submit) {
-        const updateGate = {
-          Id: Gate.Id,
-          FullName: dialog.componentInstance.GateType.get('FullName').value,
-          Description: dialog.componentInstance.GateType.get('Description').value,
-          AcquiringSystems: dialog.componentInstance.GateType.get('AcquiringSystems').value,
-          PayoutSystems: dialog.componentInstance.GateType.get('PayoutSystems').value,
-          TargetTerms: dialog.componentInstance.GateType.get('TargetTerms').value,
-          ProhibitedTerms: dialog.componentInstance.GateType.get('ProhibitedTerms').value,
-          AcquiringRatio: dialog.componentInstance.GateType.get('AcquiringRatio').value,
-          PayoutRatio: dialog.componentInstance.GateType.get('PayoutRatio').value,
-          Logo: dialog.componentInstance.file ? dialog.componentInstance.file['changingThisBreaksApplicationSecurity'] : '',
-        } as GateType;
-        this.references.updateGateType(updateGate).then(resolve => {
-          resolve.Logo = resolve.Logo ? this.sanitizer.bypassSecurityTrustUrl(resolve.Logo) : null;
-          Object.assign(Gate, resolve);
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-        });
+        if (files.length > 0) {
+          this.admin.registerUploadFile(files[0].name).then(fileId => {
+            this.admin.sendFile(fileId, files).then(() => {
+              const file = {
+                StoreId: fileId,
+                FileName: files[0].name,
+                FileType: files[0].name.slice(files[0].name.lastIndexOf('.') + 1),
+                Description: 'Gate logo'
+              };
+              const updateGate = {
+                Id: Gate.Id,
+                FullName: dialog.componentInstance.GateType.get('FullName').value,
+                Description: dialog.componentInstance.GateType.get('Description').value,
+                AcquiringSystems: dialog.componentInstance.GateType.get('AcquiringSystems').value,
+                PayoutSystems: dialog.componentInstance.GateType.get('PayoutSystems').value,
+                TargetTerms: dialog.componentInstance.GateType.get('TargetTerms').value,
+                ProhibitedTerms: dialog.componentInstance.GateType.get('ProhibitedTerms').value,
+                AcquiringRatio: dialog.componentInstance.GateType.get('AcquiringRatio').value,
+                PayoutRatio: dialog.componentInstance.GateType.get('PayoutRatio').value,
+                File: file,
+                Logo: dialog.componentInstance.file ? file.StoreId : ''
+              } as GateType;
+              this.references.updateGateType(updateGate).then(result => {
+                if (result.Logo) {
+                  result.Files.forEach(file => {
+                    if (result.Logo === file.StoreId) {
+                      result.Logo = file.FileLink;
+                    }
+                  });
+                }
+                Object.assign(Gate, result);
+              }).catch(reject => {
+                this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+              });
+            }).catch(error => {
+              this.app.say('warn', 'Error: ' + error.message,
+                100, null, null, 'OK');
+            });
+          });
+        } else {
+          const updateGate = {
+            Id: Gate.Id,
+            FullName: dialog.componentInstance.GateType.get('FullName').value,
+            Description: dialog.componentInstance.GateType.get('Description').value,
+            AcquiringSystems: dialog.componentInstance.GateType.get('AcquiringSystems').value,
+            PayoutSystems: dialog.componentInstance.GateType.get('PayoutSystems').value,
+            TargetTerms: dialog.componentInstance.GateType.get('TargetTerms').value,
+            ProhibitedTerms: dialog.componentInstance.GateType.get('ProhibitedTerms').value,
+            AcquiringRatio: dialog.componentInstance.GateType.get('AcquiringRatio').value,
+            PayoutRatio: dialog.componentInstance.GateType.get('PayoutRatio').value,
+          } as GateType;
+          if (!dialog.componentInstance.file) {
+            updateGate.File = null;
+            updateGate.Logo = null;
+          }
+          this.references.updateGateType(updateGate).then(resolve => {
+            // resolve.Logo = resolve.Logo ? this.sanitizer.bypassSecurityTrustUrl(resolve.Logo) : null;
+            Object.assign(Gate, resolve);
+          }).catch(reject => {
+            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+          });
+        }
       }
     });
   }

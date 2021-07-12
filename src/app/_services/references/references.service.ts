@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {AdapterInfoService} from '../adapter-info/adapter-info.service';
 import {WebSocketService} from '../web-socket/web-socket.service';
+import {File} from '../admin-area/admin-area.service';
 
 export interface Type {
   Id: number,
@@ -13,7 +14,9 @@ export interface GateType {
   Name: string;
   FullName: string;
   Description: string;
-  Logo: any;
+  Logo: string;
+  File: File;
+  Files?: File[];
   AcquiringSystems: string;
   PayoutSystems: string;
   TargetTerms: string;

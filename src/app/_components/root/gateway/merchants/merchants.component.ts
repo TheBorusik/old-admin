@@ -283,7 +283,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           StoreId: fileId,
           FileName: this.files[0].name,
           FileType: this.files[0].name.slice(this.files[0].name.lastIndexOf('.') + 1),
-          Description: null
+          Description: 'Attached support'
         };
         this.admin.ticketsAnswerAttachFiles(ticket.Id, Message, [file]).then(result => {
           const currentDate = new Date(new Date(result.Created).getFullYear(),

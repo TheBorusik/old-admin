@@ -44,6 +44,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   additional?: any;
 
   file: SafeResourceUrl;
+  files: any;
   tfa: boolean;
 
   InputRequestForm: FormGroup;
@@ -452,6 +453,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   addFile(event) {
     if (event.target.files.length > 0) {
+      this.files = event.target.files;
       const file = event.target.files[0];
       const reader = new FileReader();
       reader.readAsDataURL(file);
