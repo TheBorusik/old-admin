@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {
   AdminAreaService,
@@ -28,6 +28,7 @@ import {ReferencesService} from '../../../../_services/references/references.ser
   selector: 'app-merchants',
   templateUrl: './merchants.component.html',
   styleUrls: ['./merchants.component.scss'],
+  encapsulation: ViewEncapsulation.None,
   animations: [
     trigger('detailExpand', [
       state('collapsed', style({height: '0px', minHeight: '0'})),
@@ -99,260 +100,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         clearInterval(interval);
       }
     }, 100);
-  }
-
-  eventsListener(): void {
-    this.eventSub = this.ws.events.subscribe(event => {
-      const {Payload: {Type}} = event;
-      switch (Type) {
-        case EventTypes.NewTicketQuestionEvent : {
-          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
-          if (this.expandedMerchant && this.expandedMerchant.expandedTicket && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
-            this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
-            this.expandedMerchant.UnreadMessage += 1;
-            this.expandedMerchant.expandedTicket.UnreadedCount += 1;
-          } else {
-            this.dataSource.data.forEach(merchant => {
-              merchant.TicketSource.data.forEach(ticket => {
-                if (ticket.Id === NewTicketMessage.TicketId) {
-                  merchant.UnreadMessage += 1;
-                  ticket.UnreadedCount += 1;
-                  this.app.say('accent', 'Received a new message from the merchant ' + merchant.Id, 10, 'bottom', 'right');
-                }
-              });
-            });
-          }
-          break;
-        }
-        case EventTypes.NewTicketAnswerEvent : {
-          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
-          if (this.expandedMerchant && this.expandedMerchant.expandedTicket && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
-            setTimeout(() => {
-              this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
-            }, 500);
-          }
-          break;
-        }
-        case EventTypes.NewTicketEvent : {
-          const NewTicket = event.Payload.Payload.Ticket as Ticket;
-          this.dataSource.data.forEach(merchant => {
-            if (merchant.Id === NewTicket.MercId) {
-              NewTicket.UnreadedCount = 0;
-              NewTicket.Created = new Date(NewTicket.Created).toLocaleString();
-              const tickets = [...merchant.TicketSource.data, ...[NewTicket]];
-              tickets.sort((a, b) => {
-                if (a.Id > b.Id) {
-                  return -1;
-                } else {
-                  return 1;
-                }
-              });
-              merchant.TicketSource = new MatTableDataSource<Ticket>(tickets);
-              this.app.say('accent', 'Received a new appeal from the merchant ' + NewTicket.MercId, 10, 'bottom', 'right');
-            }
-          });
-          break;
-        }
-        default : {
-          break;
-        }
-      }
-    });
-  }
-
-  getTicketMessages(merchant: Merchant, ticket: Ticket): void {
-    this.admin.getTicketMessages(ticket.Id).then(result => {
-      let TicketFiles = [];
-      const Messages = new Array<TicketMessage>();
-      let currentDate = null;
-      result.forEach(item => {
-        const localDate = new Date(new Date(item.Created).getTime() - (new Date(item.Created).getTimezoneOffset() * 60 * 1000));
-        const date = new Date(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()).toDateString();
-        item = this.getMessageTime(item, localDate);
-        if (currentDate !== date) {
-          currentDate = date;
-          const dateTime = {
-            Text: currentDate,
-            From: 'DateTime'
-          } as TicketMessage;
-          Messages.push(dateTime);
-        }
-        TicketFiles = [...TicketFiles, ...item.Files];
-        Messages.push(item);
-      });
-      ticket.Files = TicketFiles;
-      ticket.Messages = Messages;
-      setTimeout(() => {
-        const wrapper = document.getElementById('wrapper');
-        wrapper.scrollTop = wrapper.scrollHeight;
-      }, 500);
-    });
-  }
-
-  readAllMessages(merchant: Merchant, ticket: Ticket) {
-    this.admin.readAllTicketMessages(ticket.Id).then(() => {
-      merchant.UnreadMessage -= ticket.UnreadedCount;
-      ticket.UnreadedCount = null;
-      setTimeout(() => {
-        ticket.Messages.forEach(item => {
-          item.SupportReaded = true;
-        });
-      }, 500);
-    });
-  }
-
-  createMessage(merchant: Merchant, ticket: Ticket, message: string, input?): void {
-    if (message.length > 0) {
-      this.admin.createTicketMessage(ticket.Id, ticket.AuthId, message).then(result => {
-        const currentDate = new Date(new Date(result.Created).getFullYear(),
-          new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
-        const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
-        result = this.getMessageTime(result, localDate);
-        const lastMessage = ticket.Messages ? ticket.Messages[ticket.Messages.length - 1] : null;
-        const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
-          new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
-        if (currentDate !== date) {
-          const dateTime = {
-            Text: currentDate.slice(0, currentDate.length - 13),
-            From: 'DateTime'
-          } as TicketMessage;
-          ticket.Messages.push(dateTime);
-        }
-        result.SupportReaded = true;
-        this.unreadMessage(this.expandedMerchant, result, true);
-        ticket.Messages.push(result);
-        ticket.Updated = new Date(result.Created).toLocaleString();
-        setTimeout(() => {
-          const wrapper = document.getElementById('wrapper');
-          wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
-        }, 500);
-        if (input) {
-          input.value = '';
-        }
-      });
-    }
-  }
-
-  unreadMessage(merchant: Merchant, message: TicketMessage, create?: boolean): void {
-    this.admin.readTicketMessages(message.Id).then(result => {
-      if (!create) {
-        if (!result.SupportReaded) {
-          merchant['expandedTicket'].UnreadedCount += 1;
-          merchant.UnreadMessage += 1;
-        } else {
-          merchant['expandedTicket'].UnreadedCount -= 1;
-          merchant.UnreadMessage -= 1;
-        }
-        Object.assign(message, result);
-      }
-    });
-  }
-
-  deleteMessage(merchant: Merchant, ticket: Ticket, message: TicketMessage): void {
-    this.admin.deleteTicketMessage(message.Id).then(() => {
-      if (!message.SupportReaded) {
-        merchant.UnreadMessage -= 1;
-        ticket.UnreadedCount -= 1;
-      }
-      if (message.Files) {
-        message.Files.forEach(itemFile => {
-          ticket.Files.forEach((file, i) => {
-            if (file.StoreId === itemFile.StoreId) {
-              ticket.Files.splice(i, 1);
-            }
-          });
-        });
-      }
-      ticket.Messages.forEach((item, i) => {
-        if (item.Id === message.Id) {
-          ticket.Messages.splice(i, 1);
-        }
-      });
-    });
-  }
-
-  addFile(event): void {
-    if (event.target.files.length > 0) {
-      this.files = event.target.files;
-    }
-  }
-
-  submitSendFile(merchant: Merchant, ticket: Ticket, Message: string, input?): void {
-    this.admin.registerUploadFile(this.files[0].name).then(fileId => {
-      this.admin.sendFile(fileId, this.files).then(() => {
-        const file = {
-          StoreId: fileId,
-          FileName: this.files[0].name,
-          FileType: this.files[0].name.slice(this.files[0].name.lastIndexOf('.') + 1),
-          Description: 'Attached support'
-        };
-        this.admin.ticketsAnswerAttachFiles(ticket.Id, Message, [file]).then(result => {
-          const currentDate = new Date(new Date(result.Created).getFullYear(),
-            new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
-          const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
-          result = this.getMessageTime(result, localDate);
-          const lastMessage = ticket.Messages ? ticket.Messages[ticket.Messages.length - 1] : null;
-          const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
-            new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
-          if (currentDate !== date) {
-            const dateTime = {
-              Text: currentDate.slice(0, currentDate.length - 13),
-              From: 'DateTime'
-            } as TicketMessage;
-            ticket.Messages.push(dateTime);
-          }
-          result.SupportReaded = true;
-          ticket.Files = [...ticket.Files, ...result.Files];
-          ticket.Messages.push(result);
-          ticket.Updated = new Date(result.Created).toLocaleString();
-          this.unreadMessage(this.expandedMerchant, result, true);
-          setTimeout(() => {
-            const wrapper = document.getElementById('wrapper');
-            wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
-          }, 500);
-          if (input) {
-            input.value = '';
-          }
-          this.files = null;
-        });
-      }).catch(error => {
-        this.app.say('warn', 'Error: ' + error.message,
-          100, null, null, 'OK');
-      });
-    });
-  }
-
-  getMessageTime(item: TicketMessage, localDate): TicketMessage {
-    let Hours: string;
-    let Minutes: string;
-    if (localDate.getHours() < 10) {
-      Hours = '0' + localDate.getHours();
-    } else {
-      Hours = localDate.getHours().toString();
-    }
-    if (localDate.getMinutes() < 10) {
-      Minutes = '0' + localDate.getMinutes();
-    } else {
-      Minutes = localDate.getMinutes().toString();
-    }
-    item.Time = Hours + ':' + Minutes;
-    return item;
-  }
-
-  onRightClick(event: MouseEvent, Item: TicketMessage) {
-    event.preventDefault();
-    this.menuTopLeftPosition.x = event.clientX + 'px';
-    this.menuTopLeftPosition.y = event.clientY + 'px';
-    this.matMenuTrigger.menuData = {item: Item};
-    const message = document.getElementById(Item.Id.toString());
-    message.classList.add('message-active');
-    this.matMenuTrigger.openMenu();
-    document.addEventListener('contextmenu', this.RightClickListen);
-    const menuSub = this.matMenuTrigger.menuClosed.subscribe(() => {
-      message.classList.remove('message-active');
-      document.removeEventListener('contextmenu', this.RightClickListen);
-      menuSub.unsubscribe();
-    });
   }
 
   getMerchants() {
@@ -477,7 +224,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
               return 1;
             }
           });
-          merchant['WebsiteSource'] = new MatTableDataSource<Auth>(merchant.Children[0].Children);
+          merchant.WebsiteSource = new MatTableDataSource<Auth>(merchant.Children[0].Children);
           merchant.Children[1].Children.forEach(operator => {
             operator.Created = new Date(operator.Created).toLocaleString();
             operator.Updated = new Date(operator.Updated).toLocaleString();
@@ -490,7 +237,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
               return 1;
             }
           });
-          merchant['OperatorSource'] = new MatTableDataSource<Operator>(merchant.Children[1].Children);
+          merchant.OperatorSource = new MatTableDataSource<Operator>(merchant.Children[1].Children);
           delete merchant.Children;
           delete merchant.Entity;
         });
@@ -585,6 +332,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       });
       setting.RateSource = new MatTableDataSource<Rate>(rates);
+      this.expandedMerchant.expandedSetting = this.expandedMerchant.expandedSetting === setting ? null : setting
     });
   }
 
@@ -1183,18 +931,284 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   expandMerchant(merchant: Merchant | null) {
-    console.log('merchant', merchant);
-    console.log('expandedMerchant', this.expandedMerchant);
     if (this.expandedMerchant && this.expandedMerchant !== merchant) {
       this.expandedMerchant.expandedTicket = null;
       this.expandedMerchant.expandedWebsite = null;
       this.expandedMerchant.expandedSetting = null;
     }
     this.expandedMerchant = merchant;
-    console.log(merchant.expandedTicket);
-    console.log(merchant.expandedWebsite);
-    console.log(merchant.expandedSetting);
   }
+
+  expandWebsite(website: Auth | null) {
+    if (this.expandedMerchant.expandedWebsite && this.expandedMerchant.expandedWebsite !== website) {
+      this.expandedMerchant.expandedSetting = null;
+    }
+    this.expandedMerchant.expandedWebsite = website;
+  }
+
+  // region Tickets
+
+  eventsListener(): void {
+    this.eventSub = this.ws.events.subscribe(event => {
+      const {Payload: {Type}} = event;
+      switch (Type) {
+        case EventTypes.NewTicketQuestionEvent : {
+          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
+          if (this.expandedMerchant && this.expandedMerchant.expandedTicket && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
+            this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
+            this.expandedMerchant.UnreadMessage += 1;
+            this.expandedMerchant.expandedTicket.UnreadedCount += 1;
+          } else {
+            this.dataSource.data.forEach(merchant => {
+              merchant.TicketSource.data.forEach(ticket => {
+                if (ticket.Id === NewTicketMessage.TicketId) {
+                  merchant.UnreadMessage += 1;
+                  ticket.UnreadedCount += 1;
+                  this.app.say('accent', 'Received a new message from the merchant ' + merchant.Id, 10, 'bottom', 'right');
+                }
+              });
+            });
+          }
+          break;
+        }
+        case EventTypes.NewTicketAnswerEvent : {
+          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
+          if (this.expandedMerchant && this.expandedMerchant.expandedTicket && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
+            setTimeout(() => {
+              this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
+            }, 500);
+          }
+          break;
+        }
+        case EventTypes.NewTicketEvent : {
+          const NewTicket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(merchant => {
+            if (merchant.Id === NewTicket.MercId) {
+              NewTicket.UnreadedCount = 0;
+              NewTicket.Created = new Date(NewTicket.Created).toLocaleString();
+              const tickets = [...merchant.TicketSource.data, ...[NewTicket]];
+              tickets.sort((a, b) => {
+                if (a.Id > b.Id) {
+                  return -1;
+                } else {
+                  return 1;
+                }
+              });
+              merchant.TicketSource = new MatTableDataSource<Ticket>(tickets);
+              this.app.say('accent', 'Received a new appeal from the merchant ' + NewTicket.MercId, 10, 'bottom', 'right');
+            }
+          });
+          break;
+        }
+        default : {
+          break;
+        }
+      }
+    });
+  }
+
+  getTicketMessages(merchant: Merchant, ticket?: Ticket): void {
+    if (ticket) {
+      this.admin.getTicketMessages(ticket.Id).then(result => {
+        let TicketFiles = [];
+        const Messages = new Array<TicketMessage>();
+        let currentDate = null;
+        result.forEach(item => {
+          const localDate = new Date(new Date(item.Created).getTime() - (new Date(item.Created).getTimezoneOffset() * 60 * 1000));
+          const date = new Date(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()).toDateString();
+          item = this.getMessageTime(item, localDate);
+          if (currentDate !== date) {
+            currentDate = date;
+            const dateTime = {
+              Text: currentDate,
+              From: 'DateTime'
+            } as TicketMessage;
+            Messages.push(dateTime);
+          }
+          TicketFiles = [...TicketFiles, ...item.Files];
+          Messages.push(item);
+        });
+        ticket.Files = TicketFiles;
+        ticket.Messages = Messages;
+        this.expandedMerchant.expandedTicket = ticket;
+        setTimeout(() => {
+          const wrapper = document.getElementById('wrapper');
+          wrapper.scrollTop = wrapper.scrollHeight;
+        }, 500);
+      });
+    } else {
+      this.expandedMerchant.expandedTicket = null;
+    }
+
+  }
+
+  readAllMessages(merchant: Merchant, ticket: Ticket) {
+    this.admin.readAllTicketMessages(merchant.Id).then(() => {
+      merchant.UnreadMessage -= ticket.UnreadedCount;
+      ticket.UnreadedCount = null;
+      setTimeout(() => {
+        ticket.Messages.forEach(item => {
+          item.SupportReaded = true;
+        });
+      }, 500);
+    });
+  }
+
+  createMessage(merchant: Merchant, ticket: Ticket, message: string, input?): void {
+    if (message.length > 0) {
+      this.admin.createTicketMessage(ticket.Id, ticket.AuthId, message).then(result => {
+        const currentDate = new Date(new Date(result.Created).getFullYear(),
+          new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
+        const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
+        result = this.getMessageTime(result, localDate);
+        const lastMessage = ticket.Messages ? ticket.Messages[ticket.Messages.length - 1] : null;
+        const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
+          new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
+        if (currentDate !== date) {
+          const dateTime = {
+            Text: currentDate.slice(0, currentDate.length - 13),
+            From: 'DateTime'
+          } as TicketMessage;
+          ticket.Messages.push(dateTime);
+        }
+        result.SupportReaded = true;
+        this.unreadMessage(this.expandedMerchant, result, true);
+        ticket.Messages.push(result);
+        ticket.Updated = new Date(result.Created).toLocaleString();
+        setTimeout(() => {
+          const wrapper = document.getElementById('wrapper');
+          wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
+        }, 500);
+        if (input) {
+          input.value = '';
+        }
+      });
+    }
+  }
+
+  unreadMessage(merchant: Merchant, message: TicketMessage, create?: boolean): void {
+    this.admin.readTicketMessages(message.Id).then(result => {
+      if (!create) {
+        if (!result.SupportReaded) {
+          merchant['expandedTicket'].UnreadedCount += 1;
+          merchant.UnreadMessage += 1;
+        } else {
+          merchant['expandedTicket'].UnreadedCount -= 1;
+          merchant.UnreadMessage -= 1;
+        }
+        Object.assign(message, result);
+      }
+    });
+  }
+
+  deleteMessage(merchant: Merchant, ticket: Ticket, message: TicketMessage): void {
+    this.admin.deleteTicketMessage(message.Id).then(() => {
+      if (!message.SupportReaded) {
+        merchant.UnreadMessage -= 1;
+        ticket.UnreadedCount -= 1;
+      }
+      if (message.Files) {
+        message.Files.forEach(itemFile => {
+          ticket.Files.forEach((file, i) => {
+            if (file.StoreId === itemFile.StoreId) {
+              ticket.Files.splice(i, 1);
+            }
+          });
+        });
+      }
+      ticket.Messages.forEach((item, i) => {
+        if (item.Id === message.Id) {
+          ticket.Messages.splice(i, 1);
+        }
+      });
+    });
+  }
+
+  addFile(event): void {
+    if (event.target.files.length > 0) {
+      this.files = event.target.files;
+    }
+  }
+
+  submitSendFile(merchant: Merchant, ticket: Ticket, Message: string, input?): void {
+    this.admin.registerUploadFile(this.files[0].name).then(fileId => {
+      this.admin.sendFile(fileId, this.files).then(() => {
+        const file = {
+          StoreId: fileId,
+          FileName: this.files[0].name,
+          FileType: this.files[0].name.slice(this.files[0].name.lastIndexOf('.') + 1),
+          Description: 'Attached support'
+        };
+        this.admin.ticketsAnswerAttachFiles(ticket.Id, Message, [file]).then(result => {
+          const currentDate = new Date(new Date(result.Created).getFullYear(),
+            new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
+          const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
+          result = this.getMessageTime(result, localDate);
+          const lastMessage = ticket.Messages ? ticket.Messages[ticket.Messages.length - 1] : null;
+          const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
+            new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
+          if (currentDate !== date) {
+            const dateTime = {
+              Text: currentDate.slice(0, currentDate.length - 13),
+              From: 'DateTime'
+            } as TicketMessage;
+            ticket.Messages.push(dateTime);
+          }
+          result.SupportReaded = true;
+          ticket.Files = [...ticket.Files, ...result.Files];
+          ticket.Messages.push(result);
+          ticket.Updated = new Date(result.Created).toLocaleString();
+          this.unreadMessage(this.expandedMerchant, result, true);
+          setTimeout(() => {
+            const wrapper = document.getElementById('wrapper');
+            wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
+          }, 500);
+          if (input) {
+            input.value = '';
+          }
+          this.files = null;
+        });
+      }).catch(error => {
+        this.app.say('warn', 'Error: ' + error.message,
+          100, null, null, 'OK');
+      });
+    });
+  }
+
+  getMessageTime(item: TicketMessage, localDate): TicketMessage {
+    let Hours: string;
+    let Minutes: string;
+    if (localDate.getHours() < 10) {
+      Hours = '0' + localDate.getHours();
+    } else {
+      Hours = localDate.getHours().toString();
+    }
+    if (localDate.getMinutes() < 10) {
+      Minutes = '0' + localDate.getMinutes();
+    } else {
+      Minutes = localDate.getMinutes().toString();
+    }
+    item.Time = Hours + ':' + Minutes;
+    return item;
+  }
+
+  onRightClick(event: MouseEvent, Item: TicketMessage) {
+    event.preventDefault();
+    this.menuTopLeftPosition.x = event.clientX + 'px';
+    this.menuTopLeftPosition.y = event.clientY + 'px';
+    this.matMenuTrigger.menuData = {item: Item};
+    const message = document.getElementById(Item.Id.toString());
+    message.classList.add('message-active');
+    this.matMenuTrigger.openMenu();
+    document.addEventListener('contextmenu', this.RightClickListen);
+    const menuSub = this.matMenuTrigger.menuClosed.subscribe(() => {
+      message.classList.remove('message-active');
+      document.removeEventListener('contextmenu', this.RightClickListen);
+      menuSub.unsubscribe();
+    });
+  }
+
+  // endregion
 
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.toLowerCase();

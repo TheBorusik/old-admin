@@ -30,3 +30,7 @@ tr.detail-row {
 .accordion .mat-form-field + .mat-form-field {
   margin-left: 8px;
 }
+
+.accordion .mat-expansion-panel.collapsed .mat-expansion-panel-content .mat-expansion-panel-body {
+  padding: 0 !important;
+}
