@@ -169,6 +169,7 @@ export class WebSocketService {
     }
     if (this.websocket) {
       this.messages.complete();
+      this.events.complete();
       this.websocket.unsubscribe();
       this.websocket = null;
       this.connection.next(false);
@@ -657,6 +658,24 @@ export class WebSocketService {
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
         this.app.log('res', 'EVENT:', data);
+        const {Payload: {Type}} = data;
+        switch (Type) {
+          case EventTypes.NewTicketQuestionEvent : {
+            this.app.say('accent', 'Received a new message from the merchant', 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.NewTicketAnswerEvent : {
+            break;
+          }
+          case EventTypes.NewTicketEvent : {
+            this.app.say('accent', 'Received a new appeal from the merchant', 10, 'bottom', 'right');
+            break;
+          }
+          default : {
+            this.app.say('accent', 'Received a new event' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
+            break;
+          }
+        }
       },
       complete: () => {
         this.app.log('warn', 'Event_COMPLETE!');
@@ -681,6 +700,5 @@ export class WebSocketService {
       }
     });
   }
-
 
 }
