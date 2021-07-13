@@ -14,17 +14,40 @@ export interface GateType {
   Name: string;
   FullName: string;
   Description: string;
-  Logo: string;
-  File: File;
+
+  AcquiringSystems?: string;
+  PayoutSystems?: string;
+  AmountInMinorUnits?: boolean;
+  AspEnabled?: boolean;
+  AcquiringRatio?: number;
+  PayoutRatio?: number;
+
+  Logo?: string;
+  File?: File;
   Files?: File[];
-  AcquiringSystems: string;
-  PayoutSystems: string;
-  TargetTerms: string;
-  ProhibitedTerms: string;
-  AmountInMinorUnits: boolean;
-  AspEnabled: boolean;
-  AcquiringRatio: number;
-  PayoutRatio: number;
+
+  TargetJurisdictions?: string;
+  ProhibitedJurisdictions?: string;
+  TargetIndustries?: string;
+  ProhibitedIndustries?: string;
+  AdditionalData?: {
+    Available?: {
+      Payouts: [{
+        PaymentSystem: string;
+        Currencies: string[];
+        SuccessRatio: number;
+        Fee: number;
+      }?],
+      Acquiring: [{
+        PaymentSystem: string;
+        Currencies: string[];
+        SuccessRatio: number;
+        Fee: number;
+      }?],
+    },
+    Documentation: string;
+  };
+  Context?: string;
 }
 
 export interface Currency {

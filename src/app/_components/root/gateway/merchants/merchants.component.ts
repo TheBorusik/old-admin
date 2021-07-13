@@ -946,12 +946,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
       this.expandedMerchant.expandedSetting = null;
     }
     this.expandedMerchant = merchant;
-    if (this.autoScroll) {
+    if (this.autoScroll && merchant) {
       setTimeout(() => {
         this.app.scrollTo(document.getElementById(merchant.Id.toString()), 'element', true);
       }, 300)
     }
-
   }
 
   expandWebsite(website: Auth | null) {
@@ -960,7 +959,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     this.expandedMerchant.expandedWebsite = website;
   }
-
 
   // region Tickets
 

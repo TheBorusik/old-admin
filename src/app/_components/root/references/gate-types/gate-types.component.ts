@@ -11,7 +11,7 @@ import {AdminAreaService} from '../../../../_services/admin-area/admin-area.serv
   styleUrls: ['./gate-types.component.scss']
 })
 export class GateTypesComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Name', 'Logo', 'FullName', 'Description', 'AcquiringSystems', 'PayoutSystems', 'TargetTerms', 'ProhibitedTerms', 'AcquiringRatio', 'PayoutRatio', 'Action'];
+  displayedColumns: string[] = ['Id', 'Logo', 'Name', 'FullName', 'Description', 'AdditionalData', 'Action'];
   dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -49,7 +49,27 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
             }
           });
         }
-        // item.Logo = item.Logo ? this.sanitizer.bypassSecurityTrustUrl(item.Logo) : null;
+        if (!item.AdditionalData) {
+          item.AdditionalData = {
+            Available: {
+              Payouts: [],
+              Acquiring: []
+            },
+            Documentation: ''
+          };
+        }
+        item.Context = JSON.stringify({
+          ...item.AdditionalData, ...{
+            TargetJurisdictions: item.TargetJurisdictions,
+            TargetIndustries: item.TargetIndustries,
+            ProhibitedJurisdictions: item.ProhibitedJurisdictions,
+            ProhibitedIndustries: item.ProhibitedIndustries,
+            AcquiringMps: item.AcquiringSystems,
+            PayoutMps: item.PayoutSystems,
+            AcquiringRatio: item.AcquiringRatio,
+            PayoutRatio: item.PayoutRatio,
+          }
+        }, null, 2);
       });
       this.references.GATE_TYPE_DATA = resolve;
       this.dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
@@ -75,31 +95,32 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.GateType.get('FullName').setValue(Gate.FullName);
       dialog.componentInstance.GateType.get('Description').setValue(Gate.Description);
+      dialog.componentInstance.GateType.get('Documentation').setValue(Gate.AdditionalData ? Gate.AdditionalData.Documentation : '');
       dialog.componentInstance.GateType.get('AcquiringSystems').setValue(Gate.AcquiringSystems);
       dialog.componentInstance.GateType.get('PayoutSystems').setValue(Gate.PayoutSystems);
-      dialog.componentInstance.GateType.get('TargetTerms').setValue(Gate.TargetTerms);
-      dialog.componentInstance.GateType.get('ProhibitedTerms').setValue(Gate.ProhibitedTerms);
+      dialog.componentInstance.GateType.get('TargetJurisdictions').setValue(Gate.TargetJurisdictions);
+      dialog.componentInstance.GateType.get('TargetIndustries').setValue(Gate.TargetIndustries);
+      dialog.componentInstance.GateType.get('ProhibitedJurisdictions').setValue(Gate.ProhibitedJurisdictions);
+      dialog.componentInstance.GateType.get('ProhibitedIndustries').setValue(Gate.ProhibitedIndustries);
       dialog.componentInstance.GateType.get('AcquiringRatio').setValue(Gate.AcquiringRatio);
       dialog.componentInstance.GateType.get('PayoutRatio').setValue(Gate.PayoutRatio);
+      dialog.componentInstance.ProviderPayouts = Gate.AdditionalData.Available.Payouts;
+      dialog.componentInstance.ProviderAcquiring = Gate.AdditionalData.Available.Acquiring;
       dialog.componentInstance.file = Gate.Logo;
       Gate.Files.forEach(file => {
         if (Gate.Logo === file.StoreId) {
           dialog.componentInstance.file = file.FileLink;
         }
       });
-
     });
     dialog.afterClosed().subscribe(() => {
       const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
-
       if (dialog.componentInstance.Submit) {
         const GateType = dialog.componentInstance.GateType;
         const File = dialog.componentInstance.file;
         if (files.length > 0) {
           this.admin.registerUploadFile(files[0].name).then(fileId => {
-            console.log(fileId);
             this.admin.sendFile(fileId, files).then(() => {
-              console.log('File Send');
               const file = {
                 StoreId: fileId,
                 FileName: files[0].name,
@@ -108,17 +129,32 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
               };
               const updateGate = {
                 Id: Gate.Id,
+                Name: Gate.Name,
                 FullName: GateType.get('FullName').value,
                 Description: GateType.get('Description').value,
                 AcquiringSystems: GateType.get('AcquiringSystems').value,
                 PayoutSystems: GateType.get('PayoutSystems').value,
-                TargetTerms: GateType.get('TargetTerms').value,
-                ProhibitedTerms: GateType.get('ProhibitedTerms').value,
+
+                TargetJurisdictions: GateType.get('TargetJurisdictions').value,
+                TargetIndustries: GateType.get('TargetIndustries').value,
+                ProhibitedJurisdictions: GateType.get('ProhibitedJurisdictions').value,
+                ProhibitedIndustries: GateType.get('ProhibitedIndustries').value,
+
                 AcquiringRatio: GateType.get('AcquiringRatio').value,
                 PayoutRatio: GateType.get('PayoutRatio').value,
-                File: file
+                File: file,
+
+                AdditionalData: {
+                  Available: {
+                    Payouts: [],
+                    Acquiring: []
+                  },
+                  Documentation: ''
+                }
               } as GateType;
-              console.log(updateGate);
+              updateGate.AdditionalData.Documentation = GateType.get('Documentation').value;
+              updateGate.AdditionalData.Available.Payouts = dialog.componentInstance.ProviderPayouts;
+              updateGate.AdditionalData.Available.Acquiring = dialog.componentInstance.ProviderAcquiring;
               this.references.updateGateType(updateGate).then(result => {
                 if (result.Logo) {
                   result.Files.forEach(file => {
@@ -127,9 +163,19 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
                     }
                   });
                 }
+                result.Context = JSON.stringify({
+                  ...result.AdditionalData, ...{
+                    TargetJurisdictions: result.TargetJurisdictions,
+                    TargetIndustries: result.TargetIndustries,
+                    ProhibitedJurisdictions: result.ProhibitedJurisdictions,
+                    ProhibitedIndustries: result.ProhibitedIndustries,
+                    AcquiringMps: result.AcquiringSystems,
+                    PayoutMps: result.PayoutSystems,
+                    AcquiringRatio: result.AcquiringRatio,
+                    PayoutRatio: result.PayoutRatio,
+                  }
+                }, null, 2);
                 Object.assign(Gate, result);
-              }).catch(reject => {
-                this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
               });
             }).catch(error => {
               this.app.say('warn', 'Error: ' + error.message,
@@ -137,28 +183,51 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
             });
           });
         } else {
-          console.log('No File Update');
           const updateGate = {
             Id: Gate.Id,
+            Name: Gate.Name,
             FullName: GateType.get('FullName').value,
             Description: GateType.get('Description').value,
             AcquiringSystems: GateType.get('AcquiringSystems').value,
             PayoutSystems: GateType.get('PayoutSystems').value,
-            TargetTerms: GateType.get('TargetTerms').value,
-            ProhibitedTerms: GateType.get('ProhibitedTerms').value,
+
+            TargetJurisdictions: GateType.get('TargetJurisdictions').value,
+            TargetIndustries: GateType.get('TargetIndustries').value,
+            ProhibitedJurisdictions: GateType.get('ProhibitedJurisdictions').value,
+            ProhibitedIndustries: GateType.get('ProhibitedIndustries').value,
+
             AcquiringRatio: GateType.get('AcquiringRatio').value,
             PayoutRatio: GateType.get('PayoutRatio').value,
+
+            AdditionalData: {
+              Available: {
+                Payouts: [],
+                Acquiring: []
+              },
+              Documentation: ''
+            }
           } as GateType;
+          updateGate.AdditionalData.Documentation = GateType.get('Documentation').value;
+          updateGate.AdditionalData.Available.Payouts = dialog.componentInstance.ProviderPayouts;
+          updateGate.AdditionalData.Available.Acquiring = dialog.componentInstance.ProviderAcquiring;
           if (!File) {
             updateGate.File = null;
             updateGate.Logo = null;
           }
-          console.log(updateGate);
-          this.references.updateGateType(updateGate).then(resolve => {
-            // resolve.Logo = resolve.Logo ? this.sanitizer.bypassSecurityTrustUrl(resolve.Logo) : null;
-            Object.assign(Gate, resolve);
-          }).catch(reject => {
-            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+          this.references.updateGateType(updateGate).then(result => {
+            result.Context = JSON.stringify({
+              ...result.AdditionalData, ...{
+                TargetJurisdictions: result.TargetJurisdictions,
+                TargetIndustries: result.TargetIndustries,
+                ProhibitedJurisdictions: result.ProhibitedJurisdictions,
+                ProhibitedIndustries: result.ProhibitedIndustries,
+                AcquiringMps: result.AcquiringSystems,
+                PayoutMps: result.PayoutSystems,
+                AcquiringRatio: result.AcquiringRatio,
+                PayoutRatio: result.PayoutRatio,
+              }
+            }, null, 2);
+            Object.assign(Gate, result);
           });
         }
       }

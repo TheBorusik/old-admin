@@ -931,52 +931,22 @@ export class AdminAreaService {
 
   // Получить список доступных мерчанту терминалов
   getTerminalAccesses(MercId: number): Promise<Terminal[]> {
-    const GetTerminalAccesses = new Request();
-    GetTerminalAccesses.CorrelationId = 'GetTerminalAccesses_' + ((Math.random() * (999)).toString());
-    GetTerminalAccesses.Payload.Type = 'TerminalAccesses.GetByMerchant';
-    GetTerminalAccesses.Payload.Payload = {MercId};
-    this.ws.sendMessage(GetTerminalAccesses, true);
     return new Promise<Terminal[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetTerminalAccesses.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.TerminalAccesses);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('GetTerminalAccesses', 'TerminalAccesses.GetByMerchant', {MercId}).then(result => {
+        resolve(result.TerminalAccesses);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Получить список доступных мерчанту терминалов
   addTerminalAccesses(MercId: number, TerminalId: number, Name: string): Promise<Terminal> {
-    const AddTerminalAccesses = new Request();
-    AddTerminalAccesses.CorrelationId = 'AddTerminalAccesses_' + ((Math.random() * (999)).toString());
-    AddTerminalAccesses.Payload.Type = 'TerminalAccesses.Add';
-    AddTerminalAccesses.Payload.Payload = {MercId, TerminalId, Name};
-    this.ws.sendMessage(AddTerminalAccesses, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddTerminalAccesses.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.TerminalAccess);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command('AddTerminalAccesses', 'TerminalAccesses.Add', {MercId, TerminalId, Name}).then(result => {
+        resolve(result.TerminalAccess);
+      }).catch(error => {
+        reject(error);
       });
     });
   }

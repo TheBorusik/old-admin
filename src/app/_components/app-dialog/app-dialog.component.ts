@@ -110,6 +110,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   TerminalsAccess: Terminal[] = [];
   Frauds: Fraud[] = [];
   NewGateAccess: string;
+  w;
 
   monacoOption = {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -125,6 +126,19 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Chargebacks: ChargebackFields[] = [];
   ValidChargebacks: Chargeback[] = [];
   ChargebackSelectTab: string;
+
+  ProviderPayouts: [{
+    PaymentSystem: string;
+    Currencies: string;
+    SuccessRatio: number;
+    Fee: number;
+  }?] = [];
+  ProviderAcquiring: [{
+    PaymentSystem: string;
+    Currencies: string;
+    SuccessRatio: number;
+    Fee: number;
+  }?] = [];
 
   chargebackDisplayedColumns: string[] = ['CaseId', 'CreationDate', 'ClaimType', 'Code', 'Amount', 'Currency',
     'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
@@ -290,10 +304,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.GateType = this.formBuilder.group({
           FullName: ['', Validators.required],
           Description: ['', Validators.required],
+          Documentation: [''],
           AcquiringSystems: [''],
           PayoutSystems: [''],
-          TargetTerms: [''],
-          ProhibitedTerms: [''],
+          TargetJurisdictions: [''],
+          TargetIndustries: [''],
+          ProhibitedJurisdictions: [''],
+          ProhibitedIndustries: [''],
           AcquiringRatio: [''],
           PayoutRatio: [''],
           Logo: ['']
@@ -833,8 +850,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         const Name = item.Name;
         this.admin.addTerminalAccesses(this.additional['MerchantId'], item.Id, Name).then(result => {
           result['OriginalEnabled'] = item.Enabled;
-          result.Gate = item.Gate;
-          result.Currency = item.Currency;
+          // result.Gate = item.Gate;
+          // result.Currency = item.Currency;
           this.TerminalsAccess.push(result);
           this.AvailableTerminals.splice(i, 1);
         });
@@ -875,7 +892,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.AllTerminals = allTerminals;
         this.AvailableTerminals = availableTerminals;
       }).catch(err => {
-        console.log(err)
+        console.log(err);
       });
     });
   }
