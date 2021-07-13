@@ -224,6 +224,13 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
             });
           }
           this.references.updateGateType(updateGate).then(result => {
+            if (result.Logo) {
+              result.Files.forEach(file => {
+                if (result.Logo === file.StoreId) {
+                  result.Logo = file.FileLink;
+                }
+              });
+            }
             result.Context = JSON.stringify({
               ...result.AdditionalData, ...{
                 TargetJurisdictions: result.TargetJurisdictions,
