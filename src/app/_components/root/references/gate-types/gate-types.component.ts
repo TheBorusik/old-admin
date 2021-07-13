@@ -117,6 +117,8 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
       const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
       if (dialog.componentInstance.Submit) {
         const GateType = dialog.componentInstance.GateType;
+        const ProviderPayouts = dialog.componentInstance.ProviderPayouts;
+        const ProviderAcquiring = dialog.componentInstance.ProviderAcquiring;
         const File = dialog.componentInstance.file;
         if (files.length > 0) {
           this.admin.registerUploadFile(files[0].name).then(fileId => {
@@ -153,8 +155,8 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
                 }
               } as GateType;
               updateGate.AdditionalData.Documentation = GateType.get('Documentation').value;
-              updateGate.AdditionalData.Available.Payouts = dialog.componentInstance.ProviderPayouts;
-              updateGate.AdditionalData.Available.Acquiring = dialog.componentInstance.ProviderAcquiring;
+              updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
+              updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
               this.references.updateGateType(updateGate).then(result => {
                 if (result.Logo) {
                   result.Files.forEach(file => {
@@ -208,11 +210,18 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
             }
           } as GateType;
           updateGate.AdditionalData.Documentation = GateType.get('Documentation').value;
-          updateGate.AdditionalData.Available.Payouts = dialog.componentInstance.ProviderPayouts;
-          updateGate.AdditionalData.Available.Acquiring = dialog.componentInstance.ProviderAcquiring;
+          updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
+          updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
           if (!File) {
             updateGate.File = null;
             updateGate.Logo = null;
+          } else {
+            Gate.Files.forEach(file => {
+              if (Gate.Logo === file.StoreId) {
+                updateGate.File = file;
+                updateGate.Logo = file.StoreId;
+              }
+            });
           }
           this.references.updateGateType(updateGate).then(result => {
             result.Context = JSON.stringify({

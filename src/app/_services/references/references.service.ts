@@ -143,7 +143,7 @@ export class ReferencesService {
   // Изменить параметры шлюза
   updateGateType(Gate: GateType): Promise<GateType> {
     return new Promise<GateType>((resolve, reject) => {
-      this.ws.Command('GetGateType', Command.UpdateGateTypes, Gate).then(result => {
+      this.ws.Command('UpdateGateTypes', Command.UpdateGateTypes, Gate).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
