@@ -106,7 +106,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.GateType.get('PayoutRatio').setValue(Gate.PayoutRatio);
       dialog.componentInstance.ProviderPayouts = Gate.AdditionalData.Available.Payouts;
       dialog.componentInstance.ProviderAcquiring = Gate.AdditionalData.Available.Acquiring;
-      dialog.componentInstance.file = Gate.Logo;
+      // dialog.componentInstance.file = Gate.Logo;
       Gate.Files.forEach(file => {
         if (Gate.Logo === file.StoreId) {
           dialog.componentInstance.file = file.FileLink;
@@ -217,7 +217,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
             updateGate.Logo = null;
           } else {
             Gate.Files.forEach(file => {
-              if (Gate.Logo === file.StoreId) {
+              if (Gate.Logo === file.FileLink) {
                 updateGate.File = file;
                 updateGate.Logo = file.StoreId;
               }

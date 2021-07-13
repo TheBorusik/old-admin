@@ -1785,23 +1785,6 @@
         </mat-form-field>
         <mat-form-field (click)="validation()" appearance="standard" class="field"
                         color="accent">
-          <mat-label>Description</mat-label>
-
-          <input (keyup)="validation()"
-                 (paste)="validation()"
-                 autocapitalize="off"
-                 formControlName="Description"
-                 matInput>
-
-          <mat-error *ngIf="GateType.get('Description').hasError('required')">
-            Field is <strong>required</strong>
-          </mat-error>
-          <mat-error *ngIf="GateType.get('Description').hasError('invalid')">
-            {{GateType.get('Description').errors['invalid']}}
-          </mat-error>
-        </mat-form-field>
-        <mat-form-field (click)="validation()" appearance="standard" class="field"
-                        color="accent">
           <mat-label>Documentation</mat-label>
           <input (keyup)="validation()"
                  (paste)="validation()"
@@ -1813,6 +1796,23 @@
           </mat-error>
           <mat-error *ngIf="GateType.get('Documentation').hasError('invalid')">
             {{GateType.get('Documentation').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </div>
+      <div class="field-container">
+        <mat-form-field (click)="validation()" appearance="standard" class="field"
+                        color="accent">
+          <mat-label>Description</mat-label>
+          <textarea (keyup)="validation()"
+                    (paste)="validation()"
+                    autocapitalize="off"
+                    formControlName="Description"
+                    matInput></textarea>
+          <mat-error *ngIf="GateType.get('Description').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateType.get('Description').hasError('invalid')">
+            {{GateType.get('Description').errors['invalid']}}
           </mat-error>
         </mat-form-field>
       </div>
@@ -1975,14 +1975,14 @@
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Fee</mat-label>
-          <input autocapitalize="off" type="number" matInput [(ngModel)]="payout.Fee" [ngModelOptions]="{standalone: true}">
+          <input autocapitalize="off" matInput [(ngModel)]="payout.Fee" [ngModelOptions]="{standalone: true}">
         </mat-form-field>
       </div>
       <button mat-flat-button style="width: 100%" color="accent"
               (click)="ProviderPayouts.push({
                 PaymentSystem: '',
                 Currencies:'',
-                Fee: 0,
+                Fee: '',
                 SuccessRatio: 0})">
         <mat-icon style="padding-right: 5px">addchart</mat-icon>
         Add Payout Available
@@ -2007,14 +2007,14 @@
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Fee</mat-label>
-          <input autocapitalize="off" type="number" matInput [(ngModel)]="acquiring.Fee" [ngModelOptions]="{standalone: true}">
+          <input autocapitalize="off" matInput [(ngModel)]="acquiring.Fee" [ngModelOptions]="{standalone: true}">
         </mat-form-field>
       </div>
       <button mat-flat-button style="width: 100%" color="accent"
               (click)="ProviderAcquiring.push({
                 PaymentSystem: '',
                 Currencies:'',
-                Fee: 0,
+                Fee: '',
                 SuccessRatio: 0})">
         <mat-icon style="padding-right: 5px">addchart</mat-icon>
         Add Acquiring Available

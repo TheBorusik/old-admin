@@ -36,13 +36,13 @@ export interface GateType {
         PaymentSystem: string;
         Currencies: string[];
         SuccessRatio: number;
-        Fee: number;
+        Fee: string;
       }?],
       Acquiring: [{
         PaymentSystem: string;
         Currencies: string[];
         SuccessRatio: number;
-        Fee: number;
+        Fee: string;
       }?],
     },
     Documentation: string;

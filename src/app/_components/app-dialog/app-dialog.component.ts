@@ -131,13 +131,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     PaymentSystem: string;
     Currencies: string;
     SuccessRatio: number;
-    Fee: number;
+    Fee: string;
   }?] = [];
   ProviderAcquiring: [{
     PaymentSystem: string;
     Currencies: string;
     SuccessRatio: number;
-    Fee: number;
+    Fee: string;
   }?] = [];
 
   chargebackDisplayedColumns: string[] = ['CaseId', 'CreationDate', 'ClaimType', 'Code', 'Amount', 'Currency',
