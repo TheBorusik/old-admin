@@ -1056,7 +1056,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   readAllMessages(merchant: Merchant, ticket: Ticket) {
-    this.admin.readAllTicketMessages(merchant.Id).then(() => {
+    this.admin.readAllTicketMessages(ticket.Id).then(() => {
       merchant.UnreadMessage -= ticket.UnreadedCount;
       ticket.UnreadedCount = null;
       setTimeout(() => {
