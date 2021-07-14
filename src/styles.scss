@@ -864,10 +864,21 @@ $BroAdmin-dark: mat.define-dark-theme((
           width: 100%;
           background: inherit;
 
-          .expand-element {
-            //.mat-cell {
+          .mat-row.element:hover {
+            cursor: pointer;
             background: rgb($accent, 0.09);
-            //}
+          }
+
+          .mat-row:nth-child(2n - 1) {
+            background: rgb($primary, 0.06);
+          }
+
+          .mat-row.expand-element {
+            background: rgb($accent, 0.09);
+
+            &:nth-child(2n - 1) {
+              background: rgba($accent, 0.09);
+            }
           }
 
           .element-detail {
@@ -883,13 +894,17 @@ $BroAdmin-dark: mat.define-dark-theme((
             }
           }
 
-          .mat-row.element:hover {
-            cursor: pointer;
-            background: rgb($accent, 0.09);
-          }
+          .line-accent {
+            background: rgba($info, 0.5);
 
-          .mat-row:not(.expand-element, .element:hover):nth-child(2n - 1) {
-            background: rgb($primary, 0.06);
+            &:nth-child(2n - 1) {
+              background: rgba($info, 0.7);
+            }
+
+            &:hover {
+              cursor: pointer;
+              background: rgba($info, 0.8);
+            }
           }
 
           .mat-cell {
@@ -963,18 +978,6 @@ $BroAdmin-dark: mat.define-dark-theme((
             }
           }
 
-          .line-accent {
-            background: rgba($info, 0.5);
-
-            &:nth-child(2n-1) {
-              background: rgba($info, 0.7);
-            }
-
-            &:hover {
-              cursor: pointer;
-              background: rgba($info, 0.8);
-            }
-          }
         }
 
         .table-viewer-process {

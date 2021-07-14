@@ -125,9 +125,6 @@ export class SupportComponent implements OnInit, AfterViewInit {
         }
         Messages.push(item);
       });
-      this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
-        ticket.UnreadedCount = null;
-      });
       ticket.Messages = Messages;
       this.DetailTicket = ticket;
       this.app.navigate('/home/gateway/support/ticket/' + ticket.Id);
@@ -166,6 +163,17 @@ export class SupportComponent implements OnInit, AfterViewInit {
         }
       });
     }
+  }
+
+  readAllMessages(ticket: Ticket) {
+    this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
+      ticket.UnreadedCount = null;
+      setTimeout(() => {
+        ticket.Messages.forEach(item => {
+          item.SupportReaded = true;
+        });
+      }, 500);
+    });
   }
 
   unreadMessage(Message: TicketMessage): void {

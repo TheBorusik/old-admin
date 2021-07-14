@@ -12,123 +12,77 @@
       <div class="detail-action-buttons" style="position: absolute; top: 0; right: 0; width: unset">
 
       </div>
-      <div class="detail-content">
-        <div class="detail-item">
-          <span class="name">
-            Number
-          </span>
-          <span class="value">
-            {{support.DetailTicket.Id}}
-          </span>
-        </div>
-        <div class="detail-item">
-          <span class="name">
-            Website
-          </span>
-          <span class="value">
-            {{support.DetailTicket.Website}}
-          </span>
-        </div>
-        <div class="detail-item">
-          <span class="name">
-            Merchant ID
-          </span>
-          <span class="value">
-            {{support.DetailTicket.MercId}}
-          </span>
-        </div>
-        <div class="detail-item">
-          <span class="name">
-            Reason
-          </span>
-          <span class="value">
-            {{support.DetailTicket.Reason}}
-          </span>
-        </div>
-        <div class="detail-item">
-          <span class="name">
-            Created At
-          </span>
-          <span class="value">
-            {{support.DetailTicket.Created}}
-          </span>
-        </div>
-        <div class="detail-item">
-          <span class="name">
-            Status
-          </span>
-          <span class="value">
-            {{support.DetailTicket.Status}}
-          </span>
-        </div>
-        <div class="detail-item">
-          <span class="name">
-            Last Update
-          </span>
-          <span class="value">
-            {{support.DetailTicket.Updated}}
-          </span>
-        </div>
-      </div>
-      <mat-card class="detail-content" style="box-shadow: none; margin-left: 100px">
+      <mat-card class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
         <mat-card-header>
           <div class="chat-image" mat-card-avatar>
             <mat-icon>support_agent</mat-icon>
           </div>
           <mat-card-title>Support</mat-card-title>
           <mat-card-subtitle>Messenger</mat-card-subtitle>
+          <button (click)="support.readAllMessages(support.DetailTicket)"
+                  [disabled]="support.DetailTicket['UnreadedCount'] <= 0" color="accent" mat-flat-button
+                  style="align-self: flex-start; position: absolute; right: 15px;">
+            <mat-icon style="padding-right: 5px">done_all</mat-icon>
+            Read all
+          </button>
         </mat-card-header>
         <div class="ticket-chat" id="wrapper">
-          <p (contextmenu)="onRightClick($event, message)" *ngFor="let message of support.DetailTicket.Messages"
-             [class.from]="message.From === 'Support'"
-             [class.to]="message.From !== 'Support' && message.From !== 'DateTime'"
-             [class.unread-message]="message.SupportReaded === false"
+          <p (contextmenu)="onRightClick($event, message)"
+             *ngFor="let message of support.DetailTicket['Messages']"
+             [class.from]="message['From'] === 'Support'"
+             [class.to]="message['From'] !== 'Support' && message['From'] !== 'DateTime'"
+             [class.unread-message]="message['SupportReaded'] === false"
              class="message"
-             id="{{message.Id}}">
-            {{message.Text}}
-            <span (click)="adminArea.getFile(file.FileLink)" *ngFor="let file of message.Files"
+             id="{{message['Id']}}">
+            {{message['Text']}}
+            <span (click)="support.adminArea.getFile(file['FileLink'])" *ngFor="let file of message['Files']"
                   class="fileLink">
-              <span
-                *ngIf="file.FileType !== 'svg' && file.FileType !== 'png' && file.FileType !== 'jpg' && file.FileType !== 'jpeg' && file.FileType !== 'gif'">
-                {{file.FileName}}
-              </span>
-              <img
-                *ngIf="file.FileType === 'svg' || file.FileType === 'png' || file.FileType === 'jpg' || file.FileType === 'jpeg' || file.FileType === 'gif'"
-                alt="{{file.FileName}}"
-                src="{{file.FileLink}}" width="100%">
-            </span>
+                                    <span *ngIf="file['FileType'] !== 'svg' &&
+                                          file['FileType'] !== 'png' &&
+                                          file['FileType'] !== 'jpg' &&
+                                          file['FileType'] !== 'jpeg' &&
+                                          file['FileType'] !== 'gif'">
+                                      {{file['FileName']}}
+                                    </span>
+                                    <img *ngIf="file['FileType'] === 'svg' ||
+                                          file['FileType'] === 'png' ||
+                                          file['FileType'] === 'jpg' ||
+                                          file['FileType'] === 'jpeg' ||
+                                          file['FileType'] === 'gif'"
+                                         alt="{{file['FileName']}}"
+                                         src="{{file['FileLink']}}" width="100%">
+                                  </span>
             <span class="date-time">{{message['Time']}}</span>
             <span [matMenuTriggerFor]="menu"
                   [style.left]="menuTopLeftPosition.x"
                   [style.top]="menuTopLeftPosition.y"
                   style="visibility: hidden; position: fixed;"></span>
             <mat-menu #menu="matMenu">
-              <ng-template let-item="item" matMenuContent>
-                <button (click)="support.unreadMessage(item)" mat-menu-item>
-                  <mat-icon color="accent">{{item.SupportReaded ? 'mark_chat_unread' : 'mark_chat_read'}}</mat-icon>
-                  {{item.SupportReaded ? 'Mark unread' : 'Mark read'}}
+              <ng-template let-message="item" matMenuContent>
+                <button (click)="support.unreadMessage(message)" mat-menu-item>
+                  <mat-icon
+                    color="accent">{{message['SupportReaded'] ? 'mark_chat_unread' : 'mark_chat_read'}}</mat-icon>
+                  {{message['SupportReaded'] ? 'Mark unread' : 'Mark read'}}
                 </button>
-                <button (click)="support.deleteMessage(support.DetailTicket, item.Id)" mat-menu-item>
+                <button
+                  (click)="support.deleteMessage(support.DetailTicket, message)"
+                  mat-menu-item>
                   <mat-icon color="warn">delete</mat-icon>
                   Delete
                 </button>
               </ng-template>
             </mat-menu>
           </p>
-
-
-          <span *ngIf="support.DetailTicket.Messages.length <= 0"
+          <span *ngIf="support.DetailTicket['Messages'].length <= 0"
                 style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
         </div>
         <div class="ticket-chat-action">
-
           <form name="form">
             <button (click)="fileInput.click()" color="primary" mat-icon-button>
               <mat-icon svgIcon="attach_file"></mat-icon>
             </button>
             <input #fileInput (change)="support.addFile($event)" hidden id="file" type="file">
           </form>
-
           <form
             (ngSubmit)="!support.files && message.value.length > 0 ? support.createMessage(support.DetailTicket, message.value, message) : support.submitSendFile(support.DetailTicket, message.value, message)"
             style="width: 100%">
@@ -148,6 +102,67 @@
           </button>
         </div>
       </mat-card>
+      <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+
+        <div class="detail-item">
+          <span class="name"> Merchant ID </span>
+          <span class="value"> {{support.DetailTicket['MercId']}} </span>
+        </div>
+        <div class="detail-item">
+          <span class="name"> Operator ID </span>
+          <span class="value"> {{support.DetailTicket['AuthId']}} </span>
+        </div>
+        <div class="detail-item">
+          <span class="name"> Website </span>
+          <span class="value"> {{support.DetailTicket['Website']}} </span>
+        </div>
+        <div class="detail-item">
+          <span class="name"> Reason </span>
+          <span class="value"> {{support.DetailTicket['Reason']}} </span>
+        </div>
+        <div class="detail-item">
+          <span class="name"> Created At </span>
+          <span class="value"> {{support.DetailTicket['Created']}} </span>
+        </div>
+        <div class="detail-item">
+          <span class="name"> Status </span>
+          <span class="value"> {{support.DetailTicket['Status']}} </span>
+        </div>
+        <div class="detail-item">
+          <span class="name"> Last Update </span>
+          <span class="value"> {{support.DetailTicket['Updated']}} </span>
+        </div>
+        <div class="detail-files">
+          <div *ngFor="let file of support.DetailTicket['Files']" class="fileLink">
+            <button (click)="support.adminArea.getFile(file['FileLink'])" mat-icon-button>
+              <mat-icon>save_alt</mat-icon>
+            </button>
+            <span class="file-name">{{file['FileName']}}</span>
+          </div>
+        </div>
+        <div class="detail-action">
+          <button (click)="$event.stopPropagation();" color="primary" disabled
+                  mat-flat-button
+                  style="margin: 0 5px; background: #3b943d!important;">
+            <mat-icon style="margin: 0 5px;">support</mat-icon>
+            Take over
+          </button>
+        </div>
+        <div class="detail-action">
+          <button (click)="$event.stopPropagation();" color="warn" disabled
+                  mat-flat-button
+                  style="margin: 0 5px;">
+            <mat-icon style="margin: 0 5px;">keyboard_return</mat-icon>
+            Drop
+          </button>
+          <button (click)="$event.stopPropagation();" color="accent" disabled
+                  mat-flat-button
+                  style="margin: 0 5px;">
+            <mat-icon style="margin: 0 5px;">verified</mat-icon>
+            Completed
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

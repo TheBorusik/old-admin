@@ -33,11 +33,6 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
       const wrapper = document.getElementById('wrapper');
       wrapper.scrollTop = wrapper.scrollHeight;
     }, 500);
-    setTimeout(() => {
-      this.support.DetailTicket.Messages.forEach(item => {
-        item.SupportReaded = true;
-      });
-    }, 2000);
   }
 
   getMessages(ReadAll?: boolean) {
