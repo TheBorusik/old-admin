@@ -334,7 +334,7 @@ export class WebSocketService {
           const reAuth = this.messages.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
               if (data.Type === MessageTypes.ReAuthResult) {
-                this.app.setStorage('AdminMessageKeyCount', JSON.stringify({
+                this.app.setStorage('MessageCount_' + this.app.DeviceId, JSON.stringify({
                   MessageKeyCount: 0
                 }));
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
