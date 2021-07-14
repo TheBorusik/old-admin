@@ -272,7 +272,6 @@ export class WebSocketService {
         Encrypted: this.app.settings.encrypted,
         PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
       };
-      this.sendMessage(authMessage, false);
       const auth = this.messages.subscribe(data => {
         if (data.CorrelationId === authMessage.CorrelationId) {
           if (data.Type === MessageTypes.AuthResult) {
@@ -300,9 +299,9 @@ export class WebSocketService {
               }, 100);
             });
           } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
+            this.app.Authorized = true;
             if (this.router.url === '/') {
               setTimeout(() => {
-                this.app.Authorized = true;
                 this.app.navigate('/home');
               }, 100);
             }
@@ -310,6 +309,7 @@ export class WebSocketService {
           auth.unsubscribe();
         }
       });
+      this.sendMessage(authMessage, false);
     });
   }
 
@@ -331,7 +331,6 @@ export class WebSocketService {
             DeviceId: this.app.DeviceId,
             PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
           };
-          this.sendMessage(reAuthMessage, false);
           const reAuth = this.messages.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
               if (data.Type === MessageTypes.ReAuthResult) {
@@ -352,14 +351,17 @@ export class WebSocketService {
                   document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
                   this.getPermissions();
                   this.eventSubscribe();
-                  setTimeout(() => {
-                    this.app.Authorized = true;
-                  }, 100);
+                  this.app.Authorized = true;
+                  if (this.router.url === '/') {
+                    setTimeout(() => {
+                      this.app.navigate('/home');
+                    }, 100);
+                  }
                 });
               } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
+                this.app.Authorized = true;
                 if (this.router.url === '/') {
                   setTimeout(() => {
-                    this.app.Authorized = true;
                     this.app.navigate('/home');
                   }, 100);
                 }
@@ -367,6 +369,7 @@ export class WebSocketService {
               reAuth.unsubscribe();
             }
           });
+          this.sendMessage(reAuthMessage, false);
         });
       }
     }, 100);
@@ -395,7 +398,6 @@ export class WebSocketService {
     GetPermissions.TimeStamp = new Date().toJSON();
     GetPermissions.Type = MessageTypes.GetPermissions;
     GetPermissions.Payload = {};
-    this.sendMessage(GetPermissions, true);
     const sub = this.messages.subscribe(result => {
       if (result.CorrelationId === GetPermissions.CorrelationId) {
         if (result.Type === MessageTypes.GetPermissions) {
@@ -414,6 +416,7 @@ export class WebSocketService {
         }
       }
     });
+    this.sendMessage(GetPermissions, true);
   }
 
   // endregion
