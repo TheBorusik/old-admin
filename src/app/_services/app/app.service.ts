@@ -78,24 +78,6 @@ export class AppService implements OnDestroy {
   constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
               public dialog: MatDialog, private snackBar: MatSnackBar) {
     this.settings = {} as AppSettings;
-    this.getDeviceId();
-    this.getStorage('Admin').then(value => {
-      const session = JSON.parse(value);
-      if (session) {
-        this.Login = session.Login;
-        this.TokenId = session.TokenId;
-        this.HOTPKey = session.HOTP;
-      }
-    });
-    // this.getStorage('Login').then(value => {
-    //   this.Login = value;
-    // });
-    // this.getStorage('TokenId').then(value => {
-    //   this.TokenId = value;
-    // });
-    // this.getStorage('HOTP').then(value => {
-    //   this.HOTPKey = value;
-    // });
     this.getStorage('Theme').then(value => {
       if (value) {
         this.html.className = value;
@@ -125,11 +107,11 @@ export class AppService implements OnDestroy {
       const config = isDevMode() ? 'assets/config.json' : 'config.json';
       const sub = this.http.get(config).subscribe((data: AppSettings) => {
         this.settings = data;
-        this.log('Warn', 'App setting: ', this.settings);
+        this.log('warn', 'App setting: ', this.settings);
         if (!this.settings.console_log) {
           console.clear();
-          this.log('Warn', 'ВНИМАНИЕ!');
-          this.log('Warn', 'Используя эту консоль, вы можете подвергнуться атаке Self-XSS, ' +
+          this.log('warn', 'ВНИМАНИЕ!');
+          this.log('warn', 'Используя эту консоль, вы можете подвергнуться атаке Self-XSS, ' +
             'что позволит злоумышленникам совершать действия от вашего имени и получать доступ к вашим данным. ' +
             'Не вводите и не вставляйте программный код, который не понимаете.');
         }
@@ -146,19 +128,20 @@ export class AppService implements OnDestroy {
   }
 
   // Получение идентификатора устройства
-  getDeviceId() {
-    const interval = setInterval(() => {
-      let id;
-      const fp = document.getElementById('fp');
-      if (fp) {
-        id = fp.innerHTML;
-        if (id) {
-          this.DeviceId = id + '/admin';
-          clearInterval(interval);
-          this.log('bold', 'DeviceId: ' + this.DeviceId);
+  getDeviceId(): Promise<string> {
+    return new Promise<string>(resolve => {
+      const interval = setInterval(() => {
+        let id;
+        const fp = document.getElementById('fp');
+        if (fp) {
+          id = fp.innerHTML;
+          if (id) {
+            clearInterval(interval);
+            resolve(id + '/admin');
+          }
         }
-      }
-    }, 100);
+      }, 100);
+    });
   }
 
   // Сохранние данных в сессии браузера
@@ -191,7 +174,9 @@ export class AppService implements OnDestroy {
 
   // Очистка данных сессии браузера
   clearSession() {
+    console.log('clearSession');
     sessionStorage.clear();
+    localStorage.removeItem('Admin');
     this.Login = null;
     this.TokenId = null;
     this.HOTPKey = null;
@@ -207,7 +192,7 @@ export class AppService implements OnDestroy {
   //   this.webCheckInterval = setInterval(() => {
   //     if (window.navigator.onLine === false) {
   //       count++;
-  //       this.log('Warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
+  //       this.log('warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
   //       if (count >= 10) {
   //         this.clearSession();
   //       }
@@ -415,7 +400,7 @@ export class AppService implements OnDestroy {
         }
       });
     } catch (err) {
-      this.log('Error', 'Ошибка', err);
+      this.log('error', 'Error', err);
     }
   }
 
@@ -639,48 +624,41 @@ export class AppService implements OnDestroy {
 
   getMessageKey(b64u): Promise<any> {
     return new Promise<any>(resolve => {
-      if (localStorage.getItem('AdminMessageKeyCount')) {
-        this.MessageKeyCount = JSON.parse(localStorage.getItem('AdminMessageKeyCount')).MessageKeyCount;
+      const MessageCount = localStorage.getItem('MessageCount_' + this.DeviceId);
+      if (MessageCount) {
+        this.MessageKeyCount = JSON.parse(MessageCount).MessageKeyCount;
       }
       if (this.MessageKeyCount === undefined) {
         this.MessageKeyCount = 0;
       } else {
         this.MessageKeyCount += 1;
-        this.setStorage('AdminMessageKeyCount', JSON.stringify({
-          MessageKeyCount: this.MessageKeyCount
-        }));
       }
+      this.setStorage('MessageCount_' + this.DeviceId, JSON.stringify({
+        MessageKeyCount: this.MessageKeyCount
+      }));
       const counter = this.intToBytes(this.MessageKeyCount);
-      window.crypto.subtle.importKey(
-        'jwk',
-        {
-          kty: 'oct',
-          k: b64u,
-          alg: 'HS1',
-          ext: true,
-        },
-        {
-          name: 'HMAC',
-          hash: {name: 'SHA-1'},
-        },
-        false,
-        ['sign', 'verify']
-      ).then(function(key) {
-        const data = new Uint8Array((counter));
-        window.crypto.subtle.sign(
-          {
+      window.crypto.subtle.importKey('jwk', {
+        kty: 'oct',
+        k: b64u,
+        alg: 'HS1',
+        ext: true,
+      }, {
+        name: 'HMAC',
+        hash: {name: 'SHA-1'},
+      }, false, ['sign', 'verify'])
+        .then(function(key) {
+          const data = new Uint8Array((counter));
+          window.crypto.subtle.sign({
             name: 'HMAC',
-          },
-          key,
-          data
-        ).then(function(signature) {
-          const h = new Uint8Array(signature);
-          const offset = h[19] & 0xf;
-          let v = ((h[offset] & 0x7f) << 24 | (h[offset + 1] & 0xff) << 16 | (h[offset + 2] & 0xff) << 8 | h[offset + 3] & 0xff).toString();
-          const result = v.substr(v.length - 6, 6);
-          resolve(result);
+          }, key, data)
+            .then(function(signature) {
+              const h = new Uint8Array(signature);
+              const offset = h[19] & 0xf;
+              let v = ((h[offset] & 0x7f) << 24 | (h[offset + 1] & 0xff) << 16 | (h[offset + 2] & 0xff) << 8 | h[offset + 3] & 0xff).toString();
+              const result = v.substr(v.length - 6, 6);
+              resolve({Key: result, Count: counter[counter.length -1]});
+            });
         });
-      });
     });
   }
 

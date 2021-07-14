@@ -26,7 +26,6 @@ export class AuthComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.app.clearSession();
     this.AuthForm = this.formBuilder.group({
       Login: ['', Validators.required],
       Password: ['', Validators.required]

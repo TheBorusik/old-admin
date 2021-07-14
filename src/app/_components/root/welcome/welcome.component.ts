@@ -40,7 +40,7 @@ export class WelcomeComponent implements OnInit {
     const sub = this.http.post(this.SendUrl, final_data).subscribe({
       next: data => {
         this.SendResult = JSON.stringify(data, null, 2);
-        this.app.log('Warn', 'Send file result: ', this.SendResult);
+        this.app.log('warn', 'Send file result: ', this.SendResult);
         sub.unsubscribe();
       },
       error: error => {
@@ -58,7 +58,7 @@ export class WelcomeComponent implements OnInit {
     // const sub = this.http.get(this.GetUrl).subscribe({
     //   next: data => {
     //     // this.GetResult = JSON.stringify(data, null, 2);
-    //     this.app.log('Warn', 'Get file result: ', data);
+    //     this.app.log('warn', 'Get file result: ', data);
     //     sub.unsubscribe();
     //   },
     //   error: error => {
