@@ -130,17 +130,25 @@ export class AppService implements OnDestroy {
   // Получение идентификатора устройства
   getDeviceId(): Promise<string> {
     return new Promise<string>(resolve => {
-      const interval = setInterval(() => {
-        let id;
-        const fp = document.getElementById('fp');
-        if (fp) {
-          id = fp.innerHTML;
-          if (id) {
-            clearInterval(interval);
-            resolve(id + '/admin');
-          }
+      this.getSession('ID').then(result => {
+        if (result) {
+          resolve(result);
+        } else {
+          const interval = setInterval(() => {
+            let id;
+            const fp = document.getElementById('fp');
+            if (fp) {
+              id = fp.innerHTML;
+              if (id) {
+                clearInterval(interval);
+                const DeviceId = id + ((Math.random() * (99)).toString());
+                this.setSession('ID', DeviceId);
+                resolve(DeviceId);
+              }
+            }
+          }, 100);
         }
-      }, 100);
+      });
     });
   }
 
@@ -175,8 +183,7 @@ export class AppService implements OnDestroy {
   // Очистка данных сессии браузера
   clearSession() {
     console.log('clearSession');
-    sessionStorage.clear();
-    localStorage.removeItem('Admin');
+    // sessionStorage.clear();
     this.Login = null;
     this.TokenId = null;
     this.HOTPKey = null;
@@ -624,16 +631,16 @@ export class AppService implements OnDestroy {
 
   getMessageKey(b64u): Promise<any> {
     return new Promise<any>(resolve => {
-      const MessageCount = localStorage.getItem('MessageCount_' + this.DeviceId);
-      if (MessageCount) {
-        this.MessageKeyCount = JSON.parse(MessageCount).MessageKeyCount;
+      const MessageKeyCount = sessionStorage.getItem('MessageCount_' + this.DeviceId);
+      if (MessageKeyCount) {
+        this.MessageKeyCount = JSON.parse(MessageKeyCount).MessageKeyCount;
       }
       if (this.MessageKeyCount === undefined) {
         this.MessageKeyCount = 0;
       } else {
         this.MessageKeyCount += 1;
       }
-      this.setStorage('MessageCount_' + this.DeviceId, JSON.stringify({
+      this.setSession('MessageCount_' + this.DeviceId, JSON.stringify({
         MessageKeyCount: this.MessageKeyCount
       }));
       const counter = this.intToBytes(this.MessageKeyCount);
@@ -656,7 +663,7 @@ export class AppService implements OnDestroy {
               const offset = h[19] & 0xf;
               let v = ((h[offset] & 0x7f) << 24 | (h[offset + 1] & 0xff) << 16 | (h[offset + 2] & 0xff) << 8 | h[offset + 3] & 0xff).toString();
               const result = v.substr(v.length - 6, 6);
-              resolve({Key: result, Count: counter[counter.length -1]});
+              resolve({Key: result, Count: counter[counter.length - 1]});
             });
         });
     });

@@ -49,13 +49,9 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        if (this.app.Permissions.includes(487)) {
-          this.getAdapterHealth();
-          this.servicesDataSource.paginator = this.servicesPaginator;
-          this.servicesDataSource.sort = this.sort;
-        } else {
-          this.app.navigate('/home');
-        }
+        this.getAdapterHealth();
+        this.servicesDataSource.paginator = this.servicesPaginator;
+        this.servicesDataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);

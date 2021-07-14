@@ -128,12 +128,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   ChargebackSelectTab: string;
 
   ProviderPayouts: [{
+    Id: number;
     PaymentSystem: string;
     Currencies: string;
     SuccessRatio: number;
     Fee: string;
   }?] = [];
   ProviderAcquiring: [{
+    Id: number;
     PaymentSystem: string;
     Currencies: string;
     SuccessRatio: number;
@@ -1140,6 +1142,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (Checked) {
       FormGroup.registerControl(Field, new FormControl(Value, Validators.required));
     }
+  }
+
+  removeTableItem(data: Array<any>, tableItem) {
+    data.forEach((item, i) => {
+      if (item.Id === tableItem.Id) {
+        data.splice(i, 1);
+      }
+    });
   }
 
   filterMerchant(Merchants: Merchant[]): Merchant[] {

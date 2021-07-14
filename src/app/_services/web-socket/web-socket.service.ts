@@ -81,7 +81,7 @@ export class WebSocketService {
   constructor(private app: AppService, private router: Router) {
     this.app.getDeviceId().then(result => {
       this.app.DeviceId = result;
-      this.app.getStorage('Admin').then(value => {
+      this.app.getStorage('Admin_' + this.app.DeviceId).then(value => {
         const session = JSON.parse(value);
         if (session) {
           this.app.Login = session.Login;
@@ -275,7 +275,7 @@ export class WebSocketService {
       const auth = this.messages.subscribe(data => {
         if (data.CorrelationId === authMessage.CorrelationId) {
           if (data.Type === MessageTypes.AuthResult) {
-            this.app.setStorage('MessageCount_' + this.app.DeviceId, JSON.stringify({
+            this.app.setSession('MessageCount_' + this.app.DeviceId, JSON.stringify({
               MessageKeyCount: 0
             }));
             this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
@@ -285,7 +285,7 @@ export class WebSocketService {
               this.app.Login = login;
               this.app.TokenId = data.Payload.TokenId;
               this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-              this.app.setStorage('Admin', JSON.stringify({
+              this.app.setStorage('Admin_' + this.app.DeviceId, JSON.stringify({
                 Login: login,
                 TokenId: data.Payload.TokenId,
                 HOTP: this.app.HOTPKey
@@ -334,7 +334,7 @@ export class WebSocketService {
           const reAuth = this.messages.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
               if (data.Type === MessageTypes.ReAuthResult) {
-                this.app.setStorage('MessageCount_' + this.app.DeviceId, JSON.stringify({
+                this.app.setSession('MessageCount_' + this.app.DeviceId, JSON.stringify({
                   MessageKeyCount: 0
                 }));
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
@@ -343,7 +343,7 @@ export class WebSocketService {
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
                   this.app.TokenId = data.Payload.TokenId;
                   this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-                  this.app.setStorage('Admin', JSON.stringify({
+                  this.app.setStorage('Admin_' + this.app.DeviceId, JSON.stringify({
                     Login: this.app.Login,
                     TokenId: data.Payload.TokenId,
                     HOTP: this.app.HOTPKey
@@ -353,17 +353,17 @@ export class WebSocketService {
                   this.eventSubscribe();
                   this.app.Authorized = true;
                   if (this.router.url === '/') {
-                    setTimeout(() => {
                       this.app.navigate('/home');
-                    }, 100);
+                  } else {
+                    this.app.navigate(this.router.url);
                   }
                 });
               } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
                 this.app.Authorized = true;
                 if (this.router.url === '/') {
-                  setTimeout(() => {
-                    this.app.navigate('/home');
-                  }, 100);
+                  this.app.navigate('/home');
+                } else {
+                  this.app.navigate(this.router.url);
                 }
               }
               reAuth.unsubscribe();
@@ -384,6 +384,8 @@ export class WebSocketService {
     const sub = this.messages.subscribe(result => {
       if (result.CorrelationId === logOutMessage.CorrelationId) {
         if (result.Type === 'LogoutResult') {
+          sessionStorage.clear();
+          this.app.getDeviceId().then(result => this.app.DeviceId = result);
           this.app.clearSession();
         }
       }
@@ -593,16 +595,19 @@ export class WebSocketService {
             }
             case 'InvalidMessageCode': {
               this.app.clearSession();
+              sessionStorage.clear();
               this.stop(false);
               break;
             }
-            // case 'TokenInvalidTokenId': {
-            //   this.app.clearSession();
-            //   this.stop(false);
-            //   break;
-            // }
+            case 'TokenInvalidTokenId': {
+              this.app.clearSession();
+              sessionStorage.clear();
+              this.stop(false);
+              break;
+            }
             case 'TokenNotFound': {
               this.app.clearSession();
+              sessionStorage.clear();
               break;
             }
             case 'InsufficientPermission': {
