@@ -2553,11 +2553,11 @@
                 </mat-option>
               </mat-select>
             </mat-form-field>
-            <button (click)="addAccount(item)" *ngIf="getAccount(item)" color="warn" mat-mini-fab
+            <button (click)="addAccount(item)" *ngIf="getAccount(item)" color="warn" mat-flat-button
                     matTooltip="Add Account {{item.MercId}}_{{item.Gate}}_{{item.Currency}}"
                     matTooltipClass="full-content-tooltip warn-tooltip"
                     matTooltipPosition="left"
-                    style="margin: 3px">
+                    style="width: 40px; border-radius: 25px; margin: 3px; min-width: 40px; padding: 0;">
               <mat-icon>add</mat-icon>
             </button>
           </form>
