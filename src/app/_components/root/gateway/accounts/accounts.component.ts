@@ -177,15 +177,15 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                 }
               });
               if (canCreate) {
-                this.admin.addAccount(NewAccount).then(resolve => {
-                  if (!resolve.Attribute) {
-                    resolve.Attribute = JSON.stringify({}, null, 2);
+                this.admin.addAccount(NewAccount).then(result => {
+                  if (!result.Attribute) {
+                    result.Attribute = JSON.stringify({}, null, 2);
                   } else {
-                    resolve.Attribute = JSON.stringify(resolve.Attribute, null, 2);
+                    result.Attribute = JSON.stringify(result.Attribute, null, 2);
                   }
-                  resolve.RestAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.RestAmount / 100);
-                  resolve.ExecutiveAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.ExecutiveAmount / 100);
-                  this.admin.GATEWAY_ACCOUNTS_DATA.push(resolve);
+                  result.RestAmount = this.app.AmountFormatter(result.Currency).format(result.RestAmount / 100);
+                  result.ExecutiveAmount = this.app.AmountFormatter(result.Currency).format(result.ExecutiveAmount / 100);
+                  this.admin.GATEWAY_ACCOUNTS_DATA.push(result);
                   this.admin.GATEWAY_ACCOUNTS_DATA.sort((a, b) => {
                     if (a.AccountId > b.AccountId) {
                       return -1;

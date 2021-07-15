@@ -144,6 +144,7 @@ export interface Terminal {
   Currency: string;
   Settings: string;
   Account: string;
+  FraudSettingId: number;
   Enabled: boolean;
 }
 
@@ -1259,7 +1260,7 @@ export class AdminAreaService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
-              resolve(Result.Account);
+              resolve(Result);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
             }

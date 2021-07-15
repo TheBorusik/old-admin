@@ -915,23 +915,22 @@
       </mat-error>
     </mat-form-field>
   </div>
-
   <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Name</mat-label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="Name"
-             formControlName="Name"
-             id="AccountName"
-             matInput>
-      <mat-error *ngIf="Account.get('Name').hasError('required')">
+    <mat-form-field (click)="validation()" appearance="standard" class="field" color="accent">
+      <mat-label>Currency</mat-label>
+      <mat-select
+        (selectionChange)="Account.get('Name').setValue(Account.get('MercId').value + '_' + Account.get('Gate').value + '_' + Account.get('Currency').value)"
+        formControlName="Currency">
+        <mat-option *ngFor="let Currency of Currencies" [disabled]="!Currency.Enabled" [value]="Currency.Code"
+                    matTooltip="{{Currency.Currency}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="right">{{Currency.Code}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Account.get('Currency').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="Account.get('Name').hasError('invalid')">
-        {{Account.get('Name').errors['invalid']}}
+      <mat-error *ngIf="Account.get('Currency').hasError('invalid')">
+        {{Account.get('Currency').errors['invalid']}}
       </mat-error>
     </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
@@ -948,25 +947,8 @@
         {{Account.get('AccountType').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-
   </div>
-
   <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field" color="accent">
-      <mat-label>Currency</mat-label>
-      <mat-select formControlName="Currency">
-        <mat-option *ngFor="let Currency of Currencies" [disabled]="!Currency.Enabled" [value]="Currency.Code"
-                    matTooltip="{{Currency.Currency}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    matTooltipPosition="right">{{Currency.Code}}</mat-option>
-      </mat-select>
-      <mat-error *ngIf="Account.get('Currency').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="Account.get('Currency').hasError('invalid')">
-        {{Account.get('Currency').errors['invalid']}}
-      </mat-error>
-    </mat-form-field>
     <mat-form-field *ngIf="!additional['edit']" appearance="standard" class="field"
                     color="accent">
       <mat-label>Rest Amount</mat-label>
@@ -993,6 +975,25 @@
       </mat-error>
       <mat-error *ngIf="Account.get('ExecutiveAmount').hasError('invalid')">
         {{Account.get('ExecutiveAmount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Name</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Name"
+             formControlName="Name"
+             id="AccountName"
+             matInput>
+      <mat-error *ngIf="Account.get('Name').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Account.get('Name').hasError('invalid')">
+        {{Account.get('Name').errors['invalid']}}
       </mat-error>
     </mat-form-field>
   </div>
@@ -1978,7 +1979,8 @@
           <mat-label>Fee</mat-label>
           <input autocapitalize="off" matInput [(ngModel)]="payout.Fee" [ngModelOptions]="{standalone: true}">
         </mat-form-field>
-        <button mat-icon-button style="align-self: center;" (click)="removeTableItem(ProviderPayouts, payout)" color="warn">
+        <button mat-icon-button style="align-self: center;" (click)="removeTableItem(ProviderPayouts, payout)"
+                color="warn">
           <mat-icon>delete_forever</mat-icon>
         </button>
       </div>
@@ -2014,7 +2016,8 @@
           <mat-label>Fee</mat-label>
           <input autocapitalize="off" matInput [(ngModel)]="acquiring.Fee" [ngModelOptions]="{standalone: true}">
         </mat-form-field>
-        <button mat-icon-button style="align-self: center;" (click)="removeTableItem(ProviderAcquiring, acquiring)" color="warn">
+        <button mat-icon-button style="align-self: center;" (click)="removeTableItem(ProviderAcquiring, acquiring)"
+                color="warn">
           <mat-icon>delete_forever</mat-icon>
         </button>
       </div>
@@ -2463,8 +2466,7 @@
            [style]="!item['Enabled']? 'opacity: 0.3' : ''" cdkDrag
            class="box"
            id="Terminal_{{item.Id}}">
-        <span>{{item.Id}} - {{item.Name}}</span>
-        <span>{{item.Gate}} - {{item.Currency}}</span>
+        <span>{{item.Id}} - {{item.Gate}}_{{item.Currency}}</span>
         <button [disabled]="!item['Enabled']" mat-icon-button (click)="addTerminal(null, item)" color="accent">
           <mat-icon>double_arrow</mat-icon>
         </button>
@@ -2519,7 +2521,7 @@
           </mat-slide-toggle>
         </section>
         <div style="width: 100%;">
-          <form style="font-size: 10px; height: 46px; margin: 5px;">
+          <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">
             <mat-form-field appearance="outline" class="field"
                             color="accent">
               <mat-label>Account</mat-label>
@@ -2535,8 +2537,15 @@
                 </mat-option>
               </mat-select>
             </mat-form-field>
+            <button (click)="addAccount(item)" *ngIf="getAccount(item)" color="warn" mat-mini-fab
+                    matTooltip="Add Account {{item.MercId}}_{{item.Gate}}_{{item.Currency}}"
+                    matTooltipClass="full-content-tooltip warn-tooltip"
+                    matTooltipPosition="left"
+                    style="margin: 3px">
+              <mat-icon>add</mat-icon>
+            </button>
           </form>
-          <form style="font-size: 10px; height: 46px; margin: 5px;">
+          <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">
             <mat-form-field appearance="outline" class="field"
                             color="accent">
               <mat-label>Fraud setting</mat-label>
@@ -2550,6 +2559,10 @@
                 </mat-option>
               </mat-select>
             </mat-form-field>
+<!--            <button *ngIf="!item.FraudSettingId" color="accent" mat-icon-button (click)="addFraudSetting()"-->
+<!--                    style="margin: 3px">-->
+<!--              <mat-icon>add</mat-icon>-->
+<!--            </button>-->
           </form>
         </div>
       </div>

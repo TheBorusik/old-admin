@@ -852,8 +852,22 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         const Name = item.Name;
         this.admin.addTerminalAccesses(this.additional['MerchantId'], item.Id, Name).then(result => {
           result['OriginalEnabled'] = item.Enabled;
-          // result.Gate = item.Gate;
-          // result.Currency = item.Currency;
+          this.AccountsAccess.forEach(account => {
+            if (account.Attribute['MercId'] === result.MercId &&
+              account.Attribute['Gate'] === result.Gate &&
+              account.Currency === result.Currency) {
+              result.Account = account.AccountId.toString();
+            }
+          });
+          this.Frauds.forEach(fraud => {
+            if (fraud.Name === result.MercId + '_default') {
+              result.FraudSettingId = fraud.Id;
+            }
+          });
+          this.updateTerminal(result);
+          if (result.Account && result.FraudSettingId) {
+            this.terminalAccessChangeActivity(result);
+          }
           this.TerminalsAccess.push(result);
           this.AvailableTerminals.splice(i, 1);
         });
@@ -898,6 +912,37 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       });
     });
   }
+
+  addAccount(terminal: Terminal) {
+    const Account = {
+      AccountingType: 'processing',
+      Name: `${terminal.MercId}_${terminal.Gate}_${terminal.Currency}`,
+      AccountType: 'P',
+      Currency: terminal.Currency,
+      RestAmount: 0,
+      ExecutiveAmount: 0,
+      Enabled: true,
+      Attribute: {
+        MercId: terminal.MercId,
+        Gate: terminal.Gate
+      }
+    };
+    this.admin.addAccount(Account).then(result => {
+      this.AccountsAccess.push(result);
+      terminal.Account = result.AccountId.toString();
+      this.updateTerminal(terminal);
+    });
+  }
+
+  getAccount(item): boolean {
+    const account = this.AccountsAccess.find(element => element.Attribute['MercId'] === item.MercId &&
+      element.Attribute['Gate'] === item.Gate && element.Currency === item.Currency);
+    return !account;
+  }
+
+  // addFraudSetting(terminal: Terminal) {
+  //
+  // }
 
   terminalAccessChangeActivity(Terminal: Terminal) {
     const enabled = Terminal.Enabled;
