@@ -2527,7 +2527,6 @@
               <mat-label>Account</mat-label>
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['Account']"
                           [ngModelOptions]="{standalone: true}">
-                <mat-option [value]="null"> ---</mat-option>
                 <mat-option *ngFor="let account of AccountsAccess"
                             [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
                             [value]="account.AccountId.toString()"
@@ -2551,7 +2550,6 @@
               <mat-label>Fraud setting</mat-label>
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['FraudSettingId']"
                           [ngModelOptions]="{standalone: true}">
-                <mat-option [value]="null"> ---</mat-option>
                 <mat-option *ngFor="let fraud of Frauds" [value]="fraud.Id"
                             matTooltip="{{fraud.Description}}"
                             matTooltipClass="full-content-tooltip primary-tooltip">
