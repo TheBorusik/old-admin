@@ -1017,7 +1017,7 @@ export class WfmService {
   }
 
   // Изменить имя шага процесса
-  changeStageName(newName: string, oldName: string) {
+  renameStage(newName: string, oldName: string) {
     let canRename = true;
     Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(stageName => {
       if (stageName === newName) {
@@ -1040,7 +1040,7 @@ export class WfmService {
         if (script !== undefined) {
           [...script.matchAll(regexp)].forEach(returns => {
             if (returns[1] === oldName) {
-              this.ProcessConfigure.ProcessConfig.Stages[item].Script = script.replaceAll(returns[1], newName);
+              this.ProcessConfigure.ProcessConfig.Stages[item].Script = script.replaceAll(returns[0], `return "${newName}"`);
               this.changeArrows(item, oldName, newName);
             }
           });
