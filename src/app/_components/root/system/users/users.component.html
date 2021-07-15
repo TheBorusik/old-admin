@@ -36,7 +36,9 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <button (click)="addUser()" [disabled]="message !== null"
+    <button (click)="addUser()"
+            *ngIf="app.Login === 'root' || app.Permissions.includes(455)"
+            [disabled]="message !== null"
             mat-button
             matTooltip="Add New User"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -99,6 +101,7 @@
               <mat-icon>settings_ethernet</mat-icon>
             </button>
             <button (click)="updateUser(element)" [disabled]="!element['Enabled']"
+                    *ngIf="app.Login === 'root' || app.Permissions.includes(465)"
                     color="primary"
                     mat-icon-button
                     matTooltip="Edit"
@@ -106,6 +109,7 @@
               <mat-icon>border_color</mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); getRoles(element)"
+                    *ngIf="app.Login === 'root' || app.Permissions.includes(465)"
                     [disabled]="!element['Enabled']"
                     [style]="element['Enabled']? 'color: #ffc107!important' : ''" mat-icon-button
                     matTooltip="Roles"
@@ -115,6 +119,7 @@
               </mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); getPermissions(element)"
+                    *ngIf="app.Login === 'root' || app.Permissions.includes(465)"
                     [disabled]="!element['Enabled']"
                     [style]="element['Enabled']? 'color: #dc6f35!important' : ''" mat-icon-button
                     matTooltip="Permissions"
@@ -124,6 +129,7 @@
               </mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); resetOperatorPassword(element)"
+                    *ngIf="app.Login === 'root' || app.Permissions.includes(469)"
                     [disabled]="!element['Enabled']"
                     [style]="element['Enabled']? 'color: #dc3545!important' : ''" mat-icon-button
                     matTooltip="Reset Password"
@@ -134,6 +140,7 @@
             </button>
             <section style="margin: 10px;">
               <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="userChangeActivity(element)"
+                                *ngIf="app.Login === 'root' || app.Permissions.includes(464)"
                                 [(ngModel)]="element['Enabled']"
                                 [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
                                 color="accent"

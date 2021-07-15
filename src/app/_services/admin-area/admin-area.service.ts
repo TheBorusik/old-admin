@@ -44,7 +44,7 @@ enum Command {
   // endregion
 
   // region Other
-  AddGateAccesses = 'GateAccesses.Add'
+  AddGateAccesses = 'AdminArea.GateAccesses.Add'
   // endregion
 }
 

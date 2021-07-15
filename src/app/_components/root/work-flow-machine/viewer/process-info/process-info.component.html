@@ -4,7 +4,9 @@
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - Viewer
     </button>
-    <button (click)="showProcessConfigure(wfm.ProcessView)" mat-button>
+    <button (click)="showProcessConfigure(wfm.ProcessView)"
+            *ngIf="app.Login === 'root' || app.Permissions.includes(43)"
+            mat-button>
       Configure process
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
@@ -74,7 +76,10 @@
     <span>Register time: {{wfm.ProcessView.RegisterTimestamp}}</span>
   </div>
   <div class="component-action">
-    <button (click)="viewer.restartProcess(null)" *ngIf="wfm.viewerSelectTab === 'Manual'" mat-icon-button
+    <button (click)="viewer.restartProcess(null)"
+            *ngIf="app.Login === 'root' && wfm.viewerSelectTab === 'Manual' ||
+                  app.Permissions.includes(70) && wfm.viewerSelectTab === 'Manual'"
+            mat-icon-button
             matTooltip="Restart process"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>settings_backup_restore</mat-icon>
@@ -166,14 +171,16 @@
             </div>
           </div>
           <button (click)="viewer.restartProcess(nodes['Index'])"
-                  *ngIf="!nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
+                  *ngIf="app.Login === 'root' && !nodes['Older'] && wfm.viewerSelectTab === 'Manual' ||
+                  app.Permissions.includes(70) && !nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
                   mat-icon-button
                   matTooltip="Restart stage"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>settings_backup_restore</mat-icon>
           </button>
           <button (click)="showProcessConfigure(nodes)"
-                  *ngIf="!nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
+                  *ngIf="app.Login === 'root' && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName ||
+                  app.Permissions.includes(43) && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
                   mat-icon-button
                   matTooltip="Configure process {{nodes['ProcessName']}} - {{nodes['ProcessVersion']}}"
                   matTooltipClass="full-content-tooltip primary-tooltip">
@@ -272,14 +279,16 @@
               </div>
             </div>
             <button (click)="viewer.restartProcess(nodes['Index'])"
-                    *ngIf="!nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
+                    *ngIf="app.Login === 'root' && !nodes['Older'] && wfm.viewerSelectTab === 'Manual' ||
+                  app.Permissions.includes(70) && !nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
                     mat-icon-button
                     matTooltip="Restart stage"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>settings_backup_restore</mat-icon>
             </button>
             <button (click)="showProcessConfigure(nodes)"
-                    *ngIf="!nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
+                    *ngIf="app.Login === 'root' && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName ||
+                  app.Permissions.includes(43) && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
                     mat-icon-button
                     matTooltip="Configure process {{nodes['ProcessName']}} - {{nodes['ProcessVersion']}}"
                     matTooltipClass="full-content-tooltip primary-tooltip">

@@ -712,11 +712,11 @@
         <mat-option [value]="null">
           Clear
         </mat-option>
-        <mat-option *ngFor="let Gate of filterGate(GateTypes)" [value]="Gate.Name"
-                    matTooltip="{{Gate.Description}}"
+        <mat-option *ngFor="let gate of filterGate(GateTypes)" [value]="gate.Name"
+                    matTooltip="{{gate.FullName}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="right">
-          {{Gate.Name}}
+          {{gate.Name}}
         </mat-option>
       </mat-select>
       <mat-error *ngIf="Terminal.get('Gate').hasError('required')">
@@ -902,10 +902,10 @@
       <mat-select
         (selectionChange)="Account.get('Name').setValue(Account.get('MercId').value + '_' + Account.get('Gate').value)"
         formControlName="Gate">
-        <mat-option *ngFor="let Gate of GateTypes" [value]="Gate.Name"
-                    matTooltip="{{Gate.Description}}"
+        <mat-option *ngFor="let gate of GateTypes" [value]="gate.Name"
+                    matTooltip="{{gate.FullName}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
-                    matTooltipPosition="right">{{Gate.Name}}</mat-option>
+                    matTooltipPosition="right">{{gate.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Account.get('Gate').hasError('required')">
         Field is <strong>required</strong>
@@ -2479,7 +2479,7 @@
           <mat-option [value]="null"> ---</mat-option>
           <mat-option *ngFor="let gate of GateTypes"
                       [value]="gate.Name"
-                      matTooltip="{{gate.Description}}"
+                      matTooltip="{{gate.FullName}}"
                       matTooltipClass="full-content-tooltip primary-tooltip">
             {{gate.Id}}: {{gate.FullName ? gate.FullName : gate.Name}}
           </mat-option>

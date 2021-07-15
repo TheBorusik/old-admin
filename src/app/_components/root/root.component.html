@@ -125,7 +125,7 @@
       <span *ngIf="!app.collapsedMenu">Work Flow Machine</span>
     </button>
     <div [class]="app.MenuActive === 'wfm' ? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 90px;">
+         style="max-height: 360px; height: auto">
       <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(504)"
               (click)="navigation('/home/wfm/configurator', 'wfm', 'configurator')"
               [class.active]="app.MenuActiveItem === 'configurator'"
