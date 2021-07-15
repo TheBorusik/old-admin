@@ -181,9 +181,7 @@ export class AppService implements OnDestroy {
   }
 
   // Очистка данных сессии браузера
-  clearSession() {
-    console.log('clearSession');
-    // sessionStorage.clear();
+  clearAppData() {
     this.Login = null;
     this.TokenId = null;
     this.HOTPKey = null;
@@ -191,6 +189,12 @@ export class AppService implements OnDestroy {
     this.Authorized = false;
     this.dialog.closeAll();
     this.navigate('/');
+  }
+
+  clearSession() {
+    sessionStorage.clear();
+    this.getDeviceId().then(result => this.DeviceId = result);
+    this.clearAppData();
   }
 
   // Проверка интернет соединения

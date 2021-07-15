@@ -81,7 +81,7 @@ export class WebSocketService {
   constructor(private app: AppService, private router: Router) {
     this.app.getDeviceId().then(result => {
       this.app.DeviceId = result;
-      this.app.getStorage('Admin_' + this.app.DeviceId).then(value => {
+      this.app.getSession('Admin_' + this.app.DeviceId).then(value => {
         const session = JSON.parse(value);
         if (session) {
           this.app.Login = session.Login;
@@ -99,6 +99,8 @@ export class WebSocketService {
     });
     this.webChecked();
   }
+
+
 
   SendCommand = (type, payload, noLoader?: boolean): Promise<any> => this.Command(type, type, payload, noLoader);
 
@@ -143,7 +145,7 @@ export class WebSocketService {
           this.start();
         } else if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
           if (this.app.Authorized) {
-            this.app.clearSession();
+            this.app.clearAppData();
           }
         }
       }
@@ -212,7 +214,7 @@ export class WebSocketService {
                 Nonce: this.app.arrayBufferToBase64(nonce)
               };
               this.websocket.next(sendMessage);
-              this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count}):`, data);
+              this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
               if (!noLoader) {
                 this.app.isLoaded = true;
               }
@@ -229,7 +231,7 @@ export class WebSocketService {
               Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
             };
             this.websocket.next(sendMessage);
-            this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count}):`, data);
+            this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
           });
         }
       } else {
@@ -237,7 +239,7 @@ export class WebSocketService {
           Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
         };
         this.websocket.next(sendMessage);
-        this.app.log('req', 'Login:', data);
+        this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
       }
     } else {
       this.app.log('warn', 'REQUEST DON\'T SEND', data);
@@ -285,11 +287,12 @@ export class WebSocketService {
               this.app.Login = login;
               this.app.TokenId = data.Payload.TokenId;
               this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-              this.app.setStorage('Admin_' + this.app.DeviceId, JSON.stringify({
+              this.app.setSession('Admin_' + this.app.DeviceId, JSON.stringify({
                 Login: login,
                 TokenId: data.Payload.TokenId,
                 HOTP: this.app.HOTPKey
               }));
+              // this.app.setStorage('Token', data.Payload.TokenId);
               document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
               this.getPermissions();
               this.eventSubscribe();
@@ -343,17 +346,18 @@ export class WebSocketService {
                 this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
                   this.app.TokenId = data.Payload.TokenId;
                   this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-                  this.app.setStorage('Admin_' + this.app.DeviceId, JSON.stringify({
+                  this.app.setSession('Admin_' + this.app.DeviceId, JSON.stringify({
                     Login: this.app.Login,
                     TokenId: data.Payload.TokenId,
                     HOTP: this.app.HOTPKey
                   }));
+                  // this.app.setStorage('Token', data.Payload.TokenId);
                   document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
                   this.getPermissions();
                   this.eventSubscribe();
                   this.app.Authorized = true;
                   if (this.router.url === '/') {
-                      this.app.navigate('/home');
+                    this.app.navigate('/home');
                   } else {
                     this.app.navigate(this.router.url);
                   }
@@ -384,8 +388,6 @@ export class WebSocketService {
     const sub = this.messages.subscribe(result => {
       if (result.CorrelationId === logOutMessage.CorrelationId) {
         if (result.Type === 'LogoutResult') {
-          sessionStorage.clear();
-          this.app.getDeviceId().then(result => this.app.DeviceId = result);
           this.app.clearSession();
         }
       }
@@ -566,15 +568,15 @@ export class WebSocketService {
     this.messagesSub = this.messages.subscribe({
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
-        this.app.log('res', `${data.Type.toUpperCase()} ${data.CorrelationId}:`, data);
+        this.app.log('res', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
         if (data.Type === MessageTypes.Error) {
           switch (data.Payload.Code) {
             case 'SessionAlreadyAnonymous': {
-              this.app.clearSession();
+              this.app.clearAppData();
               break;
             }
             case 'NotImplemented': {
-              this.app.clearSession();
+              this.app.clearAppData();
               break;
             }
             case 'InvalidRequest': {
@@ -595,19 +597,17 @@ export class WebSocketService {
             }
             case 'InvalidMessageCode': {
               this.app.clearSession();
-              sessionStorage.clear();
               this.stop(false);
               break;
             }
             case 'TokenInvalidTokenId': {
               this.app.clearSession();
-              sessionStorage.clear();
               this.stop(false);
               break;
             }
             case 'TokenNotFound': {
               this.app.clearSession();
-              sessionStorage.clear();
+              this.stop(false);
               break;
             }
             case 'InsufficientPermission': {
@@ -654,6 +654,7 @@ export class WebSocketService {
           }
         }
         if (data.Type === MessageTypes.Ping) {
+          // this.app.setStorage('Token', data.Payload.SessionId);
           this.pong(data.CorrelationId);
         }
         if (data.Type === MessageTypes.Pong) {
