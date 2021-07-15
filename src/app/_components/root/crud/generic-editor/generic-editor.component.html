@@ -12,7 +12,7 @@
     <button (click)="this.loadModels()" mat-button
             matTooltip="Get CRUD Models"
             matTooltipClass="full-content-tooltip primary-tooltip" style="align-self: stretch;">
-      <mat-icon>get_app</mat-icon>
+      <mat-icon>sync</mat-icon>
     </button>
   </div>
   <div class="tab-action">
@@ -75,43 +75,40 @@
           <!-- PROPS -->
           <ng-container *ngFor="let property of properties">
             <ng-container [ngSwitch]="property.Type">
-
               <ng-container *ngSwitchCase="'JObject'" matColumnDef="{{property.Name}}">
-                <th *matHeaderCellDef mat-header-cell> {{property.Name}} </th>
+                <th *matHeaderCellDef mat-header-cell>{{property.Name}}</th>
                 <td *matCellDef="let element" mat-cell>
                   <button
-                    (click)="app.showContext(toJson(element[property.Name]),  crudModel.Name+ ' ID ' + element[crudModel.KeyName] + ' : '+property.Name)"
+                    (click)="app.showContext(toJson(element[property.Name]), crudModel.Name + ' ID: ' + element[crudModel.KeyName], property.Name)"
                     class="border-button" mat-button
                     style="width: 100%">
                     <mat-icon>settings_ethernet</mat-icon>
                   </button>
                 </td>
               </ng-container>
-
               <ng-container *ngSwitchCase="'JArray'" matColumnDef="{{property.Name}}">
-                <th *matHeaderCellDef mat-header-cell> {{property.Name}} </th>
+                <th *matHeaderCellDef mat-header-cell>{{property.Name}}</th>
                 <td *matCellDef="let element" mat-cell>
                   <button
-                    (click)="app.showContext(toJson(element[property.Name]),  crudModel.Name+ ' ID ' + element[crudModel.KeyName] + ' : '+property.Name)"
+                    (click)="app.showContext(toJson(element[property.Name]), crudModel.Name + ' ID: ' + element[crudModel.KeyName], property.Name)"
                     class="border-button" mat-button
                     style="width: 100%">
                     <mat-icon>settings_ethernet</mat-icon>
                   </button>
                 </td>
               </ng-container>
-
               <ng-container *ngSwitchDefault matColumnDef="{{property.Name}}">
                 <th *matHeaderCellDef mat-header-cell> {{property.Name}} </th>
                 <td *matCellDef="let element" mat-cell>
                   {{element[property.Name]}}
                 </td>
               </ng-container>
-
             </ng-container>
           </ng-container>
+
           <!-- ACTION -->
-          <ng-container matColumnDef="{{'Action'}}">
-            <th *matHeaderCellDef mat-header-cell>Action</th>
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell>
               <button (click)="showDialog('Update',element)"
                       color="primary"
@@ -122,7 +119,7 @@
               </button>
               <button (click)="showDialog('Delete',element)" *ngIf="canDelete()"
                       color="warn"
-                      mat-button
+                      mat-icon-button
                       matTooltip="Delete selected"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon>delete_sweep</mat-icon>

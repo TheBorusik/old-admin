@@ -1,14 +1,15 @@
 <mat-drawer-container class="content">
-  <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" [opened]="false" class="side-menu" mode="side" style="min-width: 210px;">
+  <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" [opened]="false" class="side-menu" mode="side"
+              style="min-width: 210px;">
     <div (click)="navigation('/home', null, null)" class="side-menu-title"></div>
     <!-- region System  -->
-    <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(487) ||
+    <button (click)="app.MenuActive = 'system'"
+            *ngIf="this.app.Login === 'root' || app.Permissions.includes(487) ||
     app.Permissions.includes(488) ||
     app.Permissions.includes(488) ||
     app.Permissions.includes(489) ||
     app.Permissions.includes(490) ||
-    app.Permissions.includes(491)"
-            (click)="app.MenuActive = 'system'" [class.active]="app.MenuActive === 'system'"
+    app.Permissions.includes(491)" [class.active]="app.MenuActive === 'system'"
             color="accent"
             mat-flat-button>
       <mat-icon>architecture</mat-icon>
@@ -16,36 +17,40 @@
     </button>
     <div [class]="app.MenuActive === 'system' ? 'show' : 'hidden'"
          class="side-menu-expandable" style="max-height: 360px; height: auto">
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(487)" (click)="navigation('/home/system/adapters', 'system', 'adapters')"
+      <button (click)="navigation('/home/system/adapters', 'system', 'adapters')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(487)"
               [class.active]="app.MenuActiveItem === 'adapters'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'adapters'" class="marker"></span>
         <mat-icon>miscellaneous_services</mat-icon>
         <span *ngIf="!app.collapsedMenu">Adapters</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(488)" (click)="navigation('/home/system/errors', 'system', 'errors')"
+      <button (click)="navigation('/home/system/errors', 'system', 'errors')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(488)"
               [class.active]="app.MenuActiveItem === 'errors'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'errors'" class="marker"></span>
         <mat-icon>report</mat-icon>
         <span *ngIf="!app.collapsedMenu">Errors</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(489)"
-              (click)="navigation('/home/system/permissions', 'system', 'permissions')"
+      <button (click)="navigation('/home/system/permissions', 'system', 'permissions')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(489)"
               [class.active]="app.MenuActiveItem === 'permissions'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'permissions'" class="marker"></span>
         <mat-icon>admin_panel_settings</mat-icon>
         <span *ngIf="!app.collapsedMenu">Permissions</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(490)" (click)="navigation('/home/system/roles', 'system', 'roles')"
+      <button (click)="navigation('/home/system/roles', 'system', 'roles')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(490)"
               [class.active]="app.MenuActiveItem === 'roles'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'roles'" class="marker"></span>
         <mat-icon>rule_folder</mat-icon>
         <span *ngIf="!app.collapsedMenu">Roles</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(491)" (click)="navigation('/home/system/users', 'system', 'users')"
+      <button (click)="navigation('/home/system/users', 'system', 'users')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(491)"
               [class.active]="app.MenuActiveItem === 'users'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'users'" class="marker"></span>
@@ -55,12 +60,12 @@
     </div>
     <!--  endregion  -->
     <!-- region Payment Gateway  -->
-    <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(494) ||
+    <button (click)="app.MenuActive = 'gateway'" *ngIf="this.app.Login === 'root' || app.Permissions.includes(494) ||
     app.Permissions.includes(495) ||
     app.Permissions.includes(496) ||
     app.Permissions.includes(497) ||
     app.Permissions.includes(498) ||
-    app.Permissions.includes(499)" (click)="app.MenuActive = 'gateway'" [class.active]="app.MenuActive === 'gateway'"
+    app.Permissions.includes(499)" [class.active]="app.MenuActive === 'gateway'"
             color="accent"
             mat-flat-button>
       <mat-icon>perm_data_setting</mat-icon>
@@ -68,46 +73,48 @@
     </button>
     <div [class]="app.MenuActive === 'gateway' ? 'show' : 'hidden'"
          class="side-menu-expandable" style="max-height: 360px; height: auto">
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(494)"
-              (click)="navigation('/home/gateway/merchants', 'gateway', 'merchants')"
+      <button (click)="navigation('/home/gateway/merchants', 'gateway', 'merchants')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(494)"
               [class.active]="app.MenuActiveItem === 'merchants'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'merchants'" class="marker"></span>
         <mat-icon>perm_contact_calendar</mat-icon>
         <span *ngIf="!app.collapsedMenu">Merchants</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(495)" (click)="navigation('/home/gateway/fraud', 'gateway', 'fraud')"
+      <button (click)="navigation('/home/gateway/fraud', 'gateway', 'fraud')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(495)"
               [class.active]="app.MenuActiveItem === 'fraud'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'fraud'" class="marker"></span>
         <mat-icon>security</mat-icon>
         <span *ngIf="!app.collapsedMenu">Fraud Monitoring</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(496)"
-              (click)="navigation('/home/gateway/accounts', 'gateway', 'accounts')"
+      <button (click)="navigation('/home/gateway/accounts', 'gateway', 'accounts')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(496)"
               [class.active]="app.MenuActiveItem === 'accounts'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'accounts'" class="marker"></span>
         <mat-icon>credit_score</mat-icon>
         <span *ngIf="!app.collapsedMenu">Accounts</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(497)"
-              (click)="navigation('/home/gateway/terminals', 'gateway', 'terminals')"
+      <button (click)="navigation('/home/gateway/terminals', 'gateway', 'terminals')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(497)"
               [class.active]="app.MenuActiveItem === 'terminals'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'terminals'" class="marker"></span>
         <mat-icon>engineering</mat-icon>
         <span *ngIf="!app.collapsedMenu">Terminals</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(498)"
-              (click)="navigation('/home/gateway/chargebacks', 'gateway', 'chargebacks')"
+      <button (click)="navigation('/home/gateway/chargebacks', 'gateway', 'chargebacks')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(498)"
               [class.active]="app.MenuActiveItem === 'chargebacks'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'chargebacks'" class="marker"></span>
         <mat-icon>reply_all</mat-icon>
         <span *ngIf="!app.collapsedMenu">Chargebacks</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(499)" (click)="navigation('/home/gateway/support', 'gateway', 'support')"
+      <button (click)="navigation('/home/gateway/support', 'gateway', 'support')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(499)"
               [class.active]="app.MenuActiveItem === 'support'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'support'" class="marker"></span>
@@ -117,7 +124,8 @@
     </div>
     <!--  endregion  -->
     <!-- region WFM  -->
-    <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(504) || app.Permissions.includes(505)" (click)="app.MenuActive = 'wfm'"
+    <button (click)="app.MenuActive = 'wfm'"
+            *ngIf="this.app.Login === 'root' || app.Permissions.includes(504) || app.Permissions.includes(505)"
             [class.active]="app.MenuActive === 'wfm'"
             color="accent"
             mat-flat-button>
@@ -126,15 +134,16 @@
     </button>
     <div [class]="app.MenuActive === 'wfm' ? 'show' : 'hidden'" class="side-menu-expandable"
          style="max-height: 360px; height: auto">
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(504)"
-              (click)="navigation('/home/wfm/configurator', 'wfm', 'configurator')"
+      <button (click)="navigation('/home/wfm/configurator', 'wfm', 'configurator')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(504)"
               [class.active]="app.MenuActiveItem === 'configurator'"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'configurator'" class="marker"></span>
         <mat-icon>build</mat-icon>
         <span *ngIf="!app.collapsedMenu">Configurator</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(505)" (click)="navigation('/home/wfm/viewer', 'wfm', 'viewer')"
+      <button (click)="navigation('/home/wfm/viewer', 'wfm', 'viewer')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(505)"
               [class.active]="app.MenuActiveItem === 'viewer'"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'viewer'" class="marker"></span>
@@ -144,13 +153,13 @@
     </div>
     <!--  endregion  -->
     <!-- region References  -->
-    <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(506) ||
+    <button (click)="app.MenuActive = 'references'" *ngIf="this.app.Login === 'root' || app.Permissions.includes(506) ||
     app.Permissions.includes(508) ||
     app.Permissions.includes(509) ||
     app.Permissions.includes(510) ||
     app.Permissions.includes(511) ||
     app.Permissions.includes(512) ||
-    app.Permissions.includes(513)" (click)="app.MenuActive = 'references'"
+    app.Permissions.includes(513)"
             [class.active]="app.MenuActive === 'references'"
             color="accent"
             mat-flat-button>
@@ -159,8 +168,8 @@
     </button>
     <div [class]="app.MenuActive === 'references'? 'show' : 'hidden'" class="side-menu-expandable"
          style="max-height: 360px; height: auto">
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(506)"
-              (click)="navigation('/home/references/courses', 'references', 'courses')"
+      <button (click)="navigation('/home/references/courses', 'references', 'courses')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(506)"
               [class.active]="app.MenuActiveItem === 'courses'"
               [disabled]="app.MenuActiveItem === 'courses'"
               mat-flat-button>
@@ -168,8 +177,8 @@
         <mat-icon>golf_course</mat-icon>
         <span *ngIf="!app.collapsedMenu">Courses</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(508)"
-              (click)="navigation('/home/references/processors', 'references', 'processors')"
+      <button (click)="navigation('/home/references/processors', 'references', 'processors')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(508)"
               [class.active]="app.MenuActiveItem === 'processors'"
               [disabled]="app.MenuActiveItem === 'processors'"
               mat-flat-button>
@@ -177,8 +186,8 @@
         <mat-icon>memory</mat-icon>
         <span *ngIf="!app.collapsedMenu">Processor</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(509)"
-              (click)="navigation('/home/references/fee-type', 'references', 'fee-type')"
+      <button (click)="navigation('/home/references/fee-type', 'references', 'fee-type')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(509)"
               [class.active]="app.MenuActiveItem === 'fee-type'"
               [disabled]="app.MenuActiveItem === 'fee-type'"
               mat-flat-button>
@@ -186,8 +195,8 @@
         <mat-icon>eco</mat-icon>
         <span *ngIf="!app.collapsedMenu">Fee Type</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(510)"
-              (click)="navigation('/home/references/channel-type', 'references', 'channel-type')"
+      <button (click)="navigation('/home/references/channel-type', 'references', 'channel-type')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(510)"
               [class.active]="app.MenuActiveItem === 'channel-type'"
               [disabled]="app.MenuActiveItem === 'channel-type'"
               mat-flat-button>
@@ -195,17 +204,17 @@
         <mat-icon>ondemand_video</mat-icon>
         <span *ngIf="!app.collapsedMenu">Channel Type</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(511)"
-              (click)="navigation('/home/references/gate-type', 'references', 'gate-type')"
+      <button (click)="navigation('/home/references/gate-type', 'references', 'gate-type')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(511)"
               [class.active]="app.MenuActiveItem === 'gate-type'"
               [disabled]="app.MenuActiveItem === 'gate-type'"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'gate-type'" class="marker"></span>
         <mat-icon>multiple_stop</mat-icon>
-        <span *ngIf="!app.collapsedMenu">Gate Type</span>
+        <span *ngIf="!app.collapsedMenu">Providers</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(512)"
-              (click)="navigation('/home/references/operation-type', 'references', 'operation-type')"
+      <button (click)="navigation('/home/references/operation-type', 'references', 'operation-type')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(512)"
               [class.active]="app.MenuActiveItem === 'operation-type'"
               [disabled]="app.MenuActiveItem === 'operation-type'"
               mat-flat-button>
@@ -213,8 +222,8 @@
         <mat-icon>developer_board</mat-icon>
         <span *ngIf="!app.collapsedMenu">Operation Type</span>
       </button>
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(513)"
-              (click)="navigation('/home/references/payment-system-type', 'references', 'payment-system-type')"
+      <button (click)="navigation('/home/references/payment-system-type', 'references', 'payment-system-type')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(513)"
               [class.active]="app.MenuActiveItem === 'payment-system-type'"
               [disabled]="app.MenuActiveItem === 'payment-system-type'"
               mat-flat-button>
@@ -225,7 +234,7 @@
     </div>
     <!--  endregion  -->
     <!-- region CRUD  -->
-    <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(514)" (click)="app.MenuActive = 'crud'"
+    <button (click)="app.MenuActive = 'crud'" *ngIf="this.app.Login === 'root' || app.Permissions.includes(514)"
             [class.active]="app.MenuActive === 'crud'"
             color="accent"
             mat-flat-button>
@@ -235,8 +244,8 @@
     <div [class]="app.MenuActive === 'crud'? 'show' : 'hidden'"
          class="side-menu-expandable"
          style="max-height: 360px; height: auto">
-      <button *ngIf="this.app.Login === 'root' || app.Permissions.includes(514)"
-              (click)="navigation('/home/crud/generic-editor', 'crud', 'generic-editor')"
+      <button (click)="navigation('/home/crud/generic-editor', 'crud', 'generic-editor')"
+              *ngIf="this.app.Login === 'root' || app.Permissions.includes(514)"
               [class.active]="app.MenuActiveItem === 'generic-editor'"
               [disabled]="app.MenuActiveItem === 'generic-editor'"
               mat-flat-button>
@@ -261,7 +270,7 @@
             <button (click)="app.changeTheme(app.AppMode === 'dark-theme'? 'light-theme' : 'dark-theme')"
                     class="popover-menu-item" mat-button>
               {{app.AppMode === 'dark-theme' ? 'Light mode' : 'Dark mode'}}
-              <mat-icon>{{app.AppMode === 'dark-theme' ? 'light_mode': 'dark_mode'}}</mat-icon>
+              <mat-icon>{{app.AppMode === 'dark-theme' ? 'light_mode' : 'dark_mode'}}</mat-icon>
             </button>
             <button (click)="ws.logOut()" class="popover-menu-item" mat-button>
               Log out

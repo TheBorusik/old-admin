@@ -170,8 +170,8 @@
       </div>
     </mat-tab>
     <mat-tab *ngIf="AccountTypes">
-      <ng-template matTabLabel
-                   *ngIf="app.Login === 'root' || app.Permissions.includes(357)">
+      <ng-template *ngIf="app.Login === 'root' || app.Permissions.includes(357)"
+                   matTabLabel>
         <mat-icon>add</mat-icon>
       </ng-template>
     </mat-tab>

@@ -177,7 +177,6 @@ export class RolesComponent implements OnInit, AfterViewInit {
       const dialog = this.app.dialogue('Permissions', 'create_new_folder', 'Add Permission To Role', 'Id ' + Role.RoleId, null, {
         edit: false,
         width: '40%',
-        height: '80%',
         Submit: 'Create'
       });
       dialog.componentInstance.Permissions = resolve;

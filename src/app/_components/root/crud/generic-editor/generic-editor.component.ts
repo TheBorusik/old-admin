@@ -61,8 +61,8 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
 
   updateConfigTable(): void {
     this.crud.updateConfigTable(this.crudModel, this.dataSource.data)
-      .then(models => {
-        this.app.say('primary', `Конфиг адаптера для ${this.crudModel.Name} обновлен`, 100, null, null, 'OK');
+      .then(() => {
+        this.app.say('primary', `Adapter config for ${this.crudModel.Name} updated`, 100, null, null, 'OK');
       })
       .catch(e => console.log(e));
   }
@@ -92,7 +92,7 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
   showDialog(action: string, model?: CrudModel): void {
     const dialogRef = this.dialog.open(AddUpdateDeleteDialogComponent, {
       width: '40%',
-      height: '80%',
+      panelClass: 'dialog',
       data: {
         action,
         crudModel: this.crudModel,
@@ -108,9 +108,9 @@ export class GenericEditorComponent implements OnInit, AfterViewInit {
   copyToClipboard(): void {
     const data = JSON.stringify(this.dataSource.data);
     navigator.clipboard.writeText(data).then(() => {
-      this.app.say('primary', `Скопировано ${this.dataSource.data.length} ${this.crudModel.Name} записей в буфер`, 100, null, null, 'OK');
+      this.app.say('primary', `Copied ${this.dataSource.data.length} ${this.crudModel.Name} records to clipboard`, 100, null, null, 'OK');
     }, (_) => {
-      this.app.say('warn', `Не удалось скопировать в буфер`, 100, null, null, 'OK');
+      this.app.say('warn', `Failed to copy to clipboard`, 100, null, null, 'OK');
     });
   }
 

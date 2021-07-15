@@ -84,7 +84,8 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
   showJsonEditor(name: any, title: string, subtitle?: string): void {
     const dialogRef = this.dialog.open(JsonEditorDialogComponent, {
       width: '40%',
-      height: '80%',
+      height: '60%',
+      panelClass: 'dialog',
       data: {
         readOnly: false,
         title,
@@ -102,7 +103,8 @@ export class AddUpdateDeleteDialogComponent implements OnInit {
   showFullJsonEditor(title: string, subtitle?: string): void {
     const dialogRef = this.dialog.open(JsonEditorDialogComponent, {
       width: '40%',
-      height: '80%',
+      height: '60%',
+      panelClass: 'dialog',
       data: {
         readOnly: this.getAction() === 'Delete',
         title,

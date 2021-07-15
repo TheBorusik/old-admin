@@ -133,7 +133,7 @@
         </div>
       </div>
     </mat-tab>
-    <mat-tab label="Sources" *ngIf="app.Login === 'root' || app.Permissions.includes(431)">
+    <mat-tab *ngIf="app.Login === 'root' || app.Permissions.includes(431)" label="Sources">
       <ng-template matTabLabel>
         Sources
       </ng-template>

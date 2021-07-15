@@ -1,156 +1,158 @@
-<div class="add-dialog">
-  <div class="edit-header">
-    <h1 mat-dialog-title style="margin: 0">{{data.crudModel.Name}}</h1>
+<div class="form">
+  <h2 class="form-title" mat-dialog-title style="margin: 0">
+    {{data.crudModel.Name}}
+    <span class="delimiter"></span>
     <button (click)="showFullJsonEditor(data.crudModel.Name,'FullViewEdit')"
             [disabled]="pending"
             mat-button
-            matTooltip="Full view edit{{data.crudModel?.Name}}"
+            matTooltip="Full view edit {{data.crudModel?.Name}}"
             matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon style="padding-right: 5px">visibility</mat-icon>
+      <mat-icon style="padding-right: 5px">filter_center_focus</mat-icon>
     </button>
-    <mat-divider style="grid-column: span 2"></mat-divider>
-  </div>
-  <div mat-dialog-content>
-    <div [ngClass]="{'property-list':true,'blocked':pending || data.action==='Delete' }" style="margin-top: 20px">
+  </h2>
+  <mat-divider style="grid-column: span 2"></mat-divider>
 
-      <mat-form-field *ngIf="data.action==='Delete' && data.crudModel.Identity" floatLabel="always">
-        <mat-label>{{data.crudModel.KeyName}}</mat-label>
-        <input [(ngModel)]="data.crudModelData[data.crudModel.KeyName]" matInput type="number">
-      </mat-form-field>
+  <div mat-dialog-content
+       [ngClass]="{'property-list':true,'blocked':pending || data.action==='Delete' }" style="margin-top: 20px">
 
-      <mat-form-field *ngIf="!data.crudModel.Identity" floatLabel="always">
-        <mat-label>{{data.crudModel.KeyName}}</mat-label>
-        <input [(ngModel)]="data.crudModelData[data.crudModel.KeyName]" matInput type="number">
-      </mat-form-field>
+    <mat-form-field *ngIf="data.action==='Delete' && data.crudModel.Identity" floatLabel="always">
+      <mat-label>{{data.crudModel.KeyName}}</mat-label>
+      <input [(ngModel)]="data.crudModelData[data.crudModel.KeyName]" matInput type="number">
+    </mat-form-field>
 
-      <ng-container *ngFor="let property of properties">
-        <ng-container [ngSwitch]="property.Type">
+    <mat-form-field *ngIf="!data.crudModel.Identity" floatLabel="always">
+      <mat-label>{{data.crudModel.KeyName}}</mat-label>
+      <input [(ngModel)]="data.crudModelData[data.crudModel.KeyName]" matInput type="number">
+    </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'int'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number">
-          </mat-form-field>
+    <ng-container *ngFor="let property of properties">
+      <ng-container [ngSwitch]="property.Type">
 
-          <mat-form-field *ngSwitchCase="'int?'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number">
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'int'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number">
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'long'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number">
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'int?'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number">
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'long?'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number">
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'long'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number">
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'decimal'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput step="0.01" type="number">
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'long?'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput type="number">
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'decimal?'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput step="0.01" type="number">
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'decimal'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput step="0.01" type="number">
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'double'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput step="0.01" type="number">
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'decimal?'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput step="0.01" type="number">
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'double?'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput step="0.01" type="number">
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'double'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput step="0.01" type="number">
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'string'" floatLabel="always"
-                          style="grid-column: span {{getColumnSpan(property.Name)}};">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput>
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'double?'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput step="0.01" type="number">
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'bool'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <mat-select (selectionChange)="onToggle(property.Name,$event.value)"
-                        [value]="data.crudModelData[property.Name]">
-              <mat-option [value]="true">true</mat-option>
-              <mat-option [value]="false">false</mat-option>
-            </mat-select>
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'string'" floatLabel="always"
+                        style="grid-column: span {{getColumnSpan(property.Name)}};">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput>
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'bool?'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <mat-select (selectionChange)="onToggle(property.Name,$event.value)"
-                        [(value)]="data.crudModelData[property.Name]">
-              <mat-option value="true">true</mat-option>
-              <mat-option value="false">false</mat-option>
-            </mat-select>
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'bool'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <mat-select (selectionChange)="onToggle(property.Name,$event.value)"
+                      [value]="data.crudModelData[property.Name]">
+            <mat-option [value]="true">true</mat-option>
+            <mat-option [value]="false">false</mat-option>
+          </mat-select>
+        </mat-form-field>
 
+        <mat-form-field *ngSwitchCase="'bool?'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <mat-select (selectionChange)="onToggle(property.Name,$event.value)"
+                      [(value)]="data.crudModelData[property.Name]">
+            <mat-option value="true">true</mat-option>
+            <mat-option value="false">false</mat-option>
+          </mat-select>
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'DateTime'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [matDatepicker]="picker" [value]="data.crudModelData[property.Name]" matInput>
-            <mat-datepicker-toggle [for]="picker" matSuffix></mat-datepicker-toggle>
-            <mat-datepicker #picker></mat-datepicker>
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'DateTime'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [matDatepicker]="picker" [value]="data.crudModelData[property.Name]" matInput>
+          <mat-datepicker-toggle [for]="picker" matSuffix></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
 
-          <mat-form-field *ngSwitchCase="'DateTime?'" floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [matDatepicker]="picker" [value]="data.crudModelData[property.Name]" matInput>
-            <mat-datepicker-toggle [for]="picker" matSuffix></mat-datepicker-toggle>
-            <mat-datepicker #picker></mat-datepicker>
-          </mat-form-field>
+        <mat-form-field *ngSwitchCase="'DateTime?'" floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [matDatepicker]="picker" [value]="data.crudModelData[property.Name]" matInput>
+          <mat-datepicker-toggle [for]="picker" matSuffix></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
 
-          <div *ngSwitchCase="'JObject'" style="grid-column: span 2;">
-            <button
-              (click)="showJsonEditor(property.Name, data.crudModel.Name,  property.Name)"
-              class="border-button" color="primary" mat-button
-              style="width: 100%;background: #424242">
-              {{property.Name}}
-              <mat-icon>settings_ethernet</mat-icon>
-            </button>
-          </div>
+        <div *ngSwitchCase="'JObject'" style="grid-column: span 2;">
+          <button (click)="showJsonEditor(property.Name, data.crudModel.Name,  property.Name)"
+                  class="border-button" color="primary" mat-button
+                  style="width: 100%;background: #424242">
+            <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+            {{property.Name}}
+            <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+          </button>
+        </div>
 
-          <div *ngSwitchCase="'JArray'" style="grid-column: span 2;">
-            <button
-              (click)="showJsonEditor(property.Name, data.crudModel.Name,  property.Name)"
-              class="border-button" color="primary" mat-button
-              style="width: 100%;background: #424242">
-              {{property.Name}}
-              <mat-icon>settings_ethernet</mat-icon>
-            </button>
-          </div>
+        <div *ngSwitchCase="'JArray'" style="grid-column: span 2;">
+          <button (click)="showJsonEditor(property.Name, data.crudModel.Name,  property.Name)"
+                  class="border-button" color="primary" mat-button
+                  style="width: 100%;background: #424242">
+            <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+            {{property.Name}}
+            <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+          </button>
+        </div>
 
-          <mat-form-field *ngSwitchDefault floatLabel="always">
-            <mat-label>{{property.Name}}</mat-label>
-            <input [(ngModel)]="data.crudModelData[property.Name]" matInput>
-          </mat-form-field>
-        </ng-container>
+        <mat-form-field *ngSwitchDefault floatLabel="always">
+          <mat-label>{{property.Name}}</mat-label>
+          <input [(ngModel)]="data.crudModelData[property.Name]" matInput>
+        </mat-form-field>
       </ng-container>
-    </div>
-
+    </ng-container>
   </div>
 
-  <div align="center" mat-dialog-actions>
+  <div class="form-action" mat-dialog-actions>
     <ng-container [ngSwitch]="data.action">
       <button (click)="deleteModel()" *ngSwitchCase="'Delete'"
               [color]="'warn'"
               [disabled]="pending"
-              mat-button>{{data.action.toLocaleUpperCase()}}
+              class="cancel-button" mat-button
+              style="margin-left: 0; width: 100%; border-color: #f44336">{{data.action.toLocaleUpperCase()}}
       </button>
       <button (click)="addModel()" *ngSwitchCase="'Add'"
-              [color]="'primary'"
+              [color]="'accent'"
               [disabled]="pending"
-              mat-button>{{data.action.toLocaleUpperCase()}}
+              class="cancel-button" mat-button
+              style="margin-left: 0; width: 100%; border-color: #1565c0">{{data.action.toLocaleUpperCase()}}
       </button>
       <button (click)="updateModel()" *ngSwitchCase="'Update'"
               [color]="'primary'"
               [disabled]="pending"
-              mat-button>{{data.action.toLocaleUpperCase()}}
+              class="cancel-button" mat-button
+              style="margin-left: 0; width: 100%;">{{data.action.toLocaleUpperCase()}}
       </button>
     </ng-container>
   </div>

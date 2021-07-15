@@ -112,7 +112,8 @@
               <ng-container matColumnDef="Action">
                 <th *matHeaderCellDef mat-header-cell></th>
                 <td *matCellDef="let element" mat-cell>
-                  <button *ngIf="app.Login === 'root' || app.Permissions.includes(29)" (click)="deleteAdapterHealth(element)" color="warn"
+                  <button (click)="deleteAdapterHealth(element)"
+                          *ngIf="app.Login === 'root' || app.Permissions.includes(29)" color="warn"
                           mat-icon-button
                           matTooltip="Delete"
                           matTooltipClass="full-content-tooltip warn-tooltip"
@@ -136,7 +137,7 @@
         </div>
       </div>
     </mat-tab>
-    <mat-tab label="Configuration" *ngIf="app.Login === 'root' || app.Permissions.includes(365)">
+    <mat-tab *ngIf="app.Login === 'root' || app.Permissions.includes(365)" label="Configuration">
       <div class="secondary-router">
         <div class="tab-action">
           <mat-form-field appearance="fill" class="field" color="accent">
@@ -292,7 +293,7 @@
                             mat-button>
                       <span class="name">
                         <mat-icon *ngIf="section.Locked" color="warn">lock</mat-icon>
-                        {{section.Name}}
+                        {{section.DisplayName ? section.DisplayName : section.Name}}
                       </span>
                       <mat-icon *ngIf="section === config.SelectedSection">play_arrow</mat-icon>
                     </button>
@@ -420,10 +421,11 @@
                         </mat-icon>
                       </button>
 
-                      <button (click)="config.SelectedSection.Locked = !config.SelectedSection.Locked"
-                              mat-icon-button
-                              matTooltip="{{config.SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"
-                              matTooltipClass="full-content-tooltip primary-tooltip">
+                      <button
+                        (click)="config.SelectedSection.Locked = !config.SelectedSection.Locked; saveSection(config.SelectedSection);"
+                        mat-icon-button
+                        matTooltip="{{config.SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
                         <mat-icon>{{config.SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>
                       </button>
 

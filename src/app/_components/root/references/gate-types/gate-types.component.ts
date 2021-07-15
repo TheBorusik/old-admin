@@ -39,7 +39,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
   }
 
   getGateType() {
-    this.message = 'Getting Gate Type...';
+    this.message = 'Getting Providers...';
     this.references.getGateType().then(resolve => {
       resolve.forEach(item => {
         if (item.Logo) {
@@ -85,30 +85,30 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateGateType(Gate: GateType) {
+  updateGateType(gate: GateType) {
     const dialog = this.app.dialogue('Gate', 'border_color',
-      'Edit ' + Gate.Name, null, null, {
+      'Edit ' + gate.Name, null, null, {
         width: '60%',
         edit: true,
         Submit: 'Save'
       });
     dialog.afterOpened().subscribe(() => {
-      dialog.componentInstance.GateType.get('FullName').setValue(Gate.FullName);
-      dialog.componentInstance.GateType.get('Description').setValue(Gate.Description);
-      dialog.componentInstance.GateType.get('Documentation').setValue(Gate.AdditionalData ? Gate.AdditionalData.Documentation : '');
-      dialog.componentInstance.GateType.get('AcquiringSystems').setValue(Gate.AcquiringSystems);
-      dialog.componentInstance.GateType.get('PayoutSystems').setValue(Gate.PayoutSystems);
-      dialog.componentInstance.GateType.get('TargetJurisdictions').setValue(Gate.TargetJurisdictions);
-      dialog.componentInstance.GateType.get('TargetIndustries').setValue(Gate.TargetIndustries);
-      dialog.componentInstance.GateType.get('ProhibitedJurisdictions').setValue(Gate.ProhibitedJurisdictions);
-      dialog.componentInstance.GateType.get('ProhibitedIndustries').setValue(Gate.ProhibitedIndustries);
-      dialog.componentInstance.GateType.get('AcquiringRatio').setValue(Gate.AcquiringRatio);
-      dialog.componentInstance.GateType.get('PayoutRatio').setValue(Gate.PayoutRatio);
-      dialog.componentInstance.ProviderPayouts = Gate.AdditionalData.Available.Payouts;
-      dialog.componentInstance.ProviderAcquiring = Gate.AdditionalData.Available.Acquiring;
-      dialog.componentInstance.file = Gate.Logo;
-      Gate.Files.forEach(file => {
-        if (Gate.Logo === file.StoreId) {
+      dialog.componentInstance.GateType.get('FullName').setValue(gate.FullName);
+      dialog.componentInstance.GateType.get('Description').setValue(gate.Description);
+      dialog.componentInstance.GateType.get('Documentation').setValue(gate.AdditionalData ? gate.AdditionalData.Documentation : '');
+      dialog.componentInstance.GateType.get('AcquiringSystems').setValue(gate.AcquiringSystems);
+      dialog.componentInstance.GateType.get('PayoutSystems').setValue(gate.PayoutSystems);
+      dialog.componentInstance.GateType.get('TargetJurisdictions').setValue(gate.TargetJurisdictions);
+      dialog.componentInstance.GateType.get('TargetIndustries').setValue(gate.TargetIndustries);
+      dialog.componentInstance.GateType.get('ProhibitedJurisdictions').setValue(gate.ProhibitedJurisdictions);
+      dialog.componentInstance.GateType.get('ProhibitedIndustries').setValue(gate.ProhibitedIndustries);
+      dialog.componentInstance.GateType.get('AcquiringRatio').setValue(gate.AcquiringRatio);
+      dialog.componentInstance.GateType.get('PayoutRatio').setValue(gate.PayoutRatio);
+      dialog.componentInstance.ProviderPayouts = gate.AdditionalData.Available.Payouts;
+      dialog.componentInstance.ProviderAcquiring = gate.AdditionalData.Available.Acquiring;
+      dialog.componentInstance.file = gate.Logo;
+      gate.Files.forEach(file => {
+        if (gate.Logo === file.StoreId) {
           dialog.componentInstance.file = file.FileLink;
         }
       });
@@ -130,8 +130,8 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
                 Description: 'Gate logo'
               };
               const updateGate = {
-                Id: Gate.Id,
-                Name: Gate.Name,
+                Id: gate.Id,
+                Name: gate.Name,
                 FullName: GateType.get('FullName').value,
                 Description: GateType.get('Description').value,
                 AcquiringSystems: GateType.get('AcquiringSystems').value,
@@ -157,28 +157,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
               updateGate.AdditionalData.Documentation = GateType.get('Documentation').value;
               updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
               updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
-              this.references.updateGateType(updateGate).then(result => {
-                if (result.Logo) {
-                  result.Files.forEach(file => {
-                    if (result.Logo === file.StoreId) {
-                      result.Logo = file.FileLink;
-                    }
-                  });
-                }
-                result.Context = JSON.stringify({
-                  ...result.AdditionalData, ...{
-                    TargetJurisdictions: result.TargetJurisdictions,
-                    TargetIndustries: result.TargetIndustries,
-                    ProhibitedJurisdictions: result.ProhibitedJurisdictions,
-                    ProhibitedIndustries: result.ProhibitedIndustries,
-                    AcquiringMps: result.AcquiringSystems,
-                    PayoutMps: result.PayoutSystems,
-                    AcquiringRatio: result.AcquiringRatio,
-                    PayoutRatio: result.PayoutRatio,
-                  }
-                }, null, 2);
-                Object.assign(Gate, result);
-              });
+              this.updateReference(gate, updateGate);
             }).catch(error => {
               this.app.say('warn', 'Error: ' + error.message,
                 100, null, null, 'OK');
@@ -186,8 +165,8 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
           });
         } else {
           const updateGate = {
-            Id: Gate.Id,
-            Name: Gate.Name,
+            Id: gate.Id,
+            Name: gate.Name,
             FullName: GateType.get('FullName').value,
             Description: GateType.get('Description').value,
             AcquiringSystems: GateType.get('AcquiringSystems').value,
@@ -216,37 +195,41 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
             updateGate.File = null;
             updateGate.Logo = null;
           } else {
-            Gate.Files.forEach(file => {
-              if (Gate.Logo === file.FileLink) {
+            gate.Files.forEach(file => {
+              if (gate.Logo === file.FileLink) {
                 updateGate.File = file;
                 updateGate.Logo = file.StoreId;
               }
             });
           }
-          this.references.updateGateType(updateGate).then(result => {
-            if (result.Logo) {
-              result.Files.forEach(file => {
-                if (result.Logo === file.StoreId) {
-                  result.Logo = file.FileLink;
-                }
-              });
-            }
-            result.Context = JSON.stringify({
-              ...result.AdditionalData, ...{
-                TargetJurisdictions: result.TargetJurisdictions,
-                TargetIndustries: result.TargetIndustries,
-                ProhibitedJurisdictions: result.ProhibitedJurisdictions,
-                ProhibitedIndustries: result.ProhibitedIndustries,
-                AcquiringMps: result.AcquiringSystems,
-                PayoutMps: result.PayoutSystems,
-                AcquiringRatio: result.AcquiringRatio,
-                PayoutRatio: result.PayoutRatio,
-              }
-            }, null, 2);
-            Object.assign(Gate, result);
-          });
+          this.updateReference(gate, updateGate);
         }
       }
+    });
+  }
+
+  updateReference(gate: GateType, updateGate: GateType) {
+    this.references.updateGateType(updateGate).then(result => {
+      if (result.Logo) {
+        result.Files.forEach(file => {
+          if (result.Logo === file.StoreId) {
+            result.Logo = file.FileLink;
+          }
+        });
+      }
+      result.Context = JSON.stringify({
+        ...result.AdditionalData, ...{
+          TargetJurisdictions: result.TargetJurisdictions,
+          TargetIndustries: result.TargetIndustries,
+          ProhibitedJurisdictions: result.ProhibitedJurisdictions,
+          ProhibitedIndustries: result.ProhibitedIndustries,
+          AcquiringMps: result.AcquiringSystems,
+          PayoutMps: result.PayoutSystems,
+          AcquiringRatio: result.AcquiringRatio,
+          PayoutRatio: result.PayoutRatio,
+        }
+      }, null, 2);
+      Object.assign(gate, result);
     });
   }
 

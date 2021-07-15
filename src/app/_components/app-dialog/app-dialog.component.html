@@ -1964,33 +1964,33 @@
       <div *ngFor="let payout of ProviderPayouts" class="field-container">
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Payment System</mat-label>
-          <input autocapitalize="off" matInput [(ngModel)]="payout.PaymentSystem" [ngModelOptions]="{standalone: true}">
+          <input [(ngModel)]="payout.PaymentSystem" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Currencies</mat-label>
-          <input autocapitalize="off" matInput [(ngModel)]="payout.Currencies" [ngModelOptions]="{standalone: true}">
+          <input [(ngModel)]="payout.Currencies" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Success Ratio</mat-label>
-          <input autocapitalize="off" type="number" matInput [(ngModel)]="payout.SuccessRatio"
-                 [ngModelOptions]="{standalone: true}">
+          <input [(ngModel)]="payout.SuccessRatio" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput
+                 type="number">
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Fee</mat-label>
-          <input autocapitalize="off" matInput [(ngModel)]="payout.Fee" [ngModelOptions]="{standalone: true}">
+          <input [(ngModel)]="payout.Fee" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
         </mat-form-field>
-        <button mat-icon-button style="align-self: center;" (click)="removeTableItem(ProviderPayouts, payout)"
-                color="warn">
+        <button (click)="removeTableItem(ProviderPayouts, payout)" color="warn" mat-icon-button
+                style="align-self: center;">
           <mat-icon>delete_forever</mat-icon>
         </button>
       </div>
-      <button mat-flat-button style="width: 100%" color="accent"
-              (click)="ProviderPayouts.push({
+      <button (click)="ProviderPayouts.push({
                 Id: ProviderPayouts.length + 1,
                 PaymentSystem: '',
                 Currencies:'',
                 Fee: '',
-                SuccessRatio: 0})">
+                SuccessRatio: 0})" color="accent" mat-flat-button
+              style="width: 100%">
         <mat-icon style="padding-right: 5px">addchart</mat-icon>
         Add Payout Available
       </button>
@@ -2000,34 +2000,34 @@
       <div *ngFor="let acquiring of ProviderAcquiring" class="field-container">
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Payment System</mat-label>
-          <input autocapitalize="off" matInput [(ngModel)]="acquiring.PaymentSystem"
-                 [ngModelOptions]="{standalone: true}">
+          <input [(ngModel)]="acquiring.PaymentSystem" [ngModelOptions]="{standalone: true}" autocapitalize="off"
+                 matInput>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Currencies</mat-label>
-          <input autocapitalize="off" matInput [(ngModel)]="acquiring.Currencies" [ngModelOptions]="{standalone: true}">
+          <input [(ngModel)]="acquiring.Currencies" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Success Ratio</mat-label>
-          <input autocapitalize="off" type="number" matInput [(ngModel)]="acquiring.SuccessRatio"
-                 [ngModelOptions]="{standalone: true}">
+          <input [(ngModel)]="acquiring.SuccessRatio" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput
+                 type="number">
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Fee</mat-label>
-          <input autocapitalize="off" matInput [(ngModel)]="acquiring.Fee" [ngModelOptions]="{standalone: true}">
+          <input [(ngModel)]="acquiring.Fee" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
         </mat-form-field>
-        <button mat-icon-button style="align-self: center;" (click)="removeTableItem(ProviderAcquiring, acquiring)"
-                color="warn">
+        <button (click)="removeTableItem(ProviderAcquiring, acquiring)" color="warn" mat-icon-button
+                style="align-self: center;">
           <mat-icon>delete_forever</mat-icon>
         </button>
       </div>
-      <button mat-flat-button style="width: 100%" color="accent"
-              (click)="ProviderAcquiring.push({
+      <button (click)="ProviderAcquiring.push({
                 Id: ProviderAcquiring.length + 1,
                 PaymentSystem: '',
                 Currencies:'',
                 Fee: '',
-                SuccessRatio: 0})">
+                SuccessRatio: 0})" color="accent" mat-flat-button
+              style="width: 100%">
         <mat-icon style="padding-right: 5px">addchart</mat-icon>
         Add Acquiring Available
       </button>
@@ -2259,7 +2259,8 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Inherited</mat-label>
-    <mat-select (selectionChange)="Section.get('Name').setValue(Section.get('Inherited').value)"
+    <mat-select (selectionChange)="Section.get('Name').setValue(Section.get('Inherited').value);
+    Section.get('DisplayName').setValue(Section.get('Inherited').value? Section.get('Inherited').value + '_' + additional['AdapterType'] : '')"
                 formControlName="Inherited">
       <mat-option [value]="null">NO INHERITED</mat-option>
       <mat-option *ngFor="let base of baseSection" [value]="base.SectionId">{{base.SectionId}}</mat-option>
@@ -2281,6 +2282,22 @@
       {{Section.get('Name').errors['invalid']}}
     </mat-error>
   </mat-form-field>
+  <mat-form-field (click)="validation()" appearance="standard" class="field"
+                  color="accent">
+    <mat-label>Display Name</mat-label>
+    <input (keyup)="validation()"
+           (paste)="validation()"
+           autocapitalize="off"
+           autocomplete="DisplayName"
+           formControlName="DisplayName"
+           matInput>
+    <mat-error *ngIf="Section.get('DisplayName').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="Section.get('DisplayName').hasError('invalid')">
+      {{Section.get('DisplayName').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
@@ -2290,7 +2307,7 @@
   </div>
 </form>
 
-<div *ngIf="type === 'Permissions'" class="form" style="margin: 0 10px">
+<div *ngIf="type === 'Permissions'" class="form" style="height: calc(100% - 40px);">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
@@ -2370,7 +2387,7 @@
               style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
           {{item.RoleId}} - {{item.Name}}
         </span>
-        <button mat-icon-button (click)="addRole(null, item)" color="accent">
+        <button (click)="addRole(null, item)" color="accent" mat-icon-button>
           <mat-icon>double_arrow</mat-icon>
         </button>
       </div>
@@ -2384,7 +2401,7 @@
       cdkDropList
       class="list">
       <div *ngFor="let item of ActiveRoles" cdkDrag class="box" id="ActiveRole_{{item.RoleId}}">
-        <button mat-icon-button (click)="removeRole(null, item)" color="warn">
+        <button (click)="removeRole(null, item)" color="warn" mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
         </button>
         <span matTooltip="{{item.Description}}"
@@ -2396,7 +2413,7 @@
     </div>
   </div>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
-    <button class="cancel-button" (click)="Submit = false;" [mat-dialog-close]="true" mat-button
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>
 </div>
@@ -2421,7 +2438,7 @@
               style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
           {{item.PermissionId}} - {{item.Name}}
         </span>
-        <button mat-icon-button (click)="addPermission(null, item)" color="accent">
+        <button (click)="addPermission(null, item)" color="accent" mat-icon-button>
           <mat-icon>double_arrow</mat-icon>
         </button>
       </div>
@@ -2435,7 +2452,7 @@
       cdkDropList
       class="list">
       <div *ngFor="let item of ActivePermissions" cdkDrag class="box" id="ActivePermission_{{item.PermissionId}}">
-        <button mat-icon-button (click)="removePermission(null, item)" color="warn">
+        <button (click)="removePermission(null, item)" color="warn" mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
         </button>
         <span matTooltip="{{item.Description}}"
@@ -2447,7 +2464,7 @@
     </div>
   </div>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
-    <button class="cancel-button" (click)="Submit = false;" [mat-dialog-close]="true" mat-button
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>
 </div>
@@ -2466,8 +2483,8 @@
            [style]="!item['Enabled']? 'opacity: 0.3' : ''" cdkDrag
            class="box"
            id="Terminal_{{item.Id}}">
-        <span>{{item.Id}} - {{item.Gate}}_{{item.Currency}}</span>
-        <button [disabled]="!item['Enabled']" mat-icon-button (click)="addTerminal(null, item)" color="accent">
+        <span>{{item.Id}} - {{item.Name}}</span>
+        <button (click)="addTerminal(null, item)" [disabled]="!item['Enabled']" color="accent" mat-icon-button>
           <mat-icon>double_arrow</mat-icon>
         </button>
       </div>
@@ -2487,7 +2504,7 @@
           </mat-option>
         </mat-select>
       </mat-form-field>
-      <button [disabled]="!NewGateAccess" color="accent" style="width: 100%" mat-flat-button (click)="addGateAccess()">
+      <button (click)="addGateAccess()" [disabled]="!NewGateAccess" color="accent" mat-flat-button style="width: 100%">
         <mat-icon style="padding-right: 5px">assistant_direction</mat-icon>
         New Provider Access
       </button>
@@ -2504,7 +2521,7 @@
            class="box"
            id="Access_{{item.Id}}"
            matTooltipPosition="after">
-        <button mat-icon-button (click)="removeTerminal(null, item)" color="warn">
+        <button (click)="removeTerminal(null, item)" color="warn" mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
         </button>
         <span matTooltip="{{item.Id}} - {{item.Name}}"
@@ -2557,17 +2574,17 @@
                 </mat-option>
               </mat-select>
             </mat-form-field>
-<!--            <button *ngIf="!item.FraudSettingId" color="accent" mat-icon-button (click)="addFraudSetting()"-->
-<!--                    style="margin: 3px">-->
-<!--              <mat-icon>add</mat-icon>-->
-<!--            </button>-->
+            <!--            <button *ngIf="!item.FraudSettingId" color="accent" mat-icon-button (click)="addFraudSetting()"-->
+            <!--                    style="margin: 3px">-->
+            <!--              <mat-icon>add</mat-icon>-->
+            <!--            </button>-->
           </form>
         </div>
       </div>
     </div>
   </div>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
-    <button class="cancel-button" (click)="Submit = false;" [mat-dialog-close]="true" mat-button
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button
             style="flex: 1; margin: 0">{{additional['Submit']}}</button>
   </div>
 </div>

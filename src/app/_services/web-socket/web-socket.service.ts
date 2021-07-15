@@ -19,14 +19,14 @@ export enum MessageTypes {
   Error = 'Error',
   Ping = 'Ping',
   Pong = 'Pong',
-  ChangePassword = 'ChangePassword',
+  // ChangePassword = 'ChangePassword',
   RequireConfirm = 'RequireConfirm',
   ConfirmOperation = 'ConfirmOperation',
   CancelConfirmOperation = 'CancelConfirmOperation',
   RenewConfirmationCode = 'RenewConfirmationCode',
   Subscribe = 'Subscribe',
-  Unsubscribe = 'Unsubscribe',
-  UnsubscribeAll = 'UnsubscribeAll',
+  // Unsubscribe = 'Unsubscribe',
+  // UnsubscribeAll = 'UnsubscribeAll',
   GetPermissions = 'GetAllPermissions'
 }
 
@@ -99,8 +99,6 @@ export class WebSocketService {
     });
     this.webChecked();
   }
-
-
 
   SendCommand = (type, payload, noLoader?: boolean): Promise<any> => this.Command(type, type, payload, noLoader);
 
@@ -277,30 +275,8 @@ export class WebSocketService {
       const auth = this.messages.subscribe(data => {
         if (data.CorrelationId === authMessage.CorrelationId) {
           if (data.Type === MessageTypes.AuthResult) {
-            this.app.setSession('MessageCount_' + this.app.DeviceId, JSON.stringify({
-              MessageKeyCount: 0
-            }));
-            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
-              this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
-            });
-            this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
-              this.app.Login = login;
-              this.app.TokenId = data.Payload.TokenId;
-              this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-              this.app.setSession('Admin_' + this.app.DeviceId, JSON.stringify({
-                Login: login,
-                TokenId: data.Payload.TokenId,
-                HOTP: this.app.HOTPKey
-              }));
-              // this.app.setStorage('Token', data.Payload.TokenId);
-              document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
-              this.getPermissions();
-              this.eventSubscribe();
-              setTimeout(() => {
-                this.app.Authorized = true;
-                this.app.navigate('/home');
-              }, 100);
-            });
+            this.app.Login = login;
+            this.setSessionData(data);
           } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
             this.app.Authorized = true;
             if (this.router.url === '/') {
@@ -337,31 +313,7 @@ export class WebSocketService {
           const reAuth = this.messages.subscribe(data => {
             if (data.CorrelationId === reAuthMessage.CorrelationId) {
               if (data.Type === MessageTypes.ReAuthResult) {
-                this.app.setSession('MessageCount_' + this.app.DeviceId, JSON.stringify({
-                  MessageKeyCount: 0
-                }));
-                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
-                  this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
-                });
-                this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
-                  this.app.TokenId = data.Payload.TokenId;
-                  this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
-                  this.app.setSession('Admin_' + this.app.DeviceId, JSON.stringify({
-                    Login: this.app.Login,
-                    TokenId: data.Payload.TokenId,
-                    HOTP: this.app.HOTPKey
-                  }));
-                  // this.app.setStorage('Token', data.Payload.TokenId);
-                  document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
-                  this.getPermissions();
-                  this.eventSubscribe();
-                  this.app.Authorized = true;
-                  if (this.router.url === '/') {
-                    this.app.navigate('/home');
-                  } else {
-                    this.app.navigate(this.router.url);
-                  }
-                });
+                this.setSessionData(data);
               } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
                 this.app.Authorized = true;
                 if (this.router.url === '/') {
@@ -377,6 +329,33 @@ export class WebSocketService {
         });
       }
     }, 100);
+  }
+
+  setSessionData(data) {
+    this.app.setSession('MessageCount_' + this.app.DeviceId, JSON.stringify({
+      MessageKeyCount: 0
+    }));
+    this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.EncryptedKey)).then(decrypt => {
+      this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
+    });
+    this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+      this.app.TokenId = data.Payload.TokenId;
+      this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
+      this.app.setSession('Admin_' + this.app.DeviceId, JSON.stringify({
+        Login: this.app.Login,
+        TokenId: data.Payload.TokenId,
+        HOTP: this.app.HOTPKey
+      }));
+      document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
+      this.getPermissions();
+      this.eventSubscribe();
+      this.app.Authorized = true;
+      if (this.router.url === '/') {
+        this.app.navigate('/home');
+      } else {
+        this.app.navigate(this.router.url);
+      }
+    });
   }
 
   logOut() {
@@ -506,25 +485,25 @@ export class WebSocketService {
     this.sendMessage(eventMessage, true);
   }
 
-  eventUnsubscribe(EventMask?: [string]) {
-    const eventMessage = {} as Payload;
-    eventMessage.CorrelationId = 'EventsUnsubscribe_' + ((Math.random() * (999)).toString());
-    eventMessage.TimeStamp = new Date().toJSON();
-    eventMessage.Type = MessageTypes.Unsubscribe;
-    eventMessage.Payload = {
-      EventMask: EventMask ? EventMask : ['.*']
-    };
-    this.sendMessage(eventMessage, true);
-  }
-
-  eventUnsubscribeAll() {
-    const eventMessage = {} as Payload;
-    eventMessage.CorrelationId = 'EventsUnsubscribeAll_' + ((Math.random() * (999)).toString());
-    eventMessage.TimeStamp = new Date().toJSON();
-    eventMessage.Type = MessageTypes.Unsubscribe;
-    eventMessage.Payload = {};
-    this.sendMessage(eventMessage, true);
-  }
+  // eventUnsubscribe(EventMask?: [string]) {
+  //   const eventMessage = {} as Payload;
+  //   eventMessage.CorrelationId = 'EventsUnsubscribe_' + ((Math.random() * (999)).toString());
+  //   eventMessage.TimeStamp = new Date().toJSON();
+  //   eventMessage.Type = MessageTypes.Unsubscribe;
+  //   eventMessage.Payload = {
+  //     EventMask: EventMask ? EventMask : ['.*']
+  //   };
+  //   this.sendMessage(eventMessage, true);
+  // }
+  //
+  // eventUnsubscribeAll() {
+  //   const eventMessage = {} as Payload;
+  //   eventMessage.CorrelationId = 'EventsUnsubscribeAll_' + ((Math.random() * (999)).toString());
+  //   eventMessage.TimeStamp = new Date().toJSON();
+  //   eventMessage.Type = MessageTypes.Unsubscribe;
+  //   eventMessage.Payload = {};
+  //   this.sendMessage(eventMessage, true);
+  // }
 
   // endregion
 

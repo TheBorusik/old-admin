@@ -61,8 +61,8 @@
             </th>
             <td *matCellDef="let element" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(element) : null"
-                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(wfmDataSource, element)"
                             [checked]="selection.isSelected(element)"
                             [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']">
@@ -279,8 +279,8 @@
             </th>
             <td *matCellDef="let row" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(row) : null"
-                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(commandDataSource, row)"
                             [checked]="selection.isSelected(row)">
               </mat-checkbox>
@@ -496,8 +496,8 @@
             </th>
             <td *matCellDef="let row" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(row) : null"
-                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(eventDataSource, row)"
                             [checked]="selection.isSelected(row)">
               </mat-checkbox>
@@ -714,8 +714,8 @@
             </th>
             <td *matCellDef="let row" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(row) : null"
-                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(resultDataSource, row)"
                             [checked]="selection.isSelected(row)">
               </mat-checkbox>
@@ -932,8 +932,8 @@
             </th>
             <td *matCellDef="let row" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(row) : null"
-                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.Login === 'root' || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(otherDataSource, row)"
                             [checked]="selection.isSelected(row)">
               </mat-checkbox>

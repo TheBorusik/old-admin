@@ -134,10 +134,10 @@
         <td *matCellDef="let merchant" [attr.colspan]="displayedColumns.length" mat-cell>
           <div [@detailExpand]="merchant === expandedMerchant ? 'expanded' : 'collapsed'"
                class="element-detail">
-            <mat-accordion class="accordion" *ngIf="merchant === expandedMerchant">
+            <mat-accordion *ngIf="merchant === expandedMerchant" class="accordion">
               <!-- region tickets -->
-              <mat-expansion-panel #tickets [expanded]="false" [class.collapsed]="!tickets.expanded"
-                                   (afterCollapse)="expandedMerchant.expandedTicket = null;">
+              <mat-expansion-panel #tickets (afterCollapse)="expandedMerchant.expandedTicket = null;" [class.collapsed]="!tickets.expanded"
+                                   [expanded]="false">
                 <mat-expansion-panel-header>
                   <mat-panel-title>
                     <mat-icon [color]="expandedMerchant.UnreadMessage > 0? 'warn' : null"
@@ -390,14 +390,14 @@
                     mat-row></tr>
                   <tr *matRowDef="let ticket; columns: ['expandedDetail']"
                       [class.expand-element]="ticket === expandedMerchant.expandedTicket"
-                      style="height: 0" class="detail-row" mat-row></tr>
+                      class="detail-row" mat-row style="height: 0"></tr>
                 </table>
                 <h3 *ngIf="tickets.expanded && merchant['TicketSource'].data.length <=0">No Tickets</h3>
               </mat-expansion-panel>
               <!-- endregion -->
               <!-- region websites -->
-              <mat-expansion-panel #websites [expanded]="false" [class.collapsed]="!websites.expanded"
-                                   (afterCollapse)="expandedMerchant.expandedWebsite = null; expandedMerchant.expandedSetting = null;">
+              <mat-expansion-panel #websites (afterCollapse)="expandedMerchant.expandedWebsite = null; expandedMerchant.expandedSetting = null;" [class.collapsed]="!websites.expanded"
+                                   [expanded]="false">
                 <mat-expansion-panel-header>
                   <mat-panel-title>
                     <mat-icon
@@ -680,8 +680,8 @@
                               mat-row></tr>
                           <tr *matRowDef="let setting; columns: ['expandedDetail']"
                               [class.expand-element]="setting === expandedMerchant.expandedSetting"
-                              [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'" style="height: 0"
-                              class="detail-row" mat-row></tr>
+                              [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'" class="detail-row"
+                              mat-row style="height: 0"></tr>
                         </table>
                         <h3 *ngIf="expandedMerchant.expandedWebsite && website['SettingSource'].data.length <=0">No
                           Settings</h3>
@@ -699,14 +699,14 @@
                     mat-row></tr>
                   <tr *matRowDef="let website; columns: ['expandedDetail']"
                       [class.expand-element]="website === expandedMerchant.expandedWebsite"
-                      [style]="!website['Enabled']? 'opacity: 0.5':'opacity: 1'" style="height: 0"
-                      class="detail-row" mat-row></tr>
+                      [style]="!website['Enabled']? 'opacity: 0.5':'opacity: 1'" class="detail-row"
+                      mat-row style="height: 0"></tr>
                 </table>
                 <h3 *ngIf="websites.expanded && merchant['WebsiteSource'].data.length <=0">No Websites</h3>
               </mat-expansion-panel>
               <!-- endregion -->
               <!-- region operators-->
-              <mat-expansion-panel #operators [expanded]="false" [class.collapsed]="!operators.expanded">
+              <mat-expansion-panel #operators [class.collapsed]="!operators.expanded" [expanded]="false">
                 <mat-expansion-panel-header>
                   <mat-panel-title>
                     <mat-icon
@@ -821,11 +821,11 @@
           *matRowDef="let merchant; columns: displayedColumns;"
           [class.expand-element]="merchant === expandedMerchant"
           [style]="!merchant['Enabled']? 'opacity: 0.5':'opacity: 1'"
-          class="element" mat-row id="{{merchant['Id']}}"></tr>
+          class="element" id="{{merchant['Id']}}" mat-row></tr>
       <tr *matRowDef="let merchant; columns: ['expandedDetail']"
           [class.expand-element]="merchant === expandedMerchant"
-          [style]="!merchant['Enabled']? 'opacity: 0.5':'opacity: 1'" style="height: 0"
-          class="detail-row" mat-row></tr>
+          [style]="!merchant['Enabled']? 'opacity: 0.5':'opacity: 1'" class="detail-row"
+          mat-row style="height: 0"></tr>
     </table>
     <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                    [showFirstLastButtons]="true"

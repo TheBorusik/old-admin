@@ -55,7 +55,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   dataSource = new MatTableDataSource<Merchant>();
   expandedMerchant: Merchant | null;
 
-  autoScroll: boolean
+  autoScroll: boolean;
 
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
@@ -289,7 +289,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
                 'Terminal Access', 'Merchant ID: ' + Merchant.Id, null, {
                   edit: false,
                   width: '60%',
-                  height: '80%',
                   disableClose: false,
                   Submit: 'Confirm',
                   MerchantId: Merchant.Id
@@ -368,7 +367,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           'Roles', 'Merchant ID: ' + auth.MercId + ' Auth ID: ' + auth.AuthId, null, {
             edit: false,
             width: '60%',
-            height: '80%',
             disableClose: false,
             Submit: 'Confirm',
             AuthId: auth.AuthId,
@@ -426,7 +424,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           'Permissions', 'Merchant ID: ' + auth.MercId + ' Auth ID: ' + auth.AuthId, null, {
             edit: false,
             width: '60%',
-            height: '80%',
             disableClose: false,
             Submit: 'Confirm',
             AuthId: auth.AuthId,
@@ -949,7 +946,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.autoScroll && merchant) {
       setTimeout(() => {
         this.app.scrollTo(document.getElementById(merchant.Id.toString()), 'element', true);
-      }, 300)
+      }, 300);
     }
   }
 

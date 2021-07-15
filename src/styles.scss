@@ -284,6 +284,10 @@ $BroAdmin-dark: mat.define-dark-theme((
           width: 30px;
           font-size: 30px;
         }
+
+        button {
+          @include Button(unset, auto, $text, unset, 0);
+        }
       }
 
       .form-action {

@@ -30,7 +30,7 @@ export class RootComponent implements OnDestroy {
         this.drawer.open().then();
         clearInterval(interval);
       }
-    }, 100)
+    }, 100);
   }
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {

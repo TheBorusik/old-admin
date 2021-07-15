@@ -315,7 +315,10 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   createSection(AdapterConfiguration: AdapterConfiguration) {
     const dialog = this.app.dialogue('Section', 'add_circle',
       'Add Section',
-      null, null, {Submit: 'Create'});
+      null, null, {
+        AdapterType: AdapterConfiguration.AdapterType,
+        Submit: 'Create'
+      });
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.baseSection = this.baseSections;
     });
@@ -331,6 +334,8 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
         const NewSection = {
           ConfigurationId: AdapterConfiguration.ConfigurationId,
           Name: dialog.componentInstance.Section.get('Name').value,
+          DisplayName: dialog.componentInstance.Section.get('DisplayName').value ?
+            dialog.componentInstance.Section.get('DisplayName').value : null,
           Inherited: Inherited ? Inherited : null,
           JsonData: JsonData,
         } as Section;
@@ -352,6 +357,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       JsonData: null,
       Locked: Section.Locked,
       Name: Section.Name,
+      DisplayName: Section.DisplayName,
       LastModifyTimeStamp: Section.ModifyTimeStamp
     } as Section;
     this.app.prettyJson(Section.JsonData).then(() => {
@@ -385,6 +391,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       JsonData: null,
       Locked: Section.Locked,
       Name: Section.Name,
+      DisplayName: Section.DisplayName,
       LastModifyTimeStamp: Section.ModifyTimeStamp
     } as Section;
     this.updateSection(Section, UpdateSection);
@@ -400,10 +407,10 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  autoUpdateSection() {
-    this.AutoUpdateSection = !this.AutoUpdateSection;
-    this.app.setStorage('AutoUpdateSection', this.AutoUpdateSection);
-  }
+  // autoUpdateSection() {
+  //   this.AutoUpdateSection = !this.AutoUpdateSection;
+  //   this.app.setStorage('AutoUpdateSection', this.AutoUpdateSection);
+  // }
 
   deleteSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
     const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',

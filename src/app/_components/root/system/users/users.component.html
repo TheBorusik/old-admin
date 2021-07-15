@@ -100,8 +100,8 @@
               style="width: 100%; margin-right: 10px">
               <mat-icon>settings_ethernet</mat-icon>
             </button>
-            <button (click)="updateUser(element)" [disabled]="!element['Enabled']"
-                    *ngIf="app.Login === 'root' || app.Permissions.includes(465)"
+            <button (click)="updateUser(element)" *ngIf="app.Login === 'root' || app.Permissions.includes(465)"
+                    [disabled]="!element['Enabled']"
                     color="primary"
                     mat-icon-button
                     matTooltip="Edit"

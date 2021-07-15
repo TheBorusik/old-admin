@@ -58,6 +58,7 @@ export interface Section {
   SectionId: string;
   ConfigurationId?: string;
   Name: string;
+  DisplayName?: string;
   Inherited: string;
   BuildTable: string;
   BuildRules: string;

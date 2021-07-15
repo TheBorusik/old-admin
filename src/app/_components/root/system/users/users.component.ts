@@ -202,7 +202,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
           'Roles', ' Auth ID: ' + operator.AuthId, null, {
             edit: false,
             width: '60%',
-            height: '80%',
             disableClose: false,
             Submit: 'Confirm',
             AuthId: operator.AuthId
@@ -259,7 +258,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
           'Permissions', ' Auth ID: ' + operator.AuthId, null, {
             edit: false,
             width: '60%',
-            height: '80%',
             disableClose: false,
             Submit: 'Confirm',
             AuthId: operator.AuthId

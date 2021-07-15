@@ -368,6 +368,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'Section': {
         this.Section = this.formBuilder.group({
           Name: ['', Validators.required],
+          DisplayName: [''],
           Inherited: ['']
         });
         break;
