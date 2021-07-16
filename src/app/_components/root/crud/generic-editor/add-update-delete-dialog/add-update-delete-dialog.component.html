@@ -12,8 +12,8 @@
   </h2>
   <mat-divider style="grid-column: span 2"></mat-divider>
 
-  <div mat-dialog-content
-       [ngClass]="{'property-list':true,'blocked':pending || data.action==='Delete' }" style="margin-top: 20px">
+  <div [ngClass]="{'property-list':true,'blocked':pending || data.action==='Delete' }"
+       mat-dialog-content style="margin-top: 20px">
 
     <mat-form-field *ngIf="data.action==='Delete' && data.crudModel.Identity" floatLabel="always">
       <mat-label>{{data.crudModel.KeyName}}</mat-label>

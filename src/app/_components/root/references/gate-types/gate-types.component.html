@@ -78,7 +78,8 @@
           <td *matCellDef="let element" mat-cell>
             <div style="width: 100%; display: flex">
               <button (click)="link.click()"
-                      *ngIf="element['AdditionalData'] && element['AdditionalData']['Documentation']" class="border-button"
+                      *ngIf="element['AdditionalData'] && element['AdditionalData']['Documentation']"
+                      class="border-button"
                       mat-button
                       matTooltip="{{element['AdditionalData']['Documentation']}}"
                       matTooltipClass="full-content-tooltip primary-tooltip"

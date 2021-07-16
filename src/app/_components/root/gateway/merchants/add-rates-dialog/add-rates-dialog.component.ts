@@ -4,6 +4,8 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {AppService} from '../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../_services/crud/crud.service';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/core';
 
 interface AddRatesDialogData {
   MercId: number;
@@ -96,6 +98,13 @@ export class AddRatesDialogComponent implements OnInit {
       };
 
     }).finally(() => this.pending = false);
+  }
+
+  toggleAllSelection(control: MatSelect, select: boolean) {
+    control.options.forEach((item: MatOption) => select ? item.deselect() : item.select());
+    if (!select) {
+      control.close();
+    }
   }
 
   onChipRemove(value: any, control: string) {

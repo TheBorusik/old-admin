@@ -113,7 +113,7 @@
                 <th *matHeaderCellDef mat-header-cell></th>
                 <td *matCellDef="let element" mat-cell>
                   <button (click)="deleteAdapterHealth(element)"
-                          *ngIf="app.Login === 'root' || app.Permissions.includes(29)" color="warn"
+                          *ngIf="app.AuthId === 1 || app.Permissions.includes(29)" color="warn"
                           mat-icon-button
                           matTooltip="Delete"
                           matTooltipClass="full-content-tooltip warn-tooltip"
@@ -137,7 +137,7 @@
         </div>
       </div>
     </mat-tab>
-    <mat-tab *ngIf="app.Login === 'root' || app.Permissions.includes(365)" label="Configuration">
+    <mat-tab *ngIf="app.AuthId === 1 || app.Permissions.includes(365)" label="Configuration">
       <div class="secondary-router">
         <div class="tab-action">
           <mat-form-field appearance="fill" class="field" color="accent">

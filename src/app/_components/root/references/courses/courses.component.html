@@ -35,7 +35,7 @@
         </button>
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
         <button (click)="addOrUpdateCourse()"
-                *ngIf="app.Login === 'root' || app.Permissions.includes(428)"
+                *ngIf="app.AuthId === 1 || app.Permissions.includes(428)"
                 mat-button
                 matTooltip="Add New Course"
                 matTooltipClass="full-content-tooltip primary-tooltip">
@@ -97,7 +97,7 @@
               <th *matHeaderCellDef mat-header-cell style="width: 120px;"></th>
               <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
                 <button (click)="addOrUpdateCourse(element, true)"
-                        *ngIf="app.Login === 'root' || app.Permissions.includes(429)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(429)"
                         color="primary"
                         mat-icon-button
                         matTooltip="Edit"
@@ -106,7 +106,7 @@
                 </button>
                 <section>
                   <mat-slide-toggle (toggleChange)="changeActivity(element)"
-                                    *ngIf="app.Login === 'root' || app.Permissions.includes(435)"
+                                    *ngIf="app.AuthId === 1 || app.Permissions.includes(435)"
                                     [(ngModel)]="element['Enabled']"
                                     [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
                                     color="accent"
@@ -114,7 +114,7 @@
                   </mat-slide-toggle>
                 </section>
                 <button (click)="deleteCourse(element['Id'])"
-                        *ngIf="app.Login === 'root' || app.Permissions.includes(430)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(430)"
                         color="warn"
                         mat-icon-button
                         matTooltip="Delete"
@@ -133,7 +133,7 @@
         </div>
       </div>
     </mat-tab>
-    <mat-tab *ngIf="app.Login === 'root' || app.Permissions.includes(431)" label="Sources">
+    <mat-tab *ngIf="app.AuthId === 1 || app.Permissions.includes(431)" label="Sources">
       <ng-template matTabLabel>
         Sources
       </ng-template>
@@ -158,7 +158,7 @@
       </div>
       <div class="expand-action-buttons">
         <button (click)="getReferences()"
-                *ngIf="app.Login === 'root' || app.Permissions.includes(432)"
+                *ngIf="app.AuthId === 1 || app.Permissions.includes(432)"
                 [disabled]="message === 'Getting Sources...'"
                 mat-button
                 matTooltip="Get Sources"
@@ -167,7 +167,7 @@
         </button>
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
         <button (click)="addReference()"
-                *ngIf="app.Login === 'root' || app.Permissions.includes(432)"
+                *ngIf="app.AuthId === 1 || app.Permissions.includes(432)"
                 mat-button
                 matTooltip="Add New Source"
                 matTooltipClass="full-content-tooltip primary-tooltip">
@@ -209,7 +209,7 @@
                 <span class="delimiter"></span>
                 <section>
                   <mat-slide-toggle (toggleChange)="changeRefActivity(element)"
-                                    *ngIf="app.Login === 'root' || app.Permissions.includes(436)"
+                                    *ngIf="app.AuthId === 1 || app.Permissions.includes(436)"
                                     [(ngModel)]="element['Enabled']"
                                     [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
                                     color="accent"
@@ -217,7 +217,7 @@
                   </mat-slide-toggle>
                 </section>
                 <button (click)="deleteReference(element['Id'])"
-                        *ngIf="app.Login === 'root' || app.Permissions.includes(434)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(434)"
                         color="warn"
                         mat-icon-button
                         matTooltip="Delete"

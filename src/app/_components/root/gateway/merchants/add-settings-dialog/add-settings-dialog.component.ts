@@ -3,6 +3,8 @@ import {AdminAreaService} from '../../../../../_services/admin-area/admin-area.s
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {AppService} from '../../../../../_services/app/app.service';
+import {MatOption} from '@angular/material/core';
+import {MatSelect} from '@angular/material/select';
 
 interface AddSettingsDialogData {
   MercId: number;
@@ -66,6 +68,13 @@ export class AddSettingsDialogComponent implements OnInit {
     this.admin.getSettingRelatedData(this.data.MercId).then(relatedData => {
       this.RelatedData = relatedData;
     }).finally(() => this.pending = false);
+  }
+
+  toggleAllSelection(control: MatSelect, select: boolean) {
+    control.options.forEach((item: MatOption) => select ? item.deselect() : item.select());
+    if (!select) {
+      control.close();
+    }
   }
 
   onChipRemove(value: any, control: string) {

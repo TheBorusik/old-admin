@@ -1323,7 +1323,7 @@
     </mat-form-field>
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
-      <mat-label>Email</mat-label>
+      <mat-label>{{additional['edit'] ? 'Login' : 'Email'}}</mat-label>
       <input (keyup)="validation()"
              (paste)="validation()"
              autocapitalize="off"
@@ -2009,7 +2009,8 @@
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Success Ratio</mat-label>
-          <input [(ngModel)]="acquiring.SuccessRatio" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput
+          <input [(ngModel)]="acquiring.SuccessRatio" [ngModelOptions]="{standalone: true}" autocapitalize="off"
+                 matInput
                  type="number">
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">

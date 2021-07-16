@@ -7,7 +7,7 @@
       <ng-template matTabLabel>
         {{AccountType.Name.toUpperCase()}}
         <button (click)="$event.stopPropagation(); blockAccountType(AccountType)"
-                *ngIf="app.Login === 'root' || app.Permissions.includes(358)"
+                *ngIf="app.AuthId === 1 || app.Permissions.includes(358)"
                 [color]="AccountType.Enabled?  'accent' : 'warn'"
                 mat-icon-button matTooltip="{{AccountType.Enabled? 'Enabled' : 'Disabled'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
@@ -128,7 +128,7 @@
                 </button>
                 <span class="delimiter"></span>
                 <button (click)="accountRestAmount(element)"
-                        *ngIf="app.Login === 'root' || app.Permissions.includes(359) && app.Permissions.includes(360)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(359) && app.Permissions.includes(360)"
                         mat-icon-button
                         matTooltip="Rest Balance"
                         matTooltipClass="full-content-tooltip primary-tooltip"
@@ -136,7 +136,7 @@
                   <mat-icon>attach_money</mat-icon>
                 </button>
                 <button (click)="accountExecutiveAmount(element)"
-                        *ngIf="app.Login === 'root' || app.Permissions.includes(361) && app.Permissions.includes(362)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(361) && app.Permissions.includes(362)"
                         color="warn"
                         mat-icon-button
                         matTooltip="Executive Balance"
@@ -170,7 +170,7 @@
       </div>
     </mat-tab>
     <mat-tab *ngIf="AccountTypes">
-      <ng-template *ngIf="app.Login === 'root' || app.Permissions.includes(357)"
+      <ng-template *ngIf="app.AuthId === 1 || app.Permissions.includes(357)"
                    matTabLabel>
         <mat-icon>add</mat-icon>
       </ng-template>

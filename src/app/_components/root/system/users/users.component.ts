@@ -140,6 +140,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       SystemOperator.AdditionalData = JSON.parse(SystemOperator.AdditionalData);
       dialog.componentInstance.SystemOperator.get('Name').setValue(SystemOperator.Name);
       dialog.componentInstance.SystemOperator.get('Email').setValue(SystemOperator.Email);
+      dialog.componentInstance.SystemOperator.get('Email').disable();
       dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').setValue(SystemOperator.AdditionalData.IgnoreGrantOptions);
       dialog.componentInstance.SystemOperator.get('IgnoreOwner').setValue(SystemOperator.AdditionalData.IgnoreOwner);
       if (SystemOperator.PhoneNumber) {

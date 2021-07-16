@@ -136,7 +136,8 @@
                class="element-detail">
             <mat-accordion *ngIf="merchant === expandedMerchant" class="accordion">
               <!-- region tickets -->
-              <mat-expansion-panel #tickets (afterCollapse)="expandedMerchant.expandedTicket = null;" [class.collapsed]="!tickets.expanded"
+              <mat-expansion-panel #tickets (afterCollapse)="expandedMerchant.expandedTicket = null;"
+                                   [class.collapsed]="!tickets.expanded"
                                    [expanded]="false">
                 <mat-expansion-panel-header>
                   <mat-panel-title>
@@ -396,7 +397,9 @@
               </mat-expansion-panel>
               <!-- endregion -->
               <!-- region websites -->
-              <mat-expansion-panel #websites (afterCollapse)="expandedMerchant.expandedWebsite = null; expandedMerchant.expandedSetting = null;" [class.collapsed]="!websites.expanded"
+              <mat-expansion-panel #websites
+                                   (afterCollapse)="expandedMerchant.expandedWebsite = null; expandedMerchant.expandedSetting = null;"
+                                   [class.collapsed]="!websites.expanded"
                                    [expanded]="false">
                 <mat-expansion-panel-header>
                   <mat-panel-title>

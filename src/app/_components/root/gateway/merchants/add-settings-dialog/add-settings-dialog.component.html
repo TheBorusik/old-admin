@@ -9,7 +9,7 @@
   <ng-template #selectField let-control='control' let-label='label' let-options='options' let-prop='prop'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <mat-select formControlName="{{control}}" multiple>
+      <mat-select #matSelect formControlName="{{control}}" multiple>
         <mat-select-trigger>
           <mat-chip-list>
             <mat-chip (removed)="onChipRemove(value,control)"
@@ -19,6 +19,20 @@
             </mat-chip>
           </mat-chip-list>
         </mat-select-trigger>
+        <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+          <button (click)="toggleAllSelection(matSelect, false)"
+                  *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length" mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+            Select All
+          </button>
+          <button (click)="toggleAllSelection(matSelect, true)"
+                  *ngIf="matSelect.selected.length > 0" mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+            Deselect All
+          </button>
+        </div>
         <mat-option *ngFor="let option of options" [value]="option">{{prop ? option[prop] : option}}</mat-option>
       </mat-select>
     </mat-form-field>
