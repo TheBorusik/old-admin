@@ -1,8 +1,34 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
-import {CodemirrorComponent} from '@ctrl/ngx-codemirror';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {Currency, GateType} from '../../_services/references/references.service';
+import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
+import {MatTableDataSource} from '@angular/material/table';
+import {SelectionModel} from '@angular/cdk/collections';
+import {CdkDragDrop} from '@angular/cdk/drag-drop';
+import {Account, AdminAreaService, Chargeback, Fraud, GateAccess, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {AppService} from '../../_services/app/app.service';
+import {Section} from '../../_services/observer/observer.service';
+import {MatSort} from '@angular/material/sort';
+import {MatTabGroup} from '@angular/material/tabs';
+import {ReferenceModel} from '../../_services/courses/courses.service';
+import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
+import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
+
+export interface ChargebackFields {
+  CaseId: FormControl;
+  Amount: FormControl;
+  ClaimType: FormControl;
+  Code: FormControl;
+  CreationDate: FormControl;
+  Currency: FormControl;
+  Deadline: FormControl;
+  TransactionDate: FormControl;
+  TransactionId: FormControl;
+  Index: number;
+  Valid: boolean;
+}
 
 @Component({
   selector: 'app-app-dialog',
@@ -13,22 +39,119 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   type: string;
   icon: string;
   title: string;
-  subtitle?: string;
+  subtitle?: any;
   message?: string;
   additional?: any;
 
+  file: SafeResourceUrl;
+  files: any;
+  tfa: boolean;
+
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
+  ExportProcesses: FormGroup;
+  WfmRelease: FormGroup;
+  Permission: FormGroup;
+  Merchant: FormGroup;
+  Fraud: FormGroup;
+  Terminal: FormGroup;
+  Account: FormGroup;
+  Settings: FormGroup;
+  Rate: FormGroup;
+  GateType: FormGroup;
+  User: FormGroup;
+  Operator: FormGroup;
+  SystemOperator: FormGroup;
+  Balance: FormGroup;
+  Course: FormGroup;
+  CourseReference: FormGroup;
+  AdapterType: FormGroup;
+  AdapterConfiguration: FormGroup;
+  Section: FormGroup;
+  GateTypes: GateType[] = [];
+  Currencies: Currency[] = [];
+  References: ReferenceModel[] = [];
+  Releases: ReleaseInfo[] = [];
+  selectedRelease: ReleaseInfo;
+  NewRelease: ReleaseInfo;
   InputRequest: string;
   CodeMirror: string;
   Submit: boolean;
   content = '';
 
-  // @ViewChild('codeMirror') private codeEditor;
-  @ViewChild('codeReader', {static: false}) codeReader: CodemirrorComponent;
-  @ViewChild('codeEditor', {static: false}) codeEditor: CodemirrorComponent;
+  Merchants: Merchant[] = [];
+  GateAccesses: GateAccess[] = [];
+  Roles: Role[] = [];
+  Permissions: Permission[] = [];
+  PermissionIds = [];
+  permissionDataSource = new MatTableDataSource<Permission>(this.Permissions);
+  selection = new SelectionModel<Permission>(true, []);
+  displayedColumns: string[] = ['Select', 'PermissionId', 'Name'];
 
-  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar) {
+  ChannelTypes: string[] = [];
+  PaymentsSystems: string[] = [];
+  TransactionTypes: string[] = [];
+  FeeTypes: string[] = [];
+  Gate: string[];
+  Currency: string[];
+
+  AllRoles: Role[] = [];
+  AvailableRoles: Role[] = [];
+  ActiveRoles: Role[] = [];
+
+  AllPermissions: Permission[] = [];
+  AvailablePermissions: Permission[] = [];
+  ActivePermissions: Permission[] = [];
+
+  AccountsAccess: Account[] = [];
+
+  AllTerminals: Terminal[] = [];
+  AvailableTerminals: Terminal[] = [];
+  TerminalsAccess: Terminal[] = [];
+  Frauds: Fraud[] = [];
+  NewGateAccess: string;
+  w;
+
+  monacoOption = {
+    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+    language: 'json',
+    readOnly: false
+  };
+  codeReader = '{}';
+  codeEditor = '{}';
+  Setting = '{}';
+  AdditionalData = '{}';
+
+  ChargebackFile;
+  Chargebacks: ChargebackFields[] = [];
+  ValidChargebacks: Chargeback[] = [];
+  ChargebackSelectTab: string;
+
+  ProviderPayouts: [{
+    Id: number;
+    PaymentSystem: string;
+    Currencies: string;
+    SuccessRatio: number;
+    Fee: string;
+  }?] = [];
+  ProviderAcquiring: [{
+    Id: number;
+    PaymentSystem: string;
+    Currencies: string;
+    SuccessRatio: number;
+    Fee: string;
+  }?] = [];
+
+  chargebackDisplayedColumns: string[] = ['CaseId', 'CreationDate', 'ClaimType', 'Code', 'Amount', 'Currency',
+    'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
+  chargebackDataSource = new MatTableDataSource<Chargeback>();
+  @ViewChild('chargebackSort', {static: false}) chargebackSort: MatSort;
+  @ViewChild('ChargebackTabs', {static: false}) ChargebackTabs: MatTabGroup;
+  AdapterTypeCondition: boolean;
+  baseSection: Section[] = [];
+
+  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
+              private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, private sanitizer: DomSanitizer) {
   }
 
   ngOnInit(): void {
@@ -42,21 +165,276 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'InputRequestTow': {
         this.InputRequestTow = this.formBuilder.group({
           InputOne: ['', Validators.required],
-          InputTow: ['', Validators.required],
+          InputTow: [''],
+        });
+        break;
+      }
+      case 'ExportProcesses': {
+        this.ExportProcesses = this.formBuilder.group({
+          OnlyDefault: [true, Validators.required],
+          LastModifyTimeStamp: [''],
+        });
+        break;
+      }
+      case 'WfmRelease': {
+        this.WfmRelease = this.formBuilder.group({
+          IsPath: [false, Validators.required],
+          ReleaseVersion: ['', Validators.required],
+        });
+        break;
+      }
+      case 'Permission': {
+        this.Permission = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Description: [''],
+          Type: ['Api'],
+          ConfirmationRequired: [false],
+        });
+        break;
+      }
+      case 'Merchant': {
+        this.Merchant = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Company: [''],
+          CompanyEng: [''],
+          AgreementNumber: [''],
+          AgreementDate: [new Date()],
+          INN: [''],
+          OKPP: [''],
+          OGRN: [''],
+          License: [''],
+          DirectorName: [''],
+          DirectorSurname: [''],
+          Phone: ['', Validators.required],
+          Email: ['', Validators.required],
+        });
+        break;
+      }
+      case 'Fraud': {
+        this.Fraud = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Description: [''],
+          MercId: ['', Validators.required]
+        });
+        break;
+      }
+      case 'Account': {
+        this.Account = this.formBuilder.group({
+          Name: ['', Validators.required],
+          AccountType: ['P', Validators.required],
+          Currency: ['', Validators.required],
+          MercId: ['', Validators.required],
+          Gate: ['', Validators.required],
+          RestAmount: [''],
+          ExecutiveAmount: [''],
+        });
+        break;
+      }
+      case 'Terminal': {
+        this.Terminal = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Gate: ['', Validators.required],
+          MercId: [''],
+          Currency: ['', Validators.required]
+        });
+        break;
+      }
+      case 'User': {
+        this.User = this.formBuilder.group({
+          Name: ['', Validators.required],
+          PublicKey: this.additional['edit'] ? [''] : ['', Validators.required],
+          FailedUrl: ['', Validators.required],
+          SuccessUrl: ['', Validators.required],
+          AuthId: [''],
+          MercId: ['', Validators.required]
+        });
+        break;
+      }
+      case 'Operator': {
+        this.Operator = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Surname: [''],
+          Phone: ['', Validators.required],
+          Email: ['', Validators.required],
+          AuthId: [''],
+          MercId: ['', Validators.required]
+        });
+        break;
+      }
+      case 'SystemOperator': {
+        this.SystemOperator = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Phone: [''],
+          Email: ['', Validators.required],
+          Password: this.additional['edit'] ? [''] : ['', Validators.required],
+          IgnoreGrantOptions: [false],
+          IgnoreOwner: [false],
+          RoleId: [458]
+        });
+        break;
+      }
+      case 'Settings': {
+        this.Settings = this.formBuilder.group({
+          AuthId: ['', Validators.required],
+          TerminalAccessId: ['', Validators.required],
+          Mps: ['', Validators.required],
+          Channel: ['', Validators.required],
+          Gate: ['', Validators.required],
+          OperType: ['', Validators.required],
+          Currency: ['', Validators.required],
+          FeeName: ['', this.additional.SettingRate ? Validators.required : ''],
+          Rate: ['', this.additional.SettingRate ? Validators.required : ''],
+          FixRate: [''],
+          FixSum: [''],
+          MaxSum: [''],
+          MinSum: ['']
+        });
+        break;
+      }
+      case 'Rate': {
+        this.Rate = this.formBuilder.group({
+          FeeName: ['', Validators.required],
+          Rate: ['', Validators.required],
+          FixRate: [''],
+          FixSum: [''],
+          MaxSum: [''],
+          MinSum: ['']
+        });
+        break;
+      }
+      case 'Gate': {
+        this.GateType = this.formBuilder.group({
+          FullName: ['', Validators.required],
+          Description: ['', Validators.required],
+          Documentation: [''],
+          AcquiringSystems: [''],
+          PayoutSystems: [''],
+          TargetJurisdictions: [''],
+          TargetIndustries: [''],
+          ProhibitedJurisdictions: [''],
+          ProhibitedIndustries: [''],
+          AcquiringRatio: [''],
+          PayoutRatio: [''],
+          Logo: ['']
+        });
+        break;
+      }
+      case 'Balance': {
+        this.Balance = this.formBuilder.group({
+          Action: ['Change', Validators.required],
+          Direction: ['D', Validators.required],
+          Amount: ['', Validators.required]
+        });
+        break;
+      }
+      case 'Course': {
+        this.Course = this.formBuilder.group({
+          StrongCurrency: ['', Validators.required],
+          WeakCurrency: ['', Validators.required],
+          Multiplier: ['', Validators.required],
+          CourseOwner: ['Manual', Validators.required],
+          CourseType: ['IN', Validators.required],
+          StrongCurrencyAccuracy: [1, Validators.required],
+          // StartTime: ['', Validators.required],
+          // Initiator: ['', Validators.required]
+        });
+        break;
+      }
+      case 'CourseReference': {
+        this.CourseReference = this.formBuilder.group({
+          // Name: ['', Validators.required],
+          CourseType: ['', Validators.required],
+        });
+        break;
+      }
+      case 'AdapterType': {
+        this.AdapterType = this.formBuilder.group({
+          AdapterType: ['', Validators.required],
+          MaxInstances: ['', Validators.required]
+        });
+        break;
+      }
+      case 'AdapterConfiguration': {
+        this.AdapterConfiguration = this.formBuilder.group({
+          Name: ['', Validators.required],
+          Description: [''],
+          Base: ['NO'],
+          CloningConfigurationId: [''],
+          Host: [''],
+          IsContainerised: [false],
+        });
+        break;
+      }
+      case 'Section': {
+        this.Section = this.formBuilder.group({
+          Name: ['', Validators.required],
+          DisplayName: [''],
+          Inherited: ['']
         });
         break;
       }
     }
   }
 
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     switch (this.type) {
       case 'CodeMirror': {
-        this.codeReader.codeMirror.setValue(this.additional['CodeMirror']);
+        // this.codeReader.codeMirror.setValue(this.additional['CodeMirror']);
+        this.codeReader = this.additional['CodeMirror'];
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: true
+        };
         break;
       }
       case 'EditCodeMirror': {
-        this.codeEditor.codeMirror.setValue(this.additional['CodeMirror']);
+        // this.codeEditor.codeMirror.setValue(this.additional['CodeMirror']);
+        this.codeEditor = this.additional['CodeMirror'];
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: false,
+        };
+        break;
+      }
+      case 'Terminal': {
+        // this.Setting.codeMirror.setValue('{}');
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: false,
+        };
+        break;
+      }
+      case 'CourseReference': {
+        // this.Setting.codeMirror.setValue('{}');
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: false,
+        };
+        break;
+      }
+      case 'Fraud': {
+        // this.Setting.codeMirror.setValue('{}');
+        this.monacoOption = {
+          theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+          language: 'json',
+          readOnly: false,
+        };
+        break;
+      }
+      case 'User': {
+        // this.AdditionalData.codeMirror.setValue('{}');
+        break;
+      }
+      case 'Operator': {
+        // this.AdditionalData.codeMirror.setValue('{}');
+        break;
+      }
+      case 'Settings': {
+        // this.AdditionalData.codeMirror.setValue('{}');
         break;
       }
     }
@@ -66,6 +444,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     // TODO: Create method for validators
   }
 
+  addPermissionIds() {
+    this.selection.selected.forEach(permission => {
+      this.PermissionIds.push(permission.PermissionId);
+    });
+    // console.log(this.PermissionIds);
+  }
 
   // Копирование в буфер
   copyStringToClipboard(copyData: string) {
@@ -88,6 +472,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     document.body.removeChild(el);
   }
 
+  addFile(event) {
+    if (event.target.files.length > 0) {
+      this.files = event.target.files;
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        this.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
+      };
+    }
+  }
+
   submit() {
     switch (this.type) {
       case 'InputRequest': {
@@ -105,6 +501,730 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
+      case 'ExportProcesses': {
+        if (!this.ExportProcesses.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'WfmRelease': {
+        if (!this.WfmRelease.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Permission': {
+        if (!this.Permission.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Merchant': {
+        if (!this.Merchant.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Fraud': {
+        if (!this.Fraud.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Account': {
+        if (!this.Account.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Settings': {
+        if (!this.Settings.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Rate': {
+        if (!this.Rate.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Gate': {
+        if (!this.GateType.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Terminal': {
+        if (!this.Terminal.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'User': {
+        if (!this.User.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Operator': {
+        if (!this.Operator.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'SystemOperator': {
+        if (!this.SystemOperator.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Chargebacks': {
+        if (this.ValidChargebacks.length > 0) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Permissions': {
+        this.addPermissionIds();
+        this.Submit = true;
+        this.dialog.getDialogById(this.type + '-dialog').close();
+        break;
+      }
+      case 'Balance': {
+        if (!this.Balance.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Course': {
+        if (!this.Course.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'CourseReference': {
+        if (!this.CourseReference.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'AdapterType': {
+        if (!this.AdapterType.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Section': {
+        if (!this.Section.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'AdapterConfiguration': {
+        if (!this.AdapterConfiguration.invalid) {
+          // if (this.AdapterTypeCondition && this.AdapterConfiguration.get('Host').value.length <= 0) {
+          //   this.AdapterConfiguration.get('Host').setErrors({'invalid': 'Field is required'});
+          // } else
+          if (this.AdapterConfiguration.get('Base').value === 'CLONE' && this.AdapterConfiguration.get('CloningConfigurationId').value.length <= 0) {
+            this.AdapterConfiguration.get('CloningConfigurationId').setErrors({'invalid': 'Field is required'});
+          } else {
+            this.Submit = true;
+            this.dialog.getDialogById(this.type + '-dialog').close();
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  applyFilter(event: Event, type: string) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    switch (type) {
+      case 'permission': {
+        this.permissionDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.permissionDataSource.paginator) {
+          this.permissionDataSource.paginator.firstPage();
+        }
+        break;
+      }
+    }
+  }
+
+  isAllSelected(source: MatTableDataSource<Permission>) {
+    const numSelected = this.selection.selected.length;
+    const numRows = source.filteredData.length;
+    return numSelected === numRows;
+  }
+
+  masterToggle(source: MatTableDataSource<Permission>) {
+    this.isAllSelected(source) ?
+      this.selection.clear() :
+      source.filteredData.forEach(row => this.selection.select(row));
+  }
+
+  checkboxLabel(source: MatTableDataSource<Permission>, row?: Permission): string {
+    if (!row) {
+      return `${this.isAllSelected(source) ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.PermissionId + 1}`;
+  }
+
+  removeRole(event?: CdkDragDrop<Role[]>, role?: Role) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(11));
+      }
+    } else if (role) {
+      id = role.RoleId;
+    }
+    this.ActiveRoles.forEach((item, i) => {
+      if (item.RoleId === id) {
+        this.auth.removeRolesFromAuthId(this.additional['AuthId'], [id]).then(() => {
+          this.ActiveRoles.splice(i, 1);
+          this.AllRoles.forEach(role => {
+            if (role.RoleId === item.RoleId) {
+              this.AvailableRoles.push(role);
+              this.AvailableRoles.sort((a, b) => {
+                if (a.RoleId > b.RoleId) {
+                  return 1;
+                }
+                if (a.RoleId < b.RoleId) {
+                  return -1;
+                }
+              });
+            }
+          });
+        });
+      }
+    });
+  }
+
+  addRole(event?: CdkDragDrop<Role[]>, role?: Role) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(11));
+      }
+    } else if (role) {
+      id = role.RoleId;
+    }
+    this.AvailableRoles.forEach((item, i) => {
+      if (item.RoleId === id) {
+        // console.log(id);
+        this.auth.addRolesToAuthId(this.additional['AuthId'], [id]).then(() => {
+          this.ActiveRoles.push(item);
+          this.ActiveRoles.sort((a, b) => {
+            if (a.RoleId > b.RoleId) {
+              return 1;
+            }
+            if (a.RoleId < b.RoleId) {
+              return -1;
+            }
+          });
+          this.AvailableRoles.splice(i, 1);
+        });
+      }
+    });
+  }
+
+  removePermission(event?: CdkDragDrop<Permission[]>, permission?: Permission) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(17));
+      }
+    } else if (permission) {
+      id = permission.PermissionId;
+    }
+    this.ActivePermissions.forEach((item, i) => {
+      if (item.PermissionId === id) {
+        this.auth.removePermissionsFromAuthId(this.additional['AuthId'], [id]).then(() => {
+          this.ActivePermissions.splice(i, 1);
+          this.AllPermissions.forEach(permission => {
+            if (permission.PermissionId === item.PermissionId) {
+              this.AvailablePermissions.push(permission);
+              this.AvailablePermissions.sort((a, b) => {
+                if (a.PermissionId > b.PermissionId) {
+                  return 1;
+                }
+                if (a.PermissionId < b.PermissionId) {
+                  return -1;
+                }
+              });
+            }
+          });
+        });
+      }
+    });
+  }
+
+  addPermission(event?: CdkDragDrop<Permission[]>, permission?: Permission) {
+    let id;
+    console.log(permission);
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id);
+      }
+    } else if (permission) {
+      id = permission.PermissionId;
+    }
+    this.AvailablePermissions.forEach((item, i) => {
+      if (item.PermissionId === id) {
+        // console.log(id);
+        this.auth.assignPermissionsToAuthId(this.additional['AuthId'], [id]).then(() => {
+          this.ActivePermissions.push(item);
+          this.ActivePermissions.sort((a, b) => {
+            if (a.PermissionId > b.PermissionId) {
+              return 1;
+            }
+            if (a.PermissionId < b.PermissionId) {
+              return -1;
+            }
+          });
+          this.AvailablePermissions.splice(i, 1);
+        });
+      }
+    });
+  }
+
+  removeTerminal(event?: CdkDragDrop<Terminal[]>, terminal?: Terminal) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(7));
+      }
+    } else if (terminal) {
+      id = terminal.Id;
+    }
+    this.TerminalsAccess.forEach((item, i) => {
+      if (item.Id === id) {
+        this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.Id).then(() => {
+          this.TerminalsAccess.splice(i, 1);
+          this.AllTerminals.forEach(terminal => {
+            if (terminal.Id === item.TerminalId) {
+              this.AvailableTerminals.push(terminal);
+              this.AvailableTerminals.sort((a, b) => {
+                if (a.Gate > b.Gate) {
+                  return 1;
+                }
+                if (a.Gate < b.Gate) {
+                  return -1;
+                }
+              });
+            }
+          });
+        });
+      }
+    });
+  }
+
+  addTerminal(event?: CdkDragDrop<Terminal[]>, terminal?: Terminal) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(9));
+      }
+    } else if (terminal) {
+      id = terminal.Id;
+    }
+    this.AvailableTerminals.forEach((item, i) => {
+      if (item.Id === id) {
+        const Name = item.Name;
+        this.admin.addTerminalAccesses(this.additional['MerchantId'], item.Id, Name).then(result => {
+          result['OriginalEnabled'] = item.Enabled;
+          this.AccountsAccess.forEach(account => {
+            if (account.Attribute['MercId'] === result.MercId &&
+              account.Attribute['Gate'] === result.Gate &&
+              account.Currency === result.Currency) {
+              result.Account = account.AccountId.toString();
+            }
+          });
+          this.Frauds.forEach(fraud => {
+            if (fraud.Name === result.MercId + '_default') {
+              result.FraudSettingId = fraud.Id;
+            }
+          });
+          this.updateTerminal(result);
+          if (result.Account && result.FraudSettingId) {
+            this.terminalAccessChangeActivity(result);
+          }
+          this.TerminalsAccess.push(result);
+          this.AvailableTerminals.splice(i, 1);
+        });
+      }
+    });
+  }
+
+  addGateAccess() {
+    this.admin.addGateAccess(this.additional['MerchantId'], this.NewGateAccess).then(result => {
+      console.log(result);
+      this.admin.getMerchantTerminals(this.additional['MerchantId']).then(allTerminals => {
+        console.log(allTerminals);
+        allTerminals.sort((a, b) => {
+          if (a.Gate > b.Gate) {
+            return 1;
+          }
+          if (a.Gate < b.Gate) {
+            return -1;
+          }
+        });
+        let availableTerminals: Terminal[] = [];
+        Object.assign(availableTerminals, allTerminals);
+        availableTerminals.forEach(terminal => {
+          this.GateTypes.forEach((gate, i) => {
+            if (gate.Name === terminal.Gate) {
+              this.GateTypes.splice(i, 1);
+            }
+          });
+        });
+        this.TerminalsAccess.forEach(access => {
+          availableTerminals.forEach((terminal, i) => {
+            if (terminal.Id === access.TerminalId) {
+              access['OriginalEnabled'] = terminal.Enabled;
+              availableTerminals.splice(i, 1);
+            }
+          });
+        });
+        this.AllTerminals = allTerminals;
+        this.AvailableTerminals = availableTerminals;
+      }).catch(err => {
+        console.log(err);
+      });
+    });
+  }
+
+  addAccount(terminal: Terminal) {
+    const Account = {
+      AccountingType: 'processing',
+      Name: `${terminal.MercId}_${terminal.Gate}_${terminal.Currency}`,
+      AccountType: 'P',
+      Currency: terminal.Currency,
+      RestAmount: 0,
+      ExecutiveAmount: 0,
+      Enabled: true,
+      Attribute: {
+        MercId: terminal.MercId,
+        Gate: terminal.Gate
+      }
+    };
+    this.admin.addAccount(Account).then(result => {
+      this.AccountsAccess.push(result);
+      terminal.Account = result.AccountId.toString();
+      this.updateTerminal(terminal);
+    });
+  }
+
+  getAccount(item): boolean {
+    const account = this.AccountsAccess.find(element => element.Attribute['MercId'] === item.MercId &&
+      element.Attribute['Gate'] === item.Gate && element.Currency === item.Currency);
+    return !account;
+  }
+
+  // addFraudSetting(terminal: Terminal) {
+  //
+  // }
+
+  terminalAccessChangeActivity(Terminal: Terminal) {
+    const enabled = Terminal.Enabled;
+    this.admin.terminalAccessChangeActivity(Terminal.Id).then(resolve => {
+      Terminal.Enabled = resolve.Enabled;
+    }).catch(() => {
+      Terminal.Enabled = enabled;
+    });
+  }
+
+  updateTerminal(Terminal: Terminal) {
+    this.admin.updateTerminalAccess(Terminal).then(result => {
+      Terminal = result;
+    });
+  }
+
+  selectValue(Type, Event) {
+    if (Type === 'Currency') {
+      const TerminalAccessId = this.Settings.get('TerminalAccessId').value;
+      const Gate = this.Settings.get('Gate').value;
+      this.TerminalsAccess.forEach(terminal => {
+        if (terminal.TerminalAccessId === TerminalAccessId) {
+          if (terminal.Currency !== Event.value) {
+            this.Settings.get('TerminalAccessId').setValue('');
+          }
+        }
+      });
+      this.TerminalsAccess = this.AvailableTerminals.filter(terminal => terminal['Currency'].toString().toLowerCase().includes(Event.value.toLowerCase()));
+      this.TerminalsAccess = this.TerminalsAccess.filter(terminal => terminal['Gate'].toString().toLowerCase().includes(Gate.toLowerCase()));
+    }
+    if (Type === 'Gate') {
+      const TerminalAccessId = this.Settings.get('TerminalAccessId').value;
+      const Currency = this.Settings.get('Currency').value;
+      this.TerminalsAccess.forEach(terminal => {
+        if (terminal.TerminalAccessId === TerminalAccessId) {
+          if (terminal.Gate !== Event.value) {
+            this.Settings.get('TerminalAccessId').setValue('');
+          }
+        }
+      });
+      this.TerminalsAccess = this.AvailableTerminals.filter(terminal => terminal['Gate'].toString().toLowerCase().includes(Event.value.toLowerCase()));
+      this.TerminalsAccess = this.TerminalsAccess.filter(terminal => terminal['Currency'].toString().toLowerCase().includes(Currency.toLowerCase()));
+    }
+    if (Type === 'Terminal') {
+      const TerminalAccessId = this.Settings.get('TerminalAccessId').value;
+      if (TerminalAccessId) {
+        this.TerminalsAccess.forEach(terminal => {
+          if (terminal.TerminalAccessId === TerminalAccessId) {
+            this.Settings.get('Gate').setValue(terminal.Gate);
+            this.Settings.get('Currency').setValue(terminal.Currency);
+          }
+        });
+        this.TerminalsAccess = this.AvailableTerminals.filter(terminal => terminal['Gate'].toString().toLowerCase().includes(this.Settings.get('Gate').value.toLowerCase()));
+        this.TerminalsAccess = this.TerminalsAccess.filter(terminal => terminal['Currency'].toString().toLowerCase().includes(this.Settings.get('Currency').value.toLowerCase()));
+      } else {
+        this.Settings.get('TerminalAccessId').setValue('');
+        this.Settings.get('Gate').setValue('');
+        this.Settings.get('Currency').setValue('');
+        this.TerminalsAccess = this.AvailableTerminals;
+      }
+    }
+    this.Gate = [];
+    this.Currency = [];
+    this.TerminalsAccess.forEach((terminal: Terminal) => {
+      if (this.Gate.indexOf(terminal.Gate) === -1) {
+        this.Gate.push(terminal.Gate);
+      }
+      if (this.Currency.indexOf(terminal.Currency) === -1) {
+        this.Currency.push(terminal.Currency);
+      }
+    });
+  }
+
+  getChargebackFile(type, event) {
+    this.app.importFromExcelFile(type, event).then(importFile => {
+      importFile.jsonData.forEach((item: Chargeback, index) => {
+        const Chargeback = {
+          CreationDate: new FormControl(new Date(item.CreationDate).toJSON(), [Validators.required]),
+          Deadline: new FormControl(new Date(item.Deadline).toJSON(), [Validators.required]),
+          TransactionDate: new FormControl(new Date(item.TransactionDate).toJSON(), [Validators.required]),
+          CaseId: new FormControl(item.CaseId, [Validators.required]),
+          Amount: new FormControl(item.Amount, [Validators.required]),
+          ClaimType: new FormControl(item.ClaimType, [Validators.required]),
+          Code: new FormControl(item.Code),
+          Currency: new FormControl(item.Currency, [Validators.required]),
+          TransactionId: new FormControl(item.TransactionId, [Validators.required]),
+          Index: index,
+          Valid: null
+        };
+        this.Chargebacks.push(Chargeback);
+      });
+      setTimeout(() => {
+        this.Chargebacks.forEach((Chargeback) => {
+          this.validateChargeback(Chargeback);
+        });
+      }, 100);
+
+      this.ChargebackFile = importFile.file.name;
+    }).catch(() => {
+      this.app.say('warn', 'File error.');
+      this.ValidChargebacks = [];
+      this.ChargebackFile = null;
+    });
+  }
+
+  validateChargeback(Chargeback: ChargebackFields) {
+    let item = {
+      CreationDate: new Date(Chargeback.CreationDate.value).toJSON(),
+      Deadline: new Date(Chargeback.Deadline.value).toJSON(),
+      TransactionDate: new Date(Chargeback.TransactionDate.value).toJSON(),
+      CaseId: Chargeback.CaseId.value,
+      Amount: Chargeback.Amount.value * 100,
+      ClaimType: Chargeback.ClaimType.value,
+      Code: Chargeback.Code.value,
+      Currency: Chargeback.Currency.value,
+      TransactionId: Chargeback.TransactionId.value
+    } as Chargeback;
+    this.admin.validateChargeback(item).then(result => {
+      if (result.Validations && result.Validations.length > 0) {
+        result.Validations.forEach(error => {
+          if (error.Field === 'ChargeBack') {
+            Chargeback.Valid = false;
+            this.app.say('warn', error.Text);
+          } else {
+            Chargeback[error.Field].setErrors({'invalid': error.Text});
+            Chargeback.Valid = false;
+            document.getElementById(error.Field + Chargeback.Index).focus();
+            document.getElementById('ConfirmBTN').focus();
+          }
+        });
+      } else {
+        Chargeback.Valid = true;
+        item = result.ChargeBack;
+        this.Chargebacks.forEach((ChargebackField, i) => {
+          if (ChargebackField.Index === Chargeback.Index) {
+            this.Chargebacks.splice(i, 1);
+          }
+        });
+        if (this.Chargebacks.length <= 0) {
+          this.ChargebackTabs.selectedIndex = 1;
+        }
+        this.ValidChargebacks.push(item);
+        const ViewItem = Object.assign({}, item);
+        // console.log(item);
+        // console.log(ViewItem);
+        ViewItem['Index'] = Chargeback.Index;
+        ViewItem.Amount = ViewItem.Amount / 100;
+        ViewItem.CreationDate = new Date(ViewItem.CreationDate).toLocaleString();
+        ViewItem.TransactionDate = new Date(ViewItem.TransactionDate).toLocaleString();
+        ViewItem.Deadline = new Date(ViewItem.Deadline).toLocaleString();
+        this.chargebackDataSource.data.push(ViewItem); // = new MatTableDataSource<Chargeback>();
+        this.chargebackDataSource.sort = this.chargebackSort;
+        // console.log(this.ValidChargebacks);
+      }
+    }).catch(() => {
+      this.app.say('warn', 'Validation error.');
+      // console.log(err);
+    });
+  }
+
+  exportInvalidChargebacks() {
+    const Invalids = [];
+    this.Chargebacks.forEach(item => {
+      let Invalid = {
+        CreationDate: item.CreationDate.value,
+        Deadline: item.Deadline.value,
+        TransactionDate: item.TransactionDate.value,
+        CaseId: item.CaseId.value,
+        Amount: item.Amount.value,
+        ClaimType: item.ClaimType.value,
+        Code: item.Code.value,
+        Currency: item.Currency.value,
+        TransactionId: item.TransactionId.value
+      } as Chargeback;
+      Invalids.push(Invalid);
+    });
+    this.app.exportAsExcelFile(Invalids, 'InvalidChargebacks');
+  }
+
+  getFieldErrorMessage(Filed) {
+    if (Filed.hasError('required')) {
+      return 'You must enter a value';
+    }
+    return Filed.hasError('invalid') ? Filed.errors['invalid'] : '';
+  }
+
+  downloadChargebackExample() {
+    const chargebacks = [];
+    const ClaimType = ['Retrieval request', 'Chargeback', 'Pre-arbitration', 'Arbitration', 'Pre-compliance', 'Compliance'];
+    const Code = ['28', '30', '33', '34', '05', '21', 'Нарушение технологии совершения операции', 'Товар не получен', 'Фрод', '4853', '13.8'];
+    const Currency = ['RUB', 'USD', 'EUR'];
+    for (let i = 0; i < 15; i++) {
+      const chargeback = {
+        CaseId: (Math.floor(Math.random() * 10000)).toString(),
+        Amount: Number((Math.random() * (1000)).toFixed(2)),
+        ClaimType: ClaimType[Math.floor(Math.random() * ClaimType.length)],
+        Code: Code[Math.floor(Math.random() * Code.length)],
+        CreationDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString(),
+        Currency: Currency[Math.floor(Math.random() * Currency.length)],
+        Deadline: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString(),
+        TransactionDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 5).toLocaleString(),
+        TransactionId: 'String'
+      } as Chargeback;
+      chargebacks.push(chargeback);
+    }
+    this.app.exportAsCsvFile(chargebacks, 'ChargebacksExample');
+  }
+
+  addNewRelease() {
+    let increment;
+    if (this.Releases.length > 0) {
+      const LustRelease = this.Releases[0];
+      increment = Number(LustRelease.ReleaseName.slice(2));
+      increment += 1;
+    } else {
+      increment = 1;
+    }
+    this.NewRelease = {
+      ReleaseName: 'v.' + increment,
+      ProcessNames: this.additional['Names']
+    } as ReleaseInfo;
+    // this.Releases.push(NewRelease);
+    // this.Releases.sort((a, b) => {
+    //   if (a.ReleaseName < b.ReleaseName) {
+    //     return 1;
+    //   } else {
+    //     return -1;
+    //   }
+    // });
+    this.WfmRelease.get('ReleaseVersion').setValue(increment.toString());
+    // this.WfmRelease.get('ReleaseVersion').disable();
+    this.WfmRelease.get('IsPath').setValue(false);
+  }
+
+  setRelease(Release: ReleaseInfo) {
+    this.WfmRelease.get('IsPath').setValue(true);
+    this.selectedRelease = Release;
+  }
+
+  Validator(FormGroup: FormGroup, Field: string, Checked: boolean, Value: string) {
+    FormGroup.removeControl(Field);
+    if (Checked) {
+      FormGroup.registerControl(Field, new FormControl(Value, Validators.required));
+    }
+  }
+
+  removeTableItem(data: Array<any>, tableItem) {
+    data.forEach((item, i) => {
+      if (item.Id === tableItem.Id) {
+        data.splice(i, 1);
+      }
+    });
+  }
+
+  filterMerchant(Merchants: Merchant[]): Merchant[] {
+    const Gate = this.Terminal.get('Gate').value;
+    if (Gate) {
+      let result: Merchant[] = [];
+      this.GateAccesses.forEach(GateAccess => {
+        if (Gate === GateAccess.Gate) {
+          result = result.concat(Merchants.filter(merchant => merchant.Id === GateAccess.MercId));
+        }
+      });
+      return result;
+    } else {
+      return Merchants;
+    }
+  }
+
+  filterGate(Gates: GateType[]): GateType[] {
+    const MercId = this.Terminal.get('MercId').value;
+    if (MercId) {
+      let result: GateType[] = [];
+      this.GateAccesses.forEach(GateAccess => {
+        if (MercId === GateAccess.MercId) {
+          result = result.concat(Gates.filter(gate => gate.Name === GateAccess.Name));
+        }
+      });
+      return result;
+    } else {
+      return Gates;
     }
   }
 }

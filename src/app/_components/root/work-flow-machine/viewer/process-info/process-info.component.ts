@@ -51,7 +51,7 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
   showContext(context: object, title?: string, subtitle?: string) {
     this.app.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
-        CodeMirror: JSON.stringify(context, null, 4),
+        CodeMirror: JSON.stringify(context, null, 2),
         width: '70%',
         height: '70%',
         disableClose: false
@@ -64,12 +64,15 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
       Name: Process.ProcessName
     } as Process;
     this.wfm.getProcessConfiguration(process, Process.ProcessVersion).then(result => {
+      this.wfm.SearchValue = result.Name;
       const id = result.Name.replace(/\s/g, '') + '-' + Process.ProcessVersion;
       this.wfm.ProcessConfigureName = result.Name + ' - ' + Process.ProcessVersion;
       this.app.navigate('/home/wfm/configurator', id);
       setTimeout(() => {
         this.wfm.ProcessView = self;
       }, 100);
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
 
@@ -77,6 +80,9 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
     this.app.navigate('/home/wfm/viewer/');
     this.wfm.ProcessView = null;
     this.wfm.ProcessViewName = null;
+    setTimeout(() => {
+      this.viewer.updateTable();
+    }, 100);
   }
 
   ngOnDestroy() {

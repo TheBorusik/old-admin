@@ -12,10 +12,31 @@ import {ConfiguratorComponent} from './_components/root/work-flow-machine/config
 import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
 import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
 import {ErrorsComponent} from './_components/root/system/errors/errors.component';
-import {CommandTesterComponent} from './_components/root/system/command-tester/command-tester.component';
 import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
 import {SystemComponent} from './_components/root/system/system.component';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
+import {MerchantsComponent} from './_components/root/gateway/merchants/merchants.component';
+import {TerminalsComponent} from './_components/root/gateway/terminals/terminals.component';
+import {References} from './_components/root/references/references.component';
+import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
+import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
+import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
+import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
+import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
+import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
+import {RolesComponent} from './_components/root/system/roles/roles.component';
+import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
+import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
+import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
+import {GatewayComponent} from './_components/root/gateway/gateway.component';
+import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
+import {SupportComponent} from './_components/root/gateway/support/support.component';
+import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
+import {CoursesComponent} from './_components/root/references/courses/courses.component';
+import {CrudComponent} from './_components/root/crud/crud.component';
+import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
+import {UsersComponent} from './_components/root/system/users/users.component';
 // endregion
 
 const routes: Routes = [
@@ -27,6 +48,57 @@ const routes: Routes = [
     children: [
       {
         path: '', component: WelcomeComponent
+      },
+      {
+        path: 'system', component: SystemComponent,
+        children: [
+          {
+            path: 'adapters', component: AdaptersComponent,
+          },
+          {
+            path: 'errors', component: ErrorsComponent,
+          },
+          {
+            path: 'api_config', component: ApiConfigureComponent,
+          },
+          {
+            path: 'users', component: UsersComponent,
+          },
+          {
+            path: 'permissions', component: PermissionsComponent,
+          },
+          {
+            path: 'roles', component: RolesComponent,
+          },
+        ]
+      },
+      {
+        path: 'gateway', component: GatewayComponent,
+        children: [
+          {
+            path: 'merchants', component: MerchantsComponent,
+          },
+          {
+            path: 'fraud', component: FraudComponent,
+          },
+          {
+            path: 'accounts', component: AccountsComponent,
+          },
+          {
+            path: 'terminals', component: TerminalsComponent,
+          },
+          {
+            path: 'chargebacks', component: ChargebacksComponent,
+          },
+          {
+            path: 'support', component: SupportComponent,
+            children: [
+              {
+                path: 'ticket/:id', component: SupportTicketComponent,
+              }
+            ]
+          },
+        ]
       },
       {
         path: 'wfm', component: WorkFlowMachineComponent,
@@ -54,17 +126,39 @@ const routes: Routes = [
           }
         ]
       },
+
       {
-        path: 'system', component: SystemComponent,
+        path: 'references', component: References,
         children: [
           {
-            path: 'adapters', component: AdaptersComponent,
+            path: 'courses', component: CoursesComponent,
           },
           {
-            path: 'command_tester', component: CommandTesterComponent,
+            path: 'processors', component: RateProcessorsComponent,
           },
           {
-            path: 'errors', component: ErrorsComponent,
+            path: 'fee-type', component: FeeTypesComponent,
+          },
+          {
+            path: 'channel-type', component: ChannelTypesComponent,
+          },
+          {
+            path: 'gate-type', component: GateTypesComponent,
+          },
+          {
+            path: 'operation-type', component: OperationTypesComponent,
+          },
+          {
+            path: 'payment-system-type', component: PaymentSystemTypesComponent,
+          },
+
+        ]
+      },
+      {
+        path: 'crud', component: CrudComponent,
+        children: [
+          {
+            path: 'generic-editor', component: GenericEditorComponent
           }
         ]
       }
@@ -79,7 +173,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, {relativeLinkResolution: 'legacy'})],
   exports: [RouterModule]
 })
 export class AppRoutingModule {

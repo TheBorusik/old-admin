@@ -1,39 +1,35 @@
-# BroAdmin
+# Ancestor Administration System
+          _                      _                 ____ _     ___
+         / \   _ __   __ _ _   _| | __ _ _ __     / ___| |   |_ _|
+        / △ \ | '_ \ / _` | | | | |/ _` | '__|   | |   | |    | |
+       / ___ \| | | | (_| | |_| | | (_| | |      | |___| |___ | |
+      /_/   \_\_| |_|\__, |\__,_|_|\__,_|_|       \____|_____|___|
+                     |___/
 
-         _                      _                 ____ _     ___
-        / \   _ __   __ _ _   _| | __ _ _ __     / ___| |   |_ _|
-       / △ \ | '_ \ / _` | | | | |/ _` | '__|   | |   | |    | |
-      / ___ \| | | | (_| | |_| | | (_| | |      | |___| |___ | |
-     /_/   \_\_| |_|\__, |\__,_|_|\__,_|_|       \____|_____|___|
-                    |___/
-        
-    
-    Angular CLI: 10.2.0
-    Node: 12.18.3
+    Angular CLI: 12.0.5
+    Node: 14.17.1
+    Package Manager: npm 6.14.13
     OS: darwin x64
     
-    Angular: 10.2.1
-    ... animations, common, compiler, compiler-cli, core, forms
-    ... platform-browser, platform-browser-dynamic, router
-    Ivy Workspace: Yes
+    Angular: 12.0.5
+    ... animations, cdk, cli, common, compiler, compiler-cli, core
+    ... forms, material, platform-browser, platform-browser-dynamic
+    ... router
     
     Package                         Version
     ---------------------------------------------------------
-    @angular-devkit/architect       0.1002.0
-    @angular-devkit/build-angular   0.1002.0
-    @angular-devkit/core            10.2.0
-    @angular-devkit/schematics      10.2.0
-    @angular/cdk                    10.2.6
-    @angular/cli                    10.2.0
-    @angular/material               10.2.6
-    @schematics/angular             10.2.0
-    @schematics/update              0.1002.0
-    rxjs                            6.6.3
-    typescript                      3.9.7
-
+    @angular-devkit/architect       0.1200.5
+    @angular-devkit/build-angular   12.0.5
+    @angular-devkit/core            12.0.5
+    @angular-devkit/schematics      12.0.5
+    @schematics/angular             12.0.5
+    rxjs                            6.6.7
+    typescript                      4.2.4
 
 
 This project was `generated` with [Angular CLI](https://github.com/angular/angular-cli) version 10.0.5.
+
+[Detailed instructions on the system](https://conf.bropay.ru/pages/viewpage.action?pageId=65635)
 
 ## Development server
 

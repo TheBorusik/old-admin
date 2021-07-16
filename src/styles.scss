@@ -1,11 +1,10 @@
-@import '~@angular/material/theming';
-@import '~codemirror/lib/codemirror';
-@import '~codemirror/theme/material';
-@import '~codemirror/addon/lint/lint.css';
-@import '~codemirror/addon/hint/show-hint.css';
+@use '~@angular/material' as mat;
 @import '_animate';
 
+@import '~@angular/material/theming';
+
 $mat-theme-ignore-duplication-warnings: true;
+//mat.$theme-ignore-duplication-warnings: true;
 
 @font-face {
   font-family: Manrope;
@@ -13,28 +12,29 @@ $mat-theme-ignore-duplication-warnings: true;
 }
 
 // region Typography
-$custom-typography: mat-typography-config(
+$custom-typography: mat.define-typography-config(
   $font-family: Manrope,
-  $headline: mat-typography-level(24px, 48px, 400),
-  $body-1: mat-typography-level(14px, 24px, 400)
+  $headline: mat.define-typography-level(24px, 48px, 400),
+  $body-1: mat.define-typography-level(14px, 24px, 400)
 );
-@include mat-core($custom-typography);
+@include mat.core($custom-typography);
 
-$BroAdmin-light: mat-light-theme((
+$BroAdmin-light: mat.define-light-theme((
   color: (
-    primary: mat-palette($mat-grey, 900),
-    accent: mat-palette($mat-deep-orange),
-    warn: mat-palette($mat-red),
+    primary: mat.define-palette(mat.$grey-palette, 900),
+    accent: mat.define-palette(mat.$blue-palette, 800),
+    warn: mat.define-palette(mat.$red-palette),
   )
 ));
-$BroAdmin-dark: mat-dark-theme((
+$BroAdmin-dark: mat.define-dark-theme((
   color: (
-    primary: mat-palette($mat-blue-grey, 400),
-    accent: mat-palette($mat-deep-orange),
-    warn: mat-palette($mat-red),
+    primary: mat.define-palette(mat.$blue-grey-palette, 400),
+    accent: mat.define-palette(mat.$blue-palette, 800),
+    warn: mat.define-palette(mat.$red-palette),
   )
 ));
 
+@include mat.all-component-themes($BroAdmin-dark);
 @mixin FlexBox($direction, $justify, $align, $wrap) {
   display: flex;
   display: -webkit-box;
@@ -69,7 +69,27 @@ $BroAdmin-dark: mat-dark-theme((
   }
 }
 
-@mixin Global($background, $card, $text, $primary, $secondary, $accent, $warn) {
+@mixin mat-slide-toggle($palette) {
+  .mat-slide-toggle {
+    &.mat-checked {
+      .mat-slide-toggle-thumb {
+        background-color: $palette;
+      }
+
+      .mat-slide-toggle-bar {
+        background-color: rgba($palette, 0.54);
+      }
+
+      .mat-ripple-element {
+        background-color: $palette;
+      }
+    }
+  }
+}
+
+@mixin Global($theme, $background, $card, $text, $primary, $secondary, $accent, $warn, $info) {
+  $is-dark-theme: map-get($theme, is-dark);
+
   .primaryColor {
     color: $primary;
   }
@@ -92,6 +112,10 @@ $BroAdmin-dark: mat-dark-theme((
 
   .flex-start-center {
     @include FlexBox(row, flex-start, center, nowrap);
+  }
+
+  .flex-between {
+    @include FlexBox(row, space-between, center, nowrap);
   }
 
   .popover-menu {
@@ -227,6 +251,7 @@ $BroAdmin-dark: mat-dark-theme((
   }
 
   .mat-snack-bar-container {
+    max-width: 100%;
     color: white;
     transition: 0.5s;
 
@@ -243,6 +268,7 @@ $BroAdmin-dark: mat-dark-theme((
   .dialog {
     .mat-dialog-container {
       max-width: 95vw !important;
+      max-height: 95vh !important;
       padding: 0;
       border-radius: 0;
 
@@ -251,20 +277,32 @@ $BroAdmin-dark: mat-dark-theme((
         font-size: 26px;
         font-weight: bold;
         line-height: 35px;
+        background: $background;
 
         .icon {
           height: 30px;
           width: 30px;
           font-size: 30px;
         }
+
+        button {
+          @include Button(unset, auto, $text, unset, 0);
+        }
       }
 
       .form-action {
         @include FlexBox(row, space-between, center, wrap);
+        background: $background;
         margin: 10px 0;
 
         button {
           margin-left: 10px;
+        }
+
+        .cancel-button {
+          background: inherit;
+          border: 2px solid $primary;
+          color: $text;
         }
 
         .accent-button {
@@ -302,12 +340,37 @@ $BroAdmin-dark: mat-dark-theme((
 
   .form {
     min-width: 40%;
-    margin: 10px;
+    margin: 20px;
 
     .form-title {
       font-size: 40px;
       font-weight: bold;
       line-height: 55px;
+    }
+
+    .field-container {
+      @include FlexBox(row, space-between, flex-start, wrap);
+      padding: 10px 0 0 0;
+
+      .field {
+        margin: 0 5px;
+      }
+    }
+
+    .checkbox-container {
+      @include FlexBox(row, flex-start, flex-start, wrap);
+
+      .checkbox {
+        margin: 5px 10px;
+      }
+    }
+
+    .field {
+      flex: 1;
+
+      .mat-form-field-flex {
+        border-radius: 0;
+      }
     }
 
     .mat-form-field {
@@ -332,6 +395,122 @@ $BroAdmin-dark: mat-dark-theme((
       }
     }
 
+    .dialog-table {
+      .mat-row {
+        user-select: none;
+
+        &:hover {
+          cursor: pointer;
+          background: rgb(0 0 0 / 0.1);
+        }
+      }
+    }
+  }
+
+  .form.chargebacks {
+    @include FlexBox(column, flex-start, inherit, nowrap);
+    height: calc(100% - 20px);
+    overflow: auto;
+
+    .mat-tab-header {
+      position: sticky;
+      top: 35px;
+      background: $background;
+      z-index: 5;
+    }
+
+    .chargeback-container {
+      border: 1px solid rgba($text, 0.5);
+      border-radius: 8px;
+      margin: 10px 0;
+      padding: 5px;
+
+      .field-container {
+        padding: 5px 15px 5px 5px;
+      }
+    }
+
+    .chargeback-valid {
+      border: 1px solid rgba($accent, 0.5);
+      background: rgba($accent, 0.2);
+    }
+
+    .chargeback-invalid {
+      border: 1px solid rgba($warn, 0.5);
+      background: rgba($warn, 0.2);
+    }
+
+    .form-title {
+      position: sticky;
+      top: 0;
+      background: $background;
+      z-index: 5;
+    }
+
+    .form-action {
+      position: sticky;
+      bottom: 0;
+      padding: 10px 0;
+      margin: 0;
+      background: $background;
+      z-index: 5;
+    }
+
+    .field {
+      margin-left: 10px;
+    }
+  }
+
+  .on-file-button {
+    position: relative;
+    @include FlexBox(column, flex-start, flex-start, nowrap);
+    width: 328px;
+    height: 328px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+
+    .label {
+      position: absolute;
+      top: -5px;
+      padding: 0 5px;
+      line-height: 10px;
+      left: 6px;
+      font-size: 11px;
+      color: $primary;
+      background: $background;
+    }
+
+    input {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      z-index: 2;
+
+      &:hover {
+        cursor: pointer;
+      }
+    }
+
+    .on-file-title {
+      @include FlexBox(column, space-between, center, wrap);
+      width: 330px;
+      height: 330px;
+      background-image: url(assets/SVG/Rectangle.svg);
+      background-position: unset;
+      background-repeat: no-repeat;
+      background-size: contain;
+
+      span {
+        margin: 146px 52px;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 19px;
+        text-align: center;
+      }
+    }
   }
 
   .code-container {
@@ -347,10 +526,11 @@ $BroAdmin-dark: mat-dark-theme((
     .code-title {
       @include FlexBox(row, flex-start, center, nowrap);
       padding: 10px;
-      background: #273338;
-      width: calc(100% - 20px);
-      color: white;
-      border-top: 1px solid black;
+      //background: $background; //  #1e1e1e; //#fffffe
+      background: if($is-dark-theme, #1e1e1e, #fffffe);
+      width: 100%;
+      color: $text;
+      //border-top: 1px solid black;
     }
 
     .code-mirror {
@@ -366,11 +546,12 @@ $BroAdmin-dark: mat-dark-theme((
     .script-action {
       @include FlexBox(row, flex-end, center, nowrap);
       width: 100%;
-      background: #273338;
+      //background: $background; //#1e1e1e;
+      background: if($is-dark-theme, #1e1e1e, #fffffe);
 
       .mat-button {
         border-radius: 0;
-        color: white;
+        color: $text;
       }
     }
   }
@@ -380,7 +561,7 @@ $BroAdmin-dark: mat-dark-theme((
     z-index: 10;
     bottom: 0;
     right: 50px;
-    width: 25%;
+    width: 75%;
     min-width: 400px;
     padding: 10px;
     background: $background;
@@ -389,9 +570,9 @@ $BroAdmin-dark: mat-dark-theme((
     .filter-title {
       @include FlexBox(row, flex-start, center, nowrap);
       position: absolute;
-      top: -60px;
+      top: -50px;
       right: 0;
-      width: calc(100% - 20px);
+      width: 100%;
       padding: 10px;
       background: $background;
       box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
@@ -412,9 +593,10 @@ $BroAdmin-dark: mat-dark-theme((
       .filter-fields {
         @include FlexBox(row, center, flex-start, wrap);
         width: 100%;
+        height: 350px;
 
         .field-button {
-          @include Button(200px, 50px, $primary, $background, 0px);
+          @include Button(150px, 50px, $primary, $background, 0px);
           margin: 10px;
         }
       }
@@ -478,12 +660,13 @@ $BroAdmin-dark: mat-dark-theme((
         background-size: auto;
 
         .side-bar-title {
-          background-image: url(assets/SVG/BroPay.svg);
+          background-image: url(assets/SVG/logo.svg);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
           height: 55px;
-          margin: 15px;
+          margin: 15px 80px;
+          text-align: center;
           background-color: black;
           color: white;
         }
@@ -500,11 +683,11 @@ $BroAdmin-dark: mat-dark-theme((
         border-right-color: black;
 
         .side-menu-title {
-          background-image: url(assets/SVG/BroPay.svg);
+          background-image: url(assets/SVG/logo.svg);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
-          height: 55px;
+          height: 25px;
           margin: 15px;
           background-color: black;
           color: white;
@@ -553,7 +736,7 @@ $BroAdmin-dark: mat-dark-theme((
             top: 0;
             width: 10px;
             height: 45px;
-            background: rgba(white, 0.7);
+            background: rgba($accent, 0.7);
           }
 
         }
@@ -654,6 +837,7 @@ $BroAdmin-dark: mat-dark-theme((
 
           .field {
             flex: 1;
+            background: $background;
             max-height: 50px;
 
             .mat-form-field-flex {
@@ -684,8 +868,47 @@ $BroAdmin-dark: mat-dark-theme((
           width: 100%;
           background: inherit;
 
+          .mat-row.element:hover {
+            cursor: pointer;
+            background: rgb($accent, 0.09);
+          }
+
           .mat-row:nth-child(2n - 1) {
             background: rgb($primary, 0.06);
+          }
+
+          .mat-row.expand-element {
+            background: rgb($accent, 0.09);
+
+            &:nth-child(2n - 1) {
+              background: rgba($accent, 0.09);
+            }
+          }
+
+          .element-detail {
+            overflow: hidden;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+            flex-wrap: wrap;
+
+            .detail-container .mat-card {
+              background: rgb($primary, 0.06);
+              white-space: pre-line;
+            }
+          }
+
+          .line-accent {
+            background: rgba($info, 0.5);
+
+            &:nth-child(2n - 1) {
+              background: rgba($info, 0.7);
+            }
+
+            &:hover {
+              cursor: pointer;
+              background: rgba($info, 0.8);
+            }
           }
 
           .mat-cell {
@@ -697,6 +920,10 @@ $BroAdmin-dark: mat-dark-theme((
               border: 1px solid $primary;
               box-sizing: border-box;
               font-weight: 600;
+            }
+
+            .mat-checkbox-checked.mat-accent.mat-checkbox-disabled .mat-checkbox-background, .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {
+              background-color: $accent;
             }
           }
 
@@ -718,11 +945,28 @@ $BroAdmin-dark: mat-dark-theme((
           }
 
           .mat-column-Action:not(.mat-header-cell) {
-            @include FlexBox(row, flex-start, center, nowrap);
+            @include FlexBox(row, flex-end, center, nowrap);
+
+            .mat-icon-button {
+              margin: 0 5px 0 0;
+            }
 
             .mat-button-wrapper {
               @include FlexBox(row, center, center, wrap);
             }
+          }
+
+          .mat-column-ExecutiveAmount, .mat-column-RestAmount {
+            padding-right: 15px;
+            text-align: end;
+
+            .mat-sort-header-container {
+              justify-content: flex-end;
+            }
+          }
+
+          .mat-column-ExecutiveAmount {
+            padding-right: 25px;
           }
 
           .mat-column-Additional:not(.mat-header-cell) {
@@ -738,18 +982,6 @@ $BroAdmin-dark: mat-dark-theme((
             }
           }
 
-          .line-accent {
-            background: rgba($accent, 0.5);
-
-            &:nth-child(2n-1) {
-              background: rgba($accent, 0.7);
-            }
-
-            &:hover {
-              cursor: pointer;
-              background: rgba($accent, 0.8);
-            }
-          }
         }
 
         .table-viewer-process {
@@ -776,9 +1008,14 @@ $BroAdmin-dark: mat-dark-theme((
           }
         }
 
+        .mat-expansion-panel {
+          width: 100%;
+        }
+
         .expand-headers-align .mat-expansion-panel-header-title,
         .expand-headers-align .mat-expansion-panel-header-description {
           flex-basis: 0;
+          align-items: center;
         }
 
         .expand-headers-align .mat-expansion-panel-header-description {
@@ -816,6 +1053,86 @@ $BroAdmin-dark: mat-dark-theme((
 
         .route-component {
           margin: 15px 50px 15px 50px;
+
+          .mat-tree.process-tree {
+            .mat-expansion-panel {
+              background: rgba($background, 1);
+            }
+
+            .tree-list {
+              background-color: rgba($background, 0.2);
+
+              .tree-content {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 5px;
+                cursor: pointer;
+
+                .text {
+                  user-select: none;
+                  max-width: 100%;
+                  @include FlexBox(row, flex-start, center, nowrap);
+                }
+
+                &:hover {
+                  background: rgba($background, 0.15);
+                }
+              }
+            }
+
+            .tree-node:nth-child(2n - 1):not(.tree-list) {
+              background: inherit;
+            }
+          }
+
+          .mat-tree.permissions-tree {
+            .tree-list {
+              background-color: rgba($primary, 0.01);
+
+              .mat-tree-node {
+                &:hover {
+                  cursor: pointer;
+                  background: rgba($primary, 0.05);
+                }
+              }
+            }
+
+            .tree-node, .tree-node:nth-child(2n - 1):not(.tree-list) {
+              .node {
+                @include FlexBox(row, flex-start, center, nowrap);
+                width: 100%;
+
+                .node-row {
+                  @include FlexBox(row, flex-start, center, nowrap);
+                  flex: 2;
+                  font-family: monospace;
+                  white-space: pre;
+                  margin: 0 25px;
+
+                  .node-row-col {
+                    margin: 0 10px;
+                    width: 110px;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                  }
+                }
+              }
+
+              &:hover {
+                cursor: pointer;
+                background: rgba(white, 0.05);
+              }
+            }
+
+            .add-button {
+              border-top-left-radius: 0;
+              border-bottom-left-radius: 0;
+              border-left: 1px solid $primary;
+              color: $secondary;
+            }
+          }
 
           .mat-tree {
             background: inherit;
@@ -910,7 +1227,7 @@ $BroAdmin-dark: mat-dark-theme((
 
             .stage-Event {
               background: #FCA6ED;
-              border-radius: 15px;
+              border-radius: 10px;
               box-shadow: 0 3px 1px -2px rgba(#FCA6ED, 0.2),
               0 2px 2px 0 rgba(#FCA6ED, 0.14),
               0 1px 5px 0 rgba(#FCA6ED, 0.12);
@@ -949,27 +1266,35 @@ $BroAdmin-dark: mat-dark-theme((
             }
           }
 
-          .mat-radio-group {
-            @include FlexBox(row, space-between, center, nowrap);
+          .radio-group {
 
-            .theme-select {
-              @include FlexBox(column, center, center, nowrap);
-              flex: 1;
-              margin: 5px;
-              cursor: pointer;
+            @include FlexBox(column, flex-start, center, nowrap);
 
-              img {
-                margin-bottom: 10px;
-                border-radius: 8px;
-                border: 2px solid $background;
-                transition: 0.2s;
-              }
+            .mat-radio-group {
+              @include FlexBox(row, flex-start, center, nowrap);
 
-              .theme-active {
-                border: 2px solid $primary;
-                box-shadow: 0 0 3px $primary;
+              .theme-select {
+                @include FlexBox(column, center, center, nowrap);
+                //flex: 1;
+                width: 350px;
+                margin: 5px;
+                cursor: pointer;
+
+                img {
+                  max-width: 350px;
+                  margin-bottom: 10px;
+                  border-radius: 8px;
+                  border: 2px solid $background;
+                  transition: 0.2s;
+                }
+
+                .theme-active {
+                  border: 2px solid $primary;
+                  box-shadow: 0 0 3px $primary;
+                }
               }
             }
+
           }
 
           .component-action {
@@ -988,12 +1313,31 @@ $BroAdmin-dark: mat-dark-theme((
                 padding: 0;
               }
             }
+
+            .mat-radio-label-content {
+              @include FlexBox(row, center, center, nowrap);
+              padding-right: 10px;
+            }
+
+            .column-data {
+              @include FlexBox(column, flex-start, flex-start, nowrap);
+            }
           }
 
           .component-title {
             font-weight: bold;
             font-size: 40px;
             line-height: 55px;
+            user-select: text;
+          }
+
+          .link {
+            @include FlexBox(row, flex-start, center, wrap);
+            color: $accent;
+
+            a {
+              color: $accent;
+            }
           }
 
           .mat-tab-label:not(.mat-tab-disabled) {
@@ -1004,11 +1348,16 @@ $BroAdmin-dark: mat-dark-theme((
             font-weight: 600;
           }
 
+          .mat-select {
+            height: 15px;
+          }
+
           .data-message {
             margin: 10px;
             font-weight: bold;
             font-size: 16px;
             line-height: 16px;
+            user-select: text;
           }
 
           .tab-content-action {
@@ -1021,6 +1370,12 @@ $BroAdmin-dark: mat-dark-theme((
               position: absolute;
               top: 0;
               left: 0;
+            }
+
+            .add-button {
+              position: sticky;
+              bottom: 0;
+              right: 0;
             }
 
             .border-button {
@@ -1044,7 +1399,7 @@ $BroAdmin-dark: mat-dark-theme((
             border: 1px solid rgba($card, 0.5);
             border-radius: 4px;
 
-            .boundary {
+            .boundary, .boundary-list {
               width: 100%;
               height: 100%;
               position: relative;
@@ -1053,6 +1408,9 @@ $BroAdmin-dark: mat-dark-theme((
                 position: absolute;
                 @include FlexBox(row, flex-start, center, wrap);
                 width: 100%;
+                height: 40px;
+                //background: if($is-dark-theme, #1e1e1e, #fffffe);
+                z-index: 1;
 
                 .select {
                   width: 80px;
@@ -1067,7 +1425,12 @@ $BroAdmin-dark: mat-dark-theme((
                 @include FlexBox(row, center, center, nowrap);
                 position: absolute;
                 bottom: 0;
-                width: 200px;
+                max-width: 350px;
+                min-height: 35px;
+                height: 35px;
+                //max-height: 70px;
+                line-height: 16px;
+                font-size: 10px;
                 background: $background;
                 border-radius: 4px;
                 margin: 15px;
@@ -1088,7 +1451,7 @@ $BroAdmin-dark: mat-dark-theme((
                 .action {
                   @include FlexBox(row, flex-start, center, nowrap);
                   width: 100%;
-                  min-height: 45px;
+                  min-height: 35px;
                   padding: 0 5px;
                   transition: 0.5s;
 
@@ -1105,6 +1468,33 @@ $BroAdmin-dark: mat-dark-theme((
                   width: 24px;
                   height: 24px;
                 }
+              }
+
+              .stage-mini {
+                max-width: 300px;
+                min-height: 35px;
+                line-height: 14px;
+                font-size: 10px;
+              }
+
+              .stage-middle {
+                min-width: 200px;
+                max-width: 200px;
+                min-height: 45px;
+                height: auto;
+                max-height: 100px;
+                line-height: 15px;
+                font-size: 12px;
+              }
+
+              .stage-maxi {
+                min-width: 250px;
+                max-width: 450px;
+                min-height: 55px;
+                height: auto;
+                max-height: 150px;
+                line-height: 16px;
+                font-size: 14px;
               }
 
               .stageFinal {
@@ -1138,7 +1528,7 @@ $BroAdmin-dark: mat-dark-theme((
 
               .stageEvent {
                 border: 3px solid #FCA6ED;
-                border-radius: 15px;
+                border-radius: 10px;
                 box-shadow: 0 3px 1px -2px rgba(#FCA6ED, 0.2),
                 0 2px 2px 0 rgba(#FCA6ED, 0.14),
                 0 1px 5px 0 rgba(#FCA6ED, 0.12);
@@ -1194,42 +1584,70 @@ $BroAdmin-dark: mat-dark-theme((
 
             }
 
+            .boundary-list {
+              .boundary-list-container {
+                @include FlexBox(row, flex-start, flex-start, nowrap);
+              }
+            }
+
             .stage-container {
-              @include FlexBox(column, flex-start, flex-start, nowrap);
+              @include FlexBox(column, flex-start, stretch, wrap);
               width: 100%;
               height: 100%;
-              overflow: auto;
+              //overflow: auto;
 
               .form {
                 width: calc(100% - 20px);
+                align-self: flex-start;
               }
 
-              .code-title {
-                padding-left: 10px;
-                background: #273338;
-                width: calc(100% - 10px);
-                color: white;
-                border-top: 1px solid black;
-              }
-
-              .code-mirror {
+              .scripts {
+                @include FlexBox(row, flex-start, stretch, wrap);
+                flex: 1;
                 width: 100%;
-                height: 100%;
-                position: relative;
+                border-top: 1px solid $background;
+                overflow: hidden;
 
-                .CodeMirror {
+                .code-mirror-container {
+                  @include FlexBox(column, flex-start, flex-start, nowrap);
+                  flex: 1;
                   height: 100%;
+                  overflow: auto;
+
+                  .code-title {
+                    padding-left: 10px;
+                    //background: $background; // #1e1e1e;
+                    background: if($is-dark-theme, #1e1e1e, #fffffe);
+                    width: 100%;
+                    height: 25px;
+                    color: $text;
+                  }
+
+                  .code-mirror {
+                    width: 100%;
+                    height: calc(100% - 61px);
+                    position: relative;
+
+                    .CodeMirror {
+                      height: 100%;
+                    }
+                  }
+
+                  .script-action {
+                    @include FlexBox(row, flex-end, center, nowrap);
+                    width: 100%;
+                    height: 36px;
+                    background: if($is-dark-theme, #1e1e1e, #fffffe);
+
+                    .mat-button {
+                      border-radius: 0;
+                      color: $warn;
+                    }
+                  }
                 }
-              }
 
-              .script-action {
-                @include FlexBox(row, flex-end, center, nowrap);
-                width: 100%;
-                background: #273338;
-
-                .mat-button {
-                  border-radius: 0;
-                  color: $accent;
+                .code-mirror-container:nth-child(1) {
+                  border-right: 1px solid $background;
                 }
               }
             }
@@ -1254,6 +1672,273 @@ $BroAdmin-dark: mat-dark-theme((
             border-radius: 0;
           }
 
+          .detail-container {
+            @include FlexBox(row, space-between, flex-start, nowrap);
+            width: 100%;
+
+            .detail-content {
+              position: relative;
+              margin-bottom: 50px;
+              width: 100%;
+
+              .detail-item {
+                @include FlexBox(row, flex-start, center, nowrap);
+                min-width: 250px;
+                height: 48px;
+
+                .name {
+                  font-weight: 600;
+                  font-size: 14px;
+                  line-height: 19px;
+                  opacity: 0.4;
+                  padding: 10px;
+                  flex: 1;
+                  user-select: text;
+                }
+
+                .value {
+                  font-weight: 600;
+                  font-size: 14px;
+                  line-height: 19px;
+                  padding: 10px;
+                  flex: 1;
+                  user-select: text;
+                }
+
+                &:nth-child(2n) {
+                  background-color: rgb(0 0 0 / 0.03);
+                }
+              }
+
+              .detail-files {
+                @include FlexBox(column, flex-start, flex-start, nowrap);
+                overflow: auto;
+                height: 205px;
+                white-space: pre-line;
+
+                .fileLink {
+                  @include FlexBox(row, flex-start, center, nowrap);
+                  width: 100%;
+                  margin: 5px 0;
+                  background: rgb($primary, 0.06);
+
+                  .file-name {
+                    width: 100%;
+                    padding: 5px;
+                    user-select: text;
+                    word-break: break-all;
+                    font-size: 12px;
+                    line-height: 16px;
+                  }
+                }
+              }
+
+              .detail-action {
+                @include FlexBox(row, flex-start, flex-start, wrap);
+                margin-top: 20px;
+
+                button {
+                  flex: 1;
+                }
+              }
+            }
+
+            .detail-action-buttons {
+              @include FlexBox(row, flex-end, center, wrap);
+              position: relative;
+              top: -73px;
+              margin: 10px 0;
+              width: 450px;
+
+              .border-button {
+                @include Button(150px, 40px, black, white, 0px);
+                border: 2px solid black;
+                box-sizing: border-box;
+                font-weight: 600;
+                margin: 5px;
+
+                &:disabled {
+                  color: rgba(black, 0.3);
+                  border-color: rgba(black, 0.3);
+                }
+              }
+            }
+          }
+
+          .detail-container .mat-card {
+            .chat-image {
+              @include FlexBox(row, center, center, nowrap);
+
+              .mat-icon {
+                color: $text;
+              }
+            }
+
+            .ticket-chat {
+              @include FlexBox(column, flex-start, flex-start, nowrap);
+              width: calc(100% + 32px);
+              height: 500px;
+              overflow: auto;
+              margin: 0 -16px 16px -16px;
+              background: rgba(0, 0, 0, 0.03);
+
+              .message {
+                position: relative;
+                align-self: center;
+                max-width: 70%;
+                margin: 5px 20px;
+                padding: 5px;
+                user-select: text;
+                word-break: break-all;
+                font-size: 12px;
+                line-height: 16px;
+                opacity: 0.3;
+
+                .fileLink {
+                  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.26);;
+                  border-bottom: 1px solid;
+                  user-select: text;
+
+                  &:hover {
+                    cursor: pointer;
+                  }
+                }
+              }
+
+              .message.to {
+                align-self: flex-start;
+                background: if($is-dark-theme, $card, $background);
+                opacity: 1;
+
+                .date-time {
+                  position: absolute;
+                  bottom: 0;
+                  right: -160px;
+                  width: 150px;
+                  font-weight: 600;
+                  font-size: 11px;
+                  line-height: 15px;
+                  opacity: 0.3;
+                  color: $text;
+                }
+
+                &::before {
+                  position: absolute;
+                  box-sizing: unset;
+                  border-collapse: unset;
+                  left: -10px;
+                  bottom: 0;
+                  width: 10px;
+                  height: 10px;
+                  content: "";
+                  background-color: if($is-dark-theme, $card, $background);
+                  font-size: 90%;
+                  padding: 2px;
+                  clip-path: polygon(100% 0, 100% 0, 100% 100%, 0 100%, 0 100%);
+                }
+              }
+
+              .message.from {
+                align-self: flex-end;
+                background: $accent;
+                color: if($is-dark-theme, $text, $background);
+                opacity: 1;
+
+                .fileLink {
+                  border-bottom: 1px solid if($is-dark-theme, $text, $background);
+                }
+
+                .date-time {
+                  position: absolute;
+                  bottom: 0;
+                  left: -160px;
+                  width: 150px;
+                  font-weight: 600;
+                  font-size: 11px;
+                  line-height: 15px;
+                  opacity: 0.3;
+                  color: $text;
+                  text-align: end;
+                }
+
+                &::after {
+                  position: absolute;
+                  box-sizing: unset;
+                  right: -10px;
+                  bottom: 0;
+                  width: 10px;
+                  height: 10px;
+                  content: "";
+                  background-color: $accent;
+                  font-size: 90%;
+                  padding: 2px;
+                  clip-path: polygon(100% 0, 0 0, 100% 100%, 0 100%, 0 0);
+                }
+              }
+
+              .message-active {
+                transition: 0.5s;
+                box-shadow: 0 0 20px $primary;
+              }
+
+              .message.to.unread-message {
+                border-right: 3px solid $accent;
+              }
+
+              .message.from.unread-message {
+                border-left: 3px solid if($is-dark-theme, $text, $background);
+              }
+            }
+
+            .ticket-chat-action {
+              @include FlexBox(row, flex-start, center, nowrap);
+              width: 100%;
+
+              input {
+                width: 100%;
+                height: 30px;
+                font-size: 14px;
+                line-height: 19px;
+                background: inherit;
+              }
+
+              .file {
+                @include FlexBox(row, flex-start, center, nowrap);
+                position: absolute;
+                bottom: 0;
+                font-size: 10px;
+                padding: 1px 2px;
+
+                mat-icon {
+                  width: 20px;
+                  height: 20px;
+                  font-size: 20px;
+                  transition: 0.5s;
+                  color: $primary;
+
+                  &:hover {
+                    cursor: pointer;
+                    color: $accent;
+                  }
+                }
+              }
+            }
+          }
+
+          .badge {
+            @include FlexBox(row, center, center, nowrap);
+            width: 10px;
+            margin-bottom: -5px;
+            color: if($is-dark-theme, $text, $background);
+            border-radius: 50%
+          }
+
+          .hovered-item:hover {
+            transition: 0.5s;
+            cursor: pointer;
+            background: rgba($accent, 0.3);
+          }
+
         }
 
         .wfm-configure {
@@ -1262,11 +1947,175 @@ $BroAdmin-dark: mat-dark-theme((
         }
 
         .secondary-router {
-          //margin: 10px;
-          //height: calc(100% - 20px);
+          .adapter-config {
+            @include FlexBox(row, space-between, center, wrap);
+            border: 1px solid rgba($text, 0.5);
+            border-radius: 8px;
+            margin: 10px 0;
+            padding: 5px 5px 5px 15px;
+
+            .adapter-config-action {
+              @include FlexBox(row, flex-start, center, nowrap);
+              width: 100%;
+
+              .title {
+                color: rgba($text, 0.5);
+                user-select: text;
+                cursor: pointer;
+              }
+            }
+
+            .adapter-config-sections {
+              position: relative;
+              @include FlexBox(row, flex-start, center, nowrap);
+              width: 100%;
+
+              .sections-container {
+                @include FlexBox(column, flex-start, flex-start, nowrap);
+                width: 35%;
+                height: 650px;
+                overflow: auto;
+                align-self: flex-start;
+
+                .section {
+                  .mat-button-wrapper {
+                    @include FlexBox(row, space-between, center, nowrap);
+                    width: 100%;
+                  }
+
+                  .name {
+                    @include FlexBox(row, center, center, nowrap);
+
+                    mat-icon {
+                      margin-right: 10px;
+                    }
+                  }
+
+                  width: 100%;
+                }
+
+                .section.select {
+                  background: if($is-dark-theme, #1e1e1e, #fffffe);
+                }
+
+                .add-section {
+                  position: sticky;
+                  bottom: 0;
+                  min-height: 40px;
+                  width: 100%;
+                  background: $background;
+                }
+              }
+
+              .include-info {
+                position: absolute;
+                bottom: 40px;
+                right: 15px;
+                margin: 0 10px;
+                color: rgba($text, 0.5);
+                @include FlexBox(column, flex-end, flex-end, nowrap)
+              }
+            }
+
+            .code-container-row {
+              @include FlexBox(row, flex-start, flex-start, nowrap);
+              width: 100%;
+              height: 100%;
+            }
+
+            .script-action {
+              z-index: 1;
+
+              mat-form-field {
+                margin: 0 15px;
+              }
+
+              background: if($is-dark-theme, #1e1e1e, #fffffe);
+            }
+
+            mat-form-field {
+              flex: 1;
+              margin-right: 15px;
+            }
+          }
         }
       }
     }
+  }
+
+  .drag-drop-container {
+    width: calc(50% - 10px);
+    height: calc(100% - 130px);
+    overflow: auto;
+    margin: 5px;
+    display: inline-block;
+    vertical-align: top;
+
+    .drag-drop-container-title {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: $background;
+    }
+  }
+
+  .list {
+    border: solid 1px $primary;
+    min-height: 60px;
+    background: $background;
+    border-radius: 4px;
+    overflow: hidden;
+    display: block;
+  }
+
+  .box {
+    @include FlexBox(row, space-between, center, wrap);
+    min-height: 60px;
+    padding: 10px;
+    border-bottom: solid 1px $primary;
+    color: $text;
+    box-sizing: border-box;
+    cursor: move;
+    background: $background;
+    font-size: 14px;
+  }
+
+  .box:last-child {
+    border: none;
+  }
+
+  .list.cdk-drop-list-dragging .box:not(.cdk-drag-placeholder) {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .lds-ellipsis div {
+    position: absolute;
+    top: 10px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: $primary;
+    animation-timing-function: cubic-bezier(0, 1, 1, 0);
+  }
+
+  .lds-ellipsis div:nth-child(1) {
+    left: 8px;
+    animation: lds-ellipsis1 0.6s infinite;
+  }
+
+  .lds-ellipsis div:nth-child(2) {
+    left: 8px;
+    animation: lds-ellipsis2 0.6s infinite;
+  }
+
+  .lds-ellipsis div:nth-child(3) {
+    left: 32px;
+    animation: lds-ellipsis2 0.6s infinite;
+  }
+
+  .lds-ellipsis div:nth-child(4) {
+    left: 56px;
+    animation: lds-ellipsis3 0.6s infinite;
   }
 
   @media screen and (max-width: 1000px) {
@@ -1287,27 +2136,31 @@ $BroAdmin-dark: mat-dark-theme((
 }
 
 .dark-theme {
-  @include angular-material-theme($BroAdmin-dark);
-  $background: mat-color(map-get($BroAdmin-dark, background), card);
-  $card: mat-color(map-get($BroAdmin-dark, background), tooltip);
-  $text: mat-color(map-get($BroAdmin-dark, foreground), text);
-  $primary: mat-color(map-get($BroAdmin-dark, primary));
-  $secondary: mat-color(mat-palette($mat-teal));
-  $accent: mat-color(map-get($BroAdmin-dark, accent));
-  $warn: mat-color(map-get($BroAdmin-dark, warn));
-  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn);
+  @include mat.all-component-themes($BroAdmin-dark);
+  $background: mat.get-color-from-palette(map-get($BroAdmin-dark, background), card);
+  $card: mat.get-color-from-palette(map-get($BroAdmin-dark, background), tooltip);
+  $text: mat.get-color-from-palette(map-get($BroAdmin-dark, foreground), text);
+  $primary: mat.get-color-from-palette(map-get($BroAdmin-dark, primary));
+  $secondary: mat.get-color-from-palette(mat.define-palette(mat.$blue-palette));
+  $info: mat.get-color-from-palette(mat.define-palette(mat.$deep-orange-palette));
+  $accent: mat.get-color-from-palette(map-get($BroAdmin-dark, accent));
+  $warn: mat.get-color-from-palette(map-get($BroAdmin-dark, warn));
+  @include Global($BroAdmin-dark, $background, $card, $text, $primary, $secondary, $accent, $warn, $info);
+  @include mat-slide-toggle($info);
 }
 
 .light-theme {
-  @include angular-material-theme($BroAdmin-light);
-  $background: mat-color(map-get($BroAdmin-light, background), card);
-  $card: mat-color(map-get($BroAdmin-light, background), tooltip);
-  $text: mat-color(map-get($BroAdmin-light, foreground), text);
-  $primary: mat-color(map-get($BroAdmin-light, primary));
-  $secondary: mat-color(mat-palette($mat-teal));
-  $accent: mat-color(map-get($BroAdmin-light, accent));
-  $warn: mat-color(map-get($BroAdmin-light, warn));
-  @include Global($background, $card, $text, $primary, $secondary, $accent, $warn);
+  @include mat.all-component-themes($BroAdmin-light);
+  $background: mat.get-color-from-palette(map-get($BroAdmin-light, background), card);
+  $card: mat.get-color-from-palette(map-get($BroAdmin-light, background), tooltip);
+  $text: mat.get-color-from-palette(map-get($BroAdmin-light, foreground), text);
+  $primary: mat.get-color-from-palette(map-get($BroAdmin-light, primary));
+  $secondary: mat.get-color-from-palette(mat.define-palette(mat.$blue-palette));
+  $info: mat.get-color-from-palette(mat.define-palette(mat.$deep-orange-palette));
+  $accent: mat.get-color-from-palette(map-get($BroAdmin-light, accent));
+  $warn: mat.get-color-from-palette(map-get($BroAdmin-light, warn));
+  @include Global($BroAdmin-light, $background, $card, $text, $primary, $secondary, $accent, $warn, $info);
+  @include mat-slide-toggle($info);
 }
 
 * {
@@ -1347,5 +2200,72 @@ h1 {
 }
 
 .icon {
-  padding: 0 14px;
+  margin: 0 14px;
 }
+
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 4px;
+  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
+  0 8px 10px 1px rgba(0, 0, 0, 0.14),
+  0 3px 14px 2px rgba(0, 0, 0, 0.12);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.monaco-aria-container {
+  width: 0;
+  height: 0;
+}
+
+.loader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  cursor: progress;
+  @include FlexBox(row, center, flex-start, nowrap);
+}
+
+.lds-ellipsis {
+  display: inline-block;
+  position: relative;
+  width: 80px;
+  height: 35px;
+}
+
+@keyframes lds-ellipsis1 {
+  0% {
+    transform: scale(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lds-ellipsis3 {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+
+@keyframes lds-ellipsis2 {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(24px, 0);
+  }
+}
+

@@ -1,9 +1,10 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {ProcessFilter, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
+import {FilterInfo, ProcessFilter, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-viewer',
@@ -33,31 +34,41 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   ];
 
   @ViewChild('manualSort', {static: false}) manualSort: MatSort;
+  @ViewChild('manualPaginator', {static: false}) manualPaginator: MatPaginator;
   @ViewChild('idleSort', {static: false}) idleSort: MatSort;
+  @ViewChild('idlePaginator', {static: false}) idlePaginator: MatPaginator;
   @ViewChild('corruptedSort', {static: false}) corruptedSort: MatSort;
+  @ViewChild('corruptedPaginator', {static: false}) corruptedPaginator: MatPaginator;
   @ViewChild('completedSort', {static: false}) completedSort: MatSort;
+  @ViewChild('completedPaginator', {static: false}) completedPaginator: MatPaginator;
 
   message = null;
 
   // region Filter
   showFilters: boolean;
   processFilterFormGroup: FormGroup;
-  fields = ['ProcessId', 'Name', 'Version', 'Status', 'RegisterTimestamp'];
-  comparisons = [
-    'Equal',
-    'NotEqual',
-    'LessThan',
-    'LessThanOrEqual',
-    'GreaterThan',
-    'GreaterThanOrEqual',
-    'StartsWith',
-    'Contains',
-    'EndsWith',
-    'Regex',
-    'RegexCase',
-    'In',
-    'NotIn',
-    'Between'
+  fields: FilterInfo[] = [];
+  comparisonsForAll = [
+    'Equal', // - для все типов
+    'NotEqual', // - для все типов
+  ];
+  comparisonsForString = [
+    'StartsWith', // - String
+    'Contains', // - String
+    'EndsWith', // - String
+    'Regex', // - String
+    'RegexCase', // - String
+  ];
+  comparisonsForLong = [
+    'LessThan', // - Long, Decimal, DateTime, TimeStamp (со строкам работает но не имеет смысла)
+    'LessThanOrEqual', // - Long, Decimal, DateTime, TimeStamp (со строкам работает но не имеет смысла)
+    'GreaterThan', // - Long, Decimal, DateTime, TimeStamp  (со строкам работает но не имеет смысла)
+    'GreaterThanOrEqual', // - Long, Decimal, DateTime, TimeStamp (со строкам работает но не имеет смысла)
+  ];
+  comparisonsForOther = [
+    'In', // - все (предлагаю исключить DateTime, TimeStamp)
+    'NotIn', // - все (предлагаю исключить DateTime, TimeStamp)
+    'Between', // - все (предлагаю исключить TimeStamp, String)
   ];
   selectedTab: number;
 
@@ -83,10 +94,10 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     this.processFilterFormGroup = this.formBuilder.group({
       ProcessFilter: this.formBuilder.array([]),
-      Count: [10, Validators.required]
+      Count: [100, Validators.required]
     });
     this.wfm.ProcessFilters.forEach(item => {
-      this.addFilterTab(item.FieldName, item.ComparisonOperator, item.Values.join());
+      this.addFilterTab(item, item.Values.join());
     });
   }
 
@@ -100,7 +111,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     if (!this.wfm.viewerSelectTab) {
       const interval = setInterval(() => {
         if (this.app.Authorized) {
-          this.wfm.viewerSelectTab = 'Manual';
+          this.wfm.viewerSelectTab = 'Completed';
           this.wfm.viewerTabIndex = 0;
           this.getProcesses('Manual', false, 10);
           this.getProcesses('Idle', false, 0);
@@ -146,7 +157,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     let count = this.processFilterFormGroup.get('Count').value;
     this.wfm.GetViewProcesses(Type, StartProcessId, count ? count : Count, this.wfm.ProcessFilters.length > 0).then(result => {
       if (More && result.length <= 0) {
-        this.app.say('primary', 'No more entries');
+        this.app.say('accent', 'No more entries');
         this.message = null;
       } else {
         switch (Type) {
@@ -156,8 +167,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             } else {
               this.wfm.MANUAL_PROCESS_DATA = result;
             }
-            this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
-            this.manualDataSource.sort = this.manualSort;
+            this.updateTable();
             this.message = null;
             break;
           }
@@ -167,8 +177,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             } else {
               this.wfm.IDLE_PROCESS_DATA = result;
             }
-            this.idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
-            this.idleDataSource.sort = this.idleSort;
+            this.updateTable();
             this.message = null;
             break;
           }
@@ -178,8 +187,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             } else {
               this.wfm.CORRUPTED_PROCESS_DATA = result;
             }
-            this.corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
-            this.corruptedDataSource.sort = this.corruptedSort;
+            this.updateTable();
             this.message = null;
             break;
           }
@@ -189,8 +197,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             } else {
               this.wfm.COMPLETED_PROCESS_DATA = result;
             }
-            this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
-            this.completedDataSource.sort = this.completedSort;
+            this.updateTable();
             this.message = null;
             break;
           }
@@ -227,8 +234,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
                 this.wfm.MANUAL_PROCESS_DATA.splice(i, 1);
               }
             });
-            this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
-            this.manualDataSource.sort = this.manualSort;
+            this.updateTable();
           }
         }
         this.app.navigate('/home/wfm/viewer/');
@@ -237,6 +243,14 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       }
     }).catch(reject => {
       this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
+    });
+  }
+
+  getFilters() {
+    this.wfm.GetCompletedProcessFilters().then(result => {
+      this.fields = result;
+      this.showFilters = !this.showFilters;
+      this.processFilterFormGroup.get('Count').setValue(100);
     });
   }
 
@@ -272,14 +286,14 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         break;
       }
     }
-
   }
 
-  addFilterTab(FieldName: string, ComparisonOperator?: string, Values?: string) {
+  addFilterTab(Field: any, Values?: string) {
     this.ProcessFilter.push(
       this.formBuilder.group({
-        FieldName: [FieldName, Validators.required],
-        ComparisonOperator: [ComparisonOperator, Validators.required],
+        FilterName: [Field.FilterName, Validators.required],
+        FieldType: [Field.FieldType, Validators.required],
+        ComparisonOperator: [Field.FieldType === 'String' ? 'Regex' : 'Equal', Validators.required],
         Values: [Values, Validators.required]
       })
     );
@@ -307,6 +321,35 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     }
   }
 
+  updateTable() {
+    switch (this.wfm.viewerSelectTab) {
+      case 'Manual': {
+        this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
+        this.manualDataSource.paginator = this.manualPaginator;
+        this.manualDataSource.sort = this.manualSort;
+        break;
+      }
+      case 'Idle': {
+        this.idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
+        this.idleDataSource.paginator = this.idlePaginator;
+        this.idleDataSource.sort = this.idleSort;
+        break;
+      }
+      case 'Corrupted': {
+        this.corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
+        this.corruptedDataSource.paginator = this.corruptedPaginator;
+        this.corruptedDataSource.sort = this.corruptedSort;
+        break;
+      }
+      case 'Completed': {
+        this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
+        this.completedDataSource.paginator = this.completedPaginator;
+        this.completedDataSource.sort = this.completedSort;
+        break;
+      }
+    }
+  }
+
   submit() {
     if (this.ProcessFilter.invalid) {
       this.ProcessFilter.controls.forEach((form, index) => {
@@ -315,7 +358,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         }
       });
     } else {
-
       this.wfm.ProcessFilters = this.ProcessFilter.value;
       this.wfm.ProcessFilters.forEach(item => {
         if (typeof item.Values === 'string') {
@@ -324,7 +366,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         }
       });
       let count = this.processFilterFormGroup.get('Count').value;
-      console.log(count);
+      // console.log(count);
       this.getProcesses(this.wfm.viewerSelectTab, false, count);
     }
   }

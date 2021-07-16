@@ -4,7 +4,9 @@
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - Viewer
     </button>
-    <button (click)="showProcessConfigure(wfm.ProcessView)" mat-button>
+    <button (click)="showProcessConfigure(wfm.ProcessView)"
+            *ngIf="app.AuthId === 1 || app.Permissions.includes(43)"
+            mat-button>
       Configure process
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
@@ -14,63 +16,70 @@
       {{wfm.ProcessViewName}}
     </h1>
     <span class="delimiter"></span>
-    <button (click)="showContext(wfm.ProcessView.Data.Context, wfm.ProcessView.Data.ProcessName, 'Context')"
-            *ngIf="wfm.ProcessView.Data.Context" class="border-button"
-            mat-button>
-      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-      Context
-      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-    </button>
-    <button (click)="showContext(wfm.ProcessView.Data.InitObject, wfm.ProcessView.Data.ProcessName, 'Init Object')"
-            *ngIf="wfm.ProcessView.Data.InitObject" class="border-button"
-            mat-button>
-      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-      Init Object
-      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-    </button>
-    <button (click)="showContext(wfm.ProcessView.Data.InitSession, wfm.ProcessView.Data.ProcessName, 'Init Session')"
-            *ngIf="wfm.ProcessView.Data.InitSession" class="border-button"
-            mat-button>
-      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-      Init Session
-      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-    </button>
-    <button (click)="showContext(wfm.ProcessView.Data.Session, wfm.ProcessView.Data.ProcessName, 'Session')"
-            *ngIf="wfm.ProcessView.Data.Session" class="border-button"
-            mat-button>
-      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-      Session
-      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-    </button>
-    <button
-      (click)="showContext(wfm.ProcessView.ManualControlCause, wfm.ProcessView.Data.ProcessName, 'Manual Control Cause')"
-      *ngIf="wfm.ProcessView.ManualControlCause" class="border-button"
-      mat-button>
-      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-      Manual Control Cause
-      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-    </button>
-    <button (click)="showContext(wfm.ProcessView.Data.ParentProcess, wfm.ProcessView.Data.ProcessName, 'ParentProcess')"
-            *ngIf="wfm.ProcessView.Data.ParentProcess" class="border-button"
-            mat-button>
-      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-      Parent Process
-      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-    </button>
-    <button (click)="showContext(wfm.ProcessView.ResultRecipient, wfm.ProcessView.Data.ProcessName, 'ResultRecipient')"
-            *ngIf="wfm.ProcessView.ResultRecipient" class="border-button"
-            mat-button>
-      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-      Result Recipient
-      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-    </button>
+    <div class="component-action" style="flex-wrap: wrap; justify-content: flex-end">
+      <button (click)="showContext(wfm.ProcessView.Data.Context, wfm.ProcessView.Data.ProcessName, 'Context')"
+              *ngIf="wfm.ProcessView.Data.Context" class="border-button"
+              mat-button>
+        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+        Context
+        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+      </button>
+      <button (click)="showContext(wfm.ProcessView.Data.InitObject, wfm.ProcessView.Data.ProcessName, 'Init Object')"
+              *ngIf="wfm.ProcessView.Data.InitObject" class="border-button"
+              mat-button>
+        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+        Init Object
+        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+      </button>
+      <button (click)="showContext(wfm.ProcessView.Data.InitSession, wfm.ProcessView.Data.ProcessName, 'Init Session')"
+              *ngIf="wfm.ProcessView.Data.InitSession" class="border-button"
+              mat-button>
+        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+        Init Session
+        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+      </button>
+      <button (click)="showContext(wfm.ProcessView.Data.Session, wfm.ProcessView.Data.ProcessName, 'Session')"
+              *ngIf="wfm.ProcessView.Data.Session" class="border-button"
+              mat-button>
+        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+        Session
+        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+      </button>
+      <button
+        (click)="showContext(wfm.ProcessView.ManualControlCause, wfm.ProcessView.Data.ProcessName, 'Manual Control Cause')"
+        *ngIf="wfm.ProcessView.ManualControlCause" class="border-button"
+        mat-button>
+        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+        Manual Control Cause
+        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+      </button>
+      <button
+        (click)="showContext(wfm.ProcessView.Data.ParentProcess, wfm.ProcessView.Data.ProcessName, 'ParentProcess')"
+        *ngIf="wfm.ProcessView.Data.ParentProcess" class="border-button"
+        mat-button>
+        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+        Parent Process
+        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+      </button>
+      <button
+        (click)="showContext(wfm.ProcessView.ResultRecipient, wfm.ProcessView.Data.ProcessName, 'ResultRecipient')"
+        *ngIf="wfm.ProcessView.ResultRecipient" class="border-button"
+        mat-button>
+        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+        Result Recipient
+        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+      </button>
+    </div>
   </div>
   <div class="component-action">
     <span>Version: {{wfm.ProcessView.ProcessVersion}}</span>
     <span>Register time: {{wfm.ProcessView.RegisterTimestamp}}</span>
   </div>
   <div class="component-action">
-    <button (click)="viewer.restartProcess(null)" *ngIf="wfm.viewerSelectTab === 'Manual'" mat-icon-button
+    <button (click)="viewer.restartProcess(null)"
+            *ngIf="app.AuthId === 1 && wfm.viewerSelectTab === 'Manual' ||
+                  app.Permissions.includes(70) && wfm.viewerSelectTab === 'Manual'"
+            mat-icon-button
             matTooltip="Restart process"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>settings_backup_restore</mat-icon>
@@ -161,13 +170,17 @@
               <mat-icon *ngIf="nodes['StagePost'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
             </div>
           </div>
-          <button (click)="viewer.restartProcess(nodes['Index'])" *ngIf="!nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
+          <button (click)="viewer.restartProcess(nodes['Index'])"
+                  *ngIf="app.AuthId === 1 && !nodes['Older'] && wfm.viewerSelectTab === 'Manual' ||
+                  app.Permissions.includes(70) && !nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
                   mat-icon-button
                   matTooltip="Restart stage"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>settings_backup_restore</mat-icon>
           </button>
-          <button (click)="showProcessConfigure(nodes)" *ngIf="!nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
+          <button (click)="showProcessConfigure(nodes)"
+                  *ngIf="app.AuthId === 1 && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName ||
+                  app.Permissions.includes(43) && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
                   mat-icon-button
                   matTooltip="Configure process {{nodes['ProcessName']}} - {{nodes['ProcessVersion']}}"
                   matTooltipClass="full-content-tooltip primary-tooltip">
@@ -265,13 +278,17 @@
                 <mat-icon *ngIf="nodes['StagePost'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
               </div>
             </div>
-            <button (click)="viewer.restartProcess(nodes['Index'])" *ngIf="!nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
+            <button (click)="viewer.restartProcess(nodes['Index'])"
+                    *ngIf="app.AuthId === 1 && !nodes['Older'] && wfm.viewerSelectTab === 'Manual' ||
+                  app.Permissions.includes(70) && !nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
                     mat-icon-button
                     matTooltip="Restart stage"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>settings_backup_restore</mat-icon>
             </button>
-            <button (click)="showProcessConfigure(nodes)" *ngIf="!nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
+            <button (click)="showProcessConfigure(nodes)"
+                    *ngIf="app.AuthId === 1 && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName ||
+                  app.Permissions.includes(43) && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
                     mat-icon-button
                     matTooltip="Configure process {{nodes['ProcessName']}} - {{nodes['ProcessVersion']}}"
                     matTooltipClass="full-content-tooltip primary-tooltip">

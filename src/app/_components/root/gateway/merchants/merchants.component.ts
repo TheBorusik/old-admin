@@ -1,0 +1,1236 @@
+import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation} from '@angular/core';
+import {AppService} from '../../../../_services/app/app.service';
+import {
+  AdminAreaService,
+  Auth,
+  AuthSetting,
+  Merchant,
+  Operator,
+  Rate,
+  Terminal,
+  Ticket,
+  TicketMessage
+} from '../../../../_services/admin-area/admin-area.service';
+import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {FormControl, FormGroup} from '@angular/forms';
+import {MatDialog} from '@angular/material/dialog';
+import {AddSettingsDialogComponent} from './add-settings-dialog/add-settings-dialog.component';
+import {AddRatesDialogComponent} from './add-rates-dialog/add-rates-dialog.component';
+import {animate, state, style, transition, trigger} from '@angular/animations';
+import {MatTableDataSource} from '@angular/material/table';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatMenuTrigger} from '@angular/material/menu';
+import {SubscriptionLike} from 'rxjs';
+import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
+import {ReferencesService} from '../../../../_services/references/references.service';
+
+@Component({
+  selector: 'app-merchants',
+  templateUrl: './merchants.component.html',
+  styleUrls: ['./merchants.component.scss'],
+  encapsulation: ViewEncapsulation.None,
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
+})
+export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
+  eventSub: SubscriptionLike;
+
+  @ViewChild(MatMenuTrigger, {static: false}) matMenuTrigger: MatMenuTrigger;
+  menuTopLeftPosition = {x: '0', y: '0'};
+  RightClickListen;
+
+  MERCHANTS: Merchant[];
+  displayedColumns = ['Id', 'Name', 'Phone', 'Email', 'Action'];
+  ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
+  websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
+  settingColumns = ['Id', 'Gate', 'OperType', 'Mps', 'Channel', 'Currency', 'Action'];
+  rateColumns = ['FeeName', 'Rate', 'FixRate', 'FixSum', 'MinSum', 'MaxSum', 'Action'];
+  operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
+
+  dataSource = new MatTableDataSource<Merchant>();
+  expandedMerchant: Merchant | null;
+
+  autoScroll: boolean;
+
+  paginator: MatPaginator;
+  paginatorPageIndex: number = 0;
+  pageSize: number;
+
+  message: string;
+  FilterBy = 'Name';
+
+  files: any;
+
+  constructor(public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
+              private auth: AuthAdapterService, public authAdapter: AuthAdapterService, private ws: WebSocketService) {
+    this.app.MenuActive = 'gateway';
+    this.app.MenuActiveItem = 'merchants';
+    this.app.getStorage('MerchantPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
+    this.app.getStorage('MerchantAuthScroll').then(result => {
+      this.autoScroll = result === 'true';
+    });
+    this.RightClickListen = (e) => {
+      e.preventDefault();
+    };
+  }
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('MerchantPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      this.dataSource.paginator = this.paginator;
+    }
+  }
+
+  ngOnInit(): void {
+  }
+
+  ngAfterViewInit(): void {
+    this.app.navigate('home/gateway/merchants');
+    const interval = setInterval(() => {
+      if (this.app.Authorized) {
+        this.getMerchants();
+        this.eventsListener();
+        clearInterval(interval);
+      }
+    }, 100);
+  }
+
+  getMerchants() {
+    this.message = 'Getting Merchants...';
+    this.admin.MerchantDetail = null;
+    this.admin.UserDetail = null;
+    this.admin.getMerchantTree().then(merchants => {
+      this.message = 'Getting Tickets...';
+      this.admin.getAllTickets().then(tickets => {
+        merchants.forEach(merchant => {
+          merchant.Created = new Date(merchant.Created).toLocaleString();
+          merchant.Updated = new Date(merchant.Updated).toLocaleString();
+          merchant.UnreadMessage = 0;
+          const merchantTickets: Ticket[] = [];
+          tickets.forEach(ticket => {
+            if (ticket.MercId === merchant.Id) {
+              merchant.UnreadMessage += ticket.UnreadedCount;
+              merchantTickets.push(ticket);
+            }
+          });
+          merchantTickets.sort((a, b) => {
+            if (a.Id > b.Id) {
+              return -1;
+            } else {
+              return 1;
+            }
+          });
+          merchant.TicketSource = new MatTableDataSource<Ticket>(merchantTickets);
+          merchant.Children[0].Children.forEach(website => {
+            website.Created = new Date(website.Created).toLocaleString();
+            website.Updated = new Date(website.Updated).toLocaleString();
+            website.Children.forEach(setting => {
+              setting.Created = new Date(setting.Created).toLocaleString();
+              setting.Updated = new Date(setting.Updated).toLocaleString();
+              setting.RateSource = new MatTableDataSource<Rate>([]);
+            });
+            website.Children.sort((a, b) => {
+              if (a.Id > b.Id) {
+                return -1;
+              }
+              if (a.Id < b.Id) {
+                return 1;
+              }
+            });
+            website.SettingSource = new MatTableDataSource<AuthSetting>(website.Children);
+            delete website.Children;
+            delete website.Entity;
+          });
+          merchant.Children[0].Children.sort((a, b) => {
+            if (a.AuthId > b.AuthId) {
+              return -1;
+            }
+            if (a.AuthId < b.AuthId) {
+              return 1;
+            }
+          });
+          merchant.WebsiteSource = new MatTableDataSource<Auth>(merchant.Children[0].Children);
+          merchant.Children[1].Children.forEach(operator => {
+            operator.Created = new Date(operator.Created).toLocaleString();
+            operator.Updated = new Date(operator.Updated).toLocaleString();
+          });
+          merchant.Children[1].Children.sort((a, b) => {
+            if (a.AuthId > b.AuthId) {
+              return -1;
+            }
+            if (a.AuthId < b.AuthId) {
+              return 1;
+            }
+          });
+          merchant.OperatorSource = new MatTableDataSource<Operator>(merchant.Children[1].Children);
+          delete merchant.Children;
+          delete merchant.Entity;
+        });
+        this.MERCHANTS = merchants;
+        this.MERCHANTS.sort((a, b) => {
+          if (a.Id > b.Id) {
+            return -1;
+          }
+          if (a.Id < b.Id) {
+            return 1;
+          }
+        });
+        this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
+        this.message = null;
+      }).catch(() => {
+        merchants.sort((a, b) => {
+          if (a.Id > b.Id) {
+            return -1;
+          }
+          if (a.Id < b.Id) {
+            return 1;
+          }
+        });
+        merchants.forEach(merchant => {
+          merchant.Created = new Date(merchant.Created).toLocaleString();
+          merchant.Updated = new Date(merchant.Updated).toLocaleString();
+          merchant['TicketSource'] = new MatTableDataSource<Ticket>([]);
+          merchant.Children[0].Children.forEach(website => {
+            website.Created = new Date(website.Created).toLocaleString();
+            website.Updated = new Date(website.Updated).toLocaleString();
+            website.Children.forEach(setting => {
+              setting.Created = new Date(setting.Created).toLocaleString();
+              setting.Updated = new Date(setting.Updated).toLocaleString();
+            });
+            website.Children.sort((a, b) => {
+              if (a.Id > b.Id) {
+                return -1;
+              }
+              if (a.Id < b.Id) {
+                return 1;
+              }
+            });
+            website.SettingSource = new MatTableDataSource<AuthSetting>(website.Children);
+            delete website.Children;
+            delete website.Entity;
+          });
+          merchant.Children[0].Children.sort((a, b) => {
+            if (a.AuthId > b.AuthId) {
+              return -1;
+            }
+            if (a.AuthId < b.AuthId) {
+              return 1;
+            }
+          });
+          merchant.WebsiteSource = new MatTableDataSource<Auth>(merchant.Children[0].Children);
+          merchant.Children[1].Children.forEach(operator => {
+            operator.Created = new Date(operator.Created).toLocaleString();
+            operator.Updated = new Date(operator.Updated).toLocaleString();
+          });
+          merchant.Children[1].Children.sort((a, b) => {
+            if (a.AuthId > b.AuthId) {
+              return -1;
+            }
+            if (a.AuthId < b.AuthId) {
+              return 1;
+            }
+          });
+          merchant.OperatorSource = new MatTableDataSource<Operator>(merchant.Children[1].Children);
+          delete merchant.Children;
+          delete merchant.Entity;
+        });
+        this.MERCHANTS = merchants;
+        this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
+        this.message = null;
+      });
+    }).catch(reject => {
+      this.message = reject;
+    });
+  }
+
+  getTerminalAccess(Merchant: Merchant) {
+    this.references.getGateType().then(allGate => {
+      this.admin.getMerchantTerminals(Merchant.Id).then(allTerminals => {
+        allTerminals.sort((a, b) => {
+          if (a.Gate > b.Gate) {
+            return 1;
+          }
+          if (a.Gate < b.Gate) {
+            return -1;
+          }
+        });
+        this.admin.getTerminalAccesses(Merchant.Id).then(terminalAccess => {
+          terminalAccess.sort((a, b) => {
+            if (a.TerminalAccessId > b.TerminalAccessId) {
+              return 1;
+            }
+            if (a.TerminalAccessId < b.TerminalAccessId) {
+              return -1;
+            }
+          });
+          this.admin.getAccountByOwner(Merchant.Id, false).then(accountAccess => {
+            accountAccess.sort((a, b) => {
+              if (a.AccountId > b.AccountId) {
+                return 1;
+              }
+              if (a.AccountId < b.AccountId) {
+                return -1;
+              }
+            });
+            this.admin.getScanFraudGetByMerchant(Merchant.Id).then(frauds => {
+              const dialog = this.app.dialogue('TerminalAccess', 'engineering',
+                'Terminal Access', 'Merchant ID: ' + Merchant.Id, null, {
+                  edit: false,
+                  width: '60%',
+                  disableClose: false,
+                  Submit: 'Confirm',
+                  MerchantId: Merchant.Id
+                });
+              dialog.afterOpened().subscribe(() => {
+                let availableTerminals: Terminal[] = [];
+                Object.assign(availableTerminals, allTerminals);
+                availableTerminals.forEach(terminal => {
+                  allGate.forEach((gate, i) => {
+                    if (gate.Name === terminal.Gate) {
+                      allGate.splice(i, 1);
+                    }
+                  });
+                });
+                terminalAccess.forEach(access => {
+                  availableTerminals.forEach((terminal, i) => {
+                    if (terminal.Id === access.TerminalId) {
+                      access['OriginalEnabled'] = terminal.Enabled;
+                      availableTerminals.splice(i, 1);
+                    }
+                  });
+                });
+                dialog.componentInstance.AllTerminals = allTerminals;
+                dialog.componentInstance.AvailableTerminals = availableTerminals;
+                dialog.componentInstance.TerminalsAccess = terminalAccess;
+                dialog.componentInstance.AccountsAccess = accountAccess;
+                dialog.componentInstance.Frauds = frauds;
+                dialog.componentInstance.GateTypes = allGate;
+              });
+            });
+          });
+        });
+      });
+    });
+
+  }
+
+  getRates(setting?: AuthSetting) {
+    if (setting) {
+      this.admin.getRates(setting.Id).then(rates => {
+        rates.forEach(rate => {
+          rate.Entity = 'Rate';
+          rate['TimeOfAction'] = new FormGroup({
+            start: new FormControl(new Date(rate.DateBegin)),
+            end: new FormControl(new Date(rate.DateEnd))
+          });
+        });
+        setting.RateSource = new MatTableDataSource<Rate>(rates);
+        this.expandedMerchant.expandedSetting = setting;
+      });
+    } else {
+      this.expandedMerchant.expandedSetting = null;
+    }
+  }
+
+  getRoles(auth: Auth | AuthSetting) {
+    this.auth.getRoles().then(allRoles => {
+      allRoles.sort((a, b) => {
+        if (a.RoleId > b.RoleId) {
+          return 1;
+        }
+        if (a.RoleId < b.RoleId) {
+          return -1;
+        }
+      });
+      this.auth.getAuthIdRoles(auth.AuthId).then(activeRoles => {
+        activeRoles.sort((a, b) => {
+          if (a.RoleId > b.RoleId) {
+            return 1;
+          }
+          if (a.RoleId < b.RoleId) {
+            return -1;
+          }
+        });
+        const dialog = this.app.dialogue('EntityRoles', 'rule_folder',
+          'Roles', 'Merchant ID: ' + auth.MercId + ' Auth ID: ' + auth.AuthId, null, {
+            edit: false,
+            width: '60%',
+            disableClose: false,
+            Submit: 'Confirm',
+            AuthId: auth.AuthId,
+            MerchantId: auth.MercId
+          });
+        dialog.afterOpened().subscribe(() => {
+          let availableRoles = [];
+          Object.assign(availableRoles, allRoles);
+          activeRoles.forEach(active => {
+            availableRoles.forEach((role, i) => {
+              if (role.RoleId === active.RoleId) {
+                active['OriginalEnabled'] = role.Enabled;
+                availableRoles.splice(i, 1);
+              }
+            });
+          });
+          availableRoles.sort((a, b) => {
+            if (a.RoleId > b.RoleId) {
+              return 1;
+            }
+            if (a.RoleId < b.RoleId) {
+              return -1;
+            }
+          });
+          dialog.componentInstance.AllRoles = allRoles;
+          dialog.componentInstance.AvailableRoles = availableRoles;
+          dialog.componentInstance.ActiveRoles = activeRoles;
+        });
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      });
+    });
+  }
+
+  getPermissions(auth: Auth | AuthSetting) {
+    this.auth.getPermissions().then(allPermissions => {
+      allPermissions.sort((a, b) => {
+        if (a.PermissionId > b.PermissionId) {
+          return 1;
+        }
+        if (a.PermissionId < b.PermissionId) {
+          return -1;
+        }
+      });
+      this.auth.getAuthIdPermissions(auth.AuthId).then(activePermissions => {
+        activePermissions.sort((a, b) => {
+          if (a.PermissionId > b.PermissionId) {
+            return 1;
+          }
+          if (a.PermissionId < b.PermissionId) {
+            return -1;
+          }
+        });
+        const dialog = this.app.dialogue('EntityPermissions', 'admin_panel_settings',
+          'Permissions', 'Merchant ID: ' + auth.MercId + ' Auth ID: ' + auth.AuthId, null, {
+            edit: false,
+            width: '60%',
+            disableClose: false,
+            Submit: 'Confirm',
+            AuthId: auth.AuthId,
+            MerchantId: auth.MercId
+          });
+        dialog.afterOpened().subscribe(() => {
+          let availablePermissions = [];
+          Object.assign(availablePermissions, allPermissions);
+          activePermissions.forEach(active => {
+            availablePermissions.forEach((permission, i) => {
+              if (permission.PermissionId === active.PermissionId) {
+                active['OriginalEnabled'] = permission.Enabled;
+                availablePermissions.splice(i, 1);
+              }
+            });
+          });
+          availablePermissions.sort((a, b) => {
+            if (a.PermissionId > b.PermissionId) {
+              return 1;
+            }
+            if (a.PermissionId < b.PermissionId) {
+              return -1;
+            }
+          });
+          dialog.componentInstance.AllPermissions = allPermissions;
+          dialog.componentInstance.AvailablePermissions = availablePermissions;
+          dialog.componentInstance.ActivePermissions = activePermissions;
+        });
+      }).catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      });
+    });
+  }
+
+  addMerchant() {
+    const dialog = this.app.dialogue('Merchant', 'add_box',
+      'Create Merchant', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewMerchant = {
+          Name: dialog.componentInstance.Merchant.get('Name').value,
+          Company: dialog.componentInstance.Merchant.get('Company').value,
+          CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,
+          AgreementNumber: dialog.componentInstance.Merchant.get('AgreementNumber').value,
+          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value.toJSON(),
+          INN: dialog.componentInstance.Merchant.get('INN').value,
+          OKPP: dialog.componentInstance.Merchant.get('OKPP').value,
+          OGRN: dialog.componentInstance.Merchant.get('OGRN').value,
+          License: dialog.componentInstance.Merchant.get('License').value,
+          DirectorName: dialog.componentInstance.Merchant.get('DirectorName').value,
+          DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
+          Phone: dialog.componentInstance.Merchant.get('Phone').value,
+          Email: dialog.componentInstance.Merchant.get('Email').value
+        } as Merchant;
+        this.admin.createMerchant(NewMerchant).then(resolve => {
+          resolve.Merchant.Created = new Date(resolve.Merchant.Created).toLocaleString();
+          resolve.Merchant.Updated = new Date(resolve.Merchant.Updated).toLocaleString();
+          resolve.Merchant.TicketSource = new MatTableDataSource<Ticket>([]);
+          resolve.Merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
+          resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
+          resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
+          resolve.Merchant.OperatorSource = new MatTableDataSource<Operator>([resolve.Operator]);
+          this.MERCHANTS.push(resolve.Merchant);
+          this.MERCHANTS.sort((a, b) => {
+            if (a.Id > b.Id) {
+              return -1;
+            }
+            if (a.Id < b.Id) {
+              return 1;
+            }
+          });
+          this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
+          this.merchantChangeActivity(resolve.Merchant);
+          this.message = null;
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  addWebsite(merchant: Merchant) {
+    const dialog = this.app.dialogue('User', 'api',
+      'Create Website', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.User.get('MercId').setValue(merchant.Id);
+      dialog.componentInstance.User.get('MercId').disable();
+      dialog.componentInstance.User.get('Name').setValue('Website_' + (merchant.WebsiteSource.data.length + 1));
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewUser = {
+          Name: dialog.componentInstance.User.get('Name').value,
+          ClientPublicKey: dialog.componentInstance.User.get('PublicKey').value,
+          FailedUrl: dialog.componentInstance.User.get('FailedUrl').value,
+          SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value,
+          MercId: dialog.componentInstance.User.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
+        } as Auth;
+        this.admin.addAuth(NewUser).then(resolve => {
+          resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
+          resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
+          resolve.Website.SettingSource = new MatTableDataSource<AuthSetting>([]);
+          const oldWebsites = merchant.WebsiteSource.data;
+          merchant.WebsiteSource = new MatTableDataSource<Auth>([...oldWebsites, ...[resolve.Website]]);
+          const dialog = this.app.dialogue('InputRequestTow', 'api',
+            'API Access for ' + resolve.Website.Name + ', Merchant ' + merchant.Id, 'These are your API access credentials.',
+            'Do not close this window until you save your credentials.\n' + 'Toolzo provides these credentials only once.',
+            {
+              width: '40%',
+              InputOne: 'ID',
+              InputTow: resolve.ApiUser.Pwd ? 'API KEY' : 'SERVER PUBLIC KEY',
+              CopyInputs: true,
+              Website: resolve.Website.Name,
+              Submit: 'Submit'
+            });
+          dialog.afterOpened().subscribe(() => {
+            dialog.componentInstance.InputRequestTow.get('InputOne').setValue(resolve.ApiUser.ApiKeyId);
+            dialog.componentInstance.InputRequestTow.get('InputTow').setValue(resolve.ApiUser.Pwd ? resolve.ApiUser.Pwd : resolve.ApiUser.ServerPublicKey);
+          });
+          this.app.say('accent', 'Configure and activate new api access.', 100, null, null, 'OK');
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  addSetting(website: Auth) {
+    const dialogRef = this.dialog.open(AddSettingsDialogComponent, {
+      data: {
+        MercId: website.MercId,
+        AuthId: website.AuthId
+      },
+      width: '40%',
+      disableClose: true,
+      autoFocus: false,
+      panelClass: 'dialog'
+    });
+    dialogRef.afterClosed().subscribe(settings => {
+      if (settings) {
+        settings = settings.map(x => ({...x, Updated: new Date(x.Updated).toLocaleString(), RateSource: new MatTableDataSource<Rate>([])}));
+        const oldSettings = website.SettingSource.data ? website.SettingSource.data : [];
+        website.SettingSource = new MatTableDataSource<AuthSetting>([...oldSettings, ...settings]);
+      }
+    });
+  }
+
+  addRates(merchant: Merchant, website: Auth) {
+    const dialogRef = this.dialog.open(AddRatesDialogComponent, {
+      data: {
+        MercId: merchant.Id,
+        AuthId: website.AuthId,
+        Settings: website.SettingSource.data
+      },
+      width: '40%',
+      disableClose: true,
+      autoFocus: false,
+      panelClass: 'dialog'
+    });
+    dialogRef.afterClosed().subscribe(rates => {
+      if (rates) {
+        this.app.say('primary', `Added ${rates.length} rates`, 100, null, null, 'OK');
+        if (merchant.expandedSetting) {
+          this.getRates(merchant.expandedSetting);
+        }
+      }
+    });
+  }
+
+  addRate(merchant: Merchant, setting: AuthSetting) {
+    this.admin.getSettingRelatedData(merchant.Id).then(relatedData => {
+      const dialog = this.app.dialogue('Rate', 'show_chart',
+        'Create Rate for Setting ' + setting.Id, null, null, {
+          edit: false,
+          width: '40%',
+          maxHeight: '600px',
+          Submit: 'Create'
+        });
+      dialog.afterOpened().subscribe(() => {
+        dialog.componentInstance.FeeTypes = relatedData.FeeTypes;
+      });
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const NewRate = {
+            SettingId: setting.Id,
+            DateBegin: new Date().toJSON(),
+            Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
+            FeeName: dialog.componentInstance.Rate.get('FeeName').value,
+            Context: {
+              Rate: Number(dialog.componentInstance.Rate.get('Rate').value),
+              FixRate: Number(dialog.componentInstance.Rate.get('FixRate').value),
+              FixSum: Number(dialog.componentInstance.Rate.get('FixSum').value),
+              MaxSum: Number(dialog.componentInstance.Rate.get('MaxSum').value),
+              MinSum: Number(dialog.componentInstance.Rate.get('MinSum').value)
+            }
+          };
+          this.admin.createRate(NewRate).then(() => {
+            this.getRates(setting);
+          }).catch(reject => {
+            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+          });
+        }
+      });
+    });
+  }
+
+  addOperator(merchant: Merchant) {
+    const dialog = this.app.dialogue('Operator', 'support_agent',
+      'Create Operator', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Operator.get('MercId').setValue(merchant.Id);
+      dialog.componentInstance.Operator.get('MercId').disable();
+      dialog.componentInstance.Operator.get('Name').setValue('Operator_' + (merchant.OperatorSource.data.length + 1));
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewOperator = {
+          Name: dialog.componentInstance.Operator.get('Name').value,
+          Surname: dialog.componentInstance.Operator.get('Surname').value,
+          Email: dialog.componentInstance.Operator.get('Email').value,
+          Phone: dialog.componentInstance.Operator.get('Phone').value,
+          MercId: dialog.componentInstance.Operator.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
+        } as Operator;
+        this.admin.createOperator(NewOperator).then(resolve => {
+          resolve.Operator.Created = new Date(resolve.Operator.Created).toLocaleString();
+          resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
+          // resolve.Operator['MercId'] = NewOperator.MercId;
+          const oldOperators = merchant.OperatorSource.data;
+          merchant.OperatorSource = new MatTableDataSource<Operator>([...oldOperators, ...[resolve.Operator]]);
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  updateMerchant(merchant: Merchant) {
+    const dialog = this.app.dialogue('Merchant', 'border_color',
+      'Edit Merchant', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Save'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Merchant.get('Name').setValue(merchant.Name);
+      dialog.componentInstance.Merchant.get('Company').setValue(merchant.Company);
+      dialog.componentInstance.Merchant.get('CompanyEng').setValue(merchant.CompanyEng);
+      dialog.componentInstance.Merchant.get('AgreementNumber').setValue(merchant.AgreementNumber);
+      dialog.componentInstance.Merchant.get('AgreementDate').setValue(merchant.AgreementDate);
+      dialog.componentInstance.Merchant.get('INN').setValue(merchant.INN);
+      dialog.componentInstance.Merchant.get('OKPP').setValue(merchant.OKPP);
+      dialog.componentInstance.Merchant.get('OGRN').setValue(merchant.OGRN);
+      dialog.componentInstance.Merchant.get('License').setValue(merchant.License);
+      dialog.componentInstance.Merchant.get('DirectorName').setValue(merchant.DirectorName);
+      dialog.componentInstance.Merchant.get('DirectorSurname').setValue(merchant.DirectorSurname);
+      dialog.componentInstance.Merchant.get('Phone').setValue(merchant.Phone);
+      dialog.componentInstance.Merchant.get('Email').setValue(merchant.Email);
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateMerchant = {
+          Id: merchant.Id,
+          AdminId: merchant.AdminId,
+          Name: dialog.componentInstance.Merchant.get('Name').value,
+          Company: dialog.componentInstance.Merchant.get('Company').value,
+          CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,
+          AgreementNumber: dialog.componentInstance.Merchant.get('AgreementNumber').value,
+          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value,
+          INN: dialog.componentInstance.Merchant.get('INN').value,
+          OKPP: dialog.componentInstance.Merchant.get('OKPP').value,
+          OGRN: dialog.componentInstance.Merchant.get('OGRN').value,
+          License: dialog.componentInstance.Merchant.get('License').value,
+          DirectorName: dialog.componentInstance.Merchant.get('DirectorName').value,
+          DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
+          Phone: dialog.componentInstance.Merchant.get('Phone').value,
+          Email: dialog.componentInstance.Merchant.get('Email').value
+        } as Merchant;
+        this.admin.updateMerchant(updateMerchant).then(() => {
+          Object.assign(merchant, updateMerchant);
+        }).catch(() => {
+        });
+      }
+    });
+  }
+
+  updateWebsite(website: Auth) {
+    const dialog = this.app.dialogue('User', 'border_color',
+      'Edit User', null, null, {
+        edit: true,
+        width: '40%',
+        Submit: 'Save'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.User.get('Name').setValue(website.Name);
+      dialog.componentInstance.User.get('FailedUrl').setValue(website.FailedUrl);
+      dialog.componentInstance.User.get('SuccessUrl').setValue(website.SuccessUrl);
+      dialog.componentInstance.User.get('AuthId').setValue(website.AuthId);
+      dialog.componentInstance.User.get('AuthId').disable();
+      dialog.componentInstance.User.get('MercId').setValue(website.MercId);
+      dialog.componentInstance.User.get('MercId').disable();
+      dialog.componentInstance.AdditionalData = JSON.stringify(website.AdditionalData ? website.AdditionalData : {}, null, 2);
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateUser = {
+          AuthId: website.AuthId,
+          Name: dialog.componentInstance.User.get('Name').value,
+          MercId: dialog.componentInstance.User.get('MercId').value,
+          FailedUrl: dialog.componentInstance.User.get('FailedUrl').value,
+          SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData),
+        } as Auth;
+        this.admin.updateAuth(updateUser).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          // resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          Object.assign(website, resolve);
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  updateSetting(merchant: Merchant, setting: AuthSetting) {
+    this.admin.getSettingRelatedData(merchant.Id).then(relatedData => {
+      const dialog = this.app.dialogue('Settings', 'border_color',
+        'Edit setting', null, null, {
+          edit: false,
+          width: '40%',
+          maxHeight: '600px',
+          Submit: 'Save',
+          SettingRate: false
+        });
+      dialog.afterOpened().subscribe(() => {
+        dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
+        dialog.componentInstance.PaymentsSystems = relatedData.PaymentSystems;
+        dialog.componentInstance.TransactionTypes = relatedData.OperationTypes;
+        dialog.componentInstance.FeeTypes = relatedData.FeeTypes;
+        dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
+        dialog.componentInstance.AvailableTerminals = relatedData.TerminalAccesses;
+        let Gate = [];
+        let Currency = [];
+        relatedData.TerminalAccesses.forEach((terminal: Terminal) => {
+          if (Gate.indexOf(terminal.Gate) === -1) {
+            Gate.push(terminal.Gate);
+          }
+          if (Currency.indexOf(terminal.Currency) === -1) {
+            Currency.push(terminal.Currency);
+          }
+        });
+        dialog.componentInstance.Gate = Gate;
+        dialog.componentInstance.Currency = Currency;
+        dialog.componentInstance.Settings.get('AuthId').setValue(setting.AuthId);
+        dialog.componentInstance.Settings.get('AuthId').disable();
+        dialog.componentInstance.Settings.get('Mps').setValue(setting.Mps);
+        dialog.componentInstance.Settings.get('Channel').setValue(setting.Channel);
+        dialog.componentInstance.Settings.get('OperType').setValue(setting.OperType);
+        dialog.componentInstance.Settings.get('Currency').setValue(setting.Currency);
+        dialog.componentInstance.Settings.get('Gate').setValue(setting.Gate);
+        dialog.componentInstance.Settings.get('TerminalAccessId').setValue(setting.TerminalAccessId);
+      });
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const updateSetting = {
+            Id: setting.Id,
+            AuthId: dialog.componentInstance.Settings.get('AuthId').value,
+            Mps: dialog.componentInstance.Settings.get('Mps').value,
+            Channel: dialog.componentInstance.Settings.get('Channel').value,
+            OperType: dialog.componentInstance.Settings.get('OperType').value,
+            Currency: dialog.componentInstance.Settings.get('Currency').value,
+            Gate: dialog.componentInstance.Settings.get('Gate').value,
+            TerminalAccessId: dialog.componentInstance.Settings.get('TerminalAccessId').value,
+          };
+          this.admin.updateSetting(updateSetting).then(resolve => {
+            resolve.Created = new Date(resolve.Created).toLocaleString();
+            resolve.Updated = new Date(resolve.Updated).toLocaleString();
+            Object.assign(setting, resolve);
+          }).catch(reject => {
+            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+          });
+        }
+      });
+    });
+  }
+
+  updateOperator(operator: Operator) {
+    const dialog = this.app.dialogue('Operator', 'border_color',
+      'Edit operator', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Save'
+      });
+    dialog.afterOpened().subscribe(() => {
+      dialog.componentInstance.Operator.get('Name').setValue(operator.Name);
+      dialog.componentInstance.Operator.get('Surname').setValue(operator.Surname);
+      dialog.componentInstance.Operator.get('Phone').setValue(operator.Phone);
+      dialog.componentInstance.Operator.get('Email').setValue(operator.Email);
+      dialog.componentInstance.Operator.get('Email').disable();
+      dialog.componentInstance.Operator.get('AuthId').setValue(operator.AuthId);
+      dialog.componentInstance.Operator.get('AuthId').disable();
+      dialog.componentInstance.Operator.get('MercId').setValue(operator.MercId);
+      dialog.componentInstance.Operator.get('MercId').disable();
+      dialog.componentInstance.AdditionalData = JSON.stringify(operator.AdditionalData ? operator.AdditionalData : {}, null, 2);
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateOperator = {
+          AuthId: operator.AuthId,
+          Name: dialog.componentInstance.Operator.get('Name').value,
+          Phone: dialog.componentInstance.Operator.get('Phone').value,
+          Email: dialog.componentInstance.Operator.get('Email').value,
+          Surname: dialog.componentInstance.Operator.get('Surname').value,
+          MercId: dialog.componentInstance.Operator.get('MercId').value,
+          AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData),
+        } as Operator;
+        this.admin.updateOperator(updateOperator).then(resolve => {
+          resolve.Created = new Date(resolve.Created).toLocaleString();
+          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          // resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
+          Object.assign(operator, resolve);
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  merchantChangeActivity(merchant: Merchant) {
+    const enabled = merchant.Enabled;
+    this.admin.merchantChangeActivity(merchant.Id).then(resolve => {
+      merchant.Enabled = resolve.Enabled;
+      merchant.WebsiteSource.data.forEach(item => {
+        if (!resolve.Enabled) {
+          item.Enabled = false;
+        }
+      });
+      merchant.OperatorSource.data.forEach(item => {
+        item.Enabled = resolve.Enabled && item.AuthId === merchant.AdminId;
+      });
+    }).catch(reject => {
+      merchant.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  websiteChangeActivity(website: Auth) {
+    const enabled = website.Enabled;
+    this.admin.authChangeActivity(website.AuthId).then(resolve => {
+      website.Enabled = resolve.Enabled;
+    }).catch(reject => {
+      website.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  settingChangeActivity(setting: AuthSetting) {
+    const enabled = setting.Enabled;
+    this.admin.settingChangeActivity(setting.Id).then(resolve => {
+      setting.Enabled = resolve.Enabled;
+    }).catch(reject => {
+      setting.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  operatorChangeActivity(Operator: Operator) {
+    const enabled = Operator.Enabled;
+    this.admin.operatorChangeActivity(Operator.AuthId).then(resolve => {
+      Operator.Enabled = resolve.Enabled;
+    }).catch(reject => {
+      Operator.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  operatorResetPassword(operator: Operator) {
+    const dialog = this.app.dialogue('SubmitWarn', 'password',
+      'Reset password to Operator ' + operator.AuthId + ' (' + operator.Name + (operator.Surname ? ' ' + operator.Surname : '') + ') ?', null, null, {Submit: 'Reset password'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.resetOperatorPassword(operator.AuthId).then(result => {
+          this.app.say('accent', 'Password reset ' + result);
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
+  deleteRate(rate: Rate) {
+    this.admin.deleteRate(rate.RateId).then(() => {
+      this.getRates(this.expandedMerchant.expandedSetting);
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  expandMerchant(merchant: Merchant | null) {
+    if (this.expandedMerchant && this.expandedMerchant !== merchant) {
+      this.expandedMerchant.expandedTicket = null;
+      this.expandedMerchant.expandedWebsite = null;
+      this.expandedMerchant.expandedSetting = null;
+    }
+    this.expandedMerchant = merchant;
+    if (this.autoScroll && merchant) {
+      setTimeout(() => {
+        this.app.scrollTo(document.getElementById(merchant.Id.toString()), 'element', true);
+      }, 300);
+    }
+  }
+
+  expandWebsite(website: Auth | null) {
+    if (this.expandedMerchant.expandedWebsite && this.expandedMerchant.expandedWebsite !== website) {
+      this.expandedMerchant.expandedSetting = null;
+    }
+    this.expandedMerchant.expandedWebsite = website;
+  }
+
+  // region Tickets
+
+  eventsListener(): void {
+    this.eventSub = this.ws.events.subscribe(event => {
+      const {Payload: {Type}} = event;
+      switch (Type) {
+        case EventTypes.NewTicketQuestionEvent : {
+          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
+          if (this.expandedMerchant && this.expandedMerchant.expandedTicket && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
+            this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
+            this.expandedMerchant.UnreadMessage += 1;
+            this.expandedMerchant.expandedTicket.UnreadedCount += 1;
+          } else {
+            this.dataSource.data.forEach(merchant => {
+              merchant.TicketSource.data.forEach(ticket => {
+                if (ticket.Id === NewTicketMessage.TicketId) {
+                  merchant.UnreadMessage += 1;
+                  ticket.UnreadedCount += 1;
+                  this.app.say('accent', 'Received a new message from the merchant ' + merchant.Id, 10, 'bottom', 'right');
+                }
+              });
+            });
+          }
+          break;
+        }
+        case EventTypes.NewTicketAnswerEvent : {
+          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
+          if (this.expandedMerchant && this.expandedMerchant.expandedTicket && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
+            setTimeout(() => {
+              this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
+            }, 500);
+          }
+          break;
+        }
+        case EventTypes.NewTicketEvent : {
+          const NewTicket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(merchant => {
+            if (merchant.Id === NewTicket.MercId) {
+              NewTicket.UnreadedCount = 0;
+              NewTicket.Created = new Date(NewTicket.Created).toLocaleString();
+              const tickets = [...merchant.TicketSource.data, ...[NewTicket]];
+              tickets.sort((a, b) => {
+                if (a.Id > b.Id) {
+                  return -1;
+                } else {
+                  return 1;
+                }
+              });
+              merchant.TicketSource = new MatTableDataSource<Ticket>(tickets);
+              this.app.say('accent', 'Received a new appeal from the merchant ' + NewTicket.MercId, 10, 'bottom', 'right');
+            }
+          });
+          break;
+        }
+        default : {
+          break;
+        }
+      }
+    });
+  }
+
+  getTicketMessages(merchant: Merchant, ticket?: Ticket): void {
+    if (ticket) {
+      this.admin.getTicketMessages(ticket.Id).then(result => {
+        let TicketFiles = [];
+        const Messages = new Array<TicketMessage>();
+        let currentDate = null;
+        result.forEach(item => {
+          const localDate = new Date(new Date(item.Created).getTime() - (new Date(item.Created).getTimezoneOffset() * 60 * 1000));
+          const date = new Date(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()).toDateString();
+          item = this.getMessageTime(item, localDate);
+          if (currentDate !== date) {
+            currentDate = date;
+            const dateTime = {
+              Text: currentDate,
+              From: 'DateTime'
+            } as TicketMessage;
+            Messages.push(dateTime);
+          }
+          TicketFiles = [...TicketFiles, ...item.Files];
+          Messages.push(item);
+        });
+        ticket.Files = TicketFiles;
+        ticket.Messages = Messages;
+        this.expandedMerchant.expandedTicket = ticket;
+        setTimeout(() => {
+          const wrapper = document.getElementById('wrapper');
+          wrapper.scrollTop = wrapper.scrollHeight;
+        }, 500);
+      });
+    } else {
+      this.expandedMerchant.expandedTicket = null;
+    }
+  }
+
+  readAllMessages(merchant: Merchant, ticket: Ticket) {
+    this.admin.readAllTicketMessages(ticket.Id).then(() => {
+      merchant.UnreadMessage -= ticket.UnreadedCount;
+      ticket.UnreadedCount = null;
+      setTimeout(() => {
+        ticket.Messages.forEach(item => {
+          item.SupportReaded = true;
+        });
+      }, 500);
+    });
+  }
+
+  createMessage(merchant: Merchant, ticket: Ticket, message: string, input?): void {
+    if (message.length > 0) {
+      this.admin.createTicketMessage(ticket.Id, ticket.AuthId, message).then(result => {
+        const currentDate = new Date(new Date(result.Created).getFullYear(),
+          new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
+        const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
+        result = this.getMessageTime(result, localDate);
+        const lastMessage = ticket.Messages ? ticket.Messages[ticket.Messages.length - 1] : null;
+        const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
+          new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
+        if (currentDate !== date) {
+          const dateTime = {
+            Text: currentDate.slice(0, currentDate.length - 13),
+            From: 'DateTime'
+          } as TicketMessage;
+          ticket.Messages.push(dateTime);
+        }
+        result.SupportReaded = true;
+        this.unreadMessage(this.expandedMerchant, result, true);
+        ticket.Messages.push(result);
+        ticket.Updated = new Date(result.Created).toLocaleString();
+        setTimeout(() => {
+          const wrapper = document.getElementById('wrapper');
+          wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
+        }, 500);
+        if (input) {
+          input.value = '';
+        }
+      });
+    }
+  }
+
+  unreadMessage(merchant: Merchant, message: TicketMessage, create?: boolean): void {
+    this.admin.readTicketMessages(message.Id).then(result => {
+      if (!create) {
+        if (!result.SupportReaded) {
+          merchant['expandedTicket'].UnreadedCount += 1;
+          merchant.UnreadMessage += 1;
+        } else {
+          merchant['expandedTicket'].UnreadedCount -= 1;
+          merchant.UnreadMessage -= 1;
+        }
+        Object.assign(message, result);
+      }
+    });
+  }
+
+  deleteMessage(merchant: Merchant, ticket: Ticket, message: TicketMessage): void {
+    this.admin.deleteTicketMessage(message.Id).then(() => {
+      if (!message.SupportReaded) {
+        merchant.UnreadMessage -= 1;
+        ticket.UnreadedCount -= 1;
+      }
+      if (message.Files) {
+        message.Files.forEach(itemFile => {
+          ticket.Files.forEach((file, i) => {
+            if (file.StoreId === itemFile.StoreId) {
+              ticket.Files.splice(i, 1);
+            }
+          });
+        });
+      }
+      ticket.Messages.forEach((item, i) => {
+        if (item.Id === message.Id) {
+          ticket.Messages.splice(i, 1);
+        }
+      });
+    });
+  }
+
+  addFile(event): void {
+    if (event.target.files.length > 0) {
+      this.files = event.target.files;
+    }
+  }
+
+  submitSendFile(merchant: Merchant, ticket: Ticket, Message: string, input?): void {
+    this.admin.registerUploadFile(this.files[0].name).then(fileId => {
+      this.admin.sendFile(fileId, this.files).then(() => {
+        const file = {
+          StoreId: fileId,
+          FileName: this.files[0].name,
+          FileType: this.files[0].name.slice(this.files[0].name.lastIndexOf('.') + 1),
+          Description: 'Attached support'
+        };
+        this.admin.ticketsAnswerAttachFiles(ticket.Id, Message, [file]).then(result => {
+          const currentDate = new Date(new Date(result.Created).getFullYear(),
+            new Date(result.Created).getMonth(), new Date(result.Created).getDate()).toUTCString();
+          const localDate = new Date(new Date(result.Created).getTime() - (new Date(result.Created).getTimezoneOffset() / 60 * 1000));
+          result = this.getMessageTime(result, localDate);
+          const lastMessage = ticket.Messages ? ticket.Messages[ticket.Messages.length - 1] : null;
+          const date = lastMessage ? new Date(new Date(lastMessage.Created).getFullYear(),
+            new Date(lastMessage.Created).getMonth(), new Date(lastMessage.Created).getDate()).toUTCString() : null;
+          if (currentDate !== date) {
+            const dateTime = {
+              Text: currentDate.slice(0, currentDate.length - 13),
+              From: 'DateTime'
+            } as TicketMessage;
+            ticket.Messages.push(dateTime);
+          }
+          result.SupportReaded = true;
+          ticket.Files = [...ticket.Files, ...result.Files];
+          ticket.Messages.push(result);
+          ticket.Updated = new Date(result.Created).toLocaleString();
+          this.unreadMessage(this.expandedMerchant, result, true);
+          setTimeout(() => {
+            const wrapper = document.getElementById('wrapper');
+            wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
+          }, 500);
+          if (input) {
+            input.value = '';
+          }
+          this.files = null;
+        });
+      }).catch(error => {
+        this.app.say('warn', 'Error: ' + error.message,
+          100, null, null, 'OK');
+      });
+    });
+  }
+
+  getMessageTime(item: TicketMessage, localDate): TicketMessage {
+    let Hours: string;
+    let Minutes: string;
+    if (localDate.getHours() < 10) {
+      Hours = '0' + localDate.getHours();
+    } else {
+      Hours = localDate.getHours().toString();
+    }
+    if (localDate.getMinutes() < 10) {
+      Minutes = '0' + localDate.getMinutes();
+    } else {
+      Minutes = localDate.getMinutes().toString();
+    }
+    item.Time = Hours + ':' + Minutes;
+    return item;
+  }
+
+  onRightClick(event: MouseEvent, Item: TicketMessage) {
+    event.preventDefault();
+    this.menuTopLeftPosition.x = event.clientX + 'px';
+    this.menuTopLeftPosition.y = event.clientY + 'px';
+    this.matMenuTrigger.menuData = {item: Item};
+    const message = document.getElementById(Item.Id.toString());
+    message.classList.add('message-active');
+    this.matMenuTrigger.openMenu();
+    document.addEventListener('contextmenu', this.RightClickListen);
+    const menuSub = this.matMenuTrigger.menuClosed.subscribe(() => {
+      message.classList.remove('message-active');
+      document.removeEventListener('contextmenu', this.RightClickListen);
+      menuSub.unsubscribe();
+    });
+  }
+
+  // endregion
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.toLowerCase();
+    this.dataSource.data = this.MERCHANTS;
+    this.dataSource.data = this.dataSource.data.filter(merchant => merchant[this.FilterBy].toString().toLowerCase().includes(filterValue));
+  }
+
+  ngOnDestroy() {
+    if (this.eventSub) {
+      this.eventSub.unsubscribe();
+    }
+  }
+}
+
+

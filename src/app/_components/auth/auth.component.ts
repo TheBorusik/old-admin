@@ -1,7 +1,9 @@
-import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {AppService} from '../../_services/app/app.service';
 import {WebSocketService} from '../../_services/web-socket/web-socket.service';
+import {AdminAreaService} from '../../_services/admin-area/admin-area.service';
+import {MatDrawer} from '@angular/material/sidenav';
 
 @Component({
   selector: 'app-auth',
@@ -11,12 +13,19 @@ import {WebSocketService} from '../../_services/web-socket/web-socket.service';
 })
 export class AuthComponent implements OnInit {
   AuthForm: FormGroup;
+  drawer: MatDrawer;
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public ws: WebSocketService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public ws: WebSocketService, public admin: AdminAreaService) {
+  }
+
+  @ViewChild('authDrawer', {static: false}) set Drawer(drawer: MatDrawer) {
+    this.drawer = drawer;
+    setTimeout(() => {
+      this.drawer.open().then();
+    });
   }
 
   ngOnInit(): void {
-    this.app.clearSession();
     this.AuthForm = this.formBuilder.group({
       Login: ['', Validators.required],
       Password: ['', Validators.required]
@@ -30,7 +39,7 @@ export class AuthComponent implements OnInit {
 
   login() {
     if (!this.AuthForm.invalid) {
-      this.ws.auth(this.AuthForm.get('Login').value, this.AuthForm.get('Password').value);
+      this.ws.login(this.AuthForm.get('Login').value, this.AuthForm.get('Password').value);
     }
   }
 }

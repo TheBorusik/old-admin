@@ -8,19 +8,23 @@ stages:
 
 variables:
   IMAGE: bro-admin
+  BUILD: $CI_PIPELINE_IID
   VERSION: $CI_PIPELINE_ID
-cache:
-  key: "npm"
-  paths:
-    - .npm/
+  DIR: /ada/configs/www/broAdmin
 
 build-app:
   stage: build-app
+  image: node:14.15.0
+  cache:
+    key: "npm"
+    paths:
+      - .npm/
   tags:
     - docker
   script:
     - npm ci --cache .npm --prefer-offline
-    - npm $CI_PIPELINE_ID version patch,
+    - git config user.email "zavulon34@gmail.com"
+    - npm version 3.1.$BUILD
     - npm run build -- --base-href={BASE_URL}
     - mv ./dist/assets/config.json ./dist/config.json
   artifacts:
@@ -36,60 +40,45 @@ build-imgae:
     - docker build -t hub.bropay.ru/$IMAGE .
     - docker login hub.bropay.ru -u="bropay" -p="$HUB_BROPAY"
     - docker push hub.bropay.ru/$IMAGE
-    - docker tag hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
-    - docker push hub.bropay.ru/$IMAGE:$VERSION
-    - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$VERSION
+    - docker tag hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$BUILD
+    - docker push hub.bropay.ru/$IMAGE:$BUILD
+    - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$BUILD
 
 deploy-test:
   image: hub.bropay.ru/deploy:latest
   stage: deploy-test
   tags:
-    - docker
+    - eve
   only:
     variables:
       - $CI_COMMIT_REF_NAME != "master"
   variables:
     GIT_STRATEGY: none
-  before_script:
-    - eval $(ssh-agent -s)
-    - echo "$TEST_DEPLOY_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - ssh-keyscan $TEST_SRV_IP > ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
   script:
-    - ssh $TEST_SRV_IP << EOF
-    - cd /ada/broAdmin
-    - docker pull hub.bropay.ru/$IMAGE:latest
+    - cd $DIR
+    - docker pull hub.bropay.ru/$IMAGE:$BUILD
     - docker-compose down
+    - sed -i "s/\(image.*:\).*/\1$BUILD/" docker-compose.yml
     - docker-compose up -d
-    - docker image prune -f
-    - EOF
+    - docker image prune -af
 
 deploy-prod:
   image: hub.bropay.ru/deploy:latest
   stage: deploy-prod
   tags:
-    - docker
+    - eve
   only:
     variables:
       - $CI_COMMIT_REF_NAME == "master"
   when: manual
   variables:
     GIT_STRATEGY: none
-  before_script:
-    - eval $(ssh-agent -s)
-    - echo "$TEST_DEPLOY_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - ssh-keyscan $TEST_SRV_IP > ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
   script:
-    - ssh $TEST_SRV_IP << EOF
-    - cd /ada/broAdmin
-    - docker pull hub.bropay.ru/$IMAGE:latest
+    - cd $DIR
+    - docker pull hub.bropay.ru/$IMAGE:$BUILD
     - docker-compose down
+    - sed -i "s/\(image.*:\).*/\1$BUILD/" docker-compose.yml
     - docker-compose up -d
-    - docker image prune -f
-    - EOF
+    - docker image prune -af
+
 

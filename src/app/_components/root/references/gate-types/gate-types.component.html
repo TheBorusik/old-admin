@@ -1,0 +1,120 @@
+<div class="route-component">
+  <h1 class="component-title">References - Providers</h1>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Provider</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Gate-Type')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Providers...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getGateType()" [disabled]="message === 'Getting Providers...'"
+            mat-button
+            matTooltip="Get Users"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <span class="delimiter"></span>
+  </div>
+  <div>
+    <div class="table-wrapper">
+      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                     [showFirstLastButtons]="true"
+                     style="height: 0; display: none;">
+      </mat-paginator>
+      <!--
+      'Id', 'Logo', 'Name', 'FullName', 'Description', 'AcquiringSystems', 'PayoutSystems', 'TargetTerms', 'ProhibitedTerms', 'AmountInMinorUnits', 'AspEnabled', 'Action'
+      -->
+      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+        <!-- Id Column -->
+        <ng-container matColumnDef="Id">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Id']}} </td>
+        </ng-container>
+        <!-- Logo Column -->
+        <ng-container matColumnDef="Logo">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Logo</th>
+          <td *matCellDef="let element" mat-cell>
+            <img *ngIf="element['Logo']" [src]="element['Logo']" alt="Logo" style="max-height: 38px; max-width: 100px">
+          </td>
+        </ng-container>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Name']}} </td>
+        </ng-container>
+        <!-- FullName Column -->
+        <ng-container matColumnDef="FullName">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Full Name</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['FullName']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['FullName']}} </td>
+        </ng-container>
+        <!-- Description Column -->
+        <ng-container matColumnDef="Description">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
+          <td *matCellDef="let element" mat-cell> {{element['Description']}} </td>
+        </ng-container>
+        <!-- AdditionalData Column -->
+        <ng-container matColumnDef="AdditionalData">
+          <th *matHeaderCellDef mat-header-cell>Additional Data</th>
+          <td *matCellDef="let element" mat-cell>
+            <div style="width: 100%; display: flex">
+              <button (click)="link.click()"
+                      *ngIf="element['AdditionalData'] && element['AdditionalData']['Documentation']"
+                      class="border-button"
+                      mat-button
+                      matTooltip="{{element['AdditionalData']['Documentation']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
+                <mat-icon>assignment</mat-icon>
+                <a #link href="{{element['AdditionalData']['Documentation']}}" target="_blank"></a>
+              </button>
+              <button
+                (click)="app.showContext(element['Context']? element['Context']: '{}', element['FullName']? element['FullName'] : element['Name'], 'Additional Data')"
+                class="border-button" mat-button
+                style="flex: 1">
+                <mat-icon>settings_ethernet</mat-icon>
+              </button>
+            </div>
+
+          </td>
+        </ng-container>
+        <!-- Action Column -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+            <button (click)="updateGateType(element)" color="primary"
+                    mat-icon-button
+                    matTooltip="Edit"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>border_color</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+        </tr>
+      </table>
+      <div class="tab-content-action">
+      </div>
+    </div>
+  </div>
+</div>

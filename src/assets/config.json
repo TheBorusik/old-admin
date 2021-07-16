@@ -5,7 +5,8 @@
     "reconnectAttempts": 1
   },
   "state": "Тестирование",
-  "commandTimeOut": 35,
+  "couture": "dev",
+  "commandTimeOut": "00:01:00",
   "encrypted": true,
   "console_log": true,
   "console_warn": true,

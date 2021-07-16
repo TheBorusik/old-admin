@@ -27,9 +27,23 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('WFM', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('WFM', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
@@ -39,6 +53,7 @@
           <ng-container matColumnDef="Select">
             <th *matHeaderCellDef mat-header-cell>
               <mat-checkbox (change)="$event ? masterToggle(wfmDataSource) : null"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(wfmDataSource)"
                             [checked]="selection.hasValue() && isAllSelected(wfmDataSource)"
                             [indeterminate]="selection.hasValue() && !isAllSelected(wfmDataSource)">
@@ -47,6 +62,7 @@
             <td *matCellDef="let element" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(element) : null"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(wfmDataSource, element)"
                             [checked]="selection.isSelected(element)"
                             [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']">
@@ -122,7 +138,8 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -132,7 +149,8 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -142,7 +160,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
@@ -154,7 +172,7 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell>
               <button (click)="resend(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(35) && element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend"
@@ -163,7 +181,7 @@
                 <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
               </button>
               <button (click)="resendWithNewData(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(36)&& element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend with new data"
@@ -172,7 +190,8 @@
                 <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
               </button>
               <button (click)="sendResult(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
-                      *ngIf="element['ExchangeType'] === 'CommandExchange'"
+                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+                       || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Send command result"
@@ -188,6 +207,7 @@
         </table>
         <div class="tab-content-action">
           <button (click)="removeSelected(wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                   [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
                   mat-button>
             Delete selected
@@ -225,9 +245,23 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('Command', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('Command', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
@@ -237,6 +271,7 @@
           <ng-container matColumnDef="Select">
             <th *matHeaderCellDef mat-header-cell>
               <mat-checkbox (change)="$event ? masterToggle(commandDataSource) : null"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(commandDataSource)"
                             [checked]="selection.hasValue() && isAllSelected(commandDataSource)"
                             [indeterminate]="selection.hasValue() && !isAllSelected(commandDataSource)">
@@ -245,6 +280,7 @@
             <td *matCellDef="let row" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(row) : null"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(commandDataSource, row)"
                             [checked]="selection.isSelected(row)">
               </mat-checkbox>
@@ -319,7 +355,8 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -329,7 +366,8 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -339,7 +377,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
@@ -351,7 +389,7 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell>
               <button (click)="resend(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(35) && element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend"
@@ -360,7 +398,7 @@
                 <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
               </button>
               <button (click)="resendWithNewData(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(36) && element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend with new data"
@@ -369,7 +407,8 @@
                 <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
               </button>
               <button (click)="sendResult(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
-                      *ngIf="element['ExchangeType'] === 'CommandExchange'"
+                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+                       || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Send command result"
@@ -385,6 +424,7 @@
         </table>
         <div class="tab-content-action">
           <button (click)="removeSelected(commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                   [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
                   mat-button>
             Delete selected
@@ -422,9 +462,23 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('Event', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('Event', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
@@ -434,6 +488,7 @@
           <ng-container matColumnDef="Select">
             <th *matHeaderCellDef mat-header-cell>
               <mat-checkbox (change)="$event ? masterToggle(eventDataSource) : null"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(eventDataSource)"
                             [checked]="selection.hasValue() && isAllSelected(eventDataSource)"
                             [indeterminate]="selection.hasValue() && !isAllSelected(eventDataSource)">
@@ -442,6 +497,7 @@
             <td *matCellDef="let row" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(row) : null"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(eventDataSource, row)"
                             [checked]="selection.isSelected(row)">
               </mat-checkbox>
@@ -516,7 +572,8 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -526,7 +583,8 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -536,7 +594,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
@@ -548,7 +606,7 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell>
               <button (click)="resend(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 || app.Permissions.includes(35) && element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend"
@@ -557,7 +615,7 @@
                 <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
               </button>
               <button (click)="resendWithNewData(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 || app.Permissions.includes(36) && element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend with new data"
@@ -566,7 +624,8 @@
                 <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
               </button>
               <button (click)="sendResult(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
-                      *ngIf="element['ExchangeType'] === 'CommandExchange'"
+                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+                      || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Send command result"
@@ -583,6 +642,7 @@
         </table>
         <div class="tab-content-action">
           <button (click)="removeSelected(eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                   [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
                   mat-button>
             Delete selected
@@ -620,9 +680,23 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('Result', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('Result', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
@@ -632,6 +706,7 @@
           <ng-container matColumnDef="Select">
             <th *matHeaderCellDef mat-header-cell>
               <mat-checkbox (change)="$event ? masterToggle(resultDataSource) : null"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(resultDataSource)"
                             [checked]="selection.hasValue() && isAllSelected(resultDataSource)"
                             [indeterminate]="selection.hasValue() && !isAllSelected(resultDataSource)">
@@ -640,6 +715,7 @@
             <td *matCellDef="let row" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(row) : null"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(resultDataSource, row)"
                             [checked]="selection.isSelected(row)">
               </mat-checkbox>
@@ -714,7 +790,8 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -724,7 +801,8 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -734,7 +812,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
@@ -746,7 +824,7 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell>
               <button (click)="resend(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 || app.Permissions.includes(35) && element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend"
@@ -755,7 +833,7 @@
                 <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
               </button>
               <button (click)="resendWithNewData(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 || app.Permissions.includes(36) && element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend with new data"
@@ -764,7 +842,8 @@
                 <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
               </button>
               <button (click)="sendResult(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
-                      *ngIf="element['ExchangeType'] === 'CommandExchange'"
+                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+                      || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Send command result"
@@ -781,6 +860,7 @@
         </table>
         <div class="tab-content-action">
           <button (click)="removeSelected(resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                   [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
                   mat-button>
             Delete selected
@@ -818,9 +898,23 @@
         <div class="expand-action-buttons">
           <button (click)="getErrors('Other', false, 10)" [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get Data"
+                  matTooltip="Get First 10"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="getErrors('Other', false, null)" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get All"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="removeSelected(otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                  [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
+                  mat-button
+                  matTooltip="Delete selected"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
@@ -830,6 +924,7 @@
           <ng-container matColumnDef="Select">
             <th *matHeaderCellDef mat-header-cell>
               <mat-checkbox (change)="$event ? masterToggle(otherDataSource) : null"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(otherDataSource)"
                             [checked]="selection.hasValue() && isAllSelected(otherDataSource)"
                             [indeterminate]="selection.hasValue() && !isAllSelected(otherDataSource)">
@@ -838,6 +933,7 @@
             <td *matCellDef="let row" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(row) : null"
                             (click)="$event.stopPropagation()"
+                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                             [aria-label]="checkboxLabel(otherDataSource, row)"
                             [checked]="selection.isSelected(row)">
               </mat-checkbox>
@@ -912,7 +1008,8 @@
           <ng-container matColumnDef="Headers">
             <th *matHeaderCellDef mat-header-cell>Headers</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Headers'], element['RoutingKey'], 'Headers')" class="border-button"
+              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -922,7 +1019,8 @@
           <ng-container matColumnDef="Payload">
             <th *matHeaderCellDef mat-header-cell>Payload</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Payload'], element['RoutingKey'], 'Payload')" class="border-button"
+              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                      class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
               </button>
@@ -932,7 +1030,7 @@
           <ng-container matColumnDef="Exception">
             <th *matHeaderCellDef mat-header-cell>Exception</th>
             <td *matCellDef="let element" mat-cell>
-              <button (click)="showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
                       class="border-button"
                       mat-button>
                 <mat-icon>settings_ethernet</mat-icon>
@@ -944,7 +1042,7 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell>
               <button (click)="resend(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 || app.Permissions.includes(35) && element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend"
@@ -953,7 +1051,7 @@
                 <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
               </button>
               <button (click)="resendWithNewData(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
-                      *ngIf="element['ExchangeType']"
+                      *ngIf="app.AuthId === 1 || app.Permissions.includes(36) && element['ExchangeType']"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Resend with new data"
@@ -962,7 +1060,8 @@
                 <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
               </button>
               <button (click)="sendResult(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
-                      *ngIf="element['ExchangeType'] === 'CommandExchange'"
+                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+                       || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
                       [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
                       mat-icon-button
                       matTooltip="Send command result"
@@ -978,6 +1077,7 @@
         </table>
         <div class="tab-content-action">
           <button (click)="removeSelected(otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
+                  *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                   [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
                   mat-button>
             Delete selected

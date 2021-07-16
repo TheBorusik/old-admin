@@ -1,0 +1,145 @@
+<div class="route-component">
+  <h1 class="component-title">CRUD - Generic Editor</h1>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>CRUD Models</mat-label>
+      <mat-select (selectionChange)="onSelectCrudModel($event.value)" panelClass="crud-models-select">
+        <mat-option *ngFor="let crudModel of crudModels" [value]="crudModel">
+          {{crudModel.Name}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button (click)="this.loadModels()" mat-button
+            matTooltip="Get CRUD Models"
+            matTooltipClass="full-content-tooltip primary-tooltip" style="align-self: stretch;">
+      <mat-icon>sync</mat-icon>
+    </button>
+  </div>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getModelData()"
+            [disabled]="crudModel===null"
+            mat-button
+            matTooltip="Get {{crudModel?.Name}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="showDialog('Add')"
+            [disabled]="crudModel===null"
+            mat-button
+            matTooltip="Add {{crudModel?.Name}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <button (click)="copyToClipboard()"
+            [disabled]="crudModel===null"
+            mat-button
+            matTooltip="Copy {{crudModel?.Name}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">content_copy</mat-icon>
+    </button>
+    <button (click)="updateConfigTable()"
+            *ngIf="crudModel?.ConfigTable!=null"
+            [disabled]="crudModel===null"
+            mat-button
+            matTooltip="Update {{crudModel?.ConfigTable}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">file_upload</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+  </div>
+  <div>
+    <div class="table-wrapper">
+      <table *ngIf="crudModel!==null" [dataSource]="dataSource" mat-table>
+        <ng-container>
+          <!-- KEY -->
+          <ng-container matColumnDef="{{crudModel?.KeyName}}">
+            <th *matHeaderCellDef mat-header-cell> {{crudModel?.KeyName}} </th>
+            <td *matCellDef="let element" mat-cell>
+              {{element[crudModel?.KeyName]}}
+            </td>
+          </ng-container>
+
+          <!-- PROPS -->
+          <ng-container *ngFor="let property of properties">
+            <ng-container [ngSwitch]="property.Type">
+              <ng-container *ngSwitchCase="'JObject'" matColumnDef="{{property.Name}}">
+                <th *matHeaderCellDef mat-header-cell>{{property.Name}}</th>
+                <td *matCellDef="let element" mat-cell>
+                  <button
+                    (click)="app.showContext(toJson(element[property.Name]), crudModel.Name + ' ID: ' + element[crudModel.KeyName], property.Name)"
+                    class="border-button" mat-button
+                    style="width: 100%">
+                    <mat-icon>settings_ethernet</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+              <ng-container *ngSwitchCase="'JArray'" matColumnDef="{{property.Name}}">
+                <th *matHeaderCellDef mat-header-cell>{{property.Name}}</th>
+                <td *matCellDef="let element" mat-cell>
+                  <button
+                    (click)="app.showContext(toJson(element[property.Name]), crudModel.Name + ' ID: ' + element[crudModel.KeyName], property.Name)"
+                    class="border-button" mat-button
+                    style="width: 100%">
+                    <mat-icon>settings_ethernet</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+              <ng-container *ngSwitchDefault matColumnDef="{{property.Name}}">
+                <th *matHeaderCellDef mat-header-cell> {{property.Name}} </th>
+                <td *matCellDef="let element" mat-cell>
+                  {{element[property.Name]}}
+                </td>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+
+          <!-- ACTION -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell>
+              <button (click)="showDialog('Update', element)"
+                      color="primary"
+                      mat-icon-button
+                      matTooltip="Edit"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+                <mat-icon>border_color</mat-icon>
+              </button>
+              <button (click)="showDialog('Delete',element)" *ngIf="canDelete()"
+                      color="warn"
+                      mat-icon-button
+                      matTooltip="Delete selected"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+                <mat-icon>delete_sweep</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+        </ng-container>
+
+        <tr *matHeaderRowDef="columns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: columns;" mat-row></tr>
+      </table>
+      <mat-paginator #paginator [length]="100"
+                     [pageSizeOptions]="[5, 10, 25, 100]"
+                     [pageSize]="10"
+                     [showFirstLastButtons]="true"
+      >
+      </mat-paginator>
+
+    </div>
+  </div>
+</div>
+
+

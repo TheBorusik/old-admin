@@ -1,0 +1,209 @@
+<div class="route-component">
+  <div class="component-action">
+    <h1 class="component-title">
+      System - Roles
+    </h1>
+    <span class="delimiter"></span>
+    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Roles...'"
+            mat-button
+            matTooltip="Auth Server Reset Cache"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>settings_backup_restore</mat-icon>
+      Reset Cache
+    </button>
+  </div>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             [disabled]="message === 'Getting Roles...'"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getRoles()" [disabled]="message === 'Getting Roles...'"
+            mat-button
+            matTooltip="Get Roles"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addRole()" [disabled]="message === 'Getting Roles...'"
+            mat-button
+            matTooltip="Add New Role"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+    <button (click)="accordion.openAll();" [disabled]="dataSource.data.length <= 0"
+            mat-button>
+      <mat-icon>expand_more</mat-icon>
+      Expand All
+    </button>
+    <button (click)="accordion.closeAll();" [disabled]="dataSource.data.length <= 0"
+            mat-button>
+      <mat-icon>expand_less</mat-icon>
+      Collapse All
+    </button>
+  </div>
+  <mat-accordion class="expand-headers-align" multi>
+    <mat-expansion-panel (opened)="getRolePermission(role)" *ngFor="let role of dataSource.filteredData"
+                         [(expanded)]="role['Expanded']">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <mat-icon style="margin-right: 10px">rule_folder</mat-icon>
+          <!--          <label class="delimiter">-->
+          <!--            <input (click)="$event.stopPropagation()"-->
+          <!--                   (keydown)="$event.stopPropagation()"-->
+          <!--                   (keypress)="$event.stopPropagation()"-->
+          <!--                   (keyup)="$event.stopPropagation()"-->
+          <!--                   (ngModelChange)="updateRole(role, $event, 'Name')"-->
+          <!--                   [(ngModel)]="role.Name"-->
+          <!--                   autocapitalize="off"-->
+          <!--                   matInput>-->
+          <!--          </label>-->
+          <mat-form-field class="delimiter">
+            <mat-label></mat-label>
+            <input (click)="$event.stopPropagation()"
+                   (keydown)="$event.stopPropagation()"
+                   (keypress)="$event.stopPropagation()"
+                   (keyup)="$event.stopPropagation()"
+                   (ngModelChange)="updateRole(role, $event, 'Name')"
+                   [(ngModel)]="role.Name"
+                   autocapitalize="off"
+                   matInput>
+          </mat-form-field>
+          <span class="delimiter"></span>
+        </mat-panel-title>
+        <mat-panel-description>
+          <!--          <label class="delimiter">-->
+          <!--            <input (click)="$event.stopPropagation()"-->
+          <!--                   (keydown)="$event.stopPropagation()"-->
+          <!--                   (keypress)="$event.stopPropagation()"-->
+          <!--                   (keyup)="$event.stopPropagation()"-->
+          <!--                   (ngModelChange)="updateRole(role, $event, 'Description')"-->
+          <!--                   [(ngModel)]="role.Description"-->
+          <!--                   autocapitalize="off"-->
+          <!--                   matInput>-->
+          <!--          </label>-->
+          <mat-form-field class="delimiter">
+            <mat-label></mat-label>
+            <input (click)="$event.stopPropagation()"
+                   (keydown)="$event.stopPropagation()"
+                   (keypress)="$event.stopPropagation()"
+                   (keyup)="$event.stopPropagation()"
+                   (ngModelChange)="updateRole(role, $event, 'Description')"
+                   [(ngModel)]="role.Description"
+                   autocapitalize="off"
+                   matInput>
+          </mat-form-field>
+          <span class="delimiter"></span>
+          <span>Role ID: {{role.RoleId}}</span>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <span class="expand-title">Session settings:</span>
+      <div class="form">
+        <section class="checkbox-container">
+          <mat-checkbox (ngModelChange)="updateRole(role)" [(ngModel)]="role.SessionSettings.AutoProlongation"
+                        class="checkbox">Auto Prolongation
+          </mat-checkbox>
+          <mat-checkbox (ngModelChange)="updateRole(role)" [(ngModel)]="role.SessionSettings.EncryptionRequired"
+                        class="checkbox">Encryption Required
+          </mat-checkbox>
+          <mat-checkbox (ngModelChange)="updateRole(role)" [(ngModel)]="role.SessionSettings.ManualProlongation"
+                        class="checkbox">Manual Prolongation
+          </mat-checkbox>
+          <mat-checkbox (ngModelChange)="updateRole(role)" [(ngModel)]="role.SessionSettings.ReAuthEnable"
+                        class="checkbox">ReAuth Enable
+          </mat-checkbox>
+        </section>
+        <mat-form-field appearance="standard">
+          <mat-label>Session TTL</mat-label>
+          <mat-select (ngModelChange)="updateRole(role)" [(ngModel)]="role.SessionSettings.TTL">
+            <mat-option *ngFor="let ttl of timeStamps" value="{{ttl}}">
+              {{ttl}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <div class="form-action">
+          <button (click)="showContext(role, role.Name, 'Session Data')"
+                  *ngIf="role.SessionData" mat-button
+                  style="width: 100%; height: 30px; line-height: 20px;">
+            <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+            Session Data
+            <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+          </button>
+        </div>
+      </div>
+      <span class="expand-title">Permissions:</span>
+      <div class="expand-action-buttons">
+        <span class="delimiter"></span>
+        <button (click)="addNewPermission(role)" color="primary" mat-mini-fab
+                matTooltip="Add New Permission"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add_task</mat-icon>
+        </button>
+        <button (click)="assignPermission(role)" color="primary" mat-mini-fab
+                matTooltip="Add Permission"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+      <div *ngFor="let permission of role.Permissions"
+           [class]="permission? 'expand-detail' : 'expand-detail expand-detail-disable'">
+        <button disabled mat-icon-button>
+          <mat-icon>
+            task_alt
+          </mat-icon>
+        </button>
+        <span>{{permission.PermissionId}} - {{permission.Name}} <span
+          *ngIf="permission.Description">({{permission.Description}})</span></span>
+        <span class="delimiter"></span>
+        <mat-slide-toggle (click)="enableDisablePermission(role, permission)"
+                          [checked]="permission.Action === 'Allow'"
+                          matTooltip="{{permission.Action}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip">
+        </mat-slide-toggle>
+        <button (click)="removePermission(role, permission)" color="warn"
+                mat-icon-button
+                matTooltip="Remove Permission"
+                matTooltipClass="full-content-tooltip warn-tooltip">
+          <mat-icon>remove_circle</mat-icon>
+        </button>
+      </div>
+      <div *ngIf="!role.Permissions">
+        <span>No permissions found</span>
+        <br>
+        <span>Add permission to this role</span>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="deleteRole(role.RoleId)" color="warn" mat-button>Delete Role</button>
+        <span class="delimiter"></span>
+        <button (click)="addNewPermission(role)" color="primary" mat-mini-fab
+                matTooltip="Add New Permission"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add_task</mat-icon>
+        </button>
+        <button (click)="assignPermission(role)" color="primary" mat-mini-fab
+                matTooltip="Add Permission"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+    </mat-expansion-panel>
+  </mat-accordion>
+  <div class="tab-content-action">
+    <span class="delimiter"></span>
+    <!--    <button (click)="addRole()" [disabled]="message !== null" color="primary"-->
+    <!--            mat-fab-->
+    <!--            matTooltip="Add Role"-->
+    <!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--      <mat-icon>add</mat-icon>-->
+    <!--    </button>-->
+  </div>
+</div>

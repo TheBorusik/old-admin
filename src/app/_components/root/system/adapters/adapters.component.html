@@ -1,108 +1,490 @@
 <div class="route-component">
-  <h1 class="component-title">System - Adapters</h1>
-  <div class="tab-action">
-    <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search Service</mat-label>
-      <label for="search"></label>
-      <mat-icon matPrefix>search</mat-icon>
-      <input (keyup)="applyFilter($event)"
-             autocapitalize="off"
-             autocomplete="search"
-             id="search"
-             matInput>
-    </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Adapters')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Services...'"
-            class="export-button"
-            mat-button>
-      <img alt="" src="assets/icons/export.svg">
-      Export data
-    </button>
-  </div>
-  <div class="expand-action-buttons">
-    <button (click)="getServices()" [disabled]="message === 'Getting Services...'"
+  <div class="component-action">
+    <h1 class="component-title">System - Adapters</h1>
+    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Services...'"
             mat-button
-            matTooltip="Get Services"
+            matTooltip="Auth Server Reset Cache"
             matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>save_alt</mat-icon>
+      <mat-icon>settings_backup_restore</mat-icon>
+      Reset Cache
     </button>
-    <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <span class="delimiter"></span>
   </div>
-  <div>
-    <div class="table-wrapper">
-      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
-                     [showFirstLastButtons]="true"
-                     style="height: 0; display: none;">
-      </mat-paginator>
-      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
-        <!-- Contour Column -->
-        <ng-container matColumnDef="Contour">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Contour']}} </td>
-        </ng-container>
-        <!-- Type Column -->
-        <ng-container matColumnDef="Type">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Type']}} ({{element['Name']}})"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Type']}} ({{element['Name']}})
-          </td>
-        </ng-container>
-        <!-- StartTime Column -->
-        <ng-container matColumnDef="StartTime">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Start time</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['StartTime']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['StartTime']}}</td>
-        </ng-container>
-        <!-- DownTime Column -->
-        <ng-container matColumnDef="DownTime">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Down time</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['DownTime']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['DownTime']}} </td>
-        </ng-container>
-        <!-- LastStateUpdateTime Column -->
-        <ng-container matColumnDef="LastStateUpdateTime">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Last state update</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['LastStateUpdateTime']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['LastStateUpdateTime']}} </td>
-        </ng-container>
-        <!-- State Column -->
-        <ng-container matColumnDef="State">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>State</th>
-          <td *matCellDef="let element" mat-cell
-              matTooltip="{{element['State']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="before">
-            <mat-icon *ngIf="element['State'] === 'Up'" style="color: #0086e9">cloud_done</mat-icon>
-            <mat-icon *ngIf="element['State'] === 'Down'">cloud_off</mat-icon>
-            <mat-icon *ngIf="element['State'] === 'Unknown'">help_outline</mat-icon>
-            <mat-icon *ngIf="element['State'] === 'NotResponding'" color="warn">bug_report</mat-icon>
-          </td>
-        </ng-container>
-        <!-- Action Column -->
-        <ng-container matColumnDef="Action">
-          <th *matHeaderCellDef mat-header-cell></th>
-          <td *matCellDef="let element" mat-cell>
-            <button (click)="deleteService(element)" color="warn"
-                    mat-icon-button
-                    matTooltip="Delete"
-                    matTooltipClass="full-content-tooltip warn-tooltip">
-              <mat-icon>delete_forever</mat-icon>
-            </button>
-          </td>
-        </ng-container>
-        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
-        </tr>
-      </table>
-      <div class="tab-content-action">
+  <mat-tab-group (selectedTabChange)="selectTab($event.tab.textLabel.toLowerCase())" animationDuration="500ms"
+                 color="primary">
+    <mat-tab label="Status">
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search Service</mat-label>
+            <label for="search"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input #search (keyup)="applyFilter('services', $event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="search"
+                   matInput>
+          </mat-form-field>
+          <button (click)="this.app.exportAsExcelFile(servicesDataSource.data, 'Adapters')"
+                  [disabled]="servicesDataSource.data.length <= 0 || message === 'Getting Services...'"
+                  class="export-button"
+                  mat-button>
+            <img alt="" src="assets/icons/export.svg">
+            Export data
+          </button>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getAdapterHealth()" [disabled]="message === 'Getting Services...'"
+                  mat-button
+                  matTooltip="Get Services"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <span class="delimiter"></span>
+        </div>
+        <div>
+          <div class="table-wrapper">
+            <table [dataSource]="servicesDataSource" mat-table matSort multiTemplateDataRows>
+              <!-- Contour Column -->
+              <ng-container matColumnDef="Contour">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
+                <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="left"> {{element['Contour']}} </td>
+              </ng-container>
+              <!-- Type Column -->
+              <ng-container matColumnDef="Type">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
+                <td *matCellDef="let element" mat-cell matTooltip="{{element['Type']}} ({{element['Name']}})"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="left"> {{element['Type']}} ({{element['Name']}})
+                </td>
+              </ng-container>
+              <!-- AdapterVersion Column -->
+              <ng-container matColumnDef="AdapterVersion">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>Version</th>
+                <td *matCellDef="let element" mat-cell matTooltip="{{element['AdapterVersion']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="left"> {{element['AdapterVersion']}}</td>
+              </ng-container>
+              <!-- SalVersion Column -->
+              <ng-container matColumnDef="SalVersion">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>SAL</th>
+                <td *matCellDef="let element" mat-cell matTooltip="{{element['SalVersion']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="left"> {{element['SalVersion']}}</td>
+              </ng-container>
+              <!-- StartTime Column -->
+              <ng-container matColumnDef="StartTime">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>Start time</th>
+                <td *matCellDef="let element" mat-cell matTooltip="{{element['StartTime']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="left"> {{element['StartTime']}}</td>
+              </ng-container>
+              <!-- DownTime Column -->
+              <ng-container matColumnDef="DownTime">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>Down time</th>
+                <td *matCellDef="let element" mat-cell matTooltip="{{element['DownTime']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="left"> {{element['DownTime']}} </td>
+              </ng-container>
+              <!-- LastStateUpdateTime Column -->
+              <ng-container matColumnDef="LastStateUpdateTime">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>Last state update</th>
+                <td *matCellDef="let element" mat-cell matTooltip="{{element['LastStateUpdateTime']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="left"> {{element['LastStateUpdateTime']}} </td>
+              </ng-container>
+              <!-- State Column -->
+              <ng-container matColumnDef="State">
+                <th *matHeaderCellDef mat-header-cell mat-sort-header>State</th>
+                <td *matCellDef="let element" mat-cell
+                    matTooltip="{{element['State']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="before">
+                  <mat-icon *ngIf="element['State'] === 'Up'" style="color: #0086e9">cloud_done</mat-icon>
+                  <mat-icon *ngIf="element['State'] === 'Down'">cloud_off</mat-icon>
+                  <mat-icon *ngIf="element['State'] === 'Unknown'">help_outline</mat-icon>
+                  <mat-icon *ngIf="element['State'] === 'NotResponding'" color="warn">bug_report</mat-icon>
+                </td>
+              </ng-container>
+              <!-- Action Column -->
+              <ng-container matColumnDef="Action">
+                <th *matHeaderCellDef mat-header-cell></th>
+                <td *matCellDef="let element" mat-cell>
+                  <button (click)="deleteAdapterHealth(element)"
+                          *ngIf="app.AuthId === 1 || app.Permissions.includes(29)" color="warn"
+                          mat-icon-button
+                          matTooltip="Delete"
+                          matTooltipClass="full-content-tooltip warn-tooltip"
+                          matTooltipPosition="before">
+                    <mat-icon>delete_forever</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+              <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+              <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+              </tr>
+              <tr *matNoDataRow class="mat-row">
+                <td class="mat-cell" colspan="16">No data matching the filter "{{search.value}}"</td>
+              </tr>
+            </table>
+            <mat-paginator #servicesPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                           [showFirstLastButtons]="true"></mat-paginator>
+            <div class="tab-content-action">
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
+    </mat-tab>
+    <mat-tab *ngIf="app.AuthId === 1 || app.Permissions.includes(365)" label="Configuration">
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search Adapter Types</mat-label>
+            <label for="search"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter('types', $event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getAdapterTypes()" [disabled]="message === 'Getting Adapter Types...'"
+                  mat-button
+                  matTooltip="Get Services"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="addAdapterType()" [disabled]="message === 'Getting Adapter Types...'"
+                  mat-button
+                  matTooltip="Add Adapter Type"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>add_box</mat-icon>
+          </button>
+          <button (click)="exportConfigurations()" [disabled]="message === 'Getting Adapter Types...'"
+                  mat-button
+                  matTooltip="Export Configurations"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>archive</mat-icon>
+          </button>
+          <div class="upload-file">
+            <button (click)="uploadFile()" [disabled]="message === 'Getting Adapter Types...'"
+                    mat-button
+                    matTooltip="Import Configurations"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>unarchive</mat-icon>
+            </button>
+            <input (change)="importConfigurations($event)"
+                   accept=".cpf" hidden="hidden" id="upload-file" type="file"/>
+          </div>
+          <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <span class="delimiter"></span>
+        </div>
+        <mat-accordion>
+          <mat-expansion-panel (opened)="getAdapterConfiguration(AdapterType)"
+                               *ngFor="let AdapterType of typesDataSource.filteredData">
+            <mat-expansion-panel-header>
+              <mat-panel-title style="width: 100%; user-select: text; display: flex; align-items: center;">
+                {{AdapterType.AdapterType}}
+              </mat-panel-title>
+              <mat-panel-description style="display: flex; align-items: center;">
+                <span style="width: 120px;">Max Instances:</span>
+                <mat-form-field style="width: 40px; margin-right: 15px">
+                  <mat-label></mat-label>
+                  <mat-select (click)="$event.stopPropagation()"
+                              (keydown)="$event.stopPropagation()"
+                              (keypress)="$event.stopPropagation()"
+                              (keyup)="$event.stopPropagation()"
+                              (ngModelChange)="updateAdapterType(AdapterType, $event)"
+                              [(ngModel)]="AdapterType.MaxInstances">
+                    <mat-option [value]="-1">-1</mat-option>
+                    <mat-option [value]="0">0</mat-option>
+                    <mat-option [value]="1">1</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <button (click)="$event.stopPropagation(); deleteAdapterType(AdapterType)" color="warn"
+                        mat-icon-button
+                        matTooltip="Delete Adapter Type"
+                        matTooltipClass="full-content-tooltip warn-tooltip"
+                        matTooltipPosition="before">
+                  <mat-icon>delete_forever</mat-icon>
+                </button>
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+            <div>
+              <div class="AdapterType-Action">
+                <button (click)="createAdapterConfiguration(AdapterType)"
+                        mat-icon-button
+                        matTooltip="Add Adapter Configuration"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        matTooltipPosition="after">
+                  <mat-icon>add_box</mat-icon>
+                </button>
+              </div>
+              <div *ngFor="let config of AdapterType.Configurations" class="adapter-config">
+                <mat-form-field>
+                  <mat-label>Name</mat-label>
+                  <input (ngModelChange)="updateAdapterConfiguration(config)"
+                         [(ngModel)]="config.Name"
+                         autocomplete="off"
+                         matInput>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Description</mat-label>
+                  <input (ngModelChange)="updateAdapterConfiguration(config);"
+                         [(ngModel)]="config.Description"
+                         autocomplete="off"
+                         matInput>
+                </mat-form-field>
+                <mat-form-field *ngIf="config.Condition">
+                  <mat-label>Host</mat-label>
+                  <input (ngModelChange)="updateAdapterConfiguration(config)"
+                         [(ngModel)]="config.Condition.Host"
+                         autocomplete="off"
+                         matInput>
+                </mat-form-field>
+                <mat-checkbox (ngModelChange)="updateAdapterConfiguration(config)" *ngIf="config.Condition"
+                              [(ngModel)]="config.Condition.IsContainerised"
+                              style="margin-right: 15px;">Is Containerised
+                </mat-checkbox>
+                <section style="margin-right: 15px;">
+                  <mat-slide-toggle (toggleChange)="changeActivity(config)"
+                                    [(ngModel)]="config.Enabled"
+                                    [matTooltip]="config.Enabled? 'Enabled' : 'Disabled'"
+                                    color="accent"
+                                    matTooltipClass="full-content-tooltip primary-tooltip">
+                  </mat-slide-toggle>
+                </section>
+                <div class="adapter-config-action">
+                  <button (click)="!config.ConfigSections? getConfiguration(config):config.ConfigSections = null "
+                          mat-icon-button
+                          matTooltip="Configure"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="after">
+                    <mat-icon>{{config.ConfigSections ? 'keyboard_arrow_up' : 'plumbing'}}</mat-icon>
+                  </button>
+                  <button
+                    (click)="config.CompleteData? config.CompleteData = null : showCompleteConfiguration(config)"
+                    mat-icon-button
+                    matTooltip="{{config.CompleteData? 'Hide Complete Configure' : 'Show Complete Configure'}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="after">
+                    <mat-icon>{{config.CompleteData ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  <mat-checkbox (change)="setCondition(config)" [checked]="!!config.Condition"
+                                style="margin: 15px;">Condition
+                  </mat-checkbox>
+                  <span class="delimiter"></span>
+                  <span class="title">
+                    <span
+                      (click)="app.copyStringToClipboard(config.ConfigurationId)">ID: {{config.ConfigurationId}}</span>
+                    <button (click)="deleteAdapterConfiguration(AdapterType, config)" class="delete-button" color="warn"
+                            mat-button>Delete Configuration</button>
+                </span>
+                </div>
+                <div *ngIf="config.ConfigSections" class="adapter-config-sections">
+                  <div class="sections-container">
+                    <button (click)="config.SelectedSection = section;"
+                            *ngFor="let section of config.ConfigSections"
+                            [class.select]="section === config.SelectedSection"
+                            class="section"
+                            mat-button>
+                      <span class="name">
+                        <mat-icon *ngIf="section.Locked" color="warn">lock</mat-icon>
+                        {{section.DisplayName ? section.DisplayName : section.Name}}
+                      </span>
+                      <mat-icon *ngIf="section === config.SelectedSection">play_arrow</mat-icon>
+                    </button>
+                    <span class="delimiter"></span>
+                    <button (click)="createSection(config)" class="add-section" mat-button
+                            matTooltip="Add Section"
+                            matTooltipClass="full-content-tooltip primary-tooltip">
+                      <mat-icon>add_box</mat-icon>
+                    </button>
+                  </div>
+                  <div *ngIf="config.ConfigSections.length > 0" class="code-container" style="height: 650px">
+                    <div class="code-container-row">
+                      <div class="code-mirror" style="height: 100%">
+                        <ngx-monaco-editor
+                          (ngModelChange)="AutoUpdateSection? saveSection(config.SelectedSection) : null"
+                          [(ngModel)]="config.SelectedSection.CompleteJsonData ?
+                                         config.SelectedSection.CompleteJsonData :
+                                         config.SelectedSection.JsonData"
+                          [ngModelOptions]="{standalone: true}"
+                          [options]="{
+                                            theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+                                            language: 'json',
+                                            readOnly: !!config.SelectedSection.CompleteJsonData
+                                          }" style="height: 100%; width: 100%">
+                        </ngx-monaco-editor>
+                      </div>
+                      <div *ngIf="config.SelectedSection['TableSetting']"
+                           class="code-mirror" style="height: calc(100% - 16px)">
+                        <div class="script-action">
+                          <mat-form-field>
+                            <mat-label>Build Table</mat-label>
+                            <input [(ngModel)]="config.SelectedSection['BuildTable']"
+                                   autocomplete="off"
+                                   matInput>
+                          </mat-form-field>
+                          <button color="warn" mat-icon-button>
+                            <mat-icon
+                              (click)="removeBuildTable(config.SelectedSection)"
+                              matTooltip="Remove Build Table Config"
+                              matTooltipClass="full-content-tooltip warn-tooltip"
+                              matTooltipPosition="after" svgIcon="remove_table">
+                            </mat-icon>
+                          </button>
+                        </div>
+                        <ngx-monaco-editor
+                          (ngModelChange)="AutoUpdateSection? saveSection(config.SelectedSection) : null"
+                          [(ngModel)]="config.SelectedSection['BuildRules']"
+                          [ngModelOptions]="{standalone: true}"
+                          [options]="{
+                                            theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+                                            language: 'json',
+                                            readOnly: false
+                                          }" style="height: 100%; width: 100%">
+                        </ngx-monaco-editor>
+                      </div>
+                    </div>
+                    <div class="include-info">
+                      <span matTooltip="SectionId"
+                            matTooltipClass="full-content-tooltip primary-tooltip"
+                            matTooltipPosition="above"
+                            style="user-select: text">{{config.SelectedSection.SectionId}}</span>
+                      <span class="delimiter"></span>
+                      <span matTooltip="Inherited"
+                            matTooltipClass="full-content-tooltip primary-tooltip"
+                            matTooltipPosition="above"
+                            style="user-select: text">{{config.SelectedSection['Inherited']}}</span>
+                    </div>
+                    <div class="script-action">
+                      <button (click)="saveSection(config.SelectedSection)"
+                              *ngIf="!AutoUpdateSection && !config.SelectedSection.CompleteJsonData"
+                              mat-icon-button>
+                        <mat-icon
+                          matTooltip="Save Section"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="after">
+                          save
+                        </mat-icon>
+                      </button>
+                      <button (click)="acceptLAstModifyDate(config.SelectedSection)"
+                              *ngIf="config.SelectedSection.CompleteJsonData"
+                              mat-icon-button>
+                        <mat-icon
+                          matTooltip="Accept Modify Data"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="after">
+                          task_alt
+                        </mat-icon>
+                      </button>
+                      <!--                      <button mat-icon-button>-->
+                      <!--                        <mat-icon-->
+                      <!--                          (click)="autoUpdateSection()"-->
+                      <!--                          matTooltip="{{AutoUpdateSection? 'Auto Save Section': 'Manual Save Section'}}"-->
+                      <!--                          matTooltipClass="full-content-tooltip primary-tooltip"-->
+                      <!--                          matTooltipPosition="after">-->
+                      <!--                          {{AutoUpdateSection? 'published_with_changes' : 'autorenew'}}-->
+                      <!--                        </mat-icon>-->
+                      <!--                      </button>-->
+                      <button (click)="config.SelectedSection.CompleteJsonData ?
+                        config.SelectedSection.CompleteJsonData = null :
+                        showCompleteSection(config, config.SelectedSection)"
+                              mat-icon-button>
+                        <mat-icon
+                          matTooltip="{{config.SelectedSection.CompleteJsonData ? 'Hide Last Modify Data' : 'Show Last Modify Data'}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="after">
+                          {{config.SelectedSection.CompleteJsonData ? 'rotate_right' : 'rotate_left'}}
+                        </mat-icon>
+                      </button>
+                      <button *ngIf="!config.SelectedSection['BuildRules']" mat-icon-button>
+                        <mat-icon
+                          (click)="buildTable(config.SelectedSection)"
+                          matTooltip="Create Build Table Config"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="after">
+                          backup_table
+                        </mat-icon>
+                      </button>
+                      <button *ngIf="config.SelectedSection['BuildRules']" mat-icon-button>
+                        <mat-icon
+                          (click)="config.SelectedSection['TableSetting'] = !config.SelectedSection['TableSetting']"
+                          [svgIcon]="config.SelectedSection['TableSetting'] ? 'hide_table': 'show_table'"
+                          matTooltip="{{config.SelectedSection['TableSetting']? 'Hide Build Table Config' : 'Show Build Table Config'}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="after">
+                        </mat-icon>
+                      </button>
+
+                      <button
+                        (click)="config.SelectedSection.Locked = !config.SelectedSection.Locked; saveSection(config.SelectedSection);"
+                        mat-icon-button
+                        matTooltip="{{config.SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon>{{config.SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>
+                      </button>
+
+                      <span class="delimiter"></span>
+                      <button (click)="restoreSection(config.SelectedSection)" *ngIf="!AutoUpdateSection"
+                              color="warn"
+                              mat-icon-button>
+                        <mat-icon
+                          matTooltip="Restore Section"
+                          matTooltipClass="full-content-tooltip warn-tooltip"
+                          matTooltipPosition="before">
+                          settings_backup_restore
+                        </mat-icon>
+                      </button>
+                      <button (click)="deleteSection(config, config.SelectedSection)" color="warn"
+                              mat-icon-button>
+                        <mat-icon
+                          matTooltip="Delete section"
+                          matTooltipClass="full-content-tooltip warn-tooltip"
+                          matTooltipPosition="before">
+                          delete
+                        </mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                  <div *ngIf="!config.ConfigSections.length > 0" class="code-container" style="height: 650px">
+                    <div class="code-container-row">
+                      <div class="code-mirror" style="height: 100%">
+                        <ngx-monaco-editor [(ngModel)]="defaultCodeEditorText"
+                                           [ngModelOptions]="{standalone: true}"
+                                           [options]="{
+                                            theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+                                            language: 'json',
+                                            readOnly: true
+                                          }" style="height: 100%; width: 100%">
+                        </ngx-monaco-editor>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="config.CompleteData" class="code-container" style="height: 650px">
+                  <div class="code-mirror" style="height: 100%">
+                    <ngx-monaco-editor [(ngModel)]="config.CompleteData"
+                                       [ngModelOptions]="{standalone: true}"
+                                       [options]="{
+                                            theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+                                            language: 'json',
+                                            readOnly: true
+                                            }" style="height: 100%; width: 100%">
+                    </ngx-monaco-editor>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-expansion-panel>
+        </mat-accordion>
+        <div class="tab-content-action">
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
 </div>

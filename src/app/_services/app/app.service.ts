@@ -23,7 +23,8 @@ export interface AppSettings {
     reconnectAttempts: number
   };
   state: string;
-  commandTimeOut: number;
+  couture: boolean;
+  commandTimeOut: string;
   encrypted: boolean;
   console_log: boolean;
   console_warn: boolean;
@@ -51,6 +52,9 @@ export class AppService implements OnDestroy {
   HOTPKey: string;
   Authorized: boolean;
   MessageKeyCount: number;
+  AuthId: number;
+  Permissions: number[] = [];
+  Roles: number[] = [];
 
   consoleStyles = {
     h1: 'font: 2em/1 Arial; color: #1976d2;',
@@ -63,6 +67,7 @@ export class AppService implements OnDestroy {
     error: 'padding: 0 .5rem; background: red; font: 2em/1 Arial; color: black;'
   };
 
+  isLoaded: boolean;
   wrapper: MatDrawerContainer;
   collapsedMenu: boolean;
   MenuActive: string;
@@ -73,16 +78,6 @@ export class AppService implements OnDestroy {
   constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
               public dialog: MatDialog, private snackBar: MatSnackBar) {
     this.settings = {} as AppSettings;
-    this.getDeviceId();
-    this.getSession('Login').then(value => {
-      this.Login = value;
-    });
-    this.getSession('TokenId').then(value => {
-      this.TokenId = value;
-    });
-    this.getStorage('HOTP').then(value => {
-      this.HOTPKey = value;
-    });
     this.getStorage('Theme').then(value => {
       if (value) {
         this.html.className = value;
@@ -112,11 +107,11 @@ export class AppService implements OnDestroy {
       const config = isDevMode() ? 'assets/config.json' : 'config.json';
       const sub = this.http.get(config).subscribe((data: AppSettings) => {
         this.settings = data;
-        this.log('Warn', 'App setting: ', this.settings);
+        this.log('warn', 'App setting: ', this.settings);
         if (!this.settings.console_log) {
           console.clear();
-          this.log('Warn', 'ВНИМАНИЕ!');
-          this.log('Warn', 'Используя эту консоль, вы можете подвергнуться атаке Self-XSS, ' +
+          this.log('warn', 'ВНИМАНИЕ!');
+          this.log('warn', 'Используя эту консоль, вы можете подвергнуться атаке Self-XSS, ' +
             'что позволит злоумышленникам совершать действия от вашего имени и получать доступ к вашим данным. ' +
             'Не вводите и не вставляйте программный код, который не понимаете.');
         }
@@ -133,19 +128,28 @@ export class AppService implements OnDestroy {
   }
 
   // Получение идентификатора устройства
-  getDeviceId() {
-    const interval = setInterval(() => {
-      let id;
-      const fp = document.getElementById('fp');
-      if (fp) {
-        id = fp.innerHTML;
-        if (id) {
-          this.DeviceId = id;
-          clearInterval(interval);
-          this.log('bold', 'DeviceId: ' + this.DeviceId);
+  getDeviceId(): Promise<string> {
+    return new Promise<string>(resolve => {
+      this.getSession('ID').then(result => {
+        if (result) {
+          resolve(result);
+        } else {
+          const interval = setInterval(() => {
+            let id;
+            const fp = document.getElementById('fp');
+            if (fp) {
+              id = fp.innerHTML;
+              if (id) {
+                clearInterval(interval);
+                const DeviceId = id + ((Math.random() * (99)).toString());
+                this.setSession('ID', DeviceId);
+                resolve(DeviceId);
+              }
+            }
+          }, 100);
         }
-      }
-    }, 100);
+      });
+    });
   }
 
   // Сохранние данных в сессии браузера
@@ -177,14 +181,20 @@ export class AppService implements OnDestroy {
   }
 
   // Очистка данных сессии браузера
-  clearSession() {
-    sessionStorage.clear();
+  clearAppData() {
     this.Login = null;
     this.TokenId = null;
     this.HOTPKey = null;
     this.MessageKeyCount = null;
     this.Authorized = false;
+    this.dialog.closeAll();
     this.navigate('/');
+  }
+
+  clearSession() {
+    sessionStorage.clear();
+    this.getDeviceId().then(result => this.DeviceId = result);
+    this.clearAppData();
   }
 
   // Проверка интернет соединения
@@ -193,7 +203,7 @@ export class AppService implements OnDestroy {
   //   this.webCheckInterval = setInterval(() => {
   //     if (window.navigator.onLine === false) {
   //       count++;
-  //       this.log('Warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
+  //       this.log('warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
   //       if (count >= 10) {
   //         this.clearSession();
   //       }
@@ -212,7 +222,7 @@ export class AppService implements OnDestroy {
       this.textareaResize('senderMessage');
       try {
         const obj = JSON.parse(object);
-        object = JSON.stringify(obj, undefined, 4);
+        object = JSON.stringify(obj, undefined, 2);
         resolve('Success');
       } catch (e) {
         if (e instanceof SyntaxError) {
@@ -243,7 +253,7 @@ export class AppService implements OnDestroy {
     el.select();
     try {
       document.execCommand('copy');
-      this.say('primary', 'Copied to clipboard');
+      this.say('accent', 'Copied to clipboard');
     } catch (err) {
       // TODO Catch error
     }
@@ -317,14 +327,18 @@ export class AppService implements OnDestroy {
     }
   }
 
-  // Показать диалоговое окно
-  dialogue(type: string, icon: string, title: string, subtitle?: string, message?: string, additional?: any): MatDialogRef<any> {
+  // Создать диалоговое окно
+  dialogue(type: string, icon: string, title: string, subtitle?: any, message?: string, additional?: any): MatDialogRef<any> {
     if (!this.dialog.getDialogById(type + '-dialog')) {
       let dialog;
       dialog = this.dialog.open(AppDialogComponent, {
         id: type + '-dialog',
         width: additional && additional['width'] ? additional['width'] : '450px',
         height: additional && additional['height'] ? additional['height'] : 'auto',
+        minWidth: additional && additional['minWidth'] ? additional['minWidth'] : 'auto',
+        minHeight: additional && additional['minHeight'] ? additional['minHeight'] : 'auto',
+        maxWidth: additional && additional['maxWidth'] ? additional['maxWidth'] : 'auto',
+        maxHeight: additional && additional['maxHeight'] ? additional['maxHeight'] : 'auto',
         autoFocus: false,
         disableClose: additional && additional['disableClose'] !== undefined ? additional['disableClose'] : true,
         hasBackdrop: true,
@@ -338,6 +352,17 @@ export class AppService implements OnDestroy {
       dialog.componentInstance.additional = additional;
       return dialog;
     }
+  }
+
+  // Окрыть окно редактора кода
+  showContext(context: string, title?: string, subtitle?: string): void {
+    this.dialogue('CodeMirror', 'code',
+      title, subtitle, null, {
+        CodeMirror: context,
+        width: '70%',
+        height: '70%',
+        disableClose: false
+      });
   }
 
   // навигация по приложению
@@ -367,24 +392,92 @@ export class AppService implements OnDestroy {
     });
   }
 
+  // Перемещение к элементу
+  scrollTo(element, className: string, smooth: boolean): void {
+    try {
+      const el = document.getElementsByClassName(className);
+      const elArray = Array.prototype.slice.call(el) as Element[];
+      let count = 0;
+      elArray.forEach(val => {
+        if (val !== element) {
+          count += val.scrollHeight + 10;
+        } else if (val === element) {
+          if (smooth) {
+            this.wrapper['elementRef'].nativeElement.scrollTo({top: count + 160, left: 0, behavior: 'smooth'});
+          } else {
+            this.wrapper['elementRef'].nativeElement.scrollTo({top: count + 160, left: 0, behavior: 'auto'});
+          }
+          return;
+        }
+      });
+    } catch (err) {
+      this.log('error', 'Error', err);
+    }
+  }
+
   // region export
   // exportAsJsonFile(content, fileName, contentType) {
   //   const file = new Blob([content], {type: contentType});
   //   this.saveFile(file, fileName, 'test/json', '.json');
   // }
 
-  exportAsExcelFile(json: any[], excelFileName: string) {
+  exportAsExcelFile(json: any[], fileName: string) {
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
+    // const jsonData: XLSX.WorkSheet = XLSX.utils.sheet_to_json(worksheet);
     const workbook: XLSX.WorkBook = {Sheets: {'data': worksheet}, SheetNames: ['data']};
     const excelBuffer: any = XLSX.write(workbook, {bookType: 'xlsx', type: 'array'});
-    this.saveFile(excelBuffer, excelFileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8', '.xlsx');
+    this.saveFile(excelBuffer, fileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8', '.xlsx');
   }
 
-  // exportAsCsvFile(json: any[], excelFileName: string) {
-  //   const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
-  //   const csvBook = XLSX.utils.sheet_to_csv(worksheet);
-  //   this.saveFile(csvBook, excelFileName, 'text/csv;charset=utf-8', '.csv');
-  // }
+  exportAsCsvFile(json: any[], fileName: string) {
+    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
+    const csvBook = XLSX.utils.sheet_to_csv(worksheet, {FS: ';'});
+    this.saveFile(csvBook, fileName, 'text/csv;charset=utf-8', '.csv');
+
+    // const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(json);
+    // const workbook: XLSX.WorkBook = {Sheets: {'data': worksheet}, SheetNames: ['data']};
+    // const buffer: any = XLSX.write(workbook, {bookType: 'csv', type: 'array'});
+    // const csv = XLSX.utils.sheet_to_csv(worksheet, {FS: ';'});
+    // this.saveFile(csv, fileName, 'text/csv;charset=utf-8', '.csv');
+
+    // const wb = XLSX.utils.book_new()
+    // const ws = XLSX.utils.json_to_sheet(json)
+    // XLSX.utils.book_append_sheet(wb, ws, excelFileName);
+    // XLSX.utils.sheet_to_csv(ws, {FS: ';'});
+    //
+    // XLSX.writeFile(wb,  excelFileName + '.csv')
+  }
+
+  // endregion
+
+  // region import
+  importFromExcelFile(handlerType: string, fileEvent): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      let file;
+      if (handlerType === 'drop') {
+        file = fileEvent[0];
+      } else {
+        file = fileEvent.target.files[0];
+      }
+      if (file) {
+        let workBook = null;
+        let jsonData = null;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const data = reader.result;
+          workBook = XLSX.read(data, {type: 'binary'});
+          jsonData = workBook.SheetNames.reduce((initial, name) => {
+            return XLSX.utils.sheet_to_json(workBook.Sheets[name], {raw: false});
+          }, {});
+          resolve({jsonData, file});
+        };
+        reader.readAsBinaryString(file);
+      } else {
+        reject('noData');
+      }
+
+    });
+  }
 
   // endregion
 
@@ -432,14 +525,29 @@ export class AppService implements OnDestroy {
     });
   }
 
-  // Получить дату начала месяца
-  getFirstDayOfMonth(date): Date {
-    const timezoneOffset = new Date().getTimezoneOffset();
-    const year = new Date(date).getUTCFullYear();
-    const month = new Date(date).getUTCMonth();
-    return new Date(year, month, 1, timezoneOffset / -60, 0, 0, 0);
+  // Убрать повторяющиеся значения в массиве по ключу
+  uniq_array(arr, key) {
+    const seen = {};
+    return arr.filter(function(item) {
+      const k = item[key];
+      return seen.hasOwnProperty(k) ? false : (seen[k] = true);
+    });
   }
 
+  // Получить дату начала месяца
+  // getFirstDayOfMonth(date): Date {
+  //   const timezoneOffset = new Date().getTimezoneOffset();
+  //   const year = new Date(date).getUTCFullYear();
+  //   const month = new Date(date).getUTCMonth();
+  //   return new Date(year, month, 1, timezoneOffset / -60, 0, 0, 0);
+  // }
+
+  AmountFormatter(Currency: string) {
+    return new Intl.NumberFormat('en-US', {
+      currency: Currency,
+      minimumFractionDigits: 2
+    });
+  }
 
   // region Crypto
   generateRSAKey(): Promise<object> {
@@ -527,44 +635,41 @@ export class AppService implements OnDestroy {
 
   getMessageKey(b64u): Promise<any> {
     return new Promise<any>(resolve => {
-      this.MessageKeyCount = Number(localStorage.getItem('MessageKeyCount'));
+      const MessageKeyCount = sessionStorage.getItem('MessageCount_' + this.DeviceId);
+      if (MessageKeyCount) {
+        this.MessageKeyCount = JSON.parse(MessageKeyCount).MessageKeyCount;
+      }
       if (this.MessageKeyCount === undefined) {
         this.MessageKeyCount = 0;
       } else {
         this.MessageKeyCount += 1;
-        this.setStorage('MessageKeyCount', this.MessageKeyCount);
       }
+      this.setSession('MessageCount_' + this.DeviceId, JSON.stringify({
+        MessageKeyCount: this.MessageKeyCount
+      }));
       const counter = this.intToBytes(this.MessageKeyCount);
-      window.crypto.subtle.importKey(
-        'jwk',
-        {
-          kty: 'oct',
-          k: b64u,
-          alg: 'HS1',
-          ext: true,
-        },
-        {
-          name: 'HMAC',
-          hash: {name: 'SHA-1'},
-        },
-        false,
-        ['sign', 'verify']
-      ).then(function(key) {
-        const data = new Uint8Array((counter));
-        window.crypto.subtle.sign(
-          {
+      window.crypto.subtle.importKey('jwk', {
+        kty: 'oct',
+        k: b64u,
+        alg: 'HS1',
+        ext: true,
+      }, {
+        name: 'HMAC',
+        hash: {name: 'SHA-1'},
+      }, false, ['sign', 'verify'])
+        .then(function(key) {
+          const data = new Uint8Array((counter));
+          window.crypto.subtle.sign({
             name: 'HMAC',
-          },
-          key,
-          data
-        ).then(function(signature) {
-          const h = new Uint8Array(signature);
-          const offset = h[19] & 0xf;
-          let v = ((h[offset] & 0x7f) << 24 | (h[offset + 1] & 0xff) << 16 | (h[offset + 2] & 0xff) << 8 | h[offset + 3] & 0xff).toString();
-          const result = v.substr(v.length - 6, 6);
-          resolve(result);
+          }, key, data)
+            .then(function(signature) {
+              const h = new Uint8Array(signature);
+              const offset = h[19] & 0xf;
+              let v = ((h[offset] & 0x7f) << 24 | (h[offset + 1] & 0xff) << 16 | (h[offset + 2] & 0xff) << 8 | h[offset + 3] & 0xff).toString();
+              const result = v.substr(v.length - 6, 6);
+              resolve({Key: result, Count: counter[counter.length - 1]});
+            });
         });
-      });
     });
   }
 

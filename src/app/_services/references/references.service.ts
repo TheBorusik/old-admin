@@ -1,0 +1,189 @@
+import {Injectable} from '@angular/core';
+import {AdapterInfoService} from '../adapter-info/adapter-info.service';
+import {WebSocketService} from '../web-socket/web-socket.service';
+import {File} from '../admin-area/admin-area.service';
+
+export interface Type {
+  Id: number,
+  Name: string,
+  Description: string
+}
+
+export interface GateType {
+  Id: number;
+  Name: string;
+  FullName: string;
+  Description: string;
+
+  AcquiringSystems?: string;
+  PayoutSystems?: string;
+  AmountInMinorUnits?: boolean;
+  AspEnabled?: boolean;
+  AcquiringRatio?: number;
+  PayoutRatio?: number;
+
+  Logo?: string;
+  File?: File;
+  Files?: File[];
+
+  TargetJurisdictions?: string;
+  ProhibitedJurisdictions?: string;
+  TargetIndustries?: string;
+  ProhibitedIndustries?: string;
+  AdditionalData?: {
+    Available?: {
+      Payouts: [{
+        PaymentSystem: string;
+        Currencies: string[];
+        SuccessRatio: number;
+        Fee: string;
+      }?],
+      Acquiring: [{
+        PaymentSystem: string;
+        Currencies: string[];
+        SuccessRatio: number;
+        Fee: string;
+      }?],
+    },
+    Documentation: string;
+  };
+  Context?: string;
+}
+
+export interface Currency {
+  Code: string;
+  Country: string;
+  Currency: string;
+  Enabled: boolean;
+  Id: number;
+  MinorUnits: number;
+  Number: string;
+}
+
+export interface Processor {
+  Id: number,
+  Name: string,
+  Module: string,
+  Scheme: any
+}
+
+enum Command {
+  GetFeeTypes = 'References.FeeTypes.GetAll',
+  GetOperTypes = 'References.OperTypes.GetAll',
+  GetChannelType = 'References.ChannelTypes.GetAll',
+  GetGateType = 'References.GateTypes.GetAll',
+  UpdateGateTypes = 'References.GateTypes.Update',
+  GetPaymentSystemType = 'References.PaymentSystemTypes.GetAll',
+  GetRateProcessor = 'References.RateProcessorTypes.GetAll',
+  GetCurrencies = 'References.CurrencyTypes.GetAvailable',
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ReferencesService {
+  public PROCESSORS_DATA: Processor[] = [];
+  public FEE_TYPE_DATA: Type[] = [];
+  public CHANNEL_TYPE_DATA: Type[] = [];
+  public GATE_TYPE_DATA: Type[] = [];
+  public OPERATION_TYPE_DATA: Type[] = [];
+  public PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
+
+  constructor(private adapterInfo: AdapterInfoService, private ws: WebSocketService) {
+  }
+
+  // Получить список типов комиссий
+  getFeeType(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.ws.Command('GetFeeTypes', Command.GetFeeTypes,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список типов операций
+  getOperationType(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.ws.Command('GetOperTypes', Command.GetOperTypes,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список типов каналов
+  getChannelType(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.ws.Command('GetChannelType', Command.GetChannelType,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список шлюзов
+  getGateType(): Promise<GateType[]> {
+    return new Promise<GateType[]>((resolve, reject) => {
+      this.ws.Command('GetGateType', Command.GetGateType,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Изменить параметры шлюза
+  updateGateType(Gate: GateType): Promise<GateType> {
+    return new Promise<GateType>((resolve, reject) => {
+      this.ws.Command('UpdateGateTypes', Command.UpdateGateTypes, Gate).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список платежных систем
+  getPaymentSystemType(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.ws.Command('GetPaymentSystemType', Command.GetPaymentSystemType,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список процессоров
+  getProcessors(): Promise<Processor[]> {
+    return new Promise<Processor[]>((resolve, reject) => {
+      this.ws.Command('GetRateProcessor', Command.GetRateProcessor,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список доступных валют
+  getCurrencies(): Promise<Currency[]> {
+    return new Promise<Currency[]>((resolve, reject) => {
+      this.ws.Command('GetCurrencies', Command.GetCurrencies,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+}

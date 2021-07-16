@@ -1,0 +1,21 @@
+
+.property-list {
+  display: grid;
+  grid-column-gap: 5px;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: max-content;
+  position: relative;
+}
+
+.blocked {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.spinner {
+  width: 100px;
+  height: 100px;
+  position: absolute;
+  margin-left: 16%;
+  margin-top: 14%;
+}

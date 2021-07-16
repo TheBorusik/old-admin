@@ -1,0 +1,197 @@
+import {csharp} from './custom-lang';
+
+export const getKeyword = (name, range) => ({
+  label: name,
+  kind: monaco.languages.CompletionItemKind.Keyword,
+  insertText: name,
+  range: range
+});
+export const getSnippet = (name, text, doc, range) => ({
+  label: name,
+  kind: monaco.languages.CompletionItemKind.Snippet,
+  insertText: text,
+  documentation: doc,
+  insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+  range: range
+});
+export const getKeyWords = (range) => keyWords.map(x => getKeyword(x, range));
+export const getSnippets = (range) => snippets.map(x => getSnippet(x.name, x.text, x.doc, range));
+
+const snippets = [
+  {
+    name: 'join',
+    text: 'Join(${1:arr}, x => x.${2:leftId}, y => y.${3:rightId}, (x, y) => ((JObject)x).AddOrUpdate("${4:prop}", (${5:type})${6:value}));',
+    doc: 'Join'
+  },
+  {
+    name: 'where',
+    text: 'Where(x => x.${1:left} == ${2:right});',
+    doc: 'Where'
+  },
+  {
+    name: 'select',
+    text: 'Select(x => ${1:value});',
+    doc: 'Select'
+  },
+  {
+    name: 'jo',
+    text: 'JObject.FromObject(new {\n\t$0\n});\n',
+    doc: 'JObject.FromObject'
+  },
+  {
+    name: 'ja',
+    text: 'JArray.FromObject(new []{\n\t$0\n});\n',
+    doc: 'JArray.FromObject'
+  },
+  {
+    name: 'remove',
+    text: 'Remove("${1:name}");',
+    doc: 'JObject.Remove'
+  },
+  {
+    name: 'addOrUpdate',
+    text: 'AddOrUpdate("${1:name}" , ${2:value});',
+    doc: 'JObject.AddOrUpdate'
+  },
+  {
+    name: 'asd',
+    text: '((object)Context.${1:condition}).AsDynamic();',
+    doc: 'AsDynamic'
+  },
+  {
+    name: 'asja',
+    text: 'AsJArray();',
+    doc: 'AsJArray'
+  },
+  {
+    name: 'cast',
+    text: '((${1:type})${2:value});',
+    doc: 'Cast JObject'
+  },
+  {
+    name: 'castjo',
+    text: '((JObject)${1:value});',
+    doc: 'Cast JObject'
+  },
+  {
+    name: 'string.IsNullOrWhiteSpace',
+    text: 'string.IsNullOrWhiteSpace(${1:subject}) ? ${2:true} : ${3:false};',
+    doc: 'string.IsNullOrWhiteSpace'
+  },
+  {
+    name: '$',
+    text: '$"{${1:value}}"',
+    doc: 'string interpolation'
+  },
+  {
+    name: 'sw',
+    text: 'switch ((string)ResultCode) {\n' +
+      '\tcase ResultCodes.Success : \n' +
+      '\t\treturn;\n' +
+      '\tdefault : \n' +
+      '\t\treturn;\n' +
+      '};\n',
+    doc: 'switch'
+  },
+];
+const keyWords = [
+  'Context',
+  'Command',
+  'CommandResult',
+  'InitCommand',
+  'InitObject',
+  'Sub',
+  'JObject',
+  'JArray',
+  'Session',
+  'Result',
+  'ResultCode',
+  'ResultCodes',
+  'Success',
+  'Error',
+  'Descriptor',
+  'Event',
+  'Order',
+  'Orders',
+  'OrderUnique',
+  'OrderId',
+  'ExtId',
+  'Amount',
+  'Description',
+  'Auth',
+  'Auths',
+  'AuthId',
+  'MercId',
+  'Terminal',
+  'Terminals',
+  'TerminalId',
+  'TerminalAccess',
+  'TerminalAccesses',
+  'TerminalAccessId',
+  'Setting',
+  'Settings',
+  'SettingId',
+  'Channel',
+  'Gate',
+  'Brand',
+  'Mps',
+  'CardCountry',
+  'CardIssuingBank',
+  'IssuingBank',
+  'Bin',
+  'CountryName',
+  'MaskNumber()',
+  'SHA256()',
+  'CardNumberHash',
+  'CardHolderEmail',
+  'CardHolderPhone',
+  'UpdateDateTime',
+  'Currency',
+  'CardInfo',
+  'BinInfo',
+  'ClientInfo',
+  'AdditionalInfo',
+  'PaymentOrder',
+  'Rrn',
+  'GateOrderId',
+  'ExecDateTime',
+  'AccpInfo',
+  'OperType',
+  'Code',
+  'Message',
+  'FeeName',
+  'FeeAmount',
+  'Commision',
+  'Account',
+  'AccountNumber',
+  'State',
+  'StateDescription',
+  'Completed',
+  'New',
+  'InProcess',
+  'Canceled',
+  'Method',
+  'Refund',
+  'Reversal',
+  'Credit',
+  'Debit',
+  'Direct',
+  'P2P',
+  'ECOM',
+  'VISA',
+  'MASTER',
+  'MIR',
+  'PaymentSystem',
+  'PaymentMethod',
+  'TransactionId',
+  'Transaction',
+  'Website',
+  'IpAddress',
+  'Name',
+  'Enabled',
+  'BindingId',
+  'Card',
+  ...csharp.keywords,
+  // ...csharp.parenFollows, // вызывает дубли в посказках.
+  // ...csharp.operators // не дает подсказок при начальном значении ввода, возможно излишни.
+];

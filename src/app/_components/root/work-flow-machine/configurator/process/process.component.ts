@@ -1,18 +1,46 @@
-import {AfterViewInit, Component, OnDestroy} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
-import {WfmService} from '../../../../../_services/wfm/wfm.service';
+import {Process, WfmService} from '../../../../../_services/wfm/wfm.service';
+import {ConfiguratorComponent} from '../configurator.component';
+import {AdapterInfoService} from '../../../../../_services/adapter-info/adapter-info.service';
 
 @Component({
   selector: 'app-process',
   templateUrl: './process.component.html',
   styleUrls: ['./process.component.scss']
 })
+
 export class ProcessComponent implements AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
+  wrapper: any;
+  scrollSub;
+  keyListen;
 
-  constructor(public app: AppService, public wfm: WfmService) {
-    if (this.app.wrapper) {
-      this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
+  constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService, private adapterInfo: AdapterInfoService) {
+    this.keyListen = function(e) {
+      if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
+        e.preventDefault();
+        if (wfm.ProcessConfigure && !wfm.ProcessConfigure.Locked) {
+          wfm.storeProcessVersion(wfm.ProcessConfigure).then(() => {
+            // TODO обрабатывать маркер
+            wfm.ProcessConfigure['Saved'] = true;
+          });
+        } else {
+          app.say('primary', 'No data to save');
+        }
+        return false;
+      }
+    };
+    this.app.getStorage('ConfigureView').then(result => {
+      this.wfm.ProcessList = result === 'true';
+    });
+    this.adapterInfo.GetAdaptersInfo();
+  }
+
+  @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
+    this.wrapper = wrapper;
+    if (this.wrapper) {
+      this.wrapper.nativeElement.addEventListener('scroll', () => {
         this.wfm.linesUpdate();
       });
     }
@@ -21,13 +49,11 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit() {
     if (this.wfm.ProcessConfigure) {
       this.wfm.ProcessConfigure['Saved'] = true;
-      const offsetX = document.getElementById('boundary').offsetWidth - 220;
-      Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
-        if (this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
-          this.wfm.ProcessConfigure.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
-        }
-      });
       this.wfm.lineCreate();
+      document.addEventListener('keydown', this.keyListen);
+    }
+    if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
+      this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
     }
   }
 
@@ -67,7 +93,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  goConfigure() {
+  goConfigure(noSearch?: boolean) {
     if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
       const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
         'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
@@ -75,14 +101,50 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
         if (dialog.componentInstance.Submit) {
           this.app.navigate('/home/wfm/configurator/');
           this.wfm.ProcessView = null;
-          this.wfm.ProcessConfigure = null;
+          this.configurator.dataUpdate();
         }
       });
     } else {
       this.app.navigate('/home/wfm/configurator/');
       this.wfm.ProcessView = null;
-      this.wfm.ProcessConfigure = null;
+      this.configurator.dataUpdate();
     }
+    if (!noSearch) {
+      this.configurator.search.get('ProcessName').setValue(this.wfm.ProcessConfigure.Name);
+    }
+  }
+
+  goPreview() {
+    if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
+      const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+        'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          this.goProcess();
+        }
+      });
+    } else {
+      this.goProcess();
+    }
+  }
+
+  goProcess() {
+    const previewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
+    this.wfm.lineRemove();
+    this.wfm.getProcessConfiguration(previewProcess, previewProcess.Version).then(result => {
+      const id = result.Name.replace(/\s/g, '') + '-' + previewProcess.Version;
+      this.wfm.ProcessConfigureName = result.Name + ' - ' + previewProcess.Version;
+      this.app.navigate('/home/wfm/configurator', id);
+      this.wfm.ProcessConfigure['Saved'] = true;
+      this.configurator.PreviewProcesses.splice(this.configurator.PreviewProcesses.length - 1, 1);
+      this.wfm.PreviewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
+      setTimeout(() => {
+        this.wfm.lineCreate();
+        if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
+          this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
+        }
+      }, 100);
+    });
   }
 
   goViewer() {
@@ -108,6 +170,11 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy() {
     this.wfm.ProcessConfigureName = null;
     this.wfm.ProcessConfigure = null;
+    this.wfm.PreviewProcess = null;
+    this.wfm.Stage = null;
+    // this.wfm.ProcessView = null;
+    this.configurator.PreviewProcesses = new Array<Process>();
     this.wfm.lineRemove();
+    document.removeEventListener('keydown', this.keyListen);
   }
 }

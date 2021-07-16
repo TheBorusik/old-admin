@@ -13,11 +13,13 @@ import {MatSidenavModule} from '@angular/material/sidenav';
 import {MatInputModule} from '@angular/material/input';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
+import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {HttpClientModule} from '@angular/common/http';
 import {RootComponent} from './_components/root/root.component';
 import {WelcomeComponent} from './_components/root/welcome/welcome.component';
 import {MatTabsModule} from '@angular/material/tabs';
 import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatChipsModule} from '@angular/material/chips';
 import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatSortModule} from '@angular/material/sort';
@@ -31,7 +33,6 @@ import {DragDropModule} from '@angular/cdk/drag-drop';
 import {MatSelectModule} from '@angular/material/select';
 import {AppDialogComponent} from './_components/app-dialog/app-dialog.component';
 import {MatCardModule} from '@angular/material/card';
-import {CodemirrorModule} from '@ctrl/ngx-codemirror';
 import {StageComponent} from './_components/root/work-flow-machine/configurator/process/stage/stage.component';
 import {SystemComponent} from './_components/root/system/system.component';
 import {WorkFlowMachineComponent} from './_components/root/work-flow-machine/work-flow-machine.component';
@@ -48,10 +49,45 @@ import {MatBadgeModule} from '@angular/material/badge';
 import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/view-filter/view-filter.component';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatNativeDateModule, MatRippleModule} from '@angular/material/core';
+import {MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
+import {MerchantsComponent} from './_components/root/gateway/merchants/merchants.component';
+import {UsersComponent} from './_components/root/system/users/users.component';
+import {OperatorsComponent} from './_components/root/system/operators/operators.component';
+import {TerminalsComponent} from './_components/root/gateway/terminals/terminals.component';
+import {References} from './_components/root/references/references.component';
+import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
+import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
+import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
+import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
+import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {RateConfigureComponent} from './_components/root/references/rate-configure/rate-configure.component';
+import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
+import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
+import {RolesComponent} from './_components/root/system/roles/roles.component';
+import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
+import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
+import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
+import {GatewayComponent} from './_components/root/gateway/gateway.component';
+import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
+import {DragAndDropDirective} from './_directives/drag-and-drop.directive';
+import {SupportComponent} from './_components/root/gateway/support/support.component';
+import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
+import {CoursesComponent} from './_components/root/references/courses/courses.component';
+import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
+import {CrudComponent} from './_components/root/crud/crud.component';
+import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
+import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
+import {MatDividerModule} from '@angular/material/divider';
+import {AddSettingsDialogComponent} from './_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component';
+import {AddRatesDialogComponent} from './_components/root/gateway/merchants/add-rates-dialog/add-rates-dialog.component';
+import {MatStepperModule} from '@angular/material/stepper';
 
 @NgModule({
   declarations: [
     AppComponent,
+    DragAndDropDirective,
     AuthComponent,
     NotFoundComponent,
     ErrorComponent,
@@ -68,7 +104,35 @@ import {MatTreeModule} from '@angular/material/tree';
     CommandTesterComponent,
     ErrorsComponent,
     ProcessInfoComponent,
-    ViewFilterComponent
+    ViewFilterComponent,
+    MerchantsComponent,
+    UsersComponent,
+    OperatorsComponent,
+    TerminalsComponent,
+    References,
+    ChannelTypesComponent,
+    FeeTypesComponent,
+    GateTypesComponent,
+    OperationTypesComponent,
+    PaymentSystemTypesComponent,
+    RateConfigureComponent,
+    RateProcessorsComponent,
+    PermissionsComponent,
+    RolesComponent,
+    AccountsComponent,
+    ApiConfigureComponent,
+    FraudComponent,
+    GatewayComponent,
+    ChargebacksComponent,
+    SupportComponent,
+    SupportTicketComponent,
+    CoursesComponent,
+    GenericEditorComponent,
+    CrudComponent,
+    JsonEditorDialogComponent,
+    AddUpdateDeleteDialogComponent,
+    AddSettingsDialogComponent,
+    AddRatesDialogComponent
   ],
   imports: [
     BrowserModule,
@@ -83,6 +147,7 @@ import {MatTreeModule} from '@angular/material/tree';
     MatButtonModule,
     MatTabsModule,
     MatCheckboxModule,
+    MatChipsModule,
     MatTableModule,
     MatPaginatorModule,
     MatSortModule,
@@ -94,14 +159,21 @@ import {MatTreeModule} from '@angular/material/tree';
     MatSlideToggleModule,
     DragDropModule,
     MatSelectModule,
+    MatButtonToggleModule,
     FormsModule,
     MatCardModule,
-    CodemirrorModule,
     MatAutocompleteModule,
     MatProgressSpinnerModule,
     MatBadgeModule,
     MatRadioModule,
-    MatTreeModule
+    MatTreeModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MonacoEditorModule,
+    MatRippleModule,
+    MonacoEditorModule,
+    MatDividerModule,
+    MatStepperModule
   ],
   providers: [],
   bootstrap: [AppComponent]

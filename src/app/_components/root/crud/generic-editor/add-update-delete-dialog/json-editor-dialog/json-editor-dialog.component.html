@@ -1,0 +1,17 @@
+<div class="code-container">
+  <span class="code-title">
+    {{data.title}}
+    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+    {{data.subtitle}}
+    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+  </span>
+  <div class="code-mirror">
+    <ngx-monaco-editor [(ngModel)]="json"
+                       [options]="monacoOption"
+                       style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="script-action">
+    <button (click)="onClose()" mat-button style="margin-left: 0; width: 100%;">Save</button>
+  </div>
+</div>

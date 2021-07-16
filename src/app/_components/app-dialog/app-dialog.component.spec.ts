@@ -1,4 +1,4 @@
-import {async, ComponentFixture, TestBed} from '@angular/core/testing';
+import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 
 import {AppDialogComponent} from './app-dialog.component';
 import {RouterTestingModule} from '@angular/router/testing';
@@ -27,7 +27,7 @@ describe('AppDialogComponent', () => {
   let component: AppDialogComponent;
   let fixture: ComponentFixture<AppDialogComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes([
         {

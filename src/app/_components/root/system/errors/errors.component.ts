@@ -90,7 +90,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Data...';
     this.observer.getErrors(Type, lastTimeStamp, Count).then(result => {
       if (result.length <= 0) {
-        this.app.say('primary', 'No more entries');
+        this.app.say('accent', 'No more entries');
         this.message = null;
       } else {
         switch (Type) {
@@ -109,6 +109,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.wfmDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_WFM_DATA);
+            this.wfmSort.direction = 'desc';
+            this.wfmSort.active = 'TimeStamp';
             this.wfmDataSource.sort = this.wfmSort;
             this.message = null;
             break;
@@ -128,6 +130,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.commandDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_COMMAND_DATA);
+            this.commandSort.direction = 'desc';
+            this.commandSort.active = 'TimeStamp';
             this.commandDataSource.sort = this.commandSort;
             this.message = null;
             break;
@@ -147,6 +151,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.eventDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_EVENT_DATA);
+            this.eventSort.direction = 'desc';
+            this.eventSort.active = 'TimeStamp';
             this.eventDataSource.sort = this.eventSort;
             this.message = null;
             break;
@@ -166,6 +172,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.resultDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_RESULT_DATA);
+            this.resultSort.direction = 'desc';
+            this.resultSort.active = 'TimeStamp';
             this.resultDataSource.sort = this.resultSort;
             this.message = null;
             break;
@@ -185,6 +193,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               }
             });
             this.otherDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_OTHER_DATA);
+            this.otherSort.direction = 'desc';
+            this.otherSort.active = 'TimeStamp';
             this.otherDataSource.sort = this.otherSort;
             this.message = null;
             break;
@@ -192,18 +202,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
         }
       }
     }).catch(reject => {
-      this.message = 'Error: ' + reject;
+      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
     });
-  }
-
-  showContext(context: object, title?: string, subtitle?: string) {
-    this.app.dialogue('CodeMirror', 'code',
-      title, subtitle, null, {
-        CodeMirror: context,
-        width: '70%',
-        height: '70%',
-        disableClose: false
-      });
   }
 
   resend(element: ErrorOperation, source: MatTableDataSource<ErrorOperation>, dataElements: ErrorOperation[]) {
@@ -228,14 +228,14 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     const title = 'Resend ' + element.AdapterType + '(' + element.AdapterName + ') ' + element.RoutingKey;
     const dialog = this.app.dialogue('EditCodeMirror', 'launch',
       title, 'Payload', null, {
-        CodeMirror: Result ? Result : JSON.stringify(JSON.parse(element.Payload).Payload.Payload, null, 4),
+        CodeMirror: Result ? Result : JSON.stringify(JSON.parse(element.Payload).Payload.Payload, null, 2),
         width: '70%',
         height: '70%',
         Submit: 'Resend Data'
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const Payload = dialog.componentInstance.codeEditor.codeMirror.getValue();
+        const Payload = dialog.componentInstance.codeEditor;
         this.app.prettyJson(Payload).then(() => {
           this.observer.resendOperationWithNewData(element.CorrelationId, JSON.parse(Payload)).then(result => {
             if (result === 'Success') {
@@ -265,14 +265,14 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
     const title = 'Send result ' + element.AdapterType + '(' + element.AdapterName + ') ' + element.RoutingKey;
     const dialog = this.app.dialogue('EditCodeMirror', 'gavel',
       title, 'CommandResult', null, {
-        CodeMirror: Result ? Result : JSON.stringify({Result: {}, Error: {}, ResultCode: ''}, null, 4),
+        CodeMirror: Result ? Result : JSON.stringify({Result: {}, Error: {}, ResultCode: ''}, null, 2),
         width: '70%',
         height: '70%',
         Submit: 'Send Result'
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const CommandResult = dialog.componentInstance.codeEditor.codeMirror.getValue();
+        const CommandResult = dialog.componentInstance.codeEditor;
         this.app.prettyJson(CommandResult).then(() => {
           this.observer.sendCommandResult(element.CorrelationId, JSON.parse(CommandResult)).then(result => {
             if (result === 'Success') {

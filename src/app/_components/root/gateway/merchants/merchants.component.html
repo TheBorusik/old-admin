@@ -1,0 +1,840 @@
+<div class="route-component">
+  <div class="component-action">
+    <h1 class="component-title">Payment Gateway - Merchants</h1>
+    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Merchants...'"
+            mat-button
+            matTooltip="Auth Server Reset Cache"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>settings_backup_restore</mat-icon>
+      Reset Cache
+    </button>
+  </div>
+  <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Merchant</mat-label>
+      <label for="searchMerchant"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="searchMerchant"
+             matInput>
+    </mat-form-field>
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search by</mat-label>
+      <mat-select [(ngModel)]="FilterBy">
+        <mat-option value="Name">Name</mat-option>
+        <mat-option value="Id">MercId</mat-option>
+        <mat-option value="Company">Company</mat-option>
+        <mat-option value="CompanyEng">CompanyEng</mat-option>
+        <mat-option value="Phone">Phone</mat-option>
+        <mat-option value="Email">Email</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Merchants')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Merchants...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="../../../../../assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getMerchants()" [disabled]="message === 'Getting Merchants...'"
+            mat-button
+            matTooltip="Get Merchants"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addMerchant()" [disabled]="message !== null"
+            mat-button
+            matTooltip="Add New Merchant"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+    <mat-checkbox
+      (change)="app.setStorage('MerchantAuthScroll', autoScroll);"
+      [(ngModel)]="autoScroll">
+      Auto scroll
+    </mat-checkbox>
+  </div>
+  <div>
+    <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+      <!-- Id Column -->
+      <ng-container matColumnDef="Id">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
+        <td *matCellDef="let merchant" mat-cell matTooltip="{{merchant['Id']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left">
+          <div style="display: flex; margin-left: 10px; user-select: text">
+            <mat-icon matBadge="{{merchant['UnreadMessage']?merchant['UnreadMessage']:null}}" matBadgeColor="warn"
+                      matBadgePosition="before" style="margin-right: 10px">
+              {{expandedMerchant === merchant ? 'assignment_returned' : 'assignment_ind'}}
+            </mat-icon>
+            {{merchant['Id']}}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Name Column -->
+      <ng-container matColumnDef="Name">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+        <td *matCellDef="let merchant" mat-cell matTooltip="{{merchant['Name']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{merchant['Name']}} </td>
+      </ng-container>
+      <!-- Phone Column -->
+      <ng-container matColumnDef="Phone">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Phone</th>
+        <td *matCellDef="let merchant" mat-cell matTooltip="{{merchant['Phone']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{merchant['Phone']}} </td>
+      </ng-container>
+      <!-- Email Column -->
+      <ng-container matColumnDef="Email">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Email</th>
+        <td *matCellDef="let merchant" mat-cell matTooltip="{{merchant['Email']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{merchant['Email']}} </td>
+      </ng-container>
+      <!-- Action Column -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell></th>
+        <td *matCellDef="let merchant" mat-cell>
+          Updated: {{merchant['Updated']}}
+          <button (click)="$event.stopPropagation(); updateMerchant(merchant)" color="primary"
+                  mat-icon-button
+                  matTooltip="Edit"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>border_color</mat-icon>
+          </button>
+          <section style="margin: 10px;">
+            <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="merchantChangeActivity(merchant)"
+                              [(ngModel)]="merchant['Enabled']"
+                              [matTooltip]="merchant['Enabled']? 'Enabled' : 'Disabled'"
+                              color="accent"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+            </mat-slide-toggle>
+          </section>
+          <button (click)="$event.stopPropagation(); getTerminalAccess(merchant)" color="accent" mat-flat-button
+                  style="margin: 0 5px; background: #1f91a599!important">
+            <mat-icon style="margin: 0 5px;">engineering</mat-icon>
+            Terminals
+          </button>
+          <button
+            (click)="$event.stopPropagation(); expandMerchant(this.expandedMerchant === merchant ? null : merchant);"
+            mat-icon-button>
+            <mat-icon>{{merchant == expandedMerchant ? 'expand_less' : 'expand_more'}}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <!-- Expanded Content Column -->
+      <ng-container matColumnDef="expandedDetail">
+        <td *matCellDef="let merchant" [attr.colspan]="displayedColumns.length" mat-cell>
+          <div [@detailExpand]="merchant === expandedMerchant ? 'expanded' : 'collapsed'"
+               class="element-detail">
+            <mat-accordion *ngIf="merchant === expandedMerchant" class="accordion">
+              <!-- region tickets -->
+              <mat-expansion-panel #tickets (afterCollapse)="expandedMerchant.expandedTicket = null;"
+                                   [class.collapsed]="!tickets.expanded"
+                                   [expanded]="false">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <mat-icon [color]="expandedMerchant.UnreadMessage > 0? 'warn' : null"
+                              [style]="tickets.expanded? 'transform: rotate(270deg)' : ''">
+                      {{tickets.expanded ? 'reply' : (expandedMerchant.UnreadMessage > 0 ? 'mark_chat_unread' : 'mark_chat_read')}}
+                    </mat-icon>
+                    Tickets
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    Appeals to support
+                    <button (click)="$event.stopPropagation();" color="accent" disabled mat-flat-button
+                            style="margin: 0 5px">
+                      <mat-icon style="padding-right: 5px">mark_chat_unread</mat-icon>
+                      New
+                    </button>
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+                <table *ngIf="tickets.expanded && merchant['TicketSource'].data.length > 0"
+                       [dataSource]="merchant['TicketSource']" mat-table
+                       multiTemplateDataRows
+                       style="border-top: 1px solid">
+                  <!-- Id Column -->
+                  <ng-container matColumnDef="Id">
+                    <th *matHeaderCellDef mat-header-cell>Ticket ID</th>
+                    <td *matCellDef="let ticket" mat-cell>
+                      <div style="display: flex; margin-left: 10px; user-select: text">
+                        <mat-icon
+                          [style]="ticket === expandedMerchant.expandedTicket? 'transform: rotate(270deg)' : ''"
+                          style="margin-right: 10px">
+                          {{ticket === expandedMerchant.expandedTicket ? 'reply' : (ticket['UnreadedCount'] ? 'mark_chat_unread' : 'mark_chat_read')}}
+                        </mat-icon>
+                        <span [matBadge]="ticket['UnreadedCount']? ticket['UnreadedCount']: null "
+                              matBadgeColor="warn" matBadgeOverlap="false" matBadgePosition="before">
+                        {{ticket['Id']}}
+                        </span>
+                      </div>
+                    </td>
+                  </ng-container>
+                  <!-- Website Column -->
+                  <ng-container matColumnDef="Website">
+                    <th *matHeaderCellDef mat-header-cell>Website</th>
+                    <td *matCellDef="let ticket" mat-cell>{{ticket['Website'] ? ticket['Website'] : '-'}}</td>
+                  </ng-container>
+                  <!-- MercId Column -->
+                  <ng-container matColumnDef="MercId">
+                    <th *matHeaderCellDef mat-header-cell>Merchant ID</th>
+                    <td *matCellDef="let ticket" mat-cell>{{ticket['MercId'] ? ticket['MercId'] : '-'}}</td>
+                  </ng-container>
+                  <!-- Reason Column -->
+                  <ng-container matColumnDef="Reason">
+                    <th *matHeaderCellDef mat-header-cell>Reason</th>
+                    <td *matCellDef="let ticket" mat-cell>{{ticket['Reason'] ? ticket['Reason'] : '-'}}</td>
+                  </ng-container>
+                  <!-- Created Column -->
+                  <ng-container matColumnDef="Created">
+                    <th *matHeaderCellDef mat-header-cell>Created At</th>
+                    <td *matCellDef="let ticket" mat-cell>{{ticket['Created'] ? ticket['Created'] : '-'}}</td>
+                  </ng-container>
+                  <!-- Status Column -->
+                  <ng-container matColumnDef="Status">
+                    <th *matHeaderCellDef mat-header-cell>Status</th>
+                    <td *matCellDef="let ticket" mat-cell>{{ticket['Status'] ? ticket['Status'] : '-'}}</td>
+                  </ng-container>
+                  <!-- Action Column -->
+                  <ng-container matColumnDef="Action">
+                    <mat-header-cell *matHeaderCellDef></mat-header-cell>
+                    <mat-cell *matCellDef="let ticket">
+                      {{ticket['Updated'] ? 'Updated: ' + ticket['Updated'] : 'NEW'}}
+                      <button
+                        (click)="$event.stopPropagation(); getTicketMessages(expandedMerchant, expandedMerchant.expandedTicket === ticket? null : ticket)"
+                        mat-icon-button>
+                        <mat-icon>{{ticket === expandedMerchant.expandedTicket ? 'expand_less' : 'expand_more'}}</mat-icon>
+                      </button>
+                    </mat-cell>
+                  </ng-container>
+                  <!-- Expanded Content Column -->
+                  <ng-container matColumnDef="expandedDetail">
+                    <td *matCellDef="let ticket" [attr.colspan]="ticketColumns.length" mat-cell>
+                      <div [@detailExpand]="ticket === expandedMerchant.expandedTicket ? 'expanded' : 'collapsed'"
+                           class="element-detail">
+                        <div *ngIf="expandedMerchant.expandedTicket === ticket && ticket['Messages']"
+                             style="width: 100%;">
+                          <div class="detail-container">
+                            <mat-card class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+                              <mat-card-header>
+                                <div class="chat-image" mat-card-avatar>
+                                  <mat-icon>support_agent</mat-icon>
+                                </div>
+                                <mat-card-title>Support</mat-card-title>
+                                <mat-card-subtitle>Messenger</mat-card-subtitle>
+                                <button (click)="readAllMessages(expandedMerchant, expandedMerchant.expandedTicket)"
+                                        [disabled]="ticket['UnreadedCount'] <= 0" color="accent" mat-flat-button
+                                        style="align-self: flex-start; position: absolute; right: 15px;">
+                                  <mat-icon style="padding-right: 5px">done_all</mat-icon>
+                                  Read all
+                                </button>
+                              </mat-card-header>
+                              <div class="ticket-chat" id="wrapper">
+                                <p (contextmenu)="onRightClick($event, message)"
+                                   *ngFor="let message of ticket['Messages']"
+                                   [class.from]="message['From'] === 'Support'"
+                                   [class.to]="message['From'] !== 'Support' && message['From'] !== 'DateTime'"
+                                   [class.unread-message]="message['SupportReaded'] === false"
+                                   class="message"
+                                   id="{{message['Id']}}">
+                                  {{message['Text']}}
+                                  <span (click)="admin.getFile(file['FileLink'])" *ngFor="let file of message['Files']"
+                                        class="fileLink">
+                                    <span *ngIf="file['FileType'] !== 'svg' &&
+                                          file['FileType'] !== 'png' &&
+                                          file['FileType'] !== 'jpg' &&
+                                          file['FileType'] !== 'jpeg' &&
+                                          file['FileType'] !== 'gif'">
+                                      {{file['FileName']}}
+                                    </span>
+                                    <img *ngIf="file['FileType'] === 'svg' ||
+                                          file['FileType'] === 'png' ||
+                                          file['FileType'] === 'jpg' ||
+                                          file['FileType'] === 'jpeg' ||
+                                          file['FileType'] === 'gif'"
+                                         alt="{{file['FileName']}}"
+                                         src="{{file['FileLink']}}" width="100%">
+                                  </span>
+                                  <span class="date-time">{{message['Time']}}</span>
+                                  <span [matMenuTriggerFor]="menu"
+                                        [style.left]="menuTopLeftPosition.x"
+                                        [style.top]="menuTopLeftPosition.y"
+                                        style="visibility: hidden; position: fixed;"></span>
+                                  <mat-menu #menu="matMenu">
+                                    <ng-template let-message="item" matMenuContent>
+                                      <button (click)="unreadMessage(expandedMerchant, message)" mat-menu-item>
+                                        <mat-icon
+                                          color="accent">{{message['SupportReaded'] ? 'mark_chat_unread' : 'mark_chat_read'}}</mat-icon>
+                                        {{message['SupportReaded'] ? 'Mark unread' : 'Mark read'}}
+                                      </button>
+                                      <button
+                                        (click)="deleteMessage(expandedMerchant, expandedMerchant.expandedTicket, message)"
+                                        mat-menu-item>
+                                        <mat-icon color="warn">delete</mat-icon>
+                                        Delete
+                                      </button>
+                                    </ng-template>
+                                  </mat-menu>
+                                </p>
+                                <span *ngIf="ticket['Messages'].length <= 0"
+                                      style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
+                              </div>
+                              <div class="ticket-chat-action">
+                                <form name="form">
+                                  <button (click)="fileInput.click()" color="primary" mat-icon-button>
+                                    <mat-icon svgIcon="attach_file"></mat-icon>
+                                  </button>
+                                  <input #fileInput (change)="addFile($event)" hidden id="file" type="file">
+                                </form>
+                                <form
+                                  (ngSubmit)="!files && message.value.length > 0 ?
+                                  createMessage(expandedMerchant, expandedMerchant.expandedTicket, message.value, message)
+                                  : submitSendFile(expandedMerchant, expandedMerchant.expandedTicket, message.value, message)"
+                                  style="width: 100%">
+                                  <input #message autocomplete="off" matInput placeholder="Write a message…">
+                                  <span *ngIf="files" class="file">
+                                    {{files[0].name}}
+                                    <mat-icon (click)="files = null">clear</mat-icon>
+                                  </span>
+                                </form>
+                                <button
+                                  (click)="!files ?
+                                  createMessage(expandedMerchant, expandedMerchant.expandedTicket, message.value, message)
+                                  : submitSendFile(expandedMerchant, expandedMerchant.expandedTicket, message.value, message)"
+                                  [disabled]="!files && message.value.length <= 0"
+                                  color="accent"
+                                  mat-icon-button>
+                                  <mat-icon>send</mat-icon>
+                                </button>
+                              </div>
+                            </mat-card>
+                            <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+
+                              <div class="detail-item">
+                                <span class="name"> Merchant ID </span>
+                                <span class="value"> {{ticket['MercId']}} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Operator ID </span>
+                                <span class="value"> {{ticket['AuthId']}} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Website </span>
+                                <span class="value"> {{ticket['Website']}} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Reason </span>
+                                <span class="value"> {{ticket['Reason']}} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Created At </span>
+                                <span class="value"> {{ticket['Created']}} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Status </span>
+                                <span class="value"> {{ticket['Status']}} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Last Update </span>
+                                <span class="value"> {{ticket['Updated']}} </span>
+                              </div>
+                              <div class="detail-files">
+                                <div *ngFor="let file of ticket['Files']" class="fileLink">
+                                  <button (click)="admin.getFile(file['FileLink'])" mat-icon-button>
+                                    <mat-icon>save_alt</mat-icon>
+                                  </button>
+                                  <span class="file-name">{{file['FileName']}}</span>
+                                </div>
+                              </div>
+                              <div class="detail-action">
+                                <button (click)="$event.stopPropagation();" color="primary" disabled
+                                        mat-flat-button
+                                        style="margin: 0 5px; background: #3b943d!important;">
+                                  <mat-icon style="margin: 0 5px;">support</mat-icon>
+                                  Take over
+                                </button>
+                              </div>
+                              <div class="detail-action">
+                                <button (click)="$event.stopPropagation();" color="warn" disabled
+                                        mat-flat-button
+                                        style="margin: 0 5px;">
+                                  <mat-icon style="margin: 0 5px;">keyboard_return</mat-icon>
+                                  Drop
+                                </button>
+                                <button (click)="$event.stopPropagation();" color="accent" disabled
+                                        mat-flat-button
+                                        style="margin: 0 5px;">
+                                  <mat-icon style="margin: 0 5px;">verified</mat-icon>
+                                  Completed
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <tr *matHeaderRowDef="ticketColumns" mat-header-row></tr>
+                  <tr
+                    (click)="getTicketMessages(expandedMerchant, expandedMerchant.expandedTicket === ticket? null : ticket)"
+                    *matRowDef="let ticket; columns: ticketColumns;"
+                    [class.expand-element]="ticket === expandedMerchant.expandedTicket"
+                    class="element"
+                    mat-row></tr>
+                  <tr *matRowDef="let ticket; columns: ['expandedDetail']"
+                      [class.expand-element]="ticket === expandedMerchant.expandedTicket"
+                      class="detail-row" mat-row style="height: 0"></tr>
+                </table>
+                <h3 *ngIf="tickets.expanded && merchant['TicketSource'].data.length <=0">No Tickets</h3>
+              </mat-expansion-panel>
+              <!-- endregion -->
+              <!-- region websites -->
+              <mat-expansion-panel #websites
+                                   (afterCollapse)="expandedMerchant.expandedWebsite = null; expandedMerchant.expandedSetting = null;"
+                                   [class.collapsed]="!websites.expanded"
+                                   [expanded]="false">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <mat-icon
+                      [style]="websites.expanded? 'transform: rotate(270deg)' : ''">{{websites.expanded ? 'reply' : 'api'}}</mat-icon>
+                    <span
+                      matBadge="{{merchant['WebsiteSource'].data.length <= 0 ? null : merchant['WebsiteSource'].data.length}}"
+                      matBadgeColor="accent" matBadgeOverlap="false" matBadgePosition="before" matBadgeSize="small">
+                      Websites
+                    </span>
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    Access API
+                    <button (click)="$event.stopPropagation(); addWebsite(merchant)" color="accent" mat-flat-button
+                            style="margin: 0 5px">
+                      <mat-icon style="padding-right: 5px">api</mat-icon>
+                      New
+                    </button>
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+                <table *ngIf="websites.expanded && merchant['WebsiteSource'].data.length > 0"
+                       [dataSource]="merchant['WebsiteSource']" mat-table
+                       multiTemplateDataRows
+                       style="border-top: 1px solid">
+                  <!-- AuthId Column -->
+                  <ng-container matColumnDef="AuthId">
+                    <th *matHeaderCellDef mat-header-cell> ID</th>
+                    <td *matCellDef="let website" mat-cell>
+                      <div style="display: flex; margin-left: 10px; user-select: text">
+                        <mat-icon
+                          [style]="website === expandedMerchant.expandedWebsite? 'transform: rotate(270deg)' : ''"
+                          style="margin-right: 10px">
+                          {{website === expandedMerchant.expandedWebsite ? 'reply' : 'api'}}
+                        </mat-icon>
+                        {{website['AuthId']}}
+                      </div>
+                    </td>
+                  </ng-container>
+                  <!-- Name Column -->
+                  <ng-container matColumnDef="Name">
+                    <th *matHeaderCellDef mat-header-cell> Name</th>
+                    <td *matCellDef="let website" mat-cell> {{website['Name']}} {{website['Surname']}} </td>
+                  </ng-container>
+                  <!-- SuccessUrl Column -->
+                  <ng-container matColumnDef="SuccessUrl">
+                    <th *matHeaderCellDef mat-header-cell> Success Url</th>
+                    <td *matCellDef="let website" mat-cell> {{website['SuccessUrl']}} </td>
+                  </ng-container>
+                  <!-- FailedUrl Column -->
+                  <ng-container matColumnDef="FailedUrl">
+                    <th *matHeaderCellDef mat-header-cell> Failed Url</th>
+                    <td *matCellDef="let website" mat-cell> {{website['FailedUrl']}} </td>
+                  </ng-container>
+                  <!-- Action Column -->
+                  <ng-container matColumnDef="Action">
+                    <th *matHeaderCellDef mat-header-cell></th>
+                    <td *matCellDef="let website" mat-cell>
+                      Updated: {{website['Updated']}}
+                      <button (click)="$event.stopPropagation(); updateWebsite(website)" color="primary"
+                              mat-icon-button
+                              matTooltip="Edit"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon>border_color</mat-icon>
+                      </button>
+                      <button (click)="$event.stopPropagation(); getRoles(website)"
+                              mat-icon-button
+                              matTooltip="Roles" matTooltipClass="full-content-tooltip primary-tooltip"
+                              style="color: #ffc107!important">
+                        <mat-icon>
+                          rule_folder
+                        </mat-icon>
+                      </button>
+                      <button (click)="$event.stopPropagation(); getPermissions(website)"
+                              mat-icon-button
+                              matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
+                              style="color: #fd8e00!important">
+                        <mat-icon>
+                          admin_panel_settings
+                        </mat-icon>
+                      </button>
+                      <section style="margin: 10px;">
+                        <mat-slide-toggle (click)="$event.stopPropagation();"
+                                          (toggleChange)="websiteChangeActivity(website)"
+                                          [(ngModel)]="website['Enabled']"
+                                          [matTooltip]="website['Enabled']? 'Enabled' : 'Disabled'"
+                                          color="accent"
+                                          matTooltipClass="full-content-tooltip primary-tooltip">
+                        </mat-slide-toggle>
+                      </section>
+                      <button (click)="$event.stopPropagation(); addSetting(website)" color="accent" mat-flat-button
+                              style="margin: 0 5px; background: #15a9c0!important;">
+                        <mat-icon style="margin: 0 5px;">manage_accounts</mat-icon>
+                        New
+                      </button>
+                      <button (click)="$event.stopPropagation(); addRates(merchant, website)"
+                              *ngIf="website['SettingSource'].data.length > 0" color="accent"
+                              mat-flat-button
+                              style="margin: 0 5px; background: #28a745!important">
+                        <mat-icon style="margin: 0 5px;">auto_graph</mat-icon>
+                        New
+                      </button>
+                      <button
+                        (click)="$event.stopPropagation(); expandWebsite(expandedMerchant.expandedWebsite === website ? null : website)"
+                        mat-icon-button>
+                        <mat-icon>{{website === expandedMerchant.expandedWebsite ? 'expand_less' : 'expand_more'}}</mat-icon>
+                      </button>
+                    </td>
+                  </ng-container>
+                  <!-- Expanded Content Column -->
+                  <ng-container matColumnDef="expandedDetail">
+                    <td *matCellDef="let website" [attr.colspan]="settingColumns.length" mat-cell>
+                      <div [@detailExpand]="website === expandedMerchant.expandedWebsite ? 'expanded' : 'collapsed'"
+                           class="element-detail">
+                        <table
+                          *ngIf="website === expandedMerchant.expandedWebsite && website['SettingSource'].data.length > 0"
+                          [dataSource]="website['SettingSource']"
+                          mat-table multiTemplateDataRows style="border-top: 1px solid">
+                          <!-- Id Column -->
+                          <ng-container matColumnDef="Id">
+                            <th *matHeaderCellDef mat-header-cell> ID</th>
+                            <td *matCellDef="let setting" mat-cell>
+                              <div style="display: flex; margin-left: 10px; user-select: text">
+                                <mat-icon
+                                  [style]="setting === expandedMerchant.expandedSetting? 'transform: rotate(270deg)' : ''"
+                                  style="margin-right: 10px">
+                                  {{setting === expandedMerchant.expandedSetting ? 'reply' : 'manage_accounts'}}
+                                </mat-icon>
+                                {{setting['Id']}}
+                              </div>
+                            </td>
+                          </ng-container>
+                          <!-- Gate Column -->
+                          <ng-container matColumnDef="Gate">
+                            <th *matHeaderCellDef mat-header-cell> Gate</th>
+                            <td *matCellDef="let setting" mat-cell>{{setting['Gate']}}</td>
+                          </ng-container>
+                          <!-- OperType Column -->
+                          <ng-container matColumnDef="OperType">
+                            <th *matHeaderCellDef mat-header-cell> OperType</th>
+                            <td *matCellDef="let setting" mat-cell>{{setting['OperType']}}</td>
+                          </ng-container>
+                          <!-- Mps Column -->
+                          <ng-container matColumnDef="Mps">
+                            <th *matHeaderCellDef mat-header-cell> Mps</th>
+                            <td *matCellDef="let setting" mat-cell>{{setting['Mps']}}</td>
+                          </ng-container>
+                          <!-- Channel Column -->
+                          <ng-container matColumnDef="Channel">
+                            <th *matHeaderCellDef mat-header-cell> Channel</th>
+                            <td *matCellDef="let setting" mat-cell>{{setting['Channel']}}</td>
+                          </ng-container>
+                          <!-- Currency Column -->
+                          <ng-container matColumnDef="Currency">
+                            <th *matHeaderCellDef mat-header-cell> Currency</th>
+                            <td *matCellDef="let setting" mat-cell>{{setting['Currency']}}</td>
+                          </ng-container>
+                          <!-- Action Column -->
+                          <ng-container matColumnDef="Action">
+                            <th *matHeaderCellDef mat-header-cell></th>
+                            <td *matCellDef="let setting" mat-cell>
+                              Updated: {{setting['Updated']}}
+                              <button (click)="$event.stopPropagation(); updateSetting(merchant, setting)"
+                                      color="primary"
+                                      mat-icon-button
+                                      matTooltip="Edit"
+                                      matTooltipClass="full-content-tooltip primary-tooltip">
+                                <mat-icon>border_color</mat-icon>
+                              </button>
+                              <section style="margin: 10px;">
+                                <mat-slide-toggle (click)="$event.stopPropagation();"
+                                                  (toggleChange)="settingChangeActivity(setting)"
+                                                  [(ngModel)]="setting['Enabled']"
+                                                  [matTooltip]="setting['Enabled']? 'Enabled' : 'Disabled'"
+                                                  color="accent"
+                                                  matTooltipClass="full-content-tooltip primary-tooltip">
+                                </mat-slide-toggle>
+                              </section>
+                              <button (click)="$event.stopPropagation(); addRate(merchant, setting)" color="accent"
+                                      mat-flat-button style="margin: 0 5px; background: #28a745!important">
+                                <mat-icon style="margin: 0 5px;">show_chart</mat-icon>
+                                New
+                              </button>
+                              <button
+                                (click)="$event.stopPropagation(); getRates(expandedMerchant.expandedSetting === setting ? null : setting)"
+                                mat-icon-button>
+                                <mat-icon>{{setting === expandedMerchant.expandedSetting ? 'expand_less' : 'expand_more'}}</mat-icon>
+                              </button>
+                            </td>
+                          </ng-container>
+                          <!-- Expanded Content Column -->
+                          <ng-container matColumnDef="expandedDetail">
+                            <td *matCellDef="let setting" [attr.colspan]="settingColumns.length" mat-cell>
+                              <div
+                                [@detailExpand]="setting === expandedMerchant.expandedSetting ? 'expanded' : 'collapsed'"
+                                class="element-detail">
+                                <table
+                                  *ngIf="setting === expandedMerchant.expandedSetting && setting['RateSource'].data.length > 0"
+                                  [dataSource]="setting['RateSource']" mat-table style="border-top: 1px solid">
+                                  <!-- FeeName Column -->
+                                  <ng-container matColumnDef="FeeName">
+                                    <th *matHeaderCellDef mat-header-cell> FeeName</th>
+                                    <td *matCellDef="let rate" mat-cell>
+                                      <div style="display: flex; margin-left: 10px; user-select: text">
+                                        <mat-icon style="margin-right: 10px">
+                                          show_chart
+                                        </mat-icon>
+                                        {{rate['FeeName']}}
+                                      </div>
+                                    </td>
+                                  </ng-container>
+                                  <!-- Rate Column -->
+                                  <ng-container matColumnDef="Rate">
+                                    <th *matHeaderCellDef mat-header-cell> Rate</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['Rate']}} </td>
+                                  </ng-container>
+                                  <!-- FixRate Column -->
+                                  <ng-container matColumnDef="FixRate">
+                                    <th *matHeaderCellDef mat-header-cell> FixRate</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['FixRate']}} </td>
+                                  </ng-container>
+                                  <!-- FixSum Column -->
+                                  <ng-container matColumnDef="FixSum">
+                                    <th *matHeaderCellDef mat-header-cell> FixSum</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['FixSum']}} </td>
+                                  </ng-container>
+                                  <!-- MaxSum Column -->
+                                  <ng-container matColumnDef="MaxSum">
+                                    <th *matHeaderCellDef mat-header-cell> MaxSum</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['MaxSum']}} </td>
+                                  </ng-container>
+                                  <!-- MinSum Column -->
+                                  <ng-container matColumnDef="MinSum">
+                                    <th *matHeaderCellDef mat-header-cell> MinSum</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['MinSum']}} </td>
+                                  </ng-container>
+                                  <!-- Action Column -->
+                                  <ng-container matColumnDef="Action">
+                                    <th *matHeaderCellDef mat-header-cell></th>
+                                    <td *matCellDef="let rate" mat-cell>
+                                      Time Of Action:
+                                      <mat-form-field appearance="standard" class="field"
+                                                      color="primary" style="width: 165px; margin: 0 10px;">
+                                        <mat-date-range-input
+                                          [comparisonEnd]="rate['TimeOfAction'].value.end"
+                                          [comparisonStart]="rate['TimeOfAction'].value.start"
+                                          [formGroup]="rate['TimeOfAction']"
+                                          [rangePicker]="campaignPicker"
+                                          readonly>
+                                          <input formControlName="start" matStartDate placeholder="Start date">
+                                          <input formControlName="end" matEndDate placeholder="End date">
+                                        </mat-date-range-input>
+                                        <mat-date-range-picker #campaignPicker disabled></mat-date-range-picker>
+                                      </mat-form-field>
+                                      <button (click)="$event.stopPropagation(); deleteRate(rate)"
+                                              *ngIf="rate['TimeOfAction']" color="warn"
+                                              mat-icon-button
+                                              matTooltip="Delete Rate"
+                                              matTooltipClass="full-content-tooltip warn-tooltip"
+                                              matTooltipPosition="before">
+                                        <mat-icon>delete_forever</mat-icon>
+                                      </button>
+                                    </td>
+                                  </ng-container>
+
+                                  <tr *matHeaderRowDef="rateColumns" mat-header-row></tr>
+                                  <tr *matRowDef="let rate; columns: rateColumns;" mat-row></tr>
+                                </table>
+                                <h3
+                                  *ngIf="setting === expandedMerchant.expandedSetting && setting['RateSource'].data.length <= 0">
+                                  No Rates</h3>
+                              </div>
+                            </td>
+                          </ng-container>
+
+                          <tr *matHeaderRowDef="settingColumns" mat-header-row></tr>
+                          <tr (click)="getRates(expandedMerchant.expandedSetting === setting ? null : setting)"
+                              *matRowDef="let setting; columns: settingColumns;"
+                              [class.expand-element]="setting === expandedMerchant.expandedSetting"
+                              [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'"
+                              class="element"
+                              mat-row></tr>
+                          <tr *matRowDef="let setting; columns: ['expandedDetail']"
+                              [class.expand-element]="setting === expandedMerchant.expandedSetting"
+                              [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'" class="detail-row"
+                              mat-row style="height: 0"></tr>
+                        </table>
+                        <h3 *ngIf="expandedMerchant.expandedWebsite && website['SettingSource'].data.length <=0">No
+                          Settings</h3>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <tr *matHeaderRowDef="websiteColumns" mat-header-row></tr>
+                  <tr
+                    (click)="expandWebsite(expandedMerchant.expandedWebsite === website ? null : website)"
+                    *matRowDef="let website; columns: websiteColumns;"
+                    [class.expand-element]="website === expandedMerchant.expandedWebsite"
+                    [style]="!website['Enabled']? 'opacity: 0.5':'opacity: 1'"
+                    class="element"
+                    mat-row></tr>
+                  <tr *matRowDef="let website; columns: ['expandedDetail']"
+                      [class.expand-element]="website === expandedMerchant.expandedWebsite"
+                      [style]="!website['Enabled']? 'opacity: 0.5':'opacity: 1'" class="detail-row"
+                      mat-row style="height: 0"></tr>
+                </table>
+                <h3 *ngIf="websites.expanded && merchant['WebsiteSource'].data.length <=0">No Websites</h3>
+              </mat-expansion-panel>
+              <!-- endregion -->
+              <!-- region operators-->
+              <mat-expansion-panel #operators [class.collapsed]="!operators.expanded" [expanded]="false">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <mat-icon
+                      [style]="operators.expanded? 'transform: rotate(270deg)' : ''">{{operators.expanded ? 'reply' : 'support_agent'}}</mat-icon>
+                    <span
+                      matBadge="{{merchant['OperatorSource'].data.length <= 0 ? null : merchant['OperatorSource'].data.length}}"
+                      matBadgeColor="accent" matBadgeOverlap="false" matBadgePosition="before" matBadgeSize="small">
+                      Operators
+                    </span>
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    Access Personal Area
+                    <button (click)="$event.stopPropagation(); addOperator(merchant);" color="accent" mat-flat-button
+                            style="margin: 0 5px">
+                      <mat-icon style="padding-right: 5px">support_agent</mat-icon>
+                      New
+                    </button>
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+                <table *ngIf="operators.expanded && merchant['OperatorSource'].data.length > 0"
+                       [dataSource]="merchant['OperatorSource']" mat-table
+                       style="border-top: 1px solid">
+                  <!-- AuthId Column -->
+                  <ng-container matColumnDef="AuthId">
+                    <th *matHeaderCellDef mat-header-cell> ID</th>
+                    <td *matCellDef="let operator" mat-cell>
+                      <div style="display: flex; margin-left: 10px; user-select: text">
+                        <mat-icon style="margin-right: 10px">
+                          support_agent
+                        </mat-icon>
+                        {{operator['AuthId']}}
+                      </div>
+                    </td>
+                  </ng-container>
+                  <!-- Name Column -->
+                  <ng-container matColumnDef="Name">
+                    <th *matHeaderCellDef mat-header-cell> Name</th>
+                    <td *matCellDef="let operator" mat-cell> {{operator['Name']}} {{operator['Surname']}} </td>
+                  </ng-container>
+                  <!-- Email Column -->
+                  <ng-container matColumnDef="Email">
+                    <th *matHeaderCellDef mat-header-cell> Email</th>
+                    <td *matCellDef="let operator" mat-cell> {{operator['Email']}} </td>
+                  </ng-container>
+                  <!-- Phone Column -->
+                  <ng-container matColumnDef="Phone">
+                    <th *matHeaderCellDef mat-header-cell> Phone</th>
+                    <td *matCellDef="let operator" mat-cell> {{operator['Phone']}} </td>
+                  </ng-container>
+                  <!-- Action Column -->
+                  <ng-container matColumnDef="Action">
+                    <th *matHeaderCellDef mat-header-cell></th>
+                    <td *matCellDef="let operator" mat-cell>
+                      Updated: {{operator['Updated']}}
+                      <button (click)="$event.stopPropagation(); updateOperator(operator)" color="primary"
+                              mat-icon-button
+                              matTooltip="Edit"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon>border_color</mat-icon>
+                      </button>
+                      <button (click)="$event.stopPropagation(); getRoles(operator)"
+                              mat-icon-button
+                              matTooltip="Roles" matTooltipClass="full-content-tooltip primary-tooltip"
+                              style="color: #ffc107!important">
+                        <mat-icon>
+                          rule_folder
+                        </mat-icon>
+                      </button>
+                      <button (click)="$event.stopPropagation(); getPermissions(operator)"
+                              mat-icon-button
+                              matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
+                              style="color: #fd8e00!important">
+                        <mat-icon>
+                          admin_panel_settings
+                        </mat-icon>
+                      </button>
+                      <button (click)="$event.stopPropagation(); operatorResetPassword(operator)"
+                              mat-icon-button
+                              matTooltip="Reset Password" matTooltipClass="full-content-tooltip primary-tooltip"
+                              style="color: #dc3545!important">
+                        <mat-icon>
+                          password
+                        </mat-icon>
+                      </button>
+                      <section style="margin: 10px;">
+                        <mat-slide-toggle (click)="$event.stopPropagation();"
+                                          (toggleChange)="operatorChangeActivity(operator)"
+                                          [(ngModel)]="operator['Enabled']"
+                                          [matTooltip]="operator['Enabled']? 'Enabled' : 'Disabled'"
+                                          color="accent"
+                                          matTooltipClass="full-content-tooltip primary-tooltip">
+                        </mat-slide-toggle>
+                      </section>
+                    </td>
+                  </ng-container>
+
+                  <tr *matHeaderRowDef="operatorColumns" mat-header-row></tr>
+                  <tr *matRowDef="let operator; columns: operatorColumns;"
+                      [style]="!operator['Enabled']? 'opacity: 0.5':'opacity: 1'"
+                      mat-row></tr>
+                </table>
+                <h3 *ngIf="operators.expanded && merchant['OperatorSource'].data.length <= 0">No Operators</h3>
+              </mat-expansion-panel>
+              <!-- endregion -->
+            </mat-accordion>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+      <tr (click)="expandMerchant(this.expandedMerchant === merchant ? null : merchant);"
+          *matRowDef="let merchant; columns: displayedColumns;"
+          [class.expand-element]="merchant === expandedMerchant"
+          [style]="!merchant['Enabled']? 'opacity: 0.5':'opacity: 1'"
+          class="element" id="{{merchant['Id']}}" mat-row></tr>
+      <tr *matRowDef="let merchant; columns: ['expandedDetail']"
+          [class.expand-element]="merchant === expandedMerchant"
+          [style]="!merchant['Enabled']? 'opacity: 0.5':'opacity: 1'" class="detail-row"
+          mat-row style="height: 0"></tr>
+    </table>
+    <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                   [showFirstLastButtons]="true"
+                   style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+    <div class="tab-content-action">
+      <span class="delimiter"></span>
+    </div>
+  </div>
+</div>
