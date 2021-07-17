@@ -865,10 +865,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
               result.FraudSettingId = fraud.Id;
             }
           });
-          this.updateTerminal(result);
           if (result.Account && result.FraudSettingId) {
             this.terminalAccessChangeActivity(result);
           }
+          this.updateTerminal(result);
           this.TerminalsAccess.push(result);
           this.AvailableTerminals.splice(i, 1);
         });
