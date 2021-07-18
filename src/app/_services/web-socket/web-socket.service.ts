@@ -633,7 +633,6 @@ export class WebSocketService {
           }
         }
         if (data.Type === MessageTypes.Ping) {
-          // this.app.setStorage('Token', data.Payload.SessionId);
           this.pong(data.CorrelationId);
         }
         if (data.Type === MessageTypes.Pong) {
@@ -644,7 +643,9 @@ export class WebSocketService {
         if (data.Type === MessageTypes.RequireConfirm) {
           this.ConfirmOperation(data);
         }
-        this.app.isLoaded = false;
+        if (data.Type !== MessageTypes.Ping) {
+          this.app.isLoaded = false;
+        }
       },
       error: (error: ErrorEvent) => {
         if (!this.websocket) {
