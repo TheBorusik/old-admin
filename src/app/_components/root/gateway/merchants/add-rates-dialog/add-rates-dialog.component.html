@@ -48,6 +48,11 @@
   </ng-template>
 
   <ng-container
+    [ngTemplateOutletContext]="{label:'Terminals',control:'TerminalAccesses', prop:'AccessName',options:RelatedData?.TerminalAccesses}"
+    [ngTemplateOutlet]="selectField">
+  </ng-container>
+
+  <ng-container
     [ngTemplateOutletContext]="{label:'Operations',control:'OperationTypes',options:RelatedData?.OperationTypes}"
     [ngTemplateOutlet]="selectField">
   </ng-container>
@@ -59,11 +64,6 @@
 
   <ng-container
     [ngTemplateOutletContext]="{label:'Channels',control:'ChannelTypes',options:RelatedData?.ChannelTypes}"
-    [ngTemplateOutlet]="selectField">
-  </ng-container>
-
-  <ng-container
-    [ngTemplateOutletContext]="{label:'Terminals',control:'TerminalAccesses', prop:'AccessName',options:RelatedData?.TerminalAccesses}"
     [ngTemplateOutlet]="selectField">
   </ng-container>
 
