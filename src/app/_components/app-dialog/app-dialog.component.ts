@@ -440,8 +440,21 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  validation() {
-    // TODO: Create method for validators
+  validation(type?: string) {
+    switch (type) {
+      case 'PublicKey' : {
+        this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
+          this.User.get('PublicKey').setErrors(null);
+        }).catch(error => {
+          this.User.get('PublicKey').setErrors({'invalid': error});
+        });
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+
   }
 
   addPermissionIds() {
@@ -573,8 +586,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'User': {
         if (!this.User.invalid) {
-          this.Submit = true;
-          this.dialog.getDialogById(this.type + '-dialog').close();
+          this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
+            this.User.get('PublicKey').setErrors(null);
+            this.Submit = true;
+            this.dialog.getDialogById(this.type + '-dialog').close();
+          }).catch(error => {
+            this.User.get('PublicKey').setErrors({'invalid': error});
+          });
         }
         break;
       }

@@ -1037,11 +1037,11 @@
       {{User.get('Name').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field (click)="validation()" *ngIf="!additional['edit']" appearance="standard" class="field"
+  <mat-form-field (click)="validation('PublicKey')" *ngIf="!additional['edit']" appearance="standard" class="field"
                   color="accent">
     <mat-label>RSA Public Key</mat-label>
-    <input (keyup)="validation()"
-           (paste)="validation()"
+    <input (keyup)="validation('PublicKey')"
+           (paste)="validation('PublicKey')"
            autocapitalize="off"
            autocomplete="PublicKey"
            formControlName="PublicKey"

@@ -570,6 +570,20 @@ export class AppService implements OnDestroy {
     );
   }
 
+  importRsaKey(pem) {
+    const binaryDer = this.base64ToArrayBuffer(pem);
+    return window.crypto.subtle.importKey(
+      'spki',
+      binaryDer,
+      {
+        name: 'RSA-OAEP',
+        hash: 'SHA-256'
+      },
+      true,
+      ['encrypt']
+    );
+  }
+
   importAES(EncryptedKey) {
     window.crypto.subtle.importKey(
       'jwk',
@@ -677,13 +691,17 @@ export class AppService implements OnDestroy {
   }
 
   base64ToArrayBuffer(base64) {
-    const binary_string = window.atob(base64);
-    const len = binary_string.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      bytes[i] = binary_string.charCodeAt(i);
+    try {
+      const binary_string = window.atob(base64);
+      const len = binary_string.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary_string.charCodeAt(i);
+      }
+      return bytes;
+    } catch (e) {
+      return null;
     }
-    return bytes;
   }
 
   textEncode(data: string) {
