@@ -34,6 +34,7 @@ export enum EventTypes {
   NewTicketAnswerEvent = 'NewTicketAnswerEvent',
   NewTicketQuestionEvent = 'NewTicketQuestionEvent',
   NewTicketEvent = 'NewTicketEvent',
+  ProcessAddEvent = 'ProcessAddEvent',
 }
 
 export interface Payload {
@@ -677,8 +678,13 @@ export class WebSocketService {
             this.app.say('accent', 'Received a new appeal from the merchant', 10, 'bottom', 'right');
             break;
           }
+          case EventTypes.ProcessAddEvent : {
+            this.app.say('accent', 'Added new process: ' + data.Payload.Payload.Process.Name + ' - '
+              + data.Payload.Payload.Process.Description, 10, 'bottom', 'right');
+            break;
+          }
           default : {
-            this.app.say('accent', 'Received a new event' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
+            this.app.say('accent', 'Received a new event: ' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
             break;
           }
         }
