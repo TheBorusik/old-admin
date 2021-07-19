@@ -197,25 +197,6 @@ export class AppService implements OnDestroy {
     this.clearAppData();
   }
 
-  // Проверка интернет соединения
-  // webCheck() {
-  //   let count = 0;
-  //   this.webCheckInterval = setInterval(() => {
-  //     if (window.navigator.onLine === false) {
-  //       count++;
-  //       this.log('warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
-  //       if (count >= 10) {
-  //         this.clearSession();
-  //       }
-  //     } else {
-  //       count = 0;
-  //       if (!this.Authorized) {
-  //         this.re
-  //       }
-  //     }
-  //   }, 5000);
-  // }
-
   // Валидация JSON объекта
   prettyJson(object: string): Promise<string> {
     return new Promise<string>((resolve, reject) => {
@@ -255,7 +236,7 @@ export class AppService implements OnDestroy {
       document.execCommand('copy');
       this.say('accent', 'Copied to clipboard');
     } catch (err) {
-      // TODO Catch error
+      this.say('warn', 'Error: Not copied to clipboard');
     }
     document.body.removeChild(el);
   }

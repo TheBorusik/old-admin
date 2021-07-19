@@ -319,7 +319,7 @@ export class WebSocketService {
                 if (this.router.url === '/') {
                   this.app.navigate('/home');
                 } else {
-                  this.app.navigate(this.router.url);
+                  // this.app.navigate(this.router.url);
                 }
               }
               reAuth.unsubscribe();
@@ -353,7 +353,7 @@ export class WebSocketService {
       if (this.router.url === '/') {
         this.app.navigate('/home');
       } else {
-        this.app.navigate(this.router.url);
+        // this.app.navigate(this.router.url);
       }
     });
   }
