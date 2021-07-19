@@ -500,7 +500,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
             }
           });
           this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
-          this.merchantChangeActivity(resolve.Merchant);
+          // this.merchantChangeActivity(resolve.Merchant);
           this.message = null;
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
