@@ -37,6 +37,10 @@ enum Command {
   SettingsAddList = 'AdminArea.Settings.AddList',
   RatesAddList = 'AdminArea.Settings.Rates.AddList',
   GateAccessesGetAll = 'AdminArea.GateAccesses.GetAll',
+  LimitsGetAll = 'AdminArea.Limits.GetAll',
+  LimitsGet = 'AdminArea.Limits.Get',
+  LimitsDelete = 'AdminArea.Limits.Delete',
+  LimitsAdd = 'AdminArea.Limits.Add',
   // endregion
 
   // region FileAccessServer.RegisterUploadFile
@@ -46,6 +50,8 @@ enum Command {
   // region Other
   AddGateAccesses = 'AdminArea.GateAccesses.Add'
   // endregion
+
+
 }
 
 export interface Merchant {
@@ -407,6 +413,22 @@ export class AdminAreaService {
         .catch(error => reject(error));
     });
   }
+
+  // endregion
+
+  // region Limits
+
+  addLimit = (operation: any, limit: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.SendCommand(Command.LimitsAdd, {Operation: operation, Limit: limit})
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  getAllLimits = (): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.SendCommand(Command.LimitsGetAll, {})
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
 
   // endregion
 

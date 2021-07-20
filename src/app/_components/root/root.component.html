@@ -105,6 +105,15 @@
         <mat-icon>engineering</mat-icon>
         <span *ngIf="!app.collapsedMenu">Terminals</span>
       </button>
+      <!-- TODO add permission -->
+      <button (click)="navigation('/home/gateway/limits', 'gateway', 'limits')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(497)"
+              [class.active]="app.MenuActiveItem === 'limits'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'limits'" class="marker"></span>
+        <mat-icon>production_quantity_limits</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Limits</span>
+      </button>
       <button (click)="navigation('/home/gateway/chargebacks', 'gateway', 'chargebacks')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(498)"
               [class.active]="app.MenuActiveItem === 'chargebacks'" color="accent"
