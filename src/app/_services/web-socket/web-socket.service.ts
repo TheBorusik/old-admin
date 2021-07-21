@@ -348,14 +348,19 @@ export class WebSocketService {
         HOTP: this.app.HOTPKey
       }));
       document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
-      this.getPermissions();
-      this.eventSubscribe();
-      this.app.Authorized = true;
-      if (this.router.url === '/') {
-        this.app.navigate('/home');
-      } else {
-        // this.app.navigate(this.router.url);
-      }
+      this.Command('TryAccess', 'Observer.GetAdaptersHealth', {})
+        .then(() => {
+          this.getPermissions();
+          this.eventSubscribe();
+          this.app.Authorized = true;
+          if (this.router.url === '/') {
+            this.app.navigate('/home');
+          }
+        })
+        .catch(() => {
+          this.logOut();
+        });
+
     });
   }
 
@@ -396,6 +401,11 @@ export class WebSocketService {
             arr.push(role);
             return arr;
           }, []))];
+          // if (!this.app.Permissions.includes(527)) {
+          //   this.app.say('warn', 'No Access', 100, null, null, 'OK');
+          //   this.app.clearSession();
+          //   this.logOut();
+          // }
           sub.unsubscribe();
         }
       }
