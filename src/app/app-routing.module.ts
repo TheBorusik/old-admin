@@ -37,6 +37,7 @@ import {CoursesComponent} from './_components/root/references/courses/courses.co
 import {CrudComponent} from './_components/root/crud/crud.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
+import {LimitsComponent} from "./_components/root/gateway/limits/limits.component";
 // endregion
 
 const routes: Routes = [
@@ -86,6 +87,9 @@ const routes: Routes = [
           },
           {
             path: 'terminals', component: TerminalsComponent,
+          },
+          {
+            path: 'limits', component: LimitsComponent,
           },
           {
             path: 'chargebacks', component: ChargebacksComponent,

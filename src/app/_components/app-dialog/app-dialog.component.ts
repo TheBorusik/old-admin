@@ -1180,7 +1180,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       increment = 1;
     }
     this.NewRelease = {
-      ReleaseName: 'v.' + increment,
+      ReleaseName: 'v.' + increment.toFixed(0),
       ProcessNames: this.additional['Names']
     } as ReleaseInfo;
     // this.Releases.push(NewRelease);
