@@ -72,6 +72,7 @@ export class WebSocketService {
   public reconnectInterval: number;
   public reconnectAttempts: number;
   public serverTime: string;
+  public sessionTTL: number;
   private config: WebSocketSubjectConfig<any>;
   private messagesSub: SubscriptionLike;
   private eventsSub: SubscriptionLike;
@@ -340,6 +341,13 @@ export class WebSocketService {
       this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
     });
     this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+
+      const days = data.Payload.SessionExpire.split('.');
+      const time = data.Payload.SessionExpire.slice(data.Payload.SessionExpire.indexOf('.') + 1).split(':');
+      this.sessionTTL = ((Number(time[2]) * 1000) + (Number(time[1]) * 60000) + ((Number(time[0]) * 60000) * 60) +
+        (days.length > 1 ? ((Number(days[0]) * 60000) * 60) * 24 : 0)) - 60000;
+      console.log(this.sessionTTL);
+
       this.app.TokenId = data.Payload.TokenId;
       this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
       this.app.setSession('Admin_' + this.app.DeviceId, JSON.stringify({
@@ -423,7 +431,7 @@ export class WebSocketService {
         PingMessage.TimeStamp = new Date().toJSON();
         PingMessage.Type = MessageTypes.Ping;
         PingMessage.Payload = {
-          Timestamp: new Date().toJSON(),
+          TimeStamp: new Date().toJSON(),
         };
         this.sendMessage(PingMessage, this.app.Authorized, true);
       }
@@ -436,7 +444,7 @@ export class WebSocketService {
     PongMessage.TimeStamp = new Date().toJSON();
     PongMessage.Type = MessageTypes.Pong;
     PongMessage.Payload = {
-      Timestamp: new Date().toJSON(),
+      TimeStamp: new Date().toJSON(),
     };
     this.sendMessage(PongMessage, this.app.Authorized, true);
   }

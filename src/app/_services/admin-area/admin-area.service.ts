@@ -43,8 +43,13 @@ enum Command {
   LimitsAdd = 'AdminArea.Limits.Add',
   // endregion
 
-  // region FileAccessServer.RegisterUploadFile
+  // region FileAccessServer
   FileAccessServerRegister = 'FileAccessServer.RegisterUploadFile',
+  // endregion
+
+  // region Rates
+  RatesAdd = 'Rates.Add',
+  RatesGetBySetting = 'Rates.GetBySetting',
   // endregion
 
   // region Other
@@ -651,53 +656,19 @@ export class AdminAreaService {
 
   // Получить список комиссий
   getRates(SettingId: number): Promise<Rate[]> {
-    const GetRates = new Request();
-    GetRates.CorrelationId = 'GetRates_' + ((Math.random() * (999)).toString());
-    GetRates.Payload.Type = 'Rates.GetBySetting';
-    GetRates.Payload.Payload = {SettingId};
-    this.ws.sendMessage(GetRates, true);
     return new Promise<Rate[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetRates.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Rates);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('RatesGetBySetting', Command.RatesGetBySetting, {SettingId})
+        .then(result => resolve(result.Rates))
+        .catch(error => reject(error));
     });
   }
 
   // Создать новую комиссию
   createRate(Rate): Promise<Rate> {
-    const AddRates = new Request();
-    AddRates.CorrelationId = 'AddRates_' + ((Math.random() * (999)).toString());
-    AddRates.Payload.Type = 'Rates.Add';
-    AddRates.Payload.Payload = Rate;
-    this.ws.sendMessage(AddRates, true);
     return new Promise<Rate>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddRates.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Rate);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('RatesAdd', Command.RatesAdd, Rate)
+        .then(result => resolve(result.Rate))
+        .catch(error => reject(error));
     });
   }
 

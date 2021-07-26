@@ -405,9 +405,7 @@
                   <mat-panel-title>
                     <mat-icon
                       [style]="websites.expanded? 'transform: rotate(270deg)' : ''">{{websites.expanded ? 'reply' : 'api'}}</mat-icon>
-                    <span
-                      matBadge="{{merchant['WebsiteSource'].data.length <= 0 ? null : merchant['WebsiteSource'].data.length}}"
-                      matBadgeColor="accent" matBadgeOverlap="false" matBadgePosition="before" matBadgeSize="small">
+                    <span>
                       Websites
                     </span>
                   </mat-panel-title>
@@ -513,10 +511,28 @@
                     <td *matCellDef="let website" [attr.colspan]="settingColumns.length" mat-cell>
                       <div [@detailExpand]="website === expandedMerchant.expandedWebsite ? 'expanded' : 'collapsed'"
                            class="element-detail">
+                        <div class="tab-action" style="width: 100%">
+                          <mat-form-field appearance="fill" class="field" color="accent">
+                            <mat-label>Search Setting</mat-label>
+                            <mat-icon matPrefix>search</mat-icon>
+                            <input #searchSetting
+                                   (keyup)="applyDataSourceFilter($event.target['value'], website['SettingSource'])"
+                                   autocapitalize="off"
+                                   autocomplete="searchSetting"
+                                   matInput>
+                            <button
+                              (click)="searchSetting.value = ''; applyDataSourceFilter(null, website['SettingSource'])"
+                              *ngIf="searchSetting.value" aria-label="Clear"
+                              mat-icon-button
+                              matSuffix>
+                              <mat-icon>close</mat-icon>
+                            </button>
+                          </mat-form-field>
+                        </div>
                         <table
                           *ngIf="website === expandedMerchant.expandedWebsite && website['SettingSource'].data.length > 0"
                           [dataSource]="website['SettingSource']"
-                          mat-table multiTemplateDataRows style="border-top: 1px solid">
+                          mat-table multiTemplateDataRows>
                           <!-- Id Column -->
                           <ng-container matColumnDef="Id">
                             <th *matHeaderCellDef mat-header-cell> ID</th>
@@ -558,7 +574,30 @@
                           </ng-container>
                           <!-- Action Column -->
                           <ng-container matColumnDef="Action">
-                            <th *matHeaderCellDef mat-header-cell></th>
+                            <th *matHeaderCellDef mat-header-cell style="display: flex">
+                              <span class="delimiter"></span>
+                              <span style="display: flex; align-items: center; margin: 5px">All Count: {{website['SettingSource']['data'].length}}</span>
+                              <span style="display: flex; align-items: center; margin: 5px">Filtered Count: {{website['SettingSource']['filteredData'].length}}</span>
+                              <button (click)="$event.stopPropagation();
+                              settingMassChangeActivity(website['SettingSource']['filteredData'], true)"
+                                      style="margin: 10px;"
+                                      color="primary"
+                                      mat-stroked-button>
+                                <mat-icon>flash_off</mat-icon>
+                                {{website['SettingSource']['filteredData'].length !==
+                              website['SettingSource']['data'].length ?
+                                website['SettingSource']['filteredData'].length : 'All'}} Off
+                              </button>
+                              <button (click)="$event.stopPropagation();
+                              settingMassChangeActivity(website['SettingSource']['filteredData'], false)"
+                                      style="margin: 10px; color: #ff5722!important;"
+                                      mat-stroked-button>
+                                <mat-icon>flash_on</mat-icon>
+                                {{website['SettingSource']['filteredData'].length !==
+                              website['SettingSource']['data'].length ?
+                                website['SettingSource']['filteredData'].length : 'All'}} On
+                              </button>
+                            </th>
                             <td *matCellDef="let setting" mat-cell>
                               Updated: {{setting['Updated']}}
                               <button (click)="$event.stopPropagation(); updateSetting(merchant, setting)"
@@ -714,9 +753,7 @@
                   <mat-panel-title>
                     <mat-icon
                       [style]="operators.expanded? 'transform: rotate(270deg)' : ''">{{operators.expanded ? 'reply' : 'support_agent'}}</mat-icon>
-                    <span
-                      matBadge="{{merchant['OperatorSource'].data.length <= 0 ? null : merchant['OperatorSource'].data.length}}"
-                      matBadgeColor="accent" matBadgeOverlap="false" matBadgePosition="before" matBadgeSize="small">
+                    <span>
                       Operators
                     </span>
                   </mat-panel-title>

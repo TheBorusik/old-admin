@@ -894,6 +894,14 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  settingMassChangeActivity(settings: AuthSetting[], enabled: boolean) {
+    settings.forEach(item => {
+      if (item.Enabled === enabled) {
+        this.settingChangeActivity(item);
+      }
+    });
+  }
+
   settingChangeActivity(setting: AuthSetting) {
     const enabled = setting.Enabled;
     this.admin.settingChangeActivity(setting.Id).then(resolve => {
@@ -1224,6 +1232,25 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     const filterValue = (event.target as HTMLInputElement).value.toLowerCase();
     this.dataSource.data = this.MERCHANTS;
     this.dataSource.data = this.dataSource.data.filter(merchant => merchant[this.FilterBy].toString().toLowerCase().includes(filterValue));
+  }
+
+  applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
+    dataSource.filterPredicate =
+      (data: AuthSetting, filters: string) => {
+        const matchFilter = [];
+        const filterArray = filters.split('+');
+        const columns = (<any> Object).values(data);
+
+        filterArray.forEach(filter => {
+          const customFilter = [];
+          columns.forEach(column => customFilter.push(column.toString().toLowerCase().includes(filter)));
+          matchFilter.push(customFilter.some(Boolean)); // OR
+        });
+
+        return matchFilter.every(Boolean); // AND
+      };
+
+    dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
   }
 
   ngOnDestroy() {
