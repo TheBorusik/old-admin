@@ -71,8 +71,11 @@ export class WebSocketService {
   public status: Observable<boolean>;
   public reconnectInterval: number;
   public reconnectAttempts: number;
+
   public serverTime: string;
   public sessionTTL: number;
+  public sessionTimeOut: any;
+
   private config: WebSocketSubjectConfig<any>;
   private messagesSub: SubscriptionLike;
   private eventsSub: SubscriptionLike;
@@ -196,7 +199,7 @@ export class WebSocketService {
     if (this.isConnected) {
       let sendMessage;
       data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
-      if (data.Type !== 'Login') {
+      if (data.Type !== MessageTypes.Login) {
         if (encrypted) {
           this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
             const nonce = window.crypto.getRandomValues(new Uint8Array(12));
@@ -233,6 +236,9 @@ export class WebSocketService {
             this.websocket.next(sendMessage);
             this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
           });
+        }
+        if (data.Type !== MessageTypes.Pong && data.Type !== MessageTypes.ReAuth && data.Type !== MessageTypes.Logout && this.sessionTTL) {
+          this.timeOfSession();
         }
       } else {
         sendMessage = {
@@ -341,13 +347,10 @@ export class WebSocketService {
       this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
     });
     this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
-
       const days = data.Payload.SessionExpire.split('.');
       const time = data.Payload.SessionExpire.slice(data.Payload.SessionExpire.indexOf('.') + 1).split(':');
       this.sessionTTL = ((Number(time[2]) * 1000) + (Number(time[1]) * 60000) + ((Number(time[0]) * 60000) * 60) +
         (days.length > 1 ? ((Number(days[0]) * 60000) * 60) * 24 : 0)) - 60000;
-      console.log(this.sessionTTL);
-
       this.app.TokenId = data.Payload.TokenId;
       this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
       this.app.setSession('Admin_' + this.app.DeviceId, JSON.stringify({
@@ -389,6 +392,23 @@ export class WebSocketService {
     this.sendMessage(logOutMessage, false);
   }
 
+  timeOfSession() {
+    clearTimeout(this.sessionTimeOut);
+    console.log(this.sessionTTL);
+    this.sessionTimeOut = setTimeout(() => {
+      const dialog = this.app.dialogue('TimeOut', 'schedule',
+        'Session will expire', null, null, {Submit: 'Extend session'});
+      dialog.afterClosed().subscribe(() => {
+        clearInterval(dialog.componentInstance.TimeOutInterval);
+        if (dialog.componentInstance.Submit) {
+          this.reAuth();
+        } else {
+          this.logOut();
+        }
+      });
+    }, this.sessionTTL);
+  }
+
   getPermissions() {
     const GetPermissions = {} as Payload;
     GetPermissions.CorrelationId = 'GetPermission_' + ((Math.random() * (999)).toString());
@@ -424,18 +444,14 @@ export class WebSocketService {
   // endregion
 
   ping() {
-    setInterval(() => {
-      if (this.isConnected && this.app.DeviceId) {
-        const PingMessage = {} as Payload;
-        PingMessage.CorrelationId = 'Ping_' + ((Math.random() * (999)).toString());
-        PingMessage.TimeStamp = new Date().toJSON();
-        PingMessage.Type = MessageTypes.Ping;
-        PingMessage.Payload = {
-          TimeStamp: new Date().toJSON(),
-        };
-        this.sendMessage(PingMessage, this.app.Authorized, true);
-      }
-    }, 120000);
+    const PingMessage = {} as Payload;
+    PingMessage.CorrelationId = 'Ping_' + ((Math.random() * (999)).toString());
+    PingMessage.TimeStamp = new Date().toJSON();
+    PingMessage.Type = MessageTypes.Ping;
+    PingMessage.Payload = {
+      TimeStamp: new Date().toJSON(),
+    };
+    this.sendMessage(PingMessage, this.app.Authorized, true);
   }
 
   pong(CorrelationId) {

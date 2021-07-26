@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -42,6 +42,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   subtitle?: any;
   message?: string;
   additional?: any;
+
+  TimeOut: number;
+  TimeOutInterval: any;
 
   file: SafeResourceUrl;
   files: any;
@@ -167,6 +170,17 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           InputOne: ['', Validators.required],
           InputTow: [''],
         });
+        break;
+      }
+      case 'TimeOut': {
+        this.TimeOut = 59;
+        this.TimeOutInterval = setInterval(() => {
+          this.TimeOut -= 1;
+          if (this.TimeOut <= 0) {
+            clearInterval(this.TimeOutInterval);
+            this.app.dialog.getDialogById('TimeOut-dialog').close();
+          }
+        }, 1000);
         break;
       }
       case 'ExportProcesses': {

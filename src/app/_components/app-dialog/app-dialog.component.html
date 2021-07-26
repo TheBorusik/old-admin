@@ -105,6 +105,21 @@
   </button>
 </form>
 
+<form *ngIf="type === 'TimeOut'" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div style="display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 40px;">
+    00:00:{{TimeOut < 10? '0' + TimeOut : TimeOut}}
+  </div>
+  <div class="form-action">
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="warn-button" mat-button style="margin-left: 0">Close session</button>
+    <button (click)="Submit = true;" [mat-dialog-close]="true" style="flex: 1;"
+            mat-button>{{additional['Submit']}}</button>
+  </div>
+</form>
+
 <form *ngIf="type === 'SubmitWarn'" class="form">
   <h2 class="form-title">
     <mat-icon class="icon" color="warn">{{icon}}</mat-icon>
@@ -2939,5 +2954,3 @@
     </button>
   </div>
 </div>
-
-
