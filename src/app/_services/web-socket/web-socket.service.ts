@@ -13,6 +13,7 @@ export enum MessageTypes {
   ReAuth = 'ReAuth',
   ReAuthResult = 'ReAuthResult',
   Logout = 'Logout',
+  LogoutResult = 'LogoutResult',
   Request = 'Request',
   Response = 'Response',
   Event = 'Event',
@@ -383,15 +384,20 @@ export class WebSocketService {
     logOutMessage.TimeStamp = new Date().toJSON();
     logOutMessage.Type = MessageTypes.Logout;
     logOutMessage.Payload = {};
+    this.sendMessage(logOutMessage, false);
+    const timeout = setTimeout(() => {
+      if (this.app.Authorized) {
+        this.app.clearSession();
+        sub.unsubscribe();
+      }
+    }, 1000);
     const sub = this.messages.subscribe(result => {
-      if (result.CorrelationId === logOutMessage.CorrelationId) {
-        if (result.Type === 'LogoutResult') {
-          this.app.clearSession();
-        }
+      if (result.Type === MessageTypes.LogoutResult) {
+        clearTimeout(timeout);
+        this.app.clearSession();
       }
       sub.unsubscribe();
     });
-    this.sendMessage(logOutMessage, false);
   }
 
   timeOfSession(type: string) {
