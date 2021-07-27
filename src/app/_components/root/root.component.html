@@ -82,14 +82,14 @@
         <mat-icon>perm_contact_calendar</mat-icon>
         <span *ngIf="!app.collapsedMenu">Merchants</span>
       </button>
-<!--      <button (click)="navigation('/home/gateway/transactions', 'gateway', 'transactions')"-->
-<!--              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(534)"-->
-<!--              [class.active]="app.MenuActiveItem === 'transactions'" color="accent"-->
-<!--              mat-flat-button>-->
-<!--        <span *ngIf="app.MenuActiveItem === 'transactions'" class="marker"></span>-->
-<!--        <mat-icon>receipt_long</mat-icon>-->
-<!--        <span *ngIf="!app.collapsedMenu">Transactions</span>-->
-<!--      </button>-->
+      <button (click)="navigation('/home/gateway/transactions', 'gateway', 'transactions')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(534)"
+              [class.active]="app.MenuActiveItem === 'transactions'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'transactions'" class="marker"></span>
+        <mat-icon>receipt_long</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Transactions</span>
+      </button>
       <button (click)="navigation('/home/gateway/fraud', 'gateway', 'fraud')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(495)"
               [class.active]="app.MenuActiveItem === 'fraud'" color="accent"
