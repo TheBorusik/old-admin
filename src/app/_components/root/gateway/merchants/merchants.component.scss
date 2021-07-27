@@ -3,6 +3,10 @@ tr.detail-row {
   height: 0;
 }
 
+td {
+  user-select: text;
+}
+
 .element-row td {
   border-bottom-width: 0;
 }

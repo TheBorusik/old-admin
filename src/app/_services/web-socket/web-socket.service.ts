@@ -247,9 +247,6 @@ export class WebSocketService {
         this.websocket.next(sendMessage);
         this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
       }
-      // if (data.Type !== MessageTypes.Pong && data.Type !== MessageTypes.ReAuth && data.Type !== MessageTypes.Logout && this.sessionTTL) {
-      //   this.timeOfSession();
-      // }
     } else {
       this.app.log('warn', 'REQUEST DON\'T SEND', data);
       const webSocketError = {

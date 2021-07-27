@@ -38,6 +38,7 @@ import {CrudComponent} from './_components/root/crud/crud.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
 import {LimitsComponent} from "./_components/root/gateway/limits/limits.component";
+import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 // endregion
 
 const routes: Routes = [
@@ -78,6 +79,9 @@ const routes: Routes = [
         children: [
           {
             path: 'merchants', component: MerchantsComponent,
+          },
+          {
+            path: 'transactions', component: TransactionsComponent,
           },
           {
             path: 'fraud', component: FraudComponent,

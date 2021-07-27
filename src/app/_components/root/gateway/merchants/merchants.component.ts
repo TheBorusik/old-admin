@@ -9,10 +9,11 @@ import {
   Rate,
   Terminal,
   Ticket,
-  TicketMessage
+  TicketMessage,
+  Transaction
 } from '../../../../_services/admin-area/admin-area.service';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
-import {FormControl, FormGroup} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {AddSettingsDialogComponent} from './add-settings-dialog/add-settings-dialog.component';
 import {AddRatesDialogComponent} from './add-rates-dialog/add-rates-dialog.component';
@@ -51,6 +52,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   settingColumns = ['Id', 'Gate', 'OperType', 'Mps', 'Channel', 'Currency', 'Action'];
   rateColumns = ['FeeName', 'Rate', 'FixRate', 'FixSum', 'MinSum', 'MaxSum', 'Action'];
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
+  transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
+    'CardNumber', 'Amount', 'Currency', 'Action'];
 
   dataSource = new MatTableDataSource<Merchant>();
   expandedMerchant: Merchant | null;
@@ -66,7 +69,19 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   files: any;
 
-  constructor(public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
+  TransactionsDate: FormGroup = this.formBuilder.group({
+    start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
+    end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
+  });
+
+  TransactionsFilter: FormGroup = this.formBuilder.group({
+    Type: ['Acquiring', Validators.required],
+    State: ['Complete', Validators.required],
+    Count: ['100', Validators.required],
+    Website: ['All']
+  });
+
+  constructor(private formBuilder: FormBuilder, public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public authAdapter: AuthAdapterService, private ws: WebSocketService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'merchants';
@@ -175,6 +190,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
             }
           });
           merchant.OperatorSource = new MatTableDataSource<Operator>(merchant.Children[1].Children);
+          merchant.TransactionSource = new MatTableDataSource<Transaction>([]);
           delete merchant.Children;
           delete merchant.Entity;
         });
@@ -201,7 +217,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         merchants.forEach(merchant => {
           merchant.Created = new Date(merchant.Created).toLocaleString();
           merchant.Updated = new Date(merchant.Updated).toLocaleString();
-          merchant['TicketSource'] = new MatTableDataSource<Ticket>([]);
+          merchant.TicketSource = new MatTableDataSource<Ticket>([]);
           merchant.Children[0].Children.forEach(website => {
             website.Created = new Date(website.Created).toLocaleString();
             website.Updated = new Date(website.Updated).toLocaleString();
@@ -664,7 +680,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.admin.createOperator(NewOperator).then(resolve => {
           resolve.Operator.Created = new Date(resolve.Operator.Created).toLocaleString();
           resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
-          // resolve.Operator['MercId'] = NewOperator.MercId;
           const oldOperators = merchant.OperatorSource.data;
           merchant.OperatorSource = new MatTableDataSource<Operator>([...oldOperators, ...[resolve.Operator]]);
         }).catch(reject => {
@@ -965,6 +980,13 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.expandedMerchant.expandedWebsite = website;
   }
 
+  expandTransaction(transactions: Transaction | null) {
+    // if (this.expandedMerchant.expandedTransaction && this.expandedMerchant.expandedTransaction !== transactions) {
+    //   this.expandedMerchant.expandedTransaction = null;
+    // }
+    this.expandedMerchant.expandedTransaction = transactions;
+  }
+
   // region Tickets
 
   eventsListener(): void {
@@ -1108,10 +1130,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.admin.readTicketMessages(message.Id).then(result => {
       if (!create) {
         if (!result.SupportReaded) {
-          merchant['expandedTicket'].UnreadedCount += 1;
+          merchant.expandedTicket.UnreadedCount += 1;
           merchant.UnreadMessage += 1;
         } else {
-          merchant['expandedTicket'].UnreadedCount -= 1;
+          merchant.expandedTicket.UnreadedCount -= 1;
           merchant.UnreadMessage -= 1;
         }
         Object.assign(message, result);
@@ -1228,6 +1250,64 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // endregion
 
+  // region Transactions
+
+  getTransactions(merchant: Merchant) {
+    const State = this.TransactionsFilter.get('State').value;
+    const Type = this.TransactionsFilter.get('Type').value;
+    const Count = Number(this.TransactionsFilter.get('Count').value);
+    const website = this.TransactionsFilter.get('Website').value !== 'All' ? this.TransactionsFilter.get('Website').value : null;
+    const timeZone = -this.TransactionsDate.get('start').value.getTimezoneOffset() / 60;
+    const DateFrom = new Date(this.TransactionsDate.get('start').value.getFullYear(), this.TransactionsDate.get('start').value.getMonth(), this.TransactionsDate.get('start').value.getDate(), timeZone).toJSON();
+    const DateTo = new Date(this.TransactionsDate.get('end').value.getFullYear(), this.TransactionsDate.get('end').value.getMonth(), this.TransactionsDate.get('end').value.getDate(), timeZone).toJSON();
+    if (State === 'InProcess') {
+      this.admin.getOrdersActivities(merchant.Id, DateFrom, DateTo, Type, Count, null, {Website: website}).then(result => {
+        this.updateTransaction(result);
+        merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
+        this.app.say('accent', 'Received ' + result.length + ' Transactions');
+      });
+    } else {
+      this.admin.getOrderList(merchant.Id, DateFrom, DateTo, Type, Count, null, {Website: website}).then(result => {
+        this.updateTransaction(result);
+        merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
+        this.app.say('accent', 'Received ' + result.length + ' Transactions');
+      });
+    }
+  }
+
+  updateTransaction(transactions: Transaction[]) {
+    transactions.forEach(item => {
+      item.DateTime = new Date(item.DateTime).toLocaleString();
+      item.UpdateDateTime = new Date(item.UpdateDateTime).toLocaleString();
+      item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString();
+      item.AdditionalInfo = JSON.stringify(item.AdditionalInfo, null, 2);
+      if (item.Eci === '00' || item.Eci === '07') {
+        item.Eci = 'No';
+      } else if (item.Eci === '01' || item.Eci === '06') {
+        item.Eci = 'Fail';
+      } else if (item.Eci === '02' || item.Eci === '05') {
+        item.Eci = 'Yes';
+      } else {
+        item.Eci = null;
+      }
+      if (item.Amount) {
+        item.Amount = (item.Amount / 100).toFixed(2);
+      }
+      if (item.TotalFee) {
+        item.TotalFee = (item.TotalFee / 100).toFixed(2);
+      }
+      if (item.RollingReserve) {
+        item.RollingReserve = (item.RollingReserve / 100).toFixed(2);
+      }
+      if (item.TotalFeeRate) {
+        item.FixFee = (item.TotalFeeRate.FixSum / 100).toFixed(2);
+        item.PercentFee = item.TotalFeeRate.Rate;
+      }
+    });
+  }
+
+  // endregion
+
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.toLowerCase();
     this.dataSource.data = this.MERCHANTS;
@@ -1243,7 +1323,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
         filterArray.forEach(filter => {
           const customFilter = [];
-          columns.forEach(column => customFilter.push(column.toString().toLowerCase().includes(filter)));
+          columns.forEach(column => customFilter.push(column ? column.toString().toLowerCase().includes(filter) : null));
           matchFilter.push(customFilter.some(Boolean)); // OR
         });
 

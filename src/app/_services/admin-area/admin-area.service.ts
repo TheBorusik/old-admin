@@ -42,6 +42,8 @@ enum Command {
   LimitsGet = 'AdminArea.Limits.Get',
   LimitsDelete = 'AdminArea.Limits.Delete',
   LimitsAdd = 'AdminArea.Limits.Add',
+  OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
+  OrdersList = 'AdminArea.Orders.List',
   // endregion
 
   // region FileAccessServer
@@ -56,7 +58,6 @@ enum Command {
   // region Other
 
   // endregion
-
 
 }
 
@@ -87,10 +88,12 @@ export interface Merchant {
   TicketSource?: MatTableDataSource<Ticket>;
   WebsiteSource?: MatTableDataSource<Auth>;
   OperatorSource?: MatTableDataSource<Operator>;
+  TransactionSource?: MatTableDataSource<Transaction>;
 
   expandedWebsite?: Auth;
   expandedSetting?: AuthSetting;
   expandedTicket?: Ticket;
+  expandedTransaction?: Transaction;
 }
 
 export interface Auth {
@@ -317,6 +320,54 @@ export interface File {
   DateTime?: string;
 }
 
+export interface Transaction {
+  AdditionalInfo: any;
+
+  DateTime: string;
+  ExecDateTime: string;
+  TransactionId: string;
+  ExtId: string;
+  Website: string;
+  TransactionMethod: string;
+  State: string;
+  PaymentSystem: string;
+  CardNumber: string;
+  Amount: any;
+  Currency: string;
+  Eci: string;
+
+  MerchantId: number;
+  ToolzoId: number;
+  StatusDescription: string;
+  UpdateDateTime: string;
+  Provider: string;
+  Terminal: string;
+  Description: string;
+  CardHolder: string;
+  CardHolderEmail: string;
+  CardHolderPhone: string;
+  Country: string;
+  CardIssuingBank: string;
+  FixFee: any;
+  PercentFee: any;
+  TotalFee: any;
+  TotalFeeRate: {
+    FixRate: number,
+    FixSum: number,
+    MaxSum: number,
+    MinSum: number,
+    Rate: number,
+  };
+  FeeCurrency: string;
+  RollingReserve: any;
+  RollingCurrency: string;
+  PaymentMethod: string;
+  Channel: string;
+  IpAddress: string;
+  Arn: string;
+  Rrn: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -476,6 +527,29 @@ export class AdminAreaService {
     });
   }
 
+  // endregion
+
+  // region Transactions
+
+  // Получить список активных операций
+  getOrdersActivities(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, OrderId?: number, Filter?): Promise<Transaction[]> {
+    return new Promise<Transaction[]>((resolve, reject) => {
+      this.ws.Command('OrdersCurrentActivities', Command.OrdersCurrentActivities,
+        {MercId, DateFrom, DateTo, Type, Count, OrderId, Filter})
+        .then(result => resolve(result.Orders))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить список завершенных операций
+  getOrderList(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, OrderId?: number, Filter?): Promise<Transaction[]> {
+    return new Promise<Transaction[]>((resolve, reject) => {
+      this.ws.Command('OrdersList', Command.OrdersList,
+        {MercId, DateFrom, DateTo, Type, Count, OrderId, Filter})
+        .then(result => resolve(result.Orders))
+        .catch(error => reject(error));
+    });
+  }
   // endregion
 
   // TODO: Next refactor >>>
