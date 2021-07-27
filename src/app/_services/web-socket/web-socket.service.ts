@@ -405,15 +405,17 @@ export class WebSocketService {
       clearTimeout(this.app.sessionTimeOut);
       this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
       this.app.sessionTimeOut = setTimeout(() => {
-        this.app.log('warn', 'Time out session');
         clearTimeout(this.app.sessionTimeOut);
         const dialog = this.app.dialogue('TimeOut', 'schedule',
           'Session will expire', null, null, {Submit: 'Extend session'});
         dialog.afterClosed().subscribe(() => {
           clearInterval(dialog.componentInstance.TimeOutInterval);
           if (dialog.componentInstance.Submit) {
-            this.SendCommand('References.GateTypes.GetAll', {}).then();
+            this.SendCommand('References.GateTypes.GetAll', {}).then(() => {
+              this.app.log('warn', 'Session Extended');
+            });
           } else {
+            this.app.log('warn', 'Time out session');
             this.logOut();
           }
         });
