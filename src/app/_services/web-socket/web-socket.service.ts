@@ -216,6 +216,7 @@ export class WebSocketService {
                 Encrypted: encrypted,
                 Nonce: this.app.arrayBufferToBase64(nonce)
               };
+              this.timeOfSession(data.Type);
               this.websocket.next(sendMessage);
               this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
               if (!noLoader) {
@@ -233,20 +234,22 @@ export class WebSocketService {
               AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
               Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
             };
+            this.timeOfSession(data.Type);
             this.websocket.next(sendMessage);
             this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
           });
-        }
-        if (data.Type !== MessageTypes.Pong && data.Type !== MessageTypes.ReAuth && data.Type !== MessageTypes.Logout && this.sessionTTL) {
-          this.timeOfSession();
         }
       } else {
         sendMessage = {
           Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
         };
+        this.timeOfSession(data.Type);
         this.websocket.next(sendMessage);
         this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
       }
+      // if (data.Type !== MessageTypes.Pong && data.Type !== MessageTypes.ReAuth && data.Type !== MessageTypes.Logout && this.sessionTTL) {
+      //   this.timeOfSession();
+      // }
     } else {
       this.app.log('warn', 'REQUEST DON\'T SEND', data);
       const webSocketError = {
@@ -350,7 +353,7 @@ export class WebSocketService {
       const days = data.Payload.SessionExpire.split('.');
       const time = data.Payload.SessionExpire.slice(data.Payload.SessionExpire.indexOf('.') + 1).split(':');
       this.sessionTTL = ((Number(time[2]) * 1000) + (Number(time[1]) * 60000) + ((Number(time[0]) * 60000) * 60) +
-        (days.length > 1 ? ((Number(days[0]) * 60000) * 60) * 24 : 0)) - 60000;
+        (days.length > 1 ? ((Number(days[0]) * 60000) * 60) * 24 : 0)) - 90000;
       this.app.TokenId = data.Payload.TokenId;
       this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
       this.app.setSession('Admin_' + this.app.DeviceId, JSON.stringify({
@@ -392,21 +395,25 @@ export class WebSocketService {
     this.sendMessage(logOutMessage, false);
   }
 
-  timeOfSession() {
-    clearTimeout(this.sessionTimeOut);
-    console.log(this.sessionTTL);
-    this.sessionTimeOut = setTimeout(() => {
-      const dialog = this.app.dialogue('TimeOut', 'schedule',
-        'Session will expire', null, null, {Submit: 'Extend session'});
-      dialog.afterClosed().subscribe(() => {
-        clearInterval(dialog.componentInstance.TimeOutInterval);
-        if (dialog.componentInstance.Submit) {
-          this.reAuth();
-        } else {
-          this.logOut();
-        }
-      });
-    }, this.sessionTTL);
+  timeOfSession(type: string) {
+    if (type !== MessageTypes.Pong && type !== MessageTypes.ReAuth && type !== MessageTypes.Logout && this.sessionTTL) {
+      clearTimeout(this.sessionTimeOut);
+      console.log('Time of session:', new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString(), this.sessionTTL);
+      this.sessionTimeOut = setTimeout(() => {
+        console.log('Session TimeOut');
+        clearTimeout(this.sessionTimeOut);
+        const dialog = this.app.dialogue('TimeOut', 'schedule',
+          'Session will expire', null, null, {Submit: 'Extend session'});
+        dialog.afterClosed().subscribe(() => {
+          clearInterval(dialog.componentInstance.TimeOutInterval);
+          if (dialog.componentInstance.Submit) {
+            this.SendCommand('References.GateTypes.GetAll', {}).then();
+          } else {
+            this.logOut();
+          }
+        });
+      }, this.sessionTTL);
+    }
   }
 
   getPermissions() {

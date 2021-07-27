@@ -37,6 +37,7 @@ enum Command {
   SettingsAddList = 'AdminArea.Settings.AddList',
   RatesAddList = 'AdminArea.Settings.Rates.AddList',
   GateAccessesGetAll = 'AdminArea.GateAccesses.GetAll',
+  AddGateAccesses = 'AdminArea.GateAccesses.Add',
   LimitsGetAll = 'AdminArea.Limits.GetAll',
   LimitsGet = 'AdminArea.Limits.Get',
   LimitsDelete = 'AdminArea.Limits.Delete',
@@ -53,7 +54,7 @@ enum Command {
   // endregion
 
   // region Other
-  AddGateAccesses = 'AdminArea.GateAccesses.Add'
+
   // endregion
 
 
