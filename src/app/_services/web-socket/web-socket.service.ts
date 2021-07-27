@@ -74,7 +74,6 @@ export class WebSocketService {
 
   public serverTime: string;
   public sessionTTL: number;
-  public sessionTimeOut: any;
 
   private config: WebSocketSubjectConfig<any>;
   private messagesSub: SubscriptionLike;
@@ -397,11 +396,11 @@ export class WebSocketService {
 
   timeOfSession(type: string) {
     if (type !== MessageTypes.Pong && type !== MessageTypes.ReAuth && type !== MessageTypes.Logout && this.sessionTTL) {
-      clearTimeout(this.sessionTimeOut);
-      console.log('Time of session:', new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString(), this.sessionTTL);
-      this.sessionTimeOut = setTimeout(() => {
-        console.log('Session TimeOut');
-        clearTimeout(this.sessionTimeOut);
+      clearTimeout(this.app.sessionTimeOut);
+      this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
+      this.app.sessionTimeOut = setTimeout(() => {
+        this.app.log('warn', 'Time out session');
+        clearTimeout(this.app.sessionTimeOut);
         const dialog = this.app.dialogue('TimeOut', 'schedule',
           'Session will expire', null, null, {Submit: 'Extend session'});
         dialog.afterClosed().subscribe(() => {

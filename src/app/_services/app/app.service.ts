@@ -52,6 +52,7 @@ export class AppService implements OnDestroy {
   HOTPKey: string;
   Authorized: boolean;
   MessageKeyCount: number;
+  sessionTimeOut: any;
   AuthId: number;
   Permissions: number[] = [];
   Roles: number[] = [];
@@ -110,10 +111,10 @@ export class AppService implements OnDestroy {
         this.log('warn', 'App setting: ', this.settings);
         if (!this.settings.console_log) {
           console.clear();
-          this.log('warn', 'ВНИМАНИЕ!');
-          this.log('warn', 'Используя эту консоль, вы можете подвергнуться атаке Self-XSS, ' +
-            'что позволит злоумышленникам совершать действия от вашего имени и получать доступ к вашим данным. ' +
-            'Не вводите и не вставляйте программный код, который не понимаете.');
+          this.log('warn', 'ATTENTION!');
+          this.log('warn', 'Using this console, you can be exposed to a Self-XSS attack,' +
+            ' allowing attackers to act on your behalf and gain access to your data. ' +
+            'Do not enter or paste code that you do not understand.');
         }
         console.log = this.settings.console_log ? console.log : () => {
         };
@@ -194,6 +195,7 @@ export class AppService implements OnDestroy {
   clearSession() {
     sessionStorage.clear();
     this.getDeviceId().then(result => this.DeviceId = result);
+    clearTimeout(this.sessionTimeOut);
     this.clearAppData();
   }
 
@@ -244,11 +246,11 @@ export class AppService implements OnDestroy {
   // Логирование приложения
   log(type?: string, message?: string, object?: object) {
     switch (type) {
-      case 'Warn' : {
+      case 'warn' : {
         console.warn('%c%s', this.consoleStyles.warn, message ? message : '', object ? object : '');
         break;
       }
-      case 'Error' : {
+      case 'error' : {
         console.error('%c%s', this.consoleStyles.error, message ? message : '', object ? object : '');
         break;
       }
