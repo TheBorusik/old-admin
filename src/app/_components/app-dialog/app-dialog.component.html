@@ -1776,7 +1776,6 @@
   </div>
 </form>
 
-
 <form *ngIf="type === 'FeeRate'" [formGroup]="FeeRate" class="form" style="height: calc(100% - 20px);">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -3073,3 +3072,88 @@
     </button>
   </div>
 </div>
+
+<form *ngIf="type === 'Ticket'" [formGroup]="Ticket" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Merchant ID</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="MercId"
+             formControlName="MercId"
+             matInput>
+      <mat-error *ngIf="Ticket.get('MercId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Ticket.get('MercId').hasError('invalid')">
+        {{Ticket.get('MercId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Website</mat-label>
+      <mat-select formControlName="Website">
+        <mat-option *ngFor="let website of Websites" [value]="website.AuthId">{{website.AuthId}} - {{website.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Ticket.get('Website').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Ticket.get('Website').hasError('invalid')">
+        {{Ticket.get('Website').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Reason</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Reason"
+             formControlName="Reason"
+             matInput>
+      <mat-error *ngIf="Ticket.get('Reason').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Ticket.get('Reason').hasError('invalid')">
+        {{Ticket.get('Reason').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="Type" (selectionChange)="Ticket.get('Reason').setValue(Ticket.get('Type').value['Description'])">
+        <mat-option *ngFor="let type of TicketTypes" [value]="type">{{type.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Ticket.get('Type').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Ticket.get('Type').hasError('invalid')">
+        {{Ticket.get('Type').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <span class="code-title">
+      Additional Data:
+    </span>
+  <div class="code-mirror" style="height: 150px">
+    <ngx-monaco-editor [(ngModel)]="AdditionalData"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>

@@ -1869,11 +1869,14 @@ export class AdminAreaService {
   }
 
   // Создать новый текет
-  createTicket(Website, Reason): Promise<Ticket> {
+  createTicket(MercId: number, Website: string, Reason: string, Type?: string, AdditionalData?: object): Promise<Ticket> {
     return new Promise<Ticket>((resolve, reject) => {
       this.ws.Command('CreateTicket', 'AdminArea.Supports.Tickets.New', {
+        MercId,
         Website,
-        Reason
+        Reason,
+        Type,
+        AdditionalData
       }).then(result => {
         resolve(result.Ticket);
       }).catch(error => {

@@ -149,7 +149,7 @@
                   </mat-panel-title>
                   <mat-panel-description>
                     Appeals to support
-                    <button (click)="$event.stopPropagation();" color="accent" disabled mat-flat-button
+                    <button (click)="$event.stopPropagation(); createTicket(expandedMerchant)" color="accent" mat-flat-button
                             style="margin: 0 5px">
                       <mat-icon style="padding-right: 5px">mark_chat_unread</mat-icon>
                       New

@@ -2,12 +2,21 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Currency, GateType} from '../../_services/references/references.service';
+import {Currency, GateType, Type} from '../../_services/references/references.service';
 import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {Account, AdminAreaService, Chargeback, Fraud, GateAccess, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {
+  Account,
+  AdminAreaService,
+  Auth,
+  Chargeback,
+  Fraud,
+  GateAccess,
+  Merchant,
+  Terminal
+} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
@@ -72,6 +81,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AdapterType: FormGroup;
   AdapterConfiguration: FormGroup;
   Section: FormGroup;
+  Ticket: FormGroup;
   GateTypes: GateType[] = [];
   Currencies: Currency[] = [];
   References: ReferenceModel[] = [];
@@ -98,6 +108,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   FeeTypes: string[] = [];
   Gate: string[];
   Currency: string[];
+  TicketTypes: Type[];
 
   AllRoles: Role[] = [];
   AvailableRoles: Role[] = [];
@@ -113,8 +124,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AvailableTerminals: Terminal[] = [];
   TerminalsAccess: Terminal[] = [];
   Frauds: Fraud[] = [];
+  Websites: Auth[] = [];
   NewGateAccess: string;
-  w;
 
   monacoOption = {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -396,6 +407,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Name: ['', Validators.required],
           DisplayName: [''],
           Inherited: ['']
+        });
+        break;
+      }
+      case 'Ticket': {
+        this.Ticket = this.formBuilder.group({
+          MercId: ['', Validators.required],
+          Website: ['', Validators.required],
+          Reason: ['', Validators.required],
+          Type: [null],
         });
         break;
       }
@@ -686,6 +706,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Section': {
         if (!this.Section.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Ticket': {
+        if (!this.Ticket.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

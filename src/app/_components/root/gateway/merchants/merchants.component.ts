@@ -1094,6 +1094,33 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  createTicket(merchant: Merchant) {
+    this.references.getTicketTypes().then(result => {
+      const dialog = this.app.dialogue('Ticket', 'mark_chat_unread',
+        'Create Ticket', null, null, {
+          edit: false,
+          width: '40%',
+          Submit: 'Create'
+        });
+      dialog.afterOpened().subscribe(() => {
+        dialog.componentInstance.Ticket.get('MercId').setValue(merchant.Id);
+        dialog.componentInstance.Ticket.get('MercId').disable();
+        dialog.componentInstance.Websites = merchant.WebsiteSource.data;
+        dialog.componentInstance.TicketTypes = result;
+      });
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const website = dialog.componentInstance.Ticket.get('Website').value;
+          const reason = dialog.componentInstance.Ticket.get('Reason').value;
+          const type = dialog.componentInstance.Ticket.get('Type').value['Name'];
+          const additionalData = JSON.parse(dialog.componentInstance.AdditionalData);
+          this.admin.createTicket(merchant.Id, website, reason, type, additionalData).then().catch();
+        }
+      });
+    })
+
+  }
+
   createMessage(merchant: Merchant, ticket: Ticket, message: string, input?): void {
     if (message.length > 0) {
       this.admin.createTicketMessage(ticket.Id, ticket.AuthId, message).then(result => {
