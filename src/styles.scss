@@ -1777,7 +1777,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             .ticket-chat {
               @include FlexBox(column, flex-start, flex-start, nowrap);
               width: calc(100% + 32px);
-              height: 500px;
+              height: 550px;
               overflow: auto;
               margin: 0 -16px 16px -16px;
               background: rgba(0, 0, 0, 0.03);

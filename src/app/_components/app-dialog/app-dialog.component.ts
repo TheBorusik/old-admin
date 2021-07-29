@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -61,6 +61,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Account: FormGroup;
   Settings: FormGroup;
   Rate: FormGroup;
+  FeeRate: FormGroup;
   GateType: FormGroup;
   User: FormGroup;
   Operator: FormGroup;
@@ -308,6 +309,17 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'Rate': {
         this.Rate = this.formBuilder.group({
           FeeName: ['', Validators.required],
+          Rate: ['', Validators.required],
+          FixRate: [''],
+          FixSum: [''],
+          MaxSum: [''],
+          MinSum: ['']
+        });
+        break;
+      }
+      case 'FeeRate': {
+        this.FeeRate = this.formBuilder.group({
+          GateType: ['', Validators.required],
           Rate: ['', Validators.required],
           FixRate: [''],
           FixSum: [''],
@@ -579,6 +591,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Rate': {
         if (!this.Rate.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'FeeRate': {
+        if (!this.FeeRate.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

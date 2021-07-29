@@ -36,6 +36,11 @@ export enum EventTypes {
   NewTicketQuestionEvent = 'NewTicketQuestionEvent',
   NewTicketEvent = 'NewTicketEvent',
   ProcessAddEvent = 'ProcessAddEvent',
+  InProcessTicketEvent = 'InProcessTicketEvent',
+  WaitTicketEvent = 'WaitTicketEvent',
+  CompletedTicketEvent = 'CompletedTicketEvent',
+  CanceledTicketEvent = 'CanceledTicketEvent',
+  DeleteTicketMessageEvent = 'DeleteTicketMessageEvent'
 }
 
 export interface Payload {
@@ -728,6 +733,27 @@ export class WebSocketService {
               + data.Payload.Payload.Process.Description, 10, 'bottom', 'right');
             break;
           }
+          case EventTypes.InProcessTicketEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.WaitTicketEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload , 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.CompletedTicketEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.CanceledTicketEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload , 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.DeleteTicketMessageEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+
           default : {
             this.app.say('accent', 'Received a new event: ' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
             break;

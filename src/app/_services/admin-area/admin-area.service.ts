@@ -44,6 +44,12 @@ enum Command {
   LimitsAdd = 'AdminArea.Limits.Add',
   OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
   OrdersList = 'AdminArea.Orders.List',
+
+  TicketsNew = 'AdminArea.Supports.Tickets.New',
+  TicketsSetInProcess = 'AdminArea.Supports.Tickets.SetInProcess',
+  TicketsSetWait = 'AdminArea.Supports.Tickets.SetWait',
+  TicketsSetCanceled = 'AdminArea.Supports.Tickets.SetCanceled',
+  TicketsSetCompleted = 'AdminArea.Supports.Tickets.SetCompleted',
   // endregion
 
   // region FileAccessServer
@@ -52,7 +58,14 @@ enum Command {
 
   // region Rates
   RatesAdd = 'Rates.Add',
+  RatesDelete = 'Rates.Delete',
   RatesGetBySetting = 'Rates.GetBySetting',
+  UserRatesGetBySetting = 'UserRates.GetBySetting',
+  FeeRatesAdd = 'FeeRates.Add',
+  FeeRatesUpdate = 'FeeRates.Update',
+  FeeRatesDelete = 'FeeRates.Delete',
+  FeeRatesConfiguresByProperties = 'FeeRates.ConfiguresByProperties',
+  FeeRatesWorkingConfigures = 'FeeRates.WorkingConfigures',
   // endregion
 
   // region Other
@@ -729,10 +742,32 @@ export class AdminAreaService {
 
   // region Rates
 
-  // Получить список комиссий
+  // Id	Method	ProcessName	Comment
+  // 231	FeeRates.Update	Configuration\FeeRates\Update
+  // 233	FeeRates.ConfiguresByProperties	Configuration\FeeRates\ConfiguresByProperties	Все настроенные комиссии по имени + реквизитам
+
+  // Получить список индивидуальных комиссий
   getRates(SettingId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
       this.ws.Command('RatesGetBySetting', Command.RatesGetBySetting, {SettingId})
+        .then(result => resolve(result.Rates))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить список всех комиссий
+  getAllRates(UserSettingId: number): Promise<Rate[]> {
+    return new Promise<Rate[]>((resolve, reject) => {
+      this.ws.Command('UserRatesGetBySetting', Command.UserRatesGetBySetting, {UserSettingId})
+        .then(result => resolve(result.Rates))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить список всех комиссий
+  getRateWorkingConfigures(FeeName: string): Promise<Rate[]> {
+    return new Promise<Rate[]>((resolve, reject) => {
+      this.ws.Command('FeeRatesWorkingConfigures', Command.FeeRatesWorkingConfigures, {FeeName})
         .then(result => resolve(result.Rates))
         .catch(error => reject(error));
     });
@@ -747,37 +782,38 @@ export class AdminAreaService {
     });
   }
 
+  // Создать новую общую комиссию
+  createFeeRate(Rate): Promise<Rate> {
+    return new Promise<Rate>((resolve, reject) => {
+      this.ws.Command('FeeRatesAdd', Command.FeeRatesAdd, Rate)
+        .then(result => resolve(result.Model))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Удалить комиссию
+  deleteRate(RateId): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('RatesDelete', Command.RatesDelete, {RateId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Удалить общую комиссию
+  deleteFeeRates(RateId): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('FeeRatesDelete', Command.FeeRatesDelete, {RateId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error));
+    });
+  }
+
   createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.SendCommand(Command.RatesAddList, data)
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
-
-  // Удалить новую комиссию
-  deleteRate(RateId): Promise<string> {
-    const DeleteRate = new Request();
-    DeleteRate.CorrelationId = 'DeleteRate_' + ((Math.random() * (999)).toString());
-    DeleteRate.Payload.Type = 'Rates.Delete';
-    DeleteRate.Payload.Payload = {RateId};
-    this.ws.sendMessage(DeleteRate, true);
-    return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === DeleteRate.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(ResultCode);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
 
   // endregion
 
@@ -1878,6 +1914,51 @@ export class AdminAreaService {
         Files
       })
         .then(result => resolve(result.TicketMessage))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Создать новый тикет
+  ticketNew(ticket): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsNew', Command.TicketsNew, ticket)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Взять тикет в работу
+  ticketSetInProcess(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsSetInProcess', Command.TicketsSetInProcess, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Вернуть тикет в бэклог
+  ticketSetWait(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsSetWait', Command.TicketsSetWait, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Завершить тикет
+  ticketSetCompleted(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsSetCompleted', Command.TicketsSetCompleted, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Отменить тикет
+  ticketSetCanceled(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsSetCanceled', Command.TicketsSetCanceled, {TicketId})
+        .then(result => resolve(result.Ticket))
         .catch(error => reject(error));
     });
   }

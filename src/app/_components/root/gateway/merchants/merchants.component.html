@@ -286,7 +286,8 @@
                                 <span *ngIf="ticket['Messages'].length <= 0"
                                       style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
                               </div>
-                              <div class="ticket-chat-action">
+                              <div class="ticket-chat-action"
+                                   [style]="ticket['WorkId'] === 0 || ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''">
                                 <form name="form">
                                   <button (click)="fileInput.click()" color="primary" mat-icon-button>
                                     <mat-icon svgIcon="attach_file"></mat-icon>
@@ -316,14 +317,13 @@
                               </div>
                             </mat-card>
                             <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
-
                               <div class="detail-item">
-                                <span class="name"> Merchant ID </span>
-                                <span class="value"> {{ticket['MercId']}} </span>
+                                <span class="name"> Merchant </span>
+                                <span class="value"> {{ticket['MercId'] + ' - ' + ticket['MerchantName']}} </span>
                               </div>
                               <div class="detail-item">
-                                <span class="name"> Operator ID </span>
-                                <span class="value"> {{ticket['AuthId']}} </span>
+                                <span class="name"> Operator </span>
+                                <span class="value"> {{ticket['AuthId'] + ' - ' + ticket['OperatorName']}} </span>
                               </div>
                               <div class="detail-item">
                                 <span class="name"> Website </span>
@@ -342,6 +342,11 @@
                                 <span class="value"> {{ticket['Status']}} </span>
                               </div>
                               <div class="detail-item">
+                                <span class="name"> In work </span>
+                                <span
+                                  class="value"> {{ticket['WorkId'] ? ticket['WorkId'] + ' - ' + ticket['WorkName'] : '-'}} </span>
+                              </div>
+                              <div class="detail-item">
                                 <span class="name"> Last Update </span>
                                 <span class="value"> {{ticket['Updated']}} </span>
                               </div>
@@ -353,26 +358,53 @@
                                   <span class="file-name">{{file['FileName']}}</span>
                                 </div>
                               </div>
-                              <div class="detail-action">
-                                <button (click)="$event.stopPropagation();" color="primary" disabled
-                                        mat-flat-button
-                                        style="margin: 0 5px; background: #3b943d!important;">
-                                  <mat-icon style="margin: 0 5px;">support</mat-icon>
-                                  Take over
-                                </button>
-                              </div>
-                              <div class="detail-action">
-                                <button (click)="$event.stopPropagation();" color="warn" disabled
-                                        mat-flat-button
+                              <div class="detail-action"
+                                   [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''">
+                                <button (click)="$event.stopPropagation(); setTicketCanceled(ticket)"
+                                        *ngIf="ticket['Status'] !== 'Canceled'"
+                                        [style]="ticket['Status'] === 'Wait' || ticket['Status'] === 'New'? 'visibility: hidden': ''"
+                                        color="warn"
+                                        mat-stroked-button
                                         style="margin: 0 5px;">
-                                  <mat-icon style="margin: 0 5px;">keyboard_return</mat-icon>
-                                  Drop
+                                  <mat-icon style="margin: 0 5px;">not_interested</mat-icon>
+                                  Canceled
                                 </button>
-                                <button (click)="$event.stopPropagation();" color="accent" disabled
+                                <button (click)="$event.stopPropagation(); setTicketCompleted(ticket)"
+                                        *ngIf="ticket['Status'] !== 'Completed'"
+                                        [style]="ticket['Status'] === 'Wait' || ticket['Status'] === 'New'? 'visibility: hidden': ''"
+                                        color="accent"
                                         mat-flat-button
                                         style="margin: 0 5px;">
                                   <mat-icon style="margin: 0 5px;">verified</mat-icon>
                                   Completed
+                                </button>
+                              </div>
+                              <div class="detail-action">
+                                <button (click)="$event.stopPropagation(); setTicketWait(ticket)"
+                                        *ngIf="ticket['Status'] !== 'Wait' && ticket['Status'] !== 'New'"
+                                        [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+                                        color="warn"
+                                        mat-stroked-button
+                                        style="margin: 0 5px;">
+                                  <mat-icon style="margin: 0 5px;">keyboard_return</mat-icon>
+                                  Set to wait
+                                </button>
+                                <button (click)="$event.stopPropagation(); setTicketInProcess(ticket)"
+                                        *ngIf="ticket['Status'] !== 'InProcess'"
+                                        [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+                                        color="accent"
+                                        mat-flat-button
+                                        style="margin: 0 5px;">
+                                  <mat-icon style="margin: 0 5px;">support</mat-icon>
+                                  Get to work
+                                </button>
+                                <button (click)="$event.stopPropagation(); setTicketInProcess(ticket)"
+                                        *ngIf="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'"
+                                        color="primary"
+                                        mat-button
+                                        style="margin: 0 5px;">
+                                  <mat-icon style="margin: 0 5px;">rotate_left</mat-icon>
+                                  Renew work
                                 </button>
                               </div>
                             </div>
@@ -924,7 +956,8 @@
                     <mat-label>Website</mat-label>
                     <mat-select formControlName="Website">
                       <mat-option value="All">All</mat-option>
-                      <mat-option *ngFor="let website of expandedMerchant.WebsiteSource.data" [value]="website.AuthId">{{website.Name}}</mat-option>
+                      <mat-option *ngFor="let website of expandedMerchant.WebsiteSource.data"
+                                  [value]="website.AuthId">{{website.Name}}</mat-option>
                     </mat-select>
                     <mat-error *ngIf="TransactionsFilter.get('Website').hasError('required')">
                       Field is <strong>required</strong>

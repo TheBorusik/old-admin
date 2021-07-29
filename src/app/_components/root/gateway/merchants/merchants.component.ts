@@ -344,7 +344,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getRates(setting?: AuthSetting) {
     if (setting) {
-      this.admin.getRates(setting.Id).then(rates => {
+      this.admin.getAllRates(setting.Id).then(rates => {
         rates.forEach(rate => {
           rate.Entity = 'Rate';
           rate['TimeOfAction'] = new FormGroup({
@@ -1115,6 +1115,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.unreadMessage(this.expandedMerchant, result, true);
         ticket.Messages.push(result);
         ticket.Updated = new Date(result.Created).toLocaleString();
+        this.readAllMessages(merchant, ticket);
         setTimeout(() => {
           const wrapper = document.getElementById('wrapper');
           wrapper.scrollTop = wrapper.scrollHeight ? wrapper.scrollHeight : 0;
@@ -1232,12 +1233,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     return item;
   }
 
-  onRightClick(event: MouseEvent, Item: TicketMessage) {
+  onRightClick(event: MouseEvent, ticketMessage: TicketMessage) {
     event.preventDefault();
     this.menuTopLeftPosition.x = event.clientX + 'px';
     this.menuTopLeftPosition.y = event.clientY + 'px';
-    this.matMenuTrigger.menuData = {item: Item};
-    const message = document.getElementById(Item.Id.toString());
+    this.matMenuTrigger.menuData = {item: ticketMessage};
+    const message = document.getElementById(ticketMessage.Id.toString());
     message.classList.add('message-active');
     this.matMenuTrigger.openMenu();
     document.addEventListener('contextmenu', this.RightClickListen);
@@ -1245,6 +1246,38 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
       message.classList.remove('message-active');
       document.removeEventListener('contextmenu', this.RightClickListen);
       menuSub.unsubscribe();
+    });
+  }
+
+  setTicketInProcess(ticket: Ticket) {
+    this.admin.ticketSetInProcess(ticket.Id).then(result => {
+      result.Created = new Date(result.Created).toLocaleString();
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      Object.assign(ticket, result);
+    });
+  }
+
+  setTicketWait(ticket: Ticket) {
+    this.admin.ticketSetWait(ticket.Id).then(result => {
+      result.Created = new Date(result.Created).toLocaleString();
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      Object.assign(ticket, result);
+    });
+  }
+
+  setTicketCompleted(ticket: Ticket) {
+    this.admin.ticketSetCompleted(ticket.Id).then(result => {
+      result.Created = new Date(result.Created).toLocaleString();
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      Object.assign(ticket, result);
+    });
+  }
+
+  setTicketCanceled(ticket: Ticket) {
+    this.admin.ticketSetCanceled(ticket.Id).then(result => {
+      result.Created = new Date(result.Created).toLocaleString();
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      Object.assign(ticket, result);
     });
   }
 
