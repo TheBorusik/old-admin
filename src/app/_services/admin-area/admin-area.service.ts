@@ -297,16 +297,22 @@ export interface Chargeback {
 }
 
 export interface Ticket {
-  AuthId: number;
-  Created: string;
   Id: number;
+  AuthId: number;
+  OperatorName: string;
   MercId: number;
+  MerchantName: string;
+  Website: string;
+  WorkId: string;
+  WorkName: string;
+  Type: string;
   Reason: string;
   Status: string;
   Description: string;
+  Created: string;
   Updated: string;
-  Website: string;
   UnreadedCount: number;
+  AdditionalData: any;
   Messages?: TicketMessage[];
   Files?: File[];
 }
@@ -1821,6 +1827,7 @@ export class AdminAreaService {
         result.Tickets.forEach(item => {
           item.Created = new Date(item.Created).toLocaleString();
           item.Updated = item.Updated ? new Date(item.Updated).toLocaleString() : null;
+          item.AdditionalData = item.AdditionalData ? JSON.stringify(item.AdditionalData, null, 2) : null;
         });
         resolve(result.Tickets);
       }).catch(error => {

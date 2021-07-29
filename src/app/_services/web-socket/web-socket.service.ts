@@ -32,6 +32,9 @@ export enum MessageTypes {
 }
 
 export enum EventTypes {
+  NewMerchantEvent = 'NewMerchantEvent',
+  NewOperatorEvent = 'NewOperatorEvent',
+  NewWebsiteEvent = 'NewWebsiteEvent',
   NewTicketAnswerEvent = 'NewTicketAnswerEvent',
   NewTicketQuestionEvent = 'NewTicketQuestionEvent',
   NewTicketEvent = 'NewTicketEvent',
@@ -80,6 +83,7 @@ export class WebSocketService {
 
   public serverTime: string;
   public sessionTTL: number;
+  private TimeOut: any;
 
   private config: WebSocketSubjectConfig<any>;
   private messagesSub: SubscriptionLike;
@@ -405,7 +409,11 @@ export class WebSocketService {
   timeOfSession(type: string) {
     if (type !== MessageTypes.Pong && type !== MessageTypes.ReAuth && type !== MessageTypes.Logout && this.sessionTTL) {
       clearTimeout(this.app.sessionTimeOut);
+      clearTimeout(this.TimeOut);
       this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
+      this.TimeOut = setInterval(() => {
+        this.sessionTTL -= 1000;
+      }, 1000);
       this.app.sessionTimeOut = setTimeout(() => {
         clearTimeout(this.app.sessionTimeOut);
         const dialog = this.app.dialogue('TimeOut', 'schedule',
@@ -772,7 +780,12 @@ export class WebSocketService {
       .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
     this.reconnection.subscribe({
       next: () => {
-        this.start();
+        if (this.sessionTTL > 0) {
+          this.start();
+        } else {
+          this.logOut();
+          this.stop(false);
+        }
       },
       complete: () => {
         this.reconnection = null;

@@ -81,6 +81,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     Website: ['All']
   });
 
+  monacoOption = {
+    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+    language: 'json',
+    readOnly: true
+  };
+
   constructor(private formBuilder: FormBuilder, public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public authAdapter: AuthAdapterService, private ws: WebSocketService) {
     this.app.MenuActive = 'gateway';
@@ -1027,6 +1033,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
             if (merchant.Id === NewTicket.MercId) {
               NewTicket.UnreadedCount = 0;
               NewTicket.Created = new Date(NewTicket.Created).toLocaleString();
+              NewTicket.AdditionalData = NewTicket.AdditionalData ? JSON.stringify(NewTicket.AdditionalData, null, 2) : null;
               const tickets = [...merchant.TicketSource.data, ...[NewTicket]];
               tickets.sort((a, b) => {
                 if (a.Id > b.Id) {
@@ -1117,7 +1124,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           this.admin.createTicket(merchant.Id, website, reason, type, additionalData).then().catch();
         }
       });
-    })
+    });
 
   }
 
@@ -1280,6 +1287,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.admin.ticketSetInProcess(ticket.Id).then(result => {
       result.Created = new Date(result.Created).toLocaleString();
       result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      result.AdditionalData = result.AdditionalData ? JSON.stringify(result.AdditionalData, null, 2) : null;
       Object.assign(ticket, result);
     });
   }
@@ -1288,6 +1296,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.admin.ticketSetWait(ticket.Id).then(result => {
       result.Created = new Date(result.Created).toLocaleString();
       result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      result.AdditionalData = result.AdditionalData ? JSON.stringify(result.AdditionalData, null, 2) : null;
       Object.assign(ticket, result);
     });
   }
@@ -1296,6 +1305,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.admin.ticketSetCompleted(ticket.Id).then(result => {
       result.Created = new Date(result.Created).toLocaleString();
       result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      result.AdditionalData = result.AdditionalData ? JSON.stringify(result.AdditionalData, null, 2) : null;
       Object.assign(ticket, result);
     });
   }
@@ -1304,6 +1314,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.admin.ticketSetCanceled(ticket.Id).then(result => {
       result.Created = new Date(result.Created).toLocaleString();
       result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      result.AdditionalData = result.AdditionalData ? JSON.stringify(result.AdditionalData, null, 2) : null;
       Object.assign(ticket, result);
     });
   }

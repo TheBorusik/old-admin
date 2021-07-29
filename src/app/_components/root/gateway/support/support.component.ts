@@ -283,7 +283,6 @@ export class SupportComponent implements OnInit, AfterViewInit {
         this.dataSource.sort = this.completeTicketSort;
         this.completeTicketPaginator.pageIndex = this.pageIndex;
         this.dataSource.paginator = this.completeTicketPaginator;
-
         break;
       }
       default : {

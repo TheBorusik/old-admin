@@ -134,7 +134,7 @@
         <td *matCellDef="let merchant" [attr.colspan]="displayedColumns.length" mat-cell>
           <div [@detailExpand]="merchant === expandedMerchant ? 'expanded' : 'collapsed'"
                class="element-detail">
-            <mat-accordion *ngIf="merchant === expandedMerchant" class="accordion">
+            <mat-accordion *ngIf="merchant === expandedMerchant" class="accordion" multi>
               <!-- region tickets -->
               <mat-expansion-panel #tickets (afterCollapse)="expandedMerchant.expandedTicket = null;"
                                    [class.collapsed]="!tickets.expanded"
@@ -149,7 +149,8 @@
                   </mat-panel-title>
                   <mat-panel-description>
                     Appeals to support
-                    <button (click)="$event.stopPropagation(); createTicket(expandedMerchant)" color="accent" mat-flat-button
+                    <button (click)="$event.stopPropagation(); createTicket(expandedMerchant)" color="accent"
+                            mat-flat-button
                             style="margin: 0 5px">
                       <mat-icon style="padding-right: 5px">mark_chat_unread</mat-icon>
                       New
@@ -236,7 +237,8 @@
                                   Read all
                                 </button>
                               </mat-card-header>
-                              <div class="ticket-chat" id="wrapper">
+                              <div class="ticket-chat" id="wrapper"
+                                   [style]="ticket['AdditionalData']? 'height: 600px': ''">
                                 <p (contextmenu)="onRightClick($event, message)"
                                    *ngFor="let message of ticket['Messages']"
                                    [class.from]="message['From'] === 'Support'"
@@ -350,7 +352,19 @@
                                 <span class="name"> Last Update </span>
                                 <span class="value"> {{ticket['Updated']}} </span>
                               </div>
-                              <div class="detail-files">
+                              <div class="detail-action">
+                                <button
+                                  (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"
+                                  *ngIf="ticket['AdditionalData']"
+                                  color="primary"
+                                  mat-stroked-button
+                                  style="margin: 0 5px;">
+                                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+                                  Additional Data
+                                </button>
+                              </div>
+                              <div class="detail-files" style="border: 1px dashed #555555; padding: 5px; border-radius: 5px; margin: 10px;">
+                                <span style="color: #555555">Files</span>
                                 <div *ngFor="let file of ticket['Files']" class="fileLink">
                                   <button (click)="admin.getFile(file['FileLink'])" mat-icon-button>
                                     <mat-icon>save_alt</mat-icon>

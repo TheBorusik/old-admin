@@ -25,7 +25,8 @@
             Read all
           </button>
         </mat-card-header>
-        <div class="ticket-chat" id="wrapper">
+        <div class="ticket-chat" id="wrapper"
+             [style]="support.DetailTicket['AdditionalData']? 'height: 600px': ''">
           <p (contextmenu)="onRightClick($event, message)"
              *ngFor="let message of support.DetailTicket['Messages']"
              [class.from]="message['From'] === 'Support'"
@@ -136,9 +137,21 @@
           <span class="name"> Last Update </span>
           <span class="value"> {{support.DetailTicket['Updated']}} </span>
         </div>
-        <div class="detail-files">
+        <div class="detail-action">
+          <button
+            (click)="$event.stopPropagation(); app.showContext(support.DetailTicket['AdditionalData'], 'Ticket ID ' + support.DetailTicket['Id'], 'Additional Data')"
+            *ngIf="support.DetailTicket['AdditionalData']"
+            color="primary"
+            mat-stroked-button
+            style="margin: 0 5px;">
+            <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+            Additional Data
+          </button>
+        </div>
+        <div class="detail-files" style="border: 1px dashed #555555; padding: 5px; border-radius: 5px; margin: 10px;">
+          <span style="color: #555555">Files</span>
           <div *ngFor="let file of support.DetailTicket['Files']" class="fileLink">
-            <button (click)="support.adminArea.getFile(file['FileLink'])" mat-icon-button>
+            <button (click)="admin.getFile(file['FileLink'])" mat-icon-button>
               <mat-icon>save_alt</mat-icon>
             </button>
             <span class="file-name">{{file['FileName']}}</span>
