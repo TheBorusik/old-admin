@@ -1312,6 +1312,14 @@ export class WfmService {
     });
   }
 
+  resetWfmCommandCache(): void {
+    this.ws.Command('ResetWfmCommandCache', 'WFM.ResetCommandCache', {}).then().catch();
+  }
+
+  resetWfmCache(): void {
+    this.ws.Command('ResetWfmCache', 'WFM.ResetCache', {}).then().catch();
+  }
+
   // endregion
 
   // region WFM Viewer

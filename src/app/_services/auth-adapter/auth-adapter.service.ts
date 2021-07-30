@@ -67,19 +67,6 @@ export class AuthAdapterService {
     ResetCache.Payload.Type = 'AuthServer.ResetCache';
     ResetCache.Payload.Payload = {AuthId};
     this.ws.sendMessage(ResetCache, true);
-    // return new Promise<number>(resolve => {
-    //   const sub = this.ws.message.subscribe(result => {
-    //     if (result.CorrelationId === ResetCache.CorrelationId) {
-    //       if (result.Type === 'Response') {
-    //         const {Payload: {Result, ResultCode}} = result;
-    //         if (ResultCode === 'Success') {
-    //           //
-    //         }
-    //       }
-    //       sub.unsubscribe();
-    //     }
-    //   });
-    // });
   }
 
   // Получение следующего доступного идентификатора для права

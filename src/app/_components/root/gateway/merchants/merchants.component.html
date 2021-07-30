@@ -1,13 +1,13 @@
 <div class="route-component">
   <div class="component-action">
     <h1 class="component-title">Payment Gateway - Merchants</h1>
-    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Merchants...'"
-            mat-button
-            matTooltip="Auth Server Reset Cache"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>settings_backup_restore</mat-icon>
-      Reset Cache
-    </button>
+    <!--    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Merchants...'"-->
+    <!--            mat-button-->
+    <!--            matTooltip="Auth Server Reset Cache"-->
+    <!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--      <mat-icon>settings_backup_restore</mat-icon>-->
+    <!--      Reset Cache-->
+    <!--    </button>-->
   </div>
   <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
     <mat-form-field appearance="fill" class="field" color="accent">
@@ -363,7 +363,8 @@
                                   Additional Data
                                 </button>
                               </div>
-                              <div class="detail-files" style="border: 1px dashed #555555; padding: 5px; border-radius: 5px; margin: 10px;">
+                              <div class="detail-files"
+                                   style="border: 1px dashed #555555; padding: 5px; border-radius: 5px; margin: 10px;">
                                 <span style="color: #555555">Files</span>
                                 <div *ngFor="let file of ticket['Files']" class="fileLink">
                                   <button (click)="admin.getFile(file['FileLink'])" mat-icon-button>
@@ -1217,6 +1218,14 @@
                               <div class="detail-item">
                                 <span class="name"> RRN </span>
                                 <span class="value"> {{transaction['Rrn'] ? transaction['Rrn'] : '-' }} </span>
+                              </div>
+                              <div class="detail-action">
+                                <button
+                                  (click)="admin.resendCallback(transaction['ToolzoId'], transaction['MerchantId'])"
+                                  mat-stroked-button>
+                                  <mat-icon class="icon">settings_backup_restore</mat-icon>
+                                  Resend Callback
+                                </button>
                               </div>
                               <div class="detail-action">
                                 <button (click)="app.showContext(transaction['AdditionalInfo'], 'AdditionalInfo')"

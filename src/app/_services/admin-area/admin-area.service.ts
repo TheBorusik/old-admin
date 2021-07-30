@@ -44,6 +44,7 @@ enum Command {
   LimitsAdd = 'AdminArea.Limits.Add',
   OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
   OrdersList = 'AdminArea.Orders.List',
+  ResendCallback = 'AdminArea.ResendCallback',
 
   TicketsNew = 'AdminArea.Supports.Tickets.New',
   TicketsSetInProcess = 'AdminArea.Supports.Tickets.SetInProcess',
@@ -569,7 +570,15 @@ export class AdminAreaService {
         .catch(error => reject(error));
     });
   }
+
   // endregion
+
+  // Повторить отправку вебхука
+  resendCallback(OrderId: number, MercId: number) {
+      this.ws.Command('ResendCallback', Command.ResendCallback, {OrderId, MercId}).then(() =>{
+        this.app.say('accent', 'Callback by operation ' + OrderId + ' Resend', 10);
+      }).catch();
+  }
 
   // TODO: Next refactor >>>
 
