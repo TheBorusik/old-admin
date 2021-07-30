@@ -103,8 +103,10 @@ export class SupportComponent implements OnInit, AfterViewInit {
         }
         case EventTypes.NewTicketEvent : {
           const NewTicket = event.Payload.Payload.Ticket as Ticket;
-          const ticket = event.Payload.Payload.Ticket as Ticket;
-          this.Tickets.push(ticket);
+          NewTicket.UnreadedCount = 0;
+          NewTicket.Created = new Date(NewTicket.Created).toLocaleString();
+          NewTicket.AdditionalData = NewTicket.AdditionalData ? JSON.stringify(NewTicket.AdditionalData, null, 2) : null;
+          this.Tickets.push(NewTicket);
           this.Tickets.sort((a, b) => {
             if (a.Id > b.Id) {
               return -1;
