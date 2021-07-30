@@ -504,24 +504,24 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           Phone: dialog.componentInstance.Merchant.get('Phone').value,
           Email: dialog.componentInstance.Merchant.get('Email').value
         } as Merchant;
-        this.admin.createMerchant(NewMerchant).then(resolve => {
-          resolve.Merchant.Created = new Date(resolve.Merchant.Created).toLocaleString();
-          resolve.Merchant.Updated = new Date(resolve.Merchant.Updated).toLocaleString();
-          resolve.Merchant.TicketSource = new MatTableDataSource<Ticket>([]);
-          resolve.Merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
-          resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
-          resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
-          resolve.Merchant.OperatorSource = new MatTableDataSource<Operator>([resolve.Operator]);
-          this.MERCHANTS.push(resolve.Merchant);
-          this.MERCHANTS.sort((a, b) => {
-            if (a.Id > b.Id) {
-              return -1;
-            }
-            if (a.Id < b.Id) {
-              return 1;
-            }
-          });
-          this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
+        this.admin.createMerchant(NewMerchant).then(() => {
+          // resolve.Merchant.Created = new Date(resolve.Merchant.Created).toLocaleString();
+          // resolve.Merchant.Updated = new Date(resolve.Merchant.Updated).toLocaleString();
+          // resolve.Merchant.TicketSource = new MatTableDataSource<Ticket>([]);
+          // resolve.Merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
+          // resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
+          // resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
+          // resolve.Merchant.OperatorSource = new MatTableDataSource<Operator>([resolve.Operator]);
+          // this.MERCHANTS.push(resolve.Merchant);
+          // this.MERCHANTS.sort((a, b) => {
+          //   if (a.Id > b.Id) {
+          //     return -1;
+          //   }
+          //   if (a.Id < b.Id) {
+          //     return 1;
+          //   }
+          // });
+          // this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
           // this.merchantChangeActivity(resolve.Merchant);
           this.message = null;
         }).catch(reject => {
@@ -554,11 +554,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         } as Auth;
         this.admin.addAuth(NewUser).then(resolve => {
-          resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
-          resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
-          resolve.Website.SettingSource = new MatTableDataSource<AuthSetting>([]);
-          const oldWebsites = merchant.WebsiteSource.data;
-          merchant.WebsiteSource = new MatTableDataSource<Auth>([...oldWebsites, ...[resolve.Website]]);
+          // resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
+          // resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
+          // resolve.Website.SettingSource = new MatTableDataSource<AuthSetting>([]);
+          // const oldWebsites = merchant.WebsiteSource.data;
+          // merchant.WebsiteSource = new MatTableDataSource<Auth>([...oldWebsites, ...[resolve.Website]]);
           const dialog = this.app.dialogue('InputRequestTow', 'api',
             'API Access for ' + resolve.Website.Name + ', Merchant ' + merchant.Id, 'These are your API access credentials.',
             'Do not close this window until you save your credentials.\n' + 'Toolzo provides these credentials only once.',
@@ -683,11 +683,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           MercId: dialog.componentInstance.Operator.get('MercId').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         } as Operator;
-        this.admin.createOperator(NewOperator).then(resolve => {
-          resolve.Operator.Created = new Date(resolve.Operator.Created).toLocaleString();
-          resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
-          const oldOperators = merchant.OperatorSource.data;
-          merchant.OperatorSource = new MatTableDataSource<Operator>([...oldOperators, ...[resolve.Operator]]);
+        this.admin.createOperator(NewOperator).then(() => {
+          // resolve.Operator.Created = new Date(resolve.Operator.Created).toLocaleString();
+          // resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString();
+          // const oldOperators = merchant.OperatorSource.data;
+          // merchant.OperatorSource = new MatTableDataSource<Operator>([...oldOperators, ...[resolve.Operator]]);
         }).catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         });
@@ -1048,6 +1048,131 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           });
           break;
         }
+        case EventTypes.InProcessTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(merchant => {
+            if (merchant.Id === ticket.MercId) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              merchant.TicketSource.data.forEach(item => {
+                if (item.Id === ticket.Id) {
+                  Object.assign(item, ticket);
+                }
+              });
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' get to work ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.WaitTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(merchant => {
+            if (merchant.Id === ticket.MercId) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              merchant.TicketSource.data.forEach(item => {
+                if (item.Id === ticket.Id) {
+                  Object.assign(item, ticket);
+                }
+              });
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' set to wait ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.CompletedTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(merchant => {
+            if (merchant.Id === ticket.MercId) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              merchant.TicketSource.data.forEach(item => {
+                if (item.Id === ticket.Id) {
+                  Object.assign(item, ticket);
+                }
+              });
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' set completed ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.CanceledTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(merchant => {
+            if (merchant.Id === ticket.MercId) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              merchant.TicketSource.data.forEach(item => {
+                if (item.Id === ticket.Id) {
+                  Object.assign(item, ticket);
+                }
+              });
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' set canceled ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.DeleteTicketMessageEvent : {
+          // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+          break;
+        }
+        case EventTypes.NewMerchantEvent : {
+          const merchant = event.Payload.Payload.Merchant as Merchant;
+          const operator = event.Payload.Payload.Operator as Operator;
+          merchant.Created = new Date(merchant.Created).toLocaleString();
+          merchant.Updated = new Date(merchant.Updated).toLocaleString();
+          merchant.TicketSource = new MatTableDataSource<Ticket>([]);
+          merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
+          operator.Updated = new Date(operator.Updated).toLocaleString();
+          merchant.OperatorSource = new MatTableDataSource<Operator>([operator]);
+          this.MERCHANTS.push(merchant);
+          this.MERCHANTS.sort((a, b) => {
+            if (a.Id > b.Id) {
+              return -1;
+            }
+            if (a.Id < b.Id) {
+              return 1;
+            }
+          });
+          this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
+          this.app.say('accent', 'Created new Merchant ' + merchant.Id, 10, 'bottom', 'right');
+          break;
+        }
+        case EventTypes.NewOperatorEvent : {
+          const operator = event.Payload.Payload.Operator as Operator;
+          operator.Created = new Date(operator.Created).toLocaleString();
+          operator.Updated = new Date(operator.Updated).toLocaleString();
+          this.dataSource.data.forEach(merchant => {
+            if (merchant.Id === operator.MercId) {
+              const oldOperators = merchant.OperatorSource.data;
+              merchant.OperatorSource = new MatTableDataSource<Operator>([...oldOperators, ...[operator]]);
+              this.app.say('accent', 'Created a new Operator ' + operator.AuthId + ' for the merchant ' + merchant.Id, 10, 'bottom', 'right');
+            }
+          });
+          break;
+        }
+        case EventTypes.NewWebsiteEvent : {
+          const website = event.Payload.Payload.Website as Auth;
+          website.Created = new Date(website.Created).toLocaleString();
+          website.Updated = new Date(website.Updated).toLocaleString();
+          website.SettingSource = new MatTableDataSource<AuthSetting>([]);
+          this.dataSource.data.forEach(merchant => {
+            if (merchant.Id === website.MercId) {
+              const oldWebsites = merchant.WebsiteSource.data;
+              merchant.WebsiteSource = new MatTableDataSource<Auth>([...oldWebsites, ...[website]]);
+              this.app.say('accent', 'Created a new Website ' + website.AuthId + ' for the merchant ' + merchant.Id, 10, 'bottom', 'right');
+            }
+          });
+          break;
+        }
         default : {
           break;
         }
@@ -1061,6 +1186,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         let TicketFiles = [];
         const Messages = new Array<TicketMessage>();
         let currentDate = null;
+        merchant.UnreadMessage -= ticket.UnreadedCount;
+        ticket.UnreadedCount = 0;
         result.forEach(item => {
           const localDate = new Date(new Date(item.Created).getTime() - (new Date(item.Created).getTimezoneOffset() * 60 * 1000));
           const date = new Date(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()).toDateString();
@@ -1075,7 +1202,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           }
           TicketFiles = [...TicketFiles, ...item.Files];
           Messages.push(item);
+          if (!item.SupportReaded) {
+            ticket.UnreadedCount += 1;
+          }
         });
+        merchant.UnreadMessage += ticket.UnreadedCount;
         ticket.Files = TicketFiles;
         ticket.Messages = Messages;
         this.expandedMerchant.expandedTicket = ticket;

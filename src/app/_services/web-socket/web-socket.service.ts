@@ -725,6 +725,11 @@ export class WebSocketService {
         this.app.log('res', 'EVENT:', data);
         const {Payload: {Type}} = data;
         switch (Type) {
+          case EventTypes.ProcessAddEvent : {
+            this.app.say('accent', 'Added new process: ' + data.Payload.Payload.Process.Name + ' - '
+              + data.Payload.Payload.Process.Description, 10, 'bottom', 'right');
+            break;
+          }
           case EventTypes.NewTicketQuestionEvent : {
             this.app.say('accent', 'Received a new message from the merchant', 10, 'bottom', 'right');
             break;
@@ -734,11 +739,6 @@ export class WebSocketService {
           }
           case EventTypes.NewTicketEvent : {
             this.app.say('accent', 'Received a new appeal from the merchant', 10, 'bottom', 'right');
-            break;
-          }
-          case EventTypes.ProcessAddEvent : {
-            this.app.say('accent', 'Added new process: ' + data.Payload.Payload.Process.Name + ' - '
-              + data.Payload.Payload.Process.Description, 10, 'bottom', 'right');
             break;
           }
           case EventTypes.InProcessTicketEvent : {
@@ -761,7 +761,18 @@ export class WebSocketService {
             // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
             break;
           }
-
+          case EventTypes.NewMerchantEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.NewOperatorEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.NewWebsiteEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
           default : {
             this.app.say('accent', 'Received a new event: ' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
             break;
