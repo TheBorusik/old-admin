@@ -189,7 +189,7 @@
             Set to wait
           </button>
           <button (click)="$event.stopPropagation(); setTicketInProcess(support.DetailTicket)"
-                  *ngIf="support.DetailTicket['Status'] !== 'InProcess'"
+                  *ngIf="support.DetailTicket['Status'] !== 'InProgress'"
                   [style]="support.DetailTicket['Status'] === 'Completed' || support.DetailTicket['Status'] === 'Canceled'? 'visibility: hidden': ''"
                   color="accent"
                   mat-flat-button

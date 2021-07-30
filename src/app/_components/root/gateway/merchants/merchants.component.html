@@ -404,7 +404,7 @@
                                   Set to wait
                                 </button>
                                 <button (click)="$event.stopPropagation(); setTicketInProcess(ticket)"
-                                        *ngIf="ticket['Status'] !== 'InProcess'"
+                                        *ngIf="ticket['Status'] !== 'InProgress'"
                                         [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
                                         color="accent"
                                         mat-flat-button
