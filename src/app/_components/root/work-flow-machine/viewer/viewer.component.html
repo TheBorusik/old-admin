@@ -81,9 +81,9 @@
           <!-- Elapsed Column -->
           <ng-container matColumnDef="Elapsed">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Elapsed</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Elapsed']}}"
+            <td *matCellDef="let element" mat-cell matTooltip="~ {{element['Elapsed']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Elapsed']}} </td>
+                matTooltipPosition="left"> ~ {{element['Elapsed']}} </td>
           </ng-container>
           <!-- ResultCode Column -->
           <ng-container matColumnDef="ResultCode">
