@@ -746,7 +746,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   updateWebsite(website: Auth) {
     const dialog = this.app.dialogue('User', 'border_color',
-      'Edit User', null, null, {
+      'Edit Website', null, null, {
         edit: true,
         width: '40%',
         Submit: 'Save'
@@ -847,7 +847,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   updateOperator(operator: Operator) {
     const dialog = this.app.dialogue('Operator', 'border_color',
-      'Edit operator', null, null, {
+      'Edit Operator', null, null, {
         edit: false,
         width: '40%',
         Submit: 'Save'

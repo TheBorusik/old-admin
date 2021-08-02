@@ -639,13 +639,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'User': {
         if (!this.User.invalid) {
-          this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
-            this.User.get('PublicKey').setErrors(null);
+          if (!this.additional['edit']) {
+            this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
+              this.User.get('PublicKey').setErrors(null);
+              this.Submit = true;
+              this.dialog.getDialogById(this.type + '-dialog').close();
+            }).catch(error => {
+              this.User.get('PublicKey').setErrors({'invalid': error});
+            });
+          } else {
             this.Submit = true;
             this.dialog.getDialogById(this.type + '-dialog').close();
-          }).catch(error => {
-            this.User.get('PublicKey').setErrors({'invalid': error});
-          });
+          }
         }
         break;
       }

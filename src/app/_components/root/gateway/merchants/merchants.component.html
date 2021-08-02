@@ -353,14 +353,21 @@
                                 <span class="value"> {{ticket['Updated']}} </span>
                               </div>
                               <div class="detail-action">
-                                <button
-                                  (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"
-                                  *ngIf="ticket['AdditionalData']"
-                                  color="primary"
-                                  mat-stroked-button
-                                  style="margin: 0 5px;">
-                                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+<!--                                <button-->
+<!--                                  (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"-->
+<!--                                  *ngIf="ticket['AdditionalData']"-->
+<!--                                  color="primary"-->
+<!--                                  mat-stroked-button-->
+<!--                                  style="margin: 0 5px;">-->
+<!--                                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>-->
+<!--                                  Additional Data-->
+<!--                                </button>-->
+                                <button (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"
+                                        *ngIf="ticket['AdditionalData']"
+                                        class="border-button" mat-button style="height: 36px;">
+                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                                   Additional Data
+                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                                 </button>
                               </div>
                               <div class="detail-files"
@@ -400,7 +407,7 @@
                                         [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
                                         color="warn"
                                         mat-stroked-button
-                                        style="margin: 0 5px;">
+                                        style="margin: 0 5px; color: #ff5722!important;">
                                   <mat-icon style="margin: 0 5px;">keyboard_return</mat-icon>
                                   Set to wait
                                 </button>
@@ -1222,14 +1229,14 @@
                               <div class="detail-action">
                                 <button
                                   (click)="admin.resendCallback(transaction['ToolzoId'], transaction['MerchantId'])"
-                                  mat-stroked-button>
+                                  mat-stroked-button style="color: #ff5722!important;">
                                   <mat-icon class="icon">settings_backup_restore</mat-icon>
                                   Resend Callback
                                 </button>
                               </div>
                               <div class="detail-action">
                                 <button (click)="app.showContext(transaction['AdditionalInfo'], 'AdditionalInfo')"
-                                        class="border-button" mat-button>
+                                        class="border-button" mat-button style="height: 36px;">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                                   Additional Info
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>

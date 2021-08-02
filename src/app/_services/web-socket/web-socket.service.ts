@@ -28,7 +28,16 @@ export enum MessageTypes {
   Subscribe = 'Subscribe',
   // Unsubscribe = 'Unsubscribe',
   // UnsubscribeAll = 'UnsubscribeAll',
-  GetPermissions = 'GetAllPermissions'
+  GetPermissions = 'GetAllPermissions',
+  SessionValidate = 'SessionValidate',
+  SessionProlongation = 'SessionProlongation',
+
+// {
+//   SessionId,
+//     IsValid, // только для SessionValidate
+//     SessionExpireDate,
+//     TTL,
+// }
 }
 
 export enum EventTypes {
@@ -83,7 +92,7 @@ export class WebSocketService {
 
   public serverTime: string;
   public sessionTTL: number;
-  private TimeOut: any;
+  private SessionValidateInterval: any;
 
   private config: WebSocketSubjectConfig<any>;
   private messagesSub: SubscriptionLike;
@@ -409,11 +418,15 @@ export class WebSocketService {
   timeOfSession(type: string) {
     if (type !== MessageTypes.Pong && type !== MessageTypes.ReAuth && type !== MessageTypes.Logout && this.sessionTTL) {
       clearTimeout(this.app.sessionTimeOut);
-      clearTimeout(this.TimeOut);
+      clearTimeout(this.SessionValidateInterval);
       this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
-      this.TimeOut = setInterval(() => {
-        this.sessionTTL -= 1000;
-      }, 1000);
+      // this.SessionValidateInterval = setInterval(() => {
+      //   this.sessionValidate().then(result => {
+      //     if (!result.IsValid || new Date(result.SessionExpireDate) <= new Date()) {
+      //       this.logOut();
+      //     }
+      //   }).catch();
+      // }, 60000);
       this.app.sessionTimeOut = setTimeout(() => {
         clearTimeout(this.app.sessionTimeOut);
         const dialog = this.app.dialogue('TimeOut', 'schedule',
@@ -421,9 +434,7 @@ export class WebSocketService {
         dialog.afterClosed().subscribe(() => {
           clearInterval(dialog.componentInstance.TimeOutInterval);
           if (dialog.componentInstance.Submit) {
-            this.SendCommand('References.GateTypes.GetAll', {}).then(() => {
-              this.app.log('warn', 'Session Extended');
-            });
+            this.sessionProlongation();
           } else {
             this.app.log('warn', 'Time out session');
             this.logOut();
@@ -465,7 +476,46 @@ export class WebSocketService {
     this.sendMessage(GetPermissions, true);
   }
 
-  // endregion
+  sessionProlongation() {
+    const SessionProlongation = {} as Payload;
+    SessionProlongation.CorrelationId = 'SessionProlongation_' + ((Math.random() * (999)).toString());
+    SessionProlongation.TimeStamp = new Date().toJSON();
+    SessionProlongation.Type = MessageTypes.SessionProlongation;
+    SessionProlongation.Payload = {};
+    const sub = this.messages.subscribe(result => {
+      if (result.CorrelationId === SessionProlongation.CorrelationId) {
+        if (result.Type === MessageTypes.SessionProlongation) {
+          this.app.log('warn', 'Session Extended');
+          //                     SessionId,
+          //                     SessionExpireDate,
+          //                     TTL
+          sub.unsubscribe();
+        }
+      }
+    });
+    this.sendMessage(SessionProlongation, true);
+  }
+
+  sessionValidate(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      const SessionValidate = {} as Payload;
+      SessionValidate.CorrelationId = 'SessionValidate_' + ((Math.random() * (999)).toString());
+      SessionValidate.TimeStamp = new Date().toJSON();
+      SessionValidate.Type = MessageTypes.SessionValidate;
+      SessionValidate.Payload = {};
+      const sub = this.messages.subscribe(result => {
+        if (result.CorrelationId === SessionValidate.CorrelationId) {
+          if (result.Type === MessageTypes.SessionValidate) {
+            resolve(result.Payload);
+            sub.unsubscribe();
+          } else {
+            reject('Error');
+          }
+        }
+      });
+      this.sendMessage(SessionValidate, true, true);
+    });
+  }
 
   ping() {
     const PingMessage = {} as Payload;
@@ -531,6 +581,8 @@ export class WebSocketService {
       }
     });
   }
+
+  // endregion
 
   // region Events
   eventSubscribe(EventMask?: [string]) {
