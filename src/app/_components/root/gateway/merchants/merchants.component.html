@@ -571,6 +571,7 @@
                             <mat-icon matPrefix>search</mat-icon>
                             <input #searchSetting
                                    (keyup)="applyDataSourceFilter($event.target['value'], website['SettingSource'])"
+                                   [(ngModel)]="website['SettingSearchValue']"
                                    autocapitalize="off"
                                    autocomplete="searchSetting"
                                    matInput>
@@ -1002,6 +1003,7 @@
                     <input #searchSetting
                            (keyup)="applyDataSourceFilter($event.target['value'], merchant['TransactionSource'])"
                            autocapitalize="off"
+                           [(ngModel)]="merchant['TransactionsSearchValue']"
                            autocomplete="searchSetting"
                            matInput>
                     <button
