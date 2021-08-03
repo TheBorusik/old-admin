@@ -1257,7 +1257,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         if (dialog.componentInstance.Submit) {
           const website = dialog.componentInstance.Ticket.get('Website').value;
           const reason = dialog.componentInstance.Ticket.get('Reason').value;
-          const type = dialog.componentInstance.Ticket.get('Type').value['Name'];
+          const type = dialog.componentInstance.Ticket.get('Type').value ? dialog.componentInstance.Ticket.get('Type').value['Name'] : null;
           const additionalData = JSON.parse(dialog.componentInstance.AdditionalData);
           this.admin.createTicket(merchant.Id, website, reason, type, additionalData).then().catch();
         }
