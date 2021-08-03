@@ -79,6 +79,110 @@ export class SupportComponent implements OnInit, AfterViewInit {
           }
           break;
         }
+        case EventTypes.NewTicketAnswerEvent : {
+          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
+          if (this.DetailTicket && this.DetailTicket.Id === NewTicketMessage.TicketId) {
+            NewTicketMessage.SupportReaded = true;
+            this.DetailTicket.Messages.push(NewTicketMessage);
+            this.adminArea.readAllTicketMessages(this.DetailTicket.Id).then(() => {
+              this.DetailTicket.UnreadedCount = null;
+            });
+            setTimeout(() => {
+              const wrapper = document.getElementById('wrapper');
+              wrapper.scrollTop = wrapper.scrollHeight;
+            }, 1000);
+          } else {
+            this.Tickets.forEach(ticket => {
+              if (ticket.Id === NewTicketMessage.TicketId) {
+                ticket.UnreadedCount += 1;
+                this.viewUpdate();
+              }
+            });
+          }
+          break;
+        }
+        case EventTypes.NewTicketEvent : {
+          const NewTicket = event.Payload.Payload.Ticket as Ticket;
+          NewTicket.UnreadedCount = 0;
+          NewTicket.Created = new Date(NewTicket.Created).toLocaleString();
+          NewTicket.AdditionalData = NewTicket.AdditionalData ? JSON.stringify(NewTicket.AdditionalData, null, 2) : null;
+          this.Tickets.push(NewTicket);
+          this.Tickets.sort((a, b) => {
+            if (a.Id > b.Id) {
+              return -1;
+            } else {
+              return 1;
+            }
+          });
+          this.viewUpdate();
+          this.app.say('accent', 'Received a new appeal from the merchant ' + NewTicket.MercId, 10, 'bottom', 'right');
+          break;
+        }
+
+        case EventTypes.InProcessTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(item => {
+            if (item.Id === ticket.Id) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              Object.assign(item, ticket);
+              this.viewUpdate();
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' get to work ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.WaitTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(item => {
+            if (item.Id === ticket.Id) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              Object.assign(item, ticket);
+              this.viewUpdate();
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' set to wait ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.CompletedTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(item => {
+            if (item.Id === ticket.Id) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              Object.assign(item, ticket);
+              this.viewUpdate();
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' set completed ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.CanceledTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(item => {
+            if (item.Id === ticket.Id) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              Object.assign(item, ticket);
+              this.viewUpdate();
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' set canceled ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.DeleteTicketMessageEvent : {
+          // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+          break;
+        }
         default : {
           break;
         }
@@ -283,7 +387,6 @@ export class SupportComponent implements OnInit, AfterViewInit {
         this.dataSource.sort = this.completeTicketSort;
         this.completeTicketPaginator.pageIndex = this.pageIndex;
         this.dataSource.paginator = this.completeTicketPaginator;
-
         break;
       }
       default : {

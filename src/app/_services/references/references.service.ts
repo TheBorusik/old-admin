@@ -1,7 +1,8 @@
 import {Injectable} from '@angular/core';
 import {AdapterInfoService} from '../adapter-info/adapter-info.service';
 import {WebSocketService} from '../web-socket/web-socket.service';
-import {File} from '../admin-area/admin-area.service';
+import {AdminAreaService, File} from '../admin-area/admin-area.service';
+import {AppService} from '../app/app.service';
 
 export interface Type {
   Id: number,
@@ -76,6 +77,7 @@ enum Command {
   GetPaymentSystemType = 'References.PaymentSystemTypes.GetAll',
   GetRateProcessor = 'References.RateProcessorTypes.GetAll',
   GetCurrencies = 'References.CurrencyTypes.GetAvailable',
+  GetTicketTypes = 'References.TicketTypes.GetAll',
 }
 
 @Injectable({
@@ -89,7 +91,7 @@ export class ReferencesService {
   public OPERATION_TYPE_DATA: Type[] = [];
   public PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
 
-  constructor(private adapterInfo: AdapterInfoService, private ws: WebSocketService) {
+  constructor(private app: AppService, private adapterInfo: AdapterInfoService, private admin: AdminAreaService, private ws: WebSocketService) {
   }
 
   // Получить список типов комиссий
@@ -102,6 +104,51 @@ export class ReferencesService {
         reject(error);
       });
     });
+  }
+
+  addRate(FeeName: string) {
+    this.getGateType().then(gates => {
+      const dialog = this.app.dialogue('FeeRate', 'show_chart',
+        'Create Rate for ' + FeeName, null, null, {
+          edit: false,
+          width: '40%',
+          maxHeight: '600px',
+          Submit: 'Create'
+        });
+      dialog.afterOpened().subscribe(() => {
+        dialog.componentInstance.GateTypes = gates;
+      });
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const NewRate = {
+            FeeName: FeeName,
+            DateBegin: new Date().toJSON(),
+            Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
+            Context: {
+              Rate: Number(dialog.componentInstance.FeeRate.get('Rate').value),
+              FixRate: Number(dialog.componentInstance.FeeRate.get('FixRate').value),
+              FixSum: Number(dialog.componentInstance.FeeRate.get('FixSum').value),
+              MaxSum: Number(dialog.componentInstance.FeeRate.get('MaxSum').value),
+              MinSum: Number(dialog.componentInstance.FeeRate.get('MinSum').value)
+            },
+            Properties: {
+              // MercId: null,
+              Gate: dialog.componentInstance.FeeRate.get('GateType').value,
+              // Operation: '',
+              // PaymentSystem: '',
+              // Channel: '',
+              // Currency: ''
+            }
+          };
+          this.admin.createFeeRate(NewRate).then(() => {
+            // this.getRates(setting);
+          }).catch(reject => {
+            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+          });
+        }
+      });
+    });
+
   }
 
   // Получить список типов операций
@@ -179,6 +226,18 @@ export class ReferencesService {
   getCurrencies(): Promise<Currency[]> {
     return new Promise<Currency[]>((resolve, reject) => {
       this.ws.Command('GetCurrencies', Command.GetCurrencies,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список доступных типов тикетов
+  getTicketTypes(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.ws.Command('GetTicketTypes', Command.GetTicketTypes,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {

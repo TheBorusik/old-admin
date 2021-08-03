@@ -83,8 +83,9 @@ import {MatDividerModule} from '@angular/material/divider';
 import {AddSettingsDialogComponent} from './_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component';
 import {AddRatesDialogComponent} from './_components/root/gateway/merchants/add-rates-dialog/add-rates-dialog.component';
 import {MatStepperModule} from '@angular/material/stepper';
-import { LimitsComponent } from './_components/root/gateway/limits/limits.component';
-import { AddLimitDialogComponent } from './_components/root/gateway/limits/add-limit-dialog/add-limit-dialog.component';
+import {LimitsComponent} from './_components/root/gateway/limits/limits.component';
+import {AddLimitDialogComponent} from './_components/root/gateway/limits/add-limit-dialog/add-limit-dialog.component';
+import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 
 @NgModule({
   declarations: [
@@ -136,7 +137,8 @@ import { AddLimitDialogComponent } from './_components/root/gateway/limits/add-l
     AddSettingsDialogComponent,
     AddRatesDialogComponent,
     LimitsComponent,
-    AddLimitDialogComponent
+    AddLimitDialogComponent,
+    TransactionsComponent
   ],
   imports: [
     BrowserModule,

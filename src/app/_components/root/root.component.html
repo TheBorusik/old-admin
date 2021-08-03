@@ -65,7 +65,8 @@
     app.Permissions.includes(496) ||
     app.Permissions.includes(497) ||
     app.Permissions.includes(498) ||
-    app.Permissions.includes(499)" [class.active]="app.MenuActive === 'gateway'"
+    app.Permissions.includes(499) ||
+    app.Permissions.includes(534)" [class.active]="app.MenuActive === 'gateway'"
             color="accent"
             mat-flat-button>
       <mat-icon>perm_data_setting</mat-icon>
@@ -80,6 +81,14 @@
         <span *ngIf="app.MenuActiveItem === 'merchants'" class="marker"></span>
         <mat-icon>perm_contact_calendar</mat-icon>
         <span *ngIf="!app.collapsedMenu">Merchants</span>
+      </button>
+      <button (click)="navigation('/home/gateway/transactions', 'gateway', 'transactions')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(534)"
+              [class.active]="app.MenuActiveItem === 'transactions'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'transactions'" class="marker"></span>
+        <mat-icon>receipt_long</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Transactions</span>
       </button>
       <button (click)="navigation('/home/gateway/fraud', 'gateway', 'fraud')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(495)"
@@ -105,9 +114,8 @@
         <mat-icon>engineering</mat-icon>
         <span *ngIf="!app.collapsedMenu">Terminals</span>
       </button>
-      <!-- TODO add permission -->
       <button (click)="navigation('/home/gateway/limits', 'gateway', 'limits')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(497)"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(528)"
               [class.active]="app.MenuActiveItem === 'limits'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'limits'" class="marker"></span>
@@ -271,6 +279,18 @@
         <mat-icon>{{drawer.opened ? 'menu_open' : 'menu'}}</mat-icon>
       </button>
       <span class="delimiter"></span>
+      <button mat-button (click)="authAdapter.resetCache()">
+        <mat-icon>cached</mat-icon>
+        Auth cache
+      </button>
+      <button mat-button (click)="wfm.resetWfmCache()">
+        <mat-icon>cached</mat-icon>
+        WFM cache
+      </button>
+      <button mat-button (click)="wfm.resetWfmCommandCache()">
+        <mat-icon>cached</mat-icon>
+        WFM Command cache
+      </button>
       <div (click)="UserMenuTrigger = !UserMenuTrigger" (mouseenter)="UserMenuTrigger = true" class="user-icon">
         <img alt="arrow_down" src="assets/icons/user.svg" width="20">
         <div *ngIf="UserMenuTrigger" class="popover-menu">

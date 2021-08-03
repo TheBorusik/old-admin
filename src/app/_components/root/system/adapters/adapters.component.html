@@ -1,13 +1,13 @@
 <div class="route-component">
   <div class="component-action">
     <h1 class="component-title">System - Adapters</h1>
-    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Services...'"
-            mat-button
-            matTooltip="Auth Server Reset Cache"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>settings_backup_restore</mat-icon>
-      Reset Cache
-    </button>
+<!--    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Services...'"-->
+<!--            mat-button-->
+<!--            matTooltip="Auth Server Reset Cache"-->
+<!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+<!--      <mat-icon>settings_backup_restore</mat-icon>-->
+<!--      Reset Cache-->
+<!--    </button>-->
   </div>
   <mat-tab-group (selectedTabChange)="selectTab($event.tab.textLabel.toLowerCase())" animationDuration="500ms"
                  color="primary">

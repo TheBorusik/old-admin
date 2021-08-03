@@ -49,7 +49,7 @@ export interface ViewProcess {
   ResultCode: string,
   RegisterTimestamp: string,
   EndTimestamp: string,
-  Elapsed: string
+  Elapsed: number
 }
 
 export interface ProcessData {
@@ -1312,6 +1312,14 @@ export class WfmService {
     });
   }
 
+  resetWfmCommandCache(): void {
+    this.ws.Command('ResetWfmCommandCache', 'WFM.ResetCommandCache', {}).then().catch();
+  }
+
+  resetWfmCache(): void {
+    this.ws.Command('ResetWfmCache', 'WFM.ResetCache', {}).then().catch();
+  }
+
   // endregion
 
   // region WFM Viewer
@@ -1384,7 +1392,7 @@ export class WfmService {
                 }
                 if (item.RegisterTimestamp && item.EndTimestamp) {
                   let elapsed = new Date(item.EndTimestamp).getTime() - new Date(item.RegisterTimestamp).getTime();
-                  item.Elapsed = this.elapse(elapsed);
+                  item.Elapsed = (elapsed / 1000); // this.elapse(elapsed);
                 }
                 if (item.RegisterTimestamp) {
                   item.RegisterTimestamp = new Date(item.RegisterTimestamp).toLocaleString();
@@ -1498,7 +1506,7 @@ export class WfmService {
                 // console.log(NextStage);
                 if (!stage.Elapsed) {
                   let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
-                  stage.Elapsed = this.elapse(elapsed);
+                  stage.Elapsed = '~ ' + (elapsed / 1000); // this.elapse(elapsed);
                 }
                 if (NextStage !== stage.Index) {
                   stage['Older'] = true;
@@ -1597,6 +1605,7 @@ export class WfmService {
   elapse(elapsed): string {
     let d, h, m, s;
     s = Math.floor(elapsed / 1000);
+    console.log('s', s);
     m = Math.floor(s / 60);
     s = s % 60;
     h = Math.floor(m / 60);

@@ -37,19 +37,40 @@ enum Command {
   SettingsAddList = 'AdminArea.Settings.AddList',
   RatesAddList = 'AdminArea.Settings.Rates.AddList',
   GateAccessesGetAll = 'AdminArea.GateAccesses.GetAll',
+  AddGateAccesses = 'AdminArea.GateAccesses.Add',
   LimitsGetAll = 'AdminArea.Limits.GetAll',
   LimitsGet = 'AdminArea.Limits.Get',
   LimitsDelete = 'AdminArea.Limits.Delete',
   LimitsAdd = 'AdminArea.Limits.Add',
   LimitsChangeActivity = 'AdminArea.Limits.ChangeActivity',
+  OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
+  OrdersList = 'AdminArea.Orders.List',
+  ResendCallback = 'AdminArea.ResendCallback',
+
+  TicketsNew = 'AdminArea.Supports.Tickets.New',
+  TicketsSetInProcess = 'AdminArea.Supports.Tickets.SetInProcess',
+  TicketsSetWait = 'AdminArea.Supports.Tickets.SetWait',
+  TicketsSetCanceled = 'AdminArea.Supports.Tickets.SetCanceled',
+  TicketsSetCompleted = 'AdminArea.Supports.Tickets.SetCompleted',
   // endregion
 
-  // region FileAccessServer.RegisterUploadFile
+  // region FileAccessServer
   FileAccessServerRegister = 'FileAccessServer.RegisterUploadFile',
   // endregion
 
+  // region Rates
+  RatesAdd = 'Rates.Add',
+  RatesDelete = 'Rates.Delete',
+  RatesGetBySetting = 'Rates.GetBySetting',
+  UserRatesGetBySetting = 'UserRates.GetBySetting',
+  FeeRatesAdd = 'FeeRates.Add',
+  FeeRatesUpdate = 'FeeRates.Update',
+  FeeRatesDelete = 'FeeRates.Delete',
+  FeeRatesConfiguresByProperties = 'FeeRates.ConfiguresByProperties',
+  FeeRatesWorkingConfigures = 'FeeRates.WorkingConfigures',
+  // endregion
+
   // region Other
-  AddGateAccesses = 'AdminArea.GateAccesses.Add'
   // endregion
 
 
@@ -421,12 +442,6 @@ export class AdminAreaService {
 
   addLimit = (operation: any, limit: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.SendCommand(Command.LimitsAdd, {Operation: operation, Limit: limit})
-      .then(result => resolve(result))
-      .catch(error => reject(error))
-  );
-
-  changeActivityLimit = (id: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.LimitsChangeActivity, {Id: id})
       .then(result => resolve(result))
       .catch(error => reject(error))
   );

@@ -1735,7 +1735,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
               .detail-action {
                 @include FlexBox(row, flex-start, flex-start, wrap);
-                margin-top: 20px;
+                margin-top: 15px;
 
                 button {
                   flex: 1;
@@ -1777,7 +1777,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             .ticket-chat {
               @include FlexBox(column, flex-start, flex-start, nowrap);
               width: calc(100% + 32px);
-              height: 500px;
+              height: 560px;
               overflow: auto;
               margin: 0 -16px 16px -16px;
               background: rgba(0, 0, 0, 0.03);
@@ -2182,6 +2182,11 @@ body {
 
 input {
   user-select: auto;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  display: none;
 }
 
 textarea {

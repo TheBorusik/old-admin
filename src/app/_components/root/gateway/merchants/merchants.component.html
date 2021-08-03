@@ -1,13 +1,13 @@
 <div class="route-component">
   <div class="component-action">
     <h1 class="component-title">Payment Gateway - Merchants</h1>
-    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Merchants...'"
-            mat-button
-            matTooltip="Auth Server Reset Cache"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>settings_backup_restore</mat-icon>
-      Reset Cache
-    </button>
+    <!--    <button (click)="authAdapter.resetCache()" [disabled]="message === 'Getting Merchants...'"-->
+    <!--            mat-button-->
+    <!--            matTooltip="Auth Server Reset Cache"-->
+    <!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--      <mat-icon>settings_backup_restore</mat-icon>-->
+    <!--      Reset Cache-->
+    <!--    </button>-->
   </div>
   <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
     <mat-form-field appearance="fill" class="field" color="accent">
@@ -31,7 +31,7 @@
         <mat-option value="Email">Email</mat-option>
       </mat-select>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Merchants')"
+    <button (click)="app.exportAsExcelFile(dataSource.data, 'Merchants')"
             [disabled]="dataSource.data.length <= 0 || message === 'Getting Merchants...'"
             class="export-button"
             mat-button>
@@ -123,7 +123,7 @@
             Terminals
           </button>
           <button
-            (click)="$event.stopPropagation(); expandMerchant(this.expandedMerchant === merchant ? null : merchant);"
+            (click)="$event.stopPropagation(); expandMerchant(expandedMerchant === merchant ? null : merchant);"
             mat-icon-button>
             <mat-icon>{{merchant == expandedMerchant ? 'expand_less' : 'expand_more'}}</mat-icon>
           </button>
@@ -134,7 +134,7 @@
         <td *matCellDef="let merchant" [attr.colspan]="displayedColumns.length" mat-cell>
           <div [@detailExpand]="merchant === expandedMerchant ? 'expanded' : 'collapsed'"
                class="element-detail">
-            <mat-accordion *ngIf="merchant === expandedMerchant" class="accordion">
+            <mat-accordion *ngIf="merchant === expandedMerchant" class="accordion" multi>
               <!-- region tickets -->
               <mat-expansion-panel #tickets (afterCollapse)="expandedMerchant.expandedTicket = null;"
                                    [class.collapsed]="!tickets.expanded"
@@ -149,7 +149,8 @@
                   </mat-panel-title>
                   <mat-panel-description>
                     Appeals to support
-                    <button (click)="$event.stopPropagation();" color="accent" disabled mat-flat-button
+                    <button (click)="$event.stopPropagation(); createTicket(expandedMerchant)" color="accent"
+                            mat-flat-button
                             style="margin: 0 5px">
                       <mat-icon style="padding-right: 5px">mark_chat_unread</mat-icon>
                       New
@@ -236,7 +237,8 @@
                                   Read all
                                 </button>
                               </mat-card-header>
-                              <div class="ticket-chat" id="wrapper">
+                              <div class="ticket-chat" id="wrapper"
+                                   [style]="ticket['AdditionalData']? 'height: 600px': ''">
                                 <p (contextmenu)="onRightClick($event, message)"
                                    *ngFor="let message of ticket['Messages']"
                                    [class.from]="message['From'] === 'Support'"
@@ -286,7 +288,8 @@
                                 <span *ngIf="ticket['Messages'].length <= 0"
                                       style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
                               </div>
-                              <div class="ticket-chat-action">
+                              <div class="ticket-chat-action"
+                                   [style]="ticket['WorkId'] === 0 || ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''">
                                 <form name="form">
                                   <button (click)="fileInput.click()" color="primary" mat-icon-button>
                                     <mat-icon svgIcon="attach_file"></mat-icon>
@@ -316,14 +319,13 @@
                               </div>
                             </mat-card>
                             <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
-
                               <div class="detail-item">
-                                <span class="name"> Merchant ID </span>
-                                <span class="value"> {{ticket['MercId']}} </span>
+                                <span class="name"> Merchant </span>
+                                <span class="value"> {{ticket['MercId'] + ' - ' + ticket['MerchantName']}} </span>
                               </div>
                               <div class="detail-item">
-                                <span class="name"> Operator ID </span>
-                                <span class="value"> {{ticket['AuthId']}} </span>
+                                <span class="name"> Operator </span>
+                                <span class="value"> {{ticket['AuthId'] + ' - ' + ticket['OperatorName']}} </span>
                               </div>
                               <div class="detail-item">
                                 <span class="name"> Website </span>
@@ -342,10 +344,35 @@
                                 <span class="value"> {{ticket['Status']}} </span>
                               </div>
                               <div class="detail-item">
+                                <span class="name"> In work </span>
+                                <span
+                                  class="value"> {{ticket['WorkId'] ? ticket['WorkId'] + ' - ' + ticket['WorkName'] : '-'}} </span>
+                              </div>
+                              <div class="detail-item">
                                 <span class="name"> Last Update </span>
                                 <span class="value"> {{ticket['Updated']}} </span>
                               </div>
-                              <div class="detail-files">
+                              <div class="detail-action">
+<!--                                <button-->
+<!--                                  (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"-->
+<!--                                  *ngIf="ticket['AdditionalData']"-->
+<!--                                  color="primary"-->
+<!--                                  mat-stroked-button-->
+<!--                                  style="margin: 0 5px;">-->
+<!--                                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>-->
+<!--                                  Additional Data-->
+<!--                                </button>-->
+                                <button (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"
+                                        *ngIf="ticket['AdditionalData']"
+                                        class="border-button" mat-button style="height: 36px;">
+                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                  Additional Data
+                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                                </button>
+                              </div>
+                              <div class="detail-files"
+                                   style="border: 1px dashed #555555; padding: 5px; border-radius: 5px; margin: 10px;">
+                                <span style="color: #555555">Files</span>
                                 <div *ngFor="let file of ticket['Files']" class="fileLink">
                                   <button (click)="admin.getFile(file['FileLink'])" mat-icon-button>
                                     <mat-icon>save_alt</mat-icon>
@@ -353,26 +380,53 @@
                                   <span class="file-name">{{file['FileName']}}</span>
                                 </div>
                               </div>
-                              <div class="detail-action">
-                                <button (click)="$event.stopPropagation();" color="primary" disabled
-                                        mat-flat-button
-                                        style="margin: 0 5px; background: #3b943d!important;">
-                                  <mat-icon style="margin: 0 5px;">support</mat-icon>
-                                  Take over
-                                </button>
-                              </div>
-                              <div class="detail-action">
-                                <button (click)="$event.stopPropagation();" color="warn" disabled
-                                        mat-flat-button
+                              <div class="detail-action"
+                                   [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''">
+                                <button (click)="$event.stopPropagation(); setTicketCanceled(ticket)"
+                                        *ngIf="ticket['Status'] !== 'Canceled'"
+                                        [style]="ticket['Status'] === 'Wait' || ticket['Status'] === 'New'? 'visibility: hidden': ''"
+                                        color="warn"
+                                        mat-stroked-button
                                         style="margin: 0 5px;">
-                                  <mat-icon style="margin: 0 5px;">keyboard_return</mat-icon>
-                                  Drop
+                                  <mat-icon style="margin: 0 5px;">not_interested</mat-icon>
+                                  Canceled
                                 </button>
-                                <button (click)="$event.stopPropagation();" color="accent" disabled
+                                <button (click)="$event.stopPropagation(); setTicketCompleted(ticket)"
+                                        *ngIf="ticket['Status'] !== 'Completed'"
+                                        [style]="ticket['Status'] === 'Wait' || ticket['Status'] === 'New'? 'visibility: hidden': ''"
+                                        color="accent"
                                         mat-flat-button
                                         style="margin: 0 5px;">
                                   <mat-icon style="margin: 0 5px;">verified</mat-icon>
                                   Completed
+                                </button>
+                              </div>
+                              <div class="detail-action">
+                                <button (click)="$event.stopPropagation(); setTicketWait(ticket)"
+                                        *ngIf="ticket['Status'] !== 'Wait' && ticket['Status'] !== 'New'"
+                                        [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+                                        color="warn"
+                                        mat-stroked-button
+                                        style="margin: 0 5px; color: #ff5722!important;">
+                                  <mat-icon style="margin: 0 5px;">keyboard_return</mat-icon>
+                                  Set to wait
+                                </button>
+                                <button (click)="$event.stopPropagation(); setTicketInProcess(ticket)"
+                                        *ngIf="ticket['Status'] !== 'InProgress'"
+                                        [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+                                        color="accent"
+                                        mat-flat-button
+                                        style="margin: 0 5px;">
+                                  <mat-icon style="margin: 0 5px;">support</mat-icon>
+                                  Get to work
+                                </button>
+                                <button (click)="$event.stopPropagation(); setTicketInProcess(ticket)"
+                                        *ngIf="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'"
+                                        color="primary"
+                                        mat-button
+                                        style="margin: 0 5px;">
+                                  <mat-icon style="margin: 0 5px;">rotate_left</mat-icon>
+                                  Renew work
                                 </button>
                               </div>
                             </div>
@@ -405,9 +459,7 @@
                   <mat-panel-title>
                     <mat-icon
                       [style]="websites.expanded? 'transform: rotate(270deg)' : ''">{{websites.expanded ? 'reply' : 'api'}}</mat-icon>
-                    <span
-                      matBadge="{{merchant['WebsiteSource'].data.length <= 0 ? null : merchant['WebsiteSource'].data.length}}"
-                      matBadgeColor="accent" matBadgeOverlap="false" matBadgePosition="before" matBadgeSize="small">
+                    <span>
                       Websites
                     </span>
                   </mat-panel-title>
@@ -513,10 +565,29 @@
                     <td *matCellDef="let website" [attr.colspan]="settingColumns.length" mat-cell>
                       <div [@detailExpand]="website === expandedMerchant.expandedWebsite ? 'expanded' : 'collapsed'"
                            class="element-detail">
+                        <div class="tab-action" style="width: 100%">
+                          <mat-form-field appearance="fill" class="field" color="accent">
+                            <mat-label>Search Setting</mat-label>
+                            <mat-icon matPrefix>search</mat-icon>
+                            <input #searchSetting
+                                   (keyup)="applyDataSourceFilter($event.target['value'], website['SettingSource'])"
+                                   [(ngModel)]="website['SettingSearchValue']"
+                                   autocapitalize="off"
+                                   autocomplete="searchSetting"
+                                   matInput>
+                            <button
+                              (click)="searchSetting.value = ''; applyDataSourceFilter(null, website['SettingSource'])"
+                              *ngIf="searchSetting.value" aria-label="Clear"
+                              mat-icon-button
+                              matSuffix>
+                              <mat-icon>close</mat-icon>
+                            </button>
+                          </mat-form-field>
+                        </div>
                         <table
                           *ngIf="website === expandedMerchant.expandedWebsite && website['SettingSource'].data.length > 0"
                           [dataSource]="website['SettingSource']"
-                          mat-table multiTemplateDataRows style="border-top: 1px solid">
+                          mat-table multiTemplateDataRows>
                           <!-- Id Column -->
                           <ng-container matColumnDef="Id">
                             <th *matHeaderCellDef mat-header-cell> ID</th>
@@ -558,7 +629,32 @@
                           </ng-container>
                           <!-- Action Column -->
                           <ng-container matColumnDef="Action">
-                            <th *matHeaderCellDef mat-header-cell></th>
+                            <th *matHeaderCellDef mat-header-cell style="display: flex">
+                              <span class="delimiter"></span>
+                              <span
+                                style="display: flex; align-items: center; margin: 5px">All Count: {{website['SettingSource']['data'].length}}</span>
+                              <span
+                                style="display: flex; align-items: center; margin: 5px">Filtered Count: {{website['SettingSource']['filteredData'].length}}</span>
+                              <button (click)="$event.stopPropagation();
+                              settingMassChangeActivity(website['SettingSource']['filteredData'], true)"
+                                      style="margin: 10px;"
+                                      color="primary"
+                                      mat-stroked-button>
+                                <mat-icon>flash_off</mat-icon>
+                                {{website['SettingSource']['filteredData'].length !==
+                              website['SettingSource']['data'].length ?
+                                website['SettingSource']['filteredData'].length : 'All'}} Off
+                              </button>
+                              <button (click)="$event.stopPropagation();
+                              settingMassChangeActivity(website['SettingSource']['filteredData'], false)"
+                                      style="margin: 10px; color: #ff5722!important;"
+                                      mat-stroked-button>
+                                <mat-icon>flash_on</mat-icon>
+                                {{website['SettingSource']['filteredData'].length !==
+                              website['SettingSource']['data'].length ?
+                                website['SettingSource']['filteredData'].length : 'All'}} On
+                              </button>
+                            </th>
                             <td *matCellDef="let setting" mat-cell>
                               Updated: {{setting['Updated']}}
                               <button (click)="$event.stopPropagation(); updateSetting(merchant, setting)"
@@ -714,9 +810,7 @@
                   <mat-panel-title>
                     <mat-icon
                       [style]="operators.expanded? 'transform: rotate(270deg)' : ''">{{operators.expanded ? 'reply' : 'support_agent'}}</mat-icon>
-                    <span
-                      matBadge="{{merchant['OperatorSource'].data.length <= 0 ? null : merchant['OperatorSource'].data.length}}"
-                      matBadgeColor="accent" matBadgeOverlap="false" matBadgePosition="before" matBadgeSize="small">
+                    <span>
                       Operators
                     </span>
                   </mat-panel-title>
@@ -814,13 +908,369 @@
                 <h3 *ngIf="operators.expanded && merchant['OperatorSource'].data.length <= 0">No Operators</h3>
               </mat-expansion-panel>
               <!-- endregion -->
+              <!-- region transactions-->
+              <mat-expansion-panel #transactions [class.collapsed]="!transactions.expanded" [expanded]="false">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <mat-icon
+                      [style]="transactions.expanded? 'transform: rotate(270deg)' : ''">{{transactions.expanded ? 'reply' : 'receipt_long'}}</mat-icon>
+                    <span>
+                      Transactions
+                    </span>
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    All Orders
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+                <form *ngIf="transactions.expanded" [formGroup]="TransactionsFilter">
+                  <mat-form-field appearance="standard" class="field" color="accent">
+                    <mat-label>Date</mat-label>
+                    <mat-date-range-input
+                      [comparisonEnd]="TransactionsDate.value.end"
+                      [comparisonStart]="TransactionsDate.value.start"
+                      [formGroup]="TransactionsDate"
+                      [rangePicker]="transactionsPicker">
+                      <input formControlName="start" matStartDate placeholder="Start date">
+                      <input formControlName="end" matEndDate placeholder="End date">
+                    </mat-date-range-input>
+                    <mat-datepicker-toggle [for]="transactionsPicker" matSuffix></mat-datepicker-toggle>
+                    <mat-date-range-picker #transactionsPicker></mat-date-range-picker>
+                  </mat-form-field>
+                  <mat-form-field appearance="standard" class="field" color="accent">
+                    <mat-label>Type</mat-label>
+                    <mat-select formControlName="Type">
+                      <mat-option value="Acquiring">Acquiring</mat-option>
+                      <mat-option value="Payout">Payout</mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="TransactionsFilter.get('Type').hasError('required')">
+                      Field is <strong>required</strong>
+                    </mat-error>
+                    <mat-error *ngIf="TransactionsFilter.get('Type').hasError('invalid')">
+                      {{TransactionsFilter.get('Type').errors['invalid']}}
+                    </mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="standard" class="field" color="accent">
+                    <mat-label>State</mat-label>
+                    <mat-select formControlName="State">
+                      <mat-option value="InProcess">In Process</mat-option>
+                      <mat-option value="Complete">Complete</mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="TransactionsFilter.get('State').hasError('required')">
+                      Field is <strong>required</strong>
+                    </mat-error>
+                    <mat-error *ngIf="TransactionsFilter.get('State').hasError('invalid')">
+                      {{TransactionsFilter.get('State').errors['invalid']}}
+                    </mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="standard" class="field" color="accent">
+                    <mat-label>Count</mat-label>
+                    <input autocapitalize="off"
+                           formControlName="Count"
+                           type="number"
+                           matInput>
+                    <mat-error *ngIf="TransactionsFilter.get('Count').hasError('required')">
+                      Field is <strong>required</strong>
+                    </mat-error>
+                    <mat-error *ngIf="TransactionsFilter.get('Count').hasError('invalid')">
+                      {{TransactionsFilter.get('Count').errors['invalid']}}
+                    </mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="standard" class="field" color="accent">
+                    <mat-label>Website</mat-label>
+                    <mat-select formControlName="Website">
+                      <mat-option value="All">All</mat-option>
+                      <mat-option *ngFor="let website of expandedMerchant.WebsiteSource.data"
+                                  [value]="website.AuthId">{{website.Name}}</mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="TransactionsFilter.get('Website').hasError('required')">
+                      Field is <strong>required</strong>
+                    </mat-error>
+                    <mat-error *ngIf="TransactionsFilter.get('Website').hasError('invalid')">
+                      {{TransactionsFilter.get('Website').errors['invalid']}}
+                    </mat-error>
+                  </mat-form-field>
+                  <button [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid"
+                          (click)="getTransactions(expandedMerchant)" mat-flat-button color="accent"
+                          style="margin: 0 5px">
+                    <mat-icon style="padding-right: 5px">get_app</mat-icon>
+                    Get
+                  </button>
+                </form>
+                <div *ngIf="transactions.expanded" class="tab-action" style="width: 100%">
+                  <mat-form-field appearance="fill" class="field" color="accent">
+                    <mat-label>Search Transaction</mat-label>
+                    <mat-icon matPrefix>search</mat-icon>
+                    <input #searchSetting
+                           (keyup)="applyDataSourceFilter($event.target['value'], merchant['TransactionSource'])"
+                           autocapitalize="off"
+                           [(ngModel)]="merchant['TransactionsSearchValue']"
+                           autocomplete="searchSetting"
+                           matInput>
+                    <button
+                      (click)="searchSetting.value = ''; applyDataSourceFilter(null, merchant['TransactionSource'])"
+                      *ngIf="searchSetting.value" aria-label="Clear"
+                      mat-icon-button
+                      matSuffix>
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </mat-form-field>
+                </div>
+                <table *ngIf="transactions.expanded"
+                       [dataSource]="merchant['TransactionSource']" mat-table multiTemplateDataRows>
+                  <!-- DateTime Column -->
+                  <ng-container matColumnDef="DateTime">
+                    <th *matHeaderCellDef mat-header-cell>Creation Date</th>
+                    <td *matCellDef="let transaction">
+                      <div style="display: flex; margin-left: 10px; user-select: text">
+                        <mat-icon
+                          [style]="transaction === expandedMerchant.expandedTransaction? 'transform: rotate(270deg)' : ''"
+                          style="margin-right: 10px">
+                          {{transaction === expandedMerchant.expandedTransaction ? 'reply' : 'receipt_long'}}
+                        </mat-icon>
+                        <span>
+                        {{transaction['DateTime'] ? transaction['DateTime'] : '-'}}
+                        </span>
+                      </div>
+                    </td>
+                  </ng-container>
+                  <!-- OrderId Column -->
+                  <ng-container matColumnDef="TransactionId">
+                    <th *matHeaderCellDef mat-header-cell>Transaction ID</th>
+                    <td
+                      *matCellDef="let transaction">{{transaction['TransactionId'] ? transaction['TransactionId'] : '-'}}</td>
+                  </ng-container>
+                  <!-- ExtId Column -->
+                  <ng-container matColumnDef="ExtId">
+                    <th *matHeaderCellDef mat-header-cell>Order ID</th>
+                    <td *matCellDef="let transaction">{{transaction['ExtId'] ? transaction['ExtId'] : '-'}}</td>
+                  </ng-container>
+                  <!-- Website Column -->
+                  <ng-container matColumnDef="Website">
+                    <th *matHeaderCellDef mat-header-cell>Website</th>
+                    <td *matCellDef="let transaction">{{transaction['Website'] ? transaction['Website'] : '-'}}</td>
+                  </ng-container>
+                  <!-- TransactionMethod Column -->
+                  <ng-container matColumnDef="TransactionMethod">
+                    <th *matHeaderCellDef mat-header-cell>Type</th>
+                    <td
+                      *matCellDef="let transaction">{{transaction['TransactionMethod'] ? transaction['TransactionMethod'] : '-'}}</td>
+                  </ng-container>
+                  <!-- State Column -->
+                  <ng-container matColumnDef="State">
+                    <th *matHeaderCellDef mat-header-cell>Status</th>
+                    <td *matCellDef="let transaction">{{transaction['State'] ? transaction['State'] : '-'}}</td>
+                  </ng-container>
+                  <!-- Method Column -->
+                  <ng-container matColumnDef="PaymentSystem">
+                    <th *matHeaderCellDef mat-header-cell>Payment System</th>
+                    <td
+                      *matCellDef="let transaction">{{transaction['PaymentSystem'] ? transaction['PaymentSystem'] : '-'}}</td>
+                  </ng-container>
+                  <!-- CardNumber Column -->
+                  <ng-container matColumnDef="CardNumber">
+                    <th *matHeaderCellDef mat-header-cell>Card Number</th>
+                    <td
+                      *matCellDef="let transaction">{{transaction['CardNumber'] ? transaction['CardNumber'] : '-'}}</td>
+                  </ng-container>
+                  <!-- Amount Column -->
+                  <ng-container matColumnDef="Amount">
+                    <th *matHeaderCellDef mat-header-cell>Amount</th>
+                    <td *matCellDef="let transaction">{{transaction['Amount'] ? transaction['Amount'] : '-'}}</td>
+                  </ng-container>
+                  <!-- Currency Column -->
+                  <ng-container matColumnDef="Currency">
+                    <th *matHeaderCellDef mat-header-cell>Currency</th>
+                    <td *matCellDef="let transaction">{{transaction['Currency'] ? transaction['Currency'] : '-'}}</td>
+                  </ng-container>
+                  <!-- 3DS Column -->
+                  <ng-container matColumnDef="Eci">
+                    <th *matHeaderCellDef mat-header-cell>3DS</th>
+                    <td *matCellDef="let transaction">{{transaction['Eci'] ? transaction['Eci'] : '-'}}</td>
+                  </ng-container>
+                  <!-- Action Column -->
+                  <ng-container matColumnDef="Action">
+                    <th *matHeaderCellDef mat-header-cell></th>
+                    <td *matCellDef="let transaction">
+                      <button
+                        (click)="$event.stopPropagation(); expandTransaction(expandedMerchant.expandedTransaction === transaction? null : transaction)"
+                        mat-icon-button>
+                        <mat-icon>{{transaction === expandedMerchant.expandedTransaction ? 'expand_less' : 'expand_more'}}</mat-icon>
+                      </button>
+                    </td>
+                  </ng-container>
+
+                  <!-- Expanded Content Column -->
+                  <ng-container matColumnDef="expandedDetail">
+                    <td *matCellDef="let transaction" [attr.colspan]="transactionColumns.length" mat-cell>
+                      <div
+                        [@detailExpand]="transaction === expandedMerchant.expandedTransaction ? 'expanded' : 'collapsed'"
+                        class="element-detail">
+                        <div *ngIf="expandedMerchant.expandedTransaction === transaction"
+                             style="width: 100%;">
+                          <div class="detail-container">
+                            <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+                              <div class="detail-item">
+                                <span class="name"> Merchant ID </span>
+                                <span
+                                  class="value"> {{transaction['MerchantId'] ? transaction['MerchantId'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Transaction ID </span>
+                                <span
+                                  class="value"> {{transaction['TransactionId'] ? transaction['TransactionId'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Toolzo ID </span>
+                                <span
+                                  class="value"> {{transaction['ToolzoId'] ? transaction['ToolzoId'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Status Description </span>
+                                <span
+                                  class="value"> {{transaction['StatusDescription'] ? transaction['StatusDescription'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Status Update </span>
+                                <span
+                                  class="value"> {{transaction['UpdateDateTime'] ? transaction['UpdateDateTime'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Provider </span>
+                                <span
+                                  class="value"> {{transaction['Provider'] ? transaction['Provider'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Terminal </span>
+                                <span
+                                  class="value"> {{transaction['Terminal'] ? transaction['Terminal'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Description </span>
+                                <span
+                                  class="value"> {{transaction['Description'] ? transaction['Description'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Card Holder </span>
+                                <span
+                                  class="value"> {{transaction['CardHolder'] ? transaction['CardHolder'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Card Holder’s Email </span>
+                                <span
+                                  class="value"> {{transaction['CardHolderEmail'] ? transaction['CardHolderEmail'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Card Holder’s Phone Number </span>
+                                <span
+                                  class="value"> {{transaction['CardHolderPhone'] ? transaction['CardHolderPhone'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Country </span>
+                                <span class="value"> {{transaction['Country'] ? transaction['Country'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Bank </span>
+                                <span
+                                  class="value"> {{transaction['CardIssuingBank'] ? transaction['CardIssuingBank'] : '-' }} </span>
+                              </div>
+                              <div class="detail-action">
+                              </div>
+                            </div>
+                            <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+                              <div class="detail-item">
+                                <span class="name">  Fix Fee </span>
+                                <span class="value"> {{transaction['FixFee'] ? transaction['FixFee'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> % Fee </span>
+                                <span
+                                  class="value"> {{transaction['PercentFee'] ? transaction['PercentFee'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Fee Total </span>
+                                <span
+                                  class="value"> {{transaction['TotalFee'] ? transaction['TotalFee'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Fee Currency </span>
+                                <span
+                                  class="value"> {{transaction['FeeCurrency'] ? transaction['FeeCurrency'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Rolling Reserve </span>
+                                <span
+                                  class="value"> {{transaction['RollingReserve'] ? transaction['RollingReserve'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Rolling Reserve Currency </span>
+                                <span
+                                  class="value"> {{transaction['RollingCurrency'] ? transaction['RollingCurrency'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Payment Method </span>
+                                <span
+                                  class="value"> {{transaction['PaymentMethod'] ? transaction['PaymentMethod'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> Payment Channel </span>
+                                <span class="value"> {{transaction['Channel'] ? transaction['Channel'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> IP address </span>
+                                <span
+                                  class="value"> {{transaction['IpAddress'] ? transaction['IpAddress'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> ARN </span>
+                                <span class="value"> {{transaction['Arn'] ? transaction['Arn'] : '-' }} </span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="name"> RRN </span>
+                                <span class="value"> {{transaction['Rrn'] ? transaction['Rrn'] : '-' }} </span>
+                              </div>
+                              <div class="detail-action">
+                                <button
+                                  (click)="admin.resendCallback(transaction['ToolzoId'], transaction['MerchantId'])"
+                                  mat-stroked-button style="color: #ff5722!important;">
+                                  <mat-icon class="icon">settings_backup_restore</mat-icon>
+                                  Resend Callback
+                                </button>
+                              </div>
+                              <div class="detail-action">
+                                <button (click)="app.showContext(transaction['AdditionalInfo'], 'AdditionalInfo')"
+                                        class="border-button" mat-button style="height: 36px;">
+                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                  Additional Info
+                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <tr *matHeaderRowDef="transactionColumns" mat-header-row></tr>
+                  <tr
+                    (click)="expandTransaction(expandedMerchant.expandedTransaction === transaction ? null : transaction)"
+                    *matRowDef="let transaction; columns: transactionColumns;"
+                    [class.expand-element]="transaction === expandedMerchant.expandedTransaction"
+                    class="element"
+                    mat-row></tr>
+                  <tr *matRowDef="let transaction; columns: ['expandedDetail']"
+                      [class.expand-element]="transaction === expandedMerchant.expandedTransaction"
+                      class="detail-row" mat-row style="height: 0"></tr>
+                </table>
+              </mat-expansion-panel>
+              <!-- endregion -->
             </mat-accordion>
           </div>
         </td>
       </ng-container>
 
       <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-      <tr (click)="expandMerchant(this.expandedMerchant === merchant ? null : merchant);"
+      <tr (click)="expandMerchant(expandedMerchant === merchant ? null : merchant);"
           *matRowDef="let merchant; columns: displayedColumns;"
           [class.expand-element]="merchant === expandedMerchant"
           [style]="!merchant['Enabled']? 'opacity: 0.5':'opacity: 1'"

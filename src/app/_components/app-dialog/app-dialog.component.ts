@@ -2,12 +2,21 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Currency, GateType} from '../../_services/references/references.service';
+import {Currency, GateType, Type} from '../../_services/references/references.service';
 import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {Account, AdminAreaService, Chargeback, Fraud, GateAccess, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {
+  Account,
+  AdminAreaService,
+  Auth,
+  Chargeback,
+  Fraud,
+  GateAccess,
+  Merchant,
+  Terminal
+} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
@@ -43,6 +52,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   message?: string;
   additional?: any;
 
+  TimeOut: number;
+  TimeOutInterval: any;
+
   file: SafeResourceUrl;
   files: any;
   tfa: boolean;
@@ -58,6 +70,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Account: FormGroup;
   Settings: FormGroup;
   Rate: FormGroup;
+  FeeRate: FormGroup;
   GateType: FormGroup;
   User: FormGroup;
   Operator: FormGroup;
@@ -68,6 +81,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AdapterType: FormGroup;
   AdapterConfiguration: FormGroup;
   Section: FormGroup;
+  Ticket: FormGroup;
   GateTypes: GateType[] = [];
   Currencies: Currency[] = [];
   References: ReferenceModel[] = [];
@@ -94,6 +108,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   FeeTypes: string[] = [];
   Gate: string[];
   Currency: string[];
+  TicketTypes: Type[];
 
   AllRoles: Role[] = [];
   AvailableRoles: Role[] = [];
@@ -109,8 +124,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AvailableTerminals: Terminal[] = [];
   TerminalsAccess: Terminal[] = [];
   Frauds: Fraud[] = [];
+  Websites: Auth[] = [];
   NewGateAccess: string;
-  w;
 
   monacoOption = {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -167,6 +182,17 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           InputOne: ['', Validators.required],
           InputTow: [''],
         });
+        break;
+      }
+      case 'TimeOut': {
+        this.TimeOut = 59;
+        this.TimeOutInterval = setInterval(() => {
+          this.TimeOut -= 1;
+          if (this.TimeOut <= 0) {
+            clearInterval(this.TimeOutInterval);
+            this.app.dialog.getDialogById('TimeOut-dialog').close();
+          }
+        }, 1000);
         break;
       }
       case 'ExportProcesses': {
@@ -302,6 +328,17 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
         break;
       }
+      case 'FeeRate': {
+        this.FeeRate = this.formBuilder.group({
+          GateType: ['', Validators.required],
+          Rate: ['', Validators.required],
+          FixRate: [''],
+          FixSum: [''],
+          MaxSum: [''],
+          MinSum: ['']
+        });
+        break;
+      }
       case 'Gate': {
         this.GateType = this.formBuilder.group({
           FullName: ['', Validators.required],
@@ -370,6 +407,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Name: ['', Validators.required],
           DisplayName: [''],
           Inherited: ['']
+        });
+        break;
+      }
+      case 'Ticket': {
+        this.Ticket = this.formBuilder.group({
+          MercId: ['', Validators.required],
+          Website: ['', Validators.required],
+          Reason: ['', Validators.required],
+          Type: [null],
         });
         break;
       }
@@ -570,6 +616,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
+      case 'FeeRate': {
+        if (!this.FeeRate.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
       case 'Gate': {
         if (!this.GateType.invalid) {
           this.Submit = true;
@@ -586,13 +639,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'User': {
         if (!this.User.invalid) {
-          this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
-            this.User.get('PublicKey').setErrors(null);
+          if (!this.additional['edit']) {
+            this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
+              this.User.get('PublicKey').setErrors(null);
+              this.Submit = true;
+              this.dialog.getDialogById(this.type + '-dialog').close();
+            }).catch(error => {
+              this.User.get('PublicKey').setErrors({'invalid': error});
+            });
+          } else {
             this.Submit = true;
             this.dialog.getDialogById(this.type + '-dialog').close();
-          }).catch(error => {
-            this.User.get('PublicKey').setErrors({'invalid': error});
-          });
+          }
         }
         break;
       }
@@ -653,6 +711,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Section': {
         if (!this.Section.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Ticket': {
+        if (!this.Ticket.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
@@ -1180,7 +1245,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       increment = 1;
     }
     this.NewRelease = {
-      ReleaseName: 'v.' + increment,
+      ReleaseName: 'v.' + increment.toFixed(0),
       ProcessNames: this.additional['Names']
     } as ReleaseInfo;
     // this.Releases.push(NewRelease);
