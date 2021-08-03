@@ -71,8 +71,8 @@ enum Command {
   // endregion
 
   // region Other
-  // endregion
 
+  // endregion
 
 }
 
@@ -103,10 +103,12 @@ export interface Merchant {
   TicketSource?: MatTableDataSource<Ticket>;
   WebsiteSource?: MatTableDataSource<Auth>;
   OperatorSource?: MatTableDataSource<Operator>;
+  TransactionSource?: MatTableDataSource<Transaction>;
 
   expandedWebsite?: Auth;
   expandedSetting?: AuthSetting;
   expandedTicket?: Ticket;
+  expandedTransaction?: Transaction;
 }
 
 export interface Auth {
@@ -297,16 +299,22 @@ export interface Chargeback {
 }
 
 export interface Ticket {
-  AuthId: number;
-  Created: string;
   Id: number;
+  AuthId: number;
+  OperatorName: string;
   MercId: number;
+  MerchantName: string;
+  Website: string;
+  WorkId: string;
+  WorkName: string;
+  Type: string;
   Reason: string;
   Status: string;
   Description: string;
+  Created: string;
   Updated: string;
-  Website: string;
   UnreadedCount: number;
+  AdditionalData: any;
   Messages?: TicketMessage[];
   Files?: File[];
 }
@@ -331,6 +339,54 @@ export interface File {
   Description: string;
   FileLink?: string;
   DateTime?: string;
+}
+
+export interface Transaction {
+  AdditionalInfo: any;
+
+  DateTime: string;
+  ExecDateTime: string;
+  TransactionId: string;
+  ExtId: string;
+  Website: string;
+  TransactionMethod: string;
+  State: string;
+  PaymentSystem: string;
+  CardNumber: string;
+  Amount: any;
+  Currency: string;
+  Eci: string;
+
+  MerchantId: number;
+  ToolzoId: number;
+  StatusDescription: string;
+  UpdateDateTime: string;
+  Provider: string;
+  Terminal: string;
+  Description: string;
+  CardHolder: string;
+  CardHolderEmail: string;
+  CardHolderPhone: string;
+  Country: string;
+  CardIssuingBank: string;
+  FixFee: any;
+  PercentFee: any;
+  TotalFee: any;
+  TotalFeeRate: {
+    FixRate: number,
+    FixSum: number,
+    MaxSum: number,
+    MinSum: number,
+    Rate: number,
+  };
+  FeeCurrency: string;
+  RollingReserve: any;
+  RollingCurrency: string;
+  PaymentMethod: string;
+  Channel: string;
+  IpAddress: string;
+  Arn: string;
+  Rrn: string;
 }
 
 @Injectable({
@@ -446,6 +502,14 @@ export class AdminAreaService {
       .catch(error => reject(error))
   );
 
+
+  changeActivityLimit = (id: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.SendCommand(Command.LimitsChangeActivity, {Id: id})
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+
   getAllLimits = (): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.SendCommand(Command.LimitsGetAll, {})
       .then(result => resolve(result))
@@ -493,6 +557,37 @@ export class AdminAreaService {
   }
 
   // endregion
+
+  // region Transactions
+
+  // Получить список активных операций
+  getOrdersActivities(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, OrderId?: number, Filter?): Promise<Transaction[]> {
+    return new Promise<Transaction[]>((resolve, reject) => {
+      this.ws.Command('OrdersCurrentActivities', Command.OrdersCurrentActivities,
+        {MercId, DateFrom, DateTo, Type, Count, OrderId, Filter})
+        .then(result => resolve(result.Orders))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить список завершенных операций
+  getOrderList(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, OrderId?: number, Filter?): Promise<Transaction[]> {
+    return new Promise<Transaction[]>((resolve, reject) => {
+      this.ws.Command('OrdersList', Command.OrdersList,
+        {MercId, DateFrom, DateTo, Type, Count, OrderId, Filter})
+        .then(result => resolve(result.Orders))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
+
+  // Повторить отправку вебхука
+  resendCallback(OrderId: number, MercId: number) {
+    this.ws.Command('ResendCallback', Command.ResendCallback, {OrderId, MercId}).then(() =>{
+      this.app.say('accent', 'Callback by operation ' + OrderId + ' Resend', 10);
+    }).catch();
+  }
 
   // TODO: Next refactor >>>
 
@@ -671,55 +766,70 @@ export class AdminAreaService {
 
   // region Rates
 
-  // Получить список комиссий
+  // Id	Method	ProcessName	Comment
+  // 231	FeeRates.Update	Configuration\FeeRates\Update
+  // 233	FeeRates.ConfiguresByProperties	Configuration\FeeRates\ConfiguresByProperties	Все настроенные комиссии по имени + реквизитам
+
+  // Получить список индивидуальных комиссий
   getRates(SettingId: number): Promise<Rate[]> {
-    const GetRates = new Request();
-    GetRates.CorrelationId = 'GetRates_' + ((Math.random() * (999)).toString());
-    GetRates.Payload.Type = 'Rates.GetBySetting';
-    GetRates.Payload.Payload = {SettingId};
-    this.ws.sendMessage(GetRates, true);
     return new Promise<Rate[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetRates.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Rates);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('RatesGetBySetting', Command.RatesGetBySetting, {SettingId})
+        .then(result => resolve(result.Rates))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить список всех комиссий
+  getAllRates(UserSettingId: number): Promise<Rate[]> {
+    return new Promise<Rate[]>((resolve, reject) => {
+      this.ws.Command('UserRatesGetBySetting', Command.UserRatesGetBySetting, {UserSettingId})
+        .then(result => resolve(result.Rates))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить список всех комиссий
+  getRateWorkingConfigures(FeeName: string): Promise<Rate[]> {
+    return new Promise<Rate[]>((resolve, reject) => {
+      this.ws.Command('FeeRatesWorkingConfigures', Command.FeeRatesWorkingConfigures, {FeeName})
+        .then(result => resolve(result.Rates))
+        .catch(error => reject(error));
     });
   }
 
   // Создать новую комиссию
   createRate(Rate): Promise<Rate> {
-    const AddRates = new Request();
-    AddRates.CorrelationId = 'AddRates_' + ((Math.random() * (999)).toString());
-    AddRates.Payload.Type = 'Rates.Add';
-    AddRates.Payload.Payload = Rate;
-    this.ws.sendMessage(AddRates, true);
     return new Promise<Rate>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddRates.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Rate);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('RatesAdd', Command.RatesAdd, Rate)
+        .then(result => resolve(result.Rate))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Создать новую общую комиссию
+  createFeeRate(Rate): Promise<Rate> {
+    return new Promise<Rate>((resolve, reject) => {
+      this.ws.Command('FeeRatesAdd', Command.FeeRatesAdd, Rate)
+        .then(result => resolve(result.Model))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Удалить комиссию
+  deleteRate(RateId): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('RatesDelete', Command.RatesDelete, {RateId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Удалить общую комиссию
+  deleteFeeRates(RateId): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('FeeRatesDelete', Command.FeeRatesDelete, {RateId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error));
     });
   }
 
@@ -728,32 +838,6 @@ export class AdminAreaService {
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
-
-  // Удалить новую комиссию
-  deleteRate(RateId): Promise<string> {
-    const DeleteRate = new Request();
-    DeleteRate.CorrelationId = 'DeleteRate_' + ((Math.random() * (999)).toString());
-    DeleteRate.Payload.Type = 'Rates.Delete';
-    DeleteRate.Payload.Payload = {RateId};
-    this.ws.sendMessage(DeleteRate, true);
-    return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === DeleteRate.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(ResultCode);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
 
   // endregion
 
@@ -1761,6 +1845,7 @@ export class AdminAreaService {
         result.Tickets.forEach(item => {
           item.Created = new Date(item.Created).toLocaleString();
           item.Updated = item.Updated ? new Date(item.Updated).toLocaleString() : null;
+          item.AdditionalData = item.AdditionalData ? JSON.stringify(item.AdditionalData, null, 2) : null;
         });
         resolve(result.Tickets);
       }).catch(error => {
@@ -1809,11 +1894,14 @@ export class AdminAreaService {
   }
 
   // Создать новый текет
-  createTicket(Website, Reason): Promise<Ticket> {
+  createTicket(MercId: number, Website: string, Reason: string, Type?: string, AdditionalData?: object): Promise<Ticket> {
     return new Promise<Ticket>((resolve, reject) => {
       this.ws.Command('CreateTicket', 'AdminArea.Supports.Tickets.New', {
+        MercId,
         Website,
-        Reason
+        Reason,
+        Type,
+        AdditionalData
       }).then(result => {
         resolve(result.Ticket);
       }).catch(error => {
@@ -1854,6 +1942,51 @@ export class AdminAreaService {
         Files
       })
         .then(result => resolve(result.TicketMessage))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Создать новый тикет
+  ticketNew(ticket): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsNew', Command.TicketsNew, ticket)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Взять тикет в работу
+  ticketSetInProcess(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsSetInProcess', Command.TicketsSetInProcess, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Вернуть тикет в бэклог
+  ticketSetWait(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsSetWait', Command.TicketsSetWait, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Завершить тикет
+  ticketSetCompleted(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsSetCompleted', Command.TicketsSetCompleted, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Отменить тикет
+  ticketSetCanceled(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('TicketsSetCanceled', Command.TicketsSetCanceled, {TicketId})
+        .then(result => resolve(result.Ticket))
         .catch(error => reject(error));
     });
   }
