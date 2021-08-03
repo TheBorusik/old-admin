@@ -642,6 +642,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
             SettingId: setting.Id,
             BeginDate: dialog.componentInstance.Rate.get('BeginDate').value ?
               dialog.componentInstance.Rate.get('BeginDate').value.toJSON() : new Date().toJSON(),
+            DateBegin: dialog.componentInstance.Rate.get('BeginDate').value ?
+              dialog.componentInstance.Rate.get('BeginDate').value.toJSON() : new Date().toJSON(),
             EndDate: dialog.componentInstance.Rate.get('EndDate').value ?
               dialog.componentInstance.Rate.get('EndDate').value.toJSON() : null,
             Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
