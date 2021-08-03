@@ -6,10 +6,11 @@ import {CrudModel} from "../../../../_services/crud/crud.service";
 import {AddUpdateDeleteDialogComponent} from "../../crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component";
 import {AddLimitDialogComponent} from "./add-limit-dialog/add-limit-dialog.component";
 
-interface Indicator {
+export interface Indicator {
   Id?: number,
   MercId: number,
-  OperTpe?: string
+  Enabled: boolean,
+  OperType?: string
   Terminal?: number,
   Gate?: string,
   PaymentSystem?: string,
@@ -43,7 +44,7 @@ export class LimitsComponent implements OnInit, AfterViewInit {
   loading: boolean;
   merchants: Merchant[];
 
-  columnsToDisplay = ['OperTpe', 'Terminal', 'Gate', 'PaymentSystem', 'Channel', 'Currency', 'CardNumber', 'Type', 'Days', 'InitDate', 'MaxAmount'];
+  columnsToDisplay = ['OperType', 'Terminal', 'Gate', 'PaymentSystem', 'Channel', 'Currency', 'CardNumber', 'Type', 'Days', 'InitDate', 'MaxAmount', 'Action'];
   expandedElement: Indicator | null;
 
   constructor(public app: AppService, public admin: AdminAreaService, public dialog: MatDialog) {
@@ -88,12 +89,13 @@ export class LimitsComponent implements OnInit, AfterViewInit {
     return this.indicators?.filter(x => x.MercId == merchant.Id) ?? [];
   }
 
-  showDialog(merchant: Merchant): void {
+  showDialog(merchant: Merchant, indicator: Indicator): void {
     const dialogRef = this.dialog.open(AddLimitDialogComponent, {
       width: '40%',
       panelClass: 'dialog',
       data: {
-        merchant
+        merchant,
+        indicator
       }
     });
 
@@ -101,6 +103,23 @@ export class LimitsComponent implements OnInit, AfterViewInit {
       this.loadMerchants();
     });
   }
+
+  changeActivity(model: Indicator) {
+    this.admin.changeActivityLimit(model.Id)
+      .then(result => {
+        let indicator: Indicator = this.indicators?.find(x => x.Id == model.Id);
+        indicator.Enabled = result.Indicator.Enabled;
+
+      })
+      .catch(reject => {
+        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      })
+  }
+
+  delete(model) {
+
+  }
+
 
   addLimit(merchant: Merchant) {
 

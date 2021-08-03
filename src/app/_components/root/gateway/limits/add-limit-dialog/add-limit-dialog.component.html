@@ -10,6 +10,7 @@
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
       <mat-select #matSelect formControlName="{{control}}">
+        <mat-option>--</mat-option>
         <mat-option *ngFor="let option of options" [value]="option">{{prop ? option[prop] : option}}</mat-option>
       </mat-select>
     </mat-form-field>

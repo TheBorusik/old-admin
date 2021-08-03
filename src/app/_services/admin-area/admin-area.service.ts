@@ -41,6 +41,7 @@ enum Command {
   LimitsGet = 'AdminArea.Limits.Get',
   LimitsDelete = 'AdminArea.Limits.Delete',
   LimitsAdd = 'AdminArea.Limits.Add',
+  LimitsChangeActivity = 'AdminArea.Limits.ChangeActivity',
   // endregion
 
   // region FileAccessServer.RegisterUploadFile
@@ -420,6 +421,12 @@ export class AdminAreaService {
 
   addLimit = (operation: any, limit: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.SendCommand(Command.LimitsAdd, {Operation: operation, Limit: limit})
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  changeActivityLimit = (id: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.SendCommand(Command.LimitsChangeActivity, {Id: id})
       .then(result => resolve(result))
       .catch(error => reject(error))
   );

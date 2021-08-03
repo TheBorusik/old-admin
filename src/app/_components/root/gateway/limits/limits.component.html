@@ -17,7 +17,7 @@
         <!--          {{merchant.Name}}-->
         <!--        </mat-panel-description>-->
       </mat-expansion-panel-header>
-      <button (click)="showDialog(merchant)"
+      <button (click)="showDialog(merchant,null)"
               mat-button
               matTooltip="Add Limit"
               matTooltipClass="full-content-tooltip primary-tooltip">
@@ -30,9 +30,9 @@
 <!--          <td mat-cell *matCellDef="let element"> {{element[column]}} </td>-->
 <!--        </ng-container>-->
 
-        <ng-container matColumnDef="OperTpe">
+        <ng-container matColumnDef="OperType">
           <th mat-header-cell *matHeaderCellDef> OperType </th>
-          <td mat-cell *matCellDef="let element"> {{element.OperTpe}} </td>
+          <td mat-cell *matCellDef="let element"> {{element.OperType}} </td>
         </ng-container>
         <ng-container matColumnDef="Terminal">
           <th mat-header-cell *matHeaderCellDef> Terminal </th>
@@ -73,6 +73,34 @@
         <ng-container matColumnDef="MaxAmount">
           <th mat-header-cell *matHeaderCellDef> MaxAmount </th>
           <td mat-cell *matCellDef="let element"> {{element.Limit.MaxAmount}} </td>
+        </ng-container>
+
+        <!-- ACTION -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let element" mat-cell>
+            <mat-slide-toggle (click)="$event.stopPropagation();"
+                              (toggleChange)="changeActivity(element)"
+                              [(ngModel)]="element.Enabled"
+                              [matTooltip]="element.Enabled ? 'Enabled' : 'Disabled'"
+                              color="accent"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+            </mat-slide-toggle>
+            <button (click)="showDialog(merchant, element)"
+                    color="primary"
+                    mat-icon-button
+                    matTooltip="Edit"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>border_color</mat-icon>
+            </button>
+            <button (click)="delete(element)"
+                    color="warn"
+                    mat-icon-button
+                    matTooltip="Delete selected"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>delete_sweep</mat-icon>
+            </button>
+          </td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="columnsToDisplay"></tr>

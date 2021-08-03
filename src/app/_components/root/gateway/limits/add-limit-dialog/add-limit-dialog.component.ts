@@ -3,9 +3,11 @@ import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog
 import {AdminAreaService, Merchant} from "../../../../../_services/admin-area/admin-area.service";
 import {FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
 import {AppService} from "../../../../../_services/app/app.service";
+import {Indicator} from "../limits.component";
 
 export interface AddLimitDialogData {
-  merchant: Merchant
+  merchant: Merchant,
+  indicator?: Indicator
 }
 
 interface TerminalAccess {
@@ -43,16 +45,17 @@ export class AddLimitDialogComponent implements OnInit {
               private formBuilder: FormBuilder,
               public app: AppService) {
     this.pending = false;
+
     this.LimitData = this.formBuilder.group({
-      PaymentSystems: new FormControl(''),
-      OperationTypes: new FormControl(''),
-      TerminalAccesses: new FormControl({}),
-      ChannelTypes: new FormControl(''),
+      PaymentSystems: new FormControl(data.indicator?.PaymentSystem),
+      OperationTypes: new FormControl(data.indicator?.OperType),
+      TerminalAccesses: new FormControl({ }),
+      ChannelTypes: new FormControl(data.indicator?.Channel),
       // FeeTypes: new FormControl([]),
-      Type: ['', Validators.required],
-      Days: ['', Validators.required],
-      InitDate: ['', Validators.required],
-      MaxAmount: ['', Validators.required]
+      Type: [data.indicator?.Limit?.Type, Validators.required],
+      Days: [data.indicator?.Limit?.Days, Validators.required],
+      InitDate: [data.indicator?.Limit?.InitDate, Validators.required],
+      MaxAmount: [data.indicator?.Limit?.MaxAmount, Validators.required]
     });
   }
 
@@ -67,7 +70,7 @@ export class AddLimitDialogComponent implements OnInit {
 
       let operation = {
         MercId: this.data.merchant.Id,
-        OperTpe: OperationTypes,
+        OperType: OperationTypes,
         Terminal: TerminalAccesses.TerminalAccessId,
         // Gate: TerminalAccesses.Gate,
         PaymentSystem: PaymentSystems,
@@ -93,6 +96,8 @@ export class AddLimitDialogComponent implements OnInit {
     this.LimitData.controls['Type'].setValue('DayCount')
     this.admin.getSettingRelatedData(this.data.merchant.Id).then(relatedData => {
       this.RelatedData = relatedData;
+      let terminal = relatedData.TerminalAccesses.find(x=>x.TerminalAccessId == this.data.indicator.Terminal);
+      this.LimitData.controls['TerminalAccesses'].setValue(terminal);
     }).finally(() => this.pending = false);
   }
 
