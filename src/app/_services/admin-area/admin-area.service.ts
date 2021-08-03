@@ -798,9 +798,9 @@ export class AdminAreaService {
   }
 
   // Создать новую комиссию
-  createRate(Rate): Promise<Rate> {
+  createRate(rate): Promise<Rate> {
     return new Promise<Rate>((resolve, reject) => {
-      this.ws.Command('RatesAdd', Command.RatesAdd, Rate)
+      this.ws.Command('RatesAdd', Command.RatesAdd, rate)
         .then(result => resolve(result.Rate))
         .catch(error => reject(error));
     });

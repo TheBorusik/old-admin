@@ -350,7 +350,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getRates(setting?: AuthSetting) {
     if (setting) {
-      this.admin.getAllRates(setting.Id).then(rates => {
+      this.admin.getRates(setting.Id).then(rates => {
         rates.forEach(rate => {
           rate.Entity = 'Rate';
           rate['TimeOfAction'] = new FormGroup({
@@ -640,7 +640,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         if (dialog.componentInstance.Submit) {
           const NewRate = {
             SettingId: setting.Id,
-            DateBegin: new Date().toJSON(),
+            BeginDate: dialog.componentInstance.Rate.get('BeginDate').value ?
+              dialog.componentInstance.Rate.get('BeginDate').value.toJSON() : new Date().toJSON(),
+            EndDate: dialog.componentInstance.Rate.get('EndDate').value ?
+              dialog.componentInstance.Rate.get('EndDate').value.toJSON() : null,
             Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
             FeeName: dialog.componentInstance.Rate.get('FeeName').value,
             Context: {
@@ -648,7 +651,9 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
               FixRate: Number(dialog.componentInstance.Rate.get('FixRate').value),
               FixSum: Number(dialog.componentInstance.Rate.get('FixSum').value),
               MaxSum: Number(dialog.componentInstance.Rate.get('MaxSum').value),
-              MinSum: Number(dialog.componentInstance.Rate.get('MinSum').value)
+              MinSum: Number(dialog.componentInstance.Rate.get('MinSum').value),
+              AmountFrom: Number(dialog.componentInstance.Rate.get('AmountFrom').value),
+              AmountTo: Number(dialog.componentInstance.Rate.get('AmountTo').value)
             }
           };
           this.admin.createRate(NewRate).then(() => {
