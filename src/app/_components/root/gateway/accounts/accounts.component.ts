@@ -151,8 +151,14 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute['Gate']);
               dialog.componentInstance.Account.get('RestAmount').setValue(Account.RestAmount / 100);
               dialog.componentInstance.Account.get('ExecutiveAmount').setValue(Account.ExecutiveAmount / 100);
+              dialog.componentInstance.Account.get('Acquiring').setValue(Account.Attribute['Acquiring']);
+              dialog.componentInstance.Account.get('Payouts').setValue(Account.Attribute['Payouts']);
+              dialog.componentInstance.Account.get('WireTransfers').setValue(Account.Attribute['WireTransfers']);
               delete Account.Attribute['MercId'];
               delete Account.Attribute['Gate'];
+              delete Account.Attribute['Acquiring'];
+              delete Account.Attribute['Payouts'];
+              delete Account.Attribute['WireTransfers'];
               dialog.componentInstance.Setting = JSON.stringify(Account.Attribute, null, 2);
             }
           });
@@ -170,6 +176,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               };
               NewAccount.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
               NewAccount.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
+              NewAccount.Attribute['Acquiring'] = dialog.componentInstance.Account.get('Acquiring').value;
+              NewAccount.Attribute['Payouts'] = dialog.componentInstance.Account.get('Payouts').value;
+              NewAccount.Attribute['WireTransfers'] = dialog.componentInstance.Account.get('WireTransfers').value;
               let canCreate = true;
               this.admin.GATEWAY_ACCOUNTS_DATA.forEach(account => {
                 if (NewAccount.Name === account.Name) {
@@ -239,8 +248,14 @@ export class AccountsComponent implements OnInit, AfterViewInit {
             dialog.componentInstance.Account.get('MercId').disable();
             dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute['Gate']);
             dialog.componentInstance.Account.get('Gate').disable();
+            dialog.componentInstance.Account.get('Acquiring').setValue(Account.Attribute['Acquiring']);
+            dialog.componentInstance.Account.get('Payouts').setValue(Account.Attribute['Payouts']);
+            dialog.componentInstance.Account.get('WireTransfers').setValue(Account.Attribute['WireTransfers']);
             delete Account.Attribute['MercId'];
             delete Account.Attribute['Gate'];
+            delete Account.Attribute['Acquiring'];
+            delete Account.Attribute['Payouts'];
+            delete Account.Attribute['WireTransfers'];
             dialog.componentInstance.Setting = JSON.stringify(Account.Attribute, null, 2);
           });
           dialog.afterClosed().subscribe(() => {
@@ -251,6 +266,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               Account.Attribute = JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}');
               Account.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
               Account.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
+              Account.Attribute['Acquiring'] = dialog.componentInstance.Account.get('Acquiring').value;
+              Account.Attribute['Payouts'] = dialog.componentInstance.Account.get('Payouts').value;
+              Account.Attribute['WireTransfers'] = dialog.componentInstance.Account.get('WireTransfers').value;
               this.admin.updateAccount(Account).then(resolve => {
                 this.admin.GATEWAY_ACCOUNTS_DATA.forEach(item => {
                   if (resolve.AccountId === item.AccountId) {
@@ -266,12 +284,18 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               }).catch(() => {
                 Account.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
                 Account.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
+                Account.Attribute['Acquiring'] = dialog.componentInstance.Account.get('Acquiring').value;
+                Account.Attribute['Payouts'] = dialog.componentInstance.Account.get('Payouts').value;
+                Account.Attribute['WireTransfers'] = dialog.componentInstance.Account.get('WireTransfers').value;
                 Account.Attribute = JSON.stringify(Account.Attribute, null, 2);
                 this.updateAccount(Account);
               });
             } else {
               Account.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
               Account.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
+              Account.Attribute['Acquiring'] = dialog.componentInstance.Account.get('Acquiring').value;
+              Account.Attribute['Payouts'] = dialog.componentInstance.Account.get('Payouts').value;
+              Account.Attribute['WireTransfers'] = dialog.componentInstance.Account.get('WireTransfers').value;
               Account.Attribute = JSON.stringify(Account.Attribute, null, 2);
             }
           });

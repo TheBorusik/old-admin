@@ -1014,6 +1014,11 @@
       </mat-error>
     </mat-form-field>
   </div>
+  <section class="checkbox-container">
+    <mat-checkbox formControlName="Acquiring" class="checkbox">Acquiring</mat-checkbox>
+    <mat-checkbox class="checkbox" formControlName="Payouts">Payouts</mat-checkbox>
+    <mat-checkbox class="checkbox" formControlName="WireTransfers">Wire Transfers</mat-checkbox>
+  </section>
   <span class="code-title">
         Attribute:
       </span>
@@ -3144,7 +3149,8 @@
                     color="accent">
       <mat-label>Website</mat-label>
       <mat-select formControlName="Website">
-        <mat-option *ngFor="let website of Websites" [value]="website.AuthId">{{website.AuthId}} - {{website.Name}}</mat-option>
+        <mat-option *ngFor="let website of Websites" [value]="website.AuthId">{{website.AuthId}}
+          - {{website.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Ticket.get('Website').hasError('required')">
         Field is <strong>required</strong>
@@ -3174,7 +3180,8 @@
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
       <mat-label>Type</mat-label>
-      <mat-select formControlName="Type" (selectionChange)="Ticket.get('Reason').setValue(Ticket.get('Type').value['Description'])">
+      <mat-select formControlName="Type"
+                  (selectionChange)="Ticket.get('Reason').setValue(Ticket.get('Type').value['Description'])">
         <mat-option *ngFor="let type of TicketTypes" [value]="type">{{type.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Ticket.get('Type').hasError('required')">

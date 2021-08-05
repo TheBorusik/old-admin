@@ -253,6 +253,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Gate: ['', Validators.required],
           RestAmount: [''],
           ExecutiveAmount: [''],
+          Acquiring: [false],
+          Payouts: [false],
+          WireTransfers: [false],
         });
         break;
       }
