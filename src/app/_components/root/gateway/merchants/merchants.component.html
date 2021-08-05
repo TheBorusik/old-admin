@@ -732,6 +732,16 @@
                                     <th *matHeaderCellDef mat-header-cell> MinSum</th>
                                     <td *matCellDef="let rate" mat-cell> {{rate['MinSum']}} </td>
                                   </ng-container>
+                                  <!-- AmountFrom Column -->
+                                  <ng-container matColumnDef="AmountFrom">
+                                    <th *matHeaderCellDef mat-header-cell> Amount From</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['AmountFrom']}} </td>
+                                  </ng-container>
+                                  <!-- AmountTo Column -->
+                                  <ng-container matColumnDef="AmountTo">
+                                    <th *matHeaderCellDef mat-header-cell> Amount To</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['AmountTo']}} </td>
+                                  </ng-container>
                                   <!-- Action Column -->
                                   <ng-container matColumnDef="Action">
                                     <th *matHeaderCellDef mat-header-cell></th>

@@ -50,7 +50,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
   settingColumns = ['Id', 'Gate', 'OperType', 'Mps', 'Channel', 'Currency', 'Action'];
-  rateColumns = ['Name', 'Rate', 'FixRate', 'FixSum', 'MinSum', 'MaxSum', 'Action'];
+  rateColumns = ['Name', 'Rate', 'FixRate', 'FixSum', 'MinSum', 'MaxSum', 'AmountFrom', 'AmountTo', 'Action'];
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
