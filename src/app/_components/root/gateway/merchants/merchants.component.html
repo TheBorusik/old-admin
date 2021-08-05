@@ -695,42 +695,42 @@
                                 <table
                                   *ngIf="setting === expandedMerchant.expandedSetting && setting['RateSource'].data.length > 0"
                                   [dataSource]="setting['RateSource']" mat-table style="border-top: 1px solid">
-                                  <!-- FeeName Column -->
-                                  <ng-container matColumnDef="FeeName">
-                                    <th *matHeaderCellDef mat-header-cell> FeeName</th>
+                                  <!-- Name Column -->
+                                  <ng-container matColumnDef="Name">
+                                    <th *matHeaderCellDef mat-header-cell>Type</th>
                                     <td *matCellDef="let rate" mat-cell>
                                       <div style="display: flex; margin-left: 10px; user-select: text">
                                         <mat-icon style="margin-right: 10px">
                                           show_chart
                                         </mat-icon>
-                                        {{rate['FeeName']}}
+                                        {{rate['Name']}}
                                       </div>
                                     </td>
                                   </ng-container>
                                   <!-- Rate Column -->
                                   <ng-container matColumnDef="Rate">
                                     <th *matHeaderCellDef mat-header-cell> Rate</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['Rate']}} </td>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['Rate']}} </td>
                                   </ng-container>
                                   <!-- FixRate Column -->
                                   <ng-container matColumnDef="FixRate">
                                     <th *matHeaderCellDef mat-header-cell> FixRate</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['FixRate']}} </td>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['FixRate']}} </td>
                                   </ng-container>
                                   <!-- FixSum Column -->
                                   <ng-container matColumnDef="FixSum">
                                     <th *matHeaderCellDef mat-header-cell> FixSum</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['FixSum']}} </td>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['FixSum']}} </td>
                                   </ng-container>
                                   <!-- MaxSum Column -->
                                   <ng-container matColumnDef="MaxSum">
                                     <th *matHeaderCellDef mat-header-cell> MaxSum</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['MaxSum']}} </td>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['MaxSum']}} </td>
                                   </ng-container>
                                   <!-- MinSum Column -->
                                   <ng-container matColumnDef="MinSum">
                                     <th *matHeaderCellDef mat-header-cell> MinSum</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['Context']['MinSum']}} </td>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['MinSum']}} </td>
                                   </ng-container>
                                   <!-- Action Column -->
                                   <ng-container matColumnDef="Action">

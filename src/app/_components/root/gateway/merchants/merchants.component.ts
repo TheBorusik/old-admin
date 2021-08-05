@@ -50,7 +50,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
   settingColumns = ['Id', 'Gate', 'OperType', 'Mps', 'Channel', 'Currency', 'Action'];
-  rateColumns = ['FeeName', 'Rate', 'FixRate', 'FixSum', 'MinSum', 'MaxSum', 'Action'];
+  rateColumns = ['Name', 'Rate', 'FixRate', 'FixSum', 'MinSum', 'MaxSum', 'Action'];
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
@@ -368,12 +368,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getRates(setting?: AuthSetting) {
     if (setting) {
-      this.admin.getRates(setting.Id).then(rates => {
+      this.admin.getFeeRates(setting.Id).then(rates => {
         rates.forEach(rate => {
-          rate.Entity = 'Rate';
           rate['TimeOfAction'] = new FormGroup({
-            start: new FormControl(new Date(rate.DateBegin)),
-            end: new FormControl(new Date(rate.DateEnd))
+            start: new FormControl(new Date(rate.BeginDate)),
+            end: new FormControl(new Date(rate.EndDate))
           });
         });
         setting.RateSource = new MatTableDataSource<Rate>(rates);
@@ -658,25 +657,20 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         if (dialog.componentInstance.Submit) {
           const NewRate = {
             SettingId: setting.Id,
-            BeginDate: dialog.componentInstance.Rate.get('BeginDate').value ?
-              dialog.componentInstance.Rate.get('BeginDate').value.toJSON() : new Date().toJSON(),
+            Name: dialog.componentInstance.Rate.get('FeeName').value,
             DateBegin: dialog.componentInstance.Rate.get('BeginDate').value ?
               dialog.componentInstance.Rate.get('BeginDate').value.toJSON() : new Date().toJSON(),
             EndDate: dialog.componentInstance.Rate.get('EndDate').value ?
               dialog.componentInstance.Rate.get('EndDate').value.toJSON() : null,
-            Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
-            FeeName: dialog.componentInstance.Rate.get('FeeName').value,
-            Context: {
-              Rate: Number(dialog.componentInstance.Rate.get('Rate').value),
-              FixRate: Number(dialog.componentInstance.Rate.get('FixRate').value),
-              FixSum: Number(dialog.componentInstance.Rate.get('FixSum').value),
-              MaxSum: Number(dialog.componentInstance.Rate.get('MaxSum').value),
-              MinSum: Number(dialog.componentInstance.Rate.get('MinSum').value),
-              AmountFrom: Number(dialog.componentInstance.Rate.get('AmountFrom').value),
-              AmountTo: Number(dialog.componentInstance.Rate.get('AmountTo').value)
-            }
+            Rate: Number(dialog.componentInstance.Rate.get('Rate').value),
+            FixRate: Number(dialog.componentInstance.Rate.get('FixRate').value),
+            FixSum: Number(dialog.componentInstance.Rate.get('FixSum').value),
+            MaxSum: Number(dialog.componentInstance.Rate.get('MaxSum').value),
+            MinSum: Number(dialog.componentInstance.Rate.get('MinSum').value),
+            AmountFrom: Number(dialog.componentInstance.Rate.get('AmountFrom').value),
+            AmountTo: Number(dialog.componentInstance.Rate.get('AmountTo').value)
           };
-          this.admin.createRate(NewRate).then(() => {
+          this.admin.createFeeRate(NewRate).then(() => {
             this.getRates(setting);
           }).catch(reject => {
             this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
@@ -983,7 +977,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   deleteRate(rate: Rate) {
-    this.admin.deleteRate(rate.RateId).then(() => {
+    this.admin.deleteRate(rate.Id).then(() => {
       this.getRates(this.expandedMerchant.expandedSetting);
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');

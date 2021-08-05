@@ -52,6 +52,9 @@ enum Command {
   TicketsSetWait = 'AdminArea.Supports.Tickets.SetWait',
   TicketsSetCanceled = 'AdminArea.Supports.Tickets.SetCanceled',
   TicketsSetCompleted = 'AdminArea.Supports.Tickets.SetCompleted',
+
+  FeeGet = 'AdminArea.Fee.Get',
+  FeeAdd = 'AdminArea.Fee.Add',
   // endregion
 
   // region FileAccessServer
@@ -213,21 +216,31 @@ export interface GateAccess {
 }
 
 export interface Rate {
-  ParentId: number;
-  RateId: number;
-  UserSettingId: number;
-  FeeName: string;
-  DateBegin: string;
-  DateEnd: string;
-  Context: {
-    Rate: string;
-    FixRate: string;
-    MinSum: string;
-    MaxSum: string;
-    FixSum: string;
-  };
-  Processor: string;
-  Entity: 'Rate';
+  // ParentId: number;
+  // RateId: number;
+  // UserSettingId: number;
+  // FeeName: string;
+  // DateBegin: string;
+  // DateEnd: string;
+  // Context: {
+  //   Rate: string;
+  //   FixRate: string;
+  //   MinSum: string;
+  //   MaxSum: string;
+  //   FixSum: string;
+  // };
+  // Processor: string;
+
+  BeginDate: string;
+  EndDate: string;
+  FixRate: number;
+  FixSum: number;
+  Id: number;
+  MaxSum: number;
+  MinSum: number;
+  Name: string;
+  Rate: number;
+  SettingId: number;
 }
 
 export interface Api {
@@ -584,7 +597,7 @@ export class AdminAreaService {
 
   // Повторить отправку вебхука
   resendCallback(OrderId: number, MercId: number) {
-    this.ws.Command('ResendCallback', Command.ResendCallback, {OrderId, MercId}).then(() =>{
+    this.ws.Command('ResendCallback', Command.ResendCallback, {OrderId, MercId}).then(() => {
       this.app.say('accent', 'Callback by operation ' + OrderId + ' Resend', 10);
     }).catch();
   }
@@ -771,10 +784,10 @@ export class AdminAreaService {
   // 233	FeeRates.ConfiguresByProperties	Configuration\FeeRates\ConfiguresByProperties	Все настроенные комиссии по имени + реквизитам
 
   // Получить список индивидуальных комиссий
-  getRates(SettingId: number): Promise<Rate[]> {
+  getFeeRates(SettingId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
-      this.ws.Command('RatesGetBySetting', Command.RatesGetBySetting, {SettingId})
-        .then(result => resolve(result.Rates))
+      this.ws.Command('FeeGet', Command.FeeGet, {SettingId})
+        .then(result => resolve(result.Fees))
         .catch(error => reject(error));
     });
   }
@@ -809,8 +822,8 @@ export class AdminAreaService {
   // Создать новую общую комиссию
   createFeeRate(Rate): Promise<Rate> {
     return new Promise<Rate>((resolve, reject) => {
-      this.ws.Command('FeeRatesAdd', Command.FeeRatesAdd, Rate)
-        .then(result => resolve(result.Model))
+      this.ws.Command('FeeAdd', Command.FeeAdd, Rate)
+        .then(result => resolve(result.Fee))
         .catch(error => reject(error));
     });
   }

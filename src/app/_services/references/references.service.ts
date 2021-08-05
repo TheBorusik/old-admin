@@ -106,51 +106,6 @@ export class ReferencesService {
     });
   }
 
-  addRate(FeeName: string) {
-    this.getGateType().then(gates => {
-      const dialog = this.app.dialogue('FeeRate', 'show_chart',
-        'Create Rate for ' + FeeName, null, null, {
-          edit: false,
-          width: '40%',
-          maxHeight: '600px',
-          Submit: 'Create'
-        });
-      dialog.afterOpened().subscribe(() => {
-        dialog.componentInstance.GateTypes = gates;
-      });
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const NewRate = {
-            FeeName: FeeName,
-            DateBegin: new Date().toJSON(),
-            Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
-            Context: {
-              Rate: Number(dialog.componentInstance.FeeRate.get('Rate').value),
-              FixRate: Number(dialog.componentInstance.FeeRate.get('FixRate').value),
-              FixSum: Number(dialog.componentInstance.FeeRate.get('FixSum').value),
-              MaxSum: Number(dialog.componentInstance.FeeRate.get('MaxSum').value),
-              MinSum: Number(dialog.componentInstance.FeeRate.get('MinSum').value)
-            },
-            Properties: {
-              // MercId: null,
-              Gate: dialog.componentInstance.FeeRate.get('GateType').value,
-              // Operation: '',
-              // PaymentSystem: '',
-              // Channel: '',
-              // Currency: ''
-            }
-          };
-          this.admin.createFeeRate(NewRate).then(() => {
-            // this.getRates(setting);
-          }).catch(reject => {
-            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-          });
-        }
-      });
-    });
-
-  }
-
   // Получить список типов операций
   getOperationType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
