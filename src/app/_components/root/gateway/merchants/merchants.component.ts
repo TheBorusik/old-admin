@@ -662,13 +662,13 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
               dialog.componentInstance.Rate.get('BeginDate').value.toJSON() : new Date().toJSON(),
             EndDate: dialog.componentInstance.Rate.get('EndDate').value ?
               dialog.componentInstance.Rate.get('EndDate').value.toJSON() : null,
-            Rate: Number(dialog.componentInstance.Rate.get('Rate').value),
-            FixRate: Number(dialog.componentInstance.Rate.get('FixRate').value),
-            FixSum: Number(dialog.componentInstance.Rate.get('FixSum').value),
-            MaxSum: Number(dialog.componentInstance.Rate.get('MaxSum').value),
-            MinSum: Number(dialog.componentInstance.Rate.get('MinSum').value),
-            AmountFrom: Number(dialog.componentInstance.Rate.get('AmountFrom').value),
-            AmountTo: Number(dialog.componentInstance.Rate.get('AmountTo').value)
+            Rate: dialog.componentInstance.Rate.get('Rate').value ? Number(dialog.componentInstance.Rate.get('Rate').value) : null,
+            FixRate: dialog.componentInstance.Rate.get('FixRate').value ? Number(dialog.componentInstance.Rate.get('FixRate').value) : null,
+            FixSum: dialog.componentInstance.Rate.get('FixSum').value ? Number(dialog.componentInstance.Rate.get('FixSum').value) : null,
+            MaxSum: dialog.componentInstance.Rate.get('MaxSum').value ? Number(dialog.componentInstance.Rate.get('MaxSum').value) : null,
+            MinSum: dialog.componentInstance.Rate.get('MinSum').value ? Number(dialog.componentInstance.Rate.get('MinSum').value) : null,
+            AmountFrom: dialog.componentInstance.Rate.get('AmountFrom').value ? Number(dialog.componentInstance.Rate.get('AmountFrom').value) : null,
+            AmountTo: dialog.componentInstance.Rate.get('AmountTo').value ? Number(dialog.componentInstance.Rate.get('AmountTo').value) : null
           };
           this.admin.createFeeRate(NewRate).then(() => {
             this.getRates(setting);
