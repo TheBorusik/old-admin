@@ -353,18 +353,19 @@
                                 <span class="value"> {{ticket['Updated']}} </span>
                               </div>
                               <div class="detail-action">
-<!--                                <button-->
-<!--                                  (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"-->
-<!--                                  *ngIf="ticket['AdditionalData']"-->
-<!--                                  color="primary"-->
-<!--                                  mat-stroked-button-->
-<!--                                  style="margin: 0 5px;">-->
-<!--                                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>-->
-<!--                                  Additional Data-->
-<!--                                </button>-->
-                                <button (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"
-                                        *ngIf="ticket['AdditionalData']"
-                                        class="border-button" mat-button style="height: 36px;">
+                                <!--                                <button-->
+                                <!--                                  (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"-->
+                                <!--                                  *ngIf="ticket['AdditionalData']"-->
+                                <!--                                  color="primary"-->
+                                <!--                                  mat-stroked-button-->
+                                <!--                                  style="margin: 0 5px;">-->
+                                <!--                                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>-->
+                                <!--                                  Additional Data-->
+                                <!--                                </button>-->
+                                <button
+                                  (click)="$event.stopPropagation(); app.showContext(ticket['AdditionalData'], 'Ticket ID ' + ticket['Id'], 'Additional Data')"
+                                  *ngIf="ticket['AdditionalData']"
+                                  class="border-button" mat-button style="height: 36px;">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                                   Additional Data
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>
@@ -782,6 +783,11 @@
                               [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'" class="detail-row"
                               mat-row style="height: 0"></tr>
                         </table>
+                        <mat-paginator #settingPaginator
+                                       *ngIf="website === expandedMerchant.expandedWebsite && website['SettingSource'].data.length > 0"
+                                       [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="settingPageSize"
+                                       [showFirstLastButtons]="true"
+                                       style="width: 100%; background: #ffffff00; position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
                         <h3 *ngIf="expandedMerchant.expandedWebsite && website['SettingSource'].data.length <=0">No
                           Settings</h3>
                       </div>

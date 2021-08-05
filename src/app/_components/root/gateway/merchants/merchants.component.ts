@@ -61,8 +61,11 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   autoScroll: boolean;
 
   paginator: MatPaginator;
+  settingPaginator: MatPaginator;
   paginatorPageIndex: number = 0;
+  settingPaginatorPageIndex: number = 0;
   pageSize: number;
+  settingPageSize: number;
 
   message: string;
   FilterBy = 'Name';
@@ -94,6 +97,9 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.app.getStorage('MerchantPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
     });
+    this.app.getStorage('SettingPageSize').then(result => {
+      this.settingPageSize = result ? Number(result) : 5;
+    });
     this.app.getStorage('MerchantAuthScroll').then(result => {
       this.autoScroll = result === 'true';
     });
@@ -111,6 +117,17 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.paginatorPageIndex = this.paginator.pageIndex;
       }
       this.dataSource.paginator = this.paginator;
+    }
+  }
+
+  @ViewChild('settingPaginator', {static: false}) set SettingPaginator(paginator: MatPaginator) {
+    this.settingPaginator = paginator;
+    if (this.settingPaginator) {
+      this.settingPageSize = this.settingPaginator.pageSize;
+      this.app.setStorage('SettingPageSize', this.settingPaginator.pageSize);
+      if (this.settingPaginator.pageIndex > 0) {
+        this.settingPaginatorPageIndex = this.settingPaginator.pageIndex;
+      }
     }
   }
 
@@ -171,6 +188,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
               }
             });
             website.SettingSource = new MatTableDataSource<AuthSetting>(website.Children);
+            website.SettingSource.paginator = this.settingPaginator;
             delete website.Children;
             delete website.Entity;
           });
@@ -991,6 +1009,15 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
       this.expandedMerchant.expandedSetting = null;
     }
     this.expandedMerchant.expandedWebsite = website;
+    if (website) {
+      setTimeout(() => {
+        if (this.settingPaginator) {
+          this.settingPageSize = this.settingPaginator.pageSize;
+          this.app.setStorage('SettingPageSize', this.settingPaginator.pageSize);
+        }
+        this.expandedMerchant.expandedWebsite.SettingSource.paginator = this.settingPaginator;
+      }, 100);
+    }
   }
 
   expandTransaction(transactions: Transaction | null) {
