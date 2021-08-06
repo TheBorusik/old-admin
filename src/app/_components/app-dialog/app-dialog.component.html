@@ -2715,7 +2715,8 @@
         </span>
         <section style="margin: 5px;">
           <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="terminalAccessChangeActivity(item)"
-                            [(ngModel)]="item['Enabled']" [disabled]="!item['Account'] || !item['FraudSettingId']"
+                            [(ngModel)]="item['Enabled']" [disabled]="!item['Account'] || !item['RollingReserveAccount']
+                            || !item['ChargebackAccount'] || !item['FraudSettingId']"
                             [matTooltip]="item['Enabled']? 'Enabled' : 'Disabled'"
                             color="accent"
                             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -2737,7 +2738,8 @@
                 </mat-option>
               </mat-select>
             </mat-form-field>
-            <button (click)="addAccount(item, 'processing')" *ngIf="getAccount(item, 'processing')" color="warn" mat-flat-button
+            <button (click)="addAccount(item, 'processing')" *ngIf="getAccount(item, 'processing')" color="warn"
+                    mat-flat-button
                     matTooltip="Add Processing Account {{item.MercId}}_{{item.Gate}}_{{item.Currency}}"
                     matTooltipClass="full-content-tooltip warn-tooltip"
                     matTooltipPosition="left"
