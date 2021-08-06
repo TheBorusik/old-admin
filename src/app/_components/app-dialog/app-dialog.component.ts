@@ -946,8 +946,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           this.AccountsAccess.forEach(account => {
             if (account.Attribute['MercId'] === result.MercId &&
               account.Attribute['Gate'] === result.Gate &&
-              account.Currency === result.Currency) {
+              account.Currency === result.Currency && account.AccountingType === 'processing') {
               result.Account = account.AccountId.toString();
+            }
+            if (account.Attribute['MercId'] === result.MercId &&
+              account.Attribute['Gate'] === result.Gate &&
+              account.Currency === result.Currency && account.AccountingType === 'rr') {
+              result.RollingReserveAccount = account.AccountId.toString();
+            }
+            if (account.Attribute['MercId'] === result.MercId &&
+              account.Attribute['Gate'] === result.Gate &&
+              account.Currency === result.Currency && account.AccountingType === 'chb') {
+              result.ChargebackAccount = account.AccountId.toString();
             }
           });
           this.Frauds.forEach(fraud => {
@@ -1020,7 +1030,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     };
     this.admin.addAccount(Account).then(result => {
       this.AccountsAccess.push(result);
-      terminal.Account = result.AccountId.toString();
+      switch (AccountingType) {
+        case 'processing': {
+          terminal.Account = result.AccountId.toString();
+          break;
+        }
+        case 'rr': {
+          terminal.RollingReserveAccount = result.AccountId.toString();
+          break;
+        }
+        case 'chb': {
+          terminal.ChargebackAccount = result.AccountId.toString();
+          break;
+        }
+      }
       this.updateTerminal(terminal);
     });
   }

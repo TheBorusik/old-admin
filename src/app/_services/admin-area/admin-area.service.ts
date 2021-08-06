@@ -177,6 +177,8 @@ export interface Terminal {
   Currency: string;
   Settings: string;
   Account: string;
+  RollingReserveAccount: string;
+  ChargebackAccount: string;
   FraudSettingId: number;
   Enabled: boolean;
 }
