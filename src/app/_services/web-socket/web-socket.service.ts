@@ -664,8 +664,8 @@ export class WebSocketService {
       if (!this.reconnection && !isConnected && this.app.SessionExpire > new Date().toJSON()) {
         this.reconnect();
         this.app.log('bold', 'reconnect...');
-      } else if (this.app.SessionExpire && this.app.SessionExpire > new Date().toJSON()) {
-        this.logOut();
+      } else if (this.app.SessionExpire < new Date().toJSON()) {
+        this.app.clearSession();
       }
       if (isConnected === true && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
         this.reAuth();
