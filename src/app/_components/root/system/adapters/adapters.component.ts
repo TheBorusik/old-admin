@@ -78,8 +78,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       this.servicesDataSource.paginator = this.servicesPaginator;
       this.servicesDataSource.sort = this.sort;
       this.message = null;
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+    }).catch(() => {
     });
   }
 
@@ -99,8 +98,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
               }
             });
           }
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, undefined, undefined, 'OK');
+        }).catch(() => {
         });
       }
     });
@@ -133,6 +131,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
         this.observer.upsertAdapterType(newAdapterType).then(() => {
           this.observer.SYSTEM_TYPES_DATA.push(newAdapterType);
           this.typesUpdate();
+        }).catch(() => {
         });
       }
     });
@@ -147,6 +146,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       MaxInstances: event !== undefined ? event : AdapterType.MaxInstances
     };
     this.observer.upsertAdapterType(UpdateType).then(() => {
+    }).catch(() => {
     });
   }
 

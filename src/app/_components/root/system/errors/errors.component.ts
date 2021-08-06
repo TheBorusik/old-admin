@@ -201,8 +201,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
           }
         }
       }
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+    }).catch(() => {
     });
   }
 
@@ -217,9 +216,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
         });
         source.data = dataElements;
       }
-    }).catch(reject => {
+    }).catch(() => {
       element['Resend'] = false;
-      this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
     });
   }
 
@@ -246,13 +244,11 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               });
               source.data = dataElements;
             }
-          }).catch(reject => {
+          }).catch(() => {
             element['ResendNew'] = false;
-            this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
           });
-        }).catch(reject => {
+        }).catch(() => {
           this.resendWithNewData(element, source, dataElements, Payload);
-          this.app.say('warn', reject.name + ': ' + reject.message, 30, null, null, 'OK');
         });
       } else {
         element['ResendNew'] = false;
@@ -283,14 +279,11 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
               });
               source.data = dataElements;
             }
-          }).catch(reject => {
+          }).catch(() => {
             element['SendResult'] = false;
-            this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
-            //  "ResultCode": "Error",    "Result": null,    "Error": {        "Code": "OperationExpire",        "Message": ""    }
           });
-        }).catch(reject => {
+        }).catch(() => {
           this.sendResult(element, source, dataElements, CommandResult);
-          this.app.say('warn', reject.name + ': ' + reject.message, 30, null, null, 'OK');
         });
       } else {
         element['SendResult'] = false;
@@ -319,9 +312,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             source.data = dataElements;
             this.selection.clear();
           }
-        }).catch(reject => {
-          this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
-        });
+        }).catch(() => {});
       }
     });
   }

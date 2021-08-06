@@ -57,11 +57,8 @@
       </div>
       <div>
         <div class="table-wrapper">
-          <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
-                         [showFirstLastButtons]="true"
-                         style="height: 0; display: none;">
-          </mat-paginator>
-          <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+          <table *ngIf="CurrentTab === TabGroup.selectedIndex && dataSource.data.length > 0"
+                 [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
             <!-- AccountId Column -->
             <ng-container matColumnDef="AccountId">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Account ID</th>
@@ -163,9 +160,6 @@
             <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
             </tr>
           </table>
-          <div class="tab-content-action">
-            <span class="delimiter"></span>
-          </div>
         </div>
       </div>
     </mat-tab>
@@ -176,4 +170,8 @@
       </ng-template>
     </mat-tab>
   </mat-tab-group>
+  <mat-paginator *ngIf="CurrentTab === TabGroup.selectedIndex && dataSource.data.length > 0" #paginator
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
 </div>

@@ -5,6 +5,7 @@ import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {ReferencesService} from '../../../../_services/references/references.service';
 import {MatTabGroup} from '@angular/material/tabs';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-accounts',
@@ -19,15 +20,36 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   IncludeDisabled: boolean = true;
   CurrentType: string;
   CurrentTab: number;
+  paginator: MatPaginator;
+  paginatorPageIndex: number = 0;
+  pageSize: number;
 
   @ViewChild(MatSort, {static: false}) sort: MatSort;
   @ViewChild('TabGroup', {static: true}) TabGroup: MatTabGroup;
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('AccountPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      this.dataSource.paginator = this.paginator;
+    }
+  }
 
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'accounts';
+    this.app.getStorage('AccountPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
+    this.app.getStorage('IncludeDisabledAccounts').then(result => {
+      this.IncludeDisabled = result === 'true';
+    });
   }
 
   ngOnInit(): void {
@@ -35,9 +57,6 @@ export class AccountsComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.app.navigate('home/gateway/accounts');
-    this.app.getStorage('IncludeDisabledAccounts').then(result => {
-      this.IncludeDisabled = result === 'true';
-    });
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getAccountTypes();
@@ -102,24 +121,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
 
   getAccountsByType(Type: string) {
     this.message = 'Getting Accounts...';
+    this.admin.GATEWAY_ACCOUNTS_DATA = [];
+    this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
     this.admin.getAccountsByType(Type, this.IncludeDisabled).then(resolve => {
-      resolve.forEach(item => {
-        if (!item.Attribute) {
-          item.Attribute = JSON.stringify({}, null, 2);
-        } else {
-          item.Attribute = JSON.stringify(item.Attribute, null, 2);
-        }
-        item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / 100);
-        item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / 100);
-      });
-      resolve.sort((a, b) => {
-        if (a.AccountId > b.AccountId) {
-          return -1;
-        }
-        if (a.AccountId < b.AccountId) {
-          return 1;
-        }
-      });
       this.admin.GATEWAY_ACCOUNTS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
       this.dataSource.sort = this.sort;

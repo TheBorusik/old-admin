@@ -97,7 +97,7 @@ export class ReferencesService {
   // Получить список типов комиссий
   getFeeType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.ws.Command('GetFeeTypes', Command.GetFeeTypes,
+      this.ws.Command(Command.GetFeeTypes,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
@@ -109,7 +109,7 @@ export class ReferencesService {
   // Получить список типов операций
   getOperationType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.ws.Command('GetOperTypes', Command.GetOperTypes,
+      this.ws.Command(Command.GetOperTypes,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
@@ -121,7 +121,7 @@ export class ReferencesService {
   // Получить список типов каналов
   getChannelType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.ws.Command('GetChannelType', Command.GetChannelType,
+      this.ws.Command(Command.GetChannelType,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
@@ -133,7 +133,7 @@ export class ReferencesService {
   // Получить список шлюзов
   getGateType(): Promise<GateType[]> {
     return new Promise<GateType[]>((resolve, reject) => {
-      this.ws.Command('GetGateType', Command.GetGateType,
+      this.ws.Command(Command.GetGateType,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
@@ -145,7 +145,7 @@ export class ReferencesService {
   // Изменить параметры шлюза
   updateGateType(Gate: GateType): Promise<GateType> {
     return new Promise<GateType>((resolve, reject) => {
-      this.ws.Command('UpdateGateTypes', Command.UpdateGateTypes, Gate).then(result => {
+      this.ws.Command(Command.UpdateGateTypes, Gate).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -156,7 +156,7 @@ export class ReferencesService {
   // Получить список платежных систем
   getPaymentSystemType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.ws.Command('GetPaymentSystemType', Command.GetPaymentSystemType,
+      this.ws.Command(Command.GetPaymentSystemType,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
@@ -168,36 +168,39 @@ export class ReferencesService {
   // Получить список процессоров
   getProcessors(): Promise<Processor[]> {
     return new Promise<Processor[]>((resolve, reject) => {
-      this.ws.Command('GetRateProcessor', Command.GetRateProcessor,
-        {}).then(result => {
-        resolve(result.Views);
-      }).catch(error => {
-        reject(error);
-      });
+      this.ws.Command(Command.GetRateProcessor, {})
+        .then(result => {
+          resolve(result.Views);
+        })
+        .catch(error => {
+          reject(error);
+        });
     });
   }
 
   // Получить список доступных валют
   getCurrencies(): Promise<Currency[]> {
     return new Promise<Currency[]>((resolve, reject) => {
-      this.ws.Command('GetCurrencies', Command.GetCurrencies,
-        {}).then(result => {
-        resolve(result.Views);
-      }).catch(error => {
-        reject(error);
-      });
+      this.ws.Command(Command.GetCurrencies, {})
+        .then(result => {
+          resolve(result.Views);
+        })
+        .catch(error => {
+          reject(error);
+        });
     });
   }
 
   // Получить список доступных типов тикетов
   getTicketTypes(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.ws.Command('GetTicketTypes', Command.GetTicketTypes,
-        {}).then(result => {
-        resolve(result.Views);
-      }).catch(error => {
-        reject(error);
-      });
+      this.ws.Command(Command.GetTicketTypes, {})
+        .then(result => {
+          resolve(result.Views);
+        })
+        .catch(error => {
+          reject(error);
+        });
     });
   }
 }

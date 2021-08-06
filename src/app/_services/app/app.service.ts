@@ -52,6 +52,7 @@ export class AppService implements OnDestroy {
   HOTPKey: string;
   Authorized: boolean;
   MessageKeyCount: number;
+  SessionExpire: string;
   sessionTimeOut: any;
   AuthId: number;
   Permissions: number[] = [];

@@ -185,14 +185,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'TimeOut': {
-        this.TimeOut = 59;
-        this.TimeOutInterval = setInterval(() => {
-          this.TimeOut -= 1;
-          if (this.TimeOut <= 0) {
-            clearInterval(this.TimeOutInterval);
-            this.app.dialog.getDialogById('TimeOut-dialog').close();
-          }
-        }, 1000);
+        // this.TimeOut = 59;
+        // this.TimeOutInterval = setInterval(() => {
+        //   this.TimeOut -= 1;
+        //   if (this.TimeOut <= 0) {
+        //     clearInterval(this.TimeOutInterval);
+        //     this.app.dialog.getDialogById('TimeOut-dialog').close();
+        //   }
+        // }, 1000);
         break;
       }
       case 'ExportProcesses': {

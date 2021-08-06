@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {Request, WebSocketService} from '../web-socket/web-socket.service';
+import {Command, Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {LeaderLine} from 'src/assets/leader-line.js';
 import {Subject} from 'rxjs';
@@ -203,147 +203,11 @@ export class WfmService {
   // Получить список процессов WFM
   getWfmProcesses(): Promise<Process[]> {
     return new Promise<Process[]>((resolve, reject) => {
-      this.ws.Command('GetWfmProcesses', 'WFM.GetProcesses', {}).then(result => {
-        // result.Processes.sort((a, b) => {
-        //   if (a.Name > b.Name) {
-        //     return 1;
-        //   }
-        //   if (a.Name < b.Name) {
-        //     return -1;
-        //   }
-        //   return 0;
-        // });
-        // result.Processes.forEach(process => {
-        //   process.Versions.sort(function compareNumbers(a, b) {
-        //     return Number(b.Version) - Number(a.Version);
-        //   });
-        // });
+      this.ws.Command(Command.WFMProcessesGet, {}).then(result => {
         resolve(result.Processes);
       }).catch(error => {
         reject(error);
       });
-    });
-  }
-
-  // Построить дерево процессов
-  updateProcessTree(Processes): Promise<any> {
-    return new Promise<any>(resolve => {
-      this.ProcessTree = new Array<ProcessTree>();
-      let ProcessNodeTree = new Array<any>();
-      let count = 0;
-      Processes.forEach(process => {
-        const regexp = RegExp(/^([А-Яа-яA-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~\s]*)([\\][А-Яа-яA-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~\s]*)?([\\][А-Яа-яA-Za-z0-9!"#$%&'()*+,\-.\/:;<>=?@^_`~\s]*)?/, 'g') as any;
-        [...process.Name.matchAll(regexp)].forEach(returns => {
-          count++;
-          let j, k, h;
-          if (returns[3]) {
-            returns[3] = returns[3].replace('\\', '');
-            j = {
-              Name: returns[3],
-              Process: process
-            };
-          }
-          if (returns[2]) {
-            returns[2] = returns[2].replace('\\', '');
-            k = {
-              Name: returns[2],
-              Process: process
-            };
-          }
-          if (returns[1]) {
-            returns[1] = returns[1].replace('\\', '');
-            h = {
-              Name: returns[1],
-              Process: process
-            };
-          } else if (returns.input) {
-            h = {
-              Name: returns.input,
-              Process: process
-            };
-          }
-          let node = {};
-          if (j) {
-            node[k.Name] = {[j.Name]: j.Process};
-          } else if (k) {
-            node[k.Name] = k.Process;
-          } else if (h) {
-            node[h.Name] = h.Process;
-          }
-          if (!ProcessNodeTree[returns[1]]) {
-            ProcessNodeTree[returns[1]] = [node];
-          } else {
-            ProcessNodeTree[returns[1]].push(node);
-          }
-        });
-      });
-      Object.keys(ProcessNodeTree).forEach(key => {
-        const i = {
-          Name: '',
-          Childes: []
-        };
-        i.Name = key.length > 0 ? key : 'Other';
-        ProcessNodeTree[key].forEach(item => {
-          Object.keys(item).forEach(itemKey => {
-            if (i.Name === 'Other') {
-              i.Childes.push({
-                Name: itemKey,
-                Process: item[itemKey]
-              });
-            } else {
-              i.Childes.push({
-                Name: itemKey,
-                Childes: []
-              });
-            }
-            i.Childes = this.app.uniq_array(i.Childes, 'Name');
-          });
-        });
-        this.ProcessTree.push(i);
-      });
-      Object.keys(ProcessNodeTree).forEach(key => {
-        this.ProcessTree.forEach(folder => {
-          if (folder.Name === key) {
-            ProcessNodeTree[key].forEach(item => {
-              folder.Childes.forEach(child => {
-                Object.keys(item).forEach(itemKey => {
-                  if (child.Name === itemKey) {
-                    if (Object.keys(item[itemKey]).length > 1) {
-                      child['Process'] = item[itemKey];
-                    } else {
-                      Object.keys(item[itemKey]).forEach(l => {
-                        child.Childes.push({
-                          Name: l,
-                          Process: item[itemKey][l]
-                        });
-                      });
-                    }
-                  }
-                });
-              });
-            });
-          }
-        });
-      });
-      this.ProcessTree.forEach(item => {
-        item.Childes.sort(a => {
-          if (a.Process) {
-            return 1;
-          } else {
-            return -1;
-          }
-        });
-      });
-      this.ProcessTree.sort((a, b) => {
-        if (a.Name > b.Name) {
-          return 1;
-        }
-        if (a.Name < b.Name) {
-          return -1;
-        }
-        return 0;
-      });
-      resolve(this.ProcessTree);
     });
   }
 
@@ -674,7 +538,7 @@ export class WfmService {
   // Создать процесс в БД
   createProcess(Name: string, Description: string): Promise<Process> {
     return new Promise<Process>((resolve, reject) => {
-      this.ws.Command('CreateWfmProcess', 'WFM.Process.Add', {
+      this.ws.Command('WFM.Process.Add', {
         Name, Description
       }).then(result => {
         this.app.say('accent', 'Process Created');
@@ -756,43 +620,10 @@ export class WfmService {
     });
   }
 
-  // Импортировать процессы
-  ImportProcesses(event, IgnoreTimeStamp?: boolean): Promise<string> {
-    return new Promise<string>((resolve) => {
-      this.app.onFileHandler('browse', event).then(fileList => {
-        const B64Data = fileList[0]['Body'];
-        this.ws.Command('ImportProcesses', 'WFM.ImportProcesses', {
-          B64Data,
-          IgnoreTimeStamp
-        }).then(() => {
-          resolve('Success');
-          this.app.say('accent', 'Import Success');
-        }).catch(result => {
-          if (result === 'InvalidExportDate') {
-            this.app.say();
-            const dialog = this.app.dialogue('SubmitWarn', 'query_builder',
-              'Invalid export date, there are changes in the processes. Ignore time stamp and accept file?', null, null, {Submit: 'Ignore & Accept'});
-            dialog.afterClosed().subscribe(() => {
-              if (dialog.componentInstance.Submit) {
-                this.ws.Command('ImportProcesses', 'WFM.ImportProcesses', {
-                  B64Data,
-                  IgnoreTimeStamp: true
-                }).then(() => {
-                  resolve('Success');
-                  this.app.say('accent', 'Import Success');
-                });
-              }
-            });
-          }
-        });
-      });
-    });
-  }
-
   // Получить список всех релизов
   GetReleases(): Promise<ReleaseInfo[]> {
     return new Promise<ReleaseInfo[]>((resolve, reject) => {
-      this.ws.Command('GetReleases', 'WFM.GetReleases', {}).then(result => {
+      this.ws.Command('WFM.GetReleases', {}).then(result => {
         resolve(result.Releases);
       }).catch(error => {
         reject(error);
@@ -802,7 +633,7 @@ export class WfmService {
 
   // Создать новый релиз
   CreateRelease(ReleaseVersion: number, IsPath: boolean, ProcessNames: string[]) {
-    this.ws.Command('CreateRelease', 'WFM.CreateRelease', {
+    this.ws.Command('WFM.CreateRelease', {
       ReleaseVersion, IsPath, ProcessNames
     }).then(result => {
       const Mime = 'application/octet-stream';
@@ -815,7 +646,7 @@ export class WfmService {
 
   // Получить файл существующего релиза
   GetReleaseFile(ReleaseName: string) {
-    this.ws.Command('GetReleaseFile', 'WFM.GetReleaseFile', {
+    this.ws.Command('WFM.GetReleaseFile', {
       ReleaseName
     }).then(result => {
       const Mime = 'application/octet-stream';
@@ -828,7 +659,7 @@ export class WfmService {
 
   // Удалить существующий релиз
   DeleteRelease(ReleaseName: string) {
-    this.ws.Command('DeleteRelease', 'WFM.DeleteRelease', {
+    this.ws.Command('WFM.DeleteRelease', {
       ReleaseName
     }).then(() => {
 
@@ -838,7 +669,7 @@ export class WfmService {
   // Удалить конфигурацию всех версий процесса из БД
   removeProcess(Name: string): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('RemoveWfmProcess', 'WFM.RemoveProcess', {Name}).then(() => {
+      this.ws.Command('WFM.RemoveProcess', {Name}).then(() => {
         resolve('Success');
       }).catch(error => {
         reject(error);
@@ -872,7 +703,7 @@ export class WfmService {
 
   // Проверка скрипта
   validateScript(ScriptType: string, Text: string) {
-    this.ws.Command('ValidateWfmProcessScript', 'WFM.ValidateScript', {
+    this.ws.Command('WFM.ValidateScript', {
       ScriptType, Text
     }).then(() => {
       this.app.say('accent', ScriptType + ' Success');
@@ -881,7 +712,7 @@ export class WfmService {
 
   // Проверка процесса
   validateProcess(Process: Process) {
-    this.ws.Command('ValidateWfmProcess', 'WFM.ValidateProcess', {
+    this.ws.Command('WFM.ValidateProcess', {
       Name: Process.Name,
       Version: Process.Version,
       MaxPriority: Process.MaxPriority,
@@ -1313,11 +1144,11 @@ export class WfmService {
   }
 
   resetWfmCommandCache(): void {
-    this.ws.Command('ResetWfmCommandCache', 'WFM.ResetCommandCache', {}).then().catch();
+    this.ws.Command('WFM.ResetCommandCache', {}).then().catch();
   }
 
   resetWfmCache(): void {
-    this.ws.Command('ResetWfmCache', 'WFM.ResetCache', {}).then().catch();
+    this.ws.Command('WFM.ResetCache', {}).then().catch();
   }
 
   // endregion
@@ -1445,7 +1276,7 @@ export class WfmService {
 
   GetCompletedProcessFilters(): Promise<FilterInfo[]> {
     return new Promise<FilterInfo[]>((resolve, reject) => {
-      this.ws.Command('GetCompletedProcessFilters', 'WFM.GetCompletedProcessFilters', {}).then(result => {
+      this.ws.Command('WFM.GetCompletedProcessFilters', {}).then(result => {
         resolve(result.FilterInfo);
       }).catch(error => {
         reject(error);

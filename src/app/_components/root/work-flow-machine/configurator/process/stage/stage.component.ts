@@ -4,7 +4,7 @@ import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {Observable, Subscription} from 'rxjs';
 import {filter, map, startWith, take} from 'rxjs/operators';
 import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
-import {AdapterInfoService, Command, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
+import {AdapterInfoService, AdapterCommand, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
 import {ConfiguratorComponent} from '../../configurator.component';
 import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 import CustomLanguage from './monaco-editor-conf/custom-lang.js';
@@ -25,7 +25,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   EventForm: FormGroup;
   dictionary = new Array<string>();
 
-  filteredCommand: Observable<Command[]>;
+  filteredCommand: Observable<AdapterCommand[]>;
   filteredEvent: Observable<Event[]>;
   filteredProcessName: Observable<Process[]>;
 
@@ -312,7 +312,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // region Filtered
-  private _commandName(name: string): Command[] {
+  private _commandName(name: string): AdapterCommand[] {
     const filterValue = name.toLowerCase();
     return this.adapterInfo.Commands.filter(command => command.Name.toLowerCase().includes(filterValue));
   }

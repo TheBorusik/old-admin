@@ -30,7 +30,7 @@ export enum MessageTypes {
   // UnsubscribeAll = 'UnsubscribeAll',
   GetPermissions = 'GetAllPermissions',
   SessionValidate = 'SessionValidate',
-  SessionProlongation = 'SessionProlongation',
+  SessionProlongation = 'SessionProlongate',
 
 // {
 //   SessionId,
@@ -53,6 +53,123 @@ export enum EventTypes {
   CompletedTicketEvent = 'CompletedTicketEvent',
   CanceledTicketEvent = 'CanceledTicketEvent',
   DeleteTicketMessageEvent = 'DeleteTicketMessageEvent'
+}
+
+export enum Command {
+
+  // region Auth
+  AuthsGetAll = 'Auths.GetAll',
+  AuthsAdd = 'Auths.Add',
+  AuthsUpdate = 'Auths.Update',
+  AuthsChangeActivity = 'Auths.ChangeActivity',
+  AuthsMerchantGet = 'Auths.GetMerchantAuths',
+  // endregion
+
+  // region WFM
+  WFMProcessesGet = 'WFM.GetProcesses',
+  // endregion
+
+  // region Observer
+  ObserverAdaptersHealthGet = 'Observer.GetAdaptersHealth',
+  ObserverAdapterHealthDelete = 'Observer.DeleteAdapterHealth',
+  ObserverCommandErrorsGet = 'Observer.GetCommandErrors',
+  ObserverCommandResultErrorsGet = 'Observer.GetCommandResultErrors',
+  ObserverEventErrorsGet = 'Observer.GetEventErrors',
+  ObserverWfmErrorsGet = 'Observer.GetWfmErrors',
+  OtherErrorsGet = 'Observer.GetOtherErrors',
+  ObserverResend = 'Observer.Resend',
+  ObserverResendWithNewData = 'Observer.ResendWithNewData',
+  ObserverSendCommandResult = 'Observer.SendCommandResult',
+  ObserverDeleteNotHandled = 'Observer.DeleteNotHandled',
+  // endregion
+
+  // region Merchants
+  MerchantsGetTree = 'Merchants.GetTree',
+  MerchantsGetAll = 'Merchants.GetAll',
+  MerchantsAdd = 'Merchants.Add',
+  MerchantsUpdate = 'Merchants.Update',
+  MerchantsChangeActivity = 'Merchants.ChangeActivity',
+  // endregion
+
+  // region Operators
+  // GetMerchantOperators = 'Operators.GetMerchantOperators',
+  // endregion
+
+  // region System Operators
+  SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
+  SystemOperatorsResetPassword = 'System.Operators.ResetPassword',
+  SystemOperatorsUpdate = 'System.Operators.Update',
+  // endregion
+
+  // region AdminArea
+  TicketsAnswerAttachFiles = 'AdminArea.Supports.Tickets.Answer.AttachFiles',
+  TicketMessagesDelete = 'AdminArea.Supports.TicketMessages.Delete',
+  SettingsAddList = 'AdminArea.Settings.AddList',
+  RatesAddList = 'AdminArea.Settings.Rates.AddList',
+  GateAccessesGetAll = 'AdminArea.GateAccesses.GetAll',
+  AddGateAccesses = 'AdminArea.GateAccesses.Add',
+  LimitsGetAll = 'AdminArea.Limits.GetAll',
+  LimitsGet = 'AdminArea.Limits.Get',
+  LimitsDelete = 'AdminArea.Limits.Delete',
+  LimitsAdd = 'AdminArea.Limits.Add',
+  LimitsChangeActivity = 'AdminArea.Limits.ChangeActivity',
+  OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
+  OrdersList = 'AdminArea.Orders.List',
+  ResendCallback = 'AdminArea.ResendCallback',
+
+  TicketsNew = 'AdminArea.Supports.Tickets.New',
+  TicketsSetInProcess = 'AdminArea.Supports.Tickets.SetInProcess',
+  TicketsSetWait = 'AdminArea.Supports.Tickets.SetWait',
+  TicketsSetCanceled = 'AdminArea.Supports.Tickets.SetCanceled',
+  TicketsSetCompleted = 'AdminArea.Supports.Tickets.SetCompleted',
+
+  FeeGet = 'AdminArea.Fee.Get',
+  FeeAdd = 'AdminArea.Fee.Add',
+  // endregion
+
+  // region FileAccessServer
+  FileAccessServerRegister = 'FileAccessServer.RegisterUploadFile',
+  // endregion
+
+  // region Rates
+  RatesAdd = 'Rates.Add',
+  RatesDelete = 'Rates.Delete',
+  RatesGetBySetting = 'Rates.GetBySetting',
+  UserRatesGetBySetting = 'UserRates.GetBySetting',
+  FeeRatesAdd = 'FeeRates.Add',
+  FeeRatesUpdate = 'FeeRates.Update',
+  FeeRatesDelete = 'FeeRates.Delete',
+  FeeRatesConfiguresByProperties = 'FeeRates.ConfiguresByProperties',
+  FeeRatesWorkingConfigures = 'FeeRates.WorkingConfigures',
+  // endregion
+
+  // region Config
+  AdapterTypesGet = 'Config.AdapterTypes.Get',
+  AdapterTypesUpsert = 'Config.AdapterType.Upsert',
+  AdapterTypesDelete = 'Config.AdapterType.Delete',
+  AdapterConfigurationGet = 'Config.AdapterConfiguration.Get',
+  AdapterConfigurationCreate = 'Config.AdapterConfiguration.Create',
+  AdapterConfigurationCreateBaseBack = 'Config.AdapterConfiguration.CreateBaseBack',
+  AdapterConfigurationCreateBaseFront = 'Config.AdapterConfiguration.CreateBaseFront',
+  AdapterConfigurationClone = 'Config.AdapterConfiguration.Clone',
+  AdapterConfigurationCloneInherited = 'Config.AdapterConfiguration.CloneInherited',
+  AdapterConfigurationUpdate = 'Config.AdapterConfiguration.Update',
+  AdapterConfigurationDelete = 'Config.AdapterConfiguration.Delete',
+  SectionGet = 'Config.Section.Get',
+  SectionBaseGet = 'Config.Section.GetBase',
+  SectionCreate = 'Config.Section.Create',
+  SectionUpdate = 'Config.Section.Update',
+  SectionDelete = 'Config.Section.Delete',
+  CompletedSectionDataGet = 'Config.GetCompletedSectionData',
+  ConfigurationGet = 'Config.GetConfiguration',
+  ConfigExport = 'Config.Export',
+  ConfigImport = 'Config.Import',
+  // endregion
+
+  // region Other
+  AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
+  // endregion
+
 }
 
 export interface Payload {
@@ -81,7 +198,7 @@ export class Request {
 })
 export class WebSocketService {
   websocket: WebSocketSubject<any>;
-  webCheckInterval;
+  internetConnectionInterval;
   public messages: Subject<any> = new Subject<any>();
   public events: Subject<any> = new Subject<any>();
   public isConnected: boolean;
@@ -120,14 +237,14 @@ export class WebSocketService {
         });
       });
     });
-    this.webChecked();
+    this.checkInternetConnection();
   }
 
-  SendCommand = (type, payload, noLoader?: boolean): Promise<any> => this.Command(type, type, payload, noLoader);
+  // SendCommand = (type, payload, noLoader?: boolean): Promise<any> => this.Command(type, type, payload, noLoader);
 
-  Command(CorrelationId, Type, Payload, noLoader?: boolean): Promise<any> {
+  Command(Type, Payload, noLoader?: boolean): Promise<any> {
     const Command = new Request();
-    Command.CorrelationId = CorrelationId + '_' + ((Math.random() * (999)).toString());
+    Command.CorrelationId = `${Type}_${(Math.random() * (999)).toString()}`;
     Command.Payload.Type = Type;
     Command.Payload.Payload = Payload;
     this.sendMessage(Command, true, noLoader);
@@ -152,9 +269,9 @@ export class WebSocketService {
     });
   }
 
-  webChecked() {
-    clearInterval(this.webCheckInterval);
-    this.webCheckInterval = setInterval(() => {
+  checkInternetConnection() {
+    clearInterval(this.internetConnectionInterval);
+    this.internetConnectionInterval = setInterval(() => {
       if (window.navigator.onLine === false) {
         if (this.app.Authorized) {
           this.app.say('warn', 'No Internet Connection', 10000, null, null, 'OK');
@@ -172,113 +289,6 @@ export class WebSocketService {
       }
     }, 5000);
   }
-
-  public start(): void {
-    this.init();
-    this.websocket.subscribe(
-      (data: any) => {
-        if (data.Encrypted) {
-          this.app.decryptAES(data.Payload, data.Nonce).then(result => {
-            const response = JSON.parse(this.app.textDecode(new Uint8Array(result)));
-            if (response.Type === MessageTypes.Event) {
-              this.events.next(response);
-            } else {
-              this.messages.next(response);
-            }
-          });
-        } else {
-          const response = JSON.parse(this.app.b64DecodeUnicode(data.Payload));
-          if (response.Type === MessageTypes.Event) {
-            this.events.next(response);
-          } else {
-            this.messages.next(response);
-          }
-        }
-      },
-      (error: Event) => this.messages.error(error)
-    );
-  }
-
-  public stop(disconnect?: boolean): void {
-    if (disconnect) {
-      this.reconnectInterval = 0;
-      this.reconnectAttempts = 0;
-    }
-    if (this.websocket) {
-      this.messages.complete();
-      this.events.complete();
-      this.websocket.unsubscribe();
-      this.websocket = null;
-      this.connection.next(false);
-    }
-  }
-
-  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
-    if (this.isConnected) {
-      let sendMessage;
-      data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
-      if (data.Type !== MessageTypes.Login) {
-        if (encrypted) {
-          this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
-            const nonce = window.crypto.getRandomValues(new Uint8Array(12));
-            const additional = {
-              MessageCode: messageCount.Key,
-              MessageKeyCount: messageCount.Count,
-              StartHOTP: this.app.HOTPKey.slice(0, 4),
-              EndHOTP: this.app.HOTPKey.slice(this.app.HOTPKey.length - 4)
-            };
-            this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
-              sendMessage = {
-                AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
-                Payload: this.app.arrayBufferToBase64(result),
-                Encrypted: encrypted,
-                Nonce: this.app.arrayBufferToBase64(nonce)
-              };
-              this.timeOfSession(data.Type);
-              this.websocket.next(sendMessage);
-              this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
-              if (!noLoader) {
-                this.app.isLoaded = true;
-              }
-            });
-          });
-        } else {
-          this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
-            const additional = {
-              MessageCode: messageCount.Key,
-              MessageKeyCount: messageCount.Count,
-            };
-            sendMessage = {
-              AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
-              Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
-            };
-            this.timeOfSession(data.Type);
-            this.websocket.next(sendMessage);
-            this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
-          });
-        }
-      } else {
-        sendMessage = {
-          Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
-        };
-        this.timeOfSession(data.Type);
-        this.websocket.next(sendMessage);
-        this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
-      }
-    } else {
-      this.app.log('warn', 'REQUEST DON\'T SEND', data);
-      const webSocketError = {
-        CorrelationId: null,
-        Payload: {Code: 'REQUEST DON\'T SEND'},
-        Type: 'Error',
-        SessionInfo: null,
-        TimeStamp: null,
-      } as any;
-      this.messages.next(webSocketError);
-    }
-  }
-
-  generateCorrelationId = (type: string): string => `${type}_${(Math.random() * (999)).toString()}`;
 
   // region Auth
   login(login: string, password: string) {
@@ -377,7 +387,7 @@ export class WebSocketService {
         HOTP: this.app.HOTPKey
       }));
       document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
-      this.Command('TryAccess', 'Observer.GetAdaptersHealth', {})
+      this.Command(Command.ObserverAdaptersHealthGet, {})
         .then(() => {
           this.getPermissions();
           this.eventSubscribe();
@@ -419,18 +429,23 @@ export class WebSocketService {
     if (type !== MessageTypes.Pong && type !== MessageTypes.ReAuth && type !== MessageTypes.Logout && this.sessionTTL) {
       clearTimeout(this.app.sessionTimeOut);
       clearTimeout(this.SessionValidateInterval);
+      this.app.SessionExpire = new Date(new Date().getTime() + this.sessionTTL).toJSON();
       this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
-      // this.SessionValidateInterval = setInterval(() => {
-      //   this.sessionValidate().then(result => {
-      //     if (!result.IsValid || new Date(result.SessionExpireDate) <= new Date()) {
-      //       this.logOut();
-      //     }
-      //   }).catch();
-      // }, 60000);
       this.app.sessionTimeOut = setTimeout(() => {
         clearTimeout(this.app.sessionTimeOut);
         const dialog = this.app.dialogue('TimeOut', 'schedule',
           'Session will expire', null, null, {Submit: 'Extend session'});
+        dialog.afterOpened().subscribe(() => {
+          this.app.log('warn', 'Session will expire');
+          dialog.componentInstance.TimeOut = 59;
+          dialog.componentInstance.TimeOutInterval = setInterval(() => {
+            dialog.componentInstance.TimeOut -= 1;
+            if (dialog.componentInstance.TimeOut <= 0) {
+              clearInterval(dialog.componentInstance.TimeOutInterval);
+              this.app.dialog.getDialogById('TimeOut-dialog').close();
+            }
+          }, 1000);
+        });
         dialog.afterClosed().subscribe(() => {
           clearInterval(dialog.componentInstance.TimeOutInterval);
           if (dialog.componentInstance.Submit) {
@@ -485,10 +500,8 @@ export class WebSocketService {
     const sub = this.messages.subscribe(result => {
       if (result.CorrelationId === SessionProlongation.CorrelationId) {
         if (result.Type === MessageTypes.SessionProlongation) {
+          this.app.SessionExpire = new Date(new Date().getTime() + this.sessionTTL).toJSON();
           this.app.log('warn', 'Session Extended');
-          //                     SessionId,
-          //                     SessionExpireDate,
-          //                     TTL
           sub.unsubscribe();
         }
       }
@@ -618,7 +631,8 @@ export class WebSocketService {
 
   // endregion
 
-  private init() {
+  // region Socket
+  public start(): void {
     this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
     this.reconnectAttempts = this.app.settings.ws_config.reconnectAttempts; // number of connection attempts
     this.config = {
@@ -647,9 +661,11 @@ export class WebSocketService {
     this.statusSub = this.status.subscribe((isConnected) => {
       this.isConnected = isConnected;
       this.app.log('h3', 'WebSocket connected: ' + isConnected);
-      if (!this.reconnection && !isConnected) {
+      if (!this.reconnection && !isConnected && this.app.SessionExpire > new Date().toJSON()) {
         this.reconnect();
         this.app.log('bold', 'reconnect...');
+      } else if (this.app.SessionExpire && this.app.SessionExpire > new Date().toJSON()) {
+        this.logOut();
       }
       if (isConnected === true && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
         this.reAuth();
@@ -836,6 +852,93 @@ export class WebSocketService {
         this.app.log('warn', 'Events_COMPLETE!');
       }
     });
+    this.websocket.subscribe({
+      next: (data: any) => {
+        if (data.Encrypted) {
+          this.app.decryptAES(data.Payload, data.Nonce).then(result => {
+            const response = JSON.parse(this.app.textDecode(new Uint8Array(result)));
+            if (response.Type === MessageTypes.Event) {
+              this.events.next(response);
+            } else {
+              this.messages.next(response);
+            }
+          });
+        } else {
+          const response = JSON.parse(this.app.b64DecodeUnicode(data.Payload));
+          if (response.Type === MessageTypes.Event) {
+            this.events.next(response);
+          } else {
+            this.messages.next(response);
+          }
+        }
+      },
+      error: (error: Event) => this.messages.error(error)
+    });
+  }
+
+  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
+    if (this.isConnected) {
+      let sendMessage;
+      data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
+      if (data.Type !== MessageTypes.Login) {
+        if (encrypted) {
+          this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
+            const nonce = window.crypto.getRandomValues(new Uint8Array(12));
+            const additional = {
+              MessageCode: messageCount.Key,
+              MessageKeyCount: messageCount.Count,
+              StartHOTP: this.app.HOTPKey.slice(0, 4),
+              EndHOTP: this.app.HOTPKey.slice(this.app.HOTPKey.length - 4)
+            };
+            this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
+              sendMessage = {
+                AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
+                Payload: this.app.arrayBufferToBase64(result),
+                Encrypted: encrypted,
+                Nonce: this.app.arrayBufferToBase64(nonce)
+              };
+              this.timeOfSession(data.Type);
+              this.websocket.next(sendMessage);
+              this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+              if (!noLoader) {
+                this.app.isLoaded = true;
+              }
+            });
+          });
+        } else {
+          this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
+            const additional = {
+              MessageCode: messageCount.Key,
+              MessageKeyCount: messageCount.Count,
+            };
+            sendMessage = {
+              AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
+              Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
+            };
+            this.timeOfSession(data.Type);
+            this.websocket.next(sendMessage);
+            this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+          });
+        }
+      } else {
+        sendMessage = {
+          Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
+        };
+        this.timeOfSession(data.Type);
+        this.websocket.next(sendMessage);
+        this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
+      }
+    } else {
+      this.app.log('warn', 'REQUEST DON\'T SEND', data);
+      const webSocketError = {
+        CorrelationId: null,
+        Payload: {Code: 'REQUEST DON\'T SEND'},
+        Type: 'Error',
+        SessionInfo: null,
+        TimeStamp: null,
+      } as any;
+      this.messages.next(webSocketError);
+    }
   }
 
   private reconnect(): void {
@@ -860,5 +963,21 @@ export class WebSocketService {
       }
     });
   }
+
+  public stop(disconnect?: boolean): void {
+    if (disconnect) {
+      this.reconnectInterval = 0;
+      this.reconnectAttempts = 0;
+    }
+    if (this.websocket) {
+      this.messages.complete();
+      this.events.complete();
+      this.websocket.unsubscribe();
+      this.websocket = null;
+      this.connection.next(false);
+    }
+  }
+
+  // endregion
 
 }

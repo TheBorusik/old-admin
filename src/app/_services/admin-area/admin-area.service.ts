@@ -1,83 +1,8 @@
 import {Injectable} from '@angular/core';
-import {Request, WebSocketService} from '../web-socket/web-socket.service';
+import {Command, Request, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
-
-enum Command {
-  // region Merchants
-  MerchantsGetTree = 'Merchants.GetTree',
-  MerchantsGetAll = 'Merchants.GetAll',
-  MerchantsAdd = 'Merchants.Add',
-  MerchantsUpdate = 'Merchants.Update',
-  MerchantsChangeActivity = 'Merchants.ChangeActivity',
-  // endregion
-
-  // region Auth
-  AuthsGetAll = 'Auths.GetAll',
-  AuthsAdd = 'Auths.Add',
-  AuthsUpdate = 'Auths.Update',
-  AuthsChangeActivity = 'Auths.ChangeActivity',
-  GetMerchantAuths = 'Auths.GetMerchantAuths',
-  // endregion
-
-  // region Operators
-  // GetMerchantOperators = 'Operators.GetMerchantOperators',
-  // endregion
-
-  // region System Operators
-  SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
-  SystemOperatorsResetPassword = 'System.Operators.ResetPassword',
-  SystemOperatorsUpdate = 'System.Operators.Update',
-  // endregion
-
-  // region AdminArea
-  TicketsAnswerAttachFiles = 'AdminArea.Supports.Tickets.Answer.AttachFiles',
-  TicketMessagesDelete = 'AdminArea.Supports.TicketMessages.Delete',
-  SettingsAddList = 'AdminArea.Settings.AddList',
-  RatesAddList = 'AdminArea.Settings.Rates.AddList',
-  GateAccessesGetAll = 'AdminArea.GateAccesses.GetAll',
-  AddGateAccesses = 'AdminArea.GateAccesses.Add',
-  LimitsGetAll = 'AdminArea.Limits.GetAll',
-  LimitsGet = 'AdminArea.Limits.Get',
-  LimitsDelete = 'AdminArea.Limits.Delete',
-  LimitsAdd = 'AdminArea.Limits.Add',
-  LimitsChangeActivity = 'AdminArea.Limits.ChangeActivity',
-  OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
-  OrdersList = 'AdminArea.Orders.List',
-  ResendCallback = 'AdminArea.ResendCallback',
-
-  TicketsNew = 'AdminArea.Supports.Tickets.New',
-  TicketsSetInProcess = 'AdminArea.Supports.Tickets.SetInProcess',
-  TicketsSetWait = 'AdminArea.Supports.Tickets.SetWait',
-  TicketsSetCanceled = 'AdminArea.Supports.Tickets.SetCanceled',
-  TicketsSetCompleted = 'AdminArea.Supports.Tickets.SetCompleted',
-
-  FeeGet = 'AdminArea.Fee.Get',
-  FeeAdd = 'AdminArea.Fee.Add',
-  // endregion
-
-  // region FileAccessServer
-  FileAccessServerRegister = 'FileAccessServer.RegisterUploadFile',
-  // endregion
-
-  // region Rates
-  RatesAdd = 'Rates.Add',
-  RatesDelete = 'Rates.Delete',
-  RatesGetBySetting = 'Rates.GetBySetting',
-  UserRatesGetBySetting = 'UserRates.GetBySetting',
-  FeeRatesAdd = 'FeeRates.Add',
-  FeeRatesUpdate = 'FeeRates.Update',
-  FeeRatesDelete = 'FeeRates.Delete',
-  FeeRatesConfiguresByProperties = 'FeeRates.ConfiguresByProperties',
-  FeeRatesWorkingConfigures = 'FeeRates.WorkingConfigures',
-  // endregion
-
-  // region Other
-
-  // endregion
-
-}
 
 export interface Merchant {
   Id: number;
@@ -425,7 +350,7 @@ export class AdminAreaService {
   // Получить дерево мерчантов
   getMerchantTree(): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('GetMerchantsTree', Command.MerchantsGetTree, {})
+      this.ws.Command(Command.MerchantsGetTree, {})
         .then(result => resolve(result.Tree))
         .catch(error => reject(error));
     });
@@ -434,7 +359,7 @@ export class AdminAreaService {
   // Получить список всех мерчантов
   getMerchants(): Promise<Merchant[]> {
     return new Promise<Merchant[]>((resolve, reject) => {
-      this.ws.Command('GetAllMerchants', Command.MerchantsGetAll, {})
+      this.ws.Command(Command.MerchantsGetAll, {})
         .then(result => {
             result.Merchants.sort((a, b) => {
               if (a.MercId > b.MercId) {
@@ -454,7 +379,7 @@ export class AdminAreaService {
   // Получить список пользователей мерчанта
   // getMerchantUsers(mercId: number): Promise<Auth[]> {
   //   return new Promise<Auth[]>((resolve, reject) => {
-  //     this.ws.Command('GetMerchantAuths', Command.GetMerchantAuths, {MercId: mercId})
+  //     this.ws.Command(Command.AuthsMerchantGet, {MercId: mercId})
   //       .then(result => resolve(result.Auths))
   //       .catch(error => reject(error));
   //   });
@@ -463,7 +388,7 @@ export class AdminAreaService {
   // Получить список операторов мерчанта
   // getMerchantOperators(mercId: number): Promise<Operator[]> {
   //   return new Promise<Operator[]>((resolve, reject) => {
-  //     this.ws.Command('GetMerchantOperators', Command.GetMerchantOperators, {MercId: mercId})
+  //     this.ws.Command(Command.GetMerchantOperators, {MercId: mercId})
   //       .then(result => resolve(result.Operators))
   //       .catch(error => reject(error));
   //   });
@@ -472,7 +397,7 @@ export class AdminAreaService {
   // Создать нового мерчанта
   createMerchant(merchant: Merchant): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('AddMerchant', Command.MerchantsAdd, merchant)
+      this.ws.Command(Command.MerchantsAdd, merchant)
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -481,7 +406,7 @@ export class AdminAreaService {
   // Обновить существующего мерчанта
   updateMerchant(merchant: Merchant): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      this.ws.Command('UpdateMerchant', Command.MerchantsUpdate, {
+      this.ws.Command(Command.MerchantsUpdate, {
         Merchant: merchant,
         CreateHistory: true
       })
@@ -493,7 +418,7 @@ export class AdminAreaService {
   // Установить признак блокировки мерчанта
   merchantChangeActivity(mercId: number): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      this.ws.Command('MerchantsChangeActivity', Command.MerchantsChangeActivity, {MercId: mercId})
+      this.ws.Command(Command.MerchantsChangeActivity, {MercId: mercId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -501,7 +426,7 @@ export class AdminAreaService {
 
   getAllGateAccesses(): Promise<GateAccess[]> {
     return new Promise<GateAccess[]>((resolve, reject) => {
-      this.ws.Command('GateAccessesGetAll', Command.GateAccessesGetAll, {})
+      this.ws.Command(Command.GateAccessesGetAll, {})
         .then(result => resolve(result.Operators))
         .catch(error => reject(error));
     });
@@ -512,21 +437,21 @@ export class AdminAreaService {
   // region Limits
 
   addLimit = (operation: any, limit: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.LimitsAdd, {Operation: operation, Limit: limit})
+    this.ws.Command(Command.LimitsAdd, {Operation: operation, Limit: limit})
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
 
 
   changeActivityLimit = (id: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.LimitsChangeActivity, {Id: id})
+    this.ws.Command(Command.LimitsChangeActivity, {Id: id})
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
 
 
   getAllLimits = (): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.LimitsGetAll, {})
+    this.ws.Command(Command.LimitsGetAll, {})
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
@@ -538,7 +463,7 @@ export class AdminAreaService {
   // Получить список пользователей API
   getAllAuths(): Promise<Auth[]> {
     return new Promise<Auth[]>((resolve, reject) => {
-      this.ws.Command('AuthsGetAll', Command.AuthsGetAll, {})
+      this.ws.Command(Command.AuthsGetAll, {})
         .then(result => resolve(result.Auths))
         .catch(error => reject(error));
     });
@@ -547,7 +472,7 @@ export class AdminAreaService {
   // Создать нового пользователя API
   addAuth(auth: Auth): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('AuthsAdd', Command.AuthsAdd, auth)
+      this.ws.Command(Command.AuthsAdd, auth)
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -556,7 +481,7 @@ export class AdminAreaService {
   // Обновить существующего пользователя API
   updateAuth(auth: Auth): Promise<Auth> {
     return new Promise<Auth>((resolve, reject) => {
-      this.ws.Command('AuthsUpdate', Command.AuthsUpdate, {Auth: auth, CreateHistory: true})
+      this.ws.Command(Command.AuthsUpdate, {Auth: auth, CreateHistory: true})
         .then(result => resolve(result.Auth))
         .catch(error => reject(error));
     });
@@ -565,7 +490,7 @@ export class AdminAreaService {
   // Установить признак блокировки пользователя API
   authChangeActivity(authId: number): Promise<Auth> {
     return new Promise<Auth>((resolve, reject) => {
-      this.ws.Command('AuthsChangeActivity', Command.AuthsChangeActivity, {AuthId: authId})
+      this.ws.Command(Command.AuthsChangeActivity, {AuthId: authId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -578,7 +503,7 @@ export class AdminAreaService {
   // Получить список активных операций
   getOrdersActivities(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, OrderId?: number, Filter?): Promise<Transaction[]> {
     return new Promise<Transaction[]>((resolve, reject) => {
-      this.ws.Command('OrdersCurrentActivities', Command.OrdersCurrentActivities,
+      this.ws.Command(Command.OrdersCurrentActivities,
         {MercId, DateFrom, DateTo, Type, Count, OrderId, Filter})
         .then(result => resolve(result.Orders))
         .catch(error => reject(error));
@@ -588,7 +513,7 @@ export class AdminAreaService {
   // Получить список завершенных операций
   getOrderList(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, OrderId?: number, Filter?): Promise<Transaction[]> {
     return new Promise<Transaction[]>((resolve, reject) => {
-      this.ws.Command('OrdersList', Command.OrdersList,
+      this.ws.Command(Command.OrdersList,
         {MercId, DateFrom, DateTo, Type, Count, OrderId, Filter})
         .then(result => resolve(result.Orders))
         .catch(error => reject(error));
@@ -599,7 +524,7 @@ export class AdminAreaService {
 
   // Повторить отправку вебхука
   resendCallback(OrderId: number, MercId: number) {
-    this.ws.Command('ResendCallback', Command.ResendCallback, {OrderId, MercId}).then(() => {
+    this.ws.Command(Command.ResendCallback, {OrderId, MercId}).then(() => {
       this.app.say('accent', 'Callback by operation ' + OrderId + ' Resend', 10);
     }).catch();
   }
@@ -706,7 +631,7 @@ export class AdminAreaService {
   }
 
   createSettings = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.SettingsAddList, data)
+    this.ws.Command(Command.SettingsAddList, data)
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
@@ -788,7 +713,7 @@ export class AdminAreaService {
   // Получить список индивидуальных комиссий
   getFeeRates(SettingId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
-      this.ws.Command('FeeGet', Command.FeeGet, {SettingId})
+      this.ws.Command(Command.FeeGet, {SettingId})
         .then(result => resolve(result.Fees))
         .catch(error => reject(error));
     });
@@ -797,7 +722,7 @@ export class AdminAreaService {
   // Получить список всех комиссий
   getAllRates(UserSettingId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
-      this.ws.Command('UserRatesGetBySetting', Command.UserRatesGetBySetting, {UserSettingId})
+      this.ws.Command(Command.UserRatesGetBySetting, {UserSettingId})
         .then(result => resolve(result.Rates))
         .catch(error => reject(error));
     });
@@ -806,7 +731,7 @@ export class AdminAreaService {
   // Получить список всех комиссий
   getRateWorkingConfigures(FeeName: string): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
-      this.ws.Command('FeeRatesWorkingConfigures', Command.FeeRatesWorkingConfigures, {FeeName})
+      this.ws.Command(Command.FeeRatesWorkingConfigures, {FeeName})
         .then(result => resolve(result.Rates))
         .catch(error => reject(error));
     });
@@ -815,7 +740,7 @@ export class AdminAreaService {
   // Создать новую комиссию
   createRate(rate): Promise<Rate> {
     return new Promise<Rate>((resolve, reject) => {
-      this.ws.Command('RatesAdd', Command.RatesAdd, rate)
+      this.ws.Command(Command.RatesAdd, rate)
         .then(result => resolve(result.Rate))
         .catch(error => reject(error));
     });
@@ -824,7 +749,7 @@ export class AdminAreaService {
   // Создать новую общую комиссию
   createFeeRate(Rate): Promise<Rate> {
     return new Promise<Rate>((resolve, reject) => {
-      this.ws.Command('FeeAdd', Command.FeeAdd, Rate)
+      this.ws.Command(Command.FeeAdd, Rate)
         .then(result => resolve(result.Fee))
         .catch(error => reject(error));
     });
@@ -833,7 +758,7 @@ export class AdminAreaService {
   // Удалить комиссию
   deleteRate(RateId): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('RatesDelete', Command.RatesDelete, {RateId})
+      this.ws.Command(Command.RatesDelete, {RateId})
         .then(() => resolve('Success'))
         .catch(error => reject(error));
     });
@@ -842,14 +767,14 @@ export class AdminAreaService {
   // Удалить общую комиссию
   deleteFeeRates(RateId): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('FeeRatesDelete', Command.FeeRatesDelete, {RateId})
+      this.ws.Command(Command.FeeRatesDelete, {RateId})
         .then(() => resolve('Success'))
         .catch(error => reject(error));
     });
   }
 
   createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.RatesAddList, data)
+    this.ws.Command(Command.RatesAddList, data)
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
@@ -861,7 +786,7 @@ export class AdminAreaService {
   // // Получить список пользователей личного кабинета
   getSystemOperators(): Promise<Operator[]> {
     return new Promise<Operator[]>((resolve, reject) => {
-      this.ws.Command('GetSystemOperators', 'System.Operators.GetAll', {})
+      this.ws.Command('System.Operators.GetAll', {})
         .then(result => resolve(result.SupportOperators))
         .catch(error => reject(error));
     });
@@ -870,7 +795,7 @@ export class AdminAreaService {
   // Создать системного пользователя
   createSystemOperators(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.ws.Command('AddSystemOperators', 'System.Operators.Add', SystemOperator).then(result => {
+      this.ws.Command('System.Operators.Add', SystemOperator).then(result => {
         resolve(result.Model);
       }).catch(error => {
         reject(error);
@@ -881,7 +806,7 @@ export class AdminAreaService {
   // System.Operators.Update
   systemOperatorsUpdate(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.ws.Command('SystemOperatorsUpdate', Command.SystemOperatorsUpdate, SystemOperator)
+      this.ws.Command(Command.SystemOperatorsUpdate, SystemOperator)
         .then(result => resolve(result.Model))
         .catch(error => reject(error));
     });
@@ -890,7 +815,7 @@ export class AdminAreaService {
   // System.Operators.ChangeActivity
   systemOperatorChangeActivity(AuthId: number): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.ws.Command('SystemOperatorsChangeActivity', Command.SystemOperatorsChangeActivity, {AuthId})
+      this.ws.Command(Command.SystemOperatorsChangeActivity, {AuthId})
         .then(result => resolve(result.Model))
         .catch(error => reject(error));
     });
@@ -899,7 +824,7 @@ export class AdminAreaService {
   // System.Operators.ResetPassword
   systemOperatorsResetPassword(AuthId: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('SystemOperatorsResetPassword', Command.SystemOperatorsResetPassword, {AuthId})
+      this.ws.Command(Command.SystemOperatorsResetPassword, {AuthId})
         .then(() => resolve('Success'))
         .catch(error => reject(error));
     });
@@ -1027,7 +952,7 @@ export class AdminAreaService {
   // region Gates
   addGateAccess(MercId: number, Gate: string): Promise<GateAccess> {
     return new Promise<GateAccess>((resolve) => {
-      this.ws.Command('AddGateAccesses', Command.AddGateAccesses, {MercId, Gate}).then(result => {
+      this.ws.Command(Command.AddGateAccesses, {MercId, Gate}).then(result => {
         resolve(result);
       });
     });
@@ -1065,7 +990,7 @@ export class AdminAreaService {
 
   getMerchantTerminals(MercId: number): Promise<Terminal[]> {
     return new Promise<Terminal[]>((resolve, reject) => {
-      this.ws.Command('GetAvailableForMerchant', 'Terminals.AvailableForMerchant', {MercId}).then(result => {
+      this.ws.Command('Terminals.AvailableForMerchant', {MercId}).then(result => {
         resolve(result.Terminals);
       }).catch(error => {
         reject(error);
@@ -1076,7 +1001,7 @@ export class AdminAreaService {
   // Получить список доступных мерчанту терминалов
   getTerminalAccesses(MercId: number): Promise<Terminal[]> {
     return new Promise<Terminal[]>((resolve, reject) => {
-      this.ws.Command('GetTerminalAccesses', 'TerminalAccesses.GetByMerchant', {MercId}).then(result => {
+      this.ws.Command('TerminalAccesses.GetByMerchant', {MercId}).then(result => {
         resolve(result.TerminalAccesses);
       }).catch(error => {
         reject(error);
@@ -1087,7 +1012,7 @@ export class AdminAreaService {
   // Получить список доступных мерчанту терминалов
   addTerminalAccesses(MercId: number, TerminalId: number, Name: string): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
-      this.ws.Command('AddTerminalAccesses', 'TerminalAccesses.Add', {MercId, TerminalId, Name}).then(result => {
+      this.ws.Command('TerminalAccesses.Add', {MercId, TerminalId, Name}).then(result => {
         resolve(result.TerminalAccess);
       }).catch(error => {
         reject(error);
@@ -1325,6 +1250,23 @@ export class AdminAreaService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode, Error}} = result;
             if (ResultCode === 'Success') {
+              Result.Accounts.forEach(item => {
+                if (!item.Attribute) {
+                  item.Attribute = JSON.stringify({}, null, 2);
+                } else {
+                  item.Attribute = JSON.stringify(item.Attribute, null, 2);
+                }
+                item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / 100);
+                item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / 100);
+              });
+              Result.Accounts.sort((a, b) => {
+                if (a.AccountId > b.AccountId) {
+                  return -1;
+                }
+                if (a.AccountId < b.AccountId) {
+                  return 1;
+                }
+              });
               resolve(Result.Accounts);
             } else {
               reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
@@ -1856,7 +1798,7 @@ export class AdminAreaService {
   // Получить все тикеты
   getAllTickets(): Promise<Ticket[]> {
     return new Promise<Ticket[]>((resolve, reject) => {
-      this.ws.Command('GetAllTickets', 'AdminArea.Supports.Tickets.GetAll', {}).then(result => {
+      this.ws.Command('AdminArea.Supports.Tickets.GetAll', {}).then(result => {
         result.Tickets.forEach(item => {
           item.Created = new Date(item.Created).toLocaleString();
           item.Updated = item.Updated ? new Date(item.Updated).toLocaleString() : null;
@@ -1872,7 +1814,7 @@ export class AdminAreaService {
   // Получить сообщения по тикету
   getTicketMessages(TicketId: number): Promise<TicketMessage[]> {
     return new Promise<TicketMessage[]>((resolve, reject) => {
-      this.ws.Command('GetAllTicketMessages', 'AdminArea.Supports.TicketMessages.GetAll', {TicketId}, true).then(result => {
+      this.ws.Command('AdminArea.Supports.TicketMessages.GetAll', {TicketId}, true).then(result => {
         resolve(result.TicketMessages);
       }).catch(error => {
         reject(error);
@@ -1883,7 +1825,7 @@ export class AdminAreaService {
   // Отметить прочитанными все сообщения по тикету
   readAllTicketMessages(TicketId: number): Promise<TicketMessage[]> {
     return new Promise<TicketMessage[]>((resolve, reject) => {
-      this.ws.Command('ReadAllTicketMessages', 'AdminArea.Supports.TicketMessages.ReadAll', {
+      this.ws.Command('AdminArea.Supports.TicketMessages.ReadAll', {
         TicketId,
         From: 'Support'
       }, true).then(result => {
@@ -1897,7 +1839,7 @@ export class AdminAreaService {
   // Отметить прочитанными сообщение по тикету
   readTicketMessages(TicketMessageId: number): Promise<TicketMessage> {
     return new Promise<TicketMessage>((resolve, reject) => {
-      this.ws.Command('ReadTicketMessages', 'AdminArea.Supports.TicketMessages.Read', {
+      this.ws.Command('AdminArea.Supports.TicketMessages.Read', {
         TicketMessageId,
         From: 'Support'
       }, true).then(result => {
@@ -1911,7 +1853,7 @@ export class AdminAreaService {
   // Создать новый текет
   createTicket(MercId: number, Website: string, Reason: string, Type?: string, AdditionalData?: object): Promise<Ticket> {
     return new Promise<Ticket>((resolve, reject) => {
-      this.ws.Command('CreateTicket', 'AdminArea.Supports.Tickets.New', {
+      this.ws.Command('AdminArea.Supports.Tickets.New', {
         MercId,
         Website,
         Reason,
@@ -1928,7 +1870,7 @@ export class AdminAreaService {
   // Создать новое сообщение по тикету
   createTicketMessage(TicketId: number, AuthId: number, Text: string): Promise<TicketMessage> {
     return new Promise<TicketMessage>((resolve, reject) => {
-      this.ws.Command('CreateTicketMessage', 'AdminArea.Supports.Tickets.Answer', {
+      this.ws.Command('AdminArea.Supports.Tickets.Answer', {
         TicketId,
         Text
       }).then(result => {
@@ -1942,7 +1884,7 @@ export class AdminAreaService {
   // Удалить сообщение по тикету
   deleteTicketMessage(TicketMessageId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('TicketMessagesDelete', Command.TicketMessagesDelete, {TicketMessageId})
+      this.ws.Command(Command.TicketMessagesDelete, {TicketMessageId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -1951,7 +1893,7 @@ export class AdminAreaService {
   // Прикрепить файл к тикету
   ticketsAnswerAttachFiles(TicketId: number, Text: string, Files: File[]): Promise<TicketMessage> {
     return new Promise<TicketMessage>((resolve, reject) => {
-      this.ws.Command('TicketsAnswerAttachFiles', Command.TicketsAnswerAttachFiles, {
+      this.ws.Command(Command.TicketsAnswerAttachFiles, {
         TicketId,
         Text,
         Files
@@ -1964,7 +1906,7 @@ export class AdminAreaService {
   // Создать новый тикет
   ticketNew(ticket): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('TicketsNew', Command.TicketsNew, ticket)
+      this.ws.Command(Command.TicketsNew, ticket)
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -1973,7 +1915,7 @@ export class AdminAreaService {
   // Взять тикет в работу
   ticketSetInProcess(TicketId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('TicketsSetInProcess', Command.TicketsSetInProcess, {TicketId})
+      this.ws.Command(Command.TicketsSetInProcess, {TicketId})
         .then(result => resolve(result.Ticket))
         .catch(error => reject(error));
     });
@@ -1982,7 +1924,7 @@ export class AdminAreaService {
   // Вернуть тикет в бэклог
   ticketSetWait(TicketId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('TicketsSetWait', Command.TicketsSetWait, {TicketId})
+      this.ws.Command(Command.TicketsSetWait, {TicketId})
         .then(result => resolve(result.Ticket))
         .catch(error => reject(error));
     });
@@ -1991,7 +1933,7 @@ export class AdminAreaService {
   // Завершить тикет
   ticketSetCompleted(TicketId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('TicketsSetCompleted', Command.TicketsSetCompleted, {TicketId})
+      this.ws.Command(Command.TicketsSetCompleted, {TicketId})
         .then(result => resolve(result.Ticket))
         .catch(error => reject(error));
     });
@@ -2000,7 +1942,7 @@ export class AdminAreaService {
   // Отменить тикет
   ticketSetCanceled(TicketId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('TicketsSetCanceled', Command.TicketsSetCanceled, {TicketId})
+      this.ws.Command(Command.TicketsSetCanceled, {TicketId})
         .then(result => resolve(result.Ticket))
         .catch(error => reject(error));
     });
@@ -2012,7 +1954,7 @@ export class AdminAreaService {
 
   registerUploadFile(FileName): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('FileAccessServerRegister', Command.FileAccessServerRegister, {FileName})
+      this.ws.Command(Command.FileAccessServerRegister, {FileName})
         .then(result => resolve(result.FileId))
         .catch(error => reject(error));
     });
