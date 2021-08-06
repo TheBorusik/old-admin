@@ -672,8 +672,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           };
           this.admin.createFeeRate(NewRate).then(() => {
             this.getRates(setting);
-          }).catch(reject => {
-            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+          }).catch(() => {
           });
         }
       });

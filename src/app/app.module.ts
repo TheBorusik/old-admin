@@ -86,6 +86,7 @@ import {MatStepperModule} from '@angular/material/stepper';
 import {LimitsComponent} from './_components/root/gateway/limits/limits.component';
 import {AddLimitDialogComponent} from './_components/root/gateway/limits/add-limit-dialog/add-limit-dialog.component';
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
+import {CallbackPipe} from './pipes/CallBack';
 
 @NgModule({
   declarations: [
@@ -138,7 +139,8 @@ import {TransactionsComponent} from './_components/root/gateway/transactions/tra
     AddRatesDialogComponent,
     LimitsComponent,
     AddLimitDialogComponent,
-    TransactionsComponent
+    TransactionsComponent,
+    CallbackPipe
   ],
   imports: [
     BrowserModule,

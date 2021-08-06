@@ -1004,9 +1004,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addAccount(terminal: Terminal) {
+  addAccount(terminal: Terminal, AccountingType: string) {
     const Account = {
-      AccountingType: 'processing',
+      AccountingType,
       Name: `${terminal.MercId}_${terminal.Gate}_${terminal.Currency}`,
       AccountType: 'P',
       Currency: terminal.Currency,
@@ -1025,9 +1025,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  getAccount(item): boolean {
-    const account = this.AccountsAccess.find(element => element.Attribute['MercId'] === item.MercId &&
-      element.Attribute['Gate'] === item.Gate && element.Currency === item.Currency);
+  getAccount(terminal: Terminal, AccountingType: string): boolean {
+    const account = this.AccountsAccess.find(element => element.Attribute['MercId'] === terminal.MercId &&
+      element.Attribute['Gate'] === terminal.Gate && element.Currency === terminal.Currency && element.AccountingType === AccountingType);
     return !account;
   }
 
@@ -1316,5 +1316,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     } else {
       return Gates;
     }
+  }
+
+  filterProcessingAccount(account: Account) {
+    return account.AccountingType === 'processing';
+  }
+  filterRollingAccount(account: Account) {
+    return account.AccountingType === 'rr';
+  }
+  filterChargeAccount(account: Account) {
+    return account.AccountingType === 'chb';
   }
 }
