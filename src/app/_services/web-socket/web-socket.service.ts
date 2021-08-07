@@ -240,8 +240,6 @@ export class WebSocketService {
     this.checkInternetConnection();
   }
 
-  // SendCommand = (type, payload, noLoader?: boolean): Promise<any> => this.Command(type, type, payload, noLoader);
-
   Command(Type, Payload, noLoader?: boolean): Promise<any> {
     const Command = new Request();
     Command.CorrelationId = `${Type}_${(Math.random() * (999)).toString()}`;
@@ -450,9 +448,12 @@ export class WebSocketService {
           clearInterval(dialog.componentInstance.TimeOutInterval);
           if (dialog.componentInstance.Submit) {
             this.sessionProlongation();
-          } else {
+          } else if (this.app.SessionExpire > new Date().toJSON()) {
             this.app.log('warn', 'Time out session');
             this.logOut();
+          } else {
+            this.app.log('warn', 'Time out session');
+            this.app.clearSession();
           }
         });
       }, this.sessionTTL);
