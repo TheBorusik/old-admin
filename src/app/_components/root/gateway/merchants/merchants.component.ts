@@ -76,19 +76,12 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
     end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
   });
-
   TransactionsFilter: FormGroup = this.formBuilder.group({
     Type: ['Acquiring', Validators.required],
     State: ['Complete', Validators.required],
     Count: ['100', Validators.required],
     Website: ['All']
   });
-
-  monacoOption = {
-    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
-    language: 'json',
-    readOnly: true
-  };
 
   constructor(private formBuilder: FormBuilder, public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public authAdapter: AuthAdapterService, private ws: WebSocketService) {

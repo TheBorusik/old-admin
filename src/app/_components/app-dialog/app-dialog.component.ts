@@ -1025,7 +1025,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       Enabled: true,
       Attribute: {
         MercId: terminal.MercId,
-        Gate: terminal.Gate
+        Gate: terminal.Gate,
+        Acquiring: true,
+        Payouts: true,
+        WireTransfers: true,
       }
     };
     this.admin.addAccount(Account).then(result => {
@@ -1053,10 +1056,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       element.Attribute['Gate'] === terminal.Gate && element.Currency === terminal.Currency && element.AccountingType === AccountingType);
     return !account;
   }
-
-  // addFraudSetting(terminal: Terminal) {
-  //
-  // }
 
   terminalAccessChangeActivity(Terminal: Terminal) {
     const enabled = Terminal.Enabled;
@@ -1344,9 +1343,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   filterProcessingAccount(account: Account) {
     return account.AccountingType === 'processing';
   }
+
   filterRollingAccount(account: Account) {
     return account.AccountingType === 'rr';
   }
+
   filterChargeAccount(account: Account) {
     return account.AccountingType === 'chb';
   }
