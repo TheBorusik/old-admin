@@ -1,7 +1,7 @@
 <div *ngIf="!wfm.ProcessViewName" class="route-component">
   <h1 class="component-title">Work Flow Machine - Viewer</h1>
-  <mat-tab-group (selectedIndexChange)="wfm.viewerTabIndex = $event" (selectedTabChange)="wfm.viewerSelectTab = $event.tab.textLabel;
-                 getProcesses($event.tab.textLabel, false, 10)" [(selectedIndex)]="wfm.viewerTabIndex"
+  <mat-tab-group #TabGroup (selectedIndexChange)="wfm.viewerTabIndex = $event" (selectedTabChange)="wfm.viewerSelectTab = $event.tab.textLabel;
+                 getProcesses($event.tab.textLabel, false, 101)" [(selectedIndex)]="wfm.viewerTabIndex"
                  animationDuration="500ms"
                  color="primary">
     <mat-tab label="Completed">
@@ -23,7 +23,7 @@
           </mat-form-field>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getProcesses('Completed', false, 10)"
+          <button (click)="getProcesses('Completed', false, 101)"
                   *ngIf="wfm.ProcessFilters.length <= 0"
                   [disabled]="message != null"
                   mat-button
@@ -106,15 +106,6 @@
               *matRowDef="let row; columns: completedColumns;"
               mat-row></tr>
         </table>
-        <mat-paginator #completedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
-                       [showFirstLastButtons]="true"></mat-paginator>
-        <div class="tab-content-action" style="margin-bottom: 40px;">
-          <button (click)="getProcesses('Completed', true, 10)"
-                  [disabled]="message !== null" class="border-button"
-                  mat-button>
-            Show more
-          </button>
-        </div>
       </div>
     </mat-tab>
     <mat-tab label="Manual">
@@ -136,7 +127,7 @@
           </mat-form-field>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getProcesses('Manual', false, 10)"
+          <button (click)="getProcesses('Manual', false, 101)"
                   *ngIf="wfm.ProcessFilters.length <= 0"
                   [disabled]="message != null"
                   mat-button
@@ -201,15 +192,6 @@
           <tr (click)="showProcessDetail('Manual', row['ProcessId'])" *matRowDef="let row; columns: displayedColumns;"
               mat-row></tr>
         </table>
-        <mat-paginator #manualPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
-                       [showFirstLastButtons]="true"></mat-paginator>
-        <div class="tab-content-action" style="margin-bottom: 40px;">
-          <button (click)="getProcesses('Manual', true, 10)"
-                  [disabled]="message !== null" class="border-button"
-                  mat-button>
-            Show more
-          </button>
-        </div>
       </div>
     </mat-tab>
     <mat-tab label="Idle">
@@ -231,7 +213,7 @@
           </mat-form-field>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getProcesses('Idle', false, 10)"
+          <button (click)="getProcesses('Idle', false, 101)"
                   *ngIf="wfm.ProcessFilters.length <= 0"
                   [disabled]="message != null"
                   mat-button
@@ -297,15 +279,6 @@
               [class.line-accent]="row['Status'] === 'Waiting'"
               mat-row></tr>
         </table>
-        <mat-paginator #idlePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
-                       [showFirstLastButtons]="true"></mat-paginator>
-        <div class="tab-content-action" style="margin-bottom: 40px;">
-          <button (click)="getProcesses('Idle', true, 10)"
-                  [disabled]="message !== null" class="border-button"
-                  mat-button>
-            Show more
-          </button>
-        </div>
       </div>
     </mat-tab>
     <mat-tab label="Corrupted">
@@ -328,7 +301,7 @@
           </mat-form-field>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getProcesses('Corrupted', false, 10)"
+          <button (click)="getProcesses('Corrupted', false, 101)"
                   [disabled]="message != null && message !== 'Filter data displayed'"
                   mat-button
                   matTooltip="Get First 10 Processes"
@@ -366,18 +339,30 @@
               *matRowDef="let row; columns: corruptedColumns;"
               mat-row></tr>
         </table>
-        <mat-paginator #corruptedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
-                       [showFirstLastButtons]="true"></mat-paginator>
-        <div class="tab-content-action" style="margin-bottom: 40px;">
-          <button (click)="getProcesses('Corrupted', true, 10)"
-                  [disabled]="message !== null && message !== 'Filter data displayed'" class="border-button"
-                  mat-button>
-            Show more
-          </button>
-        </div>
       </div>
     </mat-tab>
   </mat-tab-group>
+  <mat-paginator *ngIf="TabGroup.selectedIndex === 0" #completedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
+                 (page)="!completedPaginator.hasNextPage()? getProcesses('Completed', true, completedPaginator.pageSize): null"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
+  <mat-paginator *ngIf="TabGroup.selectedIndex === 1" #manualPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="15"
+                 (page)="!manualPaginator.hasNextPage()? getProcesses('Manual', true, manualPaginator.pageSize): null"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
+  <mat-paginator *ngIf="TabGroup.selectedIndex === 2" #idlePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="15"
+                 (page)="!idlePaginator.hasNextPage()? getProcesses('Idle', true, idlePaginator.pageSize): null"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
+  <mat-paginator *ngIf="TabGroup.selectedIndex === 3" #corruptedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="15"
+                 (page)="!corruptedPaginator.hasNextPage()? getProcesses('Corrupted', true, corruptedPaginator.pageSize): null"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
+  <app-view-filter *ngIf="!wfm.ProcessViewName && wfm.viewerSelectTab !== 'Corrupted'"></app-view-filter>
 </div>
-<app-view-filter *ngIf="!wfm.ProcessViewName && wfm.viewerSelectTab !== 'Corrupted'"></app-view-filter>
+
 <router-outlet></router-outlet>

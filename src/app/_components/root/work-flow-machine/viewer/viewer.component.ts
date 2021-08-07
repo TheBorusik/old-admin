@@ -16,18 +16,15 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
   corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
   completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
-
   displayedColumns: string[] = [
     'ProcessId', 'Name',
     'Version', 'Priority',
     'StatusTimeStamp', 'Status'
   ];
-
   corruptedColumns: string[] = [
     'ProcessId', 'Cause',
     'TimeStamp'
   ];
-
   completedColumns: string[] = [
     'ProcessId', 'Name',
     'Version', 'RegisterTimestamp', 'EndTimestamp', 'Elapsed', 'ResultCode'
@@ -40,7 +37,11 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   @ViewChild('corruptedSort', {static: false}) corruptedSort: MatSort;
   @ViewChild('corruptedPaginator', {static: false}) corruptedPaginator: MatPaginator;
   @ViewChild('completedSort', {static: false}) completedSort: MatSort;
-  @ViewChild('completedPaginator', {static: false}) completedPaginator: MatPaginator;
+
+  pageSize: number;
+  paginatorPageIndex: number = 0;
+
+  completedPaginator: MatPaginator;
 
   message = null;
 
@@ -77,6 +78,21 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   constructor(public app: AppService, public wfm: WfmService, public formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'viewer';
+    this.app.getStorage('ProcessPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
+  }
+
+  @ViewChild('completedPaginator', {static: false}) set CompletedPaginator(paginator: MatPaginator) {
+    this.completedPaginator = paginator;
+    if (this.completedPaginator) {
+      this.pageSize = this.completedPaginator.pageSize;
+      this.app.setStorage('ProcessPageSize', this.completedPaginator.pageSize);
+      if (this.completedPaginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.completedPaginator.pageIndex;
+      }
+      this.completedDataSource.paginator = this.completedPaginator;
+    }
   }
 
   get ProcessFilter(): FormArray {
@@ -113,10 +129,10 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         if (this.app.Authorized) {
           this.wfm.viewerSelectTab = 'Completed';
           this.wfm.viewerTabIndex = 0;
-          this.getProcesses('Manual', false, 10);
-          this.getProcesses('Idle', false, 0);
-          this.getProcesses('Corrupted', false, 0);
-          this.getProcesses('Completed', false, 0);
+          this.getProcesses('Manual', false, 101);
+          this.getProcesses('Idle', false, 101);
+          this.getProcesses('Corrupted', false, 101);
+          this.getProcesses('Completed', false, 101);
           clearInterval(interval);
         }
       }, 100);
@@ -124,6 +140,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   }
 
   getProcesses(Type: string, More: boolean, Count: number) {
+    this.paginatorPageIndex = 0;
     let StartProcessId = null;
     if (More) {
       switch (Type) {
@@ -154,8 +171,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       }
     }
     this.message = 'Getting Data...';
-    let count = this.processFilterFormGroup.get('Count').value;
-    this.wfm.GetViewProcesses(Type, StartProcessId, count ? count : Count, this.wfm.ProcessFilters.length > 0).then(result => {
+    this.wfm.GetViewProcesses(Type, StartProcessId, Count, this.wfm.ProcessFilters.length > 0).then(result => {
       if (More && result.length <= 0) {
         this.app.say('accent', 'No more entries');
         this.message = null;
@@ -166,6 +182,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
               this.wfm.MANUAL_PROCESS_DATA = this.wfm.MANUAL_PROCESS_DATA.concat(result);
             } else {
               this.wfm.MANUAL_PROCESS_DATA = result;
+              this.manualPaginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -176,6 +193,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
               this.wfm.IDLE_PROCESS_DATA = this.wfm.IDLE_PROCESS_DATA.concat(result);
             } else {
               this.wfm.IDLE_PROCESS_DATA = result;
+              this.idlePaginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -186,6 +204,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
               this.wfm.CORRUPTED_PROCESS_DATA = this.wfm.CORRUPTED_PROCESS_DATA.concat(result);
             } else {
               this.wfm.CORRUPTED_PROCESS_DATA = result;
+              this.corruptedPaginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -196,6 +215,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
               this.wfm.COMPLETED_PROCESS_DATA = this.wfm.COMPLETED_PROCESS_DATA.concat(result);
             } else {
               this.wfm.COMPLETED_PROCESS_DATA = result;
+              this.completedPaginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -209,10 +229,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     }).catch(() => {
       this.message = null;
     });
-
   }
 
-  showProcessDetail(type: string, id: number, timeStamp?: string) {
+  showProcessDetail(type: string, id: number, timeStamp?: string,) {
     this.wfm.GetProcessDetail(type, id, timeStamp).then(result => {
       if (!this.wfm.ProcessViewName) {
         this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
@@ -312,9 +331,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
 
   clear(dontClose?: boolean) {
     this.ProcessFilter.clear();
-    this.processFilterFormGroup.get('Count').setValue(10);
+    this.processFilterFormGroup.get('Count').setValue(100);
     this.wfm.ProcessFilters = new Array<ProcessFilter>();
-    this.getProcesses(this.wfm.viewerSelectTab, false, 10);
+    this.getProcesses(this.wfm.viewerSelectTab, false, 101);
     if (!dontClose) {
       this.showFilters = false;
       this.selectedTab = 0;
@@ -325,7 +344,13 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     switch (this.wfm.viewerSelectTab) {
       case 'Manual': {
         this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
-        this.manualDataSource.paginator = this.manualPaginator;
+        setTimeout(() => {
+          if (this.manualPaginator) {
+            this.manualPaginator.pageIndex = this.paginatorPageIndex;
+            this.manualDataSource.paginator = this.manualPaginator;
+          }
+        });
+
         this.manualDataSource.sort = this.manualSort;
         break;
       }
@@ -343,7 +368,13 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       }
       case 'Completed': {
         this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
-        this.completedDataSource.paginator = this.completedPaginator;
+        setTimeout(() => {
+          console.log(this.paginatorPageIndex);
+          if (this.completedPaginator) {
+            this.completedPaginator.pageIndex = this.paginatorPageIndex;
+            this.completedDataSource.paginator = this.completedPaginator;
+          }
+        });
         this.completedDataSource.sort = this.completedSort;
         break;
       }
@@ -365,8 +396,8 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           item.Values = value.split(',');
         }
       });
-      let count = this.processFilterFormGroup.get('Count').value;
-      // console.log(count);
+      let count = this.processFilterFormGroup.get('Count').value + 1;
+      console.log(count);
       this.getProcesses(this.wfm.viewerSelectTab, false, count);
     }
   }
