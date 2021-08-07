@@ -252,9 +252,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
             dialog.componentInstance.Account.get('MercId').disable();
             dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute['Gate']);
             dialog.componentInstance.Account.get('Gate').disable();
-            dialog.componentInstance.Account.get('Acquiring').setValue(Account.Attribute['Acquiring']);
-            dialog.componentInstance.Account.get('Payouts').setValue(Account.Attribute['Payouts']);
-            dialog.componentInstance.Account.get('WireTransfers').setValue(Account.Attribute['WireTransfers']);
+            dialog.componentInstance.Account.get('Acquiring').setValue(Account.Attribute['Acquiring'] ? Account.Attribute['Acquiring'] : false);
+            dialog.componentInstance.Account.get('Payouts').setValue(Account.Attribute['Payouts'] ? Account.Attribute['Payouts'] : false);
+            dialog.componentInstance.Account.get('WireTransfers').setValue(Account.Attribute['WireTransfers'] ? Account.Attribute['WireTransfers'] : false);
             delete Account.Attribute['MercId'];
             delete Account.Attribute['Gate'];
             delete Account.Attribute['Acquiring'];
