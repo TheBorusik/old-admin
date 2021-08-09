@@ -1,0 +1,57 @@
+<div class="route-component">
+  <h1 class="component-title">Payment Gateway - Short Message Service</h1>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Short Message Service')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Messages...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="../../../../../assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getFrauds()" [disabled]="message === 'Getting Messages...'"
+            mat-button
+            matTooltip="Get Frauds"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <span class="delimiter"></span>
+  </div>
+  <div>
+    <div class="table-wrapper">
+      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
+                     [showFirstLastButtons]="true"
+                     style="height: 0; display: none;">
+      </mat-paginator>
+      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+
+        <!-- Id Column -->
+        <ng-container matColumnDef="Id">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Id']}} </td>
+        </ng-container>
+
+        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+        </tr>
+      </table>
+      <div class="tab-content-action">
+        <span class="delimiter"></span>
+      </div>
+    </div>
+  </div>
+</div>

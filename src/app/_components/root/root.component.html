@@ -16,7 +16,7 @@
       <span *ngIf="!app.collapsedMenu">System</span>
     </button>
     <div [class]="app.MenuActive === 'system' ? 'show' : 'hidden'"
-         class="side-menu-expandable" style="max-height: 360px; height: auto">
+         class="side-menu-expandable" style="max-height: 560px; height: auto">
       <button (click)="navigation('/home/system/adapters', 'system', 'adapters')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(487)"
               [class.active]="app.MenuActiveItem === 'adapters'" color="accent"
@@ -73,7 +73,7 @@
       <span *ngIf="!app.collapsedMenu">Payment Gateway</span>
     </button>
     <div [class]="app.MenuActive === 'gateway' ? 'show' : 'hidden'"
-         class="side-menu-expandable" style="max-height: 360px; height: auto">
+         class="side-menu-expandable" style="max-height: 560px; height: auto">
       <button (click)="navigation('/home/gateway/merchants', 'gateway', 'merchants')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(494)"
               [class.active]="app.MenuActiveItem === 'merchants'" color="accent"
@@ -138,6 +138,15 @@
         <mat-icon>support</mat-icon>
         <span *ngIf="!app.collapsedMenu">Support</span>
       </button>
+
+      <button (click)="navigation('/home/gateway/sms', 'gateway', 'sms')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(499)"
+              [class.active]="app.MenuActiveItem === 'sms'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'sms'" class="marker"></span>
+        <mat-icon>sms</mat-icon>
+        <span *ngIf="!app.collapsedMenu">SMS</span>
+      </button>
     </div>
     <!--  endregion  -->
     <!-- region WFM  -->
@@ -150,7 +159,7 @@
       <span *ngIf="!app.collapsedMenu">Work Flow Machine</span>
     </button>
     <div [class]="app.MenuActive === 'wfm' ? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 360px; height: auto">
+         style="max-height: 560px; height: auto">
       <button (click)="navigation('/home/wfm/configurator', 'wfm', 'configurator')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(504)"
               [class.active]="app.MenuActiveItem === 'configurator'"
@@ -184,7 +193,7 @@
       <span *ngIf="!app.collapsedMenu">References</span>
     </button>
     <div [class]="app.MenuActive === 'references'? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 360px; height: auto">
+         style="max-height: 560px; height: auto">
       <button (click)="navigation('/home/references/courses', 'references', 'courses')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(506)"
               [class.active]="app.MenuActiveItem === 'courses'"
@@ -260,7 +269,7 @@
     </button>
     <div [class]="app.MenuActive === 'crud'? 'show' : 'hidden'"
          class="side-menu-expandable"
-         style="max-height: 360px; height: auto">
+         style="max-height: 560px; height: auto">
       <button (click)="navigation('/home/crud/generic-editor', 'crud', 'generic-editor')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(514)"
               [class.active]="app.MenuActiveItem === 'generic-editor'"
