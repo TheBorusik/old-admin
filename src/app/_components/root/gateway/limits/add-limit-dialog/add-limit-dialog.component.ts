@@ -1,9 +1,8 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
-import {AdminAreaService, Merchant} from "../../../../../_services/admin-area/admin-area.service";
-import {FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
-import {AppService} from "../../../../../_services/app/app.service";
-import {Indicator} from "../limits.component";
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {AdminAreaService, Indicator, Merchant} from '../../../../../_services/admin-area/admin-area.service';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {AppService} from '../../../../../_services/app/app.service';
 
 export interface AddLimitDialogData {
   merchant: Merchant,
@@ -49,7 +48,7 @@ export class AddLimitDialogComponent implements OnInit {
     this.LimitData = this.formBuilder.group({
       PaymentSystems: new FormControl(data.indicator?.PaymentSystem),
       OperationTypes: new FormControl(data.indicator?.OperType),
-      TerminalAccesses: new FormControl({ }),
+      TerminalAccesses: new FormControl({}),
       ChannelTypes: new FormControl(data.indicator?.Channel),
       // FeeTypes: new FormControl([]),
       Type: [data.indicator?.Limit?.Type, Validators.required],
@@ -77,9 +76,9 @@ export class AddLimitDialogComponent implements OnInit {
         Channel: ChannelTypes,
         // Currency: "String",
         // CardNumber: "String"
-      }
+      };
 
-      let limit = {Type, Days, InitDate, MaxAmount}
+      let limit = {Type, Days, InitDate, MaxAmount};
 
       this.admin.addLimit(operation, limit)
         .then(result => {
@@ -93,10 +92,10 @@ export class AddLimitDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.LimitData.controls['Type'].setValue('DayCount')
+    this.LimitData.controls['Type'].setValue('DayCount');
     this.admin.getSettingRelatedData(this.data.merchant.Id).then(relatedData => {
       this.RelatedData = relatedData;
-      let terminal = relatedData.TerminalAccesses.find(x=>x.TerminalAccessId == this.data.indicator.Terminal);
+      let terminal = relatedData.TerminalAccesses.find(x => x.TerminalAccessId == this.data.indicator.Terminal);
       this.LimitData.controls['TerminalAccesses'].setValue(terminal);
     }).finally(() => this.pending = false);
   }

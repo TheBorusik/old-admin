@@ -136,6 +136,8 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           clearInterval(interval);
         }
       }, 100);
+    } else {
+      this.updateTable();
     }
   }
 
@@ -393,7 +395,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         }
       });
       let count = this.processFilterFormGroup.get('Count').value + 1;
-      console.log(count);
       this.getProcesses(this.wfm.viewerSelectTab, false, count);
     }
   }

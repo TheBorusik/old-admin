@@ -87,6 +87,7 @@ import {LimitsComponent} from './_components/root/gateway/limits/limits.componen
 import {AddLimitDialogComponent} from './_components/root/gateway/limits/add-limit-dialog/add-limit-dialog.component';
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 import {CallbackPipe} from './pipes/CallBack';
+import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
 
 @NgModule({
   declarations: [
@@ -140,7 +141,8 @@ import {CallbackPipe} from './pipes/CallBack';
     LimitsComponent,
     AddLimitDialogComponent,
     TransactionsComponent,
-    CallbackPipe
+    CallbackPipe,
+    ShortMessageComponent
   ],
   imports: [
     BrowserModule,

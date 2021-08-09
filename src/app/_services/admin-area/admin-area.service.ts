@@ -32,6 +32,7 @@ export interface Merchant {
   WebsiteSource?: MatTableDataSource<Auth>;
   OperatorSource?: MatTableDataSource<Operator>;
   TransactionSource?: MatTableDataSource<Transaction>;
+  LimitsSource?: MatTableDataSource<Indicator>;
 
   expandedWebsite?: Auth;
   expandedSetting?: AuthSetting;
@@ -329,6 +330,32 @@ export interface Transaction {
   Rrn: string;
 }
 
+export interface Indicator {
+  Id?: number,
+  MercId: number,
+  Enabled: boolean,
+  OperType?: string
+  Terminal?: number,
+  Gate?: string,
+  PaymentSystem?: string,
+  Channel?: string,
+  Currency?: string,
+  CardNumber?: string
+  Limit?: Limit;
+}
+
+export interface Limit {
+  Id: number,
+  IndicatorId: number,
+  Type: string,
+  Days: number,
+  InitDate: string
+  PeriodStart: string,
+  PeriodEnd: string,
+  CurrentAmount: any,
+  MaxAmount: any
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -443,15 +470,22 @@ export class AdminAreaService {
   );
 
 
-  changeActivityLimit = (id: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.Command(Command.LimitsChangeActivity, {Id: id})
-      .then(result => resolve(result))
+  limitChangeActivity(Id: number): Promise<Indicator> {
+    return new Promise<Indicator>((resolve, reject) =>
+      this.ws.Command(Command.LimitsChangeActivity, {Id})
+        .then(result => resolve(result.Indicator))
+        .catch(error => reject(error))
+    );
+  }
+
+  getAllLimits = (): Promise<Indicator[]> => new Promise<Indicator[]>((resolve, reject) =>
+    this.ws.Command(Command.LimitsGetAll, {})
+      .then(result => resolve(result.Limits))
       .catch(error => reject(error))
   );
 
-
-  getAllLimits = (): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.Command(Command.LimitsGetAll, {})
+  getMerchantLimits = (MercId: number): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.LimitsGet, {Operation: {MercId}})
       .then(result => resolve(result))
       .catch(error => reject(error))
   );

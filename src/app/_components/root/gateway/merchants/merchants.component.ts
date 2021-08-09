@@ -4,6 +4,7 @@ import {
   AdminAreaService,
   Auth,
   AuthSetting,
+  Indicator,
   Merchant,
   Operator,
   Rate,
@@ -54,6 +55,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
+  limitsColumns = ['Id', 'Terminal', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'Currency', 'CardNumber', 'Type', 'Days', 'InitDate', 'MaxAmount', 'Action'];
 
   dataSource = new MatTableDataSource<Merchant>();
   expandedMerchant: Merchant | null;
@@ -142,28 +144,13 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.message = 'Getting Merchants...';
     this.admin.MerchantDetail = null;
     this.admin.UserDetail = null;
-    this.admin.getMerchantTree().then(merchants => {
-      this.message = 'Getting Tickets...';
-      this.admin.getAllTickets().then(tickets => {
+    this.admin.getMerchantTree()
+      .then(merchants => {
         merchants.forEach(merchant => {
           merchant.Created = new Date(merchant.Created).toLocaleString();
           merchant.Updated = new Date(merchant.Updated).toLocaleString();
           merchant.UnreadMessage = 0;
-          const merchantTickets: Ticket[] = [];
-          tickets.forEach(ticket => {
-            if (ticket.MercId === merchant.Id) {
-              merchant.UnreadMessage += ticket.UnreadedCount;
-              merchantTickets.push(ticket);
-            }
-          });
-          merchantTickets.sort((a, b) => {
-            if (a.Id > b.Id) {
-              return -1;
-            } else {
-              return 1;
-            }
-          });
-          merchant.TicketSource = new MatTableDataSource<Ticket>(merchantTickets);
+          merchant.TicketSource = new MatTableDataSource<Ticket>([]);
           merchant.Children[0].Children.forEach(website => {
             website.Created = new Date(website.Created).toLocaleString();
             website.Updated = new Date(website.Updated).toLocaleString();
@@ -208,6 +195,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           });
           merchant.OperatorSource = new MatTableDataSource<Operator>(merchant.Children[1].Children);
           merchant.TransactionSource = new MatTableDataSource<Transaction>([]);
+          merchant.LimitsSource = new MatTableDataSource<Indicator>([]);
           delete merchant.Children;
           delete merchant.Entity;
         });
@@ -221,71 +209,64 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         });
         this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
-        this.message = null;
-      }).catch(() => {
-        merchants.sort((a, b) => {
-          if (a.Id > b.Id) {
-            return -1;
-          }
-          if (a.Id < b.Id) {
-            return 1;
-          }
-        });
-        merchants.forEach(merchant => {
-          merchant.Created = new Date(merchant.Created).toLocaleString();
-          merchant.Updated = new Date(merchant.Updated).toLocaleString();
-          merchant.TicketSource = new MatTableDataSource<Ticket>([]);
-          merchant.Children[0].Children.forEach(website => {
-            website.Created = new Date(website.Created).toLocaleString();
-            website.Updated = new Date(website.Updated).toLocaleString();
-            website.Children.forEach(setting => {
-              setting.Created = new Date(setting.Created).toLocaleString();
-              setting.Updated = new Date(setting.Updated).toLocaleString();
+        this.message = 'Getting Tickets...';
+        this.admin.getAllTickets()
+          .then(tickets => {
+            merchants.forEach(merchant => {
+              const merchantTickets: Ticket[] = [];
+              tickets.forEach(ticket => {
+                if (ticket.MercId === merchant.Id) {
+                  merchant.UnreadMessage += ticket.UnreadedCount;
+                  merchantTickets.push(ticket);
+                }
+              });
+              merchantTickets.sort((a, b) => {
+                if (a.Id > b.Id) {
+                  return -1;
+                } else {
+                  return 1;
+                }
+              });
+              merchant.TicketSource = new MatTableDataSource<Ticket>(merchantTickets);
             });
-            website.Children.sort((a, b) => {
-              if (a.Id > b.Id) {
-                return -1;
-              }
-              if (a.Id < b.Id) {
-                return 1;
-              }
-            });
-            website.SettingSource = new MatTableDataSource<AuthSetting>(website.Children);
-            delete website.Children;
-            delete website.Entity;
+            this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
+            this.message = 'Getting Limits...';
+            this.admin.getAllLimits()
+              .then(indicators => {
+                merchants.forEach(merchant => {
+                  const merchantLimits: Indicator[] = [];
+                  indicators.forEach(indicator => {
+                    if (indicator.MercId === merchant.Id) {
+                      indicator.Limit.InitDate = new Date(indicator.Limit.InitDate).toLocaleString();
+                      indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString();
+                      indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString();
+                      indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount / 100);
+                      indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount / 100);
+                      merchantLimits.push(indicator);
+                    }
+                  });
+                  merchantLimits.sort((a, b) => {
+                    if (a.Id > b.Id) {
+                      return -1;
+                    } else {
+                      return 1;
+                    }
+                  });
+                  merchant.LimitsSource = new MatTableDataSource<Indicator>(merchantLimits);
+                });
+                this.message = null;
+              })
+              .catch(reject => {
+                this.message = reject;
+              });
+          })
+          .catch(reject => {
+            this.message = reject;
           });
-          merchant.Children[0].Children.sort((a, b) => {
-            if (a.AuthId > b.AuthId) {
-              return -1;
-            }
-            if (a.AuthId < b.AuthId) {
-              return 1;
-            }
-          });
-          merchant.WebsiteSource = new MatTableDataSource<Auth>(merchant.Children[0].Children);
-          merchant.Children[1].Children.forEach(operator => {
-            operator.Created = new Date(operator.Created).toLocaleString();
-            operator.Updated = new Date(operator.Updated).toLocaleString();
-          });
-          merchant.Children[1].Children.sort((a, b) => {
-            if (a.AuthId > b.AuthId) {
-              return -1;
-            }
-            if (a.AuthId < b.AuthId) {
-              return 1;
-            }
-          });
-          merchant.OperatorSource = new MatTableDataSource<Operator>(merchant.Children[1].Children);
-          delete merchant.Children;
-          delete merchant.Entity;
-        });
-        this.MERCHANTS = merchants;
-        this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
-        this.message = null;
+      })
+      .catch(reject => {
+        this.message = reject;
       });
-    }).catch(reject => {
-      this.message = reject;
-    });
   }
 
   getTerminalAccess(Merchant: Merchant) {
@@ -706,6 +687,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  addLimit(merchant: Merchant) {
+    console.log(merchant);
+  }
+
   updateMerchant(merchant: Merchant) {
     const dialog = this.app.dialogue('Merchant', 'border_color',
       'Edit Merchant', null, null, {
@@ -898,6 +883,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  updateLimit(limit: Indicator) {
+    console.log(limit);
+  }
+
   merchantChangeActivity(merchant: Merchant) {
     const enabled = merchant.Enabled;
     this.admin.merchantChangeActivity(merchant.Id).then(resolve => {
@@ -941,6 +930,15 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     }).catch(reject => {
       setting.Enabled = enabled;
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  limitChangeActivity(limit: Indicator) {
+    const enabled = limit.Enabled;
+    this.admin.limitChangeActivity(limit.Id).then(resolve => {
+      limit.Enabled = resolve.Enabled;
+    }).catch(() => {
+      limit.Enabled = enabled;
     });
   }
 
@@ -1527,6 +1525,10 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
   }
+
+  // endregion
+
+  // region Limits
 
   // endregion
 

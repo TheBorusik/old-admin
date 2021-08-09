@@ -20,24 +20,17 @@ export enum MessageTypes {
   Error = 'Error',
   Ping = 'Ping',
   Pong = 'Pong',
-  // ChangePassword = 'ChangePassword',
+  ChangePassword = 'ChangePassword',
   RequireConfirm = 'RequireConfirm',
   ConfirmOperation = 'ConfirmOperation',
   CancelConfirmOperation = 'CancelConfirmOperation',
   RenewConfirmationCode = 'RenewConfirmationCode',
   Subscribe = 'Subscribe',
-  // Unsubscribe = 'Unsubscribe',
-  // UnsubscribeAll = 'UnsubscribeAll',
+  Unsubscribe = 'Unsubscribe',
+  UnsubscribeAll = 'UnsubscribeAll',
   GetPermissions = 'GetAllPermissions',
   SessionValidate = 'SessionValidate',
   SessionProlongation = 'SessionProlongate',
-
-// {
-//   SessionId,
-//     IsValid, // только для SessionValidate
-//     SessionExpireDate,
-//     TTL,
-// }
 }
 
 export enum EventTypes {
@@ -92,7 +85,7 @@ export enum Command {
   // endregion
 
   // region Operators
-  // GetMerchantOperators = 'Operators.GetMerchantOperators',
+  GetMerchantOperators = 'Operators.GetMerchantOperators',
   // endregion
 
   // region System Operators
@@ -776,9 +769,8 @@ export class WebSocketService {
         }
       },
       error: (error: ErrorEvent) => {
-        if (!this.websocket) {
-          // this.reconnect();
-        } else {
+        if (this.websocket) {
+          this.reconnect();
           this.app.log('error', 'WebSocket_ERROR!', error);
           this.app.say('warn', 'Connection error, retry later...', 10000, null, null, 'OK');
         }

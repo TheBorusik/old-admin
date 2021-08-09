@@ -39,6 +39,7 @@ import {GenericEditorComponent} from './_components/root/crud/generic-editor/gen
 import {UsersComponent} from './_components/root/system/users/users.component';
 import {LimitsComponent} from "./_components/root/gateway/limits/limits.component";
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
+import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
 // endregion
 
 const routes: Routes = [
@@ -105,6 +106,9 @@ const routes: Routes = [
                 path: 'ticket/:id', component: SupportTicketComponent,
               }
             ]
+          },
+          {
+            path: 'sms', component: ShortMessageComponent,
           },
         ]
       },
