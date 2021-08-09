@@ -31,17 +31,18 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   ];
 
   @ViewChild('manualSort', {static: false}) manualSort: MatSort;
-  @ViewChild('manualPaginator', {static: false}) manualPaginator: MatPaginator;
   @ViewChild('idleSort', {static: false}) idleSort: MatSort;
-  @ViewChild('idlePaginator', {static: false}) idlePaginator: MatPaginator;
   @ViewChild('corruptedSort', {static: false}) corruptedSort: MatSort;
-  @ViewChild('corruptedPaginator', {static: false}) corruptedPaginator: MatPaginator;
   @ViewChild('completedSort', {static: false}) completedSort: MatSort;
 
   pageSize: number;
-  paginatorPageIndex: number = 0;
+  pageIndex: number = 0;
 
-  completedPaginator: MatPaginator;
+  paginator: MatPaginator;
+  // completedPaginator: MatPaginator;
+  // manualPaginator: MatPaginator;
+  // idlePaginator: MatPaginator;
+  // corruptedPaginator: MatPaginator;
 
   message = null;
 
@@ -83,15 +84,14 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     });
   }
 
-  @ViewChild('completedPaginator', {static: false}) set CompletedPaginator(paginator: MatPaginator) {
-    this.completedPaginator = paginator;
-    if (this.completedPaginator) {
-      this.pageSize = this.completedPaginator.pageSize;
-      this.app.setStorage('ProcessPageSize', this.completedPaginator.pageSize);
-      if (this.completedPaginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.completedPaginator.pageIndex;
+  @ViewChild('paginator', {static: false}) set setPaginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('ProcessPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.pageIndex = this.paginator.pageIndex;
       }
-      this.completedDataSource.paginator = this.completedPaginator;
     }
   }
 
@@ -129,10 +129,10 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         if (this.app.Authorized) {
           this.wfm.viewerSelectTab = 'Completed';
           this.wfm.viewerTabIndex = 0;
+          this.getProcesses('Completed', false, 101);
           this.getProcesses('Manual', false, 101);
           this.getProcesses('Idle', false, 101);
           this.getProcesses('Corrupted', false, 101);
-          this.getProcesses('Completed', false, 101);
           clearInterval(interval);
         }
       }, 100);
@@ -140,7 +140,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   }
 
   getProcesses(Type: string, More: boolean, Count: number) {
-    this.paginatorPageIndex = 0;
     let StartProcessId = null;
     if (More) {
       switch (Type) {
@@ -169,6 +168,8 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           break;
         }
       }
+    } else {
+      this.pageIndex = 0;
     }
     this.message = 'Getting Data...';
     this.wfm.GetViewProcesses(Type, StartProcessId, Count, this.wfm.ProcessFilters.length > 0).then(result => {
@@ -177,12 +178,23 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         this.message = null;
       } else {
         switch (Type) {
+          case 'Completed': {
+            if (More) {
+              this.wfm.COMPLETED_PROCESS_DATA = this.wfm.COMPLETED_PROCESS_DATA.concat(result);
+            } else {
+              this.wfm.COMPLETED_PROCESS_DATA = result;
+              this.paginator.firstPage();
+            }
+            this.updateTable();
+            this.message = null;
+            break;
+          }
           case 'Manual': {
             if (More) {
               this.wfm.MANUAL_PROCESS_DATA = this.wfm.MANUAL_PROCESS_DATA.concat(result);
             } else {
               this.wfm.MANUAL_PROCESS_DATA = result;
-              this.manualPaginator.firstPage();
+              this.paginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -193,7 +205,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
               this.wfm.IDLE_PROCESS_DATA = this.wfm.IDLE_PROCESS_DATA.concat(result);
             } else {
               this.wfm.IDLE_PROCESS_DATA = result;
-              this.idlePaginator.firstPage();
+              this.paginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -204,18 +216,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
               this.wfm.CORRUPTED_PROCESS_DATA = this.wfm.CORRUPTED_PROCESS_DATA.concat(result);
             } else {
               this.wfm.CORRUPTED_PROCESS_DATA = result;
-              this.corruptedPaginator.firstPage();
-            }
-            this.updateTable();
-            this.message = null;
-            break;
-          }
-          case 'Completed': {
-            if (More) {
-              this.wfm.COMPLETED_PROCESS_DATA = this.wfm.COMPLETED_PROCESS_DATA.concat(result);
-            } else {
-              this.wfm.COMPLETED_PROCESS_DATA = result;
-              this.completedPaginator.firstPage();
+              this.paginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -232,6 +233,8 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   }
 
   showProcessDetail(type: string, id: number, timeStamp?: string,) {
+    console.log(this.paginator.pageIndex);
+    this.pageIndex = this.paginator.pageIndex;
     this.wfm.GetProcessDetail(type, id, timeStamp).then(result => {
       if (!this.wfm.ProcessViewName) {
         this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
@@ -341,41 +344,34 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   }
 
   updateTable() {
+    this.paginator.pageIndex = this.pageIndex;
     switch (this.wfm.viewerSelectTab) {
+      case 'Completed': {
+        this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
+        this.paginator.pageIndex = this.pageIndex;
+        this.completedDataSource.paginator = this.paginator;
+        this.completedDataSource.sort = this.completedSort;
+        break;
+      }
       case 'Manual': {
         this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
-        setTimeout(() => {
-          if (this.manualPaginator) {
-            this.manualPaginator.pageIndex = this.paginatorPageIndex;
-            this.manualDataSource.paginator = this.manualPaginator;
-          }
-        });
-
+        this.paginator.pageIndex = this.pageIndex;
+        this.manualDataSource.paginator = this.paginator;
         this.manualDataSource.sort = this.manualSort;
         break;
       }
       case 'Idle': {
         this.idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
-        this.idleDataSource.paginator = this.idlePaginator;
+        this.paginator.pageIndex = this.pageIndex;
+        this.idleDataSource.paginator = this.paginator;
         this.idleDataSource.sort = this.idleSort;
         break;
       }
       case 'Corrupted': {
         this.corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
-        this.corruptedDataSource.paginator = this.corruptedPaginator;
+        this.paginator.pageIndex = this.pageIndex;
+        this.corruptedDataSource.paginator = this.paginator;
         this.corruptedDataSource.sort = this.corruptedSort;
-        break;
-      }
-      case 'Completed': {
-        this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
-        setTimeout(() => {
-          console.log(this.paginatorPageIndex);
-          if (this.completedPaginator) {
-            this.completedPaginator.pageIndex = this.paginatorPageIndex;
-            this.completedDataSource.paginator = this.completedPaginator;
-          }
-        });
-        this.completedDataSource.sort = this.completedSort;
         break;
       }
     }

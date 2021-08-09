@@ -342,26 +342,28 @@
       </div>
     </mat-tab>
   </mat-tab-group>
-  <mat-paginator *ngIf="TabGroup.selectedIndex === 0" #completedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
+<!--  <mat-paginator *ngIf="TabGroup.selectedIndex === 0" #completedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"-->
+<!--                 [pageSize]="pageSize" [pageIndex]="paginatorPageIndex"-->
+<!--                 (page)="!completedPaginator.hasNextPage()? getProcesses('Completed', true, completedPaginator.pageSize): null"-->
+<!--                 [showFirstLastButtons]="true"-->
+<!--                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>-->
+<!--  <mat-paginator *ngIf="TabGroup.selectedIndex === 1" #manualPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"-->
+<!--                 [pageSize]="pageSize" [pageIndex]="paginatorPageIndex"-->
+<!--                 (page)="!manualPaginator.hasNextPage()? getProcesses('Manual', true, manualPaginator.pageSize): null"-->
+<!--                 [showFirstLastButtons]="true"-->
+<!--                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>-->
+<!--  <mat-paginator *ngIf="TabGroup.selectedIndex === 2" #idlePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"-->
+<!--                 [pageSize]="pageSize" [pageIndex]="paginatorPageIndex"-->
+<!--                 (page)="!idlePaginator.hasNextPage()? getProcesses('Idle', true, idlePaginator.pageSize): null"-->
+<!--                 [showFirstLastButtons]="true"-->
+<!--                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>-->
+
+  <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
                  [pageSize]="pageSize"
-                 (page)="!completedPaginator.hasNextPage()? getProcesses('Completed', true, completedPaginator.pageSize): null"
+                 (page)="!paginator.hasNextPage()? getProcesses(wfm.viewerSelectTab, true, paginator.pageSize): null"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
-  <mat-paginator *ngIf="TabGroup.selectedIndex === 1" #manualPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
-                 [pageSize]="15"
-                 (page)="!manualPaginator.hasNextPage()? getProcesses('Manual', true, manualPaginator.pageSize): null"
-                 [showFirstLastButtons]="true"
-                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
-  <mat-paginator *ngIf="TabGroup.selectedIndex === 2" #idlePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
-                 [pageSize]="15"
-                 (page)="!idlePaginator.hasNextPage()? getProcesses('Idle', true, idlePaginator.pageSize): null"
-                 [showFirstLastButtons]="true"
-                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
-  <mat-paginator *ngIf="TabGroup.selectedIndex === 3" #corruptedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
-                 [pageSize]="15"
-                 (page)="!corruptedPaginator.hasNextPage()? getProcesses('Corrupted', true, corruptedPaginator.pageSize): null"
-                 [showFirstLastButtons]="true"
-                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
+
   <app-view-filter *ngIf="!wfm.ProcessViewName && wfm.viewerSelectTab !== 'Corrupted'"></app-view-filter>
 </div>
 
