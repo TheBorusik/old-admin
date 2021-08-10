@@ -66,7 +66,8 @@
     app.Permissions.includes(497) ||
     app.Permissions.includes(498) ||
     app.Permissions.includes(499) ||
-    app.Permissions.includes(534)" [class.active]="app.MenuActive === 'gateway'"
+    app.Permissions.includes(534)||
+    app.Permissions.includes(559)" [class.active]="app.MenuActive === 'gateway'"
             color="accent"
             mat-flat-button>
       <mat-icon>perm_data_setting</mat-icon>
@@ -138,9 +139,8 @@
         <mat-icon>support</mat-icon>
         <span *ngIf="!app.collapsedMenu">Support</span>
       </button>
-
       <button (click)="navigation('/home/gateway/sms', 'gateway', 'sms')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(499)"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(559)"
               [class.active]="app.MenuActiveItem === 'sms'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'sms'" class="marker"></span>
