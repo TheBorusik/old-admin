@@ -109,6 +109,7 @@ export enum Command {
   OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
   OrdersList = 'AdminArea.Orders.List',
   ResendCallback = 'AdminArea.ResendCallback',
+  DeliverySmsGet = 'AdminArea.Delivery.GetSmsMessages',
 
   TicketsNew = 'AdminArea.Supports.Tickets.New',
   TicketsSetInProcess = 'AdminArea.Supports.Tickets.SetInProcess',

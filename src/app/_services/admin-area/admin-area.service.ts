@@ -356,6 +356,16 @@ export interface Limit {
   MaxAmount: any
 }
 
+export interface SMS {
+  DateTime: string;
+  GateName: string;
+  Phone: string;
+  SmscId: string;
+  Status: string;
+  Text: string;
+  UpdateDateTime: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -1980,6 +1990,18 @@ export class AdminAreaService {
         .then(result => resolve(result.Ticket))
         .catch(error => reject(error));
     });
+  }
+
+  // endregion
+
+  // region Delivery
+  getSms(StartDate: string, EndDate: string, Phone?: string): Promise<SMS[]> {
+    return new Promise<SMS[]>((resolve, reject) => {
+      this.ws.Command(Command.DeliverySmsGet, {StartDate, EndDate, Phone})
+        .then(result => resolve(result.SmsMessages))
+        .catch(error => reject(error));
+    });
+
   }
 
   // endregion

@@ -1,8 +1,9 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {AdminAreaService, Fraud} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, SMS} from '../../../../_services/admin-area/admin-area.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-short-message',
@@ -10,13 +11,24 @@ import {AppService} from '../../../../_services/app/app.service';
   styleUrls: ['./short-message.component.scss']
 })
 export class ShortMessageComponent implements OnInit {
-  displayedColumns: string[] = ['Id'];
-  dataSource = new MatTableDataSource<Fraud>(this.admin.GATEWAY_FRAUD_DATA);
+  DELIVERY_SMS_DATA: SMS[] = [];
+  displayedColumns: string[] = ['SmscId', 'GateName', 'DateTime', 'Phone', 'Text', 'UpdateDateTime', 'Status'];
+  dataSource = new MatTableDataSource<SMS>(this.DELIVERY_SMS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
+
+
+  SmsDate: FormGroup = this.formBuilder.group({
+    start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
+    end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
+  });
+
+  SmsFilter: FormGroup = this.formBuilder.group({
+    Phone: ['']
+  });
 
   message: string;
 
-  constructor(public app: AppService, public admin: AdminAreaService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'sms';
   }
@@ -28,120 +40,37 @@ export class ShortMessageComponent implements OnInit {
     this.app.navigate('home/gateway/sms');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getFrauds();
+        this.getSMS();
         clearInterval(interval);
       }
     }, 100);
   }
 
-  getFrauds() {
-    this.message = 'Getting Frauds...';
-    this.admin.getScanFraudAll().then(resolve => {
-      resolve.forEach(item => {
-        if (!item.Settings) {
-          item.Settings = JSON.stringify({}, null, 2);
-        } else {
-          item.Settings = JSON.stringify(item.Settings, null, 2);
-        }
+  getSMS() {
+    this.message = 'Getting SMS...';
+    const timeZone = -this.SmsDate.get('start').value.getTimezoneOffset() / 60;
+    const DateFrom = new Date(this.SmsDate.get('start').value.getFullYear(), this.SmsDate.get('start').value.getMonth(), this.SmsDate.get('start').value.getDate(), timeZone).toJSON();
+    const DateTo = new Date(this.SmsDate.get('end').value.getFullYear(), this.SmsDate.get('end').value.getMonth(), this.SmsDate.get('end').value.getDate(), timeZone).toJSON();
+    const Phone = this.SmsFilter.get('Phone').value;
+    this.admin.getSms(DateFrom, DateTo, Phone).then(result => {
+      result.forEach(item => {
+        item.DateTime = new Date(item.DateTime).toLocaleString();
+        item.UpdateDateTime = new Date(item.UpdateDateTime).toLocaleString();
       });
-      this.admin.GATEWAY_FRAUD_DATA = resolve;
-      this.admin.GATEWAY_FRAUD_DATA.sort((a, b) => {
-        if (a.Id > b.Id) {
+      this.DELIVERY_SMS_DATA = result;
+      this.DELIVERY_SMS_DATA.sort((a, b) => {
+        if (a.DateTime > b.DateTime) {
           return -1;
         }
-        if (a.Id < b.Id) {
+        if (a.DateTime < b.DateTime) {
           return 1;
         }
       });
-      this.dataSource = new MatTableDataSource<Fraud>(this.admin.GATEWAY_FRAUD_DATA);
+      this.dataSource = new MatTableDataSource<SMS>(this.DELIVERY_SMS_DATA);
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
-  }
-
-  addFraud() {
-    this.admin.getMerchants().then(Merchants => {
-      const dialog = this.app.dialogue('Fraud', 'add_circle',
-        'Create Fraud', null, null, {
-          edit: false,
-          width: '40%',
-          Submit: 'Create'
-        });
-      dialog.afterOpened().subscribe(() => {
-        dialog.componentInstance.Merchants = Merchants;
-      });
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const NewFraud = {
-            Name: dialog.componentInstance.Fraud.get('Name').value,
-            MercId: dialog.componentInstance.Fraud.get('MercId').value,
-            Description: dialog.componentInstance.Fraud.get('Description').value,
-            Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}')
-          };
-          this.admin.addScanFraud(NewFraud).then(resolve => {
-            this.admin.GATEWAY_FRAUD_DATA.push(resolve);
-            this.admin.GATEWAY_FRAUD_DATA.sort((a, b) => {
-              if (a.Id > b.Id) {
-                return -1;
-              }
-              if (a.Id < b.Id) {
-                return 1;
-              }
-            });
-            this.dataSource = new MatTableDataSource<Fraud>(this.admin.GATEWAY_FRAUD_DATA);
-            this.dataSource.sort = this.sort;
-            this.message = null;
-          });
-        }
-      });
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
-  }
-
-  updateFraud(Fraud: Fraud) {
-    this.admin.getMerchants().then(Merchants => {
-      const dialog = this.app.dialogue('Fraud', 'build',
-        'Edit Fraud', null, null, {
-          edit: false,
-          width: '40%',
-          Submit: 'Save'
-        });
-      dialog.afterOpened().subscribe(() => {
-        dialog.componentInstance.Merchants = Merchants;
-        dialog.componentInstance.Fraud.get('Name').setValue(Fraud.Name);
-        dialog.componentInstance.Fraud.get('Description').setValue(Fraud.Description);
-        dialog.componentInstance.Fraud.get('MercId').setValue(Fraud.MercId);
-        dialog.componentInstance.Fraud.get('MercId').disable();
-        dialog.componentInstance.Setting = Fraud.Settings;
-      });
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const updateFraud = {
-            Id: Fraud.Id,
-            Name: dialog.componentInstance.Fraud.get('Name').value,
-            MercId: dialog.componentInstance.Fraud.get('MercId').value,
-            Description: dialog.componentInstance.Fraud.get('Description').value,
-            Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}')
-          } as Fraud;
-          this.admin.updateScanFraud(updateFraud).then(resolve => {
-            this.admin.GATEWAY_FRAUD_DATA.forEach(item => {
-              if (Fraud.Id === item.Id) {
-                resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
-                Object.assign(item, resolve);
-              }
-            });
-            this.message = null;
-          }).catch(reject => {
-            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-            this.updateFraud(updateFraud);
-          });
-        }
-      });
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      this.message = reject;
     });
   }
 
