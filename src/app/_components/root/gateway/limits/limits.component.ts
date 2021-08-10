@@ -22,6 +22,9 @@ export class LimitsComponent implements OnInit {
   constructor(public app: AppService, private admin: AdminAreaService, private references: ReferencesService,) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'limits';
+    this.app.getStorage('LimitPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
   }
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
