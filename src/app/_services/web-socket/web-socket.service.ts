@@ -789,8 +789,8 @@ export class WebSocketService {
         switch (Type) {
           case EventTypes.ProcessAddEvent : {
             this.app.say('accent', 'Added new process: ' +
-            data.Payload.Payload.Process.Name + data.Payload.Payload.Process.Description ? ' - ' +
-              data.Payload.Payload.Process.Description : null, 10, 'bottom', 'right');
+            data.Payload.Payload.Process.Name + (data.Payload.Payload.Process.Description ? ' - ' +
+              data.Payload.Payload.Process.Description : null), 10, 'bottom', 'right');
             break;
           }
           case EventTypes.NewTicketQuestionEvent : {
