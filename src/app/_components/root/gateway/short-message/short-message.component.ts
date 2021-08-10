@@ -4,6 +4,7 @@ import {AdminAreaService, SMS} from '../../../../_services/admin-area/admin-area
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-short-message',
@@ -14,29 +15,46 @@ export class ShortMessageComponent implements OnInit {
   DELIVERY_SMS_DATA: SMS[] = [];
   displayedColumns: string[] = ['SmscId', 'GateName', 'DateTime', 'Phone', 'Text', 'UpdateDateTime', 'Status'];
   dataSource = new MatTableDataSource<SMS>(this.DELIVERY_SMS_DATA);
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
-
-
+  paginator: MatPaginator;
+  paginatorPageIndex: number;
+  pageSize: number;
   SmsDate: FormGroup = this.formBuilder.group({
     start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
     end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
   });
-
   SmsFilter: FormGroup = this.formBuilder.group({
     Phone: ['']
   });
-
   message: string;
 
   constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'sms';
+    this.app.getStorage('SmsPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
+  }
+
+  @ViewChild(MatSort, {static: true}) sort: MatSort;
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('SmsPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      this.dataSource.paginator = this.paginator;
+    }
+  }
+
+  setPageSize() {
+    this.pageSize = this.paginator.pageSize;
+    this.app.setStorage('SmsPageSize', this.paginator.pageSize);
   }
 
   ngOnInit(): void {
-  }
-
-  ngAfterViewInit() {
     this.app.navigate('home/gateway/sms');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
@@ -67,6 +85,14 @@ export class ShortMessageComponent implements OnInit {
         }
       });
       this.dataSource = new MatTableDataSource<SMS>(this.DELIVERY_SMS_DATA);
+      this.app.getStorage('SmsPageSize').then(result => {
+        this.pageSize = result ? Number(result) : 5;
+      });
+      setTimeout(() => {
+        if (this.paginator) {
+          this.dataSource.paginator = this.paginator;
+        }
+      });
       this.dataSource.sort = this.sort;
       this.message = null;
     }).catch(reject => {

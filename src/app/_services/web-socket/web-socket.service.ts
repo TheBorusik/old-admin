@@ -401,7 +401,7 @@ export class WebSocketService {
     logOutMessage.TimeStamp = new Date().toJSON();
     logOutMessage.Type = MessageTypes.Logout;
     logOutMessage.Payload = {};
-    this.sendMessage(logOutMessage, false);
+    this.sendMessage(logOutMessage, this.app.settings.encrypted);
     const timeout = setTimeout(() => {
       if (this.app.Authorized) {
         this.app.clearSession();
