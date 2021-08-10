@@ -82,10 +82,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AdapterConfiguration: FormGroup;
   Section: FormGroup;
   Ticket: FormGroup;
-  GateTypes: GateType[] = [];
-  Currencies: Currency[] = [];
-  References: ReferenceModel[] = [];
-  Releases: ReleaseInfo[] = [];
+  Limit: FormGroup;
+
   selectedRelease: ReleaseInfo;
   NewRelease: ReleaseInfo;
   InputRequest: string;
@@ -104,10 +102,16 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   ChannelTypes: string[] = [];
   PaymentsSystems: string[] = [];
-  TransactionTypes: string[] = [];
+  OperationTypes: string[] = [];
   FeeTypes: string[] = [];
   Gate: string[];
   Currency: string[];
+  GateTypes: GateType[] = [];
+  Currencies: Currency[] = [];
+
+  References: ReferenceModel[] = [];
+  Releases: ReleaseInfo[] = [];
+
   TicketTypes: Type[];
 
   AllRoles: Role[] = [];
@@ -164,6 +168,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   @ViewChild('ChargebackTabs', {static: false}) ChargebackTabs: MatTabGroup;
   AdapterTypeCondition: boolean;
   baseSection: Section[] = [];
+
+  SelectItems: any[];
+  SelectedItem: any;
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
               private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, private sanitizer: DomSanitizer) {
@@ -423,6 +430,24 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Website: ['', Validators.required],
           Reason: ['', Validators.required],
           Type: [null],
+        });
+        break;
+      }
+      case 'Limit': {
+        this.Limit = this.formBuilder.group({
+          MercId: [null, Validators.required],
+          InitDate: [new Date(), Validators.required],
+          Type: ['DayCount', Validators.required],
+          Days: [null, Validators.required],
+          MaxAmount: [null, Validators.required],
+          Terminal: [null, Validators.required],
+          OperType: [null],
+          Gate: [null],
+          PaymentSystem: [null],
+          Channel: [null],
+          Currency: [null],
+          CardNumber: [null],
+
         });
         break;
       }
@@ -725,6 +750,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Ticket': {
         if (!this.Ticket.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Limit': {
+        if (!this.Limit.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Select': {
+        if (this.SelectedItem) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
@@ -1293,6 +1332,19 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   setRelease(Release: ReleaseInfo) {
     this.WfmRelease.get('IsPath').setValue(true);
     this.selectedRelease = Release;
+  }
+
+  setIndicator(terminal?: Terminal) {
+    if (terminal) {
+      this.Limit.get('Currency').setValue(terminal.Currency);
+      this.Limit.get('Currency').disable();
+      this.Limit.get('Gate').setValue(terminal.Gate);
+      this.Limit.get('Gate').disable();
+    } else {
+      this.Limit.get('Currency').enable();
+      this.Limit.get('Gate').enable();
+    }
+
   }
 
   Validator(FormGroup: FormGroup, Field: string, Checked: boolean, Value: string) {

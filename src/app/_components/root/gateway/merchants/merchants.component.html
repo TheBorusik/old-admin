@@ -936,7 +936,7 @@
                   </mat-panel-title>
                   <mat-panel-description>
                     Limits for settlements
-                    <button (click)="$event.stopPropagation(); addLimit(merchant);" color="accent" mat-flat-button disabled
+                    <button (click)="$event.stopPropagation(); addLimit(merchant);" color="accent" mat-flat-button
                             style="margin: 0 5px">
                       <mat-icon style="padding-right: 5px">production_quantity_limits</mat-icon>
                       New
@@ -1018,11 +1018,13 @@
                   <ng-container matColumnDef="Action">
                     <th *matHeaderCellDef mat-header-cell></th>
                     <td *matCellDef="let limit" mat-cell>
-                      <button (click)="$event.stopPropagation(); updateLimit(limit)" color="primary" disabled
+                      <button (click)="$event.stopPropagation(); deleteLimit(merchant, limit)"
+                              color="warn"
                               mat-icon-button
-                              matTooltip="Edit"
-                              matTooltipClass="full-content-tooltip primary-tooltip">
-                        <mat-icon>border_color</mat-icon>
+                              matTooltip="Delete Limit"
+                              matTooltipClass="full-content-tooltip warn-tooltip"
+                              matTooltipPosition="before">
+                        <mat-icon>delete_forever</mat-icon>
                       </button>
                       <section style="margin: 10px;">
                         <mat-slide-toggle (click)="$event.stopPropagation();"

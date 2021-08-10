@@ -5,6 +5,7 @@ import {
   Auth,
   AuthSetting,
   Indicator,
+  Limit,
   Merchant,
   Operator,
   Rate,
@@ -54,8 +55,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
-  limitsColumns = ['Id', 'Terminal', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'Currency', 'CardNumber', 'Type', 'Days', 'InitDate', 'MaxAmount', 'Action'];
-
+  limitsColumns = ['Id',  'InitDate', 'Terminal', 'Type', 'Days', 'MaxAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
   dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
   expandedMerchant: Merchant | null;
 
@@ -543,11 +543,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         } as Auth;
         this.admin.addAuth(NewUser).then(resolve => {
-          // resolve.Website.Created = new Date(resolve.Website.Created).toLocaleString();
-          // resolve.Website.Updated = new Date(resolve.Website.Updated).toLocaleString();
-          // resolve.Website.SettingSource = new MatTableDataSource<AuthSetting>([]);
-          // const oldWebsites = merchant.WebsiteSource.data;
-          // merchant.WebsiteSource = new MatTableDataSource<Auth>([...oldWebsites, ...[resolve.Website]]);
           const dialog = this.app.dialogue('InputRequestTow', 'api',
             'API Access for ' + resolve.Website.Name + ', Merchant ' + merchant.Id, 'These are your API access credentials.',
             'Do not close this window until you save your credentials.\n' + 'Toolzo provides these credentials only once.',
@@ -686,7 +681,57 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   addLimit(merchant: Merchant) {
-    console.log(merchant);
+    this.references.getGateType().then(allGate => {
+      this.admin.getSettingRelatedData(merchant.Id).then(relatedData => {
+        const dialog = this.app.dialogue('Limit', 'production_quantity_limits',
+          'Create Limit', null, null, {
+            edit: false,
+            width: '40%',
+            Submit: 'Create'
+          });
+        dialog.afterOpened().subscribe(() => {
+          dialog.componentInstance.Limit.get('MercId').setValue(merchant.Id);
+          dialog.componentInstance.Limit.get('MercId').disable();
+          dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
+          dialog.componentInstance.PaymentsSystems = relatedData.PaymentSystems;
+          dialog.componentInstance.OperationTypes = relatedData.OperationTypes;
+          dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
+          dialog.componentInstance.Currencies = relatedData.Currency;
+          dialog.componentInstance.GateTypes = allGate;
+
+        });
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const Indicator = {
+              MercId: dialog.componentInstance.Limit.get('MercId').value,
+              Terminal: dialog.componentInstance.Limit.get('Terminal').value ? dialog.componentInstance.Limit.get('Terminal').value : null,
+              Gate: dialog.componentInstance.Limit.get('Gate').value ? dialog.componentInstance.Limit.get('Gate').value : null,
+              OperType: dialog.componentInstance.Limit.get('OperType').value ? dialog.componentInstance.Limit.get('OperType').value : null,
+              Channel: dialog.componentInstance.Limit.get('Channel').value ? dialog.componentInstance.Limit.get('Channel').value : null,
+              Currency: dialog.componentInstance.Limit.get('Currency').value ? dialog.componentInstance.Limit.get('Currency').value : null,
+              PaymentSystem: dialog.componentInstance.Limit.get('PaymentSystem').value ? dialog.componentInstance.Limit.get('PaymentSystem').value : null,
+              CardNumber: dialog.componentInstance.Limit.get('CardNumber').value ? dialog.componentInstance.Limit.get('CardNumber').value : null,
+            } as Indicator;
+            const Limit = {
+              Type: dialog.componentInstance.Limit.get('Type').value,
+              Days: dialog.componentInstance.Limit.get('Type').value === 'DayCount' ? dialog.componentInstance.Limit.get('Days').value : null,
+              InitDate: dialog.componentInstance.Limit.get('InitDate').value.toJSON(),
+              MaxAmount: dialog.componentInstance.Limit.get('MaxAmount').value * 100,
+            } as Limit;
+            this.admin.createLimit(Indicator, Limit)
+              .then(result => {
+                result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString();
+                result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount / 100);
+                const oldLimits = merchant.LimitsSource.data;
+                merchant.LimitsSource = new MatTableDataSource<Indicator>([...oldLimits, ...[result]]);
+              })
+              .catch(() => {
+
+              });
+          }
+        });
+      });
+    });
   }
 
   updateMerchant(merchant: Merchant) {
@@ -790,7 +835,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       dialog.afterOpened().subscribe(() => {
         dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
         dialog.componentInstance.PaymentsSystems = relatedData.PaymentSystems;
-        dialog.componentInstance.TransactionTypes = relatedData.OperationTypes;
+        dialog.componentInstance.OperationTypes = relatedData.OperationTypes;
         dialog.componentInstance.FeeTypes = relatedData.FeeTypes;
         dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
         dialog.componentInstance.AvailableTerminals = relatedData.TerminalAccesses;
@@ -881,10 +926,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     });
   }
 
-  updateLimit(limit: Indicator) {
-    console.log(limit);
-  }
-
   merchantChangeActivity(merchant: Merchant) {
     const enabled = merchant.Enabled;
     this.admin.merchantChangeActivity(merchant.Id).then(resolve => {
@@ -970,6 +1011,20 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
+  }
+
+  deleteLimit(merchant: Merchant, indicator: Indicator) {
+    this.admin.deleteLimit(indicator.MercId, indicator.Id)
+      .then(() => {
+        merchant.LimitsSource.data.forEach((item, i) => {
+          if (item.Id === indicator.Id) {
+            merchant.LimitsSource.data.splice(i, 1);
+            merchant.LimitsSource = new MatTableDataSource<Indicator>(merchant.LimitsSource.data);
+          }
+        });
+      })
+      .catch(() => {
+      });
   }
 
   expandMerchant(merchant: Merchant | null) {
@@ -1523,10 +1578,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       }
     });
   }
-
-  // endregion
-
-  // region Limits
 
   // endregion
 

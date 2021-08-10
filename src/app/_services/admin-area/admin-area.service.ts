@@ -473,12 +473,21 @@ export class AdminAreaService {
 
   // region Limits
 
-  addLimit = (operation: any, limit: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.Command(Command.LimitsAdd, {Operation: operation, Limit: limit})
-      .then(result => resolve(result))
-      .catch(error => reject(error))
-  );
+  createLimit(Operation: Indicator, Limit: Limit): Promise<Indicator> {
+    return new Promise<Indicator>((resolve, reject) =>
+      this.ws.Command(Command.LimitsAdd, {Operation, Limit})
+        .then(result => resolve(result.Limit))
+        .catch(error => reject(error))
+    );
+  }
 
+  deleteLimit(MercId: number, Id: number): Promise<string> {
+    return new Promise<string>((resolve, reject) =>
+      this.ws.Command(Command.LimitsDelete, {MercId, Id})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error))
+    );
+  }
 
   limitChangeActivity(Id: number): Promise<Indicator> {
     return new Promise<Indicator>((resolve, reject) =>
@@ -488,17 +497,13 @@ export class AdminAreaService {
     );
   }
 
-  getAllLimits = (): Promise<Indicator[]> => new Promise<Indicator[]>((resolve, reject) =>
-    this.ws.Command(Command.LimitsGetAll, {})
-      .then(result => resolve(result.Limits))
-      .catch(error => reject(error))
-  );
-
-  getMerchantLimits = (MercId: number): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.Command(Command.LimitsGet, {Operation: {MercId}})
-      .then(result => resolve(result))
-      .catch(error => reject(error))
-  );
+  getAllLimits(): Promise<Indicator[]> {
+    return new Promise<Indicator[]>((resolve, reject) =>
+      this.ws.Command(Command.LimitsGetAll, {})
+        .then(result => resolve(result.Limits))
+        .catch(error => reject(error))
+    );
+  }
 
   // endregion
 

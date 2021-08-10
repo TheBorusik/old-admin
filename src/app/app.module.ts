@@ -84,7 +84,6 @@ import {AddSettingsDialogComponent} from './_components/root/gateway/merchants/a
 import {AddRatesDialogComponent} from './_components/root/gateway/merchants/add-rates-dialog/add-rates-dialog.component';
 import {MatStepperModule} from '@angular/material/stepper';
 import {LimitsComponent} from './_components/root/gateway/limits/limits.component';
-import {AddLimitDialogComponent} from './_components/root/gateway/limits/add-limit-dialog/add-limit-dialog.component';
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 import {CallbackPipe} from './pipes/CallBack';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
@@ -139,7 +138,6 @@ import {ShortMessageComponent} from './_components/root/gateway/short-message/sh
     AddSettingsDialogComponent,
     AddRatesDialogComponent,
     LimitsComponent,
-    AddLimitDialogComponent,
     TransactionsComponent,
     CallbackPipe,
     ShortMessageComponent

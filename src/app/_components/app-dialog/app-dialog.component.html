@@ -1497,7 +1497,7 @@
                     color="accent">
       <mat-label>Operation Type</mat-label>
       <mat-select formControlName="OperType" id="OperType">
-        <mat-option *ngFor="let operType of TransactionTypes" [value]="operType">{{operType}}</mat-option>
+        <mat-option *ngFor="let operType of OperationTypes" [value]="operType">{{operType}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Settings.get('OperType').hasError('required')">
         Field is <strong>required</strong>
@@ -3249,6 +3249,220 @@
                        [options]="monacoOption" style="height: 100%; width: 100%">
     </ngx-monaco-editor>
   </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
+<form *ngIf="type === 'Limit'" [formGroup]="Limit" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Merchant ID</mat-label>
+      <input autocapitalize="off"
+             autocomplete="MercId"
+             formControlName="MercId"
+             matInput>
+      <mat-error *ngIf="Limit.get('MercId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('MercId').hasError('invalid')">
+        {{Limit.get('MercId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Init Date</mat-label>
+      <input [matDatepicker]="picker" formControlName="InitDate" matInput>
+      <mat-datepicker-toggle [for]="picker" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Terminal</mat-label>
+      <mat-select formControlName="Terminal">
+        <mat-option (click)="setIndicator()" [value]="null">
+          - - -
+        </mat-option>
+        <mat-option
+          (click)="setIndicator(terminal)"
+          *ngFor="let terminal of TerminalsAccess" [value]="terminal.TerminalAccessId">
+          {{terminal.TerminalAccessId}} - {{terminal.TerminalName}}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="Limit.get('Terminal').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('Terminal').hasError('invalid')">
+        {{Limit.get('Terminal').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="Type" (selectionChange)="Validator(Limit, 'Days', Limit.get('Type').value === 'DayCount', '')">
+        <mat-option value="DayCount">Day Count</mat-option>
+        <mat-option value="Monthly">Monthly</mat-option>
+        <mat-option value="Daily">Daily</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Limit.get('Type').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('Type').hasError('invalid')">
+        {{Limit.get('Type').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field *ngIf="Limit.get('Type').value === 'DayCount'" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Days</mat-label>
+      <input autocapitalize="off"
+             autocomplete="Days"
+             formControlName="Days"
+             type="number"
+             matInput>
+      <mat-error *ngIf="Limit.get('Days').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('Days').hasError('invalid')">
+        {{Limit.get('Days').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Max Amount</mat-label>
+      <input autocapitalize="off"
+             autocomplete="MaxAmount"
+             formControlName="MaxAmount"
+             type="number"
+             matInput>
+      <mat-error *ngIf="Limit.get('MaxAmount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('MaxAmount').hasError('invalid')">
+        {{Limit.get('MaxAmount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Currency</mat-label>
+      <input autocapitalize="off"
+             autocomplete="Currency"
+             formControlName="Currency"
+             matInput>
+      <mat-error *ngIf="Limit.get('Currency').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('Currency').hasError('invalid')">
+        {{Limit.get('Currency').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Gate</mat-label>
+      <mat-select formControlName="Gate">
+        <mat-option [value]="null">
+          - - -
+        </mat-option>
+        <mat-option *ngFor="let gate of GateTypes" [value]="gate.Name">{{gate.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Limit.get('Gate').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('Gate').hasError('invalid')">
+        {{Limit.get('Gate').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Operation Type</mat-label>
+      <mat-select formControlName="OperType">
+        <mat-option [value]="null">
+          - - -
+        </mat-option>
+        <mat-option *ngFor="let operType of OperationTypes" [value]="operType">{{operType}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Limit.get('OperType').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('OperType').hasError('invalid')">
+        {{Limit.get('OperType').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Payment System</mat-label>
+      <mat-select formControlName="PaymentSystem">
+        <mat-option [value]="null">
+          - - -
+        </mat-option>
+        <mat-option *ngFor="let mps of PaymentsSystems" [value]="mps">{{mps}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Limit.get('PaymentSystem').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('PaymentSystem').hasError('invalid')">
+        {{Limit.get('PaymentSystem').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Channel</mat-label>
+      <mat-select formControlName="Channel">
+        <mat-option [value]="null">
+          - - -
+        </mat-option>
+        <mat-option *ngFor="let channel of ChannelTypes" [value]="channel">{{channel}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="Limit.get('Channel').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('Channel').hasError('invalid')">
+        {{Limit.get('Channel').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Card Number</mat-label>
+      <input autocapitalize="off"
+             autocomplete="CardNumber"
+             formControlName="CardNumber"
+             matInput>
+      <mat-error *ngIf="Limit.get('CardNumber').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Limit.get('CardNumber').hasError('invalid')">
+        {{Limit.get('CardNumber').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+
+
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
+<form *ngIf="type === 'Select'" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <mat-form-field appearance="standard" class="field" color="accent">
+    <mat-label>{{subtitle}}</mat-label>
+    <mat-select [(ngModel)]="SelectedItem"
+                [ngModelOptions]="{standalone: true}">
+      <mat-option
+        *ngFor="let item of SelectItems" [value]="item">
+        {{item.Id}} - {{item.Name}}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>

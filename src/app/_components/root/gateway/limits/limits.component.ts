@@ -1,99 +1,173 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Indicator, Merchant} from '../../../../_services/admin-area/admin-area.service';
-import {MatDialog} from '@angular/material/dialog';
-import {AddLimitDialogComponent} from './add-limit-dialog/add-limit-dialog.component';
-
+import {AdminAreaService, Indicator, Limit} from '../../../../_services/admin-area/admin-area.service';
+import {MatTableDataSource} from '@angular/material/table';
+import {ReferencesService} from '../../../../_services/references/references.service';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-limits',
   templateUrl: './limits.component.html',
   styleUrls: ['./limits.component.scss']
 })
-export class LimitsComponent implements OnInit, AfterViewInit {
+export class LimitsComponent implements OnInit {
+  INDICATORS: Indicator[] = [];
+  dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
+  limitsColumns = ['Id', 'MercId', 'InitDate', 'Terminal', 'Type', 'Days', 'MaxAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
+  message: string;
+  paginator: MatPaginator;
+  paginatorPageIndex: number;
+  pageSize: number;
 
-  indicators: Indicator[];
-  loading: boolean;
-  merchants: Merchant[];
-
-  columnsToDisplay = ['OperType', 'Terminal', 'Gate', 'PaymentSystem', 'Channel', 'Currency', 'CardNumber', 'Type', 'Days', 'InitDate', 'MaxAmount', 'Action'];
-  expandedElement: Indicator | null;
-
-  constructor(public app: AppService, public admin: AdminAreaService, public dialog: MatDialog) {
+  constructor(public app: AppService, private admin: AdminAreaService, private references: ReferencesService,) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'limits';
-    this.loading = false;
+  }
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('LimitPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      this.dataSource.paginator = this.paginator;
+    }
   }
 
   ngOnInit(): void {
-  }
-
-  ngAfterViewInit() {
-
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.loadMerchants();
+        this.getLimits();
         clearInterval(interval);
       }
     }, 100);
   }
 
-  loadMerchants() {
-    this.loading = true;
-    this.merchants = [];
-    this.admin.getMerchants()
-      .then(merchants => {
-        this.merchants = merchants;
-      })
-      .catch(e => console.log(e))
-      .finally(() => this.loading = false);
-
-    this.loading = true;
-    this.admin.getAllLimits()
-      .then(result => {
-        this.indicators = result;
-      }).catch(e => console.log(e))
-      .finally(() => this.loading = false);
-
-  }
-
-  getIndicator(merchant: Merchant): Indicator[] {
-    return this.indicators?.filter(x => x.MercId == merchant.Id) ?? [];
-  }
-
-  showDialog(merchant: Merchant, indicator: Indicator): void {
-    const dialogRef = this.dialog.open(AddLimitDialogComponent, {
-      width: '40%',
-      panelClass: 'dialog',
-      data: {
-        merchant,
-        indicator
-      }
-    });
-
-    dialogRef.afterClosed().subscribe(_ => {
-      this.loadMerchants();
+  getLimits() {
+    this.message = 'Getting Limits...';
+    this.admin.getAllLimits().then(result => {
+      result.forEach(indicator => {
+        indicator.Limit.InitDate = new Date(indicator.Limit.InitDate).toLocaleString();
+        indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString();
+        indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString();
+        indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount / 100);
+        indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount / 100);
+      });
+      this.INDICATORS = result;
+      this.dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
+      this.dataSource.paginator = this.paginator;
+      this.message = null;
+    }).catch(error => {
+      this.message = error;
     });
   }
 
-  changeActivity(model: Indicator) {
-    this.admin.limitChangeActivity(model.Id)
-      .then(result => {
-        let indicator: Indicator = this.indicators?.find(x => x.Id == model.Id);
-        indicator.Enabled = result.Enabled;
+  limitChangeActivity(limit: Indicator) {
+    const enabled = limit.Enabled;
+    this.admin.limitChangeActivity(limit.Id).then(resolve => {
+      limit.Enabled = resolve.Enabled;
+    }).catch(() => {
+      limit.Enabled = enabled;
+    });
+  }
+
+  addLimit() {
+    this.admin.getMerchants().then(merchants => {
+      const selectDialog = this.app.dialogue('Select', 'task',
+        'Please select Merchant', null, null, {
+          edit: false,
+          width: '40%',
+          Submit: 'Submit'
+        });
+      selectDialog.afterOpened().subscribe(() => {
+        selectDialog.componentInstance.SelectItems = merchants;
+      });
+      selectDialog.afterClosed().subscribe(() => {
+        if (selectDialog.componentInstance.Submit) {
+          const mercId = selectDialog.componentInstance.SelectedItem.Id;
+          this.references.getGateType().then(allGate => {
+            this.admin.getSettingRelatedData(mercId).then(relatedData => {
+              const dialog = this.app.dialogue('Limit', 'production_quantity_limits',
+                'Create Limit', null, null, {
+                  edit: false,
+                  width: '40%',
+                  Submit: 'Create'
+                });
+              dialog.afterOpened().subscribe(() => {
+                dialog.componentInstance.Limit.get('MercId').setValue(mercId);
+                dialog.componentInstance.Limit.get('MercId').disable();
+                dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
+                dialog.componentInstance.PaymentsSystems = relatedData.PaymentSystems;
+                dialog.componentInstance.OperationTypes = relatedData.OperationTypes;
+                dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
+                dialog.componentInstance.Currencies = relatedData.Currency;
+                dialog.componentInstance.GateTypes = allGate;
+              });
+              dialog.afterClosed().subscribe(() => {
+                if (dialog.componentInstance.Submit) {
+                  const Indicator = {
+                    MercId: dialog.componentInstance.Limit.get('MercId').value,
+                    Terminal: dialog.componentInstance.Limit.get('Terminal').value ? dialog.componentInstance.Limit.get('Terminal').value : null,
+                    Gate: dialog.componentInstance.Limit.get('Gate').value ? dialog.componentInstance.Limit.get('Gate').value : null,
+                    OperType: dialog.componentInstance.Limit.get('OperType').value ? dialog.componentInstance.Limit.get('OperType').value : null,
+                    Channel: dialog.componentInstance.Limit.get('Channel').value ? dialog.componentInstance.Limit.get('Channel').value : null,
+                    Currency: dialog.componentInstance.Limit.get('Currency').value ? dialog.componentInstance.Limit.get('Currency').value : null,
+                    PaymentSystem: dialog.componentInstance.Limit.get('PaymentSystem').value ? dialog.componentInstance.Limit.get('PaymentSystem').value : null,
+                    CardNumber: dialog.componentInstance.Limit.get('CardNumber').value ? dialog.componentInstance.Limit.get('CardNumber').value : null,
+                  } as Indicator;
+                  const Limit = {
+                    Type: dialog.componentInstance.Limit.get('Type').value,
+                    Days: dialog.componentInstance.Limit.get('Type').value === 'DayCount' ? dialog.componentInstance.Limit.get('Days').value : null,
+                    InitDate: dialog.componentInstance.Limit.get('InitDate').value.toJSON(),
+                    MaxAmount: dialog.componentInstance.Limit.get('MaxAmount').value * 100,
+                  } as Limit;
+                  this.admin.createLimit(Indicator, Limit)
+                    .then(result => {
+                      result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString();
+                      result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount / 100);
+                      this.INDICATORS.push(result);
+                      this.dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
+                      this.dataSource.paginator = this.paginator;
+                    })
+                    .catch(() => {
+
+                    });
+                }
+              });
+            });
+          });
+        }
+      });
+    });
+  }
+
+  deleteLimit(indicator: Indicator) {
+    this.admin.deleteLimit(indicator.MercId, indicator.Id)
+      .then(() => {
+        this.INDICATORS.forEach((item, i) => {
+          if (item.Id === indicator.Id) {
+            this.INDICATORS.splice(i, 1);
+            this.dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
+            this.dataSource.paginator = this.paginator;
+          }
+        });
       })
-      .catch(reject => {
-        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      .catch(() => {
       });
   }
 
-  delete(model) {
-    console.log(model)
+  setPageSize() {
+    this.pageSize = this.paginator.pageSize;
+    this.app.setStorage('LimitPageSize', this.paginator.pageSize);
   }
 
-
-  addLimit(merchant: Merchant) {
-    console.log(merchant)
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = filterValue.trim().toLowerCase();
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
   }
-
 }
