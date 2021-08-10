@@ -97,7 +97,6 @@
         </button>
       </td>
     </ng-container>
-
     <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
     <ng-container matColumnDef="expandedDetail">
       <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
@@ -177,7 +176,6 @@
         </div>
       </td>
     </ng-container>
-
     <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
     <tr *matRowDef="let row; columns: displayedColumns;" [style]="!row['isEnabled']? 'opacity: 0.5':'opacity: 1'"
         mat-row></tr>

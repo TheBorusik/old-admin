@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation} from '@angular/core';
+import {Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {
   AdminAreaService,
@@ -39,14 +39,13 @@ import {ReferencesService} from '../../../../_services/references/references.ser
     ]),
   ],
 })
-export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
+export class MerchantsComponent implements OnInit, OnDestroy {
   eventSub: SubscriptionLike;
 
-  @ViewChild(MatMenuTrigger, {static: false}) matMenuTrigger: MatMenuTrigger;
   menuTopLeftPosition = {x: '0', y: '0'};
   RightClickListen;
 
-  MERCHANTS: Merchant[];
+  MERCHANTS: Merchant[] = [];
   displayedColumns = ['Id', 'Name', 'Phone', 'Email', 'Action'];
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
@@ -57,7 +56,7 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     'CardNumber', 'Amount', 'Currency', 'Action'];
   limitsColumns = ['Id', 'Terminal', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'Currency', 'CardNumber', 'Type', 'Days', 'InitDate', 'MaxAmount', 'Action'];
 
-  dataSource = new MatTableDataSource<Merchant>();
+  dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
   expandedMerchant: Merchant | null;
 
   autoScroll: boolean;
@@ -103,6 +102,8 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
+  @ViewChild(MatMenuTrigger, {static: false}) matMenuTrigger: MatMenuTrigger;
+
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
     if (this.paginator) {
@@ -127,9 +128,6 @@ export class MerchantsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
-  }
-
-  ngAfterViewInit(): void {
     this.app.navigate('home/gateway/merchants');
     const interval = setInterval(() => {
       if (this.app.Authorized) {

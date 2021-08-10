@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {AppService} from '../../../../_services/app/app.service';
 import {Process, ProcessVersion, StageData, WfmService} from '../../../../_services/wfm/wfm.service';
@@ -22,7 +22,7 @@ import {MatAutocompleteTrigger} from '@angular/material/autocomplete';
     ]),
   ],
 })
-export class ConfiguratorComponent implements OnInit, AfterViewInit {
+export class ConfiguratorComponent implements OnInit {
   objectKeys = Object.keys;
   displayedColumns = ['select', 'Action'];
   dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
@@ -38,7 +38,6 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
   Names: string[] = [];
   manualVersionControl: boolean;
   viewDisableVersion: boolean;
-  @ViewChild(MatAutocompleteTrigger, {static: false}) autocompleteTrigger: MatAutocompleteTrigger;
 
   constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
@@ -47,6 +46,8 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
       this.pageSize = result ? Number(result) : 5;
     });
   }
+
+  @ViewChild(MatAutocompleteTrigger, {static: false}) autocompleteTrigger: MatAutocompleteTrigger;
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
@@ -73,10 +74,6 @@ export class ConfiguratorComponent implements OnInit, AfterViewInit {
         clearInterval(interval);
       }
     }, 100);
-  }
-
-  ngAfterViewInit() {
-
   }
 
   getProcesses(update: boolean) {
