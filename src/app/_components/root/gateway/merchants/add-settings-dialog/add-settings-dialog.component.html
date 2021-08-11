@@ -21,7 +21,8 @@
         </mat-select-trigger>
         <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
           <button (click)="toggleAllSelection(matSelect, false)"
-                  *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length" mat-flat-button
+                  *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length"
+                  mat-flat-button
                   style="flex: 1;">
             <mat-icon style="margin: 0 5px;">done_all</mat-icon>
             Select All
@@ -37,6 +38,7 @@
       </mat-select>
     </mat-form-field>
   </ng-template>
+
 
   <ng-template #inputField let-control='control' let-label='label'>
     <mat-form-field class="field" color="accent">
@@ -64,6 +66,16 @@
     [ngTemplateOutletContext]="{label:'Channels',control:'ChannelTypes',options:RelatedData?.ChannelTypes}"
     [ngTemplateOutlet]="selectField">
   </ng-container>
+
+  <mat-form-field class="field" color="accent">
+    <mat-label>Country</mat-label>
+    <mat-select formControlName="Country">
+      <mat-option>--</mat-option>
+      <mat-option *ngFor="let option of CountryTypes"
+                  [value]="option">{{ option.Name + " : " + option.Alpha3}}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
 
   <div class="field-container">
     <ng-container

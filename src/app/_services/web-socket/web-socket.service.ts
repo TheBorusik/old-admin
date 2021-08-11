@@ -110,6 +110,7 @@ export enum Command {
   OrdersList = 'AdminArea.Orders.List',
   ResendCallback = 'AdminArea.ResendCallback',
   DeliverySmsGet = 'AdminArea.Delivery.GetSmsMessages',
+  GetCountries = 'AdminArea.References.Country.GetAll',
 
   TicketsNew = 'AdminArea.Supports.Tickets.New',
   TicketsSetInProcess = 'AdminArea.Supports.Tickets.SetInProcess',
@@ -137,7 +138,7 @@ export enum Command {
   FeeRatesWorkingConfigures = 'FeeRates.WorkingConfigures',
   // endregion
 
-  // region Config
+  // region Config]
   AdapterTypesGet = 'Config.AdapterTypes.Get',
   AdapterTypesUpsert = 'Config.AdapterType.Upsert',
   AdapterTypesDelete = 'Config.AdapterType.Delete',

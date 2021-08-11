@@ -29,6 +29,17 @@ interface RelatedData {
   FeeTypes: string[];
 }
 
+interface Country {
+  Id: number,
+  Alpha2: string,
+  Alpha3: string,
+  Digital: string,
+  HasState: boolean,
+  Name: string,
+  CurrencyTypeId?: number,
+  Enabled: boolean
+}
+
 @Component({
   selector: 'app-add-settings-dialog',
   templateUrl: './add-settings-dialog.component.html',
@@ -38,6 +49,7 @@ export class AddSettingsDialogComponent implements OnInit {
 
   Settings: FormGroup;
   RelatedData: RelatedData;
+  CountryTypes: Country[]
   pending: boolean;
 
   constructor(public dialogRef: MatDialogRef<AddSettingsDialogComponent>,
@@ -53,6 +65,7 @@ export class AddSettingsDialogComponent implements OnInit {
       OperationTypes: new FormControl([], Validators.required),
       TerminalAccesses: new FormControl([], Validators.required),
       ChannelTypes: new FormControl([], Validators.required),
+      Country: new FormControl([]),
       FeeName: ['TOTALFEE', Validators.required],
       Rate: ['', Validators.required],
       FixRate: [''],
@@ -68,6 +81,11 @@ export class AddSettingsDialogComponent implements OnInit {
     this.admin.getSettingRelatedData(this.data.MercId).then(relatedData => {
       this.RelatedData = relatedData;
     }).finally(() => this.pending = false);
+
+    this.admin.getCountries().then(countries => {
+      this.CountryTypes = countries.sort(this.sortCountry);
+    }).finally(() => this.pending = false);
+
   }
 
   toggleAllSelection(control: MatSelect, select: boolean) {
@@ -87,17 +105,23 @@ export class AddSettingsDialogComponent implements OnInit {
     if (this.Settings.valid) {
       this.pending = true;
       const {
-        AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes,
+        AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes, Country,
         Rate, FixRate, FixSum, MaxSum, MinSum
       } = this.Settings.value;
 
       const data = {
-        AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes,
+        AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes, Country: Country?.Alpha3,
         Rates: [{
           DateBegin: new Date().toJSON(),
           Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
           FeeName: this.Settings.get('FeeName').value,
-          Context: {Rate: Number(Rate), FixRate: Number(FixRate), FixSum: Number(FixSum), MaxSum: Number(MaxSum), MinSum: Number(MinSum)}
+          Context: {
+            Rate: Number(Rate),
+            FixRate: Number(FixRate),
+            FixSum: Number(FixSum),
+            MaxSum: Number(MaxSum),
+            MinSum: Number(MinSum)
+          }
         }]
       };
 
@@ -118,4 +142,15 @@ export class AddSettingsDialogComponent implements OnInit {
       array.splice(index, 1);
     }
   };
+
+  sortCountry = (a: Country, b: Country): number => {
+    if (a.Name < b.Name) {
+      return -1;
+    }
+    if (a.Name > b.Name) {
+      return 1;
+    }
+    return 0;
+  };
+
 }
