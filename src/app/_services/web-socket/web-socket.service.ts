@@ -379,19 +379,24 @@ export class WebSocketService {
         HOTP: this.app.HOTPKey
       }));
       document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
-      this.Command(Command.ObserverAdaptersHealthGet, {})
-        .then(() => {
-          this.getPermissions();
-          this.eventSubscribe();
-          this.app.Authorized = true;
-          if (this.router.url === '/') {
-            this.app.navigate('/home');
-          }
-        })
-        .catch(() => {
-          this.logOut();
-        });
-
+      // this.Command(Command.ObserverAdaptersHealthGet, {})
+      //   .then(() => {
+      //     this.getPermissions();
+      //     this.eventSubscribe();
+      //     this.app.Authorized = true;
+      //     if (this.router.url === '/') {
+      //       this.app.navigate('/home');
+      //     }
+      //   })
+      //   .catch(() => {
+      //     this.logOut();
+      //   });
+      this.getPermissions();
+      this.eventSubscribe();
+      this.app.Authorized = true;
+      if (this.router.url === '/') {
+        this.app.navigate('/home');
+      }
     });
   }
 

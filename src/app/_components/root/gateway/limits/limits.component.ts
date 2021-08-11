@@ -147,6 +147,7 @@ export class LimitsComponent implements OnInit {
   }
 
   deleteLimit(indicator: Indicator) {
+    // TODO: Alert Request dialog
     this.admin.deleteLimit(indicator.MercId, indicator.Id)
       .then(() => {
         this.INDICATORS.forEach((item, i) => {

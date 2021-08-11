@@ -1014,6 +1014,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   deleteLimit(merchant: Merchant, indicator: Indicator) {
+    // TODO: Alert Request dialog
     this.admin.deleteLimit(indicator.MercId, indicator.Id)
       .then(() => {
         merchant.LimitsSource.data.forEach((item, i) => {
