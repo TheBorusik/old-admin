@@ -1834,104 +1834,128 @@
   <div class="field-container">
     <mat-form-field (click)="validation()" appearance="standard" class="field"
                     color="accent">
-      <mat-label>Gate Type</mat-label>
-      <mat-select formControlName="GateType">
-        <mat-option *ngFor="let GateType of GateTypes" [value]="GateType.Name">{{GateType.Name}}</mat-option>
+      <mat-label>Fee Type</mat-label>
+      <mat-select formControlName="Name">
+        <mat-option *ngFor="let FeeType of FeeTypes" [value]="FeeType">{{FeeType}}</mat-option>
       </mat-select>
-      <mat-error *ngIf="FeeRate.get('GateType').hasError('required')">
+      <mat-error *ngIf="FeeRate.get('Name').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="FeeRate.get('GateType').hasError('invalid')">
-        {{FeeRate.get('GateType').errors['invalid']}}
+      <mat-error *ngIf="FeeRate.get('Name').hasError('invalid')">
+        {{FeeRate.get('Name').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
+    <mat-form-field appearance="standard" class="field"
                     color="accent">
-      <mat-label>Rate</mat-label>
-
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             formControlName="Rate"
-             matInput>
-
-      <mat-error *ngIf="FeeRate.get('Rate').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="FeeRate.get('Rate').hasError('invalid')">
-        {{Rate.get('Rate').errors['invalid']}}
-      </mat-error>
+      <mat-label>Begin Date</mat-label>
+      <input [matDatepicker]="BeginDate" formControlName="BeginDate" matInput>
+      <mat-datepicker-toggle [for]="BeginDate" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #BeginDate></mat-datepicker>
     </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
+    <mat-form-field appearance="standard" class="field"
                     color="accent">
-      <mat-label>Fix Rate</mat-label>
-
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             formControlName="FixRate"
-             matInput>
-
-      <mat-error *ngIf="FeeRate.get('FixRate').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="FeeRate.get('FixRate').hasError('invalid')">
-        {{FeeRate.get('FixRate').errors['invalid']}}
-      </mat-error>
+      <mat-label>End Date</mat-label>
+      <input [matDatepicker]="EndDate" formControlName="EndDate" matInput>
+      <mat-datepicker-toggle [for]="EndDate" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #EndDate></mat-datepicker>
     </mat-form-field>
   </div>
-  <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Fix Sum</mat-label>
-
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             formControlName="FixSum"
+  <div *ngFor="let data of FeeRatesData.controls ; let i = index" [formGroup]="data" class="field-container"
+       style="position: relative; border: 1px dashed #78909c; border-radius: 5px; margin: 10px 0; padding: 0; justify-content: space-around;">
+    <mat-form-field appearance="standard" class="field" color="accent"
+                    style="max-width: 100px;">
+      <mat-label>Rate</mat-label>
+      <input autocapitalize="off"
+             formControlName="Rate"
              matInput>
-
-      <mat-error *ngIf="FeeRate.get('FixSum').hasError('required')">
+      <mat-error *ngIf="data.get('Rate').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="FeeRate.get('FixSum').hasError('invalid')">
-        {{FeeRate.get('FixSum').errors['invalid']}}
+      <mat-error *ngIf="data.get('Rate').hasError('invalid')">
+        {{data.get('Rate').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Min Sum</mat-label>
-
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             formControlName="MinSum"
-             matInput>
-
-      <mat-error *ngIf="FeeRate.get('MinSum').hasError('required')">
+    <mat-form-field appearance="standard" class="field" color="accent"
+                    style="max-width: 100px;">
+      <mat-label>Min</mat-label>
+      <input autocapitalize="off"
+             formControlName="Min"
+             matInput
+             type="number">
+      <mat-error *ngIf="data.get('Min').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="FeeRate.get('MinSum').hasError('invalid')">
-        {{FeeRate.get('MinSum').errors['invalid']}}
+      <mat-error *ngIf="data.get('Min').hasError('invalid')">
+        {{data.get('Min').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Max Sum</mat-label>
-
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             formControlName="MaxSum"
-             matInput>
-
-      <mat-error *ngIf="FeeRate.get('MaxSum').hasError('required')">
+    <mat-form-field appearance="standard" class="field" color="accent"
+                    style="max-width: 100px;">
+      <mat-label>Max</mat-label>
+      <input autocapitalize="off"
+             formControlName="Max"
+             matInput
+             type="number">
+      <mat-error *ngIf="data.get('Max').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="FeeRate.get('MaxSum').hasError('invalid')">
-        {{FeeRate.get('MaxSum').errors['invalid']}}
+      <mat-error *ngIf="data.get('Max').hasError('invalid')">
+        {{data.get('Max').errors['invalid']}}
       </mat-error>
     </mat-form-field>
+    <div style="display: flex; flex-wrap: wrap;">
+      <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
+        <mat-label>Left Amount</mat-label>
+        <input autocapitalize="off"
+               formControlName="LeftAmount"
+               matInput
+               readonly
+               type="number">
+        <mat-error *ngIf="data.get('LeftAmount').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="data.get('LeftAmount').hasError('invalid')">
+          {{data.get('LeftAmount').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="standard" style="width: 40px; text-align: center;">
+        <input autocapitalize="off"
+               formControlName="LeftOperator"
+               matInput
+               readonly>
+        <mat-error *ngIf="data.get('LeftOperator').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="data.get('LeftOperator').hasError('invalid')">
+          {{data.get('LeftOperator').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+      <div style="display: flex; height: 60px; align-items: flex-end;">
+        <mat-icon>clear</mat-icon>
+      </div>
+      <mat-form-field appearance="standard" style="width: 40px; text-align: center;">
+        <mat-select formControlName="RightOperator">
+          <mat-option value="<="><=</mat-option>
+          <mat-option value="<"><</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field (click)="validation('RateAmount', i)" appearance="standard" class="field" color="accent"
+                      style="max-width: 100px;">
+        <mat-label>Right Amount</mat-label>
+        <input (keyup)="validation('RateAmount', i)"
+               (paste)="validation('RateAmount', i)"
+               autocapitalize="off"
+               formControlName="RightAmount"
+               matInput
+               type="number">
+        <mat-error *ngIf="data.get('RightAmount').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="data.get('RightAmount').hasError('invalid')">
+          {{data.get('RightAmount').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+    </div>
   </div>
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>

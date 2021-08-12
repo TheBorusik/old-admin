@@ -288,8 +288,9 @@
                                 <span *ngIf="ticket['Messages'].length <= 0"
                                       style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
                               </div>
-                              <div [style]="ticket['WorkId'] === 0 || ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
-                                   class="ticket-chat-action">
+                              <div
+                                [style]="ticket['WorkId'] === 0 || ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+                                class="ticket-chat-action">
                                 <form name="form">
                                   <button (click)="fileInput.click()" color="primary" mat-icon-button>
                                     <mat-icon svgIcon="attach_file"></mat-icon>
@@ -381,8 +382,9 @@
                                   <span class="file-name">{{file['FileName']}}</span>
                                 </div>
                               </div>
-                              <div [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
-                                   class="detail-action">
+                              <div
+                                [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+                                class="detail-action">
                                 <button (click)="$event.stopPropagation(); setTicketCanceled(ticket)"
                                         *ngIf="ticket['Status'] !== 'Canceled'"
                                         [style]="ticket['Status'] === 'Wait' || ticket['Status'] === 'New'? 'visibility: hidden': ''"
@@ -712,36 +714,28 @@
                                     <th *matHeaderCellDef mat-header-cell> Rate</th>
                                     <td *matCellDef="let rate" mat-cell> {{rate['Rate']}} </td>
                                   </ng-container>
-                                  <!-- FixRate Column -->
-                                  <ng-container matColumnDef="FixRate">
-                                    <th *matHeaderCellDef mat-header-cell> FixRate</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['FixRate']}} </td>
+                                  <!-- Min Column -->
+                                  <ng-container matColumnDef="Min">
+                                    <th *matHeaderCellDef mat-header-cell> Min</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['Min']}} </td>
                                   </ng-container>
-                                  <!-- FixSum Column -->
-                                  <ng-container matColumnDef="FixSum">
-                                    <th *matHeaderCellDef mat-header-cell> FixSum</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['FixSum']}} </td>
+                                  <!-- Max Column -->
+                                  <ng-container matColumnDef="Max">
+                                    <th *matHeaderCellDef mat-header-cell> Max</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['Max']}} </td>
                                   </ng-container>
-                                  <!-- MaxSum Column -->
-                                  <ng-container matColumnDef="MaxSum">
-                                    <th *matHeaderCellDef mat-header-cell> MaxSum</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['MaxSum']}} </td>
+                                  <!-- Amount Column -->
+                                  <ng-container matColumnDef="Amount">
+                                    <th *matHeaderCellDef mat-header-cell>Amount</th>
+                                    <td *matCellDef="let rate" mat-cell>
+                                      {{rate['BeginAmount'] ? rate['BeginAmount'] : ''}}
+                                      {{rate['LeftOperator'] ? rate['LeftOperator'] : '•'}}
+                                      {{'✕'}}
+                                      {{rate['RightOperator'] ? rate['RightOperator'] : '•'}}
+                                      {{rate['EndAmount'] ? rate['EndAmount'] : ''}}
+                                    </td>
                                   </ng-container>
-                                  <!-- MinSum Column -->
-                                  <ng-container matColumnDef="MinSum">
-                                    <th *matHeaderCellDef mat-header-cell> MinSum</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['MinSum']}} </td>
-                                  </ng-container>
-                                  <!-- AmountFrom Column -->
-                                  <ng-container matColumnDef="AmountFrom">
-                                    <th *matHeaderCellDef mat-header-cell> Amount From</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['AmountFrom']}} </td>
-                                  </ng-container>
-                                  <!-- AmountTo Column -->
-                                  <ng-container matColumnDef="AmountTo">
-                                    <th *matHeaderCellDef mat-header-cell> Amount To</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['AmountTo']}} </td>
-                                  </ng-container>
+
                                   <!-- Action Column -->
                                   <ng-container matColumnDef="Action">
                                     <th *matHeaderCellDef mat-header-cell></th>
@@ -772,6 +766,10 @@
                                   </ng-container>
 
                                   <tr *matHeaderRowDef="rateColumns" mat-header-row></tr>
+                                  <!--
+                                  matTooltip="{{rate['Formula']}}"
+                                  matTooltipClass="full-content-tooltip primary-tooltip"
+                                  -->
                                   <tr *matRowDef="let rate; columns: rateColumns;" mat-row></tr>
                                 </table>
                                 <h3
@@ -1138,7 +1136,8 @@
                     </mat-error>
                   </mat-form-field>
                   <button (click)="getTransactions(expandedMerchant)"
-                          [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid" color="accent" mat-flat-button
+                          [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid" color="accent"
+                          mat-flat-button
                           style="margin: 0 5px">
                     <mat-icon style="padding-right: 5px">get_app</mat-icon>
                     Get

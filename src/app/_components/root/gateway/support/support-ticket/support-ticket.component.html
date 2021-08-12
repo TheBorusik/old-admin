@@ -76,8 +76,9 @@
           <span *ngIf="support.DetailTicket['Messages'].length <= 0"
                 style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
         </div>
-        <div [style]="support.DetailTicket['WorkId'] === 0 || support.DetailTicket['Status'] === 'Completed' || support.DetailTicket['Status'] === 'Canceled'? 'visibility: hidden': ''"
-             class="ticket-chat-action">
+        <div
+          [style]="support.DetailTicket['WorkId'] === 0 || support.DetailTicket['Status'] === 'Completed' || support.DetailTicket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+          class="ticket-chat-action">
           <form name="form">
             <button (click)="fileInput.click()" color="primary" mat-icon-button>
               <mat-icon svgIcon="attach_file"></mat-icon>
@@ -157,8 +158,9 @@
             <span class="file-name">{{file['FileName']}}</span>
           </div>
         </div>
-        <div [style]="support.DetailTicket['Status'] === 'Completed' || support.DetailTicket['Status'] === 'Canceled'? 'visibility: hidden': ''"
-             class="detail-action">
+        <div
+          [style]="support.DetailTicket['Status'] === 'Completed' || support.DetailTicket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+          class="detail-action">
           <button (click)="$event.stopPropagation(); setTicketCanceled(support.DetailTicket)"
                   *ngIf="support.DetailTicket['Status'] !== 'Canceled'"
                   [style]="support.DetailTicket['Status'] === 'Wait' || support.DetailTicket['Status'] === 'New'? 'visibility: hidden': ''"

@@ -159,17 +159,21 @@ export interface Rate {
   //   FixSum: string;
   // };
   // Processor: string;
-
+  Id: number;
+  SettingId: number;
+  Name: string;
+  Rate: string;
+  Min: string;
+  Max: string;
+  BeginAmount: string;
+  EndAmount: string;
+  Currency: string;
+  RightOperator: string;
+  LeftOperator: string;
+  Formula: string;
   BeginDate: string;
   EndDate: string;
-  FixRate: number;
-  FixSum: number;
-  Id: number;
-  MaxSum: number;
-  MinSum: number;
-  Name: string;
-  Rate: number;
-  SettingId: number;
+  TimeOfAction?
 }
 
 export interface Api {
@@ -767,10 +771,6 @@ export class AdminAreaService {
 
   // region Rates
 
-  // Id	Method	ProcessName	Comment
-  // 231	FeeRates.Update	Configuration\FeeRates\Update
-  // 233	FeeRates.ConfiguresByProperties	Configuration\FeeRates\ConfiguresByProperties	Все настроенные комиссии по имени + реквизитам
-
   // Получить список индивидуальных комиссий
   getFeeRates(SettingId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
@@ -824,15 +824,6 @@ export class AdminAreaService {
         .catch(error => reject(error));
     });
   }
-
-  // Удалить общую комиссию
-  // deleteFeeRates(RateId): Promise<string> {
-  //   return new Promise<string>((resolve, reject) => {
-  //     this.ws.Command(Command.FeeRatesDelete, {RateId})
-  //       .then(() => resolve('Success'))
-  //       .catch(error => reject(error));
-  //   });
-  // }
 
   createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.RatesAddList, data)

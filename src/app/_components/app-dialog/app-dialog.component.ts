@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Currency, GateType, Type} from '../../_services/references/references.service';
@@ -160,6 +160,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     SuccessRatio: number;
     Fee: string;
   }?] = [];
+
+  FeeRatesData = new FormArray([]);
 
   chargebackDisplayedColumns: string[] = ['CaseId', 'CreationDate', 'ClaimType', 'Code', 'Amount', 'Currency',
     'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
@@ -344,13 +346,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'FeeRate': {
         this.FeeRate = this.formBuilder.group({
-          GateType: ['', Validators.required],
-          Rate: ['', Validators.required],
-          FixRate: [''],
-          FixSum: [''],
-          MaxSum: [''],
-          MinSum: ['']
+          Name: ['', Validators.required],
+          BeginDate: [new Date()],
+          EndDate: [null]
         });
+        this.addFeeRatesData();
         break;
       }
       case 'Gate': {
@@ -456,6 +456,19 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
+  addFeeRatesData(Rate?, Min?, Max?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator?) {
+    this.FeeRatesData.push(this.formBuilder.group({
+        Rate: [Rate, Validators.required],
+        Min: [Min],
+        Max: [Max],
+        LeftAmount: [LeftAmount],
+        RightAmount: [RightAmount],
+        LeftOperator: [LeftOperator],
+        RightOperator: [RightOperator]
+      })
+    );
+  }
+
   ngAfterViewInit(): void {
     switch (this.type) {
       case 'CodeMirror': {
@@ -520,7 +533,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  validation(type?: string) {
+  validation(type?: string, item?: any) {
     switch (type) {
       case 'PublicKey' : {
         this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
@@ -528,6 +541,33 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }).catch(error => {
           this.User.get('PublicKey').setErrors({'invalid': error});
         });
+        break;
+      }
+      case 'RateAmount' : {
+        const RateData = this.FeeRatesData.at(item);
+        if (RateData.get('RightAmount').value) {
+          if (RateData.get('LeftAmount').value && RateData.get('RightAmount').value < RateData.get('LeftAmount').value) {
+            RateData.get('RightAmount').setErrors({'invalid': 'Invalid Amount'});
+          } else {
+            if (RateData.get('LeftAmount').value) {
+              !RateData.get('RightOperator').value ? RateData.get('RightOperator').setValue('<=') : null;
+              RateData.get('LeftOperator').setValue('<');
+            } else {
+              !RateData.get('RightOperator').value ? RateData.get('RightOperator').setValue('<=') : null;
+            }
+            if (!this.FeeRatesData.at(item + 1)) {
+              this.addFeeRatesData(RateData.get('Rate').value, RateData.get('Min').value, RateData.get('Max').value, RateData.get('RightAmount').value, null, '<=');
+            } else {
+              this.FeeRatesData.at(item + 1).get('LeftAmount').setValue(RateData.get('RightAmount').value);
+            }
+          }
+        } else if (this.FeeRatesData.length != item + 1) {
+          RateData.get('RightOperator').setValue(null);
+          RateData.get('LeftOperator').setValue('<=');
+          for (let i = this.FeeRatesData.length; i > item; i--) {
+            this.FeeRatesData.removeAt(i);
+          }
+        }
         break;
       }
       default: {
@@ -652,8 +692,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'FeeRate': {
         if (!this.FeeRate.invalid) {
-          this.Submit = true;
-          this.dialog.getDialogById(this.type + '-dialog').close();
+          if (!this.FeeRatesData.invalid) {
+            this.Submit = true;
+            this.dialog.getDialogById(this.type + '-dialog').close();
+          }
         }
         break;
       }

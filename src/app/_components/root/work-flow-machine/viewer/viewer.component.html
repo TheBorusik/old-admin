@@ -358,7 +358,8 @@
   <!--                 [showFirstLastButtons]="true"-->
   <!--                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>-->
 
-  <mat-paginator #paginator (page)="!paginator.hasNextPage()? getProcesses(wfm.viewerSelectTab, true, paginator.pageSize): null"
+  <mat-paginator #paginator
+                 (page)="!paginator.hasNextPage()? getProcesses(wfm.viewerSelectTab, true, paginator.pageSize): null"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]"
                  [pageSize]="pageSize"
                  [showFirstLastButtons]="true"

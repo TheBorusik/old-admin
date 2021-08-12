@@ -51,7 +51,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
   settingColumns = ['Id', 'Gate', 'OperType', 'Mps', 'Channel', 'Currency', 'Action'];
-  rateColumns = ['Name', 'Rate', 'FixRate', 'FixSum', 'MinSum', 'MaxSum', 'AmountFrom', 'AmountTo', 'Action'];
+  rateColumns = ['Name', 'Rate', 'Min', 'Max', 'Amount', 'Action'];
+
+
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
@@ -340,23 +342,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   }
 
-  getRates(setting?: AuthSetting) {
-    if (setting) {
-      this.admin.getFeeRates(setting.Id).then(rates => {
-        rates.forEach(rate => {
-          rate['TimeOfAction'] = new FormGroup({
-            start: new FormControl(new Date(rate.BeginDate)),
-            end: new FormControl(new Date(rate.EndDate))
-          });
-        });
-        setting.RateSource = new MatTableDataSource<Rate>(rates);
-        this.expandedMerchant.expandedSetting = setting;
-      });
-    } else {
-      this.expandedMerchant.expandedSetting = null;
-    }
-  }
-
   getRoles(auth: Auth | AuthSetting) {
     this.auth.getRoles().then(allRoles => {
       allRoles.sort((a, b) => {
@@ -589,66 +574,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         const oldSettings = website.SettingSource.data ? website.SettingSource.data : [];
         website.SettingSource = new MatTableDataSource<AuthSetting>([...oldSettings, ...settings]);
       }
-    });
-  }
-
-  addRates(merchant: Merchant, website: Auth) {
-    const dialogRef = this.dialog.open(AddRatesDialogComponent, {
-      data: {
-        MercId: merchant.Id,
-        AuthId: website.AuthId,
-        Settings: website.SettingSource.data
-      },
-      width: '40%',
-      disableClose: true,
-      autoFocus: false,
-      panelClass: 'dialog'
-    });
-    dialogRef.afterClosed().subscribe(rates => {
-      if (rates) {
-        this.app.say('primary', `Added ${rates.length} rates`, 100, null, null, 'OK');
-        if (merchant.expandedSetting) {
-          this.getRates(merchant.expandedSetting);
-        }
-      }
-    });
-  }
-
-  addRate(merchant: Merchant, setting: AuthSetting) {
-    this.admin.getSettingRelatedData(merchant.Id).then(relatedData => {
-      const dialog = this.app.dialogue('Rate', 'show_chart',
-        'Create Rate for Setting ' + setting.Id, null, null, {
-          edit: false,
-          width: '40%',
-          maxHeight: '600px',
-          Submit: 'Create'
-        });
-      dialog.afterOpened().subscribe(() => {
-        dialog.componentInstance.FeeTypes = relatedData.FeeTypes;
-      });
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const NewRate = {
-            SettingId: setting.Id,
-            Name: dialog.componentInstance.Rate.get('FeeName').value,
-            DateBegin: dialog.componentInstance.Rate.get('BeginDate').value ?
-              dialog.componentInstance.Rate.get('BeginDate').value.toJSON() : new Date().toJSON(),
-            EndDate: dialog.componentInstance.Rate.get('EndDate').value ?
-              dialog.componentInstance.Rate.get('EndDate').value.toJSON() : null,
-            Rate: dialog.componentInstance.Rate.get('Rate').value ? Number(dialog.componentInstance.Rate.get('Rate').value) : null,
-            FixRate: dialog.componentInstance.Rate.get('FixRate').value ? Number(dialog.componentInstance.Rate.get('FixRate').value) : null,
-            FixSum: dialog.componentInstance.Rate.get('FixSum').value ? Number(dialog.componentInstance.Rate.get('FixSum').value) : null,
-            MaxSum: dialog.componentInstance.Rate.get('MaxSum').value ? Number(dialog.componentInstance.Rate.get('MaxSum').value) : null,
-            MinSum: dialog.componentInstance.Rate.get('MinSum').value ? Number(dialog.componentInstance.Rate.get('MinSum').value) : null,
-            AmountFrom: dialog.componentInstance.Rate.get('AmountFrom').value ? Number(dialog.componentInstance.Rate.get('AmountFrom').value) : null,
-            AmountTo: dialog.componentInstance.Rate.get('AmountTo').value ? Number(dialog.componentInstance.Rate.get('AmountTo').value) : null
-          };
-          this.admin.createFeeRate(NewRate).then(() => {
-            this.getRates(setting);
-          }).catch(() => {
-          });
-        }
-      });
     });
   }
 
@@ -1015,14 +940,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     });
   }
 
-  deleteRate(rate: Rate) {
-    this.admin.deleteRate(rate.Id).then(() => {
-      this.getRates(this.expandedMerchant.expandedSetting);
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
-  }
-
   deleteLimit(merchant: Merchant, indicator: Indicator) {
     // TODO: Alert Request dialog
     this.admin.deleteLimit(indicator.MercId, indicator.Id)
@@ -1074,6 +991,94 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     // }
     this.expandedMerchant.expandedTransaction = transactions;
   }
+
+  // region Rates
+
+  getRates(setting?: AuthSetting) {
+    if (setting) {
+      this.admin.getFeeRates(setting.Id).then(rates => {
+        rates.forEach(rate => {
+          rate['TimeOfAction'] = new FormGroup({
+            start: new FormControl(new Date(rate.BeginDate)),
+            end: new FormControl(new Date(rate.EndDate))
+          });
+        });
+        setting.RateSource = new MatTableDataSource<Rate>(rates);
+        this.expandedMerchant.expandedSetting = setting;
+      });
+    } else {
+      this.expandedMerchant.expandedSetting = null;
+    }
+  }
+
+  addRate(merchant: Merchant, setting: AuthSetting) {
+    this.admin.getSettingRelatedData(merchant.Id).then(relatedData => {
+      const dialog = this.app.dialogue('FeeRate', 'show_chart',
+        'Create Rate for Setting ' + setting.Id, null, null, {
+          edit: false,
+          width: '40%',
+          Submit: 'Create'
+        });
+      dialog.afterOpened().subscribe(() => {
+        dialog.componentInstance.FeeTypes = relatedData.FeeTypes;
+      });
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const NewRate = {
+            SettingId: setting.Id,
+            Name: dialog.componentInstance.FeeRate.get('Name').value,
+            BeginDate: dialog.componentInstance.FeeRate.get('BeginDate').value ?
+              dialog.componentInstance.FeeRate.get('BeginDate').value.toJSON() : new Date().toJSON(),
+            EndDate: dialog.componentInstance.FeeRate.get('EndDate').value ?
+              dialog.componentInstance.FeeRate.get('EndDate').value.toJSON() : null,
+            Data: dialog.componentInstance.FeeRatesData.value
+          };
+          NewRate.Data.forEach(data => {
+            if (!data.RightAmount) {
+              data.RightOperator = null;
+            }
+          });
+          console.log(JSON.stringify(NewRate, null, 2));
+          this.admin.createFeeRate(NewRate).then(() => {
+            this.getRates(setting);
+          }).catch(() => {
+          });
+        }
+      });
+    });
+  }
+
+  addRates(merchant: Merchant, website: Auth) {
+    const dialogRef = this.dialog.open(AddRatesDialogComponent, {
+      data: {
+        MercId: merchant.Id,
+        AuthId: website.AuthId,
+        Settings: website.SettingSource.data
+      },
+      width: '40%',
+      disableClose: true,
+      autoFocus: false,
+      panelClass: 'dialog'
+    });
+    dialogRef.afterClosed().subscribe(rates => {
+      if (rates) {
+        this.app.say('primary', `Added ${rates.length} rates`, 100, null, null, 'OK');
+        if (merchant.expandedSetting) {
+          this.getRates(merchant.expandedSetting);
+        }
+      }
+    });
+  }
+
+  deleteRate(rate: Rate) {
+    this.admin.deleteRate(rate.Id).then(() => {
+      this.getRates(this.expandedMerchant.expandedSetting);
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  // endregion
 
   // region Tickets
 
