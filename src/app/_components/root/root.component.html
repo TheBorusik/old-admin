@@ -288,15 +288,15 @@
         <mat-icon>{{drawer.opened ? 'menu_open' : 'menu'}}</mat-icon>
       </button>
       <span class="delimiter"></span>
-      <button mat-button (click)="authAdapter.resetCache()">
+      <button (click)="authAdapter.resetCache()" mat-button>
         <mat-icon>cached</mat-icon>
         Auth cache
       </button>
-      <button mat-button (click)="wfm.resetWfmCache()">
+      <button (click)="wfm.resetWfmCache()" mat-button>
         <mat-icon>cached</mat-icon>
         WFM cache
       </button>
-      <button mat-button (click)="wfm.resetWfmCommandCache()">
+      <button (click)="wfm.resetWfmCommandCache()" mat-button>
         <mat-icon>cached</mat-icon>
         WFM Command cache
       </button>

@@ -1,7 +1,7 @@
 <div class="route-component">
   <h1 class="component-title">Payment Gateway - Short Message Service</h1>
   <form [formGroup]="SmsFilter" class="form" style="display: flex; align-items: center; margin: 0">
-    <mat-form-field style="margin: 5px" appearance="standard" class="field" color="accent">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
       <mat-label>Date</mat-label>
       <mat-date-range-input
         [comparisonEnd]="SmsDate.value.end"
@@ -14,7 +14,7 @@
       <mat-datepicker-toggle [for]="smsPicker" matSuffix></mat-datepicker-toggle>
       <mat-date-range-picker #smsPicker></mat-date-range-picker>
     </mat-form-field>
-    <mat-form-field style="margin: 5px" appearance="standard" class="field" color="accent">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
       <mat-label>Phone</mat-label>
       <input autocapitalize="off"
              formControlName="Phone"
@@ -26,8 +26,8 @@
         {{SmsFilter.get('Phone').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <button [disabled]="SmsDate.invalid || SmsFilter.invalid"
-            (click)="getSMS()" mat-flat-button color="accent"
+    <button (click)="getSMS()"
+            [disabled]="SmsDate.invalid || SmsFilter.invalid" color="accent" mat-flat-button
             style="margin: 0 5px">
       <mat-icon style="padding-right: 5px">get_app</mat-icon>
       Get
@@ -110,7 +110,7 @@
     <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
     </tr>
   </table>
-  <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize" (page)="setPageSize()"
+  <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
 </div>

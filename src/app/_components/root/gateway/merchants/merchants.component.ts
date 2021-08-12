@@ -55,7 +55,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
-  limitsColumns = ['Id', 'InitDate', 'Terminal', 'Type', 'Days', 'MinAmount', 'MaxAmount', 'LimitAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
+  limitsColumns = ['Id', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
+    'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
   dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
   expandedMerchant: Merchant | null;
 
@@ -83,6 +84,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     Count: ['100', Validators.required],
     Website: ['All']
   });
+  @ViewChild(MatMenuTrigger, {static: false}) matMenuTrigger: MatMenuTrigger;
 
   constructor(private formBuilder: FormBuilder, public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public authAdapter: AuthAdapterService, private ws: WebSocketService) {
@@ -101,8 +103,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       e.preventDefault();
     };
   }
-
-  @ViewChild(MatMenuTrigger, {static: false}) matMenuTrigger: MatMenuTrigger;
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
@@ -239,9 +239,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
                       indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString();
                       indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString();
                       indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount);
-                      indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount);
-                      indicator.Limit.MinAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount);
                       indicator.Limit.LimitAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.LimitAmount);
+                      indicator.Limit.MaxAmount = indicator.Limit.MaxAmount ? this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount) : null;
+                      indicator.Limit.MinAmount = indicator.Limit.MinAmount ? this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount) : null;
                       merchantLimits.push(indicator);
                     }
                   });
@@ -1603,7 +1603,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthSetting, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any>Object).values(data);
+        const columns = (<any> Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];

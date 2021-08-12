@@ -312,7 +312,8 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             source.data = dataElements;
             this.selection.clear();
           }
-        }).catch(() => {});
+        }).catch(() => {
+        });
       }
     });
   }

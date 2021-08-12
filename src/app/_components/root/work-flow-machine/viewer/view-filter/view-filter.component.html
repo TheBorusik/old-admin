@@ -7,7 +7,7 @@
     <span class="delimiter"></span>
     <mat-icon>{{viewer.showFilters ? 'keyboard_arrow_down' : 'keyboard_arrow_up'}}</mat-icon>
   </div>
-  <div class="filter-content" *ngIf="viewer.showFilters">
+  <div *ngIf="viewer.showFilters" class="filter-content">
     <mat-tab-group [(selectedIndex)]="viewer.selectedTab">
       <mat-tab>
         <ng-template matTabLabel>

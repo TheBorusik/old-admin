@@ -170,7 +170,7 @@
       </ng-template>
     </mat-tab>
   </mat-tab-group>
-  <mat-paginator *ngIf="CurrentTab === TabGroup.selectedIndex && dataSource.data.length > 0" #paginator
+  <mat-paginator #paginator *ngIf="CurrentTab === TabGroup.selectedIndex && dataSource.data.length > 0"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>

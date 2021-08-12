@@ -26,19 +26,6 @@ export class AccountsComponent implements OnInit, AfterViewInit {
 
   @ViewChild(MatSort, {static: false}) sort: MatSort;
   @ViewChild('TabGroup', {static: true}) TabGroup: MatTabGroup;
-
-  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
-    this.paginator = paginator;
-    if (this.paginator) {
-      this.pageSize = this.paginator.pageSize;
-      this.app.setStorage('AccountPageSize', this.paginator.pageSize);
-      if (this.paginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
-      }
-      this.dataSource.paginator = this.paginator;
-    }
-  }
-
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
@@ -50,6 +37,18 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     this.app.getStorage('IncludeDisabledAccounts').then(result => {
       this.IncludeDisabled = result === 'true';
     });
+  }
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('AccountPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      this.dataSource.paginator = this.paginator;
+    }
   }
 
   ngOnInit(): void {

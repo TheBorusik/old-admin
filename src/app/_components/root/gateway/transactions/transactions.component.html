@@ -1,7 +1,7 @@
 <div class="route-component">
   <h1 class="component-title">Payment Gateway - Transactions</h1>
   <form [formGroup]="TransactionsFilter" class="form" style="display: flex; align-items: center; margin: 0">
-    <mat-form-field style="margin: 5px" appearance="standard" class="field" color="accent">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
       <mat-label>Merchant</mat-label>
       <mat-select formControlName="MercId">
         <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
@@ -14,7 +14,7 @@
         {{TransactionsFilter.get('MercId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field style="margin: 5px" appearance="standard" class="field" color="accent">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
       <mat-label>Date</mat-label>
       <mat-date-range-input
         [comparisonEnd]="TransactionsDate.value.end"
@@ -27,7 +27,7 @@
       <mat-datepicker-toggle [for]="transactionsPicker" matSuffix></mat-datepicker-toggle>
       <mat-date-range-picker #transactionsPicker></mat-date-range-picker>
     </mat-form-field>
-    <mat-form-field style="margin: 5px" appearance="standard" class="field" color="accent">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
       <mat-label>Type</mat-label>
       <mat-select formControlName="Type">
         <mat-option value="Acquiring">Acquiring</mat-option>
@@ -40,7 +40,7 @@
         {{TransactionsFilter.get('Type').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field style="margin: 5px" appearance="standard" class="field" color="accent">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
       <mat-label>State</mat-label>
       <mat-select formControlName="State">
         <mat-option value="InProcess">In Process</mat-option>
@@ -53,12 +53,12 @@
         {{TransactionsFilter.get('State').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field style="margin: 5px" appearance="standard" class="field" color="accent">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
       <mat-label>Count</mat-label>
       <input autocapitalize="off"
              formControlName="Count"
-             type="number"
-             matInput>
+             matInput
+             type="number">
       <mat-error *ngIf="TransactionsFilter.get('Count').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -79,8 +79,8 @@
     <!--      {{TransactionsFilter.get('Website').errors['invalid']}}-->
     <!--    </mat-error>-->
     <!--  </mat-form-field>-->
-    <button [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid"
-            (click)="getTransactions()" mat-flat-button color="accent"
+    <button (click)="getTransactions()"
+            [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid" color="accent" mat-flat-button
             style="margin: 0 5px">
       <mat-icon style="padding-right: 5px">get_app</mat-icon>
       Get

@@ -3,7 +3,7 @@ import {Command, Request, WebSocketService} from '../web-socket/web-socket.servi
 import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
-import {CrudModel} from "../crud/crud.service";
+import {CrudModel} from '../crud/crud.service';
 
 export interface Merchant {
   Id: number;
@@ -594,15 +594,12 @@ export class AdminAreaService {
     );
   }
 
-
-// Получить справочники для настроек
-  getSettingRelatedData(mercId ?: number)
-    :
-    Promise<any> {
+  // Получить справочники для настроек
+  getSettingRelatedData(MercId: number): Promise<any> {
     const GetSettingRelatedData = new Request();
     GetSettingRelatedData.CorrelationId = 'GetSettingRelatedData_' + ((Math.random() * (999)).toString());
     GetSettingRelatedData.Payload.Type = 'Settings.GetRelatedData';
-    GetSettingRelatedData.Payload.Payload = {MercId: mercId};
+    GetSettingRelatedData.Payload.Payload = {MercId};
     this.ws.sendMessage(GetSettingRelatedData, true);
     return new Promise<any>((resolve, reject) => {
       const sub = this.ws.messages.subscribe(result => {
@@ -623,82 +620,76 @@ export class AdminAreaService {
     });
   }
 
-// // Получить список настроек
-// getAllSettings(): Promise<AuthSetting[]> {
-//   return new Promise<AuthSetting[]>((resolve, reject) => {
-//     this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAll', {}).then(result => {
-//       resolve(result.Result.Auths);
-//     }).catch(error => {
-//       reject(error.Error.Message);
-//     });
-//   });
-// }
+  // // Получить список настроек
+  // getAllSettings(): Promise<AuthSetting[]> {
+  //   return new Promise<AuthSetting[]>((resolve, reject) => {
+  //     this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAll', {}).then(result => {
+  //       resolve(result.Result.Auths);
+  //     }).catch(error => {
+  //       reject(error.Error.Message);
+  //     });
+  //   });
+  // }
 
-// Получить список настроек пользователя
-  getUserSettings(AuthId
-                    :
-                    number
-  ):
-    Promise<AuthSetting[]> {
-    const GetAuthSetting = new Request();
-    GetAuthSetting.CorrelationId = 'GetAuthSetting_' + ((Math.random() * (999)).toString());
-    GetAuthSetting.Payload.Type = 'Settings.GetAuthSetting';
-    GetAuthSetting.Payload.Payload = {AuthId};
-    this.ws.sendMessage(GetAuthSetting, true);
-    return new Promise<AuthSetting[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetAuthSetting.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              Result.Settings.sort((a, b) => {
-                if (a.Id > b.Id) {
-                  return 1;
-                }
-                if (a.Id < b.Id) {
-                  return -1;
-                }
-              });
-              resolve(Result.Settings);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
+  // Получить список настроек пользователя
+  // getUserSettings(AuthId: number): Promise<AuthSetting[]> {
+  //   const GetAuthSetting = new Request();
+  //   GetAuthSetting.CorrelationId = 'GetAuthSetting_' + ((Math.random() * (999)).toString());
+  //   GetAuthSetting.Payload.Type = 'Settings.GetAuthSetting';
+  //   GetAuthSetting.Payload.Payload = {AuthId};
+  //   this.ws.sendMessage(GetAuthSetting, true);
+  //   return new Promise<AuthSetting[]>((resolve, reject) => {
+  //     const sub = this.ws.messages.subscribe(result => {
+  //       if (result.CorrelationId === GetAuthSetting.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {Result, ResultCode, Error}} = result;
+  //           if (ResultCode === 'Success') {
+  //             Result.Settings.sort((a, b) => {
+  //               if (a.Id > b.Id) {
+  //                 return 1;
+  //               }
+  //               if (a.Id < b.Id) {
+  //                 return -1;
+  //               }
+  //             });
+  //             resolve(Result.Settings);
+  //           } else {
+  //             reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
 
-// Создать новую настройку
-  createSetting(UserSetting)
-    :
-    Promise<any> {
-    const AddSetting = new Request();
-    AddSetting.CorrelationId = 'AddSetting_' + ((Math.random() * (999)).toString());
-    AddSetting.Payload.Type = 'Settings.Add';
-    AddSetting.Payload.Payload = UserSetting;
-    this.ws.sendMessage(AddSetting, true);
-    return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddSetting.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
+  // Создать новую настройку
+  // createSetting(UserSetting): Promise<any> {
+  //   const AddSetting = new Request();
+  //   AddSetting.CorrelationId = 'AddSetting_' + ((Math.random() * (999)).toString());
+  //   AddSetting.Payload.Type = 'Settings.Add';
+  //   AddSetting.Payload.Payload = UserSetting;
+  //   this.ws.sendMessage(AddSetting, true);
+  //   return new Promise<any>((resolve, reject) => {
+  //     const sub = this.ws.messages.subscribe(result => {
+  //       if (result.CorrelationId === AddSetting.CorrelationId) {
+  //         if (result.Type === 'Response') {
+  //           const {Payload: {Result, ResultCode, Error}} = result;
+  //           if (ResultCode === 'Success') {
+  //             resolve(Result);
+  //           } else {
+  //             reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
+  //           }
+  //         } else {
+  //           reject(result);
+  //         }
+  //         sub.unsubscribe();
+  //       }
+  //     });
+  //   });
+  // }
 
   createSettings = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.SettingsAddList, data)
@@ -707,9 +698,7 @@ export class AdminAreaService {
   );
 
 // Обновить существующую настройку
-  updateSetting(UserSetting)
-    :
-    Promise<AuthSetting> {
+  updateSetting(UserSetting): Promise<AuthSetting> {
     const UpdateSetting = new Request();
     UpdateSetting.CorrelationId = 'UpdateSetting_' + ((Math.random() * (999)).toString());
     UpdateSetting.Payload.Type = 'Settings.Update';
@@ -749,11 +738,7 @@ export class AdminAreaService {
   }
 
 // Установить признак блокировки настройки
-  settingChangeActivity(SettingId
-                          :
-                          number
-  ):
-    Promise<AuthSetting> {
+  settingChangeActivity(SettingId: number): Promise<AuthSetting> {
     const ChangeActivitySetting = new Request();
     ChangeActivitySetting.CorrelationId = 'ChangeActivitySetting_' + ((Math.random() * (999)).toString());
     ChangeActivitySetting.Payload.Type = 'Settings.ChangeActivity';
@@ -780,31 +765,23 @@ export class AdminAreaService {
 
 // endregion
 
-// region Rates
+  // region Rates
 
-// Id	Method	ProcessName	Comment
-// 231	FeeRates.Update	Configuration\FeeRates\Update
-// 233	FeeRates.ConfiguresByProperties	Configuration\FeeRates\ConfiguresByProperties	Все настроенные комиссии по имени + реквизитам
+  // Id	Method	ProcessName	Comment
+  // 231	FeeRates.Update	Configuration\FeeRates\Update
+  // 233	FeeRates.ConfiguresByProperties	Configuration\FeeRates\ConfiguresByProperties	Все настроенные комиссии по имени + реквизитам
 
-// Получить список индивидуальных комиссий
-  getFeeRates(SettingId
-                :
-                number
-  ):
-    Promise<Rate[]> {
+  // Получить список индивидуальных комиссий
+  getFeeRates(SettingId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
-      this.ws.Command(Command.FeeGet, {SettingId})
+      this.ws.Command(Command.FeeSettingRatesGet, {SettingId})
         .then(result => resolve(result.Fees))
         .catch(error => reject(error));
     });
   }
 
-// Получить список всех комиссий
-  getAllRates(UserSettingId
-                :
-                number
-  ):
-    Promise<Rate[]> {
+  // Получить список всех комиссий
+  getAllRates(UserSettingId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
       this.ws.Command(Command.UserRatesGetBySetting, {UserSettingId})
         .then(result => resolve(result.Rates))
@@ -812,12 +789,8 @@ export class AdminAreaService {
     });
   }
 
-// Получить список всех комиссий
-  getRateWorkingConfigures(FeeName
-                             :
-                             string
-  ):
-    Promise<Rate[]> {
+  // Получить список всех комиссий
+  getRateWorkingConfigures(FeeName: string): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
       this.ws.Command(Command.FeeRatesWorkingConfigures, {FeeName})
         .then(result => resolve(result.Rates))
@@ -825,10 +798,8 @@ export class AdminAreaService {
     });
   }
 
-// Создать новую комиссию
-  createRate(rate)
-    :
-    Promise<Rate> {
+  // Создать новую комиссию
+  createRate(rate): Promise<Rate> {
     return new Promise<Rate>((resolve, reject) => {
       this.ws.Command(Command.RatesAdd, rate)
         .then(result => resolve(result.Rate))
@@ -836,21 +807,17 @@ export class AdminAreaService {
     });
   }
 
-// Создать новую общую комиссию
-  createFeeRate(Rate)
-    :
-    Promise<Rate> {
+  // Создать новую общую комиссию
+  createFeeRate(Rate): Promise<Rate> {
     return new Promise<Rate>((resolve, reject) => {
-      this.ws.Command(Command.FeeAdd, Rate)
+      this.ws.Command(Command.FeeSettingRateAdd, Rate)
         .then(result => resolve(result.Fee))
         .catch(error => reject(error));
     });
   }
 
-// Удалить комиссию
-  deleteRate(RateId)
-    :
-    Promise<string> {
+  // Удалить комиссию
+  deleteRate(RateId): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command(Command.RatesDelete, {RateId})
         .then(() => resolve('Success'))
@@ -858,16 +825,14 @@ export class AdminAreaService {
     });
   }
 
-// Удалить общую комиссию
-  deleteFeeRates(RateId)
-    :
-    Promise<string> {
-    return new Promise<string>((resolve, reject) => {
-      this.ws.Command(Command.FeeRatesDelete, {RateId})
-        .then(() => resolve('Success'))
-        .catch(error => reject(error));
-    });
-  }
+  // Удалить общую комиссию
+  // deleteFeeRates(RateId): Promise<string> {
+  //   return new Promise<string>((resolve, reject) => {
+  //     this.ws.Command(Command.FeeRatesDelete, {RateId})
+  //       .then(() => resolve('Success'))
+  //       .catch(error => reject(error));
+  //   });
+  // }
 
   createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.RatesAddList, data)
@@ -875,14 +840,12 @@ export class AdminAreaService {
       .catch(error => reject(error))
   );
 
-// endregion
+  // endregion
 
-// region Operators
+  // region Operators
 
-// // Получить список пользователей личного кабинета
-  getSystemOperators()
-    :
-    Promise<Operator[]> {
+  // // Получить список пользователей личного кабинета
+  getSystemOperators(): Promise<Operator[]> {
     return new Promise<Operator[]>((resolve, reject) => {
       this.ws.Command('System.Operators.GetAll', {})
         .then(result => resolve(result.SupportOperators))
@@ -890,10 +853,8 @@ export class AdminAreaService {
     });
   }
 
-// Создать системного пользователя
-  createSystemOperators(SystemOperator)
-    :
-    Promise<Operator> {
+  // Создать системного пользователя
+  createSystemOperators(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
       this.ws.Command('System.Operators.Add', SystemOperator).then(result => {
         resolve(result.Model);
@@ -903,10 +864,8 @@ export class AdminAreaService {
     });
   }
 
-// System.Operators.Update
-  systemOperatorsUpdate(SystemOperator)
-    :
-    Promise<Operator> {
+  // System.Operators.Update
+  systemOperatorsUpdate(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
       this.ws.Command(Command.SystemOperatorsUpdate, SystemOperator)
         .then(result => resolve(result.Model))
@@ -914,12 +873,8 @@ export class AdminAreaService {
     });
   }
 
-// System.Operators.ChangeActivity
-  systemOperatorChangeActivity(AuthId
-                                 :
-                                 number
-  ):
-    Promise<Operator> {
+  // System.Operators.ChangeActivity
+  systemOperatorChangeActivity(AuthId: number): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
       this.ws.Command(Command.SystemOperatorsChangeActivity, {AuthId})
         .then(result => resolve(result.Model))
@@ -927,12 +882,8 @@ export class AdminAreaService {
     });
   }
 
-// System.Operators.ResetPassword
-  systemOperatorsResetPassword(AuthId
-                                 :
-                                 number
-  ):
-    Promise<string> {
+  // System.Operators.ResetPassword
+  systemOperatorsResetPassword(AuthId: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command(Command.SystemOperatorsResetPassword, {AuthId})
         .then(() => resolve('Success'))
@@ -940,12 +891,8 @@ export class AdminAreaService {
     });
   }
 
-// Создать нового пользователя личного кабинета
-  createOperator(Operator
-                   :
-                   Operator
-  ):
-    Promise<any> {
+  // Создать нового пользователя личного кабинета
+  createOperator(Operator: Operator): Promise<any> {
     const AddOperator = new Request();
     AddOperator.CorrelationId = 'AddOperator_' + ((Math.random() * (999)).toString());
     AddOperator.Payload.Type = 'Operators.Add';
@@ -970,12 +917,8 @@ export class AdminAreaService {
     });
   }
 
-// Обновить существующего пользователя личного кабинета
-  updateOperator(Operator
-                   :
-                   Operator
-  ):
-    Promise<Operator> {
+  // Обновить существующего пользователя личного кабинета
+  updateOperator(Operator: Operator): Promise<Operator> {
     const UpdateOperator = new Request();
     UpdateOperator.CorrelationId = 'UpdateOperator_' + ((Math.random() * (999)).toString());
     UpdateOperator.Payload.Type = 'Operators.Update';
@@ -1013,12 +956,8 @@ export class AdminAreaService {
     // });
   }
 
-// Установить признак блокировки пользователя личного кабинета
-  operatorChangeActivity(AuthId
-                           :
-                           number
-  ):
-    Promise<Operator> {
+  // Установить признак блокировки пользователя личного кабинета
+  operatorChangeActivity(AuthId: number): Promise<Operator> {
     const ChangeActivityOperator = new Request();
     ChangeActivityOperator.CorrelationId = 'ChangeActivityOperator_' + ((Math.random() * (999)).toString());
     ChangeActivityOperator.Payload.Type = 'Operators.ChangeActivity';
@@ -1043,11 +982,8 @@ export class AdminAreaService {
     });
   }
 
-// Сбросить пароль оператора
-  resetOperatorPassword(AuthId
-                          :
-                          number
-  ) {
+  // Сбросить пароль оператора
+  resetOperatorPassword(AuthId: number) {
     const ResetOperatorPassword = new Request();
     ResetOperatorPassword.CorrelationId = 'ResetOperatorPassword_' + ((Math.random() * (999)).toString());
     ResetOperatorPassword.Payload.Type = 'Operators.ResetPasssword';
@@ -1072,16 +1008,10 @@ export class AdminAreaService {
     });
   }
 
-// endregion
+  // endregion
 
-// region Gates
-  addGateAccess(MercId
-                  :
-                  number, Gate
-                  :
-                  string
-  ):
-    Promise<GateAccess> {
+  // region Gates
+  addGateAccess(MercId: number, Gate: string): Promise<GateAccess> {
     return new Promise<GateAccess>((resolve) => {
       this.ws.Command(Command.AddGateAccesses, {MercId, Gate}).then(result => {
         resolve(result);
@@ -1089,14 +1019,12 @@ export class AdminAreaService {
     });
   }
 
-// endregion
+  // endregion
 
-// region Terminals
+  // region Terminals
 
-// Получить список терминалов
-  getTerminals()
-    :
-    Promise<Terminal[]> {
+  // Получить список терминалов
+  getTerminals(): Promise<Terminal[]> {
     const GetAllTerminals = new Request();
     GetAllTerminals.CorrelationId = 'GetAllTerminals_' + ((Math.random() * (999)).toString());
     GetAllTerminals.Payload.Type = 'Terminals.GetAll';
@@ -1121,11 +1049,7 @@ export class AdminAreaService {
     });
   }
 
-  getMerchantTerminals(MercId
-                         :
-                         number
-  ):
-    Promise<Terminal[]> {
+  getMerchantTerminals(MercId: number): Promise<Terminal[]> {
     return new Promise<Terminal[]>((resolve, reject) => {
       this.ws.Command('Terminals.AvailableForMerchant', {MercId}).then(result => {
         resolve(result.Terminals);
@@ -1135,12 +1059,8 @@ export class AdminAreaService {
     });
   }
 
-// Получить список доступных мерчанту терминалов
-  getTerminalAccesses(MercId
-                        :
-                        number
-  ):
-    Promise<Terminal[]> {
+  // Получить список доступных мерчанту терминалов
+  getTerminalAccesses(MercId: number): Promise<Terminal[]> {
     return new Promise<Terminal[]>((resolve, reject) => {
       this.ws.Command('TerminalAccesses.GetByMerchant', {MercId}).then(result => {
         resolve(result.TerminalAccesses);
@@ -1150,16 +1070,8 @@ export class AdminAreaService {
     });
   }
 
-// Получить список доступных мерчанту терминалов
-  addTerminalAccesses(MercId
-                        :
-                        number, TerminalId
-                        :
-                        number, Name
-                        :
-                        string
-  ):
-    Promise<Terminal> {
+  // Получить список доступных мерчанту терминалов
+  addTerminalAccesses(MercId: number, TerminalId: number, Name: string): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
       this.ws.Command('TerminalAccesses.Add', {MercId, TerminalId, Name}).then(result => {
         resolve(result.TerminalAccess);
@@ -1169,7 +1081,7 @@ export class AdminAreaService {
     });
   }
 
-// Установить признак блокировки доступного терминала
+  // Установить признак блокировки доступного терминала
   terminalAccessChangeActivity(TerminalAccessId) {
     const ChangeActivityTerminalAccess = new Request();
     ChangeActivityTerminalAccess.CorrelationId = 'ChangeActivityTerminalAccess_' + ((Math.random() * (999)).toString());
@@ -1195,14 +1107,8 @@ export class AdminAreaService {
     });
   }
 
-// Удалить доступный мерчанту терминал
-  deleteTerminalAccesses(MercId
-                           :
-                           number, TerminalAccessId
-                           :
-                           number
-  ):
-    Promise<Terminal> {
+  // Удалить доступный мерчанту терминал
+  deleteTerminalAccesses(MercId: number, TerminalAccessId: number): Promise<Terminal> {
     const DeleteTerminalAccesses = new Request();
     DeleteTerminalAccesses.CorrelationId = 'DeleteTerminalAccesses_' + ((Math.random() * (999)).toString());
     DeleteTerminalAccesses.Payload.Type = 'TerminalAccesses.Delete';
@@ -1227,12 +1133,8 @@ export class AdminAreaService {
     });
   }
 
-// Обновить существующий терминал аксесс
-  updateTerminalAccess(TerminalAccess
-                         :
-                         Terminal
-  ):
-    Promise<Terminal> {
+  // Обновить существующий терминал аксесс
+  updateTerminalAccess(TerminalAccess: Terminal): Promise<Terminal> {
     const UpdateTerminalAccesses = new Request();
     UpdateTerminalAccesses.CorrelationId = 'UpdateTerminalAccesses_' + ((Math.random() * (999)).toString());
     UpdateTerminalAccesses.Payload.Type = 'TerminalAccesses.Update';
@@ -1257,12 +1159,8 @@ export class AdminAreaService {
     });
   }
 
-// Создать новый терминал
-  createTerminal(Terminal
-                   :
-                   Terminal
-  ):
-    Promise<Terminal> {
+  // Создать новый терминал
+  createTerminal(Terminal: Terminal): Promise<Terminal> {
     const AddTerminal = new Request();
     AddTerminal.CorrelationId = 'AddTerminal_' + ((Math.random() * (999)).toString());
     AddTerminal.Payload.Type = 'Terminals.Add';
@@ -1295,12 +1193,8 @@ export class AdminAreaService {
     // });
   }
 
-// Обновить существующий терминал
-  updateTerminal(Terminal
-                   :
-                   Terminal
-  ):
-    Promise<Terminal> {
+  // Обновить существующий терминал
+  updateTerminal(Terminal: Terminal): Promise<Terminal> {
     const UpdateTerminal = new Request();
     UpdateTerminal.CorrelationId = 'UpdateTerminal_' + ((Math.random() * (999)).toString());
     UpdateTerminal.Payload.Type = 'Terminals.Update';
@@ -1339,12 +1233,8 @@ export class AdminAreaService {
     // });
   }
 
-// Установить признак блокировки терминала
-  blockedTerminal(TerminalId
-                    :
-                    number
-  ):
-    Promise<Terminal> {
+  // Установить признак блокировки терминала
+  blockedTerminal(TerminalId: number): Promise<Terminal> {
     const ChangeActivityTerminal = new Request();
     ChangeActivityTerminal.CorrelationId = 'ChangeActivityTerminal_' + ((Math.random() * (999)).toString());
     ChangeActivityTerminal.Payload.Type = 'Terminals.ChangeActivity';
@@ -1377,14 +1267,12 @@ export class AdminAreaService {
     // });
   }
 
-// endregion
+  // endregion
 
-// region Account
+  // region Account
 
-// Получить список всех типов аккаунта
-  getAccountingTypes()
-    :
-    Promise<AccountingType[]> {
+  // Получить список всех типов аккаунта
+  getAccountingTypes(): Promise<AccountingType[]> {
     const GetAccountingTypes = new Request();
     GetAccountingTypes.CorrelationId = 'GetAccountingTypes_' + ((Math.random() * (999)).toString());
     GetAccountingTypes.Payload.Type = 'Accounting.AccountingType.GetAll';
@@ -1407,14 +1295,8 @@ export class AdminAreaService {
     });
   }
 
-// Получить список всех аккаунтов по типу
-  getAccountsByType(AccountType
-                      :
-                      string, IncludeDisabled
-                      :
-                      boolean
-  ):
-    Promise<Account[]> {
+  // Получить список всех аккаунтов по типу
+  getAccountsByType(AccountType: string, IncludeDisabled: boolean): Promise<Account[]> {
     const GetByAccountType = new Request();
     GetByAccountType.CorrelationId = 'GetByAccountType_' + ((Math.random() * (999)).toString());
     GetByAccountType.Payload.Type = 'Accounting.Accounts.GetByAccountType';
@@ -1457,10 +1339,8 @@ export class AdminAreaService {
     });
   }
 
-// Получить список всех аккаунтов
-  getAccounts()
-    :
-    Promise<Account[]> {
+  // Получить список всех аккаунтов
+  getAccounts(): Promise<Account[]> {
     const GetAllAccount = new Request();
     GetAllAccount.CorrelationId = 'GetAllAccount_' + ((Math.random() * (999)).toString());
     GetAllAccount.Payload.Type = 'Accounts.GetAll';
@@ -1483,10 +1363,8 @@ export class AdminAreaService {
     });
   }
 
-// Получить список аккаунтов мерчанта
-  getAccountByOwner(Owner, IncludeDisabled)
-    :
-    Promise<Account[]> {
+  // Получить список аккаунтов мерчанта
+  getAccountByOwner(Owner, IncludeDisabled): Promise<Account[]> {
     const GetAccountByOwner = new Request();
     GetAccountByOwner.CorrelationId = 'GetAccountByOwner_' + ((Math.random() * (999)).toString());
     GetAccountByOwner.Payload.Type = 'Accounting.Accounts.GetByOwner';
@@ -1515,10 +1393,8 @@ export class AdminAreaService {
     });
   }
 
-// Добавить новый аккаунт
-  addAccount(Account)
-    :
-    Promise<Account> {
+  // Добавить новый аккаунт
+  addAccount(Account): Promise<Account> {
     const AddAccount = new Request();
     AddAccount.CorrelationId = 'AddAccount_' + ((Math.random() * (999)).toString());
     AddAccount.Payload.Type = 'Accounting.Accounts.Add';
@@ -1543,10 +1419,8 @@ export class AdminAreaService {
     });
   }
 
-// Обновить существующий аккаунт
-  updateAccount(Account)
-    :
-    Promise<Account> {
+  // Обновить существующий аккаунт
+  updateAccount(Account): Promise<Account> {
     const UpdateAccount = new Request();
     UpdateAccount.CorrelationId = 'UpdateAccount_' + ((Math.random() * (999)).toString());
     UpdateAccount.Payload.Type = 'Accounting.Accounts.Update';
@@ -1571,11 +1445,8 @@ export class AdminAreaService {
     });
   }
 
-// Установить признак блокировки аккаунта
-  accountChangeActivity(AccountId
-                          :
-                          number
-  ) {
+  // Установить признак блокировки аккаунта
+  accountChangeActivity(AccountId: number) {
     const ChangeActivityAccount = new Request();
     ChangeActivityAccount.CorrelationId = 'ChangeActivityAccount_' + ((Math.random() * (999)).toString());
     ChangeActivityAccount.Payload.Type = 'Accounting.Accounts.ChangeActivity';
@@ -1600,10 +1471,8 @@ export class AdminAreaService {
     });
   }
 
-// Добавить новый тип аккаунтов
-  addAccountingType(AccountingType)
-    :
-    Promise<AccountingType> {
+  // Добавить новый тип аккаунтов
+  addAccountingType(AccountingType): Promise<AccountingType> {
     const AddAccountingType = new Request();
     AddAccountingType.CorrelationId = 'AddAccountingType_' + ((Math.random() * (999)).toString());
     AddAccountingType.Payload.Type = 'Accounting.AccountingType.Add';
@@ -1628,12 +1497,8 @@ export class AdminAreaService {
     });
   }
 
-// Установить признак блокировки типа аккаунтов
-  accountingTypeChangeActivity(AccountingTypeId
-                                 :
-                                 number
-  ):
-    Promise<AccountingType> {
+  // Установить признак блокировки типа аккаунтов
+  accountingTypeChangeActivity(AccountingTypeId: number): Promise<AccountingType> {
     const ChangeActivityAccountingType = new Request();
     ChangeActivityAccountingType.CorrelationId = 'ChangeActivityAccountingType_' + ((Math.random() * (999)).toString());
     ChangeActivityAccountingType.Payload.Type = 'Accounting.AccountingType.ChangeActivity';
@@ -1658,13 +1523,7 @@ export class AdminAreaService {
     });
   }
 
-  setRestAmount(AccountId
-                  :
-                  number, Amount
-                  :
-                  number
-  ):
-    Promise<any> {
+  setRestAmount(AccountId: number, Amount: number): Promise<any> {
     const SetRestAmount = new Request();
     SetRestAmount.CorrelationId = 'SetRestAmount_' + ((Math.random() * (999)).toString());
     SetRestAmount.Payload.Type = 'Accounting.Accounts.Rest.Set';
@@ -1692,14 +1551,7 @@ export class AdminAreaService {
     });
   }
 
-  changeRestAmount(AccountId
-                     :
-                     number, Amount
-                     :
-                     number, Direction
-                     :
-                     string
-  ) {
+  changeRestAmount(AccountId: number, Amount: number, Direction: string) {
     const ChangeRestAmount = new Request();
     ChangeRestAmount.CorrelationId = 'ChangeRestAmount_' + ((Math.random() * (999)).toString());
     ChangeRestAmount.Payload.Type = 'Accounting.Accounts.Rest.Change';
@@ -1785,14 +1637,12 @@ export class AdminAreaService {
     });
   }
 
-// endregion
+  // endregion
 
-// region Configuration
+  // region Configuration
 
-// Получить список API
-  getApis()
-    :
-    Promise<Api[]> {
+  // Получить список API
+  getApis(): Promise<Api[]> {
     const ConfigurationGetApis = new Request();
     ConfigurationGetApis.CorrelationId = 'ConfigurationGetApis_' + ((Math.random() * (999)).toString());
     ConfigurationGetApis.Payload.Type = 'Configuration.GetApis';
@@ -1815,14 +1665,12 @@ export class AdminAreaService {
     });
   }
 
-// endregion
+  // endregion
 
-// region ExternalServices
+  // region ExternalServices
 
-// Получить список фрод настроек
-  getScanFraudAll()
-    :
-    Promise<Fraud[]> {
+  // Получить список фрод настроек
+  getScanFraudAll(): Promise<Fraud[]> {
     const GetScanFraudGetAll = new Request();
     GetScanFraudGetAll.CorrelationId = 'GetScanFraudAll_' + ((Math.random() * (999)).toString());
     GetScanFraudGetAll.Payload.Type = 'ExternalServices.ScanFraud.GetAll';
@@ -1847,12 +1695,8 @@ export class AdminAreaService {
     });
   }
 
-// Получить список доступных мерчанту фрод настроек
-  getScanFraudGetByMerchant(MercId
-                              :
-                              number
-  ):
-    Promise<Fraud[]> {
+  // Получить список доступных мерчанту фрод настроек
+  getScanFraudGetByMerchant(MercId: number): Promise<Fraud[]> {
     const GetScanFraudGetByMerchant = new Request();
     GetScanFraudGetByMerchant.CorrelationId = 'GetScanFraudByMerchant_' + ((Math.random() * (999)).toString());
     GetScanFraudGetByMerchant.Payload.Type = 'ExternalServices.ScanFraud.GetByMerchant';
@@ -1877,10 +1721,8 @@ export class AdminAreaService {
     });
   }
 
-// Добавить фрод настройку
-  addScanFraud(Fraud)
-    :
-    Promise<Fraud> {
+  // Добавить фрод настройку
+  addScanFraud(Fraud): Promise<Fraud> {
     const AddScanFraud = new Request();
     AddScanFraud.CorrelationId = 'AddScanFraud_' + ((Math.random() * (999)).toString());
     AddScanFraud.Payload.Type = 'ExternalServices.ScanFraud.Add';
@@ -1905,12 +1747,8 @@ export class AdminAreaService {
     });
   }
 
-// Обновить фрод настройку
-  updateScanFraud(Fraud
-                    :
-                    Fraud
-  ):
-    Promise<Fraud> {
+  // Обновить фрод настройку
+  updateScanFraud(Fraud: Fraud): Promise<Fraud> {
     const UpdateScanFraud = new Request();
     UpdateScanFraud.CorrelationId = 'UpdateScanFraud_' + ((Math.random() * (999)).toString());
     UpdateScanFraud.Payload.Type = 'ExternalServices.ScanFraud.Update';
@@ -1935,16 +1773,12 @@ export class AdminAreaService {
     });
   }
 
-// endregion
+  // endregion
 
-// region Chargebacks
+  // region Chargebacks
 
-// Проверить валидность чарджбэка
-  validateChargeback(Chargeback
-                       :
-                       Chargeback
-  ):
-    Promise<any> {
+  // Проверить валидность чарджбэка
+  validateChargeback(Chargeback: Chargeback): Promise<any> {
     const ChargebacksValidate = new Request();
     ChargebacksValidate.CorrelationId = 'ChargebacksValidate_' + ((Math.random() * (999)).toString());
     ChargebacksValidate.Payload.Type = 'AdminArea.ChargeBacks.Validate';
@@ -1967,10 +1801,8 @@ export class AdminAreaService {
     });
   }
 
-// Получить список чарджебеков
-  getChargebackAll()
-    :
-    Promise<any> {
+  // Получить список чарджебеков
+  getChargebackAll(): Promise<any> {
     const GetChargebackAll = new Request();
     GetChargebackAll.CorrelationId = 'GetChargebackAll_' + ((Math.random() * (999)).toString());
     GetChargebackAll.Payload.Type = 'AdminArea.ChargeBacks.GetAll';
@@ -1995,10 +1827,7 @@ export class AdminAreaService {
     });
   }
 
-  addChargeback(ChargeBacks
-                  :
-                  Chargeback[]
-  ) {
+  addChargeback(ChargeBacks: Chargeback[]) {
     const AddChargeback = new Request();
     AddChargeback.CorrelationId = 'AddChargeback_' + ((Math.random() * (999)).toString());
     AddChargeback.Payload.Type = 'AdminArea.ChargeBacks.AddList';
@@ -2023,14 +1852,12 @@ export class AdminAreaService {
     });
   }
 
-// endregion
+  // endregion
 
-// region Support
+  // region Support
 
-// Получить все тикеты
-  getAllTickets()
-    :
-    Promise<Ticket[]> {
+  // Получить все тикеты
+  getAllTickets(): Promise<Ticket[]> {
     return new Promise<Ticket[]>((resolve, reject) => {
       this.ws.Command('AdminArea.Supports.Tickets.GetAll', {}).then(result => {
         result.Tickets.forEach(item => {
@@ -2045,12 +1872,8 @@ export class AdminAreaService {
     });
   }
 
-// Получить сообщения по тикету
-  getTicketMessages(TicketId
-                      :
-                      number
-  ):
-    Promise<TicketMessage[]> {
+  // Получить сообщения по тикету
+  getTicketMessages(TicketId: number): Promise<TicketMessage[]> {
     return new Promise<TicketMessage[]>((resolve, reject) => {
       this.ws.Command('AdminArea.Supports.TicketMessages.GetAll', {TicketId}, true).then(result => {
         resolve(result.TicketMessages);
@@ -2060,12 +1883,8 @@ export class AdminAreaService {
     });
   }
 
-// Отметить прочитанными все сообщения по тикету
-  readAllTicketMessages(TicketId
-                          :
-                          number
-  ):
-    Promise<TicketMessage[]> {
+  // Отметить прочитанными все сообщения по тикету
+  readAllTicketMessages(TicketId: number): Promise<TicketMessage[]> {
     return new Promise<TicketMessage[]>((resolve, reject) => {
       this.ws.Command('AdminArea.Supports.TicketMessages.ReadAll', {
         TicketId,
@@ -2078,12 +1897,8 @@ export class AdminAreaService {
     });
   }
 
-// Отметить прочитанными сообщение по тикету
-  readTicketMessages(TicketMessageId
-                       :
-                       number
-  ):
-    Promise<TicketMessage> {
+  // Отметить прочитанными сообщение по тикету
+  readTicketMessages(TicketMessageId: number): Promise<TicketMessage> {
     return new Promise<TicketMessage>((resolve, reject) => {
       this.ws.Command('AdminArea.Supports.TicketMessages.Read', {
         TicketMessageId,
@@ -2096,16 +1911,8 @@ export class AdminAreaService {
     });
   }
 
-// Создать новый текет
-  createTicket(MercId
-                 :
-                 number, Website
-                 :
-                 string, Reason
-                 :
-                 string, Type ?: string, AdditionalData ?: object
-  ):
-    Promise<Ticket> {
+  // Создать новый текет
+  createTicket(MercId: number, Website: string, Reason: string, Type ?: string, AdditionalData ?: object): Promise<Ticket> {
     return new Promise<Ticket>((resolve, reject) => {
       this.ws.Command('AdminArea.Supports.Tickets.New', {
         MercId,
@@ -2121,16 +1928,8 @@ export class AdminAreaService {
     });
   }
 
-// Создать новое сообщение по тикету
-  createTicketMessage(TicketId
-                        :
-                        number, AuthId
-                        :
-                        number, Text
-                        :
-                        string
-  ):
-    Promise<TicketMessage> {
+  // Создать новое сообщение по тикету
+  createTicketMessage(TicketId: number, AuthId: number, Text: string): Promise<TicketMessage> {
     return new Promise<TicketMessage>((resolve, reject) => {
       this.ws.Command('AdminArea.Supports.Tickets.Answer', {
         TicketId,
@@ -2143,12 +1942,8 @@ export class AdminAreaService {
     });
   }
 
-// Удалить сообщение по тикету
-  deleteTicketMessage(TicketMessageId
-                        :
-                        number
-  ):
-    Promise<any> {
+  // Удалить сообщение по тикету
+  deleteTicketMessage(TicketMessageId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.TicketMessagesDelete, {TicketMessageId})
         .then(result => resolve(result))
@@ -2156,16 +1951,8 @@ export class AdminAreaService {
     });
   }
 
-// Прикрепить файл к тикету
-  ticketsAnswerAttachFiles(TicketId
-                             :
-                             number, Text
-                             :
-                             string, Files
-                             :
-                             File[]
-  ):
-    Promise<TicketMessage> {
+  // Прикрепить файл к тикету
+  ticketsAnswerAttachFiles(TicketId: number, Text: string, Files: File[]): Promise<TicketMessage> {
     return new Promise<TicketMessage>((resolve, reject) => {
       this.ws.Command(Command.TicketsAnswerAttachFiles, {
         TicketId,
@@ -2177,10 +1964,8 @@ export class AdminAreaService {
     });
   }
 
-// Создать новый тикет
-  ticketNew(ticket)
-    :
-    Promise<any> {
+  // Создать новый тикет
+  ticketNew(ticket): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.TicketsNew, ticket)
         .then(result => resolve(result))
@@ -2188,12 +1973,8 @@ export class AdminAreaService {
     });
   }
 
-// Взять тикет в работу
-  ticketSetInProcess(TicketId
-                       :
-                       number
-  ):
-    Promise<any> {
+  // Взять тикет в работу
+  ticketSetInProcess(TicketId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.TicketsSetInProcess, {TicketId})
         .then(result => resolve(result.Ticket))
@@ -2201,12 +1982,8 @@ export class AdminAreaService {
     });
   }
 
-// Вернуть тикет в бэклог
-  ticketSetWait(TicketId
-                  :
-                  number
-  ):
-    Promise<any> {
+  // Вернуть тикет в бэклог
+  ticketSetWait(TicketId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.TicketsSetWait, {TicketId})
         .then(result => resolve(result.Ticket))
@@ -2214,12 +1991,8 @@ export class AdminAreaService {
     });
   }
 
-// Завершить тикет
-  ticketSetCompleted(TicketId
-                       :
-                       number
-  ):
-    Promise<any> {
+  // Завершить тикет
+  ticketSetCompleted(TicketId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.TicketsSetCompleted, {TicketId})
         .then(result => resolve(result.Ticket))
@@ -2227,12 +2000,8 @@ export class AdminAreaService {
     });
   }
 
-// Отменить тикет
-  ticketSetCanceled(TicketId
-                      :
-                      number
-  ):
-    Promise<any> {
+  // Отменить тикет
+  ticketSetCanceled(TicketId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.TicketsSetCanceled, {TicketId})
         .then(result => resolve(result.Ticket))
@@ -2240,16 +2009,10 @@ export class AdminAreaService {
     });
   }
 
-// endregion
+  // endregion
 
-// region Delivery
-  getSms(StartDate
-           :
-           string, EndDate
-           :
-           string, Phone ?: string
-  ):
-    Promise<SMS[]> {
+  // region Delivery
+  getSms(StartDate: string, EndDate: string, Phone ?: string): Promise<SMS[]> {
     return new Promise<SMS[]>((resolve, reject) => {
       this.ws.Command(Command.DeliverySmsGet, {StartDate, EndDate, Phone})
         .then(result => resolve(result.SmsMessages))
@@ -2258,13 +2021,11 @@ export class AdminAreaService {
 
   }
 
-// endregion
+  // endregion
 
-// region FileAccessServer
+  // region FileAccessServer
 
-  registerUploadFile(FileName)
-    :
-    Promise<string> {
+  registerUploadFile(FileName): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command(Command.FileAccessServerRegister, {FileName})
         .then(result => resolve(result.FileId))
@@ -2272,9 +2033,7 @@ export class AdminAreaService {
     });
   }
 
-  sendFile(FileId, AttachFiles)
-    :
-    Promise<any> {
+  sendFile(FileId, AttachFiles): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       const files = AttachFiles;
       const formData = new FormData();
@@ -2298,5 +2057,5 @@ export class AdminAreaService {
     link.click();
   };
 
-// endregion
+  // endregion
 }

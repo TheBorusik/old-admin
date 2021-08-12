@@ -49,7 +49,7 @@ export class AddSettingsDialogComponent implements OnInit {
 
   Settings: FormGroup;
   RelatedData: RelatedData;
-  CountryTypes: Country[]
+  CountryTypes: Country[];
   pending: boolean;
 
   constructor(public dialogRef: MatDialogRef<AddSettingsDialogComponent>,
@@ -136,13 +136,6 @@ export class AddSettingsDialogComponent implements OnInit {
     }
   }
 
-  private removeFirst = <T>(array: T[], toRemove: T): void => {
-    const index = array.indexOf(toRemove);
-    if (index !== -1) {
-      array.splice(index, 1);
-    }
-  };
-
   sortCountry = (a: Country, b: Country): number => {
     if (a.Name < b.Name) {
       return -1;
@@ -151,6 +144,13 @@ export class AddSettingsDialogComponent implements OnInit {
       return 1;
     }
     return 0;
+  };
+
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
+    const index = array.indexOf(toRemove);
+    if (index !== -1) {
+      array.splice(index, 1);
+    }
   };
 
 }

@@ -37,7 +37,7 @@ import {CoursesComponent} from './_components/root/references/courses/courses.co
 import {CrudComponent} from './_components/root/crud/crud.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
-import {LimitsComponent} from "./_components/root/gateway/limits/limits.component";
+import {LimitsComponent} from './_components/root/gateway/limits/limits.component';
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
 // endregion

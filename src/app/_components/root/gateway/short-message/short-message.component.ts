@@ -34,6 +34,7 @@ export class ShortMessageComponent implements OnInit {
     Phone: ['']
   });
   message: string;
+  @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'gateway';
@@ -42,8 +43,6 @@ export class ShortMessageComponent implements OnInit {
       this.pageSize = result ? Number(result) : 5;
     });
   }
-
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;

@@ -118,8 +118,8 @@ export enum Command {
   TicketsSetCanceled = 'AdminArea.Supports.Tickets.SetCanceled',
   TicketsSetCompleted = 'AdminArea.Supports.Tickets.SetCompleted',
 
-  FeeGet = 'AdminArea.Fee.Get',
-  FeeAdd = 'AdminArea.Fee.Add',
+  FeeSettingRatesGet = 'AdminArea.Fee.GetSettingRates',
+  FeeSettingRateAdd = 'AdminArea.Fee.AddSettingRate',
   // endregion
 
   // region FileAccessServer
@@ -138,7 +138,7 @@ export enum Command {
   FeeRatesWorkingConfigures = 'FeeRates.WorkingConfigures',
   // endregion
 
-  // region Config]
+  // region Config
   AdapterTypesGet = 'Config.AdapterTypes.Get',
   AdapterTypesUpsert = 'Config.AdapterType.Upsert',
   AdapterTypesDelete = 'Config.AdapterType.Delete',
@@ -795,8 +795,8 @@ export class WebSocketService {
         switch (Type) {
           case EventTypes.ProcessAddEvent : {
             this.app.say('accent', 'Added new process: ' +
-            data.Payload.Payload.Process.Name + (data.Payload.Payload.Process.Description ? ' - ' +
-              data.Payload.Payload.Process.Description : null), 10, 'bottom', 'right');
+              data.Payload.Payload.Process.Name + (data.Payload.Payload.Process.Description ? ' - ' +
+                data.Payload.Payload.Process.Description : null), 10, 'bottom', 'right');
             break;
           }
           case EventTypes.NewTicketQuestionEvent : {
@@ -942,6 +942,20 @@ export class WebSocketService {
     }
   }
 
+  public stop(disconnect?: boolean): void {
+    if (disconnect) {
+      this.reconnectInterval = 0;
+      this.reconnectAttempts = 0;
+    }
+    if (this.websocket) {
+      this.messages.complete();
+      this.events.complete();
+      this.websocket.unsubscribe();
+      this.websocket = null;
+      this.connection.next(false);
+    }
+  }
+
   private reconnect(): void {
     this.reconnection = interval(this.reconnectInterval)
       .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
@@ -963,20 +977,6 @@ export class WebSocketService {
         }
       }
     });
-  }
-
-  public stop(disconnect?: boolean): void {
-    if (disconnect) {
-      this.reconnectInterval = 0;
-      this.reconnectAttempts = 0;
-    }
-    if (this.websocket) {
-      this.messages.complete();
-      this.events.complete();
-      this.websocket.unsubscribe();
-      this.websocket = null;
-      this.connection.next(false);
-    }
   }
 
   // endregion

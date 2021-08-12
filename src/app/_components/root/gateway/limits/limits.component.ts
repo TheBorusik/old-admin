@@ -13,7 +13,8 @@ import {MatPaginator} from '@angular/material/paginator';
 export class LimitsComponent implements OnInit {
   INDICATORS: Indicator[] = [];
   dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
-  limitsColumns = ['Id', 'MercId', 'InitDate', 'Terminal', 'Type', 'Days', 'MinAmount', 'MaxAmount', 'LimitAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
+  limitsColumns = ['Id', 'MercId', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
+    'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;
@@ -56,9 +57,9 @@ export class LimitsComponent implements OnInit {
         indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString();
         indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString();
         indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount);
-        indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount);
-        indicator.Limit.MinAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount);
         indicator.Limit.LimitAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.LimitAmount);
+        indicator.Limit.MaxAmount = indicator.Limit.MaxAmount ? this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount) : null;
+        indicator.Limit.MinAmount = indicator.Limit.MinAmount ? this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount) : null;
       });
       this.INDICATORS = result;
       this.dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);

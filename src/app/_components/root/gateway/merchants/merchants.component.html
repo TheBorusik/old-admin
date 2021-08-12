@@ -237,8 +237,8 @@
                                   Read all
                                 </button>
                               </mat-card-header>
-                              <div class="ticket-chat" id="wrapper"
-                                   [style]="ticket['AdditionalData']? 'height: 600px': ''">
+                              <div [style]="ticket['AdditionalData']? 'height: 600px': ''" class="ticket-chat"
+                                   id="wrapper">
                                 <p (contextmenu)="onRightClick($event, message)"
                                    *ngFor="let message of ticket['Messages']"
                                    [class.from]="message['From'] === 'Support'"
@@ -288,8 +288,8 @@
                                 <span *ngIf="ticket['Messages'].length <= 0"
                                       style="margin: 5px; opacity: 0.5; align-self: center">No Messages</span>
                               </div>
-                              <div class="ticket-chat-action"
-                                   [style]="ticket['WorkId'] === 0 || ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''">
+                              <div [style]="ticket['WorkId'] === 0 || ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+                                   class="ticket-chat-action">
                                 <form name="form">
                                   <button (click)="fileInput.click()" color="primary" mat-icon-button>
                                     <mat-icon svgIcon="attach_file"></mat-icon>
@@ -381,8 +381,8 @@
                                   <span class="file-name">{{file['FileName']}}</span>
                                 </div>
                               </div>
-                              <div class="detail-action"
-                                   [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''">
+                              <div [style]="ticket['Status'] === 'Completed' || ticket['Status'] === 'Canceled'? 'visibility: hidden': ''"
+                                   class="detail-action">
                                 <button (click)="$event.stopPropagation(); setTicketCanceled(ticket)"
                                         *ngIf="ticket['Status'] !== 'Canceled'"
                                         [style]="ticket['Status'] === 'Wait' || ticket['Status'] === 'New'? 'visibility: hidden': ''"
@@ -638,9 +638,9 @@
                                 style="display: flex; align-items: center; margin: 5px">Filtered Count: {{website['SettingSource']['filteredData'].length}}</span>
                               <button (click)="$event.stopPropagation();
                               settingMassChangeActivity(website['SettingSource']['filteredData'], true)"
-                                      style="margin: 10px;"
                                       color="primary"
-                                      mat-stroked-button>
+                                      mat-stroked-button
+                                      style="margin: 10px;">
                                 <mat-icon>flash_off</mat-icon>
                                 {{website['SettingSource']['filteredData'].length !==
                               website['SettingSource']['data'].length ?
@@ -648,8 +648,8 @@
                               </button>
                               <button (click)="$event.stopPropagation();
                               settingMassChangeActivity(website['SettingSource']['filteredData'], false)"
-                                      style="margin: 10px; color: #ff5722!important;"
-                                      mat-stroked-button>
+                                      mat-stroked-button
+                                      style="margin: 10px; color: #ff5722!important;">
                                 <mat-icon>flash_on</mat-icon>
                                 {{website['SettingSource']['filteredData'].length !==
                               website['SettingSource']['data'].length ?
@@ -960,69 +960,69 @@
                   </ng-container>
                   <!-- Terminal Column -->
                   <ng-container matColumnDef="Terminal">
-                    <th mat-header-cell *matHeaderCellDef> Terminal</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Terminal'] ? limit['Terminal'] : 'Any'}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Terminal</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Terminal'] ? limit['Terminal'] : 'Any'}} </td>
                   </ng-container>
                   <!-- Gate Column -->
                   <ng-container matColumnDef="Gate">
-                    <th mat-header-cell *matHeaderCellDef> Gate</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Gate'] ? limit['Gate'] : 'Any'}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Gate</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Gate'] ? limit['Gate'] : 'Any'}} </td>
                   </ng-container>
                   <!-- OperType Column -->
                   <ng-container matColumnDef="OperType">
-                    <th mat-header-cell *matHeaderCellDef> Operation Type</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['OperType'] ? limit['OperType'] : 'Any'}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Operation Type</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['OperType'] ? limit['OperType'] : 'Any'}} </td>
                   </ng-container>
                   <!-- PaymentSystem Column -->
                   <ng-container matColumnDef="PaymentSystem">
-                    <th mat-header-cell *matHeaderCellDef> Payment System</th>
-                    <td mat-cell
-                        *matCellDef="let limit"> {{limit['PaymentSystem'] ? limit['PaymentSystem'] : 'Any'}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Payment System</th>
+                    <td *matCellDef="let limit"
+                        mat-cell> {{limit['PaymentSystem'] ? limit['PaymentSystem'] : 'Any'}} </td>
                   </ng-container>
                   <!-- Channel Column -->
                   <ng-container matColumnDef="Channel">
-                    <th mat-header-cell *matHeaderCellDef> Channel</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Channel'] ? limit['Channel'] : 'Any'}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Channel</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Channel'] ? limit['Channel'] : 'Any'}} </td>
                   </ng-container>
                   <!-- Currency Column -->
                   <ng-container matColumnDef="Currency">
-                    <th mat-header-cell *matHeaderCellDef> Currency</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Currency'] ? limit['Currency'] : 'Any'}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Currency</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Currency'] ? limit['Currency'] : 'Any'}} </td>
                   </ng-container>
                   <!-- CardNumber Column -->
                   <ng-container matColumnDef="CardNumber">
-                    <th mat-header-cell *matHeaderCellDef> Card Number</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['CardNumber'] ? limit['CardNumber'] : 'Any'}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Card Number</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['CardNumber'] ? limit['CardNumber'] : 'Any'}} </td>
                   </ng-container>
                   <!-- Type Column -->
                   <ng-container matColumnDef="Type">
-                    <th mat-header-cell *matHeaderCellDef> Type</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Limit']['Type']}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Type</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Limit']['Type']}} </td>
                   </ng-container>
                   <!-- Days Column -->
                   <ng-container matColumnDef="Days">
-                    <th mat-header-cell *matHeaderCellDef> Days</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Limit']['Days']}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Days</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Limit']['Days']}} </td>
                   </ng-container>
                   <!-- InitDate Column -->
                   <ng-container matColumnDef="InitDate">
-                    <th mat-header-cell *matHeaderCellDef> Init Date</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Limit']['InitDate']}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Init Date</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Limit']['InitDate']}} </td>
                   </ng-container>
                   <!-- MinAmount Column -->
                   <ng-container matColumnDef="MinAmount">
-                    <th mat-header-cell *matHeaderCellDef> Min Amount</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Limit']['MinAmount']}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Min Amount</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Limit']['MinAmount']}} </td>
                   </ng-container>
                   <!-- MaxAmount Column -->
                   <ng-container matColumnDef="MaxAmount">
-                    <th mat-header-cell *matHeaderCellDef> Max Amount</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Limit']['MaxAmount']}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Max Amount</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Limit']['MaxAmount']}} </td>
                   </ng-container>
                   <!-- LimitAmount Column -->
                   <ng-container matColumnDef="LimitAmount">
-                    <th mat-header-cell *matHeaderCellDef> Limit Amount</th>
-                    <td mat-cell *matCellDef="let limit"> {{limit['Limit']['LimitAmount']}} </td>
+                    <th *matHeaderCellDef mat-header-cell> Limit Amount</th>
+                    <td *matCellDef="let limit" mat-cell> {{limit['Limit']['LimitAmount']}} </td>
                   </ng-container>
                   <!-- Action Column -->
                   <ng-container matColumnDef="Action">
@@ -1114,8 +1114,8 @@
                     <mat-label>Count</mat-label>
                     <input autocapitalize="off"
                            formControlName="Count"
-                           type="number"
-                           matInput>
+                           matInput
+                           type="number">
                     <mat-error *ngIf="TransactionsFilter.get('Count').hasError('required')">
                       Field is <strong>required</strong>
                     </mat-error>
@@ -1137,8 +1137,8 @@
                       {{TransactionsFilter.get('Website').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <button [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid"
-                          (click)="getTransactions(expandedMerchant)" mat-flat-button color="accent"
+                  <button (click)="getTransactions(expandedMerchant)"
+                          [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid" color="accent" mat-flat-button
                           style="margin: 0 5px">
                     <mat-icon style="padding-right: 5px">get_app</mat-icon>
                     Get
@@ -1150,8 +1150,8 @@
                     <mat-icon matPrefix>search</mat-icon>
                     <input #searchSetting
                            (keyup)="applyDataSourceFilter($event.target['value'], merchant['TransactionSource'])"
-                           autocapitalize="off"
                            [(ngModel)]="merchant['TransactionsSearchValue']"
+                           autocapitalize="off"
                            autocomplete="searchSetting"
                            matInput>
                     <button
