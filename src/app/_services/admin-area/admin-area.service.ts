@@ -354,7 +354,8 @@ export interface Limit {
   PeriodStart: string,
   PeriodEnd: string,
   CurrentAmount: any,
-  MaxAmount: any
+  MaxAmount: any,
+  MinAmount: any
 }
 
 export interface SMS {

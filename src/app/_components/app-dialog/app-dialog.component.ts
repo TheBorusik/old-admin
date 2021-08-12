@@ -440,6 +440,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Type: ['DayCount', Validators.required],
           Days: [null, Validators.required],
           MaxAmount: [null, Validators.required],
+          MinAmount: [null],
           Terminal: [null, Validators.required],
           OperType: [null],
           Gate: [null],

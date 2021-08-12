@@ -3333,6 +3333,17 @@
         {{Limit.get('Days').errors['invalid']}}
       </mat-error>
     </mat-form-field>
+
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Min Amount</mat-label>
+      <input autocapitalize="off"
+             autocomplete="MinAmount"
+             formControlName="MinAmount"
+             type="number"
+             matInput>
+    </mat-form-field>
+
     <mat-form-field appearance="standard" class="field"
                     color="accent">
       <mat-label>Max Amount</mat-label>
