@@ -3306,7 +3306,8 @@
 
     <mat-form-field appearance="standard" class="field" color="accent">
       <mat-label>Type</mat-label>
-      <mat-select formControlName="Type" (selectionChange)="Validator(Limit, 'Days', Limit.get('Type').value === 'DayCount', '')">
+      <mat-select formControlName="Type"
+                  (selectionChange)="Validator(Limit, 'Days', Limit.get('Type').value === 'DayCount', '')">
         <mat-option value="DayCount">Day Count</mat-option>
         <mat-option value="Monthly">Monthly</mat-option>
         <mat-option value="Daily">Daily</mat-option>
@@ -3352,11 +3353,21 @@
              formControlName="MaxAmount"
              type="number"
              matInput>
-      <mat-error *ngIf="Limit.get('MaxAmount').hasError('required')">
+    </mat-form-field>
+
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Limit Amount</mat-label>
+      <input autocapitalize="off"
+             autocomplete="LimitAmount"
+             formControlName="LimitAmount"
+             type="number"
+             matInput>
+      <mat-error *ngIf="Limit.get('LimitAmount').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="Limit.get('MaxAmount').hasError('invalid')">
-        {{Limit.get('MaxAmount').errors['invalid']}}
+      <mat-error *ngIf="Limit.get('LimitAmount').hasError('invalid')">
+        {{Limit.get('LimitAmount').errors['invalid']}}
       </mat-error>
     </mat-form-field>
 

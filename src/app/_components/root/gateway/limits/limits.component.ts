@@ -13,7 +13,7 @@ import {MatPaginator} from '@angular/material/paginator';
 export class LimitsComponent implements OnInit {
   INDICATORS: Indicator[] = [];
   dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
-  limitsColumns = ['Id', 'MercId', 'InitDate', 'Terminal', 'Type', 'Days', 'MinAmount','MaxAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
+  limitsColumns = ['Id', 'MercId', 'InitDate', 'Terminal', 'Type', 'Days', 'MinAmount', 'MaxAmount', 'LimitAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;
@@ -56,8 +56,9 @@ export class LimitsComponent implements OnInit {
         indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString();
         indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString();
         indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount);
-        indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount );
-        indicator.Limit.MinAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount );
+        indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount);
+        indicator.Limit.MinAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount);
+        indicator.Limit.LimitAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.LimitAmount);
       });
       this.INDICATORS = result;
       this.dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
@@ -127,12 +128,14 @@ export class LimitsComponent implements OnInit {
                     InitDate: dialog.componentInstance.Limit.get('InitDate').value.toJSON(),
                     MaxAmount: dialog.componentInstance.Limit.get('MaxAmount').value,
                     MinAmount: dialog.componentInstance.Limit.get('MinAmount').value,
+                    LimitAmount: dialog.componentInstance.Limit.get('LimitAmount').value,
                   } as Limit;
                   this.admin.createLimit(Indicator, Limit)
                     .then(result => {
                       result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString();
                       result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount);
                       result.Limit.MinAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MinAmount);
+                      result.Limit.LimitAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.LimitAmount);
                       this.INDICATORS.push(result);
                       this.dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
                       this.dataSource.paginator = this.paginator;

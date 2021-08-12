@@ -1009,7 +1009,7 @@
                     <th mat-header-cell *matHeaderCellDef> Init Date</th>
                     <td mat-cell *matCellDef="let limit"> {{limit['Limit']['InitDate']}} </td>
                   </ng-container>
-                  <!-- MaxAmount Column -->
+                  <!-- MinAmount Column -->
                   <ng-container matColumnDef="MinAmount">
                     <th mat-header-cell *matHeaderCellDef> Min Amount</th>
                     <td mat-cell *matCellDef="let limit"> {{limit['Limit']['MinAmount']}} </td>
@@ -1018,6 +1018,11 @@
                   <ng-container matColumnDef="MaxAmount">
                     <th mat-header-cell *matHeaderCellDef> Max Amount</th>
                     <td mat-cell *matCellDef="let limit"> {{limit['Limit']['MaxAmount']}} </td>
+                  </ng-container>
+                  <!-- LimitAmount Column -->
+                  <ng-container matColumnDef="LimitAmount">
+                    <th mat-header-cell *matHeaderCellDef> Limit Amount</th>
+                    <td mat-cell *matCellDef="let limit"> {{limit['Limit']['LimitAmount']}} </td>
                   </ng-container>
                   <!-- Action Column -->
                   <ng-container matColumnDef="Action">

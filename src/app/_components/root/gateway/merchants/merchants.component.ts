@@ -55,7 +55,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
-  limitsColumns = ['Id',  'InitDate', 'Terminal', 'Type', 'Days','MinAmount', 'MaxAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
+  limitsColumns = ['Id', 'InitDate', 'Terminal', 'Type', 'Days', 'MinAmount', 'MaxAmount', 'LimitAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
   dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
   expandedMerchant: Merchant | null;
 
@@ -238,9 +238,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
                       indicator.Limit.InitDate = new Date(indicator.Limit.InitDate).toLocaleString();
                       indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString();
                       indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString();
-                      indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount );
+                      indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount);
                       indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount);
                       indicator.Limit.MinAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount);
+                      indicator.Limit.LimitAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.LimitAmount);
                       merchantLimits.push(indicator);
                     }
                   });
@@ -580,7 +581,11 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     });
     dialogRef.afterClosed().subscribe(settings => {
       if (settings) {
-        settings = settings.map(x => ({...x, Updated: new Date(x.Updated).toLocaleString(), RateSource: new MatTableDataSource<Rate>([])}));
+        settings = settings.map(x => ({
+          ...x,
+          Updated: new Date(x.Updated).toLocaleString(),
+          RateSource: new MatTableDataSource<Rate>([])
+        }));
         const oldSettings = website.SettingSource.data ? website.SettingSource.data : [];
         website.SettingSource = new MatTableDataSource<AuthSetting>([...oldSettings, ...settings]);
       }
@@ -718,13 +723,15 @@ export class MerchantsComponent implements OnInit, OnDestroy {
               Days: dialog.componentInstance.Limit.get('Type').value === 'DayCount' ? dialog.componentInstance.Limit.get('Days').value : null,
               InitDate: dialog.componentInstance.Limit.get('InitDate').value.toJSON(),
               MinAmount: dialog.componentInstance.Limit.get('MinAmount').value,
-              MaxAmount: dialog.componentInstance.Limit.get('MaxAmount').value ,
+              MaxAmount: dialog.componentInstance.Limit.get('MaxAmount').value,
+              LimitAmount: dialog.componentInstance.Limit.get('LimitAmount').value,
             } as Limit;
             this.admin.createLimit(Indicator, Limit)
               .then(result => {
                 result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString();
                 result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount);
                 result.Limit.MinAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MinAmount);
+                result.Limit.LimitAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.LimitAmount);
                 const oldLimits = merchant.LimitsSource.data;
                 merchant.LimitsSource = new MatTableDataSource<Indicator>([...oldLimits, ...[result]]);
               })
@@ -1596,7 +1603,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthSetting, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any> Object).values(data);
+        const columns = (<any>Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];

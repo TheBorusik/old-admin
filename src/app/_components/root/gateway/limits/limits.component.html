@@ -114,6 +114,11 @@
       <th mat-header-cell *matHeaderCellDef> Max Amount</th>
       <td mat-cell *matCellDef="let limit"> {{limit['Limit']['MaxAmount']}} </td>
     </ng-container>
+    <!-- LimitAmount Column -->
+    <ng-container matColumnDef="LimitAmount">
+      <th mat-header-cell *matHeaderCellDef> Limit Amount</th>
+      <td mat-cell *matCellDef="let limit"> {{limit['Limit']['LimitAmount']}} </td>
+    </ng-container>
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
