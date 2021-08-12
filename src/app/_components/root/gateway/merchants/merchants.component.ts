@@ -55,7 +55,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
-  limitsColumns = ['Id',  'InitDate', 'Terminal', 'Type', 'Days', 'MaxAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
+  limitsColumns = ['Id',  'InitDate', 'Terminal', 'Type', 'Days','MinAmount', 'MaxAmount', 'Currency', 'Gate', 'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
   dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
   expandedMerchant: Merchant | null;
 
@@ -238,8 +238,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
                       indicator.Limit.InitDate = new Date(indicator.Limit.InitDate).toLocaleString();
                       indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString();
                       indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString();
-                      indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount / 100);
-                      indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount / 100);
+                      indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount );
+                      indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount);
+                      indicator.Limit.MinAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount);
                       merchantLimits.push(indicator);
                     }
                   });
@@ -716,12 +717,14 @@ export class MerchantsComponent implements OnInit, OnDestroy {
               Type: dialog.componentInstance.Limit.get('Type').value,
               Days: dialog.componentInstance.Limit.get('Type').value === 'DayCount' ? dialog.componentInstance.Limit.get('Days').value : null,
               InitDate: dialog.componentInstance.Limit.get('InitDate').value.toJSON(),
-              MaxAmount: dialog.componentInstance.Limit.get('MaxAmount').value * 100,
+              MinAmount: dialog.componentInstance.Limit.get('MinAmount').value,
+              MaxAmount: dialog.componentInstance.Limit.get('MaxAmount').value ,
             } as Limit;
             this.admin.createLimit(Indicator, Limit)
               .then(result => {
                 result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString();
-                result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount / 100);
+                result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount);
+                result.Limit.MinAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MinAmount);
                 const oldLimits = merchant.LimitsSource.data;
                 merchant.LimitsSource = new MatTableDataSource<Indicator>([...oldLimits, ...[result]]);
               })

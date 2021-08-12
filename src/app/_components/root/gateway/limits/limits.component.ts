@@ -55,9 +55,9 @@ export class LimitsComponent implements OnInit {
         indicator.Limit.InitDate = new Date(indicator.Limit.InitDate).toLocaleString();
         indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString();
         indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString();
-        indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount / 100);
-        indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount / 100);
-        indicator.Limit.MinAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount / 100);
+        indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount);
+        indicator.Limit.MaxAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount );
+        indicator.Limit.MinAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount );
       });
       this.INDICATORS = result;
       this.dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
@@ -125,14 +125,14 @@ export class LimitsComponent implements OnInit {
                     Type: dialog.componentInstance.Limit.get('Type').value,
                     Days: dialog.componentInstance.Limit.get('Type').value === 'DayCount' ? dialog.componentInstance.Limit.get('Days').value : null,
                     InitDate: dialog.componentInstance.Limit.get('InitDate').value.toJSON(),
-                    MaxAmount: dialog.componentInstance.Limit.get('MaxAmount').value * 100,
-                    MinAmount: dialog.componentInstance.Limit.get('MinAmount').value * 100,
+                    MaxAmount: dialog.componentInstance.Limit.get('MaxAmount').value,
+                    MinAmount: dialog.componentInstance.Limit.get('MinAmount').value,
                   } as Limit;
                   this.admin.createLimit(Indicator, Limit)
                     .then(result => {
                       result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString();
-                      result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount / 100);
-                      result.Limit.MinAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MinAmount / 100);
+                      result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount);
+                      result.Limit.MinAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MinAmount);
                       this.INDICATORS.push(result);
                       this.dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
                       this.dataSource.paginator = this.paginator;
