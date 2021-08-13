@@ -1,7 +1,6 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, CommonFee} from '../../../../_services/admin-area/admin-area.service';
-import {ReferencesService} from '../../../../_services/references/references.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 
@@ -33,7 +32,9 @@ export class FeesComponent implements OnInit {
       this.pageSize = this.paginator.pageSize;
       this.dataSource.paginator = this.paginator;
       this.app.setStorage('LimitPageSize', this.paginator.pageSize);
-      if (this.paginator.pageIndex > 0) this.paginatorPageIndex = this.paginator.pageIndex;
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
     }
   }
 
@@ -74,7 +75,7 @@ export class FeesComponent implements OnInit {
 
   setPageSize() {
     this.pageSize = this.paginator.pageSize;
-    this.app.setStorage('LimitPageSize', this.paginator.pageSize);
+    this.app.setStorage('FeesPageSize', this.paginator.pageSize);
   }
 
   applyFilter(event: Event) {

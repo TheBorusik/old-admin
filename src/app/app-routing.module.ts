@@ -40,7 +40,7 @@ import {UsersComponent} from './_components/root/system/users/users.component';
 import {LimitsComponent} from './_components/root/gateway/limits/limits.component';
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
-import {FeesComponent} from "./_components/root/gateway/fees/fees.component";
+import {FeesComponent} from './_components/root/gateway/fees/fees.component';
 // endregion
 
 const routes: Routes = [

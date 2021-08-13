@@ -87,7 +87,7 @@ import {LimitsComponent} from './_components/root/gateway/limits/limits.componen
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 import {CallbackPipe} from './pipes/CallBack';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
-import { FeesComponent } from './_components/root/gateway/fees/fees.component';
+import {FeesComponent} from './_components/root/gateway/fees/fees.component';
 
 @NgModule({
   declarations: [

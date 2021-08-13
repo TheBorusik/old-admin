@@ -502,7 +502,6 @@ export class AdminAreaService {
 
   // endregion
 
-
   // region Limits
 
   createLimit(Operation: Indicator, Limit: Limit): Promise<Indicator> {
@@ -726,7 +725,7 @@ export class AdminAreaService {
       .catch(error => reject(error))
   );
 
-// Обновить существующую настройку
+  // Обновить существующую настройку
   updateSetting(UserSetting): Promise<AuthSetting> {
     const UpdateSetting = new Request();
     UpdateSetting.CorrelationId = 'UpdateSetting_' + ((Math.random() * (999)).toString());
@@ -766,7 +765,7 @@ export class AdminAreaService {
     // });
   }
 
-// Установить признак блокировки настройки
+  // Установить признак блокировки настройки
   settingChangeActivity(SettingId: number): Promise<AuthSetting> {
     const ChangeActivitySetting = new Request();
     ChangeActivitySetting.CorrelationId = 'ChangeActivitySetting_' + ((Math.random() * (999)).toString());
@@ -792,7 +791,7 @@ export class AdminAreaService {
     });
   }
 
-// endregion
+  // endregion
 
   // region Rates
 
@@ -805,6 +804,7 @@ export class AdminAreaService {
     });
   }
 
+  // Получить список общих комиссий
   getCommonFees(): Promise<CommonFee[]> {
     return new Promise<CommonFee[]>((resolve, reject) => {
       this.ws.Command(Command.FeeCommonGetAll, {})
@@ -813,6 +813,7 @@ export class AdminAreaService {
     });
   }
 
+  // Создать новую общую комиссию
   addCommonFee(data: any): Promise<CommonFee> {
     return new Promise<CommonFee>((resolve, reject) => {
       this.ws.Command(Command.FeeCommonAdd, {...data})
@@ -821,7 +822,7 @@ export class AdminAreaService {
     });
   }
 
-  // Получить список всех комиссий
+  // Получить список индивидуальных комиссий
   getAllRates(UserSettingId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
       this.ws.Command(Command.UserRatesGetBySetting, {UserSettingId})
@@ -840,15 +841,6 @@ export class AdminAreaService {
   }
 
   // Создать новую комиссию
-  createRate(rate): Promise<Rate> {
-    return new Promise<Rate>((resolve, reject) => {
-      this.ws.Command(Command.RatesAdd, rate)
-        .then(result => resolve(result.Rate))
-        .catch(error => reject(error));
-    });
-  }
-
-  // Создать новую общую комиссию
   createFeeRate(Rate): Promise<Rate> {
     return new Promise<Rate>((resolve, reject) => {
       this.ws.Command(Command.FeeSettingRateAdd, Rate)
@@ -856,6 +848,14 @@ export class AdminAreaService {
         .catch(error => reject(error));
     });
   }
+  // Создать новую комиссию
+  // createRate(rate): Promise<Rate> {
+  //   return new Promise<Rate>((resolve, reject) => {
+  //     this.ws.Command(Command.RatesAdd, rate)
+  //       .then(result => resolve(result.Rate))
+  //       .catch(error => reject(error));
+  //   });
+  // }
 
   // Удалить комиссию
   deleteRate(RateId): Promise<string> {

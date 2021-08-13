@@ -123,6 +123,7 @@
         <mat-icon>production_quantity_limits</mat-icon>
         <span *ngIf="!app.collapsedMenu">Limits</span>
       </button>
+      // TODO: add permission check
       <button (click)="navigation('/home/gateway/fees', 'gateway', 'fees')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(528)"
               [class.active]="app.MenuActiveItem === 'fees'" color="accent"

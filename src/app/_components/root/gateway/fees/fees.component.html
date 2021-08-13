@@ -125,7 +125,7 @@
       </td>
     </ng-container>
     <tr *matHeaderRowDef="feeColumns" mat-header-row></tr>
-    <tr *matRowDef="let fee; columns: feeColumns;" mat-row [style]="expiredFee(fee) ? 'opacity: 0.5':'opacity: 1'"></tr>
+    <tr *matRowDef="let fee; columns: feeColumns;" [style]="expiredFee(fee) ? 'opacity: 0.5':'opacity: 1'" mat-row></tr>
   </table>
   <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
