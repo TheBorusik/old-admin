@@ -120,6 +120,10 @@ export enum Command {
 
   FeeSettingRatesGet = 'AdminArea.Fee.GetSettingRates',
   FeeSettingRateAdd = 'AdminArea.Fee.AddSettingRate',
+
+  FeeCommonGetAll = 'AdminArea.Fee.Common.GetAll',
+  FeeCommonAdd = 'AdminArea.Fee.Common.Add',
+
   // endregion
 
   // region FileAccessServer

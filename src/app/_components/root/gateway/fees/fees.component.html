@@ -1,0 +1,133 @@
+<div class="route-component">
+  <h1 class="component-title">Payment Gateway - Common Fees</h1>
+  <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'CommonFees')"
+            [disabled]="dataSource.data.length <= 0 || message === 'Getting Common Fees...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="../../../../../assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getFees()" [disabled]="message === 'Getting Common Fees...'"
+            mat-button
+            matTooltip="Get Common Fees"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addFee()" [disabled]="message === 'Getting Common Fees...'"
+            mat-button
+            matTooltip="Add New Common Fee"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+  </div>
+  <table [dataSource]="dataSource" mat-table matSort>
+    <!-- Id Column -->
+    <ng-container matColumnDef="Id">
+      <th *matHeaderCellDef mat-header-cell> ID</th>
+      <td *matCellDef="let fee" mat-cell>
+        <div style="display: flex; margin-left: 10px; user-select: text">
+          <mat-icon style="margin-right: 10px">
+            trending_up
+          </mat-icon>
+          {{fee['Id']}}0
+        </div>
+      </td>
+    </ng-container>
+
+    <!-- Name Column -->
+    <ng-container matColumnDef="Name">
+      <th *matHeaderCellDef mat-header-cell> Name</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Name']}} </td>
+    </ng-container>
+    <!-- Formula Column -->
+    <ng-container matColumnDef="Formula">
+      <th *matHeaderCellDef mat-header-cell> Formula</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Formula'] }} </td>
+    </ng-container>
+    <!-- BeginDate Column -->
+    <ng-container matColumnDef="BeginDate">
+      <th *matHeaderCellDef mat-header-cell> Begin Date</th>
+      <td *matCellDef="let fee" mat-cell> {{ formatDate(fee['BeginDate'])  }} </td>
+    </ng-container>
+    <!-- EndDate Column -->
+    <ng-container matColumnDef="EndDate">
+      <th *matHeaderCellDef mat-header-cell> End Date</th>
+      <td *matCellDef="let fee"
+          mat-cell> {{formatDate(fee['EndDate'])}} </td>
+    </ng-container>
+    <!-- MercId Column -->
+    <ng-container matColumnDef="MercId">
+      <th *matHeaderCellDef mat-header-cell> Merchant ID</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['MercId']}} </td>
+    </ng-container>
+    <!-- Operation Column -->
+    <ng-container matColumnDef="Operation">
+      <th *matHeaderCellDef mat-header-cell> Operation</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Operation'] ? fee['Channel'] : 'Any'}} </td>
+    </ng-container>
+    <!-- PaymentSystem Column -->
+    <ng-container matColumnDef="PaymentSystem">
+      <th *matHeaderCellDef mat-header-cell> PaymentSystem</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['PaymentSystem'] ? fee['PaymentSystem'] : 'Any'}} </td>
+    </ng-container>
+    <!-- Gate Column -->
+    <ng-container matColumnDef="Gate">
+      <th *matHeaderCellDef mat-header-cell> Gate</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Gate'] ? fee['Gate'] : 'Any'}} </td>
+    </ng-container>
+    <!-- Channel Column -->
+    <ng-container matColumnDef="Channel">
+      <th *matHeaderCellDef mat-header-cell> Channel</th>
+      <td *matCellDef="let fee" mat-cell> {{ fee['Channel'] ? fee['Channel'] : 'Any'}} </td>
+    </ng-container>
+    <!-- Currency Column -->
+    <ng-container matColumnDef="Currency">
+      <th *matHeaderCellDef mat-header-cell> Currency</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Currency'] ? fee['Currency'] : 'Any'}} </td>
+    </ng-container>
+
+    <!-- Action Column -->
+    <ng-container matColumnDef="Action">
+      <th *matHeaderCellDef mat-header-cell></th>
+      <td *matCellDef="let fee" mat-cell>
+        <button (click)="$event.stopPropagation(); deleteFee(fee)"
+                color="warn"
+                mat-icon-button
+                matTooltip="Delete Common Fee"
+                matTooltipClass="full-content-tooltip warn-tooltip"
+                matTooltipPosition="before">
+          <mat-icon>delete_forever</mat-icon>
+        </button>
+        <!--        <section style="margin: 10px;">-->
+        <!--          <mat-slide-toggle (click)="$event.stopPropagation();"-->
+        <!--                            (toggleChange)="limitChangeActivity(limit)"-->
+        <!--                            [(ngModel)]="limit['Enabled']"-->
+        <!--                            [matTooltip]="limit['Enabled']? 'Enabled' : 'Disabled'"-->
+        <!--                            color="accent"-->
+        <!--                            matTooltipClass="full-content-tooltip primary-tooltip">-->
+        <!--          </mat-slide-toggle>-->
+        <!--        </section>-->
+      </td>
+    </ng-container>
+    <tr *matHeaderRowDef="feeColumns" mat-header-row></tr>
+    <tr *matRowDef="let fee; columns: feeColumns;" mat-row [style]="expiredFee(fee) ? 'opacity: 0.5':'opacity: 1'"></tr>
+  </table>
+  <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+</div>

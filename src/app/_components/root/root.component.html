@@ -123,6 +123,14 @@
         <mat-icon>production_quantity_limits</mat-icon>
         <span *ngIf="!app.collapsedMenu">Limits</span>
       </button>
+      <button (click)="navigation('/home/gateway/fees', 'gateway', 'fees')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(528)"
+              [class.active]="app.MenuActiveItem === 'fees'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'fees'" class="marker"></span>
+        <mat-icon>trending_up</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Fees</span>
+      </button>
       <button (click)="navigation('/home/gateway/chargebacks', 'gateway', 'chargebacks')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(498)"
               [class.active]="app.MenuActiveItem === 'chargebacks'" color="accent"

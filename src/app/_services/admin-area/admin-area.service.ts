@@ -144,6 +144,30 @@ export interface GateAccess {
   Updated: string;
 }
 
+export interface CommonFee {
+  Id: number;
+  Formula: number;
+  BeginDate: string;
+  EndDate: string;
+  MercId?: number,
+  Operation: string,
+  PaymentSystem: string,
+  Gate: string,
+  Channel: string,
+  Currency: string,
+  TimeOfAction?
+
+
+  // Name: string;
+  // Rate: string;
+  // Min: string;
+  // Max: string;
+  // RightOperator: string;
+  // LeftOperator: string;
+  // BeginAmount: string;
+  // EndAmount: string;
+}
+
 export interface Rate {
   // ParentId: number;
   // RateId: number;
@@ -478,6 +502,7 @@ export class AdminAreaService {
 
   // endregion
 
+
   // region Limits
 
   createLimit(Operation: Indicator, Limit: Limit): Promise<Indicator> {
@@ -775,6 +800,22 @@ export class AdminAreaService {
   getFeeRates(SettingId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
       this.ws.Command(Command.FeeSettingRatesGet, {SettingId})
+        .then(result => resolve(result.Fees))
+        .catch(error => reject(error));
+    });
+  }
+
+  getCommonFees(): Promise<CommonFee[]> {
+    return new Promise<CommonFee[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeCommonGetAll, {})
+        .then(result => resolve(result.Fees))
+        .catch(error => reject(error));
+    });
+  }
+
+  addCommonFee(data: any): Promise<CommonFee> {
+    return new Promise<CommonFee>((resolve, reject) => {
+      this.ws.Command(Command.FeeCommonAdd, {...data})
         .then(result => resolve(result.Fees))
         .catch(error => reject(error));
     });
