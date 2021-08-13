@@ -31,7 +31,7 @@ export class FeesComponent implements OnInit {
     if (this.paginator) {
       this.pageSize = this.paginator.pageSize;
       this.dataSource.paginator = this.paginator;
-      this.app.setStorage('LimitPageSize', this.paginator.pageSize);
+      this.app.setStorage('FeesPageSize', this.paginator.pageSize);
       if (this.paginator.pageIndex > 0) {
         this.paginatorPageIndex = this.paginator.pageIndex;
       }
