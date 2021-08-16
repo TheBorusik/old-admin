@@ -38,6 +38,14 @@ export class AppComponent {
       `attach_file`,
       this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/Attach.svg')
     );
+    this.matIconRegistry.addSvgIcon(
+      `greater`,
+      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/greater.svg')
+    );
+    this.matIconRegistry.addSvgIcon(
+      `greater_and_equal`,
+      this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/greater_and_equal.svg')
+    );
   }
 
 }

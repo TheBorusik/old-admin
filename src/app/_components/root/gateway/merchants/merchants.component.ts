@@ -1048,7 +1048,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   formatRange(leftAmount?: string, leftOperator?: string, rightOperator?: string, rightAmount?: string) {
-    return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? "Any" : `${leftAmount} ${leftOperator} X ${rightOperator} ${rightAmount}`;
+    return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? 'Any' : `${leftAmount} ${leftOperator} X ${rightOperator} ${rightAmount}`;
   }
 
   activeRate(fee: Rate): boolean {
@@ -1617,7 +1617,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthSetting, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any>Object).values(data);
+        const columns = (<any> Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];

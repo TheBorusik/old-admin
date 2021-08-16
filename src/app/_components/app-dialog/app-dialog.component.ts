@@ -460,7 +460,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-
   ngAfterViewInit(): void {
     switch (this.type) {
       case 'CodeMirror': {

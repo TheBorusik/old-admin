@@ -66,8 +66,10 @@
     app.Permissions.includes(497) ||
     app.Permissions.includes(498) ||
     app.Permissions.includes(499) ||
-    app.Permissions.includes(534)||
-    app.Permissions.includes(559)" [class.active]="app.MenuActive === 'gateway'"
+    app.Permissions.includes(528) ||
+    app.Permissions.includes(534) ||
+    app.Permissions.includes(559) ||
+    app.Permissions.includes(565)" [class.active]="app.MenuActive === 'gateway'"
             color="accent"
             mat-flat-button>
       <mat-icon>perm_data_setting</mat-icon>
@@ -123,9 +125,8 @@
         <mat-icon>production_quantity_limits</mat-icon>
         <span *ngIf="!app.collapsedMenu">Limits</span>
       </button>
-<!--      // TODO: add permission check-->
       <button (click)="navigation('/home/gateway/fees', 'gateway', 'fees')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(528)"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(565)"
               [class.active]="app.MenuActiveItem === 'fees'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'fees'" class="marker"></span>
