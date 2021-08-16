@@ -1904,46 +1904,30 @@
       </mat-error>
     </mat-form-field>
     <div style="display: flex; flex-wrap: wrap;">
-      <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
-        <mat-label>Left Amount</mat-label>
+      <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;text-align: center">
         <input autocapitalize="off"
                formControlName="LeftAmount"
                matInput
                readonly
                type="number">
-        <mat-error *ngIf="data.get('LeftAmount').hasError('required')">
-          Field is <strong>required</strong>
-        </mat-error>
-        <mat-error *ngIf="data.get('LeftAmount').hasError('invalid')">
-          {{data.get('LeftAmount').errors['invalid']}}
-        </mat-error>
       </mat-form-field>
-      <mat-form-field appearance="standard" style="width: 40px; text-align: center;">
-        <input autocapitalize="off"
-               formControlName="LeftOperator"
-               matInput
-               readonly>
-        <mat-error *ngIf="data.get('LeftOperator').hasError('required')">
-          Field is <strong>required</strong>
-        </mat-error>
-        <mat-error *ngIf="data.get('LeftOperator').hasError('invalid')">
-          {{data.get('LeftOperator').errors['invalid']}}
-        </mat-error>
-      </mat-form-field>
+      <div style="width: 40px; text-align: center;margin-top: 33px;">
+        <mat-icon *ngIf="data.get('LeftOperator').value=='<'" svgIcon="greater-arrow"></mat-icon>
+        <mat-icon *ngIf="data.get('LeftOperator').value=='<='" svgIcon="greater-and-equal-arrow"></mat-icon>
+        <input matInput formControlName="LeftOperator" style="display: none">
+      </div>
       <div style="display: flex; height: 60px; align-items: flex-end;">
         <mat-icon>clear</mat-icon>
       </div>
-      <mat-form-field appearance="standard" style="width: 40px; text-align: center;">
-        <mat-select formControlName="RightOperator">
-          <mat-option value="<="><=</mat-option>
-          <mat-option value="<"><</mat-option>
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field (click)="validation('RateAmount', i)" appearance="standard" class="field" color="accent"
-                      style="max-width: 100px;">
-        <mat-label>Right Amount</mat-label>
-        <input (keyup)="validation('RateAmount', i)"
-               (paste)="validation('RateAmount', i)"
+      <div style="width: 40px; text-align: center;margin-top: 33px;"
+           (click)="data.get('RightAmount').value && data.get('RightOperator').setValue(data.get('RightOperator').value=='<'?'<=':'<')">
+        <mat-icon *ngIf="data.get('RightOperator').value=='<'" svgIcon="greater-arrow"></mat-icon>
+        <mat-icon *ngIf="data.get('RightOperator').value=='<='" svgIcon="greater-and-equal-arrow"></mat-icon>
+        <input matInput formControlName="RightOperator" style="display: none">
+      </div>
+      <mat-form-field appearance="standard" class="field" color="accent"
+                      style="max-width: 100px;text-align: center">
+        <input placeholder="&#8734;"
                autocapitalize="off"
                formControlName="RightAmount"
                matInput

@@ -728,11 +728,7 @@
                                   <ng-container matColumnDef="Amount">
                                     <th *matHeaderCellDef mat-header-cell>Amount</th>
                                     <td *matCellDef="let rate" mat-cell>
-                                      {{rate['BeginAmount'] ? rate['BeginAmount'] : ''}}
-                                      {{rate['LeftOperator'] ? rate['LeftOperator'] : '•'}}
-                                      {{'✕'}}
-                                      {{rate['RightOperator'] ? rate['RightOperator'] : '•'}}
-                                      {{rate['EndAmount'] ? rate['EndAmount'] : ''}}
+                                      {{formatRange(rate['LeftAmount'], rate['LeftOperator'], rate['RightOperator'], rate['RightAmount'])}}
                                     </td>
                                   </ng-container>
 
@@ -770,7 +766,7 @@
                                   matTooltip="{{rate['Formula']}}"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
                                   -->
-                                  <tr *matRowDef="let rate; columns: rateColumns;" mat-row></tr>
+                                  <tr *matRowDef="let rate; columns: rateColumns;" [style]="activeRate(rate) ? 'opacity: 0.5':'opacity: 1'" mat-row></tr>
                                 </table>
                                 <h3
                                   *ngIf="setting === expandedMerchant.expandedSetting && setting['RateSource'].data.length <= 0">
