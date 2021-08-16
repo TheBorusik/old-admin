@@ -1,26 +1,5 @@
-// noinspection ES6UnusedImports
-
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {Component,  Input, OnInit} from '@angular/core';
 import {AbstractControl, FormArray, FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {MatIconRegistry} from "@angular/material/icon";
-import {DomSanitizer} from "@angular/platform-browser";
-
-export const greater = `
-<svg xmlns="http://www.w3.org/2000/svg"  aria-hidden="true" role="img" width="24" height="24" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24">
-  <g transform="rotate(180 12 12) translate(0 24) scale(1 -1)">
-    <path d="M6.5 17.5l8.25-5.5L6.5 6.5l1-1.5L18 12L7.5 19z" fill-rule="evenodd" fill="currentColor"/>
-  </g>
-</svg>
-`;
-
-export const greaterAndEqual = `
-<svg xmlns="http://www.w3.org/2000/svg"  aria-hidden="true" role="img" width="24" height="24" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24">
-  <g transform="rotate(180 12 12) translate(0 24) scale(1 -1)">
-    <path d="M6.5 15.5l8.25-5.5L6.5 4.5l1-1.5L18 10L7.5 17z" fill-rule="evenodd" fill="currentColor"/>
-    <path d="M18 20.998H6v-2h12z" fill="currentColor"/>
-  </g>
-</svg>
-`;
 
 
 @Component({
@@ -31,9 +10,7 @@ export const greaterAndEqual = `
 export class RateDataComponent implements OnInit {
   @Input() formData: FormGroup;
 
-  constructor(private formBuilder: FormBuilder, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer) {
-    iconRegistry.addSvgIconLiteral('greater-arrow', sanitizer.bypassSecurityTrustHtml(greater));
-    iconRegistry.addSvgIconLiteral('greater-and-equal-arrow', sanitizer.bypassSecurityTrustHtml(greaterAndEqual));
+  constructor(private formBuilder: FormBuilder) {
   }
 
   ngOnInit(): void {

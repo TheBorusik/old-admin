@@ -59,11 +59,10 @@
         </mat-form-field>
 
         <!-- LeftOperator Column -->
-        <div style="width: 40px; text-align: center;margin-top: 33px;">
-          <mat-icon *ngIf="data.get('LeftOperator').value=='<'" svgIcon="greater-arrow"></mat-icon>
-          <mat-icon *ngIf="data.get('LeftOperator').value=='<='" svgIcon="greater-and-equal-arrow"></mat-icon>
-          <input matInput formControlName="LeftOperator" style="display: none">
-        </div>
+        <button disabled mat-icon-button style="width: 40px; text-align: center; margin-top: 26px;">
+          <mat-icon [svgIcon]="data.get('LeftOperator').value === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
+        </button>
+
 
         <!-- X Column -->
         <div style="display: flex; height: 60px; align-items: flex-end;">
@@ -71,12 +70,12 @@
         </div>
 
         <!--RightOperator Column -->
-        <div style="width: 40px; text-align: center;margin-top: 33px;"
-             (click)="data.get('RightAmount').value && data.get('RightOperator').setValue(data.get('RightOperator').value=='<'?'<=':'<')">
-          <mat-icon *ngIf="data.get('RightOperator').value=='<'" svgIcon="greater-arrow"></mat-icon>
-          <mat-icon *ngIf="data.get('RightOperator').value=='<='" svgIcon="greater-and-equal-arrow"></mat-icon>
-          <input matInput formControlName="RightOperator" style="display: none">
-        </div>
+        <button (click)="data.get('RightOperator').setValue(data.get('RightOperator').value === '<' ? '<=' : '<')" [disabled]="!data.get('RightAmount').value"
+                mat-icon-button
+                style="width: 40px; text-align: center; margin-top: 26px;">
+          <mat-icon [svgIcon]="data.get('RightOperator').value === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
+        </button>
+
 
         <!--RightAmount Column -->
         <mat-form-field appearance="standard" class="field" color="accent"

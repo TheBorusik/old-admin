@@ -44,7 +44,7 @@
           <mat-icon style="margin-right: 10px">
             trending_up
           </mat-icon>
-          {{fee['Id']}}0
+          {{fee['Id']}}
         </div>
       </td>
     </ng-container>
@@ -54,11 +54,29 @@
       <th *matHeaderCellDef mat-header-cell> Name</th>
       <td *matCellDef="let fee" mat-cell> {{fee['Name']}} </td>
     </ng-container>
-    <!-- Formula Column -->
-    <ng-container matColumnDef="Formula">
-      <th *matHeaderCellDef mat-header-cell> Formula</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['Formula'] }} </td>
+    <!-- Rate Column -->
+    <ng-container matColumnDef="Rate">
+      <th *matHeaderCellDef mat-header-cell> Rate</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Rate'] }} </td>
     </ng-container>
+    <!-- Min Column -->
+    <ng-container matColumnDef="Min">
+      <th *matHeaderCellDef mat-header-cell> Min</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Min'] }} </td>
+    </ng-container>
+    <!-- Max Column -->
+    <ng-container matColumnDef="Max">
+      <th *matHeaderCellDef mat-header-cell> Max</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Max'] }} </td>
+    </ng-container>
+    <!-- Range Column -->
+    <ng-container matColumnDef="Range">
+      <th *matHeaderCellDef mat-header-cell>Range</th>
+      <td *matCellDef="let rate" mat-cell>
+        {{formatRange(rate['LeftAmount'], rate['LeftOperator'], rate['RightOperator'], rate['RightAmount'])}}
+      </td>
+    </ng-container>
+
     <!-- BeginDate Column -->
     <ng-container matColumnDef="BeginDate">
       <th *matHeaderCellDef mat-header-cell> Begin Date</th>
@@ -105,6 +123,12 @@
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let fee" mat-cell>
+        <button (click)="$event.stopPropagation(); updateFee(fee)" color="primary"
+                mat-icon-button
+                matTooltip="Edit"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>border_color</mat-icon>
+        </button>
         <button (click)="$event.stopPropagation(); deleteFee(fee)"
                 color="warn"
                 mat-icon-button
@@ -113,15 +137,6 @@
                 matTooltipPosition="before">
           <mat-icon>delete_forever</mat-icon>
         </button>
-        <!--        <section style="margin: 10px;">-->
-        <!--          <mat-slide-toggle (click)="$event.stopPropagation();"-->
-        <!--                            (toggleChange)="limitChangeActivity(limit)"-->
-        <!--                            [(ngModel)]="limit['Enabled']"-->
-        <!--                            [matTooltip]="limit['Enabled']? 'Enabled' : 'Disabled'"-->
-        <!--                            color="accent"-->
-        <!--                            matTooltipClass="full-content-tooltip primary-tooltip">-->
-        <!--          </mat-slide-toggle>-->
-        <!--        </section>-->
       </td>
     </ng-container>
     <tr *matHeaderRowDef="feeColumns" mat-header-row></tr>

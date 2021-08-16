@@ -146,6 +146,7 @@ export interface GateAccess {
 
 export interface CommonFee {
   Id: number;
+  Name: string;
   Formula: number;
   BeginDate: string;
   EndDate: string;
@@ -155,17 +156,15 @@ export interface CommonFee {
   Gate: string,
   Channel: string,
   Currency: string,
-  TimeOfAction?
-
-
-  // Name: string;
-  // Rate: string;
-  // Min: string;
-  // Max: string;
-  // RightOperator: string;
-  // LeftOperator: string;
-  // BeginAmount: string;
-  // EndAmount: string;
+  Country: string,
+  TimeOfAction?,
+  Rate: string;
+  Min: string;
+  Max: string;
+  RightOperator: string;
+  LeftOperator: string;
+  LeftAmount: string;
+  RightAmount: string;
 }
 
 export interface Rate {
@@ -618,6 +617,15 @@ export class AdminAreaService {
     return new Promise<CrudModel>((resolve, reject) =>
       this.ws.Command(Command.GetCountries, {})
         .then(result => resolve(result.Countries))
+        .catch(error => reject(error))
+    );
+  }
+
+// Получить справочники для rjvvbcbq
+  getCommonFeeRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.FeeCommonRelatedData, {})
+        .then(result => resolve(result))
         .catch(error => reject(error))
     );
   }

@@ -3,6 +3,8 @@ import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, CommonFee} from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
+import {MatDialog} from "@angular/material/dialog";
+import {AddUpdateDialogComponent} from "./add-update-dialog/add-update-dialog.component";
 
 @Component({
   selector: 'app-fees',
@@ -12,13 +14,13 @@ import {MatPaginator} from '@angular/material/paginator';
 export class FeesComponent implements OnInit {
   fees: CommonFee[] = [];
   dataSource = new MatTableDataSource<CommonFee>(this.fees);
-  feeColumns = ['Id', 'Name', 'Formula', 'BeginDate', 'EndDate', 'MercId', 'Operation', 'PaymentSystem', 'Gate', 'Channel', 'Currency', 'Action'];
+  feeColumns = ['Id', 'Name', 'Rate', 'Min', 'Max', 'Range', 'BeginDate', 'EndDate', 'MercId', 'Operation', 'PaymentSystem', 'Gate', 'Channel', 'Currency', 'Action'];
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;
   pageSize: number;
 
-  constructor(public app: AppService, private admin: AdminAreaService) {
+  constructor(public app: AppService, private admin: AdminAreaService, public dialog: MatDialog) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'fees';
     this.app.getStorage('FeesPageSize').then(result => {
@@ -57,14 +59,39 @@ export class FeesComponent implements OnInit {
   }
 
   addFee(): void {
+    const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
+      width: '40%',
+      panelClass: 'dialog',
+      data: {}
+    });
 
+    dialogRef.afterClosed().subscribe(_ => {
+      this.getFees();
+    });
   }
 
   deleteFee(fee: CommonFee): void {
+    console.log(fee);
+  }
 
+  updateFee(fee: CommonFee): void {
+    console.log(fee);
+    const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
+      width: '40%',
+      panelClass: 'dialog',
+      data: {}
+    });
+
+    dialogRef.afterClosed().subscribe(_ => {
+      this.getFees();
+    });
   }
 
   formatDate = (value: string): string => new Date(value).toLocaleString();
+
+  formatRange(leftAmount?: string, leftOperator?: string, rightOperator?: string, rightAmount?: string) {
+    return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? 'Any' : `${leftAmount} ${leftOperator} X ${rightOperator} ${rightAmount}`;
+  }
 
   expiredFee(fee: CommonFee): boolean {
     let endDate = new Date(fee.EndDate);

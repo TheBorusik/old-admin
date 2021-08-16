@@ -123,6 +123,7 @@ export enum Command {
 
   FeeCommonGetAll = 'AdminArea.Fee.Common.GetAll',
   FeeCommonAdd = 'AdminArea.Fee.Common.Add',
+  FeeCommonRelatedData = 'AdminArea.Fee.Common.GetRelatedData',
 
   // endregion
 

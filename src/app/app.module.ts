@@ -89,6 +89,7 @@ import {CallbackPipe} from './pipes/CallBack';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
 import {FeesComponent} from './_components/root/gateway/fees/fees.component';
 import { RateDataComponent } from './_components/root/gateway/merchants/add-rates-dialog/rate-form/rate-data.component';
+import { AddUpdateDialogComponent } from './_components/root/gateway/fees/add-update-dialog/add-update-dialog.component';
 
 @NgModule({
   declarations: [
@@ -144,7 +145,8 @@ import { RateDataComponent } from './_components/root/gateway/merchants/add-rate
     CallbackPipe,
     ShortMessageComponent,
     FeesComponent,
-    RateDataComponent
+    RateDataComponent,
+    AddUpdateDialogComponent
   ],
   imports: [
     BrowserModule,
