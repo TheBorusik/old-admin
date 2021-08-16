@@ -1,5 +1,5 @@
 <form (ngSubmit)="onSubmit()"
-      [formGroup]="Settings"
+      [formGroup]="Form"
       [ngClass]="{'form':true,'block': pending }" class="form">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
     <mat-icon class="icon">auto_graph</mat-icon>
@@ -13,7 +13,7 @@
         <mat-select-trigger>
           <mat-chip-list>
             <mat-chip (removed)="onChipRemove(value,control)"
-                      *ngFor="let value of Settings.controls[control].value" [removable]="true">
+                      *ngFor="let value of Form.controls[control].value" [removable]="true">
               {{ prop ? value[prop] : value }}
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
@@ -72,29 +72,7 @@
     [ngTemplateOutlet]="selectField">
   </ng-container>
 
-  <div class="field-container">
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Rate',control:'Rate'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Fix Rate',control:'FixRate'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Fix Sum',control:'FixSum'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Min Sum',control:'MinSum'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Max Sum',control:'MaxSum'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-  </div>
-
+  <rate-data [formData]="Form"></rate-data>
 
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>

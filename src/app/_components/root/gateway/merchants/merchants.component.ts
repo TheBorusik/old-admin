@@ -1024,14 +1024,13 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       });
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
+          const {Name, Rate: {BeginDate, EndDate}, RateData} = dialog.componentInstance.FeeRate.value;
           const NewRate = {
             SettingId: setting.Id,
-            Name: dialog.componentInstance.FeeRate.get('Name').value,
-            BeginDate: dialog.componentInstance.FeeRate.get('BeginDate').value ?
-              dialog.componentInstance.FeeRate.get('BeginDate').value.toJSON() : new Date().toJSON(),
-            EndDate: dialog.componentInstance.FeeRate.get('EndDate').value ?
-              dialog.componentInstance.FeeRate.get('EndDate').value.toJSON() : null,
-            Data: dialog.componentInstance.FeeRatesData.value
+            Name: Name,
+            BeginDate: BeginDate ? BeginDate.toJSON() : new Date().toJSON(),
+            EndDate: EndDate ? EndDate.value.toJSON() : null,
+            Data: RateData
           };
           NewRate.Data.forEach(data => {
             if (!data.RightAmount) {
@@ -1051,7 +1050,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   formatRange(leftAmount?: string, leftOperator?: string, rightOperator?: string, rightAmount?: string) {
     return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? "Any" : `${leftAmount} ${leftOperator} X ${rightOperator} ${rightAmount}`;
   }
-m
+
   activeRate(fee: Rate): boolean {
     let beginDate = new Date(fee.BeginDate);
     let now = new Date();

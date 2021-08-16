@@ -1,11 +1,15 @@
+// noinspection ES6UnusedImports
+
 import {Component, Inject, OnInit} from '@angular/core';
 import {AdminAreaService} from '../../../../../_services/admin-area/admin-area.service';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {AppService} from '../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../_services/crud/crud.service';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
+import {MatIconRegistry} from "@angular/material/icon";
+import {DomSanitizer} from "@angular/platform-browser";
 
 interface AddRatesDialogData {
   MercId: number;
@@ -48,7 +52,20 @@ interface Setting {
 })
 export class AddRatesDialogComponent implements OnInit {
 
-  Settings: FormGroup;
+  Form = this.formBuilder.group({
+    AuthId: this.formBuilder.control(this.data.AuthId, Validators.required),
+    PaymentSystems: this.formBuilder.control([], Validators.required),
+    OperationTypes: this.formBuilder.control([], Validators.required),
+    TerminalAccesses: this.formBuilder.control([], Validators.required),
+    ChannelTypes: this.formBuilder.control([], Validators.required),
+    FeeTypes: this.formBuilder.control([], Validators.required),
+    Rate: this.formBuilder.group({
+      BeginDate: this.formBuilder.control(new Date()),
+      EndDate: this.formBuilder.control(null)
+    }),
+    RateData: this.formBuilder.array([], Validators.required)
+  });
+
   RelatedData: RelatedData;
   pending: boolean;
 
@@ -58,21 +75,7 @@ export class AddRatesDialogComponent implements OnInit {
               private formBuilder: FormBuilder,
               public admin: AdminAreaService,
               @Inject(MAT_DIALOG_DATA)
-              public data: AddRatesDialogData) {
-
-    this.Settings = this.formBuilder.group({
-      AuthId: [this.data.AuthId, Validators.required],
-      PaymentSystems: new FormControl([], Validators.required),
-      OperationTypes: new FormControl([], Validators.required),
-      TerminalAccesses: new FormControl([], Validators.required),
-      ChannelTypes: new FormControl([], Validators.required),
-      FeeTypes: new FormControl([], Validators.required),
-      Rate: ['', Validators.required],
-      FixRate: [''],
-      FixSum: [''],
-      MaxSum: [''],
-      MinSum: ['']
-    });
+              public data: AddRatesDialogData,) {
     this.pending = true;
   }
 
@@ -108,26 +111,22 @@ export class AddRatesDialogComponent implements OnInit {
   }
 
   onChipRemove(value: any, control: string) {
-    const list = this.Settings.get(control).value;
+    const list = this.Form.get(control).value;
     this.removeFirst(list, value);
-    this.Settings.controls[control].setValue(list);
+    this.Form.controls[control].setValue(list);
   }
 
   onSubmit(): void {
-    if (this.Settings.valid) {
+    if (this.Form.valid) {
       this.pending = true;
       const {
         AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes,
-        FeeTypes, Rate, FixRate, FixSum, MaxSum, MinSum
-      } = this.Settings.value;
+        FeeTypes, Rate, RateData
+      } = this.Form.value;
 
       const data = {
         AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes, FeeTypes,
-        Rates: [{
-          DateBegin: new Date().toJSON(),
-          Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
-          Context: {Rate: Number(Rate), FixRate: Number(FixRate), FixSum: Number(FixSum), MaxSum: Number(MaxSum), MinSum: Number(MinSum)}
-        }]
+        Rate: {...Rate, Data: RateData}
       };
 
       this.admin.createRates(data)
@@ -147,4 +146,5 @@ export class AddRatesDialogComponent implements OnInit {
       array.splice(index, 1);
     }
   };
+
 }

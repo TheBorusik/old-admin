@@ -1,0 +1,92 @@
+<ng-container [formGroup]="formData">
+  <div class="field-container" formGroupName="Rate">
+    <!-- BeginDate Column -->
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>Begin Date</mat-label>
+      <input [matDatepicker]="BeginDate" formControlName="BeginDate" matInput>
+      <mat-datepicker-toggle [for]="BeginDate" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #BeginDate></mat-datepicker>
+    </mat-form-field>
+    <!-- EndDate Column -->
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>End Date</mat-label>
+      <input [matDatepicker]="EndDate" formControlName="EndDate" matInput>
+      <mat-datepicker-toggle [for]="EndDate" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #EndDate></mat-datepicker>
+    </mat-form-field>
+  </div>
+  <ng-container formArrayName="RateData">
+    <div *ngFor="let data of getRateData().controls; let i = index" [formGroupName]="i"
+         class="field-container"
+         style="position: relative; border: 1px dashed #78909c; border-radius: 5px; margin: 10px 0; padding: 0; justify-content: space-around;">
+
+      <!-- Rate Column -->
+      <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
+        <mat-label>Rate</mat-label>
+        <input autocapitalize="off" formControlName="Rate" matInput required>
+        <mat-error *ngIf="getRateData().controls[i].get('Rate').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="data.get('Rate').hasError('invalid')">
+          {{data.get('Rate').errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Min Column -->
+      <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
+        <mat-label>Min</mat-label>
+        <input autocapitalize="off" formControlName="Min" matInput type="number">
+        <mat-error *ngIf="data.get('Min').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Max Column -->
+      <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
+        <mat-label>Max</mat-label>
+        <input autocapitalize="off" formControlName="Max" matInput type="number">
+        <mat-error *ngIf="data.get('Max').hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+      </mat-form-field>
+
+      <div style="display: flex; flex-wrap: wrap;">
+
+        <!-- LeftAmount Column -->
+        <mat-form-field appearance="standard" class="field" color="accent"
+                        style="max-width: 100px;text-align: center">
+          <input autocapitalize="off" formControlName="LeftAmount" matInput readonly type="number">
+        </mat-form-field>
+
+        <!-- LeftOperator Column -->
+        <div style="width: 40px; text-align: center;margin-top: 33px;">
+          <mat-icon *ngIf="data.get('LeftOperator').value=='<'" svgIcon="greater-arrow"></mat-icon>
+          <mat-icon *ngIf="data.get('LeftOperator').value=='<='" svgIcon="greater-and-equal-arrow"></mat-icon>
+          <input matInput formControlName="LeftOperator" style="display: none">
+        </div>
+
+        <!-- X Column -->
+        <div style="display: flex; height: 60px; align-items: flex-end;">
+          <mat-icon>clear</mat-icon>
+        </div>
+
+        <!--RightOperator Column -->
+        <div style="width: 40px; text-align: center;margin-top: 33px;"
+             (click)="data.get('RightAmount').value && data.get('RightOperator').setValue(data.get('RightOperator').value=='<'?'<=':'<')">
+          <mat-icon *ngIf="data.get('RightOperator').value=='<'" svgIcon="greater-arrow"></mat-icon>
+          <mat-icon *ngIf="data.get('RightOperator').value=='<='" svgIcon="greater-and-equal-arrow"></mat-icon>
+          <input matInput formControlName="RightOperator" style="display: none">
+        </div>
+
+        <!--RightAmount Column -->
+        <mat-form-field appearance="standard" class="field" color="accent"
+                        style="max-width: 100px;text-align: center">
+          <input placeholder="&#8734;" autocapitalize="off" formControlName="RightAmount" matInput type="number">
+          <mat-error *ngIf="data.get('RightAmount').hasError('invalid')">
+            {{data.get('RightAmount').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </ng-container>
+</ng-container>

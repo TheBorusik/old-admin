@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Currency, GateType, Type} from '../../_services/references/references.service';
@@ -40,22 +40,6 @@ export interface ChargebackFields {
   Valid: boolean;
 }
 
-const greater = `
-<svg xmlns="http://www.w3.org/2000/svg"  aria-hidden="true" role="img" width="24" height="24" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24">
-  <g transform="rotate(180 12 12) translate(0 24) scale(1 -1)">
-    <path d="M6.5 17.5l8.25-5.5L6.5 6.5l1-1.5L18 12L7.5 19z" fill-rule="evenodd" fill="currentColor"/>
-  </g>
-</svg>
-`;
-
-const greaterAndEqual = `
-<svg xmlns="http://www.w3.org/2000/svg"  aria-hidden="true" role="img" width="24" height="24" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24">
-  <g transform="rotate(180 12 12) translate(0 24) scale(1 -1)">
-    <path d="M6.5 15.5l8.25-5.5L6.5 4.5l1-1.5L18 10L7.5 17z" fill-rule="evenodd" fill="currentColor"/>
-    <path d="M18 20.998H6v-2h12z" fill="currentColor"/>
-  </g>
-</svg>
-`;
 
 @Component({
   selector: 'app-app-dialog',
@@ -194,8 +178,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
               private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer) {
-    iconRegistry.addSvgIconLiteral('greater-arrow', sanitizer.bypassSecurityTrustHtml(greater));
-    iconRegistry.addSvgIconLiteral('greater-and-equal-arrow', sanitizer.bypassSecurityTrustHtml(greaterAndEqual));
   }
 
   ngOnInit(): void {
@@ -367,10 +349,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       case 'FeeRate': {
         this.FeeRate = this.formBuilder.group({
           Name: ['', Validators.required],
-          BeginDate: [new Date()],
-          EndDate: [null]
+          Rate: this.formBuilder.group({
+            BeginDate: [new Date()],
+            EndDate: [null]
+          }),
+          RateData: this.formBuilder.array([],Validators.required)
         });
-        this.addFeeRatesData(null, null, null, 0, null, '<');
         break;
       }
       case 'Gate': {
@@ -541,55 +525,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-
-  addFeeRatesData(Rate?, Min?, Max?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator = "<=") {
-    const currentRate = this.formBuilder.group({
-      Rate: [Rate, Validators.required],
-      Min: [Min],
-      Max: [Max],
-      LeftAmount: [LeftAmount],
-      RightAmount: [RightAmount],
-      LeftOperator: [LeftOperator],
-      RightOperator: [RightOperator]
-    });
-
-    const index = this.FeeRatesData.length;
-    currentRate.get('RightAmount').valueChanges.subscribe(value => this.rightAmountChanged(index, value));
-    currentRate.get('RightOperator').valueChanges.subscribe(value => this.rightOperatorChanged(index, value))
-    currentRate.get('RightAmount').validator = () => this.rightAmountValidation(currentRate);
-
-    this.FeeRatesData.push(currentRate);
-  }
-
-  rightAmountValidation(control: AbstractControl) {
-    const leftAmount = control.get('LeftAmount').value;
-    const rightAmount = control.get('RightAmount').value
-    return rightAmount && rightAmount <= leftAmount ? {'invalid': `Должно быть больше ${leftAmount}`} : null;
-
-  }
-
-  rightAmountChanged(index: number, amount: any) {
-    const currentRate = this.FeeRatesData.at(index);
-    const nextRate = this.FeeRatesData.at(index + 1);
-    if (amount) {
-      if (nextRate) {
-        nextRate.get('LeftAmount').setValue(amount);
-      } else {
-        this.addFeeRatesData(null, null, null, amount, null, currentRate.get('RightOperator').value == '<' ? '<=' : '<')
-      }
-
-    } else {
-      for (let i = this.FeeRatesData.length; i > index; i--) {
-        !amount && this.FeeRatesData.removeAt(i);
-      }
-    }
-  }
-
-  rightOperatorChanged(index: number, value: string) {
-    this.FeeRatesData.at(index + 1)?.get('LeftOperator').setValue(value == "<" ? "<=" : "<")
-  }
-
-
   validation(type?: string) {
     switch (type) {
       case 'PublicKey' : {
@@ -722,10 +657,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'FeeRate': {
         if (!this.FeeRate.invalid) {
-          if (!this.FeeRatesData.invalid) {
             this.Submit = true;
             this.dialog.getDialogById(this.type + '-dialog').close();
-          }
         }
         break;
       }
