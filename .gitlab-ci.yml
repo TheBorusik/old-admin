@@ -3,6 +3,7 @@ image: node
 stages:
   - build-app
   - build-image
+  - deploy
   - deploy-test
   - deploy-prod
 
