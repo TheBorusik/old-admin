@@ -1911,26 +1911,23 @@
                readonly
                type="number">
       </mat-form-field>
-      <div style="width: 40px; text-align: center;margin-top: 33px;">
-        <mat-icon *ngIf="data.get('LeftOperator').value=='<'" svgIcon="greater-arrow"></mat-icon>
-        <mat-icon *ngIf="data.get('LeftOperator').value=='<='" svgIcon="greater-and-equal-arrow"></mat-icon>
-        <input matInput formControlName="LeftOperator" style="display: none">
-      </div>
-      <div style="display: flex; height: 60px; align-items: flex-end;">
+      <button disabled mat-icon-button style="width: 40px; text-align: center; margin-top: 26px;">
+        <mat-icon [svgIcon]="data.get('LeftOperator').value === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
+      </button>
+      <button disabled mat-icon-button style="width: 40px; text-align: center; margin-top: 26px;">
         <mat-icon>clear</mat-icon>
-      </div>
-      <div style="width: 40px; text-align: center;margin-top: 33px;"
-           (click)="data.get('RightAmount').value && data.get('RightOperator').setValue(data.get('RightOperator').value=='<'?'<=':'<')">
-        <mat-icon *ngIf="data.get('RightOperator').value=='<'" svgIcon="greater-arrow"></mat-icon>
-        <mat-icon *ngIf="data.get('RightOperator').value=='<='" svgIcon="greater-and-equal-arrow"></mat-icon>
-        <input matInput formControlName="RightOperator" style="display: none">
-      </div>
+      </button>
+      <button (click)="data.get('RightOperator').setValue(data.get('RightOperator').value === '<' ? '<=' : '<')" [disabled]="!data.get('RightAmount').value"
+              mat-icon-button
+              style="width: 40px; text-align: center; margin-top: 26px;">
+        <mat-icon [svgIcon]="data.get('RightOperator').value === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
+      </button>
       <mat-form-field appearance="standard" class="field" color="accent"
                       style="max-width: 100px;text-align: center">
-        <input placeholder="&#8734;"
-               autocapitalize="off"
+        <input autocapitalize="off"
                formControlName="RightAmount"
                matInput
+               placeholder="&#8734;"
                type="number">
         <mat-error *ngIf="data.get('RightAmount').hasError('required')">
           Field is <strong>required</strong>

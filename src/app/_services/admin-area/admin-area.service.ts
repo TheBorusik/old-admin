@@ -848,6 +848,7 @@ export class AdminAreaService {
         .catch(error => reject(error));
     });
   }
+
   // Создать новую комиссию
   // createRate(rate): Promise<Rate> {
   //   return new Promise<Rate>((resolve, reject) => {

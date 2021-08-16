@@ -766,7 +766,8 @@
                                   matTooltip="{{rate['Formula']}}"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
                                   -->
-                                  <tr *matRowDef="let rate; columns: rateColumns;" [style]="activeRate(rate) ? 'opacity: 0.5':'opacity: 1'" mat-row></tr>
+                                  <tr *matRowDef="let rate; columns: rateColumns;"
+                                      [style]="activeRate(rate) ? 'opacity: 0.5':'opacity: 1'" mat-row></tr>
                                 </table>
                                 <h3
                                   *ngIf="setting === expandedMerchant.expandedSetting && setting['RateSource'].data.length <= 0">
