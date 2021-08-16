@@ -41,7 +41,7 @@ export class RateDataComponent implements OnInit {
   rightAmountValidation(control: AbstractControl) {
     const leftAmount = control.get('LeftAmount').value;
     const rightAmount = control.get('RightAmount').value
-    return rightAmount && rightAmount <= leftAmount ? {'invalid': `Должно быть больше ${leftAmount}`} : null;
+    return rightAmount && rightAmount <= leftAmount ? {'invalid': `Must be more ${leftAmount}`} : null;
   }
 
   rightAmountChanged(index: number, amount: any) {
