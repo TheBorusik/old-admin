@@ -590,7 +590,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
 
-  validation(type ?: string) {
+  validation(type?: string) {
     switch (type) {
       case 'PublicKey' : {
         this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
@@ -615,10 +615,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
 // Копирование в буфер
-  copyStringToClipboard(copyData
-                          :
-                          string
-  ) {
+  copyStringToClipboard(copyData: string) {
     const el = document.createElement('textarea');
     el.value = copyData;
     el.setAttribute('readonly', '');
@@ -863,12 +860,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  applyFilter(event
-                :
-                Event, type
-                :
-                string
-  ) {
+  applyFilter(event: Event, type: string) {
     const filterValue = (event.target as HTMLInputElement).value;
     switch (type) {
       case 'permission': {
@@ -881,36 +873,26 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  isAllSelected(source
-                  :
-                  MatTableDataSource<Permission>
-  ) {
+  isAllSelected(source: MatTableDataSource<Permission>) {
     const numSelected = this.selection.selected.length;
     const numRows = source.filteredData.length;
     return numSelected === numRows;
   }
 
-  masterToggle(source
-                 :
-                 MatTableDataSource<Permission>
-  ) {
+  masterToggle(source: MatTableDataSource<Permission>) {
     this.isAllSelected(source) ?
       this.selection.clear() :
       source.filteredData.forEach(row => this.selection.select(row));
   }
 
-  checkboxLabel(source
-                  :
-                  MatTableDataSource<Permission>, row ?: Permission
-  ):
-    string {
+  checkboxLabel(source: MatTableDataSource<Permission>, row?: Permission): string {
     if (!row) {
       return `${this.isAllSelected(source) ? 'select' : 'deselect'} all`;
     }
     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.PermissionId + 1}`;
   }
 
-  removeRole(event ?: CdkDragDrop<Role[]>, role ?: Role) {
+  removeRole(event?: CdkDragDrop<Role[]>, role?: Role) {
     let id;
     if (event) {
       if (event.previousContainer !== event.container) {
@@ -941,7 +923,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addRole(event ?: CdkDragDrop<Role[]>, role ?: Role) {
+  addRole(event?: CdkDragDrop<Role[]>, role?: Role) {
     let id;
     if (event) {
       if (event.previousContainer !== event.container) {
@@ -969,7 +951,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  removePermission(event ?: CdkDragDrop<Permission[]>, permission ?: Permission) {
+  removePermission(event?: CdkDragDrop<Permission[]>, permission?: Permission) {
     let id;
     if (event) {
       if (event.previousContainer !== event.container) {
@@ -1000,7 +982,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addPermission(event ?: CdkDragDrop<Permission[]>, permission ?: Permission) {
+  addPermission(event?: CdkDragDrop<Permission[]>, permission?: Permission) {
     let id;
     console.log(permission);
     if (event) {
@@ -1029,7 +1011,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  removeTerminal(event ?: CdkDragDrop<Terminal[]>, terminal ?: Terminal) {
+  removeTerminal(event?: CdkDragDrop<Terminal[]>, terminal?: Terminal) {
     let id;
     if (event) {
       if (event.previousContainer !== event.container) {
@@ -1060,7 +1042,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addTerminal(event ?: CdkDragDrop<Terminal[]>, terminal ?: Terminal) {
+  addTerminal(event?: CdkDragDrop<Terminal[]>, terminal?: Terminal) {
     let id;
     if (event) {
       if (event.previousContainer !== event.container) {
@@ -1145,12 +1127,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  addAccount(terminal
-               :
-               Terminal, AccountingType
-               :
-               string
-  ) {
+  addAccount(terminal: Terminal, AccountingType: string) {
     const Account = {
       AccountingType,
       Name: `${terminal.MercId}_${terminal.Gate}_${terminal.Currency}`,
@@ -1187,22 +1164,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  getAccount(terminal
-               :
-               Terminal, AccountingType
-               :
-               string
-  ):
-    boolean {
+  getAccount(terminal: Terminal, AccountingType: string): boolean {
     const account = this.AccountsAccess.find(element => element.Attribute['MercId'] === terminal.MercId &&
       element.Attribute['Gate'] === terminal.Gate && element.Currency === terminal.Currency && element.AccountingType === AccountingType);
     return !account;
   }
 
-  terminalAccessChangeActivity(Terminal
-                                 :
-                                 Terminal
-  ) {
+  terminalAccessChangeActivity(Terminal: Terminal) {
     const enabled = Terminal.Enabled;
     this.admin.terminalAccessChangeActivity(Terminal.Id).then(resolve => {
       Terminal.Enabled = resolve.Enabled;
@@ -1211,10 +1179,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateTerminal(Terminal
-                   :
-                   Terminal
-  ) {
+  updateTerminal(Terminal: Terminal) {
     this.admin.updateTerminalAccess(Terminal).then(result => {
       Terminal = result;
     });
@@ -1309,10 +1274,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  validateChargeback(Chargeback
-                       :
-                       ChargebackFields
-  ) {
+  validateChargeback(Chargeback: ChargebackFields) {
     let item = {
       CreationDate: new Date(Chargeback.CreationDate.value).toJSON(),
       Deadline: new Date(Chargeback.Deadline.value).toJSON(),
@@ -1441,15 +1403,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     this.WfmRelease.get('IsPath').setValue(false);
   }
 
-  setRelease(Release
-               :
-               ReleaseInfo
-  ) {
+  setRelease(Release: ReleaseInfo) {
     this.WfmRelease.get('IsPath').setValue(true);
     this.selectedRelease = Release;
   }
 
-  setIndicator(terminal ?: Terminal) {
+  setIndicator(terminal?: Terminal) {
     if (terminal) {
       this.Limit.get('Currency').setValue(terminal.Currency);
       this.Limit.get('Currency').disable();
@@ -1462,26 +1421,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   }
 
-  Validator(FormGroup
-              :
-              FormGroup, Field
-              :
-              string, Checked
-              :
-              boolean, Value
-              :
-              string
-  ) {
+  Validator(FormGroup: FormGroup, Field: string, Checked: boolean, Value: string) {
     FormGroup.removeControl(Field);
     if (Checked) {
       FormGroup.registerControl(Field, new FormControl(Value, Validators.required));
     }
   }
 
-  removeTableItem(data
-                    :
-                    Array<any>, tableItem
-  ) {
+  removeTableItem(data: Array<any>, tableItem) {
     data.forEach((item, i) => {
       if (item.Id === tableItem.Id) {
         data.splice(i, 1);
@@ -1489,11 +1436,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  filterMerchant(Merchants
-                   :
-                   Merchant[]
-  ):
-    Merchant[] {
+  filterMerchant(Merchants: Merchant[]): Merchant[] {
     const Gate = this.Terminal.get('Gate').value;
     if (Gate) {
       let result: Merchant[] = [];
@@ -1508,11 +1451,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  filterGate(Gates
-               :
-               GateType[]
-  ):
-    GateType[] {
+  filterGate(Gates: GateType[]): GateType[] {
     const MercId = this.Terminal.get('MercId').value;
     if (MercId) {
       let result: GateType[] = [];
@@ -1527,24 +1466,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  filterProcessingAccount(account
-                            :
-                            Account
-  ) {
+  filterProcessingAccount(account: Account) {
     return account.AccountingType === 'processing';
   }
 
-  filterRollingAccount(account
-                         :
-                         Account
-  ) {
+  filterRollingAccount(account: Account) {
     return account.AccountingType === 'rr';
   }
 
-  filterChargeAccount(account
-                        :
-                        Account
-  ) {
+  filterChargeAccount(account: Account) {
     return account.AccountingType === 'chb';
   }
 }
