@@ -90,33 +90,38 @@
     </ng-container>
     <!-- MercId Column -->
     <ng-container matColumnDef="MercId">
-      <th *matHeaderCellDef mat-header-cell> Merchant ID</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['MercId']}} </td>
+      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Merchant ID</th>
+      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['MercId'] ? fee['MercId'] : '-'}} </td>
     </ng-container>
     <!-- Operation Column -->
     <ng-container matColumnDef="Operation">
-      <th *matHeaderCellDef mat-header-cell> Operation</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['Operation'] ? fee['Channel'] : 'Any'}} </td>
+      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Operation</th>
+      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Operation'] ? fee['Operation'] : '-'}} </td>
     </ng-container>
     <!-- PaymentSystem Column -->
     <ng-container matColumnDef="PaymentSystem">
-      <th *matHeaderCellDef mat-header-cell> PaymentSystem</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['PaymentSystem'] ? fee['PaymentSystem'] : 'Any'}} </td>
+      <th *matHeaderCellDef mat-header-cell style="text-align: center"> PaymentSystem</th>
+      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['PaymentSystem'] ? fee['PaymentSystem'] : '-'}} </td>
     </ng-container>
     <!-- Gate Column -->
     <ng-container matColumnDef="Gate">
-      <th *matHeaderCellDef mat-header-cell> Gate</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['Gate'] ? fee['Gate'] : 'Any'}} </td>
+      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Gate</th>
+      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Gate'] ? fee['Gate'] : '-'}} </td>
     </ng-container>
     <!-- Channel Column -->
     <ng-container matColumnDef="Channel">
-      <th *matHeaderCellDef mat-header-cell> Channel</th>
-      <td *matCellDef="let fee" mat-cell> {{ fee['Channel'] ? fee['Channel'] : 'Any'}} </td>
+      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Channel</th>
+      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{ fee['Channel'] ? fee['Channel'] : '-'}} </td>
     </ng-container>
     <!-- Currency Column -->
     <ng-container matColumnDef="Currency">
-      <th *matHeaderCellDef mat-header-cell> Currency</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['Currency'] ? fee['Currency'] : 'Any'}} </td>
+      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Currency</th>
+      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Currency'] ? fee['Currency'] : '-'}} </td>
+    </ng-container>
+    <!-- Country Column -->
+    <ng-container matColumnDef="Country">
+      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Country</th>
+      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Country'] ? fee['Country'] : '-'}} </td>
     </ng-container>
 
     <!-- Action Column -->
@@ -124,6 +129,7 @@
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let fee" mat-cell>
         <button (click)="$event.stopPropagation(); updateFee(fee)" color="primary"
+                [disabled]="expiredFee(fee)"
                 mat-icon-button
                 matTooltip="Edit"
                 matTooltipClass="full-content-tooltip primary-tooltip">

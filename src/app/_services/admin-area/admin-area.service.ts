@@ -157,7 +157,6 @@ export interface CommonFee {
   Channel: string,
   Currency: string,
   Country: string,
-  TimeOfAction?,
   Rate: string;
   Min: string;
   Max: string;
@@ -876,7 +875,13 @@ export class AdminAreaService {
   }
 
   createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.Command(Command.RatesAddList, data)
+    this.ws.Command(Command.FeeCommonAdd, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  updateRate = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeCommonUpdate, data)
       .then(result => resolve(result))
       .catch(error => reject(error))
   );

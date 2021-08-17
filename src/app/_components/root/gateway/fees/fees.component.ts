@@ -14,7 +14,7 @@ import {AddUpdateDialogComponent} from "./add-update-dialog/add-update-dialog.co
 export class FeesComponent implements OnInit {
   fees: CommonFee[] = [];
   dataSource = new MatTableDataSource<CommonFee>(this.fees);
-  feeColumns = ['Id', 'Name', 'Rate', 'Min', 'Max', 'Range', 'BeginDate', 'EndDate', 'MercId', 'Operation', 'PaymentSystem', 'Gate', 'Channel', 'Currency', 'Action'];
+  feeColumns = ['Id', 'Name', 'Rate', 'Min', 'Max', 'Range', 'BeginDate', 'EndDate', 'MercId', 'Operation', 'PaymentSystem', 'Gate', 'Channel', 'Currency', 'Country', 'Action'];
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;
@@ -63,33 +63,37 @@ export class FeesComponent implements OnInit {
       width: '40%',
       panelClass: 'dialog',
       data: {
-        Action:'ADD'
+        Action: 'ADD',
+        BeginDate: new Date()
       }
     });
 
-    dialogRef.afterClosed().subscribe(_ => {
-      this.getFees();
+    dialogRef.afterClosed().subscribe(fees => {
+      if (fees) {
+        this.app.say('primary', `Added ${fees.length} rates`, 100, null, null, 'OK');
+        this.getFees();
+      }
     });
   }
 
   deleteFee(fee: CommonFee): void {
     console.log(fee);
+    this.app.say('primary', `Обратитесь к разработчику с причиной необходимости удаления`, 100, null, null, 'OK');
   }
 
   updateFee(fee: CommonFee): void {
-    console.log(fee);
-
-    let rateData=this.fees.filter(x=>x.Id==fee.Id).map(x=>({
-      Rate:x.Rate,
-      Min:x.Min,
-      Max:x.Max,
-      RightOperator: x.RightOperator,
-      LeftOperator: x.LeftOperator,
+    let feeData = this.fees.filter(x => x.Id == fee.Id);
+    let rateData = feeData.map(x => ({
+      Rate: x.Rate,
+      Min: x.Min,
+      Max: x.Max,
+      RightOperator: feeData.length == 1 ? '<=' : x.RightOperator,
+      LeftOperator: feeData.length == 1 ? '<' : x.LeftOperator,
       LeftAmount: x.LeftAmount,
       RightAmount: x.RightAmount
     }))
 
-    let data={
+    let data = {
       Action: 'UPDATE',
       Id: fee.Id,
       Name: fee.Name,
@@ -103,7 +107,7 @@ export class FeesComponent implements OnInit {
       Channel: fee.Channel,
       Currency: fee.Currency,
       Country: fee.Country,
-      RateData:rateData
+      RateData: rateData
     }
 
 
@@ -127,7 +131,19 @@ export class FeesComponent implements OnInit {
   expiredFee(fee: CommonFee): boolean {
     let endDate = new Date(fee.EndDate);
     let now = new Date();
-    return endDate.getTime() < now.getTime();
+
+    return endDate.getTime() < now.getTime() ||
+      this.fees.some(x =>
+        x.BeginDate > fee.BeginDate &&
+        x.Name == fee.Name &&
+        x.MercId == fee.MercId &&
+        x.Operation == fee.Operation &&
+        x.PaymentSystem == fee.PaymentSystem &&
+        x.Gate == fee.Gate &&
+        x.Channel == fee.Channel &&
+        x.Currency == fee.Currency &&
+        x.Country == fee.Country
+      );
   }
 
 

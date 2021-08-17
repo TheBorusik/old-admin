@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Input, OnInit} from '@angular/core';
+import { Component, Input, OnInit} from '@angular/core';
 import {AbstractControl, FormArray, FormBuilder, FormGroup, Validators} from "@angular/forms";
 
 
@@ -7,13 +7,13 @@ import {AbstractControl, FormArray, FormBuilder, FormGroup, Validators} from "@a
   templateUrl: './rate-data.component.html',
   styleUrls: ['./rate-data.component.scss']
 })
-export class RateDataComponent implements OnInit, AfterViewInit {
+export class RateDataComponent implements OnInit {
   @Input() formData: FormGroup;
 
   constructor(private formBuilder: FormBuilder) {
   }
 
-  ngAfterViewInit() {
+  ngOnInit(): void {
     const control = this.getRateData();
     if (control.length == 0) {
       this.addFeeRatesData(null, null, null, 0, null, '<');
@@ -21,24 +21,20 @@ export class RateDataComponent implements OnInit, AfterViewInit {
       const rateDatas = control.value;
       control.clear();
       for (const rate of rateDatas) {
-        this.addFeeRatesData(rate.Rate, rate.Min, rate.Max, rate.LeftAmount  ? rate.LeftAmount : 0, rate.RightAmount, rate.LeftOperator, rate.RightOperator)
+        this.addFeeRatesData(rate.Rate, rate.Min, rate.Max, rate.LeftAmount ? rate.LeftAmount : 0, rate.RightAmount, rate.LeftOperator, rate.RightOperator)
       }
     }
   }
 
-  ngOnInit(): void {
-
-  }
-
   addFeeRatesData(Rate?, Min?, Max?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator = "<=") {
     const currentRate = this.formBuilder.group({
-      Rate: this.formBuilder.control(Rate, Validators.required),
-      Min: this.formBuilder.control(Min),
-      Max: this.formBuilder.control(Max),
-      LeftAmount: this.formBuilder.control(LeftAmount),
-      RightAmount: this.formBuilder.control(RightAmount),
-      LeftOperator: this.formBuilder.control(LeftOperator),
-      RightOperator: this.formBuilder.control(RightOperator)
+      Rate: [Rate, Validators.required],
+      Min: [Min],
+      Max: [Max],
+      LeftAmount: [LeftAmount],
+      RightAmount: [RightAmount],
+      LeftOperator: [LeftOperator],
+      RightOperator: [RightOperator]
     });
 
     const index = this.getRateData().length;

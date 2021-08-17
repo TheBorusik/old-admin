@@ -2,7 +2,7 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {AppService} from "../../../../../_services/app/app.service";
 import {CrudService} from "../../../../../_services/crud/crud.service";
-import {FormBuilder, FormGroup} from "@angular/forms";
+import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {AdminAreaService} from "../../../../../_services/admin-area/admin-area.service";
 import {MatSelect} from "@angular/material/select";
 import {MatOption} from "@angular/material/core";
@@ -63,7 +63,7 @@ export class AddUpdateDialogComponent implements OnInit {
       ChannelTypes: [],
       Currencies: [],
       Countries: [],
-      FeeTypes: [],
+      FeeTypes: [this.multiple ? [] : null, Validators.required],
       Rate: this.formBuilder.group({
         BeginDate: [this.data.BeginDate],
         EndDate: [this.data.EndDate],
@@ -95,25 +95,31 @@ export class AddUpdateDialogComponent implements OnInit {
     if (this.Form.valid) {
       this.pending = true;
       const {
-        AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes,
+        Merchants, Operations, PaymentSystems, GateTypes, ChannelTypes, Currencies, Countries,
         FeeTypes, Rate, RateData
       } = this.Form.value;
 
-      const data = {
-        AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes, FeeTypes,
-        Rate: {...Rate, Data: RateData}
-      };
+      if (this.data.Action == 'ADD') {
+        this.admin.createRates({
+          Merchants, Operations, PaymentSystems, GateTypes, ChannelTypes, Currencies, Countries,
+          FeeTypes,
+          Rate: {...Rate, Data: RateData}
+        })
+          .then(result => this.dialogRef.close(result.Fees))
+          .catch(this.sayError)
+          .finally(() => this.pending = false);
+      }
 
-      this.admin.createRates(data)
-        .then(result => {
-          this.dialogRef.close(result.Rates);
-        })
-        .catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-        })
-        .finally(() => this.pending = false);
+      if (this.data.Action == 'UPDATE') {
+        this.admin.updateRate({Id: this.data.Id, Rate: {...Rate, Data: RateData}})
+          .then(result => this.dialogRef.close(result.Fee))
+          .catch(this.sayError)
+          .finally(() => this.pending = false);
+      }
     }
   }
+
+  sayError = (error) => this.app.say('warn', 'Error: ' + error, 100, null, null, 'OK')
 
   toggleAllSelection(control: MatSelect, select: boolean) {
     control.options.forEach((item: MatOption) => select ? item.deselect() : item.select());
