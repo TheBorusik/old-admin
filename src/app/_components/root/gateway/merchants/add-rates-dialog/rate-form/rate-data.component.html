@@ -70,7 +70,7 @@
         </div>
 
         <!--RightOperator Column -->
-        <button (click)="data.get('RightOperator').setValue(data.get('RightOperator').value === '<' ? '<=' : '<')" [disabled]="!data.get('RightAmount').value"
+        <button type="button" (click)="data.get('RightOperator').setValue(data.get('RightOperator').value === '<' ? '<=' : '<')" [disabled]="!data.get('RightAmount').value"
                 mat-icon-button
                 style="width: 40px; text-align: center; margin-top: 26px;">
           <mat-icon [svgIcon]="data.get('RightOperator').value === '<'? 'greater' : 'greater_and_equal'"></mat-icon>

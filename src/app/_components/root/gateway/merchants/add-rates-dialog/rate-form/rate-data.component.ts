@@ -1,4 +1,4 @@
-import {Component,  Input, OnInit} from '@angular/core';
+import {AfterViewInit, Component, Input, OnInit} from '@angular/core';
 import {AbstractControl, FormArray, FormBuilder, FormGroup, Validators} from "@angular/forms";
 
 
@@ -7,14 +7,27 @@ import {AbstractControl, FormArray, FormBuilder, FormGroup, Validators} from "@a
   templateUrl: './rate-data.component.html',
   styleUrls: ['./rate-data.component.scss']
 })
-export class RateDataComponent implements OnInit {
+export class RateDataComponent implements OnInit, AfterViewInit {
   @Input() formData: FormGroup;
 
   constructor(private formBuilder: FormBuilder) {
   }
 
+  ngAfterViewInit() {
+    const control = this.getRateData();
+    if (control.length == 0) {
+      this.addFeeRatesData(null, null, null, 0, null, '<');
+    } else {
+      const rateDatas = control.value;
+      control.clear();
+      for (const rate of rateDatas) {
+        this.addFeeRatesData(rate.Rate, rate.Min, rate.Max, rate.LeftAmount  ? rate.LeftAmount : 0, rate.RightAmount, rate.LeftOperator, rate.RightOperator)
+      }
+    }
+  }
+
   ngOnInit(): void {
-    this.addFeeRatesData(null, null, null, 0, null, '<');
+
   }
 
   addFeeRatesData(Rate?, Min?, Max?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator = "<=") {

@@ -62,7 +62,9 @@ export class FeesComponent implements OnInit {
     const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
       width: '40%',
       panelClass: 'dialog',
-      data: {}
+      data: {
+        Action:'ADD'
+      }
     });
 
     dialogRef.afterClosed().subscribe(_ => {
@@ -76,10 +78,39 @@ export class FeesComponent implements OnInit {
 
   updateFee(fee: CommonFee): void {
     console.log(fee);
+
+    let rateData=this.fees.filter(x=>x.Id==fee.Id).map(x=>({
+      Rate:x.Rate,
+      Min:x.Min,
+      Max:x.Max,
+      RightOperator: x.RightOperator,
+      LeftOperator: x.LeftOperator,
+      LeftAmount: x.LeftAmount,
+      RightAmount: x.RightAmount
+    }))
+
+    let data={
+      Action: 'UPDATE',
+      Id: fee.Id,
+      Name: fee.Name,
+      Formula: fee.Formula,
+      BeginDate: fee.BeginDate,
+      EndDate: fee.EndDate,
+      MercId: fee.MercId,
+      Operation: fee.Operation,
+      PaymentSystem: fee.PaymentSystem,
+      Gate: fee.Gate,
+      Channel: fee.Channel,
+      Currency: fee.Currency,
+      Country: fee.Country,
+      RateData:rateData
+    }
+
+
     const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
       width: '40%',
       panelClass: 'dialog',
-      data: {}
+      data: data
     });
 
     dialogRef.afterClosed().subscribe(_ => {

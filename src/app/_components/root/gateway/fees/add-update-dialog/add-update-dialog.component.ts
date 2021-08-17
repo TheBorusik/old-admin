@@ -1,4 +1,3 @@
-
 import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {AppService} from "../../../../../_services/app/app.service";
@@ -20,6 +19,7 @@ interface RelatedData {
 }
 
 interface AddUpdateFeeDialogData {
+  Action: 'ADD' | 'UPDATE';
   Id: number;
   Name: string;
   Formula: string;
@@ -43,7 +43,7 @@ interface AddUpdateFeeDialogData {
 export class AddUpdateDialogComponent implements OnInit {
 
   Form: FormGroup;
-
+  multiple: boolean;
   RelatedData: RelatedData;
   pending: boolean;
 
@@ -54,7 +54,7 @@ export class AddUpdateDialogComponent implements OnInit {
               public admin: AdminAreaService,
               @Inject(MAT_DIALOG_DATA)
               public data: AddUpdateFeeDialogData) {
-
+    this.multiple = data.Action == 'ADD';
     this.Form = this.formBuilder.group({
       Merchants: [],
       Operations: [],
@@ -65,18 +65,29 @@ export class AddUpdateDialogComponent implements OnInit {
       Countries: [],
       FeeTypes: [],
       Rate: this.formBuilder.group({
-        BeginDate: [ ],
-        EndDate: [],
+        BeginDate: [this.data.BeginDate],
+        EndDate: [this.data.EndDate],
       }),
-      RateData: this.formBuilder.array([])
+      RateData: this.formBuilder.array(data.RateData?.map(x => this.formBuilder.group(x)) ?? [])
     })
 
     this.pending = true;
   }
 
   ngOnInit(): void {
-    this.admin.getCommonFeeRelatedData().then(relatedData => {
+    this.admin.getCommonFeeRelatedData().then((relatedData: RelatedData) => {
       this.RelatedData = relatedData;
+      this.Form.patchValue({
+        Merchants: relatedData.Merchants.find(x => x.Id == this.data.MercId),
+        Operations: relatedData.Operations.find(x => x.Name == this.data.Operation),
+        PaymentSystems: relatedData.PaymentSystems.find(x => x.Name == this.data.PaymentSystem),
+        GateTypes: relatedData.GateTypes.find(x => x.Name == this.data.Gate),
+        ChannelTypes: relatedData.ChannelTypes.find(x => x.Name == this.data.Channel),
+        Currencies: relatedData.Currencies.find(x => x.Currency == this.data.Currency),
+        Countries: relatedData.Countries.find(x => x.Alpha3 == this.data.Country),
+        FeeTypes: relatedData.FeeTypes.find(x => x.Name == this.data.Name),
+      });
+
     }).finally(() => this.pending = false);
   }
 
