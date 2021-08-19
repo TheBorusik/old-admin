@@ -386,8 +386,8 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     const UpdateSection = {
       SectionId: Section.SectionId,
       Inherited: Section.Inherited,
-      BuildTable: null,
-      BuildRules: null,
+      BuildTable: Section.BuildTable,
+      BuildRules: Section.BuildRules,
       JsonData: null,
       Locked: Section.Locked,
       Name: Section.Name,

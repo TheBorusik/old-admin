@@ -1177,6 +1177,115 @@
   </div>
 </form>
 
+<form *ngIf="type === 'Scheduler'" [formGroup]="Scheduler" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Job Name</mat-label>
+      <input autocapitalize="off"
+             autocomplete="JobName"
+             formControlName="JobName"
+             matInput>
+      <mat-error *ngIf="Scheduler.get('JobName').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('JobName').hasError('invalid')">
+        {{Scheduler.get('JobName').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Process Name</mat-label>
+      <input autocapitalize="off"
+             autocomplete="ProcessName"
+             formControlName="ProcessName"
+             matInput>
+      <mat-error *ngIf="Scheduler.get('ProcessName').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('ProcessName').hasError('invalid')">
+        {{Scheduler.get('ProcessName').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Command Name</mat-label>
+      <input autocapitalize="off"
+             autocomplete="CommandName"
+             formControlName="CommandName"
+             matInput>
+      <mat-error *ngIf="Scheduler.get('CommandName').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('CommandName').hasError('invalid')">
+        {{Scheduler.get('CommandName').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Cron Trigger</mat-label>
+      <input autocapitalize="off"
+             autocomplete="CronTrigger"
+             formControlName="CronTrigger"
+             matInput>
+      <mat-error *ngIf="Scheduler.get('CronTrigger').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('CronTrigger').hasError('invalid')">
+        {{Scheduler.get('CronTrigger').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Start Date</mat-label>
+      <input [matDatepicker]="StartDate" formControlName="StartDate" matInput>
+      <mat-error *ngIf="Scheduler.get('StartDate').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('StartDate').hasError('invalid')">
+        {{Scheduler.get('StartDate').errors['invalid']}}
+      </mat-error>
+      <mat-datepicker-toggle [for]="StartDate" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #StartDate></mat-datepicker>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>End Date</mat-label>
+      <input [matDatepicker]="EndDate" formControlName="EndDate" matInput>
+      <mat-error *ngIf="Scheduler.get('EndDate').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('EndDate').hasError('invalid')">
+        {{Scheduler.get('EndDate').errors['invalid']}}
+      </mat-error>
+      <mat-datepicker-toggle [for]="EndDate" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #EndDate></mat-datepicker>
+    </mat-form-field>
+  </div>
+  <span class="code-title">
+      Job Data:
+  </span>
+  <div class="code-mirror" style="height: 150px">
+    <ngx-monaco-editor [(ngModel)]="AdditionalData"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <form *ngIf="type === 'Operator'" [formGroup]="Operator" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>

@@ -85,6 +85,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Section: FormGroup;
   Ticket: FormGroup;
   Limit: FormGroup;
+  Scheduler: FormGroup;
 
   selectedRelease: ReleaseInfo;
   NewRelease: ReleaseInfo;
@@ -454,6 +455,17 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Currency: [null],
           CardNumber: [null],
 
+        });
+        break;
+      }
+      case 'Scheduler': {
+        this.Scheduler = this.formBuilder.group({
+          JobName: [null, Validators.required],
+          ProcessName: [null, Validators.required],
+          CommandName: [null, Validators.required],
+          CronTrigger: [null, Validators.required],
+          StartDate: [new Date(), Validators.required],
+          EndDate: [new Date(), Validators.required],
         });
         break;
       }

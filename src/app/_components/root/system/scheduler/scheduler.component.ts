@@ -1,26 +1,17 @@
 import {Component, OnInit} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService, Scheduled} from '../../../../_services/admin-area/admin-area.service';
-import {animate, state, style, transition, trigger} from '@angular/animations';
 import {AppService} from '../../../../_services/app/app.service';
 
 @Component({
   selector: 'app-scheduler',
   templateUrl: './scheduler.component.html',
-  styleUrls: ['./scheduler.component.scss'],
-  animations: [
-    trigger('detailExpand', [
-      state('collapsed', style({height: '0px', minHeight: '0'})),
-      state('expanded', style({height: '*'})),
-      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
-    ]),
-  ],
+  styleUrls: ['./scheduler.component.scss']
 })
 export class SchedulerComponent implements OnInit {
-
+  SCHEDULER_DATA: Scheduled[] = [];
   schedulerColumns = ['Group', 'JobName', 'JobAction', 'TriggerName', 'PrevRun', 'NextRun', 'TTL', 'JobContext', 'Action'];
-  SchedulerSource = new MatTableDataSource<Scheduled>();
-  expandedSchedule: Scheduled | null;
+  SchedulerSource = new MatTableDataSource<Scheduled>(this.SCHEDULER_DATA);
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService) {
@@ -61,7 +52,8 @@ export class SchedulerComponent implements OnInit {
         item.PrevRunView = new Date(item.PrevRun).toLocaleString();
         item.NextRunView = new Date(item.NextRun).toLocaleString();
       });
-      this.SchedulerSource = new MatTableDataSource<Scheduled>(result);
+      this.SCHEDULER_DATA = result;
+      this.SchedulerSource = new MatTableDataSource<Scheduled>(this.SCHEDULER_DATA);
       this.message = null;
     });
   }
@@ -76,8 +68,31 @@ export class SchedulerComponent implements OnInit {
     return (hrs < 10 ? '0' + hrs : hrs) + ':' + (min < 10 ? '0' + min : min) + ':' + (sec < 10 ? '0' + sec : sec);
   }
 
-  expandSchedule(scheduled: Scheduled | null) {
-    this.expandedSchedule = scheduled;
+  addJob() {
+    const dialog = this.app.dialogue('Scheduler', 'add_circle',
+      'Create Scheduled', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.afterOpened().subscribe(() => {
+
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const JobName = dialog.componentInstance.Scheduler.get('JobName').value;
+        const ProcessName = dialog.componentInstance.Scheduler.get('ProcessName').value;
+        const CommandName = dialog.componentInstance.Scheduler.get('CommandName').value;
+        const CronTrigger = dialog.componentInstance.Scheduler.get('CronTrigger').value;
+        const StartDate = dialog.componentInstance.Scheduler.get('StartDate').value;
+        const EndDate = dialog.componentInstance.Scheduler.get('EndDate').value;
+        const JobData = dialog.componentInstance.AdditionalData;
+        this.admin.addSchedulerJob(JobName, ProcessName, CommandName, JobData, CronTrigger, StartDate, EndDate).then(result => {
+          console.log(result);
+          this.message = null;
+        }).catch(() => {});
+      }
+    });
   }
 
   applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
