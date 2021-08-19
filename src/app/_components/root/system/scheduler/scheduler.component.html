@@ -34,14 +34,15 @@
     <span class="delimiter"></span>
   </div>
   <div class="table-wrapper">
-    <table [dataSource]="SchedulerSource" mat-table>
+    <table [dataSource]="SchedulerSource" mat-table multiTemplateDataRows>
       <!-- Group Column -->
       <ng-container matColumnDef="Group">
         <th *matHeaderCellDef mat-header-cell>Group</th>
         <td *matCellDef="let schedule">
           <div style="display: flex; margin-left: 10px; user-select: text">
-            <mat-icon style="margin-right: 10px">
-              {{schedule['Group'] === 'Commands' ? 'developer_board' : 'account_tree'}}
+            <mat-icon [style]="schedule === expandedSchedule? 'transform: rotate(270deg)' : ''"
+                      style="margin-right: 10px">
+              {{schedule === expandedSchedule ? 'reply' : (schedule['Group'] === 'Commands' ? 'developer_board' : 'account_tree')}}
             </mat-icon>
             {{schedule['Group'] ? schedule['Group'] : '-'}}
           </div>
@@ -86,9 +87,10 @@
       <ng-container matColumnDef="JobContext">
         <th *matHeaderCellDef mat-header-cell>Job Context</th>
         <td *matCellDef="let schedule" mat-cell>
-          <button (click)="app.showContext(schedule['JobContext'], schedule['JobName'], 'Job Context')"
-                  class="border-button" mat-button
-                  style="width: 100%">
+          <button
+            (click)="$event.stopPropagation(); app.showContext(schedule['JobContext'], schedule['JobName'], 'Job Context')"
+            class="border-button" mat-button
+            style="width: 100%">
             <mat-icon>settings_ethernet</mat-icon>
           </button>
         </td>
@@ -96,12 +98,52 @@
       <!-- Action Column -->
       <ng-container matColumnDef="Action">
         <th *matHeaderCellDef mat-header-cell></th>
-        <td *matCellDef="let schedule">
+        <td *matCellDef="let schedule" mat-cell>
+          <button (click)="$event.stopPropagation(); addTrigger(schedule)" color="accent" mat-flat-button
+                  style="margin: 0 5px">
+            <mat-icon style="padding-right: 5px">notification_important</mat-icon>
+            New
+          </button>
+          <button
+            (click)="$event.stopPropagation(); expandSchedule(expandedSchedule === schedule ? null : schedule)"
+            mat-icon-button>
+            <mat-icon>{{schedule === expandedSchedule ? 'expand_less' : 'expand_more'}}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <!-- Expanded Content Column -->
+      <ng-container matColumnDef="expandedDetail">
+        <td *matCellDef="let transaction" [attr.colspan]="schedulerColumns.length" mat-cell>
+          <div
+            [@detailExpand]="transaction === expandedSchedule ? 'expanded' : 'collapsed'"
+            class="element-detail">
+            <div *ngIf="expandedSchedule === transaction"
+                 style="width: 100%;">
+              <div class="detail-container">
+                <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+                  <div class="detail-item">
+                    <span class="name">  </span>
+                    <span class="value">  </span>
+                  </div>
+                  <div class="detail-action"></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </td>
       </ng-container>
 
       <tr *matHeaderRowDef="schedulerColumns" mat-header-row></tr>
-      <tr *matRowDef="let schedule; columns: schedulerColumns;" mat-row></tr>
+      <tr
+        (click)="expandSchedule(expandedSchedule === schedule ? null : schedule)"
+        *matRowDef="let schedule; columns: schedulerColumns;"
+        [class.expand-element]="schedule === expandedSchedule"
+        class="element"
+        mat-row></tr>
+      <tr *matRowDef="let schedule; columns: ['expandedDetail']"
+          [class.expand-element]="schedule === expandedSchedule"
+          class="detail-row" mat-row style="height: 0"></tr>
     </table>
   </div>
 </div>

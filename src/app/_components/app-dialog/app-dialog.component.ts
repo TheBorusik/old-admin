@@ -25,6 +25,8 @@ import {ReferenceModel} from '../../_services/courses/courses.service';
 import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {MatIconRegistry} from '@angular/material/icon';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/core';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -40,6 +42,13 @@ export interface ChargebackFields {
   Valid: boolean;
 }
 
+interface Filed {
+  type: string;
+  label: string,
+  control: string,
+  prop: string,
+  options: any;
+}
 
 @Component({
   selector: 'app-app-dialog',
@@ -47,6 +56,9 @@ export interface ChargebackFields {
   styleUrls: ['./app-dialog.component.scss']
 })
 export class AppDialogComponent implements OnInit, AfterViewInit {
+  FormGroup: FormGroup;
+  FormFields: Filed[];
+
   type: string;
   icon: string;
   title: string;
@@ -801,6 +813,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
+      case 'Templates': {
+        if (this.FormGroup.valid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+
     }
   }
 
@@ -1421,5 +1441,31 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   filterChargeAccount(account: Account) {
     return account.AccountingType === 'chb';
   }
+
+
+  // region Templates
+
+  toggleAllSelection(control: MatSelect, select: boolean) {
+    control.options.forEach((item: MatOption) => select ? item.deselect() : item.select());
+    if (!select) {
+      control.close();
+    }
+  }
+
+  onChipRemove(value: any, control: string) {
+    const list = this.FormGroup.get(control).value;
+    this.removeFirst(list, value);
+    this.FormGroup.controls[control].setValue(list);
+  }
+
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
+    const index = array.indexOf(toRemove);
+    if (index !== -1) {
+      array.splice(index, 1);
+    }
+  };
+
+  // endregion
+
 }
 

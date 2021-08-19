@@ -791,7 +791,7 @@ export class WebSocketService {
       },
       error: (error: ErrorEvent) => {
         if (this.websocket) {
-          this.reconnect();
+          // this.reconnect();
           this.app.log('error', 'WebSocket_ERROR!', error);
           this.app.say('warn', 'Connection error, retry later...', 10000, null, null, 'OK');
         }

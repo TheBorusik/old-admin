@@ -2,16 +2,26 @@ import {Component, OnInit} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService, Scheduled} from '../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../_services/app/app.service';
+import {animate, state, style, transition, trigger} from '@angular/animations';
+import {Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-scheduler',
   templateUrl: './scheduler.component.html',
-  styleUrls: ['./scheduler.component.scss']
+  styleUrls: ['./scheduler.component.scss'],
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ]
 })
 export class SchedulerComponent implements OnInit {
   SCHEDULER_DATA: Scheduled[] = [];
   schedulerColumns = ['Group', 'JobName', 'JobAction', 'TriggerName', 'PrevRun', 'NextRun', 'TTL', 'JobContext', 'Action'];
   SchedulerSource = new MatTableDataSource<Scheduled>(this.SCHEDULER_DATA);
+  expandedSchedule: Scheduled | null;
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService) {
@@ -69,30 +79,141 @@ export class SchedulerComponent implements OnInit {
   }
 
   addJob() {
-    const dialog = this.app.dialogue('Scheduler', 'add_circle',
+    const dialog = this.app.dialogue('Templates', 'add_circle',
       'Create Scheduled', null, null, {
         edit: false,
         width: '40%',
         Submit: 'Create'
       });
-    dialog.afterOpened().subscribe(() => {
-
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Group: ['Processes', Validators.required],
+      JobName: [null, Validators.required],
+      JobAction: [null, Validators.required],
+      CronTrigger: [null, Validators.required],
+      StartDate: [new Date(), Validators.required],
+      EndDate: [new Date(), Validators.required],
+      JobData: ['{}', Validators.required],
     });
+    dialog.componentInstance.FormFields = [
+      {
+        type: 'select',
+        label: 'Group',
+        control: 'Group',
+        options: ['Processes', 'Commands']
+      },
+      {
+        type: 'input',
+        label: 'Job Name',
+        control: 'JobName'
+      },
+      {
+        type: 'input',
+        label: 'Job Action',
+        control: 'JobAction'
+      },
+      {
+        type: 'input',
+        label: 'Cron Trigger',
+        control: 'CronTrigger'
+      },
+      {
+        type: 'date',
+        label: 'Start Date',
+        control: 'StartDate'
+      },
+      {
+        type: 'date',
+        label: 'End Date',
+        control: 'EndDate'
+      },
+      {
+        type: 'monaco',
+        label: 'Job Data:',
+        control: 'JobData'
+      }];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const JobName = dialog.componentInstance.Scheduler.get('JobName').value;
-        const ProcessName = dialog.componentInstance.Scheduler.get('ProcessName').value;
-        const CommandName = dialog.componentInstance.Scheduler.get('CommandName').value;
-        const CronTrigger = dialog.componentInstance.Scheduler.get('CronTrigger').value;
-        const StartDate = dialog.componentInstance.Scheduler.get('StartDate').value;
-        const EndDate = dialog.componentInstance.Scheduler.get('EndDate').value;
-        const JobData = dialog.componentInstance.AdditionalData;
+        const JobName = dialog.componentInstance.FormGroup.get('JobName').value;
+        const ProcessName = dialog.componentInstance.FormGroup.get('Group').value === 'Processes' ? dialog.componentInstance.FormGroup.get('JobAction').value : null;
+        const CommandName = dialog.componentInstance.FormGroup.get('Group').value === 'Commands' ? dialog.componentInstance.FormGroup.get('JobAction').value : null;
+        const CronTrigger = dialog.componentInstance.FormGroup.get('CronTrigger').value;
+        const StartDate = dialog.componentInstance.FormGroup.get('StartDate').value.toJSON();
+        const EndDate = dialog.componentInstance.FormGroup.get('EndDate').value.toJSON();
+        const JobData = dialog.componentInstance.FormGroup.get('JobData').value;
         this.admin.addSchedulerJob(JobName, ProcessName, CommandName, JobData, CronTrigger, StartDate, EndDate).then(result => {
           console.log(result);
           this.message = null;
-        }).catch(() => {});
+        }).catch(() => {
+        });
       }
     });
+  }
+
+  addTrigger(schedule: Scheduled) {
+    const dialog = this.app.dialogue('Templates', 'notification_important',
+      'Create Trigger', null, null, {
+        edit: false,
+        width: '40%',
+        Submit: 'Create'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      JobName: [{value: schedule.JobName, disabled: true}, Validators.required],
+      TriggerName: [null, Validators.required],
+      CronTrigger: [null, Validators.required],
+      StartDate: [new Date(), Validators.required],
+      EndDate: [new Date(), Validators.required],
+      JobData: ['{}', Validators.required],
+    });
+    dialog.componentInstance.FormFields = [
+      {
+        type: 'input',
+        label: 'Job Name',
+        control: 'JobName'
+      },
+      {
+        type: 'input',
+        label: 'Trigger Name',
+        control: 'TriggerName'
+      },
+      {
+        type: 'input',
+        label: 'Cron Trigger',
+        control: 'CronTrigger'
+      },
+      {
+        type: 'date',
+        label: 'Start Date',
+        control: 'StartDate'
+      },
+      {
+        type: 'date',
+        label: 'End Date',
+        control: 'EndDate'
+      },
+      {
+        type: 'monaco',
+        label: 'Job Data:',
+        control: 'JobData'
+      }];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const JobName = dialog.componentInstance.FormGroup.get('JobName').value;
+        const TriggerName = dialog.componentInstance.FormGroup.get('TriggerName').value;
+        const CronTrigger = dialog.componentInstance.FormGroup.get('CronTrigger').value;
+        const StartDate = dialog.componentInstance.FormGroup.get('StartDate').value.toJSON();
+        const EndDate = dialog.componentInstance.FormGroup.get('EndDate').value.toJSON();
+        const JobData = dialog.componentInstance.FormGroup.get('JobData').value;
+        this.admin.addSchedulerTrigger(JobName, TriggerName, JobData, CronTrigger, StartDate, EndDate).then(result => {
+          console.log(result);
+          this.message = null;
+        }).catch(() => {
+        });
+      }
+    });
+  }
+
+  expandSchedule(schedule: Scheduled | null) {
+    this.expandedSchedule = schedule;
   }
 
   applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {

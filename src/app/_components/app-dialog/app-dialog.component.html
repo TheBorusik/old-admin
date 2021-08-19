@@ -3518,3 +3518,94 @@
     </button>
   </div>
 </form>
+
+<form *ngIf="type === 'Templates'" [formGroup]="FormGroup" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+
+  <ng-template #input let-control='control' let-label='label'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <input formControlName="{{control}}" matInput>
+      <mat-error *ngIf="FormGroup.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get(control).hasError('invalid')">
+        {{FormGroup.get(control).errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #select let-control='control' let-label='label' let-options='options' let-prop='prop'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <mat-select formControlName="{{control}}">
+        <mat-option *ngFor="let option of options" [value]="option">{{prop ? option[prop] : option}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #date let-control='control' let-label='label'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <input [matDatepicker]="datepicker" formControlName="{{control}}" matInput>
+      <mat-error *ngIf="FormGroup.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get(control).hasError('invalid')">
+        {{FormGroup.get(control).errors['invalid']}}
+      </mat-error>
+      <mat-datepicker-toggle [for]="datepicker" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #datepicker></mat-datepicker>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #monaco let-control='control' let-label='label'>
+    <span class="code-title">{{label}}</span>
+    <div class="code-mirror" style="height: 150px">
+      <ngx-monaco-editor formControlName="{{control}}"
+                         [options]="monacoOption" style="height: 100%; width: 100%">
+      </ngx-monaco-editor>
+    </div>
+  </ng-template>
+
+  <div class="field-container">
+    <ng-container *ngFor="let field of FormFields"
+                  [ngTemplateOutletContext]="{
+                  label: field.label,
+                  control: field.control,
+                  prop: field.prop,
+                  options: field.options}"
+                  [ngTemplateOutlet]="field.type === 'input' ? input : (field.type === 'select' ? select : null)">
+    </ng-container>
+  </div>
+  <div class="field-container">
+    <ng-container *ngFor="let field of FormFields"
+                  [ngTemplateOutletContext]="{
+                  label: field.label,
+                  control: field.control,
+                  prop: field.prop,
+                  options: field.options}"
+                  [ngTemplateOutlet]="field.type === 'date'? date : null">
+    </ng-container>
+  </div>
+  <ng-container *ngFor="let field of FormFields"
+                [ngTemplateOutletContext]="{
+                  label: field.label,
+                  control: field.control,
+                  prop: field.prop,
+                  options: field.options}"
+                [ngTemplateOutlet]="field.type === 'monaco'? monaco : null">
+  </ng-container>
+
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
