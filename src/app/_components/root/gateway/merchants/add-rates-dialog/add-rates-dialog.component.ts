@@ -8,13 +8,13 @@ import {AppService} from '../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../_services/crud/crud.service';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
-import {MatIconRegistry} from "@angular/material/icon";
-import {DomSanitizer} from "@angular/platform-browser";
+import {MatIconRegistry} from '@angular/material/icon';
+import {DomSanitizer} from '@angular/platform-browser';
 
 interface AddRatesDialogData {
   MercId: number;
   AuthId: number;
-  Settings: Setting[]
+  Settings: Setting[];
 }
 
 interface TerminalAccess {

@@ -101,7 +101,8 @@
     <!-- PaymentSystem Column -->
     <ng-container matColumnDef="PaymentSystem">
       <th *matHeaderCellDef mat-header-cell style="text-align: center"> PaymentSystem</th>
-      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['PaymentSystem'] ? fee['PaymentSystem'] : '-'}} </td>
+      <td *matCellDef="let fee" mat-cell
+          style="text-align: center"> {{fee['PaymentSystem'] ? fee['PaymentSystem'] : '-'}} </td>
     </ng-container>
     <!-- Gate Column -->
     <ng-container matColumnDef="Gate">
@@ -128,8 +129,8 @@
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let fee" mat-cell>
-        <button (click)="$event.stopPropagation(); updateFee(fee)" color="primary"
-                [disabled]="expiredFee(fee)"
+        <button (click)="$event.stopPropagation(); updateFee(fee)" [disabled]="expiredFee(fee)"
+                color="primary"
                 mat-icon-button
                 matTooltip="Edit"
                 matTooltipClass="full-content-tooltip primary-tooltip">

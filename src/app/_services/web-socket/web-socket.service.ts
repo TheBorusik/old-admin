@@ -168,6 +168,13 @@ export enum Command {
   ConfigImport = 'Config.Import',
   // endregion
 
+  // region Scheduler
+  SchedulerInformationGet ='Scheduler.GetInformation',
+  SchedulerJobAdd ='Scheduler.JobAdd',
+  SchedulerTriggerAdd ='Scheduler.TriggerAdd',
+  SchedulerTriggerDelete ='Scheduler.TriggerDelete',
+  // endregion
+
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
   // endregion

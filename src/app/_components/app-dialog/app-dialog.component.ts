@@ -24,7 +24,7 @@ import {MatTabGroup} from '@angular/material/tabs';
 import {ReferenceModel} from '../../_services/courses/courses.service';
 import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
-import {MatIconRegistry} from "@angular/material/icon";
+import {MatIconRegistry} from '@angular/material/icon';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -353,7 +353,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             BeginDate: [new Date()],
             EndDate: [null]
           }),
-          RateData: this.formBuilder.array([],Validators.required)
+          RateData: this.formBuilder.array([], Validators.required)
         });
         break;
       }
@@ -656,8 +656,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'FeeRate': {
         if (!this.FeeRate.invalid) {
-            this.Submit = true;
-            this.dialog.getDialogById(this.type + '-dialog').close();
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
         }
         break;
       }

@@ -11,7 +11,7 @@ export interface AdapterHealth {
   Contour: string;
   StartTime?: string;
   LastStateUpdateTime: string;
-  DownTime?: string
+  DownTime?: string;
 }
 
 export interface ErrorOperation {

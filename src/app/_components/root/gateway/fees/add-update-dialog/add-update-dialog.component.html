@@ -6,12 +6,12 @@
     Create Common Fee
   </h2>
 
-  <ng-template #selectField let-control='control' let-label='label' let-options='options' let-prop='prop'
-               let-float='float'>
+  <ng-template #selectField let-control='control' let-float='float' let-label='label' let-options='options'
+               let-prop='prop'>
     <mat-form-field class="field" color="accent" floatLabel="{{ float ?  float :'always'}}">
       <mat-label>{{label}}</mat-label>
-      <mat-select #matSelect formControlName="{{control}}" multiple="{{multiple}}" placeholder="any"
-                  [disabled]="!multiple">
+      <mat-select #matSelect [disabled]="!multiple" formControlName="{{control}}" multiple="{{multiple}}"
+                  placeholder="any">
         <mat-select-trigger *ngIf="multiple">
           <mat-chip-list>
             <mat-chip (removed)="onChipRemove(value,control)"

@@ -120,7 +120,7 @@ export interface ProcessTree {
 }
 
 export interface FilterInfo {
-  FilterName: string
+  FilterName: string;
   FieldType: FilterFieldType;
   ObjectFiendName: string;
   IsPrimaryKey: boolean;

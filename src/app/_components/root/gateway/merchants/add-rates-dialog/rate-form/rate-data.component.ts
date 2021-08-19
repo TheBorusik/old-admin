@@ -1,5 +1,5 @@
-import { Component, Input, OnInit} from '@angular/core';
-import {AbstractControl, FormArray, FormBuilder, FormGroup, Validators} from "@angular/forms";
+import {Component, Input, OnInit} from '@angular/core';
+import {AbstractControl, FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 
 
 @Component({
@@ -21,12 +21,12 @@ export class RateDataComponent implements OnInit {
       const rateDatas = control.value;
       control.clear();
       for (const rate of rateDatas) {
-        this.addFeeRatesData(rate.Rate, rate.Min, rate.Max, rate.LeftAmount ? rate.LeftAmount : 0, rate.RightAmount, rate.LeftOperator, rate.RightOperator)
+        this.addFeeRatesData(rate.Rate, rate.Min, rate.Max, rate.LeftAmount ? rate.LeftAmount : 0, rate.RightAmount, rate.LeftOperator, rate.RightOperator);
       }
     }
   }
 
-  addFeeRatesData(Rate?, Min?, Max?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator = "<=") {
+  addFeeRatesData(Rate?, Min?, Max?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator = '<=') {
     const currentRate = this.formBuilder.group({
       Rate: [Rate, Validators.required],
       Min: [Min],
@@ -39,17 +39,17 @@ export class RateDataComponent implements OnInit {
 
     const index = this.getRateData().length;
     currentRate.get('RightAmount').valueChanges.subscribe(value => this.rightAmountChanged(index, value));
-    currentRate.get('RightOperator').valueChanges.subscribe(value => this.rightOperatorChanged(index, value))
+    currentRate.get('RightOperator').valueChanges.subscribe(value => this.rightOperatorChanged(index, value));
     currentRate.get('RightAmount').validator = () => this.rightAmountValidation(currentRate);
 
-    this.getRateData().push(currentRate)
+    this.getRateData().push(currentRate);
   }
 
-  getRateData = () => this.formData.controls['RateData'] as FormArray
+  getRateData = () => this.formData.controls['RateData'] as FormArray;
 
   rightAmountValidation(control: AbstractControl) {
     const leftAmount = control.get('LeftAmount').value;
-    const rightAmount = control.get('RightAmount').value
+    const rightAmount = control.get('RightAmount').value;
     return rightAmount && rightAmount <= leftAmount ? {'invalid': `Must be more ${leftAmount}`} : null;
   }
 
@@ -60,7 +60,7 @@ export class RateDataComponent implements OnInit {
       if (nextRate) {
         nextRate.get('LeftAmount').setValue(amount);
       } else {
-        this.addFeeRatesData(null, null, null, amount, null, currentRate.get('RightOperator').value == '<' ? '<=' : '<')
+        this.addFeeRatesData(null, null, null, amount, null, currentRate.get('RightOperator').value == '<' ? '<=' : '<');
       }
     } else {
       for (let i = this.getRateData().length; i > index; i--) {
@@ -70,7 +70,7 @@ export class RateDataComponent implements OnInit {
   }
 
   rightOperatorChanged(index: number, value: string) {
-    this.getRateData().at(index + 1)?.get('LeftOperator').setValue(value == "<" ? "<=" : "<")
+    this.getRateData().at(index + 1)?.get('LeftOperator').setValue(value == '<' ? '<=' : '<');
   }
 
 }

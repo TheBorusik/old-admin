@@ -195,7 +195,7 @@ export interface Rate {
   Formula: string;
   BeginDate: string;
   EndDate: string;
-  TimeOfAction?
+  TimeOfAction?;
 }
 
 export interface Api {
@@ -393,6 +393,20 @@ export interface SMS {
   Status: string;
   Text: string;
   UpdateDateTime: string;
+}
+
+export interface Scheduled {
+  Group: string;
+  JobName: string;
+  JobAction: string;
+  JobContext: string;
+  TriggerName: string;
+  State: string;
+  NextRun: string;
+  NextRunView: string;
+  PrevRun: string;
+  PrevRunView: string;
+  TTL?: string;
 }
 
 @Injectable({
@@ -594,6 +608,66 @@ export class AdminAreaService {
       this.ws.Command(Command.OrdersList,
         {MercId, DateFrom, DateTo, Type, Count, OrderId, Filter})
         .then(result => resolve(result.Orders))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
+
+  // region Scheduler
+
+  // Получить список заданий
+  getSchedulerInformation(): Promise<Scheduled[]> {
+    return new Promise<Scheduled[]>((resolve, reject) => {
+      this.ws.Command(Command.SchedulerInformationGet, {})
+        .then(result => resolve(result.Info))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Создать задание
+  addSchedulerJob(JobName, ProcessName, CommandName, JobData, CronTrigger, StartDate, EndDate): Promise<Scheduled> {
+    return new Promise<Scheduled>((resolve, reject) => {
+      this.ws.Command(Command.SchedulerJobAdd,
+        {
+          JobName,
+          ProcessName,
+          CommandName,
+          JobData,
+          CronTrigger,
+          StartDate,
+          EndDate
+        })
+        .then(result => resolve(result.Info))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Создать триггер
+  addSchedulerTrigger(JobName, TriggerName, JobData, CronTrigger, StartDate, EndDate): Promise<Scheduled> {
+    return new Promise<Scheduled>((resolve, reject) => {
+      this.ws.Command(Command.SchedulerTriggerAdd,
+        {
+          JobName,
+          TriggerName,
+          JobData,
+          CronTrigger,
+          StartDate,
+          EndDate
+        })
+        .then(result => resolve(result.Info))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Удалить триггер
+  deleteSchedulerTrigger(triggerName): Promise<Scheduled> {
+    return new Promise<Scheduled>((resolve, reject) => {
+      this.ws.Command(Command.SchedulerTriggerDelete,
+        {
+          triggerName,
+        })
+        .then(result => resolve(result.Info))
         .catch(error => reject(error));
     });
   }

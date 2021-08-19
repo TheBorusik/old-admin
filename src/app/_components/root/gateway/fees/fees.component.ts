@@ -3,8 +3,8 @@ import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, CommonFee} from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
-import {MatDialog} from "@angular/material/dialog";
-import {AddUpdateDialogComponent} from "./add-update-dialog/add-update-dialog.component";
+import {MatDialog} from '@angular/material/dialog';
+import {AddUpdateDialogComponent} from './add-update-dialog/add-update-dialog.component';
 
 @Component({
   selector: 'app-fees',
@@ -91,7 +91,7 @@ export class FeesComponent implements OnInit {
       LeftOperator: feeData.length == 1 ? '<' : x.LeftOperator,
       LeftAmount: x.LeftAmount,
       RightAmount: x.RightAmount
-    }))
+    }));
 
     let data = {
       Action: 'UPDATE',
@@ -108,7 +108,7 @@ export class FeesComponent implements OnInit {
       Currency: fee.Currency,
       Country: fee.Country,
       RateData: rateData
-    }
+    };
 
 
     const dialogRef = this.dialog.open(AddUpdateDialogComponent, {

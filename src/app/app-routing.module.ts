@@ -27,7 +27,6 @@ import {PaymentSystemTypesComponent} from './_components/root/references/payment
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
-import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
 import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
 import {GatewayComponent} from './_components/root/gateway/gateway.component';
 import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
@@ -41,6 +40,7 @@ import {LimitsComponent} from './_components/root/gateway/limits/limits.componen
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
 import {FeesComponent} from './_components/root/gateway/fees/fees.component';
+import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
 // endregion
 
 const routes: Routes = [
@@ -63,7 +63,7 @@ const routes: Routes = [
             path: 'errors', component: ErrorsComponent,
           },
           {
-            path: 'api_config', component: ApiConfigureComponent,
+            path: 'scheduler', component: SchedulerComponent,
           },
           {
             path: 'users', component: UsersComponent,
