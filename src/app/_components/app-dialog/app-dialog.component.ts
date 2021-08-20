@@ -814,7 +814,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Templates': {
-        if (this.FormGroup.valid) {
+        if (!this.FormGroup.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

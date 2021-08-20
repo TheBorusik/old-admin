@@ -3521,7 +3521,7 @@
 
 <form *ngIf="type === 'Templates'" [formGroup]="FormGroup" class="form">
   <h2 class="form-title">
-    <mat-icon class="icon">{{icon}}</mat-icon>
+    <mat-icon [color]="additional['Theme']" class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
 
@@ -3565,8 +3565,8 @@
   <ng-template #monaco let-control='control' let-label='label'>
     <span class="code-title">{{label}}</span>
     <div class="code-mirror" style="height: 150px">
-      <ngx-monaco-editor formControlName="{{control}}"
-                         [options]="monacoOption" style="height: 100%; width: 100%">
+      <ngx-monaco-editor [options]="monacoOption"
+                         formControlName="{{control}}" style="height: 100%; width: 100%">
       </ngx-monaco-editor>
     </div>
   </ng-template>
@@ -3602,8 +3602,13 @@
 
   <div class="form-action">
     <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
-    <button (click)="submit()" mat-button>{{additional['Submit']}}
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button type="button">Cancel
+    </button>
+    <button (click)="submit()" [class.accent-button]="additional['Theme'] === 'accent'"
+            [class.warn-button]="additional['Theme'] === 'warn'"
+            mat-button
+            type="submit">
+      {{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>

@@ -80,9 +80,9 @@ export class SchedulerComponent implements OnInit {
 
   addJob() {
     const dialog = this.app.dialogue('Templates', 'add_circle',
-      'Create Scheduled', null, null, {
-        edit: false,
+      'Create Schedule', null, null, {
         width: '40%',
+        Theme: 'accent',
         Submit: 'Create'
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
@@ -152,8 +152,8 @@ export class SchedulerComponent implements OnInit {
   addTrigger(schedule: Scheduled) {
     const dialog = this.app.dialogue('Templates', 'notification_important',
       'Create Trigger', null, null, {
-        edit: false,
         width: '40%',
+        Theme: 'accent',
         Submit: 'Create'
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
@@ -204,6 +204,29 @@ export class SchedulerComponent implements OnInit {
         const EndDate = dialog.componentInstance.FormGroup.get('EndDate').value.toJSON();
         const JobData = dialog.componentInstance.FormGroup.get('JobData').value;
         this.admin.addSchedulerTrigger(JobName, TriggerName, JobData, CronTrigger, StartDate, EndDate).then(result => {
+          console.log(result);
+          this.message = null;
+        }).catch(() => {
+        });
+      }
+    });
+  }
+
+  deleteTrigger(schedule: Scheduled) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Delete Trigger "${schedule.TriggerName}" ?`, null, null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Delete'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      TriggerName: [{value: schedule.TriggerName, disabled: true}],
+    });
+    dialog.componentInstance.FormFields = [];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const TriggerName = dialog.componentInstance.FormGroup.get('TriggerName').value;
+        this.admin.deleteSchedulerTrigger(TriggerName).then(result => {
           console.log(result);
           this.message = null;
         }).catch(() => {

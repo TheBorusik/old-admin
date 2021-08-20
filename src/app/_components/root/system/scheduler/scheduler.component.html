@@ -104,6 +104,11 @@
             <mat-icon style="padding-right: 5px">notification_important</mat-icon>
             New
           </button>
+          <button (click)="$event.stopPropagation(); deleteTrigger(schedule)" color="warn" mat-flat-button
+                  style="margin: 0 5px">
+            <mat-icon style="padding-right: 5px">delete_forever</mat-icon>
+            Remove
+          </button>
           <button
             (click)="$event.stopPropagation(); expandSchedule(expandedSchedule === schedule ? null : schedule)"
             mat-icon-button>
