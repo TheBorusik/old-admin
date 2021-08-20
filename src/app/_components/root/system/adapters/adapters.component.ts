@@ -387,7 +387,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       SectionId: Section.SectionId,
       Inherited: Section.Inherited,
       BuildTable: Section.BuildTable,
-      BuildRules: Section.BuildRules,
+      BuildRules: JSON.parse(Section.BuildRules),
       JsonData: null,
       Locked: Section.Locked,
       Name: Section.Name,
