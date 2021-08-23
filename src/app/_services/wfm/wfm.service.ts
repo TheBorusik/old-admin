@@ -495,44 +495,71 @@ export class WfmService {
 
   // Сохранить конфигурацию указанной версии процесса
   storeProcessVersion(Process: Process): Promise<string> {
-    const StoreWfmProcessVersion = new Request();
-    StoreWfmProcessVersion.CorrelationId = 'StoreWfmProcessVersion_' + ((Math.random() * (999)).toString());
-    StoreWfmProcessVersion.Payload.Type = 'WFM.StoreProcessVersion';
-    StoreWfmProcessVersion.Payload.Payload = {
-      Name: Process.Name,
-      Version: Process.Version,
-      MaxPriority: Process.MaxPriority,
-      Enable: Process.Enable,
-      ProcessConfig: Process.ProcessConfig,
-      LastModifyTimeStamp: Process.ModifyTimeStamp
-    };
     return new Promise<string>((resolve, reject) => {
-      this.ws.sendMessage(StoreWfmProcessVersion, true);
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === StoreWfmProcessVersion.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              this.app.say('accent', 'Saved ' + ResultCode);
-              this.PROCESSES_DATA.forEach(item => {
-                item.Versions.forEach(version => {
-                  if (version.Version === Process.Version) {
-                    version.MaxPriority = Process.MaxPriority;
-                  }
-                });
-              });
-              if (this.ProcessConfigure) {
-                this.ProcessConfigure.ModifyTimeStamp = Result.ModifyTimestamp;
-              }
-              resolve(ResultCode);
+      this.ws.Command(Command.WFMProcessVersionStore, {
+        Name: Process.Name,
+        Version: Process.Version,
+        MaxPriority: Process.MaxPriority,
+        Enable: Process.Enable,
+        ProcessConfig: Process.ProcessConfig,
+        LastModifyTimeStamp: Process.ModifyTimeStamp
+      }).then(Result => {
+        this.app.say('accent', 'Saved Success, Resetting Cache...');
+        this.PROCESSES_DATA.forEach(item => {
+          item.Versions.forEach(version => {
+            if (version.Version === Process.Version) {
+              version.MaxPriority = Process.MaxPriority;
             }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
+          });
+        });
+        if (this.ProcessConfigure) {
+          this.ProcessConfigure.ModifyTimeStamp = Result.ModifyTimestamp;
         }
+        this.resetWfmCache();
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
       });
     });
+
+    // const StoreWfmProcessVersion = new Request();
+    // StoreWfmProcessVersion.CorrelationId = 'StoreWfmProcessVersion_' + ((Math.random() * (999)).toString());
+    // StoreWfmProcessVersion.Payload.Type = 'WFM.StoreProcessVersion';
+    // StoreWfmProcessVersion.Payload.Payload = {
+    //   Name: Process.Name,
+    //   Version: Process.Version,
+    //   MaxPriority: Process.MaxPriority,
+    //   Enable: Process.Enable,
+    //   ProcessConfig: Process.ProcessConfig,
+    //   LastModifyTimeStamp: Process.ModifyTimeStamp
+    // };
+    // return new Promise<string>((resolve, reject) => {
+    //   this.ws.sendMessage(StoreWfmProcessVersion, true);
+    //   const sub = this.ws.messages.subscribe(result => {
+    //     if (result.CorrelationId === StoreWfmProcessVersion.CorrelationId) {
+    //       if (result.Type === 'Response') {
+    //         const {Payload: {Result, ResultCode}} = result;
+    //         if (ResultCode === 'Success') {
+    //           this.app.say('accent', 'Saved ' + ResultCode);
+    //           this.PROCESSES_DATA.forEach(item => {
+    //             item.Versions.forEach(version => {
+    //               if (version.Version === Process.Version) {
+    //                 version.MaxPriority = Process.MaxPriority;
+    //               }
+    //             });
+    //           });
+    //           if (this.ProcessConfigure) {
+    //             this.ProcessConfigure.ModifyTimeStamp = Result.ModifyTimestamp;
+    //           }
+    //           resolve(ResultCode);
+    //         }
+    //       } else {
+    //         reject(JSON.stringify(result.Payload, null, 2));
+    //       }
+    //       sub.unsubscribe();
+    //     }
+    //   });
+
   }
 
   // Создать процесс в БД
@@ -1148,7 +1175,11 @@ export class WfmService {
   }
 
   resetWfmCache(): void {
-    this.ws.Command('WFM.ResetCache', {}).then().catch();
+    this.ws.Command('WFM.ResetCache', {}).then(() => {
+      setTimeout(() => {
+        this.app.say('accent', 'WFM Cache Cleared');
+      }, 500);
+    }).catch();
   }
 
   // endregion

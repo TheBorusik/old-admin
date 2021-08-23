@@ -60,6 +60,7 @@ export enum Command {
 
   // region WFM
   WFMProcessesGet = 'WFM.GetProcesses',
+  WFMProcessVersionStore = 'WFM.StoreProcessVersion',
   // endregion
 
   // region Observer
