@@ -169,10 +169,10 @@ export enum Command {
   // endregion
 
   // region Scheduler
-  SchedulerInformationGet ='Scheduler.GetInformation',
-  SchedulerJobAdd ='Scheduler.JobAdd',
-  SchedulerTriggerAdd ='Scheduler.TriggerAdd',
-  SchedulerTriggerDelete ='Scheduler.TriggerDelete',
+  SchedulerInformationGet = 'Scheduler.GetInformation',
+  SchedulerJobAdd = 'Scheduler.JobAdd',
+  SchedulerTriggerAdd = 'Scheduler.TriggerAdd',
+  SchedulerTriggerDelete = 'Scheduler.TriggerDelete',
   // endregion
 
   // region Other

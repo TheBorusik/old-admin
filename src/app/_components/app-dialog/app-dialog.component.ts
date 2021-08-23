@@ -48,6 +48,7 @@ interface Filed {
   control: string,
   prop: string,
   options: any;
+  pattern: string;
 }
 
 @Component({
@@ -57,7 +58,7 @@ interface Filed {
 })
 export class AppDialogComponent implements OnInit, AfterViewInit {
   FormGroup: FormGroup;
-  FormFields: Filed[];
+  FormFields: [Filed[]];
 
   type: string;
   icon: string;
@@ -814,6 +815,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Templates': {
+        console.log(this.FormGroup);
         if (!this.FormGroup.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();

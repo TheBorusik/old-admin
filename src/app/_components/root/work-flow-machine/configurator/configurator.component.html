@@ -177,7 +177,11 @@
       </td>
     </ng-container>
     <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" [style]="!row['isEnabled']? 'opacity: 0.5':'opacity: 1'"
+    <tr (click)="$event.stopPropagation(); manualVersionControl = false; viewDisableVersion = false;
+    expandedElement = expandedElement === element ? null : element"
+        *matRowDef="let element; columns: displayedColumns;"
+        [style]="!element['isEnabled']? 'opacity: 0.5':'opacity: 1'"
+        class="element"
         mat-row></tr>
     <tr *matRowDef="let row; columns: ['expandedDetail']" class="detail-row" mat-row></tr>
   </table>

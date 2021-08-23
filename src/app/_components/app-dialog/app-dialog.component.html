@@ -3525,15 +3525,18 @@
     {{title}}
   </h2>
 
-  <ng-template #input let-control='control' let-label='label'>
+  <ng-template #input let-control='control' let-label='label' let-pattern='pattern'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <input formControlName="{{control}}" matInput>
+      <input formControlName="{{control}}" matInput pattern="{{pattern}}">
       <mat-error *ngIf="FormGroup.get(control).hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
       <mat-error *ngIf="FormGroup.get(control).hasError('invalid')">
         {{FormGroup.get(control).errors['invalid']}}
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get(control).hasError('pattern')">
+        {{FormGroup.get(control).errors['pattern']['requiredPattern']}}
       </mat-error>
     </mat-form-field>
   </ng-template>
@@ -3564,41 +3567,27 @@
 
   <ng-template #monaco let-control='control' let-label='label'>
     <span class="code-title">{{label}}</span>
-    <div class="code-mirror" style="height: 150px">
+    <div class="code-mirror" style="width: 100%; height: 250px">
       <ngx-monaco-editor [options]="monacoOption"
                          formControlName="{{control}}" style="height: 100%; width: 100%">
       </ngx-monaco-editor>
     </div>
   </ng-template>
 
-  <div class="field-container">
-    <ng-container *ngFor="let field of FormFields"
+  <div *ngFor="let fieldGroup of FormFields" class="field-container">
+    <ng-container *ngFor="let field of fieldGroup"
                   [ngTemplateOutletContext]="{
                   label: field.label,
                   control: field.control,
                   prop: field.prop,
-                  options: field.options}"
-                  [ngTemplateOutlet]="field.type === 'input' ? input : (field.type === 'select' ? select : null)">
+                  options: field.options,
+                  pattern: field.pattern}"
+                  [ngTemplateOutlet]="field.type === 'input' ? input :
+                  (field.type === 'select' ? select :
+                  (field.type === 'date'? date :
+                  (field.type === 'monaco'? monaco : null)))">
     </ng-container>
   </div>
-  <div class="field-container">
-    <ng-container *ngFor="let field of FormFields"
-                  [ngTemplateOutletContext]="{
-                  label: field.label,
-                  control: field.control,
-                  prop: field.prop,
-                  options: field.options}"
-                  [ngTemplateOutlet]="field.type === 'date'? date : null">
-    </ng-container>
-  </div>
-  <ng-container *ngFor="let field of FormFields"
-                [ngTemplateOutletContext]="{
-                  label: field.label,
-                  control: field.control,
-                  prop: field.prop,
-                  options: field.options}"
-                [ngTemplateOutlet]="field.type === 'monaco'? monaco : null">
-  </ng-container>
 
   <div class="form-action">
     <span class="delimiter"></span>

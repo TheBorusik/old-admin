@@ -403,10 +403,12 @@ export interface Scheduled {
   TriggerName: string;
   State: string;
   NextRun: string;
-  NextRunView: string;
   PrevRun: string;
-  PrevRunView: string;
+  NextRunView?: string;
+  PrevRunView?: string;
   TTL?: string;
+  Triggers: any[];
+  TriggerSource?: MatTableDataSource<Scheduled>;
 }
 
 @Injectable({
@@ -644,10 +646,11 @@ export class AdminAreaService {
   }
 
   // Создать триггер
-  addSchedulerTrigger(JobName, TriggerName, JobData, CronTrigger, StartDate, EndDate): Promise<Scheduled> {
+  addSchedulerTrigger(JobGroup, JobName, TriggerName, JobData, CronTrigger, StartDate, EndDate): Promise<Scheduled> {
     return new Promise<Scheduled>((resolve, reject) => {
       this.ws.Command(Command.SchedulerTriggerAdd,
         {
+          JobGroup,
           JobName,
           TriggerName,
           JobData,
