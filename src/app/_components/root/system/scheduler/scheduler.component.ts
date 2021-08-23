@@ -204,8 +204,7 @@ export class SchedulerComponent implements OnInit {
         const StartDate = dialog.componentInstance.FormGroup.get('StartDate').value.toJSON();
         const EndDate = dialog.componentInstance.FormGroup.get('EndDate').value.toJSON();
         const JobData = dialog.componentInstance.FormGroup.get('JobData').value;
-        this.admin.addSchedulerJob(JobName, ProcessName, CommandName, JobData, CronTrigger, StartDate, EndDate).then(result => {
-          console.log(result);
+        this.admin.addSchedulerJob(JobName, ProcessName, CommandName, JobData, CronTrigger, StartDate, EndDate).then(() => {
           this.getInfo();
           this.message = null;
         }).catch(error => {
@@ -277,9 +276,7 @@ export class SchedulerComponent implements OnInit {
         const StartDate = dialog.componentInstance.FormGroup.get('StartDate').value.toJSON();
         const EndDate = dialog.componentInstance.FormGroup.get('EndDate').value.toJSON();
         const JobData = dialog.componentInstance.FormGroup.get('JobData').value;
-        this.admin.addSchedulerTrigger(JobGroup, JobName, TriggerName, JobData, CronTrigger, StartDate, EndDate).then(result => {
-          console.log(schedule);
-          console.log(result);
+        this.admin.addSchedulerTrigger(JobGroup, JobName, TriggerName, JobData, CronTrigger, StartDate, EndDate).then(() => {
           this.getInfo();
           this.message = null;
         }).catch(error => {
@@ -303,8 +300,8 @@ export class SchedulerComponent implements OnInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const TriggerName = dialog.componentInstance.FormGroup.get('TriggerName').value;
-        this.admin.deleteSchedulerTrigger(TriggerName).then(result => {
-          console.log(result);
+        this.admin.deleteSchedulerTrigger(TriggerName).then(() => {
+          this.getInfo();
           this.message = null;
         }).catch(error => {
           this.message = error;
