@@ -640,7 +640,7 @@ export class AdminAreaService {
           StartDate,
           EndDate
         })
-        .then(result => resolve(result.Info))
+        .then(result => resolve(result.Jobs))
         .catch(error => reject(error));
     });
   }
@@ -658,7 +658,7 @@ export class AdminAreaService {
           StartDate,
           EndDate
         })
-        .then(result => resolve(result.Info))
+        .then(result => resolve(result))
         .catch(error => reject(error));
     });
   }

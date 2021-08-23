@@ -47,25 +47,8 @@ export class SchedulerComponent implements OnInit {
   getInfo() {
     this.message = 'Getting Info...';
     this.admin.getSchedulerInformation().then(result => {
-      // result.forEach(item => {
-      //   item.TTL = this.msToTime(new Date(item.NextRun).getTime() - new Date().getTime());
-      //   setInterval(() => {
-      //     if (new Date(item.NextRun) > new Date()) {
-      //       item.TTL = this.msToTime(new Date(item.NextRun).getTime() - new Date().getTime());
-      //     } else {
-      //       const ttl = new Date(item.NextRun).getTime() - new Date(item.PrevRun).getTime();
-      //       item.PrevRun = item.NextRun;
-      //       item.NextRun = new Date(new Date(item.NextRun).getTime() + ttl).toJSON();
-      //       item.PrevRunView = new Date(item.PrevRun).toLocaleString();
-      //       item.NextRunView = new Date(item.NextRun).toLocaleString();
-      //     }
-      //   }, 1000);
-      //   item.PrevRunView = new Date(item.PrevRun).toLocaleString();
-      //   item.NextRunView = new Date(item.NextRun).toLocaleString();
-      //   item.Triggers = [];
-      // });
-      this.SCHEDULER_DATA = result;
-      this.SCHEDULER_DATA.forEach(schedule => {
+      const Schedules = [];
+      result.forEach(schedule => {
         const Triggers = [];
         result.forEach(item => {
           if (item.JobName === schedule.JobName) {
@@ -94,16 +77,12 @@ export class SchedulerComponent implements OnInit {
             Trigger.PrevRunView = new Date(Trigger.PrevRun).toLocaleString();
             Trigger.NextRunView = new Date(Trigger.NextRun).toLocaleString();
             Triggers.push(Trigger);
-
-            delete schedule.TriggerName;
-            delete schedule.PrevRun;
-            delete schedule.NextRun;
-            delete schedule.JobContext;
-            delete schedule.State;
           }
         });
         schedule.TriggerSource = new MatTableDataSource<Scheduled>(Triggers);
+        Schedules.push(schedule);
       });
+      this.SCHEDULER_DATA = this.app.uniq_array(Schedules, 'JobName');
       this.SchedulerSource = new MatTableDataSource<Scheduled>(this.SCHEDULER_DATA);
       this.message = null;
     }).catch(error => {
@@ -155,43 +134,48 @@ export class SchedulerComponent implements OnInit {
           type: 'input',
           label: 'Job Action',
           control: 'JobAction'
-        }
+        },
+        {
+          type: 'input',
+          label: 'Cron Trigger',
+          control: 'CronTrigger'
+        },
       ],
-      [
-        {
-          type: 'input',
-          label: 'Day of week',
-          control: 'CronDayOfWeek',
-          pattern: '[[1-7],\\-,\\*,\\?,\\/,L,\\#]'
-        },
-        {
-          type: 'input',
-          label: 'Month',
-          control: 'CronTrigger'
-        },
-        {
-          type: 'input',
-          label: 'Day of month',
-          control: 'CronTrigger'
-        }
-      ],
-      [
-        {
-          type: 'input',
-          label: 'Hours',
-          control: 'CronTrigger'
-        },
-        {
-          type: 'input',
-          label: 'Minutes',
-          control: 'CronTrigger'
-        },
-        {
-          type: 'input',
-          label: 'Seconds',
-          control: 'CronTrigger'
-        }
-      ],
+      // [
+      //   {
+      //     type: 'input',
+      //     label: 'Day of week',
+      //     control: 'CronDayOfWeek',
+      //     pattern: '[[1-7],\\-,\\*,\\?,\\/,L,\\#]'
+      //   },
+      //   {
+      //     type: 'input',
+      //     label: 'Month',
+      //     control: 'CronTrigger'
+      //   },
+      //   {
+      //     type: 'input',
+      //     label: 'Day of month',
+      //     control: 'CronTrigger'
+      //   }
+      // ],
+      // [
+      //   {
+      //     type: 'input',
+      //     label: 'Hours',
+      //     control: 'CronTrigger'
+      //   },
+      //   {
+      //     type: 'input',
+      //     label: 'Minutes',
+      //     control: 'CronTrigger'
+      //   },
+      //   {
+      //     type: 'input',
+      //     label: 'Seconds',
+      //     control: 'CronTrigger'
+      //   }
+      // ],
       [
         {
           type: 'date',
@@ -222,6 +206,7 @@ export class SchedulerComponent implements OnInit {
         const JobData = dialog.componentInstance.FormGroup.get('JobData').value;
         this.admin.addSchedulerJob(JobName, ProcessName, CommandName, JobData, CronTrigger, StartDate, EndDate).then(result => {
           console.log(result);
+          this.getInfo();
           this.message = null;
         }).catch(error => {
           this.message = error;
@@ -246,36 +231,43 @@ export class SchedulerComponent implements OnInit {
       JobData: ['{}', Validators.required],
     });
     dialog.componentInstance.FormFields = [
-      {
-        type: 'input',
-        label: 'Job Name',
-        control: 'JobName'
-      },
-      {
-        type: 'input',
-        label: 'Trigger Name',
-        control: 'TriggerName'
-      },
-      {
-        type: 'input',
-        label: 'Cron Trigger',
-        control: 'CronTrigger'
-      },
-      {
-        type: 'date',
-        label: 'Start Date',
-        control: 'StartDate'
-      },
-      {
-        type: 'date',
-        label: 'End Date',
-        control: 'EndDate'
-      },
-      {
-        type: 'monaco',
-        label: 'Job Data:',
-        control: 'JobData'
-      }];
+      [
+        {
+          type: 'input',
+          label: 'Job Name',
+          control: 'JobName'
+        },
+        {
+          type: 'input',
+          label: 'Trigger Name',
+          control: 'TriggerName'
+        },
+        {
+          type: 'input',
+          label: 'Cron Trigger',
+          control: 'CronTrigger'
+        }
+      ],
+      [
+        {
+          type: 'date',
+          label: 'Start Date',
+          control: 'StartDate'
+        },
+        {
+          type: 'date',
+          label: 'End Date',
+          control: 'EndDate'
+        }
+      ],
+      [
+        {
+          type: 'monaco',
+          label: 'Job Data:',
+          control: 'JobData'
+        }
+      ]
+    ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const JobGroup = schedule.Group;
@@ -286,7 +278,9 @@ export class SchedulerComponent implements OnInit {
         const EndDate = dialog.componentInstance.FormGroup.get('EndDate').value.toJSON();
         const JobData = dialog.componentInstance.FormGroup.get('JobData').value;
         this.admin.addSchedulerTrigger(JobGroup, JobName, TriggerName, JobData, CronTrigger, StartDate, EndDate).then(result => {
+          console.log(schedule);
           console.log(result);
+          this.getInfo();
           this.message = null;
         }).catch(error => {
           this.message = error;
