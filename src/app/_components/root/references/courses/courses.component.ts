@@ -71,6 +71,51 @@ export class CoursesComponent implements OnInit {
   addOrUpdateCourse(Course?: CoursesModel, Update?: boolean) {
     this.references.getCurrencies().then(currencies => {
       this.courses.GetReferencesCourses().then(references => {
+        // const dialog = this.app.dialogue('Templates', Update ? 'border_color' : 'add_circle',
+        //   (Update ? 'Edit ' : 'Create ') + ' Course', Update ? Course.Id : null, null, {
+        //     edit: Update,
+        //     width: '40%',
+        //     Submit: Update ? 'Save' : 'Create'
+        //   });
+        // dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        //   StrongCurrency: ['', Validators.required],
+        //   WeakCurrency: ['', Validators.required],
+        //   Multiplier: ['', Validators.required],
+        //   CourseOwner: ['Manual', Validators.required],
+        //   CourseType: ['IN', Validators.required],
+        //   StrongCurrencyAccuracy: [1, Validators.required],
+        // });
+        // dialog.componentInstance.FormFields = [
+        //   [
+        //     {
+        //       type: 'select',
+        //       label: 'Group',
+        //       control: 'Group',
+        //       options: ['Processes', 'Commands']
+        //     },
+        //   ],
+        //   [
+        //     {
+        //       type: 'input',
+        //       label: 'Day of week',
+        //       control: 'CronDayOfWeek',
+        //       pattern: '[[1-7],\\-,\\*,\\?,\\/,L,\\#]'
+        //     }
+        //   ],
+        //   [
+        //     {
+        //       type: 'date',
+        //       label: 'Start Date',
+        //       control: 'StartDate'
+        //     }
+        //   ]
+        // ];
+        // dialog.afterClosed().subscribe(() => {
+        //   if (dialog.componentInstance.Submit) {
+        //
+        //   }
+        // });
+
         const dialog = this.app.dialogue('Course', Update ? 'border_color' : 'add_circle',
           (Update ? 'Edit ' : 'Create ') + ' Course', Update ? Course.Id : null, null, {
             edit: Update,
