@@ -91,7 +91,7 @@
           Confirm
         </button>
         <button
-          (click)="manualVersionControl = false; viewDisableVersion = false; expandedElement = expandedElement === element ? null : element"
+          (click)="$event.stopPropagation(); manualVersionControl = false; viewDisableVersion = false; expandedElement = expandedElement === element ? null : element"
           mat-icon-button>
           <mat-icon>{{element == expandedElement ? 'expand_less' : 'expand_more'}}</mat-icon>
         </button>
