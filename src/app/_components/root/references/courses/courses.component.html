@@ -97,7 +97,7 @@
               <th *matHeaderCellDef mat-header-cell style="width: 120px;"></th>
               <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
                 <button (click)="addOrUpdateCourse(element, true)"
-                        *ngIf="app.AuthId === 1 || app.Permissions.includes(429)"
+                        *ngIf="element['CourseOwner'] === 'Manual' && (app.AuthId === 1 || app.Permissions.includes(429))"
                         color="primary"
                         mat-icon-button
                         matTooltip="Edit"

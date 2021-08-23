@@ -396,19 +396,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
         break;
       }
-      case 'Course': {
-        this.Course = this.formBuilder.group({
-          StrongCurrency: ['', Validators.required],
-          WeakCurrency: ['', Validators.required],
-          Multiplier: ['', Validators.required],
-          CourseOwner: ['Manual', Validators.required],
-          CourseType: ['IN', Validators.required],
-          StrongCurrencyAccuracy: [1, Validators.required],
-          // StartTime: ['', Validators.required],
-          // Initiator: ['', Validators.required]
-        });
-        break;
-      }
       case 'CourseReference': {
         this.CourseReference = this.formBuilder.group({
           // Name: ['', Validators.required],
@@ -746,13 +733,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Balance': {
         if (!this.Balance.invalid) {
-          this.Submit = true;
-          this.dialog.getDialogById(this.type + '-dialog').close();
-        }
-        break;
-      }
-      case 'Course': {
-        if (!this.Course.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
