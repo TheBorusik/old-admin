@@ -32,6 +32,7 @@ export interface ReferenceModel {
 
 enum Command {
   GetAllCourses = 'Courses.GetAll',
+  GetActualCourses = 'Courses.GetActual',
   AddCourses = 'Courses.Add',
   UpdateCourses = 'Courses.Update',
   ChangeActivity = 'Courses.ChangeActivity',
@@ -54,6 +55,17 @@ export class CoursesService {
   }
 
   // region Courses
+
+  // Получение списка актуальных курсов
+  GetActualCourses(): Promise<CoursesModel[]> {
+    return new Promise<CoursesModel[]>((resolve, reject) => {
+      this.ws.Command(Command.GetActualCourses, {}).then(result => {
+        resolve(result.CoursesModels);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 
   // Получение списка курсов
   GetAllCourses(): Promise<CoursesModel[]> {

@@ -61,7 +61,7 @@ export class CoursesComponent implements OnInit {
 
   getCourses() {
     this.message = 'Getting Courses...';
-    this.courses.GetAllCourses().then(result => {
+    this.courses.GetActualCourses().then(result => {
       this.courses.AllCourses = result;
       this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
       this.dataCourse.sort = this.sort;

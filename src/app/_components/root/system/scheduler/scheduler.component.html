@@ -32,7 +32,8 @@
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
     <span class="delimiter"></span>
-    <a href="http://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html" target="_blank">Cron Trigger Tutorial</a>
+    <a href="http://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html" target="_blank">Cron
+      Trigger Tutorial</a>
   </div>
   <div class="table-wrapper">
     <table [dataSource]="SchedulerSource" mat-table multiTemplateDataRows>
@@ -65,7 +66,7 @@
         <td *matCellDef="let schedule" mat-cell>
           <button (click)="$event.stopPropagation(); addTrigger(schedule)" color="accent" mat-flat-button
                   style="margin: 0 5px">
-            <mat-icon style="padding-right: 5px">notification_important</mat-icon>
+            <mat-icon style="padding-right: 5px">notification_add</mat-icon>
             New
           </button>
           <button
@@ -103,7 +104,14 @@
               <!-- TriggerName Column -->
               <ng-container matColumnDef="TriggerName">
                 <th *matHeaderCellDef mat-header-cell>Trigger Name</th>
-                <td *matCellDef="let schedule" mat-cell>{{schedule['TriggerName'] ? schedule['TriggerName'] : '-'}}</td>
+                <td *matCellDef="let schedule" mat-cell>
+                  <div style="display: flex; margin-left: 10px; user-select: text">
+                    <mat-icon [style]="schedule === expandedSchedule? 'transform: rotate(270deg)' : ''"
+                              style="margin-right: 10px">notifications_active
+                    </mat-icon>
+                    {{schedule['TriggerName'] ? schedule['TriggerName'] : '-'}}
+                  </div>
+                </td>
               </ng-container>
               <!-- State Column -->
               <ng-container matColumnDef="State">
