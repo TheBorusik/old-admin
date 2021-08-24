@@ -320,7 +320,6 @@ export interface File {
 
 export interface Transaction {
   AdditionalInfo: any;
-
   DateTime: string;
   ExecDateTime: string;
   TransactionId: string;
@@ -330,10 +329,8 @@ export interface Transaction {
   State: string;
   PaymentSystem: string;
   CardNumber: string;
-  Amount: any;
   Currency: string;
   Eci: string;
-
   MerchantId: number;
   ToolzoId: number;
   StatusDescription: string;
@@ -348,7 +345,6 @@ export interface Transaction {
   CardIssuingBank: string;
   FixFee: any;
   PercentFee: any;
-  TotalFee: any;
   TotalFeeRate: {
     FixRate: number,
     FixSum: number,
@@ -357,13 +353,28 @@ export interface Transaction {
     Rate: number,
   };
   FeeCurrency: string;
-  RollingReserve: any;
   RollingCurrency: string;
   PaymentMethod: string;
   Channel: string;
   IpAddress: string;
   Arn: string;
   Rrn: string;
+
+  Amount: {
+    Value: any;
+    Currency: string;
+    MinorUnits: number;
+  };
+  TotalFee: {
+    Value: any;
+    Currency: string;
+    MinorUnits: number;
+  };
+  RollingReserve: {
+    Value: any;
+    Currency: string;
+    MinorUnits: number;
+  };
 }
 
 export interface Indicator {
