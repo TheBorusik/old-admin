@@ -118,8 +118,9 @@ export enum Command {
   TicketsSetCanceled = 'AdminArea.Supports.Tickets.SetCanceled',
   TicketsSetCompleted = 'AdminArea.Supports.Tickets.SetCompleted',
 
-  FeeSettingRatesGet = 'AdminArea.Fee.GetSettingRates',
-  FeeSettingRateAdd = 'AdminArea.Fee.AddSettingRate',
+  FeeSettingGetAll = 'AdminArea.Fee.Setting.GetAll',
+  FeeSettingAdd = 'AdminArea.Fee.Setting.Add',
+  FeeSettingAddList = 'AdminArea.Fee.Setting.AddList',
 
   FeeCommonGetAll = 'AdminArea.Fee.Common.GetAll',
   FeeCommonAdd = 'AdminArea.Fee.Common.Add',

@@ -66,18 +66,11 @@ export class AddSettingsDialogComponent implements OnInit {
       TerminalAccesses: new FormControl([], Validators.required),
       ChannelTypes: new FormControl([], Validators.required),
       Country: new FormControl([]),
-      FeeName: ['TOTALFEE', Validators.required],
-      Rate: ['', Validators.required],
-      FixRate: [''],
-      FixSum: [''],
-      MaxSum: [''],
-      MinSum: ['']
     });
     this.pending = true;
   }
 
   ngOnInit(): void {
-    this.Settings.get('FeeName').disable();
     this.admin.getSettingRelatedData(this.data.MercId).then(relatedData => {
       this.RelatedData = relatedData;
     }).finally(() => this.pending = false);
@@ -106,23 +99,10 @@ export class AddSettingsDialogComponent implements OnInit {
       this.pending = true;
       const {
         AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes, Country,
-        Rate, FixRate, FixSum, MaxSum, MinSum
       } = this.Settings.value;
 
       const data = {
         AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes, Country: Country?.Alpha3,
-        Rates: [{
-          DateBegin: new Date().toJSON(),
-          Processor: 'Rate.Factory.Core.Implementation.PercentRateRubleAmount, Rate.Factory.Core',
-          FeeName: this.Settings.get('FeeName').value,
-          Context: {
-            Rate: Number(Rate),
-            FixRate: Number(FixRate),
-            FixSum: Number(FixSum),
-            MaxSum: Number(MaxSum),
-            MinSum: Number(MinSum)
-          }
-        }]
       };
 
       this.admin.createSettings(data)

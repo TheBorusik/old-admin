@@ -1,4 +1,4 @@
-import { Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 import {AbstractControl, FormArray, FormBuilder, FormGroup, Validators} from "@angular/forms";
 
 
@@ -16,21 +16,22 @@ export class RateDataComponent implements OnInit {
   ngOnInit(): void {
     const control = this.getRateData();
     if (control.length == 0) {
-      this.addFeeRatesData(null, null, null, 0, null, '<');
+      this.addFeeRatesData(null, null, null, null, 0, null, '<');
     } else {
       const rateDatas = control.value;
       control.clear();
       for (const rate of rateDatas) {
-        this.addFeeRatesData(rate.Rate, rate.Min, rate.Max, rate.LeftAmount ? rate.LeftAmount : 0, rate.RightAmount, rate.LeftOperator, rate.RightOperator)
+        this.addFeeRatesData(rate.Rate, rate.Min, rate.Max, rate.Fix, rate.LeftAmount ? rate.LeftAmount : 0, rate.RightAmount, rate.LeftOperator, rate.RightOperator)
       }
     }
   }
 
-  addFeeRatesData(Rate?, Min?, Max?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator = "<=") {
+  addFeeRatesData(Rate?, Min?, Max?, Fix?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator = "<=") {
     const currentRate = this.formBuilder.group({
       Rate: [Rate, Validators.required],
       Min: [Min],
       Max: [Max],
+      Fix: [Fix],
       LeftAmount: [LeftAmount],
       RightAmount: [RightAmount],
       LeftOperator: [LeftOperator],
@@ -60,7 +61,7 @@ export class RateDataComponent implements OnInit {
       if (nextRate) {
         nextRate.get('LeftAmount').setValue(amount);
       } else {
-        this.addFeeRatesData(null, null, null, amount, null, currentRate.get('RightOperator').value == '<' ? '<=' : '<')
+        this.addFeeRatesData(null, null, null, null, amount, null, currentRate.get('RightOperator').value == '<' ? '<=' : '<')
       }
     } else {
       for (let i = this.getRateData().length; i > index; i--) {
@@ -74,3 +75,4 @@ export class RateDataComponent implements OnInit {
   }
 
 }
+

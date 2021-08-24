@@ -33,6 +33,7 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
+    <mat-checkbox [(ngModel)]="includeExpired" (change)="getFees()">Include expired</mat-checkbox>
     <span class="delimiter"></span>
   </div>
   <table [dataSource]="dataSource" mat-table matSort>
@@ -54,29 +55,11 @@
       <th *matHeaderCellDef mat-header-cell> Name</th>
       <td *matCellDef="let fee" mat-cell> {{fee['Name']}} </td>
     </ng-container>
-    <!-- Rate Column -->
-    <ng-container matColumnDef="Rate">
-      <th *matHeaderCellDef mat-header-cell> Rate</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['Rate'] }} </td>
+    <!-- Formula Column -->
+    <ng-container matColumnDef="Formula">
+      <th *matHeaderCellDef mat-header-cell> Formula</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Formula'] }} </td>
     </ng-container>
-    <!-- Min Column -->
-    <ng-container matColumnDef="Min">
-      <th *matHeaderCellDef mat-header-cell> Min</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['Min'] }} </td>
-    </ng-container>
-    <!-- Max Column -->
-    <ng-container matColumnDef="Max">
-      <th *matHeaderCellDef mat-header-cell> Max</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['Max'] }} </td>
-    </ng-container>
-    <!-- Range Column -->
-    <ng-container matColumnDef="Range">
-      <th *matHeaderCellDef mat-header-cell>Range</th>
-      <td *matCellDef="let rate" mat-cell>
-        {{formatRange(rate['LeftAmount'], rate['LeftOperator'], rate['RightOperator'], rate['RightAmount'])}}
-      </td>
-    </ng-container>
-
     <!-- BeginDate Column -->
     <ng-container matColumnDef="BeginDate">
       <th *matHeaderCellDef mat-header-cell> Begin Date</th>
@@ -88,12 +71,6 @@
       <td *matCellDef="let fee"
           mat-cell> {{formatDate(fee['EndDate'])}} </td>
     </ng-container>
-    <!-- MercId Column -->
-    <ng-container matColumnDef="MercId">
-      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Merchant ID</th>
-      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['MercId'] ? fee['MercId'] : '-'}} </td>
-    </ng-container>
-    <!-- Operation Column -->
     <ng-container matColumnDef="Operation">
       <th *matHeaderCellDef mat-header-cell style="text-align: center"> Operation</th>
       <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Operation'] ? fee['Operation'] : '-'}} </td>
@@ -101,7 +78,8 @@
     <!-- PaymentSystem Column -->
     <ng-container matColumnDef="PaymentSystem">
       <th *matHeaderCellDef mat-header-cell style="text-align: center"> PaymentSystem</th>
-      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['PaymentSystem'] ? fee['PaymentSystem'] : '-'}} </td>
+      <td *matCellDef="let fee" mat-cell
+          style="text-align: center"> {{fee['PaymentSystem'] ? fee['PaymentSystem'] : '-'}} </td>
     </ng-container>
     <!-- Gate Column -->
     <ng-container matColumnDef="Gate">

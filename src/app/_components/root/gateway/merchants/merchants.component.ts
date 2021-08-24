@@ -50,8 +50,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   displayedColumns = ['Id', 'Name', 'Phone', 'Email', 'Action'];
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
-  settingColumns = ['Id', 'Gate', 'OperType', 'Mps', 'Channel', 'Currency', 'Action'];
-  rateColumns = ['Name', 'Rate', 'Min', 'Max', 'Amount', 'Action'];
+  settingColumns = ['Id', 'Gate', 'OperType', 'Mps', 'Channel', 'Currency', 'Country', 'Action'];
+  rateColumns = ['Id', 'Name', 'Formula', 'FeeType', 'Action'];
 
 
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
@@ -994,9 +994,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   // region Rates
 
-  getRates(setting?: AuthSetting) {
+  getRates(setting?: AuthSetting, mercId?: number) {
     if (setting) {
-      this.admin.getFeeRates(setting.Id).then(rates => {
+      this.admin.getFeeRates(setting, mercId).then(rates => {
         rates.forEach(rate => {
           rate['TimeOfAction'] = new FormGroup({
             start: new FormControl(new Date(rate.BeginDate)),
@@ -1026,7 +1026,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         if (dialog.componentInstance.Submit) {
           const {Name, Rate: {BeginDate, EndDate}, RateData} = dialog.componentInstance.FeeRate.value;
           const NewRate = {
-            SettingId: setting.Id,
             Name: Name,
             BeginDate: BeginDate ? BeginDate.toJSON() : new Date().toJSON(),
             EndDate: EndDate ? EndDate.value.toJSON() : null,
@@ -1037,9 +1036,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
               data.RightOperator = null;
             }
           });
-          console.log(JSON.stringify(NewRate, null, 2));
-          this.admin.createFeeRate(NewRate).then(() => {
-            this.getRates(setting);
+          this.admin.createFeeRate(NewRate, setting, merchant.Id).then(() => {
+            this.getRates(setting, merchant.Id);
           }).catch(() => {
           });
         }
@@ -1048,7 +1046,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   formatRange(leftAmount?: string, leftOperator?: string, rightOperator?: string, rightAmount?: string) {
-    return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? 'Any' : `${leftAmount} ${leftOperator} X ${rightOperator} ${rightAmount}`;
+    return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? '-' : `${leftAmount ?? ''} ${leftOperator} X ${rightOperator} ${rightAmount ?? ''}`;
   }
 
   activeRate(fee: Rate): boolean {
@@ -1073,7 +1071,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       if (rates) {
         this.app.say('primary', `Added ${rates.length} rates`, 100, null, null, 'OK');
         if (merchant.expandedSetting) {
-          this.getRates(merchant.expandedSetting);
+          this.getRates(merchant.expandedSetting, merchant.Id);
         }
       }
     });
@@ -1617,7 +1615,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthSetting, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any> Object).values(data);
+        const columns = (<any>Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];

@@ -3,12 +3,12 @@ import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {AppService} from "../../../../../_services/app/app.service";
 import {CrudService} from "../../../../../_services/crud/crud.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {AdminAreaService} from "../../../../../_services/admin-area/admin-area.service";
+import {AdminAreaService, RateData} from "../../../../../_services/admin-area/admin-area.service";
 import {MatSelect} from "@angular/material/select";
 import {MatOption} from "@angular/material/core";
 
 interface RelatedData {
-  Merchants: Array<{ Id: number, Name: string }>,
+  Merchants: Array<{ Id: number, Name: string, Auths: Array<{ Id: number, Name: string }> }>,
   Operations: Array<{ Name: string }>,
   PaymentSystems: Array<{ Name: string }>,
   GateTypes: Array<{ Name: string }>,
@@ -26,13 +26,14 @@ interface AddUpdateFeeDialogData {
   BeginDate: string;
   EndDate: string;
   MercId?: number,
+  AuthId?: number,
   Operation: string,
   PaymentSystem: string,
   Gate: string,
   Channel: string,
   Currency: string,
   Country: string,
-  RateData: []
+  RateData: RateData[]
 }
 
 @Component({
@@ -56,7 +57,6 @@ export class AddUpdateDialogComponent implements OnInit {
               public data: AddUpdateFeeDialogData) {
     this.multiple = data.Action == 'ADD';
     this.Form = this.formBuilder.group({
-      Merchants: [],
       Operations: [],
       PaymentSystems: [],
       GateTypes: [],
@@ -68,7 +68,7 @@ export class AddUpdateDialogComponent implements OnInit {
         BeginDate: [this.data.BeginDate],
         EndDate: [this.data.EndDate],
       }),
-      RateData: this.formBuilder.array(data.RateData?.map(x => this.formBuilder.group(x)) ?? [])
+      RateData: this.formBuilder.array(data.RateData?.map(x => this.formBuilder.group(x)) ?? new Array<RateData>())
     })
 
     this.pending = true;
@@ -77,8 +77,8 @@ export class AddUpdateDialogComponent implements OnInit {
   ngOnInit(): void {
     this.admin.getCommonFeeRelatedData().then((relatedData: RelatedData) => {
       this.RelatedData = relatedData;
+
       this.Form.patchValue({
-        Merchants: relatedData.Merchants.find(x => x.Id == this.data.MercId),
         Operations: relatedData.Operations.find(x => x.Name == this.data.Operation),
         PaymentSystems: relatedData.PaymentSystems.find(x => x.Name == this.data.PaymentSystem),
         GateTypes: relatedData.GateTypes.find(x => x.Name == this.data.Gate),
@@ -87,21 +87,28 @@ export class AddUpdateDialogComponent implements OnInit {
         Countries: relatedData.Countries.find(x => x.Alpha3 == this.data.Country),
         FeeTypes: relatedData.FeeTypes.find(x => x.Name == this.data.Name),
       });
-
-    }).finally(() => this.pending = false);
+    }).finally(() => {
+      this.pending = false
+    });
   }
+
 
   onSubmit(): void {
     if (this.Form.valid) {
       this.pending = true;
       const {
-        Merchants, Operations, PaymentSystems, GateTypes, ChannelTypes, Currencies, Countries,
+        Operations, PaymentSystems, GateTypes, ChannelTypes, Currencies, Countries,
         FeeTypes, Rate, RateData
       } = this.Form.value;
 
       if (this.data.Action == 'ADD') {
-        this.admin.createRates({
-          Merchants, Operations, PaymentSystems, GateTypes, ChannelTypes, Currencies, Countries,
+        this.admin.createCommonRates({
+          Operations,
+          PaymentSystems,
+          GateTypes,
+          ChannelTypes,
+          Currencies,
+          Countries,
           FeeTypes,
           Rate: {...Rate, Data: RateData}
         })
@@ -133,6 +140,8 @@ export class AddUpdateDialogComponent implements OnInit {
     this.removeFirst(list, value);
     this.Form.controls[control].setValue(list);
   }
+
+  getOptionValue = (option: any, props: Array<string>) => props.map(x => option[x]).join(' : ');
 
   private removeFirst = <T>(array: T[], toRemove: T): void => {
     const index = array.indexOf(toRemove);

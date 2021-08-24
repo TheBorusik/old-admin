@@ -1,6 +1,6 @@
 {
   "ws_config": {
-    "url": "wss://v3.di2p.ru/ws",
+    "url": "wss://s3.di2p.ru/ws",
     "reconnectInterval": 1000,
     "reconnectAttempts": 1
   },

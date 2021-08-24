@@ -36,18 +36,18 @@
       <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
         <mat-label>Min</mat-label>
         <input autocapitalize="off" formControlName="Min" matInput type="number">
-        <mat-error *ngIf="data.get('Min').hasError('required')">
-          Field is <strong>required</strong>
-        </mat-error>
       </mat-form-field>
 
       <!-- Max Column -->
       <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
         <mat-label>Max</mat-label>
         <input autocapitalize="off" formControlName="Max" matInput type="number">
-        <mat-error *ngIf="data.get('Max').hasError('required')">
-          Field is <strong>required</strong>
-        </mat-error>
+      </mat-form-field>
+
+      <!-- Fix Column -->
+      <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
+        <mat-label>Fix</mat-label>
+        <input autocapitalize="off" formControlName="Fix" matInput>
       </mat-form-field>
 
       <div style="display: flex; flex-wrap: wrap;">

@@ -6,7 +6,7 @@
     Create Common Fee
   </h2>
 
-  <ng-template #selectField let-control='control' let-label='label' let-options='options' let-prop='prop'
+  <ng-template #multipleSelect let-control='control' let-label='label' let-options='options' let-prop='prop'
                let-float='float'>
     <mat-form-field class="field" color="accent" floatLabel="{{ float ?  float :'always'}}">
       <mat-label>{{label}}</mat-label>
@@ -16,7 +16,7 @@
           <mat-chip-list>
             <mat-chip (removed)="onChipRemove(value,control)"
                       *ngFor="let value of Form.controls[control].value" [removable]="true">
-              {{ prop ? value[prop] : value }}
+              {{ getOptionValue(value, prop) }}
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
           </mat-chip-list>
@@ -37,7 +37,7 @@
             Deselect All
           </button>
         </div>
-        <mat-option *ngFor="let option of options" [value]="option">{{prop ? option[prop] : option}}</mat-option>
+        <mat-option *ngFor="let option of options" [value]="option">{{getOptionValue(option, prop)}}</mat-option>
       </mat-select>
     </mat-form-field>
   </ng-template>
@@ -50,43 +50,38 @@
   </ng-template>
 
   <ng-container
-    [ngTemplateOutletContext]="{label:'Merchant',control:'Merchants', prop:'Name',options:RelatedData?.Merchants}"
-    [ngTemplateOutlet]="selectField">
+    [ngTemplateOutletContext]="{label:'Operation',control:'Operations', prop:['Name'],options:RelatedData?.Operations}"
+    [ngTemplateOutlet]="multipleSelect">
   </ng-container>
 
   <ng-container
-    [ngTemplateOutletContext]="{label:'Operation',control:'Operations', prop:'Name',options:RelatedData?.Operations}"
-    [ngTemplateOutlet]="selectField">
+    [ngTemplateOutletContext]="{label:'PaymentSystem',control:'PaymentSystems',prop:['Name'],options:RelatedData?.PaymentSystems}"
+    [ngTemplateOutlet]="multipleSelect">
   </ng-container>
 
   <ng-container
-    [ngTemplateOutletContext]="{label:'PaymentSystem',control:'PaymentSystems',prop:'Name',options:RelatedData?.PaymentSystems}"
-    [ngTemplateOutlet]="selectField">
+    [ngTemplateOutletContext]="{label:'Gate',control:'GateTypes',prop:['Name'],options:RelatedData?.GateTypes}"
+    [ngTemplateOutlet]="multipleSelect">
   </ng-container>
 
   <ng-container
-    [ngTemplateOutletContext]="{label:'Gate',control:'GateTypes',prop:'Name',options:RelatedData?.GateTypes}"
-    [ngTemplateOutlet]="selectField">
+    [ngTemplateOutletContext]="{label:'Channel',control:'ChannelTypes',prop:['Name'],options:RelatedData?.ChannelTypes}"
+    [ngTemplateOutlet]="multipleSelect">
   </ng-container>
 
   <ng-container
-    [ngTemplateOutletContext]="{label:'Channel',control:'ChannelTypes',prop:'Name',options:RelatedData?.ChannelTypes}"
-    [ngTemplateOutlet]="selectField">
+    [ngTemplateOutletContext]="{label:'Currency',control:'Currencies',prop:['Code','Currency'],options:RelatedData?.Currencies}"
+    [ngTemplateOutlet]="multipleSelect">
   </ng-container>
 
   <ng-container
-    [ngTemplateOutletContext]="{label:'Currency',control:'Currencies',prop:'Currency',options:RelatedData?.Currencies}"
-    [ngTemplateOutlet]="selectField">
+    [ngTemplateOutletContext]="{label:'Country',control:'Countries',prop:['Alpha3','Name'],options:RelatedData?.Countries}"
+    [ngTemplateOutlet]="multipleSelect">
   </ng-container>
 
   <ng-container
-    [ngTemplateOutletContext]="{label:'Country',control:'Countries',prop:'Name',options:RelatedData?.Countries}"
-    [ngTemplateOutlet]="selectField">
-  </ng-container>
-
-  <ng-container
-    [ngTemplateOutletContext]="{label:'Fee Types',control:'FeeTypes',prop:'Name', float:'auto', options:RelatedData?.FeeTypes}"
-    [ngTemplateOutlet]="selectField">
+    [ngTemplateOutletContext]="{label:'Fee Types',control:'FeeTypes',prop:['Name'], float:'auto', options:RelatedData?.FeeTypes}"
+    [ngTemplateOutlet]="multipleSelect">
   </ng-container>
 
   <rate-data [formData]="Form"></rate-data>

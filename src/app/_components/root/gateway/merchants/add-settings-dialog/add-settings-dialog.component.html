@@ -76,37 +76,6 @@
     </mat-select>
   </mat-form-field>
 
-
-  <div class="field-container">
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Fee Type',control:'FeeName'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Rate',control:'Rate'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Fix Rate',control:'FixRate'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-  </div>
-
-  <div class="field-container">
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Fix Sum',control:'FixSum'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Min Sum',control:'MinSum'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-    <ng-container
-      [ngTemplateOutletContext]="{label:'Max Sum',control:'MaxSum'}"
-      [ngTemplateOutlet]="inputField">
-    </ng-container>
-  </div>
-
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
     <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>

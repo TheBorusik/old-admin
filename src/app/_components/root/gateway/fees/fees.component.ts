@@ -13,8 +13,10 @@ import {AddUpdateDialogComponent} from "./add-update-dialog/add-update-dialog.co
 })
 export class FeesComponent implements OnInit {
   fees: CommonFee[] = [];
+  includeExpired: boolean;
   dataSource = new MatTableDataSource<CommonFee>(this.fees);
-  feeColumns = ['Id', 'Name', 'Rate', 'Min', 'Max', 'Range', 'BeginDate', 'EndDate', 'MercId', 'Operation', 'PaymentSystem', 'Gate', 'Channel', 'Currency', 'Country', 'Action'];
+  feeColumns = ['Id', 'Name', 'Formula', 'BeginDate', 'EndDate', 'Operation', 'PaymentSystem', 'Gate', 'Channel', 'Currency', 'Country', 'Action'];
+  rateColumns = ['Rate', 'Min', 'Max', 'Fix', 'Range', 'Currency'];
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;
@@ -23,6 +25,7 @@ export class FeesComponent implements OnInit {
   constructor(public app: AppService, private admin: AdminAreaService, public dialog: MatDialog) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'fees';
+    this.includeExpired = false;
     this.app.getStorage('FeesPageSize').then(result => {
       this.pageSize = result ? Number(result) : 10;
     });
@@ -51,7 +54,7 @@ export class FeesComponent implements OnInit {
 
   getFees(): void {
     this.message = 'Getting Common Fees...';
-    this.admin.getCommonFees().then(fees => {
+    this.admin.getCommonFees(this.includeExpired).then(fees => {
       this.fees = fees;
       this.dataSource = new MatTableDataSource<CommonFee>(this.fees);
       this.dataSource.paginator = this.paginator;
@@ -82,17 +85,6 @@ export class FeesComponent implements OnInit {
   }
 
   updateFee(fee: CommonFee): void {
-    let feeData = this.fees.filter(x => x.Id == fee.Id);
-    let rateData = feeData.map(x => ({
-      Rate: x.Rate,
-      Min: x.Min,
-      Max: x.Max,
-      RightOperator: feeData.length == 1 ? '<=' : x.RightOperator,
-      LeftOperator: feeData.length == 1 ? '<' : x.LeftOperator,
-      LeftAmount: x.LeftAmount,
-      RightAmount: x.RightAmount
-    }))
-
     let data = {
       Action: 'UPDATE',
       Id: fee.Id,
@@ -101,16 +93,15 @@ export class FeesComponent implements OnInit {
       BeginDate: fee.BeginDate,
       EndDate: fee.EndDate,
       MercId: fee.MercId,
+      AuthId: fee.AuthId,
       Operation: fee.Operation,
       PaymentSystem: fee.PaymentSystem,
       Gate: fee.Gate,
       Channel: fee.Channel,
       Currency: fee.Currency,
       Country: fee.Country,
-      RateData: rateData
+      RateData: fee.RateData
     }
-
-
     const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
       width: '40%',
       panelClass: 'dialog',
@@ -125,7 +116,7 @@ export class FeesComponent implements OnInit {
   formatDate = (value: string): string => new Date(value).toLocaleString();
 
   formatRange(leftAmount?: string, leftOperator?: string, rightOperator?: string, rightAmount?: string) {
-    return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? 'Any' : `${leftAmount} ${leftOperator} X ${rightOperator} ${rightAmount}`;
+    return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? '-' : `${leftAmount} ${leftOperator} X ${rightOperator} ${rightAmount}`;
   }
 
   expiredFee(fee: CommonFee): boolean {
@@ -136,7 +127,6 @@ export class FeesComponent implements OnInit {
       this.fees.some(x =>
         x.BeginDate > fee.BeginDate &&
         x.Name == fee.Name &&
-        x.MercId == fee.MercId &&
         x.Operation == fee.Operation &&
         x.PaymentSystem == fee.PaymentSystem &&
         x.Gate == fee.Gate &&

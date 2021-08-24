@@ -122,6 +122,7 @@ export interface AuthSetting {
   Channel: string;
   OperType: string;
   Currency: string;
+  Country: string;
   Account: string;
   OnlineEcomEnabled: boolean;
   OnlineP2PEnabled: boolean;
@@ -151,20 +152,28 @@ export interface CommonFee {
   BeginDate: string;
   EndDate: string;
   MercId?: number,
+  AuthId?: number,
   Operation: string,
   PaymentSystem: string,
   Gate: string,
   Channel: string,
   Currency: string,
   Country: string,
-  Rate: string;
-  Min: string;
-  Max: string;
-  RightOperator: string;
-  LeftOperator: string;
-  LeftAmount: string;
-  RightAmount: string;
+  RateData: RateData[]
 }
+
+export interface RateData {
+  Rate: string;
+  Min?: string;
+  Max?: string;
+  Fix?: string;
+  Currency?: string;
+  RightOperator?: string;
+  LeftOperator?: string;
+  LeftAmount?: number;
+  RightAmount?: number;
+}
+
 
 export interface Rate {
   // ParentId: number;
@@ -803,18 +812,28 @@ export class AdminAreaService {
   // region Rates
 
   // Получить список индивидуальных комиссий
-  getFeeRates(SettingId: number): Promise<Rate[]> {
+  getFeeRates(setting: AuthSetting, mercId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
-      this.ws.Command(Command.FeeSettingRatesGet, {SettingId})
+      this.ws.Command(Command.FeeSettingGetAll, {
+        MercId: mercId,
+        Name: setting.Name,
+        AuthId: setting.AuthId,
+        Gate: setting.Gate,
+        PaymentSystem: setting.Mps,
+        Channel: setting.Channel,
+        Operation: setting.OperType,
+        Currency: setting.Currency,
+        Country: setting.Country
+      })
         .then(result => resolve(result.Fees))
         .catch(error => reject(error));
     });
   }
 
   // Получить список общих комиссий
-  getCommonFees(): Promise<CommonFee[]> {
+  getCommonFees(IncludeExpired: boolean): Promise<CommonFee[]> {
     return new Promise<CommonFee[]>((resolve, reject) => {
-      this.ws.Command(Command.FeeCommonGetAll, {})
+      this.ws.Command(Command.FeeCommonGetAll, {IncludeExpired})
         .then(result => resolve(result.Fees))
         .catch(error => reject(error));
     });
@@ -848,9 +867,19 @@ export class AdminAreaService {
   }
 
   // Создать новую комиссию
-  createFeeRate(Rate): Promise<Rate> {
+  createFeeRate(Rate, setting: AuthSetting, mercId: number): Promise<Rate> {
     return new Promise<Rate>((resolve, reject) => {
-      this.ws.Command(Command.FeeSettingRateAdd, Rate)
+      this.ws.Command(Command.FeeSettingAdd, {
+        Rate,
+        MercId: mercId,
+        AuthId: setting.AuthId,
+        Operation: setting.OperType,
+        PaymentSystem: setting.Mps,
+        Gate: setting.Gate,
+        Channel: setting.Channel,
+        Currency: setting.Currency,
+        Country: setting.Country
+      })
         .then(result => resolve(result.Fee))
         .catch(error => reject(error));
     });
@@ -875,6 +904,12 @@ export class AdminAreaService {
   }
 
   createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeSettingAddList, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  createCommonRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.FeeCommonAdd, data)
       .then(result => resolve(result))
       .catch(error => reject(error))

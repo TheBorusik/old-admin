@@ -53,7 +53,6 @@ interface Setting {
 export class AddRatesDialogComponent implements OnInit {
 
   Form = this.formBuilder.group({
-    AuthId: this.formBuilder.control(this.data.AuthId, Validators.required),
     PaymentSystems: this.formBuilder.control([], Validators.required),
     OperationTypes: this.formBuilder.control([], Validators.required),
     TerminalAccesses: this.formBuilder.control([], Validators.required),
@@ -120,18 +119,24 @@ export class AddRatesDialogComponent implements OnInit {
     if (this.Form.valid) {
       this.pending = true;
       const {
-        AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes,
+        PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes,
         FeeTypes, Rate, RateData
       } = this.Form.value;
 
       const data = {
-        AuthId, PaymentSystems, OperationTypes, TerminalAccesses, ChannelTypes, FeeTypes,
+        MercId: this.data.MercId,
+        AuthId: this.data.AuthId,
+        PaymentSystems,
+        OperationTypes,
+        TerminalAccesses,
+        ChannelTypes,
+        FeeTypes,
         Rate: {...Rate, Data: RateData}
       };
 
       this.admin.createRates(data)
         .then(result => {
-          this.dialogRef.close(result.Rates);
+          this.dialogRef.close(result.Fees);
         })
         .catch(reject => {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
