@@ -20,7 +20,7 @@ import {Validators} from '@angular/forms';
 export class SchedulerComponent implements OnInit {
   SCHEDULER_DATA: Scheduled[] = [];
   schedulerColumns = ['Group', 'JobName', 'JobAction', 'Action'];
-  triggerColumns = ['TriggerName', 'PrevRun', 'NextRun', 'TTL', 'JobContext', 'Action'];
+  triggerColumns = ['TriggerName', 'PrevRun', 'NextRun', 'TTL', 'State', 'JobContext', 'Action'];
   SchedulerSource = new MatTableDataSource<Scheduled>(this.SCHEDULER_DATA);
   expandedSchedule: Scheduled | null;
   message: string;
@@ -47,7 +47,6 @@ export class SchedulerComponent implements OnInit {
   getInfo() {
     this.message = 'Getting Info...';
     this.admin.getSchedulerInformation().then(result => {
-      const Schedules = [];
       result.forEach(schedule => {
         const Triggers = [];
         result.forEach(item => {
@@ -63,26 +62,32 @@ export class SchedulerComponent implements OnInit {
               NextRunView: null,
             };
             Trigger.TTL = this.msToTime(new Date(Trigger.NextRun).getTime() - new Date().getTime());
-            setInterval(() => {
-              if (new Date(Trigger.NextRun) > new Date()) {
-                Trigger.TTL = this.msToTime(new Date(Trigger.NextRun).getTime() - new Date().getTime());
-              } else {
-                const ttl = new Date(Trigger.NextRun).getTime() - new Date(Trigger.PrevRun).getTime();
-                Trigger.PrevRun = Trigger.NextRun;
-                Trigger.NextRun = new Date(new Date(Trigger.NextRun).getTime() + ttl).toJSON();
-                Trigger.PrevRunView = new Date(Trigger.PrevRun).toLocaleString();
-                Trigger.NextRunView = new Date(Trigger.NextRun).toLocaleString();
-              }
-            }, 1000);
             Trigger.PrevRunView = new Date(Trigger.PrevRun).toLocaleString();
             Trigger.NextRunView = new Date(Trigger.NextRun).toLocaleString();
             Triggers.push(Trigger);
           }
         });
+        Triggers.forEach(Trigger => {
+          const interval = setInterval(() => {
+            console.log(Trigger.TriggerName, new Date(Trigger.NextRun) > new Date())
+            if (new Date(Trigger.NextRun) > new Date()) {
+              Trigger.TTL = this.msToTime(new Date(Trigger.NextRun).getTime() - new Date().getTime());
+            } else if (Trigger.State !== 'Paused') {
+              const ttl = new Date(Trigger.NextRun).getTime() - new Date(Trigger.PrevRun).getTime();
+              Trigger.PrevRun = Trigger.NextRun;
+              Trigger.NextRun = new Date(new Date(Trigger.NextRun).getTime() + ttl).toJSON();
+              Trigger.PrevRunView = new Date(Trigger.PrevRun).toLocaleString();
+              Trigger.NextRunView = new Date(Trigger.NextRun).toLocaleString();
+            } else {
+              Trigger.TTL = '--:--:--';
+              clearInterval(interval);
+            }
+          }, 1000);
+        });
         schedule.TriggerSource = new MatTableDataSource<Scheduled>(Triggers);
-        Schedules.push(schedule);
+        this.SCHEDULER_DATA.push(schedule);
       });
-      this.SCHEDULER_DATA = this.app.uniq_array(Schedules, 'JobName');
+      this.SCHEDULER_DATA = this.app.uniq_array(this.SCHEDULER_DATA, 'JobName');
       this.SchedulerSource = new MatTableDataSource<Scheduled>(this.SCHEDULER_DATA);
       this.message = null;
     }).catch(error => {
