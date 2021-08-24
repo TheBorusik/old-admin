@@ -164,12 +164,12 @@
       <!-- Amount Column -->
       <ng-container matColumnDef="Amount">
         <th *matHeaderCellDef mat-header-cell>Amount</th>
-        <td *matCellDef="let transaction">{{transaction['Amount'] ? transaction['Amount'] : '-'}}</td>
+        <td *matCellDef="let transaction">{{transaction['Amount']['Value'] ? transaction['Amount']['Value'] : '-'}}</td>
       </ng-container>
       <!-- Currency Column -->
       <ng-container matColumnDef="Currency">
         <th *matHeaderCellDef mat-header-cell>Currency</th>
-        <td *matCellDef="let transaction">{{transaction['Currency'] ? transaction['Currency'] : '-'}}</td>
+        <td *matCellDef="let transaction">{{transaction['Amount']['Currency'] ? transaction['Amount']['Currency'] : '-'}}</td>
       </ng-container>
       <!-- 3DS Column -->
       <ng-container matColumnDef="Eci">
@@ -278,22 +278,22 @@
                   <div class="detail-item">
                     <span class="name"> Fee Total </span>
                     <span
-                      class="value"> {{transaction['TotalFee'] ? transaction['TotalFee'] : '-' }} </span>
+                      class="value"> {{transaction['TotalFee']['Value'] ? transaction['TotalFee']['Value'] : '-' }} </span>
                   </div>
                   <div class="detail-item">
                     <span class="name"> Fee Currency </span>
                     <span
-                      class="value"> {{transaction['FeeCurrency'] ? transaction['FeeCurrency'] : '-' }} </span>
+                      class="value"> {{transaction['TotalFee']['Currency'] ? transaction['TotalFee']['Currency'] : '-' }} </span>
                   </div>
                   <div class="detail-item">
                     <span class="name"> Rolling Reserve </span>
                     <span
-                      class="value"> {{transaction['RollingReserve'] ? transaction['RollingReserve'] : '-' }} </span>
+                      class="value"> {{transaction['RollingReserve']['Value'] ? transaction['RollingReserve']['Value'] : '-' }} </span>
                   </div>
                   <div class="detail-item">
                     <span class="name"> Rolling Reserve Currency </span>
                     <span
-                      class="value"> {{transaction['RollingCurrency'] ? transaction['RollingCurrency'] : '-' }} </span>
+                      class="value"> {{transaction['RollingReserve']['Currency'] ? transaction['RollingReserve']['Currency'] : '-' }} </span>
                   </div>
                   <div class="detail-item">
                     <span class="name"> Payment Method </span>

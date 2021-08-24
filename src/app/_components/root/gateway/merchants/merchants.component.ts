@@ -1587,13 +1587,13 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         item.Eci = null;
       }
       if (item.Amount) {
-        item.Amount = (item.Amount / 100).toFixed(2);
+        item.Amount.Value = item.Amount.Value ? (item.Amount.Value / Math.pow(10, item.Amount.MinorUnits)).toFixed(2) : null;
       }
       if (item.TotalFee) {
-        item.TotalFee = (item.TotalFee / 100).toFixed(2);
+        item.TotalFee.Value = item.TotalFee.Value ? (item.TotalFee.Value / Math.pow(10, item.TotalFee.MinorUnits)).toFixed(2) : null;
       }
       if (item.RollingReserve) {
-        item.RollingReserve = (item.RollingReserve / 100).toFixed(2);
+        item.RollingReserve.Value = item.RollingReserve.Value ? (item.RollingReserve.Value / Math.pow(10, item.RollingReserve.MinorUnits)).toFixed(2) : null;
       }
       if (item.TotalFeeRate) {
         item.FixFee = (item.TotalFeeRate.FixSum / 100).toFixed(2);
