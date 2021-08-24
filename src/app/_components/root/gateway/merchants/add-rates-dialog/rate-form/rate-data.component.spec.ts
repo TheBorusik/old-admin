@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { RateDataComponent } from './rate-data.component';
+import {RateDataComponent} from './rate-data.component';
 
 describe('RateFormComponent', () => {
   let component: RateDataComponent;
@@ -8,9 +8,9 @@ describe('RateFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ RateDataComponent ]
+      declarations: [RateDataComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

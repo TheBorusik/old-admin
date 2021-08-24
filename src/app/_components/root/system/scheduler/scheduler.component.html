@@ -1,0 +1,180 @@
+<div class="route-component">
+  <h1 class="component-title">System - Scheduler</h1>
+  <div class="tab-action" style="width: 100%">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Schedule</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input #searchSetting (keyup)="applyDataSourceFilter($event.target['value'], SchedulerSource)"
+             autocapitalize="off"
+             autocomplete="searchSetting"
+             matInput>
+      <button (click)="searchSetting.value = ''; applyDataSourceFilter(null, SchedulerSource)"
+              *ngIf="searchSetting.value" aria-label="Clear"
+              mat-icon-button
+              matSuffix>
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getInfo()" [disabled]="message === 'Getting Info...'"
+            mat-button
+            matTooltip="Get Info"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addJob()"
+            [disabled]="message !== null"
+            mat-button
+            matTooltip="Add New Job"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+    <a href="http://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html" target="_blank">Cron
+      Trigger Tutorial</a>
+  </div>
+  <div class="table-wrapper">
+    <table [dataSource]="SchedulerSource" mat-table multiTemplateDataRows>
+      <!-- Group Column -->
+      <ng-container matColumnDef="Group">
+        <th *matHeaderCellDef mat-header-cell>Group</th>
+        <td *matCellDef="let schedule">
+          <div style="display: flex; margin-left: 10px; user-select: text">
+            <mat-icon [style]="schedule === expandedSchedule? 'transform: rotate(270deg)' : ''"
+                      style="margin-right: 10px">
+              {{schedule === expandedSchedule ? 'reply' : (schedule['Group'] === 'Commands' ? 'developer_board' : 'account_tree')}}
+            </mat-icon>
+            {{schedule['Group'] ? schedule['Group'] : '-'}}
+          </div>
+        </td>
+      </ng-container>
+      <!-- JobName Column -->
+      <ng-container matColumnDef="JobName">
+        <th *matHeaderCellDef mat-header-cell>Job Name</th>
+        <td *matCellDef="let schedule" mat-cell> {{schedule['JobName'] }} </td>
+      </ng-container>
+      <!-- JobAction Column -->
+      <ng-container matColumnDef="JobAction">
+        <th *matHeaderCellDef mat-header-cell>Job Action</th>
+        <td *matCellDef="let schedule" mat-cell>{{schedule['JobAction'] ? schedule['JobAction'] : '-'}}</td>
+      </ng-container>
+      <!-- Action Column -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell></th>
+        <td *matCellDef="let schedule" mat-cell>
+          <button (click)="$event.stopPropagation(); addTrigger(schedule)" color="accent" mat-flat-button
+                  style="margin: 0 5px">
+            <mat-icon style="padding-right: 5px">notification_add</mat-icon>
+            New
+          </button>
+          <button
+            (click)="$event.stopPropagation(); expandSchedule(expandedSchedule === schedule ? null : schedule)"
+            mat-icon-button>
+            <mat-icon>{{schedule === expandedSchedule ? 'expand_less' : 'expand_more'}}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <!-- Expanded Content Column -->
+      <ng-container matColumnDef="expandedDetail">
+        <td *matCellDef="let schedule" [attr.colspan]="schedulerColumns.length" mat-cell>
+          <div [@detailExpand]="schedule === expandedSchedule ? 'expanded' : 'collapsed'" class="element-detail">
+            <div class="tab-action" style="width: 100%">
+              <mat-form-field appearance="fill" class="field" color="accent">
+                <mat-label>Search Trigger</mat-label>
+                <mat-icon matPrefix>search</mat-icon>
+                <input #searchSetting
+                       (keyup)="applyDataSourceFilter($event.target['value'], schedule['TriggerSource'])"
+                       [(ngModel)]="schedule['TriggerSearchValue']"
+                       autocapitalize="off"
+                       autocomplete="searchTrigger"
+                       matInput>
+                <button
+                  (click)="searchSetting.value = ''; applyDataSourceFilter(null, schedule['TriggerSource'])"
+                  *ngIf="searchSetting.value" aria-label="Clear"
+                  mat-icon-button
+                  matSuffix>
+                  <mat-icon>close</mat-icon>
+                </button>
+              </mat-form-field>
+            </div>
+            <table [dataSource]="schedule['TriggerSource']" mat-table>
+              <!-- TriggerName Column -->
+              <ng-container matColumnDef="TriggerName">
+                <th *matHeaderCellDef mat-header-cell>Trigger Name</th>
+                <td *matCellDef="let schedule" mat-cell>
+                  <div style="display: flex; margin-left: 10px; user-select: text">
+                    <mat-icon [style]="schedule === expandedSchedule? 'transform: rotate(270deg)' : ''"
+                              style="margin-right: 10px">notifications_active
+                    </mat-icon>
+                    {{schedule['TriggerName'] ? schedule['TriggerName'] : '-'}}
+                  </div>
+                </td>
+              </ng-container>
+              <!-- PrevRun Column -->
+              <ng-container matColumnDef="PrevRun">
+                <th *matHeaderCellDef mat-header-cell>Prev Run</th>
+                <td *matCellDef="let schedule" mat-cell>{{schedule['PrevRunView'] ? schedule['PrevRunView'] : '-'}}</td>
+              </ng-container>
+              <!-- NextRun Column -->
+              <ng-container matColumnDef="NextRun">
+                <th *matHeaderCellDef mat-header-cell>Next Run</th>
+                <td *matCellDef="let schedule" mat-cell>{{schedule['NextRunView'] ? schedule['NextRunView'] : '-'}}</td>
+              </ng-container>
+              <!-- TTL Column -->
+              <ng-container matColumnDef="TTL">
+                <th *matHeaderCellDef mat-header-cell>TTL</th>
+                <td *matCellDef="let schedule" mat-cell
+                    style="width: 100px;">{{schedule['TTL'] ? schedule['TTL'] : '-'}}</td>
+              </ng-container>
+              <!-- State Column -->
+              <ng-container matColumnDef="State">
+                <th *matHeaderCellDef mat-header-cell>State</th>
+                <td *matCellDef="let schedule" mat-cell>{{schedule['State'] ? schedule['State'] : '-'}}</td>
+              </ng-container>
+              <!-- JobContext Column -->
+              <ng-container matColumnDef="JobContext">
+                <th *matHeaderCellDef mat-header-cell>Job Context</th>
+                <td *matCellDef="let schedule" mat-cell>
+                  <button
+                    (click)="$event.stopPropagation(); app.showContext(schedule['JobContext'], schedule['JobName'], 'Job Context')"
+                    class="border-button" mat-button
+                    style="width: 100%">
+                    <mat-icon>settings_ethernet</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+              <!-- Action Column -->
+              <ng-container matColumnDef="Action">
+                <th *matHeaderCellDef mat-header-cell></th>
+                <td *matCellDef="let schedule" mat-cell>
+                  <button (click)="$event.stopPropagation(); deleteTrigger(schedule)" color="warn" mat-flat-button
+                          style="margin: 0 5px">
+                    <mat-icon style="padding-right: 5px">delete_forever</mat-icon>
+                    Remove
+                  </button>
+                </td>
+              </ng-container>
+              <tr *matHeaderRowDef="triggerColumns" mat-header-row></tr>
+              <tr *matRowDef="let trigger; columns: triggerColumns;" mat-row></tr>
+            </table>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="schedulerColumns" mat-header-row></tr>
+      <tr
+        (click)="expandSchedule(expandedSchedule === schedule ? null : schedule)"
+        *matRowDef="let schedule; columns: schedulerColumns;"
+        [class.expand-element]="schedule === expandedSchedule"
+        class="element"
+        mat-row></tr>
+      <tr *matRowDef="let schedule; columns: ['expandedDetail']"
+          [class.expand-element]="schedule === expandedSchedule"
+          class="detail-row" mat-row style="height: 0"></tr>
+    </table>
+  </div>
+</div>
+

@@ -70,9 +70,11 @@
         </div>
 
         <!--RightOperator Column -->
-        <button type="button" (click)="data.get('RightOperator').setValue(data.get('RightOperator').value === '<' ? '<=' : '<')" [disabled]="!data.get('RightAmount').value"
+        <button (click)="data.get('RightOperator').setValue(data.get('RightOperator').value === '<' ? '<=' : '<')"
+                [disabled]="!data.get('RightAmount').value"
                 mat-icon-button
-                style="width: 40px; text-align: center; margin-top: 26px;">
+                style="width: 40px; text-align: center; margin-top: 26px;"
+                type="button">
           <mat-icon [svgIcon]="data.get('RightOperator').value === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
         </button>
 
@@ -80,7 +82,7 @@
         <!--RightAmount Column -->
         <mat-form-field appearance="standard" class="field" color="accent"
                         style="max-width: 100px;text-align: center">
-          <input placeholder="&#8734;" autocapitalize="off" formControlName="RightAmount" matInput type="number">
+          <input autocapitalize="off" formControlName="RightAmount" matInput placeholder="&#8734;" type="number">
           <mat-error *ngIf="data.get('RightAmount').hasError('invalid')">
             {{data.get('RightAmount').errors['invalid']}}
           </mat-error>

@@ -231,87 +231,88 @@
   </div>
 </form>
 
-<form *ngIf="type === 'Course'" [formGroup]="Course" class="form">
-  <h2 class="form-title">
-    <mat-icon class="icon">{{icon}}</mat-icon>
-    {{title}}
-  </h2>
-  <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Strong ISO</mat-label>
-      <mat-select formControlName="StrongCurrency">
-        <mat-option *ngFor="let Currency of Currencies" [value]="Currency">
-          {{Currency.Code}}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Weak ISO</mat-label>
-      <mat-select formControlName="WeakCurrency">
-        <mat-option *ngFor="let Currency of Currencies" [value]="Currency">
-          {{Currency.Code}}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-  </div>
-  <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Multiplier</mat-label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             formControlName="Multiplier"
-             matInput>
-      <mat-error *ngIf="Course.get('Multiplier').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="Course.get('Multiplier').hasError('invalid')">
-        {{Course.get('Multiplier').errors['invalid']}}
-      </mat-error>
-    </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Strong Currency Accuracy</mat-label>
-      <mat-select formControlName="StrongCurrencyAccuracy">
-        <mat-option [value]="1">1</mat-option>
-        <mat-option [value]="10">10</mat-option>
-        <mat-option [value]="100">100</mat-option>
-        <mat-option [value]="1000">1000</mat-option>
-      </mat-select>
-    </mat-form-field>
-  </div>
+<!--Deprecated-->
+<!--<form *ngIf="type === 'Course'" [formGroup]="Course" class="form">-->
+<!--  <h2 class="form-title">-->
+<!--    <mat-icon class="icon">{{icon}}</mat-icon>-->
+<!--    {{title}}-->
+<!--  </h2>-->
+<!--  <div class="field-container">-->
+<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+<!--                    color="accent">-->
+<!--      <mat-label>Strong ISO</mat-label>-->
+<!--      <mat-select formControlName="StrongCurrency">-->
+<!--        <mat-option *ngFor="let Currency of Currencies" [value]="Currency">-->
+<!--          {{Currency.Code}}-->
+<!--        </mat-option>-->
+<!--      </mat-select>-->
+<!--    </mat-form-field>-->
+<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+<!--                    color="accent">-->
+<!--      <mat-label>Weak ISO</mat-label>-->
+<!--      <mat-select formControlName="WeakCurrency">-->
+<!--        <mat-option *ngFor="let Currency of Currencies" [value]="Currency">-->
+<!--          {{Currency.Code}}-->
+<!--        </mat-option>-->
+<!--      </mat-select>-->
+<!--    </mat-form-field>-->
+<!--  </div>-->
+<!--  <div class="field-container">-->
+<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+<!--                    color="accent">-->
+<!--      <mat-label>Multiplier</mat-label>-->
+<!--      <input (keyup)="validation()"-->
+<!--             (paste)="validation()"-->
+<!--             autocapitalize="off"-->
+<!--             formControlName="Multiplier"-->
+<!--             matInput>-->
+<!--      <mat-error *ngIf="Course.get('Multiplier').hasError('required')">-->
+<!--        Field is <strong>required</strong>-->
+<!--      </mat-error>-->
+<!--      <mat-error *ngIf="Course.get('Multiplier').hasError('invalid')">-->
+<!--        {{Course.get('Multiplier').errors['invalid']}}-->
+<!--      </mat-error>-->
+<!--    </mat-form-field>-->
+<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+<!--                    color="accent">-->
+<!--      <mat-label>Strong Currency Accuracy</mat-label>-->
+<!--      <mat-select formControlName="StrongCurrencyAccuracy">-->
+<!--        <mat-option [value]="1">1</mat-option>-->
+<!--        <mat-option [value]="10">10</mat-option>-->
+<!--        <mat-option [value]="100">100</mat-option>-->
+<!--        <mat-option [value]="1000">1000</mat-option>-->
+<!--      </mat-select>-->
+<!--    </mat-form-field>-->
+<!--  </div>-->
 
-  <div class="field-container">
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Owner</mat-label>
-      <mat-select formControlName="CourseOwner">
-        <mat-option *ngFor="let Reference of References" [value]="Reference.CourseType">
-          {{Reference.CourseType}}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field (click)="validation()" appearance="standard" class="field"
-                    color="accent">
-      <mat-label>Type</mat-label>
-      <mat-select formControlName="CourseType">
-        <mat-option value="IN">In</mat-option>
-        <mat-option value="OUT">Out</mat-option>
-      </mat-select>
-    </mat-form-field>
-  </div>
-  <div class="form-action">
-    <span *ngIf="subtitle" style="opacity: 0.5;">Course ID: {{subtitle}}</span>
-    <span class="delimiter"></span>
-    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
-    <button (click)="submit()" mat-button>{{additional['Submit']}}
-      <mat-icon>arrow_forward</mat-icon>
-    </button>
-  </div>
-</form>
+<!--  <div class="field-container">-->
+<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+<!--                    color="accent">-->
+<!--      <mat-label>Owner</mat-label>-->
+<!--      <mat-select formControlName="CourseOwner">-->
+<!--        <mat-option *ngFor="let Reference of References" [value]="Reference.CourseType">-->
+<!--          {{Reference.CourseType}}-->
+<!--        </mat-option>-->
+<!--      </mat-select>-->
+<!--    </mat-form-field>-->
+<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
+<!--                    color="accent">-->
+<!--      <mat-label>Type</mat-label>-->
+<!--      <mat-select formControlName="CourseType">-->
+<!--        <mat-option value="IN">In</mat-option>-->
+<!--        <mat-option value="OUT">Out</mat-option>-->
+<!--      </mat-select>-->
+<!--    </mat-form-field>-->
+<!--  </div>-->
+<!--  <div class="form-action">-->
+<!--    <span *ngIf="subtitle" style="opacity: 0.5;">Course ID: {{subtitle}}</span>-->
+<!--    <span class="delimiter"></span>-->
+<!--    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>-->
+<!--    <button (click)="submit()" mat-button>{{additional['Submit']}}-->
+<!--      <mat-icon>arrow_forward</mat-icon>-->
+<!--    </button>-->
+<!--  </div>-->
+<!--</form>-->
 
 <form *ngIf="type === 'CourseReference'" [formGroup]="CourseReference" class="form">
   <h2 class="form-title">
@@ -1163,6 +1164,115 @@
     <!--                      readOnly: false-->
     <!--                    }">-->
     <!--    </ngx-codemirror>-->
+    <ngx-monaco-editor [(ngModel)]="AdditionalData"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
+<form *ngIf="type === 'Scheduler'" [formGroup]="Scheduler" class="form">
+  <h2 class="form-title">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <div class="field-container">
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Job Name</mat-label>
+      <input autocapitalize="off"
+             autocomplete="JobName"
+             formControlName="JobName"
+             matInput>
+      <mat-error *ngIf="Scheduler.get('JobName').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('JobName').hasError('invalid')">
+        {{Scheduler.get('JobName').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Process Name</mat-label>
+      <input autocapitalize="off"
+             autocomplete="ProcessName"
+             formControlName="ProcessName"
+             matInput>
+      <mat-error *ngIf="Scheduler.get('ProcessName').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('ProcessName').hasError('invalid')">
+        {{Scheduler.get('ProcessName').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Command Name</mat-label>
+      <input autocapitalize="off"
+             autocomplete="CommandName"
+             formControlName="CommandName"
+             matInput>
+      <mat-error *ngIf="Scheduler.get('CommandName').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('CommandName').hasError('invalid')">
+        {{Scheduler.get('CommandName').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Cron Trigger</mat-label>
+      <input autocapitalize="off"
+             autocomplete="CronTrigger"
+             formControlName="CronTrigger"
+             matInput>
+      <mat-error *ngIf="Scheduler.get('CronTrigger').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('CronTrigger').hasError('invalid')">
+        {{Scheduler.get('CronTrigger').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Start Date</mat-label>
+      <input [matDatepicker]="StartDate" formControlName="StartDate" matInput>
+      <mat-error *ngIf="Scheduler.get('StartDate').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('StartDate').hasError('invalid')">
+        {{Scheduler.get('StartDate').errors['invalid']}}
+      </mat-error>
+      <mat-datepicker-toggle [for]="StartDate" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #StartDate></mat-datepicker>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>End Date</mat-label>
+      <input [matDatepicker]="EndDate" formControlName="EndDate" matInput>
+      <mat-error *ngIf="Scheduler.get('EndDate').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Scheduler.get('EndDate').hasError('invalid')">
+        {{Scheduler.get('EndDate').errors['invalid']}}
+      </mat-error>
+      <mat-datepicker-toggle [for]="EndDate" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #EndDate></mat-datepicker>
+    </mat-form-field>
+  </div>
+  <span class="code-title">
+      Job Data:
+  </span>
+  <div class="code-mirror" style="height: 150px">
     <ngx-monaco-editor [(ngModel)]="AdditionalData"
                        [ngModelOptions]="{standalone: true}"
                        [options]="monacoOption" style="height: 100%; width: 100%">
@@ -3409,3 +3519,105 @@
     </button>
   </div>
 </form>
+
+<form *ngIf="type === 'Templates'" [formGroup]="FormGroup" class="form">
+  <h2 class="form-title">
+    <mat-icon [color]="additional['Theme']" class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+
+  <ng-template #input let-control='control' let-label='label' let-pattern='pattern'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <input formControlName="{{control}}" matInput pattern="{{pattern}}">
+      <mat-error *ngIf="FormGroup.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get(control).hasError('invalid')">
+        {{FormGroup.get(control).errors['invalid']}}
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get(control).hasError('pattern')">
+        {{FormGroup.get(control).errors['pattern']['requiredPattern']}}
+      </mat-error>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #number let-control='control' let-label='label' let-pattern='pattern'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <input formControlName="{{control}}" matInput type="number" pattern="{{pattern}}">
+      <mat-error *ngIf="FormGroup.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get(control).hasError('invalid')">
+        {{FormGroup.get(control).errors['invalid']}}
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get(control).hasError('pattern')">
+        {{FormGroup.get(control).errors['pattern']['requiredPattern']}}
+      </mat-error>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #select let-control='control' let-label='label' let-options='options' let-prop='prop'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <mat-select formControlName="{{control}}">
+        <mat-option *ngFor="let option of options" [value]="option">{{prop ? option[prop] : option}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #date let-control='control' let-label='label'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <input [matDatepicker]="datepicker" formControlName="{{control}}" matInput>
+      <mat-error *ngIf="FormGroup.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get(control).hasError('invalid')">
+        {{FormGroup.get(control).errors['invalid']}}
+      </mat-error>
+      <mat-datepicker-toggle [for]="datepicker" matSuffix></mat-datepicker-toggle>
+      <mat-datepicker #datepicker></mat-datepicker>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #monaco let-control='control' let-label='label'>
+    <span class="code-title">{{label}}</span>
+    <div class="code-mirror" style="width: 100%; height: 250px">
+      <ngx-monaco-editor [options]="monacoOption"
+                         formControlName="{{control}}" style="height: 100%; width: 100%">
+      </ngx-monaco-editor>
+    </div>
+  </ng-template>
+
+  <div *ngFor="let fieldGroup of FormFields" class="field-container">
+    <ng-container *ngFor="let field of fieldGroup"
+                  [ngTemplateOutletContext]="{
+                  label: field.label,
+                  control: field.control,
+                  prop: field.prop,
+                  options: field.options,
+                  pattern: field.pattern}"
+                  [ngTemplateOutlet]="field.type === 'input' ? input :
+                  (field.type === 'select' ? select :
+                  (field.type === 'date'? date :
+                  (field.type === 'number'? number :
+                  (field.type === 'monaco'? monaco : null))))">
+    </ng-container>
+  </div>
+
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button type="button">Cancel
+    </button>
+    <button (click)="submit()" [class.accent-button]="additional['Theme'] === 'accent'"
+            [class.warn-button]="additional['Theme'] === 'warn'"
+            mat-button
+            type="submit">
+      {{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+

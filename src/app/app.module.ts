@@ -67,7 +67,6 @@ import {RateProcessorsComponent} from './_components/root/references/rate-proces
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
-import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
 import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
 import {GatewayComponent} from './_components/root/gateway/gateway.component';
 import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
@@ -88,8 +87,9 @@ import {TransactionsComponent} from './_components/root/gateway/transactions/tra
 import {CallbackPipe} from './pipes/CallBack';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
 import {FeesComponent} from './_components/root/gateway/fees/fees.component';
-import { RateDataComponent } from './_components/root/gateway/merchants/add-rates-dialog/rate-form/rate-data.component';
-import { AddUpdateDialogComponent } from './_components/root/gateway/fees/add-update-dialog/add-update-dialog.component';
+import {RateDataComponent} from './_components/root/gateway/merchants/add-rates-dialog/rate-form/rate-data.component';
+import {AddUpdateDialogComponent} from './_components/root/gateway/fees/add-update-dialog/add-update-dialog.component';
+import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
 
 @NgModule({
   declarations: [
@@ -127,7 +127,6 @@ import { AddUpdateDialogComponent } from './_components/root/gateway/fees/add-up
     PermissionsComponent,
     RolesComponent,
     AccountsComponent,
-    ApiConfigureComponent,
     FraudComponent,
     GatewayComponent,
     ChargebacksComponent,
@@ -146,7 +145,8 @@ import { AddUpdateDialogComponent } from './_components/root/gateway/fees/add-up
     ShortMessageComponent,
     FeesComponent,
     RateDataComponent,
-    AddUpdateDialogComponent
+    AddUpdateDialogComponent,
+    SchedulerComponent
   ],
   imports: [
     BrowserModule,

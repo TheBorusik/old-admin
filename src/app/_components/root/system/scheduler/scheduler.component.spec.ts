@@ -1,20 +1,20 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {ApiConfigureComponent} from './api-configure.component';
+import {SchedulerComponent} from './scheduler.component';
 
-describe('ApiConfigureComponent', () => {
-  let component: ApiConfigureComponent;
-  let fixture: ComponentFixture<ApiConfigureComponent>;
+describe('SchedulerComponent', () => {
+  let component: SchedulerComponent;
+  let fixture: ComponentFixture<SchedulerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ApiConfigureComponent]
+      declarations: [SchedulerComponent]
     })
       .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ApiConfigureComponent);
+    fixture = TestBed.createComponent(SchedulerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

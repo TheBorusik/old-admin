@@ -7,6 +7,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {AppDialogComponent} from '../../_components/app-dialog/app-dialog.component';
 import {MatDrawerContainer} from '@angular/material/sidenav';
+import {FormBuilder} from '@angular/forms';
 
 export class HandlerFile {
   Name: string;
@@ -78,7 +79,7 @@ export class AppService implements OnDestroy {
   AppMode: string;
 
   constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
-              public dialog: MatDialog, private snackBar: MatSnackBar) {
+              public dialog: MatDialog, private snackBar: MatSnackBar, public formBuilder: FormBuilder) {
     this.settings = {} as AppSettings;
     this.getStorage('Theme').then(value => {
       if (value) {

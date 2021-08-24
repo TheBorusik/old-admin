@@ -60,6 +60,7 @@ export enum Command {
 
   // region WFM
   WFMProcessesGet = 'WFM.GetProcesses',
+  WFMProcessVersionStore = 'WFM.StoreProcessVersion',
   // endregion
 
   // region Observer
@@ -167,6 +168,13 @@ export enum Command {
   ConfigurationGet = 'Config.GetConfiguration',
   ConfigExport = 'Config.Export',
   ConfigImport = 'Config.Import',
+  // endregion
+
+  // region Scheduler
+  SchedulerInformationGet = 'Scheduler.GetInformation',
+  SchedulerJobAdd = 'Scheduler.JobAdd',
+  SchedulerTriggerAdd = 'Scheduler.TriggerAdd',
+  SchedulerTriggerDelete = 'Scheduler.TriggerDelete',
   // endregion
 
   // region Other
@@ -785,7 +793,7 @@ export class WebSocketService {
       },
       error: (error: ErrorEvent) => {
         if (this.websocket) {
-          this.reconnect();
+          // this.reconnect();
           this.app.log('error', 'WebSocket_ERROR!', error);
           this.app.say('warn', 'Connection error, retry later...', 10000, null, null, 'OK');
         }

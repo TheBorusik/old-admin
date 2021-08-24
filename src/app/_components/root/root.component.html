@@ -33,6 +33,14 @@
         <mat-icon>report</mat-icon>
         <span *ngIf="!app.collapsedMenu">Errors</span>
       </button>
+      <button (click)="navigation('/home/system/scheduler', 'system', 'scheduler')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(488)"
+              [class.active]="app.MenuActiveItem === 'scheduler'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'scheduler'" class="marker"></span>
+        <mat-icon>schedule_send</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Scheduler</span>
+      </button>
       <button (click)="navigation('/home/system/permissions', 'system', 'permissions')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(489)"
               [class.active]="app.MenuActiveItem === 'permissions'" color="accent"
