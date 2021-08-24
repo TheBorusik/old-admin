@@ -889,7 +889,7 @@ export class AdminAreaService {
   // region Rates
 
   // Получить список индивидуальных комиссий
-  getFeeRates(setting: AuthSetting, mercId: number): Promise<Rate[]> {
+  getIndividualRates(setting: AuthSetting, mercId: number): Promise<Rate[]> {
     return new Promise<Rate[]>((resolve, reject) => {
       this.ws.Command(Command.FeeSettingGetAll, {
         MercId: mercId,
@@ -907,14 +907,7 @@ export class AdminAreaService {
     });
   }
 
-  // Получить список общих комиссий
-  getCommonFees(IncludeExpired: boolean): Promise<CommonFee[]> {
-    return new Promise<CommonFee[]>((resolve, reject) => {
-      this.ws.Command(Command.FeeCommonGetAll, {IncludeExpired})
-        .then(result => resolve(result.Fees))
-        .catch(error => reject(error));
-    });
-  }
+
 
   // Создать новую общую комиссию
   addCommonFee(data: any): Promise<CommonFee> {
@@ -943,24 +936,7 @@ export class AdminAreaService {
     });
   }
 
-  // Создать новую комиссию
-  createFeeRate(Rate, setting: AuthSetting, mercId: number): Promise<Rate> {
-    return new Promise<Rate>((resolve, reject) => {
-      this.ws.Command(Command.FeeSettingAdd, {
-        Rate,
-        MercId: mercId,
-        AuthId: setting.AuthId,
-        Operation: setting.OperType,
-        PaymentSystem: setting.Mps,
-        Gate: setting.Gate,
-        Channel: setting.Channel,
-        Currency: setting.Currency,
-        Country: setting.Country
-      })
-        .then(result => resolve(result.Fee))
-        .catch(error => reject(error));
-    });
-  }
+
 
   // Создать новую комиссию
   // createRate(rate): Promise<Rate> {
@@ -980,11 +956,40 @@ export class AdminAreaService {
     });
   }
 
-  createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+  // Создать новую комиссию
+  createIndividualRate(Rate, setting: AuthSetting, mercId: number): Promise<Rate> {
+    return new Promise<Rate>((resolve, reject) => {
+      this.ws.Command(Command.FeeSettingAdd, {
+        Rate,
+        SettingId:setting.Id,
+        MercId: mercId,
+        AuthId: setting.AuthId,
+        Operation: setting.OperType,
+        PaymentSystem: setting.Mps,
+        Gate: setting.Gate,
+        Channel: setting.Channel,
+        Currency: setting.Currency,
+        Country: setting.Country
+      })
+        .then(result => resolve(result.Fee))
+        .catch(error => reject(error));
+    });
+  }
+
+  createIndividualRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.FeeSettingAddList, data)
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
+
+  // Получить список общих комиссий
+  getCommonRates(IncludeExpired: boolean): Promise<CommonFee[]> {
+    return new Promise<CommonFee[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeCommonGetAll, {IncludeExpired})
+        .then(result => resolve(result.Fees))
+        .catch(error => reject(error));
+    });
+  }
 
   createCommonRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.FeeCommonAdd, data)
@@ -992,7 +997,7 @@ export class AdminAreaService {
       .catch(error => reject(error))
   );
 
-  updateRate = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+  updateCommonRate = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.FeeCommonUpdate, data)
       .then(result => resolve(result))
       .catch(error => reject(error))

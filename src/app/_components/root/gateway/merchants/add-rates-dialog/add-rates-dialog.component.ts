@@ -33,6 +33,7 @@ interface RelatedData {
   TerminalAccesses: TerminalAccess[];
   ChannelTypes: string[];
   FeeTypes: string[];
+  Currencies: Array<{ Currency: string, Code: string }>;
 }
 
 interface Setting {
@@ -60,7 +61,8 @@ export class AddRatesDialogComponent implements OnInit {
     FeeTypes: this.formBuilder.control([], Validators.required),
     Rate: this.formBuilder.group({
       BeginDate: this.formBuilder.control(new Date()),
-      EndDate: this.formBuilder.control(null)
+      EndDate: this.formBuilder.control(null),
+      Currency: this.formBuilder.control(null),
     }),
     RateData: this.formBuilder.array([], Validators.required)
   });
@@ -96,7 +98,8 @@ export class AddRatesDialogComponent implements OnInit {
         PaymentSystems: paymentSystems,
         ChannelTypes: channelTypes,
         OperationTypes: operationTypes,
-        TerminalAccesses: terminalAccesses
+        TerminalAccesses: terminalAccesses,
+        Currencies: relatedData.Currencies
       };
 
     }).finally(() => this.pending = false);
@@ -134,7 +137,7 @@ export class AddRatesDialogComponent implements OnInit {
         Rate: {...Rate, Data: RateData}
       };
 
-      this.admin.createRates(data)
+      this.admin.createIndividualRates(data)
         .then(result => {
           this.dialogRef.close(result.Fees);
         })

@@ -996,7 +996,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   getRates(setting?: AuthSetting, mercId?: number) {
     if (setting) {
-      this.admin.getFeeRates(setting, mercId).then(rates => {
+      this.admin.getIndividualRates(setting, mercId).then(rates => {
         rates.forEach(rate => {
           rate['TimeOfAction'] = new FormGroup({
             start: new FormControl(new Date(rate.BeginDate)),
@@ -1021,14 +1021,16 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         });
       dialog.afterOpened().subscribe(() => {
         dialog.componentInstance.FeeTypes = relatedData.FeeTypes;
+        dialog.componentInstance.Currencies = relatedData.Currencies;
       });
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          const {Name, Rate: {BeginDate, EndDate}, RateData} = dialog.componentInstance.FeeRate.value;
+          const {Name, Rate: {BeginDate, EndDate,Currency}, RateData} = dialog.componentInstance.FeeRate.value;
           const NewRate = {
             Name: Name,
             BeginDate: BeginDate ? BeginDate.toJSON() : new Date().toJSON(),
             EndDate: EndDate ? EndDate.value.toJSON() : null,
+            Currency : Currency,
             Data: RateData
           };
           NewRate.Data.forEach(data => {
@@ -1036,7 +1038,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
               data.RightOperator = null;
             }
           });
-          this.admin.createFeeRate(NewRate, setting, merchant.Id).then(() => {
+          this.admin.createIndividualRate(NewRate, setting, merchant.Id).then(() => {
             this.getRates(setting, merchant.Id);
           }).catch(() => {
           });

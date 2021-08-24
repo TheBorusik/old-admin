@@ -9,6 +9,7 @@ import {AbstractControl, FormArray, FormBuilder, FormGroup, Validators} from "@a
 })
 export class RateDataComponent implements OnInit {
   @Input() formData: FormGroup;
+  @Input() currencies: any;
 
   constructor(private formBuilder: FormBuilder) {
   }

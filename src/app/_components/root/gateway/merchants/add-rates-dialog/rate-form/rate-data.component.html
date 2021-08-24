@@ -14,7 +14,17 @@
       <mat-datepicker-toggle [for]="EndDate" matSuffix></mat-datepicker-toggle>
       <mat-datepicker #EndDate></mat-datepicker>
     </mat-form-field>
+    <mat-form-field class="field" color="accent" appearance="standard">
+      <mat-label>Currency</mat-label>
+      <mat-select formControlName="Currency">
+        <mat-option>--</mat-option>
+        <mat-option *ngFor="let option of currencies" [value]="option.Code">
+          {{option.Code + ' : ' + option.Currency}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
+
   <ng-container formArrayName="RateData">
     <div *ngFor="let data of getRateData().controls; let i = index" [formGroupName]="i"
          class="field-container"

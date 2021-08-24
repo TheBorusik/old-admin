@@ -54,7 +54,7 @@ export class FeesComponent implements OnInit {
 
   getFees(): void {
     this.message = 'Getting Common Fees...';
-    this.admin.getCommonFees(this.includeExpired).then(fees => {
+    this.admin.getCommonRates(this.includeExpired).then(fees => {
       this.fees = fees;
       this.dataSource = new MatTableDataSource<CommonFee>(this.fees);
       this.dataSource.paginator = this.paginator;

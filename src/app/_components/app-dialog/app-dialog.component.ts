@@ -365,7 +365,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Name: ['', Validators.required],
           Rate: this.formBuilder.group({
             BeginDate: [new Date()],
-            EndDate: [null]
+            EndDate: [null],
+            Currency:[null]
           }),
           RateData: this.formBuilder.array([], Validators.required)
         });

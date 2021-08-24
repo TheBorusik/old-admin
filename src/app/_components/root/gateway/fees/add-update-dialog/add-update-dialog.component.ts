@@ -67,6 +67,7 @@ export class AddUpdateDialogComponent implements OnInit {
       Rate: this.formBuilder.group({
         BeginDate: [this.data.BeginDate],
         EndDate: [this.data.EndDate],
+        Currency:[this.data.Currency]
       }),
       RateData: this.formBuilder.array(data.RateData?.map(x => this.formBuilder.group(x)) ?? new Array<RateData>())
     })
@@ -118,7 +119,7 @@ export class AddUpdateDialogComponent implements OnInit {
       }
 
       if (this.data.Action == 'UPDATE') {
-        this.admin.updateRate({Id: this.data.Id, Rate: {...Rate, Data: RateData}})
+        this.admin.updateCommonRate({Id: this.data.Id, Rate: {...Rate, Data: RateData}})
           .then(result => this.dialogRef.close(result.Fee))
           .catch(this.sayError)
           .finally(() => this.pending = false);
