@@ -82,6 +82,7 @@ export interface AccountingType {
 export interface Account {
   AccountId: number;
   AccountingType: string;
+  MercId: number;
   Name: string;
   RestAmount: any;
   ExecutiveAmount: any;
@@ -1477,6 +1478,7 @@ export class AdminAreaService {
                 if (!item.Attribute) {
                   item.Attribute = JSON.stringify({}, null, 2);
                 } else {
+                  item.MercId = item.Attribute.MercId;
                   item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / Math.pow(10, item.Attribute.MinorUnits? item.Attribute.MinorUnits : 0));
                   item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / Math.pow(10, item.Attribute.MinorUnits? item.Attribute.MinorUnits : 0));
                   item.Attribute = JSON.stringify(item.Attribute, null, 2);

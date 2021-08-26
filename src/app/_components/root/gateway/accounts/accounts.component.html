@@ -73,6 +73,14 @@
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="left"> {{element['AccountingType']}} </td>
             </ng-container>
+            <!-- MercId Column -->
+            <ng-container matColumnDef="MercId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['MercId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['MercId']}}
+              </td>
+            </ng-container>
             <!-- Name Column -->
             <ng-container matColumnDef="Name">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>

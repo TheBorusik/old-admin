@@ -13,7 +13,7 @@ import {MatPaginator} from '@angular/material/paginator';
   styleUrls: ['./accounts.component.scss']
 })
 export class AccountsComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['AccountId', 'AccountType', 'Name', 'Currency', 'RestAmount', 'ExecutiveAmount', 'Action'];
+  displayedColumns: string[] = ['AccountId', 'AccountType', 'MercId', 'Name', 'Currency', 'RestAmount', 'ExecutiveAmount', 'Action'];
   dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
 
   AccountTypes: AccountingType[];
