@@ -701,7 +701,8 @@
                                 class="element-detail">
                                 <table
                                   *ngIf="setting === expandedMerchant.expandedSetting && setting['RateSource'].data.length > 0"
-                                  [dataSource]="setting['RateSource']" mat-table style="border-top: 1px solid">
+                                  [dataSource]="setting['RateSource']" mat-table style="border-top: 1px solid"
+                                  multiTemplateDataRows>
                                   <!-- Id Column -->
                                   <ng-container matColumnDef="Id">
                                     <th *matHeaderCellDef mat-header-cell>Id</th>
@@ -716,14 +717,15 @@
                                   </ng-container>
                                   <!-- Name Column -->
                                   <ng-container matColumnDef="Name">
+                                    <th *matHeaderCellDef mat-header-cell>Name</th>
+                                    <td *matCellDef="let rate" mat-cell>{{rate['Name']}}</td>
+                                  </ng-container>
+                                  <!-- FeeType Column -->
+                                  <ng-container matColumnDef="FeeType">
                                     <th *matHeaderCellDef mat-header-cell>Type</th>
-                                    <td *matCellDef="let rate" mat-cell>
-                                      <div style="display: flex; margin-left: 10px; user-select: text">
-                                        <mat-icon style="margin-right: 10px">
-                                          show_chart
-                                        </mat-icon>
-                                        {{rate['Name']}}
-                                      </div>
+                                    <td *matCellDef="let rate" mat-cell
+                                        style="{{rate['MercId'] ? 'color:green':'color:red'}}">
+                                      {{ rate['MercId'] ? 'INDIVIDUAL' : 'COMMON'}}
                                     </td>
                                   </ng-container>
                                   <!-- Formula Column -->
@@ -732,75 +734,116 @@
                                     <td *matCellDef="let rate" mat-cell
                                         style="max-width: 100%"> {{rate['Formula']}} </td>
                                   </ng-container>
-
-<!--                                  &lt;!&ndash; Rate Column &ndash;&gt;-->
-<!--                                  <ng-container matColumnDef="Rate">-->
-<!--                                    <th *matHeaderCellDef mat-header-cell> Rate</th>-->
-<!--                                    <td *matCellDef="let rateData" mat-cell> {{rateData['Rate']}} </td>-->
-<!--                                  </ng-container>-->
-<!--                                  &lt;!&ndash; Min Column &ndash;&gt;-->
-<!--                                  <ng-container matColumnDef="Min">-->
-<!--                                    <th *matHeaderCellDef mat-header-cell> Min</th>-->
-<!--                                    <td *matCellDef="let rateData" mat-cell> {{rateData['Min']}} </td>-->
-<!--                                  </ng-container>-->
-<!--                                  &lt;!&ndash; Max Column &ndash;&gt;-->
-<!--                                  <ng-container matColumnDef="Max">-->
-<!--                                    <th *matHeaderCellDef mat-header-cell> Max</th>-->
-<!--                                    <td *matCellDef="let rateData" mat-cell> {{rateData['Max']}} </td>-->
-<!--                                  </ng-container>-->
-<!--                                  &lt;!&ndash; Fix Column &ndash;&gt;-->
-<!--                                  <ng-container matColumnDef="Fix">-->
-<!--                                    <th *matHeaderCellDef mat-header-cell> Fix</th>-->
-<!--                                    <td *matCellDef="let rateData" mat-cell> {{rateData['Fix']}} </td>-->
-<!--                                  </ng-container>-->
-<!--                                  &lt;!&ndash; Amount Column &ndash;&gt;-->
-<!--                                  <ng-container matColumnDef="Amount">-->
-<!--                                    <th *matHeaderCellDef mat-header-cell>Amount</th>-->
-<!--                                    <td *matCellDef="let rateData" mat-cell>-->
-<!--                                      {{formatRange(rateData['LeftAmount'], rateData['LeftOperator'], rateData['RightOperator'], rateData['RightAmount'])}}-->
-<!--                                    </td>-->
-<!--                                  </ng-container>-->
-                                  <!-- FeeType Column -->
-                                  <ng-container matColumnDef="FeeType">
-                                    <th *matHeaderCellDef mat-header-cell>FeeType</th>'
-                                    <td *matCellDef="let rate" mat-cell
-                                        style="{{rate['MercId'] ? 'color:green':'color:red'}}">
-                                      {{ rate['MercId'] ? 'INDIVIDUAL' : 'COMMON'}}
-                                    </td>
+                                  <!-- BeginDate Column -->
+                                  <ng-container matColumnDef="BeginDate">
+                                    <th *matHeaderCellDef mat-header-cell> Begin Date</th>
+                                    <td *matCellDef="let rate" mat-cell> {{rate['BeginDate']}} </td>
                                   </ng-container>
-
+                                  <!-- EndDate Column -->
+                                  <ng-container matColumnDef="EndDate">
+                                    <th *matHeaderCellDef mat-header-cell> End Date</th>
+                                    <td *matCellDef="let rate"
+                                        mat-cell> {{rate['EndDate']}} </td>
+                                  </ng-container>
                                   <!-- Action Column -->
                                   <ng-container matColumnDef="Action">
                                     <th *matHeaderCellDef mat-header-cell></th>
                                     <td *matCellDef="let rate" mat-cell>
-                                      Time Of Action:
-                                      <mat-form-field appearance="standard" class="field"
-                                                      color="primary" style="width: 165px; margin: 0 10px;">
-                                        <mat-date-range-input
-                                          [comparisonEnd]="rate['TimeOfAction'].value.end"
-                                          [comparisonStart]="rate['TimeOfAction'].value.start"
-                                          [formGroup]="rate['TimeOfAction']"
-                                          [rangePicker]="campaignPicker"
-                                          readonly>
-                                          <input formControlName="start" matStartDate placeholder="Start date">
-                                          <input formControlName="end" matEndDate placeholder="End date">
-                                        </mat-date-range-input>
-                                        <mat-date-range-picker #campaignPicker disabled></mat-date-range-picker>
-                                      </mat-form-field>
-                                      <button (click)="$event.stopPropagation(); deleteRate(rate)"
-                                              *ngIf="rate['TimeOfAction']" color="warn"
+                                      <button (click)="$event.stopPropagation(); deleteRate(rate)" color="warn"
                                               mat-icon-button
                                               matTooltip="Delete Rate"
                                               matTooltipClass="full-content-tooltip warn-tooltip"
-                                              matTooltipPosition="before">
+                                              matTooltipPosition="before"
+                                              disabled>
                                         <mat-icon>delete_forever</mat-icon>
                                       </button>
                                     </td>
                                   </ng-container>
 
+                                  <!-- Expanded Content Column -->
+                                  <ng-container matColumnDef="expandedDetail">
+                                    <td *matCellDef="let rate" [attr.colspan]="rateColumns.length" mat-cell>
+                                      <div
+                                        [@detailExpand]="rate === expandedMerchant.expandedRate ? 'expanded' : 'collapsed'"
+                                        class="element-detail form" style="margin: 0;">
+                                        <div *ngFor="let data of rate['RateData']" class="field-container"
+                                             style="position: relative; width: 100%; border: 1px dashed #78909c; border-radius: 5px; margin: 10px; padding: 5px; justify-content: space-around;">
+
+                                          <!-- Rate Column -->
+                                          <mat-form-field appearance="standard" class="field" color="accent"
+                                                          style="max-width: 100px;">
+                                            <mat-label>Rate</mat-label>
+                                            <input autocapitalize="off" matInput readonly [value]="data['Rate']">
+                                          </mat-form-field>
+
+                                          <!-- Min Column -->
+                                          <mat-form-field appearance="standard" class="field" color="accent"
+                                                          style="max-width: 100px;">
+                                            <mat-label>Min</mat-label>
+                                            <input autocapitalize="off" matInput readonly [value]="data['Min']">
+                                          </mat-form-field>
+
+                                          <!-- Max Column -->
+                                          <mat-form-field appearance="standard" class="field" color="accent"
+                                                          style="max-width: 100px;">
+                                            <mat-label>Max</mat-label>
+                                            <input autocapitalize="off" matInput readonly [value]="data['Max']">
+                                          </mat-form-field>
+
+                                          <!-- Fix Column -->
+                                          <mat-form-field appearance="standard" class="field" color="accent"
+                                                          style="max-width: 100px;">
+                                            <mat-label>Fix</mat-label>
+                                            <input autocapitalize="off" matInput readonly [value]="data['Fix']">
+                                          </mat-form-field>
+
+                                          <div style="display: flex; flex-wrap: wrap;">
+                                            <!-- LeftAmount Column -->
+                                            <mat-form-field appearance="standard" class="field" color="accent"
+                                                            style="max-width: 100px;text-align: center">
+                                              <input autocapitalize="off" matInput readonly
+                                                     [value]="data['LeftAmount']? data['LeftAmount'] : 0">
+                                            </mat-form-field>
+
+                                            <!-- LeftOperator Column -->
+                                            <div style="display: flex; height: 60px; align-items: flex-end;">
+                                              <mat-icon
+                                                [svgIcon]="data['LeftOperator'] === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
+                                            </div>
+
+                                            <!-- X Column -->
+                                            <div style="display: flex; height: 60px; align-items: flex-end;">
+                                              <mat-icon>clear</mat-icon>
+                                            </div>
+
+                                            <!--RightOperator Column -->
+                                            <div style="display: flex; height: 60px; align-items: flex-end;">
+                                              <mat-icon
+                                                [svgIcon]="data['RightOperator'] === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
+                                            </div>
+
+                                            <!--RightAmount Column -->
+                                            <mat-form-field appearance="standard" class="field" color="accent"
+                                                            style="max-width: 100px;text-align: center">
+                                              <input autocapitalize="off" matInput readonly placeholder="&#8734;"
+                                                     [value]="data['RightAmount']? data['RightAmount'] : null">
+                                            </mat-form-field>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </td>
+                                  </ng-container>
+
                                   <tr *matHeaderRowDef="rateColumns" mat-header-row></tr>
-                                  <tr *matRowDef="let rate; columns: rateColumns;"
-                                      [style]="activeRate(rate) ? 'opacity: 0.5':'opacity: 1'" mat-row></tr>
+                                  <tr (click)="expandRate(expandedMerchant.expandedRate === rate ? null : rate)"
+                                      *matRowDef="let rate; columns: rateColumns;"
+                                      [class.expand-element]="rate === expandedMerchant.expandedRate"
+                                      [style]="activeRate(rate) ? 'opacity: 0.5':'opacity: 1'" class="element"
+                                      mat-row></tr>
+                                  <tr *matRowDef="let rate; columns: ['expandedDetail']"
+                                      [class.expand-element]="rate === expandedMerchant.expandedRate"
+                                      [style]="activeRate(rate) ? 'opacity: 0.5':'opacity: 1'" class="detail-row"
+                                      mat-row style="height: 0"></tr>
                                 </table>
                                 <h3
                                   *ngIf="setting === expandedMerchant.expandedSetting && setting['RateSource'].data.length <= 0">
@@ -810,12 +853,13 @@
                           </ng-container>
 
                           <tr *matHeaderRowDef="settingColumns" mat-header-row></tr>
-                          <tr (click)="getRates(expandedMerchant.expandedSetting === setting ? null : setting,expandedMerchant.Id)"
-                              *matRowDef="let setting; columns: settingColumns;"
-                              [class.expand-element]="setting === expandedMerchant.expandedSetting"
-                              [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'"
-                              class="element"
-                              mat-row></tr>
+                          <tr
+                            (click)="getRates(expandedMerchant.expandedSetting === setting ? null : setting,expandedMerchant.Id)"
+                            *matRowDef="let setting; columns: settingColumns;"
+                            [class.expand-element]="setting === expandedMerchant.expandedSetting"
+                            [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'"
+                            class="element"
+                            mat-row></tr>
                           <tr *matRowDef="let setting; columns: ['expandedDetail']"
                               [class.expand-element]="setting === expandedMerchant.expandedSetting"
                               [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'" class="detail-row"
@@ -1252,12 +1296,14 @@
                   <!-- Amount Column -->
                   <ng-container matColumnDef="Amount">
                     <th *matHeaderCellDef mat-header-cell>Amount</th>
-                    <td *matCellDef="let transaction">{{transaction['Amount']['Value'] ? transaction['Amount']['Value'] : '-'}}</td>
+                    <td
+                      *matCellDef="let transaction">{{transaction['Amount']['Value'] ? transaction['Amount']['Value'] : '-'}}</td>
                   </ng-container>
                   <!-- Currency Column -->
                   <ng-container matColumnDef="Currency">
                     <th *matHeaderCellDef mat-header-cell>Currency</th>
-                    <td *matCellDef="let transaction">{{transaction['Amount']['Currency'] ? transaction['Amount']['Currency'] : '-'}}</td>
+                    <td
+                      *matCellDef="let transaction">{{transaction['Amount']['Currency'] ? transaction['Amount']['Currency'] : '-'}}</td>
                   </ng-container>
                   <!-- 3DS Column -->
                   <ng-container matColumnDef="Eci">

@@ -36,7 +36,7 @@
     <mat-checkbox [(ngModel)]="includeExpired" (change)="getFees()">Include expired</mat-checkbox>
     <span class="delimiter"></span>
   </div>
-  <table [dataSource]="dataSource" mat-table matSort>
+  <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
     <!-- Id Column -->
     <ng-container matColumnDef="Id">
       <th *matHeaderCellDef mat-header-cell> ID</th>
@@ -49,7 +49,6 @@
         </div>
       </td>
     </ng-container>
-
     <!-- Name Column -->
     <ng-container matColumnDef="Name">
       <th *matHeaderCellDef mat-header-cell> Name</th>
@@ -71,6 +70,7 @@
       <td *matCellDef="let fee"
           mat-cell> {{formatDate(fee['EndDate'])}} </td>
     </ng-container>
+    <!-- Operation Column -->
     <ng-container matColumnDef="Operation">
       <th *matHeaderCellDef mat-header-cell style="text-align: center"> Operation</th>
       <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Operation'] ? fee['Operation'] : '-'}} </td>
@@ -101,7 +101,6 @@
       <th *matHeaderCellDef mat-header-cell style="text-align: center"> Country</th>
       <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Country'] ? fee['Country'] : '-'}} </td>
     </ng-container>
-
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
@@ -123,8 +122,82 @@
         </button>
       </td>
     </ng-container>
+
+
+    <!-- Expanded Content Column -->
+    <ng-container matColumnDef="expandedDetail">
+      <td *matCellDef="let fee" [attr.colspan]="feeColumns.length" mat-cell>
+        <div [@detailExpand]="fee === expandedFee ? 'expanded' : 'collapsed'" class="element-detail form" style="margin: 0;">
+          <div *ngFor="let data of fee['RateData']" class="field-container"
+               style="position: relative; width: 100%; border: 1px dashed #78909c; border-radius: 5px; margin: 10px; padding: 5px; justify-content: space-around;">
+
+            <!-- Rate Column -->
+            <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
+              <mat-label>Rate</mat-label>
+              <input autocapitalize="off" matInput readonly [value]="data['Rate']">
+            </mat-form-field>
+
+            <!-- Min Column -->
+            <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
+              <mat-label>Min</mat-label>
+              <input autocapitalize="off" matInput readonly [value]="data['Min']">
+            </mat-form-field>
+
+            <!-- Max Column -->
+            <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
+              <mat-label>Max</mat-label>
+              <input autocapitalize="off" matInput readonly [value]="data['Max']">
+            </mat-form-field>
+
+            <!-- Fix Column -->
+            <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
+              <mat-label>Fix</mat-label>
+              <input autocapitalize="off" matInput readonly [value]="data['Fix']">
+            </mat-form-field>
+
+            <div style="display: flex; flex-wrap: wrap;">
+              <!-- LeftAmount Column -->
+              <mat-form-field appearance="standard" class="field" color="accent"
+                              style="max-width: 100px;text-align: center">
+                <input autocapitalize="off" matInput readonly [value]="data['LeftAmount']? data['LeftAmount'] : 0">
+              </mat-form-field>
+
+              <!-- LeftOperator Column -->
+              <div style="display: flex; height: 60px; align-items: flex-end;">
+                <mat-icon [svgIcon]="data['LeftOperator'] === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
+              </div>
+
+              <!-- X Column -->
+              <div style="display: flex; height: 60px; align-items: flex-end;">
+                <mat-icon>clear</mat-icon>
+              </div>
+
+              <!--RightOperator Column -->
+              <div style="display: flex; height: 60px; align-items: flex-end;">
+                <mat-icon [svgIcon]="data['RightOperator'] === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
+              </div>
+
+              <!--RightAmount Column -->
+              <mat-form-field appearance="standard" class="field" color="accent"
+                              style="max-width: 100px;text-align: center">
+                <input autocapitalize="off" matInput readonly placeholder="&#8734;" [value]="data['RightAmount']? data['RightAmount'] : null">
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </td>
+    </ng-container>
+
     <tr *matHeaderRowDef="feeColumns" mat-header-row></tr>
-    <tr *matRowDef="let fee; columns: feeColumns;" [style]="expiredFee(fee) ? 'opacity: 0.5':'opacity: 1'" mat-row></tr>
+    <tr (click)="expandFee(expandedFee === fee ? null : fee)"
+        *matRowDef="let fee; columns: feeColumns;"
+        [class.expand-element]="fee === expandedFee"
+        [style]="expiredFee(fee) ? 'opacity: 0.5':'opacity: 1'"
+        class="element"
+        mat-row></tr>
+    <tr *matRowDef="let fee; columns: ['expandedDetail']"
+        [class.expand-element]="fee === expandedFee"
+        class="detail-row" mat-row style="height: 0"></tr>
   </table>
   <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"

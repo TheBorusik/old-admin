@@ -3,13 +3,21 @@ import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, CommonFee} from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
-import {MatDialog} from "@angular/material/dialog";
-import {AddUpdateDialogComponent} from "./add-update-dialog/add-update-dialog.component";
+import {MatDialog} from '@angular/material/dialog';
+import {AddUpdateDialogComponent} from './add-update-dialog/add-update-dialog.component';
+import {animate, state, style, transition, trigger} from '@angular/animations';
 
 @Component({
   selector: 'app-fees',
   templateUrl: './fees.component.html',
-  styleUrls: ['./fees.component.scss']
+  styleUrls: ['./fees.component.scss'],
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ]
 })
 export class FeesComponent implements OnInit {
   fees: CommonFee[] = [];
@@ -17,6 +25,7 @@ export class FeesComponent implements OnInit {
   dataSource = new MatTableDataSource<CommonFee>(this.fees);
   feeColumns = ['Id', 'Name', 'Formula', 'BeginDate', 'EndDate', 'Operation', 'PaymentSystem', 'Gate', 'Channel', 'Currency', 'Country', 'Action'];
   rateColumns = ['Rate', 'Min', 'Max', 'Fix', 'Range', 'Currency'];
+  expandedFee: CommonFee | null;
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;
@@ -101,7 +110,7 @@ export class FeesComponent implements OnInit {
       Currency: fee.Currency,
       Country: fee.Country,
       RateData: fee.RateData
-    }
+    };
     const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
       width: '40%',
       panelClass: 'dialog',
@@ -136,6 +145,9 @@ export class FeesComponent implements OnInit {
       );
   }
 
+  expandFee(fee: CommonFee | null) {
+    this.expandedFee = fee;
+  }
 
   setPageSize() {
     this.pageSize = this.paginator.pageSize;

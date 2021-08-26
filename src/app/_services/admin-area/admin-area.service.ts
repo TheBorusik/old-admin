@@ -39,6 +39,7 @@ export interface Merchant {
   expandedSetting?: AuthSetting;
   expandedTicket?: Ticket;
   expandedTransaction?: Transaction;
+  expandedRate?: Rate;
 }
 
 export interface Auth {
@@ -176,20 +177,6 @@ export interface RateData {
 
 
 export interface Rate {
-  // ParentId: number;
-  // RateId: number;
-  // UserSettingId: number;
-  // FeeName: string;
-  // DateBegin: string;
-  // DateEnd: string;
-  // Context: {
-  //   Rate: string;
-  //   FixRate: string;
-  //   MinSum: string;
-  //   MaxSum: string;
-  //   FixSum: string;
-  // };
-  // Processor: string;
   Id: number;
   SettingId: number;
   Name: string;
@@ -204,6 +191,7 @@ export interface Rate {
   Formula: string;
   BeginDate: string;
   EndDate: string;
+  RateData: RateData[];
   TimeOfAction?;
 }
 

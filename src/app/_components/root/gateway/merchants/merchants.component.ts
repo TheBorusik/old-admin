@@ -15,7 +15,7 @@ import {
   Transaction
 } from '../../../../_services/admin-area/admin-area.service';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {AddSettingsDialogComponent} from './add-settings-dialog/add-settings-dialog.component';
 import {AddRatesDialogComponent} from './add-rates-dialog/add-rates-dialog.component';
@@ -51,7 +51,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
   settingColumns = ['Id', 'Gate', 'OperType', 'Mps', 'Channel', 'Currency', 'Country', 'Action'];
-  rateColumns = ['Id', 'Name', 'Formula', 'FeeType', 'Action'];
+  rateColumns = ['Id', 'Name', 'FeeType', 'Formula', 'BeginDate', 'EndDate', 'Action'];
 
 
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
@@ -992,16 +992,18 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.expandedMerchant.expandedTransaction = transactions;
   }
 
+  expandRate(rate: Rate | null) {
+    this.expandedMerchant.expandedRate = rate;
+  }
+
   // region Rates
 
   getRates(setting?: AuthSetting, mercId?: number) {
     if (setting) {
       this.admin.getIndividualRates(setting, mercId).then(rates => {
         rates.forEach(rate => {
-          rate['TimeOfAction'] = new FormGroup({
-            start: new FormControl(new Date(rate.BeginDate)),
-            end: new FormControl(new Date(rate.EndDate))
-          });
+          rate.BeginDate = new Date(rate.BeginDate).toLocaleDateString();
+          rate.EndDate = new Date(rate.EndDate).toLocaleDateString();
         });
         setting.RateSource = new MatTableDataSource<Rate>(rates);
         this.expandedMerchant.expandedSetting = setting;
@@ -1025,12 +1027,12 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       });
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          const {Name, Rate: {BeginDate, EndDate,Currency}, RateData} = dialog.componentInstance.FeeRate.value;
+          const {Name, Rate: {BeginDate, EndDate, Currency}, RateData} = dialog.componentInstance.FeeRate.value;
           const NewRate = {
             Name: Name,
             BeginDate: BeginDate ? BeginDate.toJSON() : new Date().toJSON(),
             EndDate: EndDate ? EndDate.value.toJSON() : null,
-            Currency : Currency,
+            Currency: Currency,
             Data: RateData
           };
           NewRate.Data.forEach(data => {
@@ -1617,7 +1619,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthSetting, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any>Object).values(data);
+        const columns = (<any> Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];
