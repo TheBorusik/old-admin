@@ -960,6 +960,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       this.expandedMerchant.expandedTicket = null;
       this.expandedMerchant.expandedWebsite = null;
       this.expandedMerchant.expandedSetting = null;
+      this.expandedMerchant.expandedTransaction = null;
+      this.expandedMerchant.expandedRate = null;
     }
     this.expandedMerchant = merchant;
     if (this.autoScroll && merchant) {
@@ -972,6 +974,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   expandWebsite(website: Auth | null) {
     if (this.expandedMerchant.expandedWebsite && this.expandedMerchant.expandedWebsite !== website) {
       this.expandedMerchant.expandedSetting = null;
+      this.expandedMerchant.expandedRate = null;
     }
     this.expandedMerchant.expandedWebsite = website;
     if (website) {
