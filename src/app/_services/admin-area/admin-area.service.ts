@@ -1489,10 +1489,10 @@ export class AdminAreaService {
                 if (!item.Attribute) {
                   item.Attribute = JSON.stringify({}, null, 2);
                 } else {
+                  item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / Math.pow(10, item.Attribute.MinorUnits? item.Attribute.MinorUnits : 0));
+                  item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / Math.pow(10, item.Attribute.MinorUnits? item.Attribute.MinorUnits : 0));
                   item.Attribute = JSON.stringify(item.Attribute, null, 2);
                 }
-                item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / 100);
-                item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / 100);
               });
               Result.Accounts.sort((a, b) => {
                 if (a.AccountId > b.AccountId) {

@@ -182,6 +182,11 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               NewAccount.Attribute['Acquiring'] = dialog.componentInstance.Account.get('Acquiring').value;
               NewAccount.Attribute['Payouts'] = dialog.componentInstance.Account.get('Payouts').value;
               NewAccount.Attribute['WireTransfers'] = dialog.componentInstance.Account.get('WireTransfers').value;
+              Currencies.forEach(item => {
+                if (item.Code === NewAccount.Currency) {
+                  NewAccount.Attribute['MinorUnits'] = item.MinorUnits;
+                }
+              });
               let canCreate = true;
               this.admin.GATEWAY_ACCOUNTS_DATA.forEach(account => {
                 if (NewAccount.Name === account.Name) {
@@ -272,6 +277,11 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               Account.Attribute['Acquiring'] = dialog.componentInstance.Account.get('Acquiring').value;
               Account.Attribute['Payouts'] = dialog.componentInstance.Account.get('Payouts').value;
               Account.Attribute['WireTransfers'] = dialog.componentInstance.Account.get('WireTransfers').value;
+              Currencies.forEach(item => {
+                if (item.Code === Account.Currency) {
+                  Account.Attribute['MinorUnits'] = item.MinorUnits;
+                }
+              });
               this.admin.updateAccount(Account).then(resolve => {
                 this.admin.GATEWAY_ACCOUNTS_DATA.forEach(item => {
                   if (resolve.AccountId === item.AccountId) {
