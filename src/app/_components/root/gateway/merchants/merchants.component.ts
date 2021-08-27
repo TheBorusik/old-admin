@@ -1564,13 +1564,13 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     const DateFrom = new Date(this.TransactionsDate.get('start').value.getFullYear(), this.TransactionsDate.get('start').value.getMonth(), this.TransactionsDate.get('start').value.getDate(), timeZone).toJSON();
     const DateTo = new Date(this.TransactionsDate.get('end').value.getFullYear(), this.TransactionsDate.get('end').value.getMonth(), this.TransactionsDate.get('end').value.getDate(), timeZone).toJSON();
     if (State === 'InProcess') {
-      this.admin.getOrdersActivities(merchant.Id, DateFrom, DateTo, Type, Count, null, {Website: website}).then(result => {
+      this.admin.getOrdersActivities(merchant.Id, DateFrom, DateTo, Type, Count, undefined, {Website: website}).then(result => {
         this.updateTransaction(result);
         merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
         this.app.say('accent', 'Received ' + result.length + ' Transactions');
       });
     } else {
-      this.admin.getOrderList(merchant.Id, DateFrom, DateTo, Type, Count, null, {Website: website}).then(result => {
+      this.admin.getOrderList(merchant.Id, DateFrom, DateTo, Type, Count, undefined, {Website: website}).then(result => {
         this.updateTransaction(result);
         merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
         this.app.say('accent', 'Received ' + result.length + ' Transactions');

@@ -902,8 +902,6 @@ export class AdminAreaService {
     });
   }
 
-
-
   // Создать новую общую комиссию
   addCommonFee(data: any): Promise<CommonFee> {
     return new Promise<CommonFee>((resolve, reject) => {
@@ -931,8 +929,6 @@ export class AdminAreaService {
     });
   }
 
-
-
   // Создать новую комиссию
   // createRate(rate): Promise<Rate> {
   //   return new Promise<Rate>((resolve, reject) => {
@@ -956,7 +952,7 @@ export class AdminAreaService {
     return new Promise<Rate>((resolve, reject) => {
       this.ws.Command(Command.FeeSettingAdd, {
         Rate,
-        SettingId:setting.Id,
+        SettingId: setting.Id,
         MercId: mercId,
         AuthId: setting.AuthId,
         Operation: setting.OperType,
@@ -1474,8 +1470,8 @@ export class AdminAreaService {
                   item.Attribute = JSON.stringify({}, null, 2);
                 } else {
                   item.MercId = item.Attribute.MercId;
-                  item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / Math.pow(10, item.Attribute.MinorUnits? item.Attribute.MinorUnits : 0));
-                  item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / Math.pow(10, item.Attribute.MinorUnits? item.Attribute.MinorUnits : 0));
+                  item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / Math.pow(10, item.Attribute.MinorUnits ? item.Attribute.MinorUnits : 0));
+                  item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / Math.pow(10, item.Attribute.MinorUnits ? item.Attribute.MinorUnits : 0));
                   item.Attribute = JSON.stringify(item.Attribute, null, 2);
                 }
               });
@@ -1938,76 +1934,28 @@ export class AdminAreaService {
 
   // Проверить валидность чарджбэка
   validateChargeback(Chargeback: Chargeback): Promise<any> {
-    const ChargebacksValidate = new Request();
-    ChargebacksValidate.CorrelationId = 'ChargebacksValidate_' + ((Math.random() * (999)).toString());
-    ChargebacksValidate.Payload.Type = 'AdminArea.ChargeBacks.Validate';
-    ChargebacksValidate.Payload.Payload = Chargeback;
-    this.ws.sendMessage(ChargebacksValidate, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChargebacksValidate.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else if (ResultCode === 'Error') {
-              reject(ResultCode);
-            }
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command(Command.ChargeBacksValidate, Chargeback)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
     });
   }
 
   // Получить список чарджебеков
   getChargebackAll(): Promise<any> {
-    const GetChargebackAll = new Request();
-    GetChargebackAll.CorrelationId = 'GetChargebackAll_' + ((Math.random() * (999)).toString());
-    GetChargebackAll.Payload.Type = 'AdminArea.ChargeBacks.GetAll';
-    GetChargebackAll.Payload.Payload = {};
-    this.ws.sendMessage(GetChargebackAll, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetChargebackAll.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.List);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command(Command.ChargeBacksGetAll, {})
+        .then(result => resolve(result.List))
+        .catch(error => reject(error));
     });
   }
 
-  addChargeback(ChargeBacks: Chargeback[]) {
-    const AddChargeback = new Request();
-    AddChargeback.CorrelationId = 'AddChargeback_' + ((Math.random() * (999)).toString());
-    AddChargeback.Payload.Type = 'AdminArea.ChargeBacks.AddList';
-    AddChargeback.Payload.Payload = {ChargeBacks};
-    this.ws.sendMessage(AddChargeback, true);
+  // Добавить записи чарджбеков в систему
+  addChargeback(ChargeBacks: Chargeback[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddChargeback.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command(Command.ChargeBacksAddList, ChargeBacks)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
     });
   }
 

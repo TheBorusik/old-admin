@@ -3159,27 +3159,6 @@
                   matTooltipPosition="left"> {{element['OrderId']}}
               </td>
             </ng-container>
-            <!--        &lt;!&ndash; Action Column &ndash;&gt;-->
-            <!--        <ng-container matColumnDef="Action">-->
-            <!--          <th *matHeaderCellDef mat-header-cell></th>-->
-            <!--          <td *matCellDef="let element" mat-cell style="padding-right: 15px; height: 48px; justify-content: flex-end">-->
-            <!--            <button color="primary" (click)="updateAccount(element)"-->
-            <!--                    mat-icon-button-->
-            <!--                    matTooltip="Edit"-->
-            <!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
-            <!--                    [disabled]="!element['Enabled']">-->
-            <!--              <mat-icon>border_color</mat-icon>-->
-            <!--            </button>-->
-            <!--            <section>-->
-            <!--              <mat-slide-toggle (toggleChange)="blockAccount(element)"-->
-            <!--                                [(ngModel)]="element['Enabled']"-->
-            <!--                                [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"-->
-            <!--                                matTooltipClass="full-content-tooltip primary-tooltip"-->
-            <!--                                color="accent">-->
-            <!--              </mat-slide-toggle>-->
-            <!--            </section>-->
-            <!--          </td>-->
-            <!--        </ng-container>-->
             <tr *matHeaderRowDef="chargebackDisplayedColumns" mat-header-row></tr>
             <tr *matRowDef="let row; columns: chargebackDisplayedColumns;" mat-row>
             </tr>

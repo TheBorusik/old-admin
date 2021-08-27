@@ -80,7 +80,7 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const ChargeBacks = dialog.componentInstance.ValidChargeback;
+        const ChargeBacks = dialog.componentInstance.ValidChargebacks;
         this.admin.addChargeback(ChargeBacks).then(() => {
           this.getChargebacks();
           // this.blockAccountType(result);
@@ -89,11 +89,6 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
       }
       // ChargeBacks.AddList
     });
-  }
-
-  validateChargeback(Chargeback: Chargeback) {
-    // console.log(Chargeback);
-    // ChargeBacks.Validate
   }
 
   applyFilter(event: Event) {

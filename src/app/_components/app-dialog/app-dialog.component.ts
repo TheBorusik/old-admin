@@ -1248,7 +1248,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
       } else {
         Chargeback.Valid = true;
-        item = result.ChargeBack;
+        item = result.Chargeback;
         this.Chargebacks.forEach((ChargebackField, i) => {
           if (ChargebackField.Index === Chargeback.Index) {
             this.Chargebacks.splice(i, 1);

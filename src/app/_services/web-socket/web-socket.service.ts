@@ -128,6 +128,9 @@ export enum Command {
   FeeCommonUpdate = 'AdminArea.Fee.Common.Update',
   FeeCommonRelatedData = 'AdminArea.Fee.Common.GetRelatedData',
 
+  ChargeBacksAddList = 'AdminArea.ChargeBacks.AddList',
+  ChargeBacksGetAll = 'AdminArea.ChargeBacks.GetAll',
+  ChargeBacksValidate = 'AdminArea.ChargeBacks.Validate',
 
   // endregion
 
