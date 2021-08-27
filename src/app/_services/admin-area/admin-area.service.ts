@@ -107,6 +107,7 @@ export interface Terminal {
   Settings: string;
   Account: string;
   RollingReserveAccount: string;
+  DaysReserve: number;
   ChargebackAccount: string;
   FraudSettingId: number;
   Enabled: boolean;
@@ -318,7 +319,6 @@ export interface Transaction {
   State: string;
   PaymentSystem: string;
   CardNumber: string;
-  Currency: string;
   Eci: string;
   MerchantId: number;
   ToolzoId: number;
@@ -332,17 +332,10 @@ export interface Transaction {
   CardHolderPhone: string;
   Country: string;
   CardIssuingBank: string;
-  FixFee: any;
-  PercentFee: any;
-  TotalFeeRate: {
-    FixRate: number,
-    FixSum: number,
-    MaxSum: number,
-    MinSum: number,
-    Rate: number,
-  };
-  FeeCurrency: string;
-  RollingCurrency: string;
+
+  FixFee?: any;
+  PercentFee?: any;
+
   PaymentMethod: string;
   Channel: string;
   IpAddress: string;
@@ -358,6 +351,8 @@ export interface Transaction {
     Value: any;
     Currency: string;
     MinorUnits: number;
+    Rate: number,
+    Fix: number,
   };
   RollingReserve: {
     Value: any;

@@ -69,7 +69,6 @@ export class SchedulerComponent implements OnInit {
         });
         Triggers.forEach(Trigger => {
           const interval = setInterval(() => {
-            console.log(Trigger.TriggerName, new Date(Trigger.NextRun) > new Date())
             if (new Date(Trigger.NextRun) > new Date()) {
               Trigger.TTL = this.msToTime(new Date(Trigger.NextRun).getTime() - new Date().getTime());
             } else if (Trigger.State !== 'Paused') {
