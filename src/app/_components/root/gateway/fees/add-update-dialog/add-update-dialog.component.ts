@@ -1,11 +1,11 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {AppService} from "../../../../../_services/app/app.service";
-import {CrudService} from "../../../../../_services/crud/crud.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {AdminAreaService, RateData} from "../../../../../_services/admin-area/admin-area.service";
-import {MatSelect} from "@angular/material/select";
-import {MatOption} from "@angular/material/core";
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {AppService} from '../../../../../_services/app/app.service';
+import {CrudService} from '../../../../../_services/crud/crud.service';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {AdminAreaService, RateData} from '../../../../../_services/admin-area/admin-area.service';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/core';
 
 interface RelatedData {
   Merchants: Array<{ Id: number, Name: string, Auths: Array<{ Id: number, Name: string }> }>,
@@ -67,10 +67,10 @@ export class AddUpdateDialogComponent implements OnInit {
       Rate: this.formBuilder.group({
         BeginDate: [this.data.BeginDate],
         EndDate: [this.data.EndDate],
-        Currency:[this.data.Currency]
+        Currency: [this.data.Currency]
       }),
       RateData: this.formBuilder.array(data.RateData?.map(x => this.formBuilder.group(x)) ?? new Array<RateData>())
-    })
+    });
 
     this.pending = true;
   }
@@ -89,7 +89,7 @@ export class AddUpdateDialogComponent implements OnInit {
         FeeTypes: relatedData.FeeTypes.find(x => x.Name == this.data.Name),
       });
     }).finally(() => {
-      this.pending = false
+      this.pending = false;
     });
   }
 
@@ -127,7 +127,7 @@ export class AddUpdateDialogComponent implements OnInit {
     }
   }
 
-  sayError = (error) => this.app.say('warn', 'Error: ' + error, 100, null, null, 'OK')
+  sayError = (error) => this.app.say('warn', 'Error: ' + error, 100, null, null, 'OK');
 
   toggleAllSelection(control: MatSelect, select: boolean) {
     control.options.forEach((item: MatOption) => select ? item.deselect() : item.select());

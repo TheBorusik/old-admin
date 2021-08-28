@@ -1354,79 +1354,102 @@ export class WfmService {
           if (result.Type === 'Response') {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
-              let Stages = new Array<StageData>();
-              const older = {
-                Type: 'Obsolete',
-                Name: 'Obsolete stages',
-                Childes: new Array<StageData>()
-              } as StageData;
-              older['Older'] = true;
-              const old = new Array<StageData>();
-              Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp).toLocaleString();
-              let NextStage = Result.ProcessInfo.StartupStageIndex;
+              const Stages = [];
               Result.ProcessInfo.Stages.forEach((stage: StageData) => {
-                // console.log(NextStage);
-                if (!stage.Elapsed) {
-                  let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
-                  stage.Elapsed = '~ ' + (elapsed / 1000); // this.elapse(elapsed);
-                }
-                if (NextStage !== stage.Index) {
-                  stage['Older'] = true;
-                  old.push(stage);
-                } else if (NextStage === stage.Index) {
-                  if (!stage.ParentIndex) {
-                    NextStage = stage.SubStartIndex ? stage.SubStartIndex : stage.NextStageIndex;
-                    Stages.push(stage);
-                  } else {
-                    Stages.forEach((SubStage: StageData) => {
-                      if (stage.ParentIndex === SubStage.Index) {
-                        if (!SubStage.Childes) {
-                          SubStage.Childes = new Array<StageData>();
-                        }
-                        NextStage = stage.NextStageIndex;
-                        if (stage.ParentIndex === stage.NextStageIndex) {
-                          NextStage = Result.ProcessInfo.Stages[stage.ParentIndex - 1].NextStageIndex;
-                        }
-                        SubStage.Childes.push(stage);
+                if (stage.Type === 'SubStart') {
+                  stage.Childes = new Array<StageData>();
+                  Result.ProcessInfo.Stages.forEach((item: StageData) => {
+                    if (stage.Index === item.ParentIndex) {
+                      stage.Childes.push(item);
+                    }
+                  });
+                  stage.Childes.forEach((Child) => {
+                    Result.ProcessInfo.Stages.forEach((item: StageData, i) => {
+                      if (Child.Index === item.Index && item.Type !== 'SubStart') {
+                        Result.ProcessInfo.Stages.splice(i, 1);
                       }
                     });
-                  }
+                  });
                 }
-              });
-              old.forEach((stage: StageData) => {
                 if (!stage.ParentIndex) {
-                  older.Childes.push(stage);
-                } else {
-                  older.Childes.forEach((SubStage: StageData) => {
-                    if (stage.ParentIndex === SubStage.Index) {
-                      if (!SubStage.Childes) {
-                        SubStage.Childes = new Array<StageData>();
-                      }
-                      SubStage.Childes.push(stage);
-                    }
-                  });
-                  Stages.forEach((Stage: StageData) => {
-                    if (Stage.Childes) {
-                      Stage.Childes.forEach((SubStage: StageData) => {
-                        if (stage.ParentIndex === SubStage.Index) {
-                          if (!SubStage.Childes) {
-                            SubStage.Childes = new Array<StageData>();
-                          }
-                          SubStage.Childes.push(stage);
-                        }
-                      });
-                    }
-                  });
+                  Stages.push(stage);
                 }
               });
-              older.Index = old.length;
-              if (older.Childes.length > 0) {
-                Stages.unshift(older);
-              }
-              // console.log(older);
-              // console.log(old);
               // console.log(Stages);
               Result.ProcessInfo.Stages = Stages;
+              // let Stages = new Array<StageData>();
+              // const older = {
+              //   Type: 'Obsolete',
+              //   Name: 'Obsolete stages',
+              //   Childes: new Array<StageData>()
+              // } as StageData;
+              // older['Older'] = true;
+              // const old = new Array<StageData>();
+              // Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp).toLocaleString();
+              // let NextStage = Result.ProcessInfo.StartupStageIndex;
+              // Result.ProcessInfo.Stages.forEach((stage: StageData) => {
+              //   // console.log(NextStage);
+              //   if (!stage.Elapsed) {
+              //     let elapsed = new Date(result.TimeStamp).getTime() - new Date(stage.BeginTimeStamp).getTime();
+              //     stage.Elapsed = '~ ' + (elapsed / 1000); // this.elapse(elapsed);
+              //   }
+              //   if (NextStage !== stage.Index) {
+              //     stage['Older'] = true;
+              //     old.push(stage);
+              //   } else if (NextStage === stage.Index) {
+              //     if (!stage.ParentIndex) {
+              //       NextStage = stage.SubStartIndex ? stage.SubStartIndex : stage.NextStageIndex;
+              //       Stages.push(stage);
+              //     } else {
+              //       Stages.forEach((SubStage: StageData) => {
+              //         if (stage.ParentIndex === SubStage.Index) {
+              //           if (!SubStage.Childes) {
+              //             SubStage.Childes = new Array<StageData>();
+              //           }
+              //           NextStage = stage.NextStageIndex;
+              //           if (stage.ParentIndex === stage.NextStageIndex) {
+              //             NextStage = Result.ProcessInfo.Stages[stage.ParentIndex - 1].NextStageIndex;
+              //           }
+              //           SubStage.Childes.push(stage);
+              //         }
+              //       });
+              //     }
+              //   }
+              // });
+              // old.forEach((stage: StageData) => {
+              //   if (!stage.ParentIndex) {
+              //     older.Childes.push(stage);
+              //   } else {
+              //     older.Childes.forEach((SubStage: StageData) => {
+              //       if (stage.ParentIndex === SubStage.Index) {
+              //         if (!SubStage.Childes) {
+              //           SubStage.Childes = new Array<StageData>();
+              //         }
+              //         SubStage.Childes.push(stage);
+              //       }
+              //     });
+              //     Stages.forEach((Stage: StageData) => {
+              //       if (Stage.Childes) {
+              //         Stage.Childes.forEach((SubStage: StageData) => {
+              //           if (stage.ParentIndex === SubStage.Index) {
+              //             if (!SubStage.Childes) {
+              //               SubStage.Childes = new Array<StageData>();
+              //             }
+              //             SubStage.Childes.push(stage);
+              //           }
+              //         });
+              //       }
+              //     });
+              //   }
+              // });
+              // older.Index = old.length;
+              // if (older.Childes.length > 0) {
+              //   Stages.unshift(older);
+              // }
+              // // console.log(older);
+              // // console.log(old);
+              // // console.log(Stages);
+              // Result.ProcessInfo.Stages = Stages;
               resolve(Result.ProcessInfo);
             } else {
               reject(JSON.stringify(result.Payload, null, 2));
@@ -1439,27 +1462,11 @@ export class WfmService {
   }
 
   RestartProcess(ProcessId: number, StageIndex: number): Promise<string> {
-    const RestartProcess = new Request();
-    RestartProcess.CorrelationId = 'RestartWfmProcess' + ((Math.random() * (999)).toString());
-    RestartProcess.Payload.Type = 'WFM.RestartProcess';
-    RestartProcess.Payload.Payload = {
-      ProcessId, StageIndex
-    };
-    this.ws.sendMessage(RestartProcess, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === RestartProcess.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              this.app.say('accent', ResultCode);
-              resolve(ResultCode);
-            } else {
-              reject(JSON.stringify(result.Payload.Error, null, 2));
-            }
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command(Command.WFMRestartProcess, {ProcessId, StageIndex}).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
       });
     });
   }

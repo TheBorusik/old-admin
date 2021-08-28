@@ -169,7 +169,8 @@
       <!-- Currency Column -->
       <ng-container matColumnDef="Currency">
         <th *matHeaderCellDef mat-header-cell>Currency</th>
-        <td *matCellDef="let transaction">{{transaction['Amount']['Currency'] ? transaction['Amount']['Currency'] : '-'}}</td>
+        <td
+          *matCellDef="let transaction">{{transaction['Amount']['Currency'] ? transaction['Amount']['Currency'] : '-'}}</td>
       </ng-container>
       <!-- 3DS Column -->
       <ng-container matColumnDef="Eci">

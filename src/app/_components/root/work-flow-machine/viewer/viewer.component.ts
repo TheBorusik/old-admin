@@ -253,20 +253,14 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       if (result === 'Success') {
         switch (this.wfm.viewerSelectTab) {
           case 'Manual' : {
-            this.wfm.MANUAL_PROCESS_DATA.forEach((item, i) => {
-              if (item.ProcessId === this.wfm.ProcessView.ProcessId) {
-                this.wfm.MANUAL_PROCESS_DATA.splice(i, 1);
-              }
-            });
-            this.updateTable();
+            this.getProcesses('Manual', false, 101);
+            this.app.navigate('/home/wfm/viewer/');
+            this.wfm.ProcessView = null;
+            this.wfm.ProcessViewName = null;
           }
         }
-        this.app.navigate('/home/wfm/viewer/');
-        this.wfm.ProcessView = null;
-        this.wfm.ProcessViewName = null;
       }
-    }).catch(reject => {
-      this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
+    }).catch(() => {
     });
   }
 

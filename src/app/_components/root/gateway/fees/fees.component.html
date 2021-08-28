@@ -33,7 +33,7 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
-    <mat-checkbox [(ngModel)]="includeExpired" (change)="getFees()">Include expired</mat-checkbox>
+    <mat-checkbox (change)="getFees()" [(ngModel)]="includeExpired">Include expired</mat-checkbox>
     <span class="delimiter"></span>
   </div>
   <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
@@ -127,39 +127,40 @@
     <!-- Expanded Content Column -->
     <ng-container matColumnDef="expandedDetail">
       <td *matCellDef="let fee" [attr.colspan]="feeColumns.length" mat-cell>
-        <div [@detailExpand]="fee === expandedFee ? 'expanded' : 'collapsed'" class="element-detail form" style="margin: 0;">
+        <div [@detailExpand]="fee === expandedFee ? 'expanded' : 'collapsed'" class="element-detail form"
+             style="margin: 0;">
           <div *ngFor="let data of fee['RateData']" class="field-container"
                style="position: relative; width: 100%; border: 1px dashed #78909c; border-radius: 5px; margin: 10px; padding: 5px; justify-content: space-around;">
 
             <!-- Rate Column -->
             <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
               <mat-label>Rate</mat-label>
-              <input autocapitalize="off" matInput readonly [value]="data['Rate']">
+              <input [value]="data['Rate']" autocapitalize="off" matInput readonly>
             </mat-form-field>
 
             <!-- Min Column -->
             <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
               <mat-label>Min</mat-label>
-              <input autocapitalize="off" matInput readonly [value]="data['Min']">
+              <input [value]="data['Min']" autocapitalize="off" matInput readonly>
             </mat-form-field>
 
             <!-- Max Column -->
             <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
               <mat-label>Max</mat-label>
-              <input autocapitalize="off" matInput readonly [value]="data['Max']">
+              <input [value]="data['Max']" autocapitalize="off" matInput readonly>
             </mat-form-field>
 
             <!-- Fix Column -->
             <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
               <mat-label>Fix</mat-label>
-              <input autocapitalize="off" matInput readonly [value]="data['Fix']">
+              <input [value]="data['Fix']" autocapitalize="off" matInput readonly>
             </mat-form-field>
 
             <div style="display: flex; flex-wrap: wrap;">
               <!-- LeftAmount Column -->
               <mat-form-field appearance="standard" class="field" color="accent"
                               style="max-width: 100px;text-align: center">
-                <input autocapitalize="off" matInput readonly [value]="data['LeftAmount']? data['LeftAmount'] : 0">
+                <input [value]="data['LeftAmount']? data['LeftAmount'] : 0" autocapitalize="off" matInput readonly>
               </mat-form-field>
 
               <!-- LeftOperator Column -->
@@ -180,7 +181,8 @@
               <!--RightAmount Column -->
               <mat-form-field appearance="standard" class="field" color="accent"
                               style="max-width: 100px;text-align: center">
-                <input autocapitalize="off" matInput readonly placeholder="&#8734;" [value]="data['RightAmount']? data['RightAmount'] : null">
+                <input [value]="data['RightAmount']? data['RightAmount'] : null" autocapitalize="off" matInput placeholder="&#8734;"
+                       readonly>
               </mat-form-field>
             </div>
           </div>

@@ -1,6 +1,6 @@
 <div *ngIf="!wfm.ProcessViewName" class="route-component">
   <h1 class="component-title">Work Flow Machine - Viewer</h1>
-  <mat-tab-group #TabGroup (selectedIndexChange)="wfm.viewerTabIndex = $event" (selectedTabChange)="wfm.viewerSelectTab = $event.tab.textLabel;
+  <mat-tab-group (selectedIndexChange)="wfm.viewerTabIndex = $event" (selectedTabChange)="wfm.viewerSelectTab = $event.tab.textLabel;
                  getProcesses($event.tab.textLabel, false, 101)" [(selectedIndex)]="wfm.viewerTabIndex"
                  animationDuration="500ms"
                  color="primary">
@@ -27,7 +27,7 @@
                   *ngIf="wfm.ProcessFilters.length <= 0"
                   [disabled]="message != null"
                   mat-button
-                  matTooltip="Get First 10 Processes"
+                  matTooltip="Get Processes"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
           </button>
@@ -131,7 +131,7 @@
                   *ngIf="wfm.ProcessFilters.length <= 0"
                   [disabled]="message != null"
                   mat-button
-                  matTooltip="Get First 10 Processes"
+                  matTooltip="Get Processes"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
           </button>
@@ -217,7 +217,7 @@
                   *ngIf="wfm.ProcessFilters.length <= 0"
                   [disabled]="message != null"
                   mat-button
-                  matTooltip="Get First 10 Processes"
+                  matTooltip="Get Processes"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
           </button>
@@ -304,7 +304,7 @@
           <button (click)="getProcesses('Corrupted', false, 101)"
                   [disabled]="message != null && message !== 'Filter data displayed'"
                   mat-button
-                  matTooltip="Get First 10 Processes"
+                  matTooltip="Get Processes"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
           </button>
