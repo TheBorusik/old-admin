@@ -1355,6 +1355,14 @@ export class WfmService {
             const {Payload: {Result, ResultCode}} = result;
             if (ResultCode === 'Success') {
               const Stages = [];
+              Result.ProcessInfo.RegisterTimestamp = new Date(Result.ProcessInfo.RegisterTimestamp).toLocaleString();
+              const Elders = {
+                Type: 'Obsolete',
+                Name: 'Obsolete stages',
+                Childes: new Array<StageData>(),
+              } as StageData;
+              Elders['Older'] = true;
+              let NextStage = Result.ProcessInfo.StartupStageIndex;
               Result.ProcessInfo.Stages.forEach((stage: StageData) => {
                 if (stage.Type === 'SubStart') {
                   stage.Childes = new Array<StageData>();
@@ -1371,12 +1379,29 @@ export class WfmService {
                     });
                   });
                 }
-                if (!stage.ParentIndex) {
-                  Stages.push(stage);
+                if (NextStage !== stage.Index) {
+                  stage['Older'] = true;
+                  if (!stage.ParentIndex) {
+                    Elders.Childes.push(stage);
+                  }
+                } else {
+                  if (stage.ParentIndex && stage.NextStageIndex && stage.ParentIndex === stage.NextStageIndex) {
+                    NextStage = Result.ProcessInfo.Stages[stage.ParentIndex - 1].NextStageIndex;
+                  } else {
+                    NextStage = stage.NextStageIndex;
+                  }
+                  if (!stage.ParentIndex) {
+                    Stages.push(stage);
+                  }
                 }
               });
-              // console.log(Stages);
+              if (Elders.Childes.length > 0) {
+                Elders.Index = Elders.Childes.length;
+                Stages.unshift(Elders);
+              }
               Result.ProcessInfo.Stages = Stages;
+
+
               // let Stages = new Array<StageData>();
               // const older = {
               //   Type: 'Obsolete',
