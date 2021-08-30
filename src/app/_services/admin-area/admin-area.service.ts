@@ -1953,7 +1953,7 @@ export class AdminAreaService {
   // Добавить записи чарджбеков в систему
   addChargeback(ChargeBacks: Chargeback[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.ChargeBacksAddList, ChargeBacks)
+      this.ws.Command(Command.ChargeBacksAddList, {ChargeBacks})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
