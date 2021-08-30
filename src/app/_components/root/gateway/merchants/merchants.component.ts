@@ -26,6 +26,7 @@ import {MatMenuTrigger} from '@angular/material/menu';
 import {SubscriptionLike} from 'rxjs';
 import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
 import {ReferencesService} from '../../../../_services/references/references.service';
+import {CloneSettingsFeesDialogComponent} from "./clone-settings-fees-dialog/clone-settings-fees-dialog.component";
 
 @Component({
   selector: 'app-merchants',
@@ -505,6 +506,25 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         });
       }
     });
+  }
+
+  cloneWebsite(merchant: Merchant, auth: Auth) {
+    const dialogRef = this.dialog.open(CloneSettingsFeesDialogComponent, {
+      data: {
+        MercId: merchant.Id,
+        AuthId: auth.AuthId
+      },
+      width: '80%',
+      disableClose: true,
+      autoFocus: false,
+      panelClass: 'dialog'
+    });
+    dialogRef.afterClosed().subscribe(rates => {
+      if (rates) {
+        this.app.say('primary', `Added ${rates.length} rates`, 100, null, null, 'OK');
+      }
+    });
+
   }
 
   addWebsite(merchant: Merchant) {
@@ -1620,7 +1640,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthSetting, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any> Object).values(data);
+        const columns = (<any>Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];

@@ -90,6 +90,7 @@ import {FeesComponent} from './_components/root/gateway/fees/fees.component';
 import {RateDataComponent} from './_components/root/gateway/merchants/add-rates-dialog/rate-form/rate-data.component';
 import {AddUpdateDialogComponent} from './_components/root/gateway/fees/add-update-dialog/add-update-dialog.component';
 import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
+import { CloneSettingsFeesDialogComponent } from './_components/root/gateway/merchants/clone-settings-fees-dialog/clone-settings-fees-dialog.component';
 
 @NgModule({
   declarations: [
@@ -146,7 +147,8 @@ import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.
     FeesComponent,
     RateDataComponent,
     AddUpdateDialogComponent,
-    SchedulerComponent
+    SchedulerComponent,
+    CloneSettingsFeesDialogComponent
   ],
   imports: [
     BrowserModule,
