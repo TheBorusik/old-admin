@@ -710,6 +710,15 @@ export class AdminAreaService {
     );
   }
 
+  // Получить справочники для клонирования настроек с комиссиями
+  getCloneRelatedData(data): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.CloneRelatedData, data)
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
+  }
+
   // Получить справочники для настроек
   getSettingRelatedData(MercId: number): Promise<any> {
     const GetSettingRelatedData = new Request();

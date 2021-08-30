@@ -1,0 +1,116 @@
+@use '~@angular/material' as mat;
+
+@import '~@angular/material/theming';
+
+.container {
+  width: 80%;
+  height: 80%;
+  min-height: 600px;
+  min-width: 900px;
+
+  .mat-table {
+    width: 100%;
+    background: inherit;
+
+    .mat-row.element:hover {
+      cursor: pointer;
+    }
+
+    .mat-row:nth-child(2n - 1) {
+    }
+
+    .mat-row.expand-element {
+
+      &:nth-child(2n - 1) {
+      }
+    }
+
+    .element-detail {
+      overflow: hidden;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+      flex-wrap: wrap;
+
+      .detail-container .mat-card {
+        white-space: pre-line;
+      }
+    }
+
+    .line-accent {
+
+      &:nth-child(2n - 1) {
+      }
+
+      &:hover {
+        cursor: pointer;
+      }
+    }
+
+    .mat-cell {
+      user-select: text;
+
+      .border-button {
+        box-sizing: border-box;
+        font-weight: 600;
+      }
+
+      .mat-checkbox-checked.mat-accent.mat-checkbox-disabled .mat-checkbox-background, .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {
+      }
+    }
+
+    .mat-cell:not(.mat-column-Additional):not(.mat-column-Action) {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 135px;
+      min-width: 30px;
+    }
+
+    .mat-cell, .mat-header-cell {
+      border: none;
+      padding: 5px;
+    }
+
+    .mat-column-Select {
+      text-align: center;
+    }
+
+    .mat-column-Action:not(.mat-header-cell) {
+
+      .mat-icon-button {
+        margin: 0 5px 0 0;
+      }
+
+      .mat-button-wrapper {
+      }
+    }
+
+    .mat-column-ExecutiveAmount, .mat-column-RestAmount {
+      padding-right: 15px;
+      text-align: end;
+
+      .mat-sort-header-container {
+        justify-content: flex-end;
+      }
+    }
+
+    .mat-column-ExecutiveAmount {
+      padding-right: 25px;
+    }
+
+    .mat-column-Additional:not(.mat-header-cell) {
+
+      .mat-button {
+        padding: 0;
+        margin: 5px;
+
+        .mat-icon {
+          padding: 0;
+        }
+      }
+    }
+
+  }
+}
+

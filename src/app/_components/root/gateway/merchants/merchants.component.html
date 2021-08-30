@@ -556,6 +556,13 @@
                         <mat-icon style="margin: 0 5px;">auto_graph</mat-icon>
                         New
                       </button>
+                      <button (click)="$event.stopPropagation(); cloneWebsite(merchant, website)"
+                              *ngIf="website['SettingSource'].data.length > 0" color="accent"
+                              mat-flat-button
+                              style="margin: 0 5px">
+                        <mat-icon style="margin: 0 5px;">content_copy</mat-icon>
+                        Clone
+                      </button>
                       <button
                         (click)="$event.stopPropagation(); expandWebsite(expandedMerchant.expandedWebsite === website ? null : website)"
                         mat-icon-button>

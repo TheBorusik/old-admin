@@ -1,0 +1,147 @@
+<form (ngSubmit)="onSubmit()"
+      [formGroup]="FormGroup"
+      [ngClass]="{'form':true,'block': pending }" class="form">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+    <mat-icon class="icon">manage_accounts</mat-icon>
+    Clone Settings from Website {{data.AuthId}}
+  </h2>
+
+  <mat-form-field class="field" color="accent">
+    <mat-label>Merchant</mat-label>
+    <mat-select #matSelect formControlName="MercId">
+      <mat-option *ngFor="let option of merchants" [value]="option">{{ option.Id + ' : ' + option.Name }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field class="field" color="accent">
+    <mat-label>Website</mat-label>
+    <mat-select #matSelect formControlName="AuthId">
+      <mat-option *ngFor="let option of  FormGroup.get('MercId').value?.Auths"
+                  [value]="option">{{ option?.Id + ' : ' + option?.Name }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+
+  <table [dataSource]="settings" mat-table multiTemplateDataRows style="width: 100%">
+    <ng-container matColumnDef="Select">
+      <th mat-header-cell *matHeaderCellDef>
+        <mat-checkbox (change)="$event ? settingToggle() : null"
+                      [checked]="allSettingSelected()"
+                      [indeterminate]="!allSettingSelected">
+        </mat-checkbox>
+      </th>
+      <td mat-cell *matCellDef="let setting;">
+        <mat-checkbox (click)="$event.stopPropagation()"
+                      (change)="$event ? selectSetting(setting) : null "
+                      [checked]="setting.Selected">
+        </mat-checkbox>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="TerminalAccessId">
+      <th *matHeaderCellDef mat-header-cell>TerminalAccessId</th>
+      <td *matCellDef="let setting" mat-cell> {{setting['TerminalAccessId'] }} </td>
+    </ng-container>
+    <ng-container matColumnDef="OperType">
+      <th *matHeaderCellDef mat-header-cell>Operation</th>
+      <td *matCellDef="let setting" mat-cell> {{setting['OperType'] }} </td>
+    </ng-container>
+    <ng-container matColumnDef="Mps">
+      <th *matHeaderCellDef mat-header-cell>PaymentSystem</th>
+      <td *matCellDef="let setting" mat-cell> {{setting['Mps'] }} </td>
+    </ng-container>
+    <ng-container matColumnDef="Gate">
+      <th *matHeaderCellDef mat-header-cell>Gate</th>
+      <td *matCellDef="let setting" mat-cell> {{setting['Gate'] }} </td>
+    </ng-container>
+    <ng-container matColumnDef="Channel">
+      <th *matHeaderCellDef mat-header-cell>Channel</th>
+      <td *matCellDef="let setting" mat-cell> {{setting['Channel'] }} </td>
+    </ng-container>
+    <ng-container matColumnDef="Currency">
+      <th *matHeaderCellDef mat-header-cell>Currency</th>
+      <td *matCellDef="let setting" mat-cell> {{setting['Currency'] }} </td>
+    </ng-container>
+    <ng-container matColumnDef="Country">
+      <th *matHeaderCellDef mat-header-cell>Country</th>
+      <td *matCellDef="let setting" mat-cell> {{setting['Country'] }} </td>
+    </ng-container>
+
+    <!-- Action Column -->
+    <ng-container matColumnDef="Action">
+      <th *matHeaderCellDef mat-header-cell></th>
+      <td *matCellDef="let setting" mat-cell>
+        <button
+          (click)="$event.stopPropagation(); expandSetting(expandedSetting === setting ? null : setting)"
+          mat-icon-button>
+          <mat-icon>{{setting === expandedSetting ? 'expand_less' : 'expand_more'}}</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <!-- Expanded Content Column -->
+    <ng-container matColumnDef="expandedDetail">
+      <td *matCellDef="let setting" [attr.colspan]="settingsColumns.length" mat-cell>
+        <div [@detailExpand]="setting === expandedSetting ? 'expanded' : 'collapsed'" class="element-detail">
+          <table [dataSource]="setting['Fees']" mat-table style="width: 100%">
+
+            <ng-container matColumnDef="Select">
+              <th mat-header-cell *matHeaderCellDef>
+                <mat-checkbox (change)="$event ? feeToggle(setting) : null"
+                              [checked]="allFeeSelected(setting)"
+                              [indeterminate]="!allFeeSelected(setting)">
+                </mat-checkbox>
+              </th>
+              <td mat-cell *matCellDef="let fee">
+                <mat-checkbox (click)="$event.stopPropagation()"
+                              (change)="$event ? selectFee(setting,fee) : null"
+                              [checked]="fee.Selected">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Name">
+              <th *matHeaderCellDef mat-header-cell>Name</th>
+              <td *matCellDef="let fee" mat-cell> {{fee['Name'] }} </td>
+            </ng-container>
+            <ng-container matColumnDef="Formula">
+              <th *matHeaderCellDef mat-header-cell>Formula</th>
+              <td *matCellDef="let fee" mat-cell> {{fee['Formula'] }} </td>
+            </ng-container>
+            <ng-container matColumnDef="BeginDate">
+              <th *matHeaderCellDef mat-header-cell>BeginDate</th>
+              <td *matCellDef="let fee" mat-cell> {{fee['BeginDate'] }} </td>
+            </ng-container>
+            <ng-container matColumnDef="EndDate">
+              <th *matHeaderCellDef mat-header-cell>EndDate</th>
+              <td *matCellDef="let fee" mat-cell> {{fee['EndDate'] }} </td>
+            </ng-container>
+
+            <tr *matHeaderRowDef="feeColumns" mat-header-row></tr>
+            <tr *matRowDef="let fee; columns: feeColumns;" mat-row></tr>
+
+          </table>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="settingsColumns" mat-header-row></tr>
+    <tr
+      (click)="expandSetting(expandedSetting === setting ? null : setting)"
+      *matRowDef="let setting; columns: settingsColumns;"
+      [class.expand-element]="setting === expandedSetting"
+      class="element"
+      mat-row></tr>
+    <tr *matRowDef="let setting; columns: ['expandedDetail']"
+        [class.expand-element]="setting === expandedSetting"
+        class="detail-row" mat-row style="height: 0"></tr>
+  </table>
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <span class="delimiter"></span>
+    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button mat-button type="submit">Create
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
+</form>
