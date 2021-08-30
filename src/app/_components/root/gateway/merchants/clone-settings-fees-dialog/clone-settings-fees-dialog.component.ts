@@ -1,11 +1,12 @@
-import {Component, Inject, OnInit} from '@angular/core';
+import {Component, Inject, OnInit, ViewChild} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {AppService} from "../../../../../_services/app/app.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {AdminAreaService} from "../../../../../_services/admin-area/admin-area.service";
 import {MatTableDataSource} from "@angular/material/table";
-import {SelectionModel} from "@angular/cdk/collections";
 import {animate, state, style, transition, trigger} from "@angular/animations";
+import {MatPaginator} from "@angular/material/paginator";
+import {Setting, SettingRow} from "./setting.row";
 
 interface CloneSettingsFeesDialogComponentData {
   MercId: number,
@@ -28,39 +29,6 @@ interface Auth {
   Name: string
 }
 
-interface Setting {
-  Id: number,
-  AuthId: number,
-  TerminalAccessId: number,
-  Mps: string,
-  Gate: string,
-  Channel: string,
-  OperType: string,
-  Currency: string,
-  Country: string;
-  Fees: Fee[]
-
-  Selected: boolean;
-}
-
-interface Fee {
-  Id: number,
-  SettingId: number,
-  Name: string,
-  Formula: string,
-  BeginDate: string,
-  EndDate: string,
-  MercId: number,
-  AuthId: number,
-  Operation: string,
-  PaymentSystem: string,
-  Gate: string,
-  Channel: string,
-  Currency: string,
-  Country: string;
-
-  Selected: boolean;
-}
 
 @Component({
   selector: 'app-clone-settings-fees-dialog',
@@ -76,15 +44,17 @@ interface Fee {
 })
 export class CloneSettingsFeesDialogComponent implements OnInit {
   settingsColumns: string[] = ['Select', 'TerminalAccessId', 'OperType', 'Mps', 'Gate', 'Channel', 'Currency', 'Country', 'Action'];
-  feeColumns: string[] = ['Select', 'Name', 'Formula', 'BeginDate', 'EndDate'];
-  expandedSetting: Setting;
-  selection = new SelectionModel<Setting>(true, []);
-  settings: MatTableDataSource<Setting>;
+  feeColumns: string[] = ['Select', 'Name', 'Formula'];
+  expandedSettings: SettingRow[];
+  settings: MatTableDataSource<SettingRow>;
   merchants: Merchant[];
-  FormGroup: FormGroup;
-
+  Form: FormGroup;
+  paginator: MatPaginator;
+  onlyEnabledSettings: boolean;
+  showOnlySelected: boolean;
+  paginatorPageIndex: number;
+  pageSize: number;
   pending: boolean;
-
 
   constructor(public dialogRef: MatDialogRef<CloneSettingsFeesDialogComponent>,
               public app: AppService,
@@ -93,75 +63,139 @@ export class CloneSettingsFeesDialogComponent implements OnInit {
               @Inject(MAT_DIALOG_DATA)
               public data: CloneSettingsFeesDialogComponentData) {
     this.pending = true;
-    this.settings = new MatTableDataSource<Setting>([])
+    this.onlyEnabledSettings = true;
+    this.settings = new MatTableDataSource<SettingRow>()
     this.merchants = new Array<Merchant>()
-    this.FormGroup = this.formBuilder.group({
-      MercId: [null, Validators.required],
-      AuthId: [null, Validators.required]
+    this.expandedSettings = new Array<SettingRow>()
+    this.Form = this.formBuilder.group({
+      Merchant: [null, Validators.required],
+      Auth: [null, Validators.required]
+    });
+    this.app.getStorage('FeesPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 10;
     });
   }
 
   ngOnInit(): void {
+    this.getRelatedData();
+  }
+
+  getRelatedData() {
+    this.pending = true;
     this.admin.getCloneRelatedData({
+      OnlyEnabledSettings: this.onlyEnabledSettings,
       MercId: this.data.MercId,
       AuthId: this.data.AuthId
     }).then((relatedData: RelatedData) => {
       this.merchants = relatedData.Merchants;
-      this.settings = new MatTableDataSource(relatedData.Settings);
+      this.settings = new MatTableDataSource<SettingRow>(relatedData.Settings.map(x => new SettingRow(x)));
     }).finally(() => this.pending = false);
   }
 
-  //SETTING
+  allSettingSelected = () => this.settings.filteredData.every(x => x.Selected);
+  allFeeSelected = (setting: SettingRow) => setting.Fees.every(x => x.Selected) && setting.Fees.length > 0;
 
-  selectSetting = (setting: Setting) =>
-    this.settings.data = this.updateSetting(this.settings.data, !setting.Selected, setting.Id);
-
-  allSettingSelected = () => this.settings.data.every(x => x.Selected);
-
-  settingToggle = () => this.settings.data = this.allSettingSelected()
-    ? this.updateSetting(this.settings.data, false)
-    : this.updateSetting(this.settings.data, true)
-
-  //FEE-
-
-  selectFee = (setting: Setting, fee: Fee) => {
-    setting.Selected = true;
-    setting.Fees = this.updateFees(setting.Fees, !fee.Selected, fee.Id);
+  toggleSettings = () => {
+    if (this.allSettingSelected()) {
+      this.settings.filteredData.forEach(x => x.toggle(false))
+    } else {
+      this.settings.filteredData.forEach(x => x.toggle(true))
+    }
   }
 
-  allFeeSelected = (setting: Setting) =>
-    setting.Fees.every(x => x.Selected);
+  toggleFees = (setting: SettingRow) => {
+    setting.Selected = true;
+    if (this.allFeeSelected(setting)) {
+      setting.toggleFees(false)
+    } else {
+      setting.toggleFees(true)
+    }
+  }
 
-  feeToggle = (setting: Setting) => setting.Fees = this.allFeeSelected(setting)
-    ? this.updateFees(setting.Fees, false)
-    : this.updateFees(setting.Fees, true);
 
+  expandSetting = (setting: SettingRow | null) => {
+    if (this.expandedSetting(setting)) {
+      this.expandedSettings = this.expandedSettings.filter(x => x.Id != setting.Id);
+    } else {
+      this.expandedSettings.push(setting);
+    }
+  }
 
-  expandSetting = (setting: Setting | null) => this.expandedSetting = setting;
+  expandedSetting = (setting: SettingRow) => this.expandedSettings.some(x => x.Id == setting.Id);
+
+  expandAll = () => this.expandedSettings = this.settings.data;
+  collapseAll = () => this.expandedSettings = new Array<SettingRow>();
 
   onSubmit() {
-
-    const filtered = this.settings.data.filter(x => x.Fees.some(x => x.Selected)).map(x => {
-      return {...x, Fees: x.Fees.filter(x => x.Selected)}
-    });
-
-    console.log(filtered);
-
+    if (this.Form.valid) {
+      const data = this.settings.data.filter(x => x.Selected).map(x => ({...x, Fees: x.Fees.filter(x => x.Selected)}));
+      if (!data.some(Boolean)) {
+        this.app.say('warn', `No Setting selected for clone`, 100, null, null, 'OK');
+      } else {
+        const {Merchant, Auth} = this.Form.value;
+        this.pending = true;
+        this.admin.cloneSettings({MercId: Merchant.Id, AuthId: Auth.Id, Settings: data})
+          .then(result => this.dialogRef.close(result))
+          .catch(this.sayError)
+          .finally(() => this.pending = false);
+      }
+    }
   }
 
-  updateFees = (fees: Array<Fee>, Selected: boolean, id?: number) =>
-    fees.map(x => id
-      ? x.Id == id
-        ? ({...x, Selected})
-        : x
-      : ({...x, Selected}))
+  getSelected = () =>
+    this.settings.data.filter(x => x.Selected).map(x => ({...x, Fees: x.Fees.filter(x => x.Selected)}));
 
-  updateSetting = (settings: Array<Setting>, Selected: boolean, id?: number) =>
-    settings.map(x => id
-      ? id && x.Id == id
-        ? ({...x, Selected, Fees: this.updateFees(x.Fees, Selected)})
-        : x
-      : ({...x, Selected, Fees: this.updateFees(x.Fees, Selected)}))
+  getSelectedCount = () => {
+    let settingCount = 0;
+    let feesCount = 0;
+    this.getSelected().forEach(s => {
+      settingCount += 1;
+      feesCount += s.Fees.length
+    });
+    return `${settingCount} Settings, ${feesCount} Fees`
+  }
+  sayError = (error) => this.app.say('warn', 'Error: ' + error, 100, null, null, 'OK');
 
+  setPageSize() {
+    this.pageSize = this.paginator.pageSize;
+    this.app.setStorage('FeesPageSize', this.paginator.pageSize);
+  }
+
+  showSelected = () => {
+    this.showOnlySelected = !this.showOnlySelected;
+    this.applyDataSourceFilter(this.showOnlySelected ? 'selected' : '', this.settings)
+  }
+
+  applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
+
+    dataSource.filterPredicate = (data: SettingRow, filters: string) => {
+      if (filters == 'selected')
+        return data.Selected;
+
+      const matchFilter = [];
+      const filterArray = filters.split('+');
+      const columns = (<any>Object).values(data);
+
+      filterArray.forEach(filter => {
+        const customFilter = [];
+        columns.forEach(column => customFilter.push(column ? column.toString().toLowerCase().includes(filter) : null));
+        matchFilter.push(customFilter.some(Boolean)); // OR
+      });
+      return matchFilter.every(Boolean); // AND
+    };
+    dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
+  }
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.settings.paginator = this.paginator;
+      this.app.setStorage('FeesPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+    }
+  }
 
 }
