@@ -519,12 +519,11 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       autoFocus: false,
       panelClass: 'dialog'
     });
-    dialogRef.afterClosed().subscribe(rates => {
-      if (rates) {
-        this.app.say('primary', `Added ${rates.length} rates`, 100, null, null, 'OK');
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.app.say('primary', `Create ${result.Settings.length} new Settings, Added ${result.Fees.length} new Fees`, 100, null, null, 'OK');
       }
     });
-
   }
 
   addWebsite(merchant: Merchant) {
