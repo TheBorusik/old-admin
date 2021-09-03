@@ -103,6 +103,14 @@
         <mat-icon>close</mat-icon>
       </button>
     </mat-form-field>
+    <button
+      (click)="this.app.exportAsExcelFile(TransactionSource.data, 'Transactions_Merchant_' + TransactionsFilter.get('MercId').value)"
+      [disabled]="TransactionSource.data.length <= 0"
+      class="export-button"
+      mat-button>
+      <img alt="" src="../../../../../assets/icons/export.svg">
+      Export data
+    </button>
   </div>
   <div class="table-wrapper">
     <table [dataSource]="TransactionSource" mat-table multiTemplateDataRows>

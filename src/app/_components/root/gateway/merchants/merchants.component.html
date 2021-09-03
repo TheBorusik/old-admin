@@ -1242,6 +1242,14 @@
                       <mat-icon>close</mat-icon>
                     </button>
                   </mat-form-field>
+                  <button
+                    (click)="this.app.exportAsExcelFile(merchant['TransactionSource'].data, 'Transactions_Merchant_' + merchant['Id'])"
+                    [disabled]="merchant['TransactionSource'].data.length <= 0"
+                    class="export-button"
+                    mat-button>
+                    <img alt="" src="../../../../../assets/icons/export.svg">
+                    Export data
+                  </button>
                 </div>
                 <table *ngIf="transactions.expanded"
                        [dataSource]="merchant['TransactionSource']" mat-table multiTemplateDataRows>
