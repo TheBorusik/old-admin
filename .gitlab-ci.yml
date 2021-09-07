@@ -3,7 +3,8 @@ image: node
 stages:
   - build-app
   - build-image
-  - deploy
+  - deploy-s
+  - deploy-a
 
 variables:
   IMAGE: bro-admin
@@ -42,12 +43,22 @@ build-imgae:
     - docker push hub.bropay.ru/$IMAGE:$BUILD
     - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$BUILD
 
-deploy:
+deploy-s:
   stage: deploy
   variables:
     upstremName: $CI_PROJECT_NAME
     commitId: $CI_COMMIT_SHORT_SHA
-    imageNames: 'bro-admin'
+    imageNames: $IMAGE
     tag: $CI_PIPELINE_IID
   trigger:
     project: bro/sal3/tools/deployupdate
+
+deploy-a:
+  stage: deploy
+  variables:
+    upstremName: $CI_PROJECT_NAME
+    commitId: $CI_COMMIT_SHORT_SHA
+    imageNames: $IMAGE
+    tag: $CI_PIPELINE_IID
+  trigger:
+    project: agraatips/tools/deployupdate
