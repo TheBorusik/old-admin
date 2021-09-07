@@ -44,7 +44,7 @@ build-imgae:
     - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$BUILD
 
 deploy-s:
-  stage: deploy
+  stage: deploy-s
   variables:
     upstremName: $CI_PROJECT_NAME
     commitId: $CI_COMMIT_SHORT_SHA
@@ -54,7 +54,7 @@ deploy-s:
     project: bro/sal3/tools/deployupdate
 
 deploy-a:
-  stage: deploy
+  stage: deploy-a
   variables:
     upstremName: $CI_PROJECT_NAME
     commitId: $CI_COMMIT_SHORT_SHA
