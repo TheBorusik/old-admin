@@ -56,12 +56,50 @@ export enum Command {
   AuthsUpdate = 'Auths.Update',
   AuthsChangeActivity = 'Auths.ChangeActivity',
   AuthsMerchantGet = 'Auths.GetMerchantAuths',
+
+  AuthsResetCache = 'AuthServer.ResetCache',
+  AuthsGetPermissionId = 'Auth.GetPermissionId',
+  AuthsGetPermissionTree = 'Auth.GetPermissionTree',
+  AuthsGetPermissionCatalogs = 'Auth.GetPermissionCatalogs',
+  AuthsGetPermissions = 'Auth.GetPermissions',
+  AuthsGetAuthIdPermissions = 'Auth.GetAuthIdPermissions',
+  AuthsGetAuthIdRoles = 'Auth.GetAuthIdRoles',
+  AuthsGetRoles = 'Auth.GetRoles',
+  AuthsGetRolePermissions = 'Auth.GetRolePermissions',
+  AuthsUpsertPermissionCatalog = 'Auth.UpsertPermissionCatalog',
+  AuthsRemovePermissionCatalog = 'Auth.RemovePermissionCatalog',
+  AuthsUpsertPermission = 'Auth.UpsertPermission',
+  AuthsRemovePermission = 'Auth.RemovePermission',
+  AuthsUpsertRole = 'Auth.UpsertRole',
+  AuthsAssignPermissionsToRole = 'Auth.AssignPermissionsToRole',
+  AuthsDenyPermissionsForRole = 'Auth.DenyPermissionsForRole',
+  AuthsRemoveRole = 'Auth.RemoveRole',
+  AuthsRemovePermissionsFromRole = 'Auth.RemovePermissionsFromRole',
+  AuthsAddRolesToAuthId = 'Auth.AddRolesToAuthId',
+  AuthsRemoveRolesFromAuthId = 'Auth.RemoveRolesFromAuthId',
+  AuthsAssignPermissionsToAuthId = 'Auth.AssignPermissionsToAuthId',
+  AuthsRemovePermissionsFromAuthId = 'Auth.RemovePermissionsFromAuthId',
   // endregion
 
   // region WFM
   WFMProcessesGet = 'WFM.GetProcesses',
   WFMRestartProcess = 'WFM.RestartProcess',
   WFMProcessVersionStore = 'WFM.StoreProcessVersion',
+  WFMGetProcessConfiguration = 'WFM.GetProcessConfiguration',
+  WFMSetProcessDefaultVersion = 'WFM.SetProcessDefaultVersion',
+  WFMEnableProcess = 'WFM.EnableProcess',
+  WFMLockProcessVersion = 'WFM.LockProcessVersion',
+  WFMUnLockProcessVersion = 'WFM.UnLockProcessVersion',
+  WFMSetProcessDescription = 'WFM.SetProcessDescription',
+  WFMSaveProcessVersion = 'WFM.SaveProcessVersion',
+  WFMLoadProcessVersion = 'WFM.LoadProcessVersion',
+  WFMCreateProcessVersion = 'WFM.CreateProcessVersion',
+  WFMRemoveProcessVersion = 'WFM.RemoveProcessVersion',
+  WFMRemoveProcess = 'WFM.RemoveProcess',
+  WFMGetReleaseFile = 'WFM.GetReleaseFile',
+  WFMCreateRelease = 'WFM.CreateRelease',
+  WFMGetReleases = 'WFM.GetReleases',
+  WFMExportProcesses = 'WFM.ExportProcesses',
   // endregion
 
   // region Observer
@@ -87,13 +125,27 @@ export enum Command {
   // endregion
 
   // region Operators
-  GetMerchantOperators = 'Operators.GetMerchantOperators',
+  OperatorsGetMerchant = 'Operators.GetMerchantOperators',
+  OperatorsAdd = 'Operators.Add',
+  OperatorsUpdate = 'Operators.Update',
+  OperatorsChangeActivity = 'Operators.ChangeActivity',
+  OperatorsResetPassword = 'Operators.ResetPasssword',
   // endregion
 
   // region System Operators
   SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
   SystemOperatorsResetPassword = 'System.Operators.ResetPassword',
   SystemOperatorsUpdate = 'System.Operators.Update',
+  // endregion
+
+  // region Settings
+  SettingsGetRelatedData = 'Settings.GetRelatedData',
+  SettingsUpdate = 'Settings.Update',
+  SettingsChangeActivity = 'Settings.ChangeActivity',
+  // endregion
+
+  // region Terminals
+  TerminalsGetAll = 'Terminals.GetAll',
   // endregion
 
   // region AdminArea
@@ -134,8 +186,6 @@ export enum Command {
   ChargeBacksAddList = 'AdminArea.ChargeBacks.AddList',
   ChargeBacksGetAll = 'AdminArea.ChargeBacks.GetAll',
   ChargeBacksValidate = 'AdminArea.ChargeBacks.Validate',
-
-
 
   // endregion
 
@@ -269,16 +319,12 @@ export class WebSocketService {
       const sub = this.messages.subscribe(result => {
         if (result.CorrelationId === Command.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-              this.app.say('warn', 'Error: ' + Error.Code + (Error.Message ? ' ' + Error.Message : ''),
-                100, null, null, 'OK');
-            }
+            const {Payload} = result;
+            resolve(Payload);
           } else {
-            reject(result.Payload.Code + (result.Payload.Message ? ' ' + result.Payload.Message : ''));
+            const {Payload: {Code, Message}} = result;
+            this.app.say('warn', 'Error: ' + Code + (Message ? ' ' + Message : ''));
+            reject(Code + (Message ? ' ' + Message : ''));
           }
           sub.unsubscribe();
         }
