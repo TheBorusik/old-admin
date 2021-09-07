@@ -102,7 +102,7 @@ export class TransactionsComponent implements OnInit {
       }
       if (item.TotalFee) {
         item.TotalFee.Value = item.TotalFee.Value ? (item.TotalFee.Value / Math.pow(10, item.TotalFee.MinorUnits)).toFixed(2) : null;
-        item.FixFee = (item.TotalFee.Fix / Math.pow(10, item.TotalFee.MinorUnits)).toFixed(2);
+        item.FixFee = item.TotalFee.Fix;
         item.PercentFee = item.TotalFee.Rate;
       }
       if (item.RollingReserve) {
