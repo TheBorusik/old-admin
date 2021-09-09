@@ -67,7 +67,7 @@ export class AddUpdateDialogComponent implements OnInit {
       Rate: this.formBuilder.group({
         BeginDate: [this.data.BeginDate],
         EndDate: [this.data.EndDate],
-        Currency: [this.data.Currency]
+        Currency: [this.data.RateData?.reduce((prev, cur) => cur.Currency ? cur : prev)?.Currency]
       }),
       RateData: this.formBuilder.array(data.RateData?.map(x => this.formBuilder.group(x)) ?? new Array<RateData>())
     });
@@ -84,7 +84,7 @@ export class AddUpdateDialogComponent implements OnInit {
         PaymentSystems: relatedData.PaymentSystems.find(x => x.Name == this.data.PaymentSystem),
         GateTypes: relatedData.GateTypes.find(x => x.Name == this.data.Gate),
         ChannelTypes: relatedData.ChannelTypes.find(x => x.Name == this.data.Channel),
-        Currencies: relatedData.Currencies.find(x => x.Currency == this.data.Currency),
+        Currencies: relatedData.Currencies.find(x => x.Code == this.data.Currency),
         Countries: relatedData.Countries.find(x => x.Alpha3 == this.data.Country),
         FeeTypes: relatedData.FeeTypes.find(x => x.Name == this.data.Name),
       });

@@ -22,10 +22,12 @@ export class RateDataComponent implements OnInit {
       const rateDatas = control.value;
       control.clear();
       for (const rate of rateDatas) {
-        this.addFeeRatesData(rate.Rate, rate.Min, rate.Max, rate.Fix, rate.LeftAmount ? rate.LeftAmount : 0, rate.RightAmount, rate.LeftOperator, rate.RightOperator);
+        this.addFeeRatesData(rate.Rate, this.toNumber(rate.Min), this.toNumber(rate.Max), this.toNumber(rate.Fix), rate.LeftAmount ? rate.LeftAmount : 0, rate.RightAmount, rate.LeftOperator, rate.RightOperator);
       }
     }
   }
+
+  private toNumber = (value) => value ? value : null
 
   addFeeRatesData(Rate?, Min?, Max?, Fix?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator = '<=') {
     const currentRate = this.formBuilder.group({
