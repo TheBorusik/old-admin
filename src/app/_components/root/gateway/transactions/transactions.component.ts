@@ -133,4 +133,29 @@ export class TransactionsComponent implements OnInit {
 
     dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
   }
+
+  exportRegistry() {
+    const registry = [];
+    this.TransactionSource.data.forEach(item => {
+      const transaction = {
+        ...item, ...{
+          Amount: item.Amount.Value * Math.pow(10, item.Amount.MinorUnits),
+          AmountCurrency: item.Amount.Currency,
+          AmountMinorUnits: item.Amount.MinorUnits,
+          TotalFee: item.TotalFee.Value * Math.pow(10, item.TotalFee.MinorUnits),
+          TotalFeeCurrency: item.TotalFee.Currency,
+          TotalFeeMinorUnits: item.TotalFee.MinorUnits,
+          RollingReserve: item.RollingReserve.Value * Math.pow(10, item.RollingReserve.MinorUnits),
+          RollingReserveCurrency: item.RollingReserve.Currency,
+          RollingReserveMinorUnits: item.RollingReserve.MinorUnits,
+          DateTime: new Date(item.DateTime),
+          ExecDateTime: new Date(item.ExecDateTime),
+          UpdateDateTime: new Date(item.UpdateDateTime),
+        }
+      };
+      delete transaction.AdditionalInfo;
+      registry.push(transaction);
+    });
+    this.app.exportAsExcelFile(registry, 'Transactions_Merchant_' + this.TransactionsFilter.get('MercId').value)
+  }
 }

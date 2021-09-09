@@ -104,7 +104,7 @@
       </button>
     </mat-form-field>
     <button
-      (click)="this.app.exportAsExcelFile(TransactionSource.data, 'Transactions_Merchant_' + TransactionsFilter.get('MercId').value)"
+      (click)="exportRegistry()"
       [disabled]="TransactionSource.data.length <= 0"
       class="export-button"
       mat-button>

@@ -26,7 +26,7 @@ import {MatMenuTrigger} from '@angular/material/menu';
 import {SubscriptionLike} from 'rxjs';
 import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
 import {ReferencesService} from '../../../../_services/references/references.service';
-import {CloneSettingsFeesDialogComponent} from "./clone-settings-fees-dialog/clone-settings-fees-dialog.component";
+import {CloneSettingsFeesDialogComponent} from './clone-settings-fees-dialog/clone-settings-fees-dialog.component';
 
 @Component({
   selector: 'app-merchants',
@@ -73,7 +73,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   settingPageSize: number;
 
   message: string;
-  FilterBy = 'Name';
+  FilterBy = 'Id';
 
   files: any;
 
@@ -1639,7 +1639,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthSetting, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any>Object).values(data);
+        const columns = (<any> Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];
@@ -1651,6 +1651,31 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       };
 
     dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
+  }
+
+  exportRegistry(merchant: Merchant) {
+    const registry = [];
+    merchant.TransactionSource.data.forEach(item => {
+      const transaction = {
+        ...item, ...{
+          Amount: item.Amount.Value * Math.pow(10, item.Amount.MinorUnits),
+          AmountCurrency: item.Amount.Currency,
+          AmountMinorUnits: item.Amount.MinorUnits,
+          TotalFee: item.TotalFee.Value * Math.pow(10, item.TotalFee.MinorUnits),
+          TotalFeeCurrency: item.TotalFee.Currency,
+          TotalFeeMinorUnits: item.TotalFee.MinorUnits,
+          RollingReserve: item.RollingReserve.Value * Math.pow(10, item.RollingReserve.MinorUnits),
+          RollingReserveCurrency: item.RollingReserve.Currency,
+          RollingReserveMinorUnits: item.RollingReserve.MinorUnits,
+          DateTime: new Date(item.DateTime),
+          ExecDateTime: new Date(item.ExecDateTime),
+          UpdateDateTime: new Date(item.UpdateDateTime),
+        }
+      };
+      delete transaction.AdditionalInfo;
+      registry.push(transaction);
+    });
+    this.app.exportAsExcelFile(registry, 'Transactions_Merchant_' + merchant.Id);
   }
 
   ngOnDestroy() {

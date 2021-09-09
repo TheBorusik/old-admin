@@ -319,8 +319,7 @@ export class WebSocketService {
       const sub = this.messages.subscribe(result => {
         if (result.CorrelationId === Command.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload} = result;
-            resolve(Payload);
+            resolve(result.Payload);
           } else {
             const {Payload: {Code, Message}} = result;
             this.app.say('warn', 'Error: ' + Code + (Message ? ' ' + Message : ''));
