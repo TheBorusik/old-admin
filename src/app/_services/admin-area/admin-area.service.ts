@@ -1510,7 +1510,7 @@ export class AdminAreaService {
   // endregion
 
   // region Matching
-  matchingLoadersFiles(Gate: string, DeepDays: number, RegistryDate: string, Files: File[]): Promise<any> {
+  addLoadersFiles(Gate: string, DeepDays: number, RegistryDate: string, Files: File[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.MatchingLoadersFiles, {
         Gate,
@@ -1518,10 +1518,39 @@ export class AdminAreaService {
         RegistryDate,
         Files
       })
-        .then(result => resolve(result.TicketMessage))
+        .then(result => resolve(result))
         .catch(error => reject(error));
     });
   }
+
+  // Выгрузка данных для квитовки
+  getLoadersAllData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersAllData, {})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // 1 - раздел просмотра протокола загрузки относительно гейта/провайдера
+  //
+  // Matching.Loaders.ProtocolByRegistryDate - протоколы загрузки по дате реестра за период
+  // Matching.Loaders.ProtocolByDate - протоколы загрузки по дате за период
+  // 2. - раздел просмотра протоколов формирования реестров по мерчантам за период
+  //
+  // Matching.Merchants.RegistryProtocol - протоколы формирования реестров за период
+  // 3. - раздел транзакций полученных от гейта/провайдера
+  //
+  // Matching.Loaders.AllData - выгрузка загруженных транзакций
+  // Matching.Loaders.Unmatched - выгрузка не сквитованных транзакций
+  // 4. - раздел транзакций квитовки по мерчантам
+  //
+  // Matching.Merchants.Unmatched - выгрузка не сквитованных данных
+  // 5. - работа с транзакциями от гейта/провайдера
+  //
+  // Matching.Loaders.SetMatched - установить признак сквитованноси
+  // Matching.Loaders.ClearMatched - убрать признак сквитованности
+
   // endregion
 
   // region FileAccessServer

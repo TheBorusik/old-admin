@@ -190,7 +190,16 @@ export enum Command {
   // endregion
 
   // region Matching
+  MatchingLoadersAllData = 'Matching.Loaders.AllData',
+  MatchingLoadersUnmatched = 'Matching.Loaders.Unmatched',
   MatchingLoadersFiles = 'Matching.Loaders.ProcessFiles',
+  MatchingLoadersProtocolByRegistryDate = 'Matching.Loaders.ProtocolByRegistryDate',
+  MatchingLoadersProtocolByDate = 'Matching.Loaders.ProtocolByDate',
+  MatchingLoadersSetMatched = 'Matching.Loaders.SetMatched',
+  MatchingLoadersClearMatched = 'Matching.Loaders.ClearMatched',
+  MatchingMerchantsRegistryProtocol = 'Matching.Merchants.RegistryProtocol',
+  MatchingMerchantsAllData = 'Matching.Merchants.AllData',
+  MatchingMerchantsUnmatched = 'Matching.Merchants.Unmatched',
   // endregion
 
   // region FileAccessServer
