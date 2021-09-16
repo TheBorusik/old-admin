@@ -1511,7 +1511,7 @@ export class AdminAreaService {
   // region Matching
 
   // Загрузка файла квитовки
-  addLoadersFiles(Gate: string, DeepDays: number, RegistryDate: string, Files: any[]): Promise<any> {
+  addLoadersFiles(Gate: string, DeepDays: number, RegistryDate: string, Files: File[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.MatchingLoadersFiles, {
         Gate,

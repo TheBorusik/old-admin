@@ -39,10 +39,9 @@ export class MatchingComponent implements OnInit {
         this.adminArea.sendFile(fileId, this.files)
           .then(() => {
             const file = {
-              FileId: fileId,
+              StoreId: fileId,
               FileName: this.files[0].name,
               FileType: this.files[0].name.slice(this.files[0].name.indexOf('.') + 1),
-              DateTime: new Date().toJSON(),
               Description: null
             };
             this.adminArea.addLoadersFiles('any', 0, new Date().toJSON(), [file])
