@@ -1509,6 +1509,21 @@ export class AdminAreaService {
 
   // endregion
 
+  // region Matching
+  matchingLoadersFiles(Gate: string, DeepDays: number, RegistryDate: string, Files: File[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersFiles, {
+        Gate,
+        DeepDays,
+        RegistryDate,
+        Files
+      })
+        .then(result => resolve(result.TicketMessage))
+        .catch(error => reject(error));
+    });
+  }
+  // endregion
+
   // region FileAccessServer
 
   registerUploadFile(FileName): Promise<string> {

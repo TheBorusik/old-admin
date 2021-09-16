@@ -26,21 +26,22 @@ import {OperationTypesComponent} from './_components/root/references/operation-t
 import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
-import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
+import {AccountsComponent} from './_components/root/finance/accounts/accounts.component';
 import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
 import {GatewayComponent} from './_components/root/gateway/gateway.component';
-import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
+import {ChargebacksComponent} from './_components/root/finance/chargebacks/chargebacks.component';
 import {SupportComponent} from './_components/root/gateway/support/support.component';
 import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
 import {CoursesComponent} from './_components/root/references/courses/courses.component';
 import {CrudComponent} from './_components/root/crud/crud.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
-import {LimitsComponent} from './_components/root/gateway/limits/limits.component';
+import {LimitsComponent} from './_components/root/finance/limits/limits.component';
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
-import {FeesComponent} from './_components/root/gateway/fees/fees.component';
+import {FeesComponent} from './_components/root/finance/fees/fees.component';
 import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
+import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
 // endregion
 
 const routes: Routes = [
@@ -89,19 +90,7 @@ const routes: Routes = [
             path: 'fraud', component: FraudComponent,
           },
           {
-            path: 'accounts', component: AccountsComponent,
-          },
-          {
             path: 'terminals', component: TerminalsComponent,
-          },
-          {
-            path: 'fees', component: FeesComponent,
-          },
-          {
-            path: 'limits', component: LimitsComponent,
-          },
-          {
-            path: 'chargebacks', component: ChargebacksComponent,
           },
           {
             path: 'support', component: SupportComponent,
@@ -114,6 +103,26 @@ const routes: Routes = [
           {
             path: 'sms', component: ShortMessageComponent,
           },
+        ]
+      },
+      {
+        path: 'finance',
+        children: [
+          {
+            path: 'accounts', component: AccountsComponent,
+          },
+          {
+            path: 'fees', component: FeesComponent,
+          },
+          {
+            path: 'limits', component: LimitsComponent,
+          },
+          {
+            path: 'chargebacks', component: ChargebacksComponent,
+          },
+          {
+            path: 'matching', component: MatchingComponent,
+          }
         ]
       },
       {

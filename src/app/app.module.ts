@@ -66,10 +66,10 @@ import {RateConfigureComponent} from './_components/root/references/rate-configu
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
-import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
+import {AccountsComponent} from './_components/root/finance/accounts/accounts.component';
 import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
 import {GatewayComponent} from './_components/root/gateway/gateway.component';
-import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
+import {ChargebacksComponent} from './_components/root/finance/chargebacks/chargebacks.component';
 import {DragAndDropDirective} from './_directives/drag-and-drop.directive';
 import {SupportComponent} from './_components/root/gateway/support/support.component';
 import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
@@ -82,15 +82,16 @@ import {MatDividerModule} from '@angular/material/divider';
 import {AddSettingsDialogComponent} from './_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component';
 import {AddRatesDialogComponent} from './_components/root/gateway/merchants/add-rates-dialog/add-rates-dialog.component';
 import {MatStepperModule} from '@angular/material/stepper';
-import {LimitsComponent} from './_components/root/gateway/limits/limits.component';
+import {LimitsComponent} from './_components/root/finance/limits/limits.component';
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 import {CallbackPipe} from './pipes/CallBack';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
-import {FeesComponent} from './_components/root/gateway/fees/fees.component';
+import {FeesComponent} from './_components/root/finance/fees/fees.component';
 import {RateDataComponent} from './_components/root/gateway/merchants/add-rates-dialog/rate-form/rate-data.component';
-import {AddUpdateDialogComponent} from './_components/root/gateway/fees/add-update-dialog/add-update-dialog.component';
+import {AddUpdateDialogComponent} from './_components/root/finance/fees/add-update-dialog/add-update-dialog.component';
 import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
-import { CloneSettingsFeesDialogComponent } from './_components/root/gateway/merchants/clone-settings-fees-dialog/clone-settings-fees-dialog.component';
+import {CloneSettingsFeesDialogComponent} from './_components/root/gateway/merchants/clone-settings-fees-dialog/clone-settings-fees-dialog.component';
+import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
 
 @NgModule({
   declarations: [
@@ -148,7 +149,8 @@ import { CloneSettingsFeesDialogComponent } from './_components/root/gateway/mer
     RateDataComponent,
     AddUpdateDialogComponent,
     SchedulerComponent,
-    CloneSettingsFeesDialogComponent
+    CloneSettingsFeesDialogComponent,
+    MatchingComponent
   ],
   imports: [
     BrowserModule,

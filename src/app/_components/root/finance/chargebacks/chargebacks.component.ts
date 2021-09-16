@@ -18,7 +18,7 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService) {
-    this.app.MenuActive = 'gateway';
+    this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'chargebacks';
   }
 
@@ -26,7 +26,7 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/gateway/chargebacks');
+    this.app.navigate('home/finance/chargebacks');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getChargebacks();

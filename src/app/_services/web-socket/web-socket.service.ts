@@ -189,6 +189,10 @@ export enum Command {
 
   // endregion
 
+  // region Matching
+  MatchingLoadersFiles = 'Matching.Loaders.ProcessFiles',
+  // endregion
+
   // region FileAccessServer
   FileAccessServerRegister = 'FileAccessServer.RegisterUploadFile',
   // endregion

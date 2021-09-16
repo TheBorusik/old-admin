@@ -1076,8 +1076,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   activeRate(fee: Rate): boolean {
-    let beginDate = new Date(fee.BeginDate);
-    let now = new Date();
+    const beginDate = new Date(fee.BeginDate);
+    const now = new Date(this.ws.serverTime);
     return beginDate.getTime() > now.getTime();
   }
 

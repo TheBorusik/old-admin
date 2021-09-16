@@ -55,6 +55,7 @@ deploy-s:
 
 deploy-a:
   stage: deploy-a
+  when: never
   variables:
     upstremName: $CI_PROJECT_NAME
     commitId: $CI_COMMIT_SHORT_SHA

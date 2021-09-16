@@ -29,7 +29,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
-    this.app.MenuActive = 'gateway';
+    this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'accounts';
     this.app.getStorage('AccountPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
@@ -55,7 +55,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/gateway/accounts');
+    this.app.navigate('home/finance/accounts');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getAccountTypes();

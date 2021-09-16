@@ -32,7 +32,7 @@ export class FeesComponent implements OnInit {
   pageSize: number;
 
   constructor(public app: AppService, private admin: AdminAreaService, public dialog: MatDialog) {
-    this.app.MenuActive = 'gateway';
+    this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'fees';
     this.includeExpired = false;
     this.app.getStorage('FeesPageSize').then(result => {
@@ -53,6 +53,7 @@ export class FeesComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.app.navigate('home/finance/fees');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getFees();

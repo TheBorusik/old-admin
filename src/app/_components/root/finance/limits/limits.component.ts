@@ -21,7 +21,7 @@ export class LimitsComponent implements OnInit {
   pageSize: number;
 
   constructor(public app: AppService, private admin: AdminAreaService, private references: ReferencesService,) {
-    this.app.MenuActive = 'gateway';
+    this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'limits';
     this.app.getStorage('LimitPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
@@ -41,6 +41,7 @@ export class LimitsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.app.navigate('home/finance/limits');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getLimits();
