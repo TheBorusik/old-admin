@@ -177,7 +177,6 @@ export interface RateData {
   RightAmount?: number;
 }
 
-
 export interface Rate {
   Id: number;
   SettingId: number;
@@ -1510,6 +1509,8 @@ export class AdminAreaService {
   // endregion
 
   // region Matching
+
+  // Загрузка файла квитовки
   addLoadersFiles(Gate: string, DeepDays: number, RegistryDate: string, Files: File[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.MatchingLoadersFiles, {
@@ -1523,33 +1524,105 @@ export class AdminAreaService {
     });
   }
 
-  // Выгрузка данных для квитовки
-  getLoadersAllData(): Promise<any> {
+  // region 1 - раздел просмотра протокола загрузки относительно гейта/провайдера
+
+  // Протоколы загрузки по дате реестра за период
+  getLoadersProtocolByRegistryDate(Gate: string, RegistryDate: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.MatchingLoadersAllData, {})
+      this.ws.Command(Command.MatchingLoadersProtocolByRegistryDate, {Gate, RegistryDate})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
   }
 
-  // 1 - раздел просмотра протокола загрузки относительно гейта/провайдера
-  //
-  // Matching.Loaders.ProtocolByRegistryDate - протоколы загрузки по дате реестра за период
-  // Matching.Loaders.ProtocolByDate - протоколы загрузки по дате за период
-  // 2. - раздел просмотра протоколов формирования реестров по мерчантам за период
-  //
-  // Matching.Merchants.RegistryProtocol - протоколы формирования реестров за период
-  // 3. - раздел транзакций полученных от гейта/провайдера
-  //
-  // Matching.Loaders.AllData - выгрузка загруженных транзакций
-  // Matching.Loaders.Unmatched - выгрузка не сквитованных транзакций
-  // 4. - раздел транзакций квитовки по мерчантам
-  //
-  // Matching.Merchants.Unmatched - выгрузка не сквитованных данных
-  // 5. - работа с транзакциями от гейта/провайдера
-  //
-  // Matching.Loaders.SetMatched - установить признак сквитованноси
-  // Matching.Loaders.ClearMatched - убрать признак сквитованности
+  // Протоколы загрузки по дате за период
+  getLoadersProtocolByDate(Gate: string, DateTo: string, DateFrom: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersProtocolByDate, {Gate, DateTo, DateFrom})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
+
+  // region 2. - раздел просмотра протоколов формирования реестров по мерчантам за период
+
+  // Протоколы формирования реестров за период
+  registryMerchantsProtocol(MercId: number, DateTo: string, DateFrom: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsRegistryProtocol, {MercId, DateTo, DateFrom})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
+
+  // region 3. - раздел транзакций полученных от гейта/провайдера
+
+  // Выгрузка загруженных транзакций
+  getLoadersAllData(Gate: string, DeepDays: number, RegistryDate: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersAllData, {Gate, DeepDays, RegistryDate})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Выгрузка не сквитованных транзакций
+  getLoadersUnmatched(Gate: string, DeepDays: number, RegistryDate: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersUnmatched, {Gate, DeepDays, RegistryDate})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
+
+  // region 4. - раздел транзакций квитовки по мерчантам
+
+  // Выгрузка данных для квитовки
+  getMerchantsAllData(MercId: number, DeepDays: number, RegistryDate: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsAllData, {MercId, DeepDays, RegistryDate})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Выгрузка не сквитованных данных
+  getMerchantsUnmatched(MercId: number, DeepDays: number, RegistryDate: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsUnmatched, {MercId, DeepDays, RegistryDate})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
+
+  // region 5. - работа с транзакциями от гейта/провайдера
+
+  // Установить признак сквитованноси
+  setLoadersMatched(Gate: number, BprData: object, Transaction: object): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsAllData, {Gate, BprData, Transaction})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Убрать признак сквитованности
+  clearLoadersMatched(Ids: number[], Gate: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsAllData, {Ids, Gate})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+  // endregion
 
   // endregion
 
