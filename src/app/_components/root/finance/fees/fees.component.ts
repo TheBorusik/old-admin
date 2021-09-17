@@ -123,7 +123,7 @@ export class FeesComponent implements OnInit {
     });
   }
 
-  formatDate = (value: string): string => new Date(value).toLocaleString();
+  formatDate = (value: string): string => new Date(value).toLocaleString('RU');
 
   formatRange(leftAmount?: string, leftOperator?: string, rightOperator?: string, rightAmount?: string) {
     return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? '-' : `${leftAmount} ${leftOperator} X ${rightOperator} ${rightAmount}`;

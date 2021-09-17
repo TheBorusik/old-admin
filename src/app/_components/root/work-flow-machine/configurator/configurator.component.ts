@@ -82,7 +82,7 @@ export class ConfiguratorComponent implements OnInit {
         this.wfm.PROCESSES_DATA = result;
         this.Names = new Array<string>();
         this.message = null;
-        this.wfm.ProcessUpdated = new Date().toLocaleString();
+        this.wfm.ProcessUpdated = new Date().toLocaleString('RU');
         this.wfm.PROCESSES_DATA.sort((a, b) => {
           if (a.Name > b.Name) {
             return 1;

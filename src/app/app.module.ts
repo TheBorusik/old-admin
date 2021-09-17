@@ -50,7 +50,7 @@ import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/v
 import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
 import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatNativeDateModule, MatRippleModule} from '@angular/material/core';
+import {MAT_DATE_LOCALE, MatNativeDateModule, MatRippleModule} from '@angular/material/core';
 import {MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
 import {MerchantsComponent} from './_components/root/gateway/merchants/merchants.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
@@ -193,7 +193,9 @@ import {MatchingComponent} from './_components/root/finance/mathcing/matching.co
     MatDividerModule,
     MatStepperModule
   ],
-  providers: [],
+  providers: [
+    { provide: MAT_DATE_LOCALE, useValue: 'ru-RU' }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {

@@ -104,7 +104,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
         case EventTypes.NewTicketEvent : {
           const NewTicket = event.Payload.Payload.Ticket as Ticket;
           NewTicket.UnreadedCount = 0;
-          NewTicket.Created = new Date(NewTicket.Created).toLocaleString();
+          NewTicket.Created = new Date(NewTicket.Created).toLocaleString('RU');
           NewTicket.AdditionalData = NewTicket.AdditionalData ? JSON.stringify(NewTicket.AdditionalData, null, 2) : null;
           this.Tickets.push(NewTicket);
           this.Tickets.sort((a, b) => {
@@ -123,7 +123,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
           const ticket = event.Payload.Payload.Ticket as Ticket;
           this.dataSource.data.forEach(item => {
             if (item.Id === ticket.Id) {
-              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString('RU') : null;
               ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
               Object.assign(item, ticket);
               this.viewUpdate();
@@ -138,7 +138,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
           const ticket = event.Payload.Payload.Ticket as Ticket;
           this.dataSource.data.forEach(item => {
             if (item.Id === ticket.Id) {
-              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString('RU') : null;
               ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
               Object.assign(item, ticket);
               this.viewUpdate();
@@ -153,7 +153,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
           const ticket = event.Payload.Payload.Ticket as Ticket;
           this.dataSource.data.forEach(item => {
             if (item.Id === ticket.Id) {
-              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString('RU') : null;
               ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
               Object.assign(item, ticket);
               this.viewUpdate();
@@ -168,7 +168,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
           const ticket = event.Payload.Payload.Ticket as Ticket;
           this.dataSource.data.forEach(item => {
             if (item.Id === ticket.Id) {
-              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString() : null;
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString('RU') : null;
               ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
               Object.assign(item, ticket);
               this.viewUpdate();
@@ -254,7 +254,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
         }
         result.SupportReaded = true;
         ticket.Messages.push(result);
-        ticket.Updated = new Date(result.Created).toLocaleString();
+        ticket.Updated = new Date(result.Created).toLocaleString('RU');
         this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
           ticket.UnreadedCount = null;
           setTimeout(() => {
@@ -347,7 +347,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
           }
           result.SupportReaded = true;
           ticket.Messages.push(result);
-          ticket.Updated = new Date(result.Created).toLocaleString();
+          ticket.Updated = new Date(result.Created).toLocaleString('RU');
           this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
             ticket.UnreadedCount = null;
             setTimeout(() => {

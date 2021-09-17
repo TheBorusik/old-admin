@@ -47,8 +47,8 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
         } else {
           item.Settings = JSON.stringify(item.Settings, null, 2);
         }
-        item.Created = new Date(item.Created).toLocaleString();
-        item.Updated = new Date(item.Updated).toLocaleString();
+        item.Created = new Date(item.Created).toLocaleString('RU');
+        item.Updated = new Date(item.Updated).toLocaleString('RU');
       });
       this.admin.GATEWAY_TERMINALS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Terminal>(this.admin.GATEWAY_TERMINALS_DATA);
@@ -90,8 +90,8 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
                 } as Terminal;
                 this.admin.createTerminal(NewTerminal).then(resolve => {
                   resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
-                  resolve.Created = new Date(resolve.Created).toLocaleString();
-                  resolve.Updated = new Date(resolve.Updated).toLocaleString();
+                  resolve.Created = new Date(resolve.Created).toLocaleString('RU');
+                  resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
                   this.admin.GATEWAY_TERMINALS_DATA.push(resolve);
                   this.dataSource = new MatTableDataSource<Terminal>(this.admin.GATEWAY_TERMINALS_DATA);
                   this.sort.direction = 'asc';
@@ -150,8 +150,8 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
                 this.admin.GATEWAY_TERMINALS_DATA.forEach(item => {
                   if (terminal.Id === item.Id) {
                     resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
-                    resolve.Created = new Date(resolve.Created).toLocaleString();
-                    resolve.Updated = new Date(resolve.Updated).toLocaleString();
+                    resolve.Created = new Date(resolve.Created).toLocaleString('RU');
+                    resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
                     Object.assign(item, resolve);
                   }
                 });

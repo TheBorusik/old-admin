@@ -452,7 +452,7 @@ export class WfmService {
   //       const Mime = 'application/octet-stream';
   //       const a = document.createElement('a');
   //       a.href = 'data:' + Mime + ';base64,' + result['B64Data'];
-  //       a.download = 'Export Processes from ' + new Date(result.TimeStamp).toLocaleString() + '.wpf';
+  //       a.download = 'Export Processes from ' + new Date(result.TimeStamp).toLocaleString('RU') + '.wpf';
   //       a.click();
   //     })
   //     .catch();
@@ -1036,20 +1036,20 @@ export class WfmService {
           }
           result.Processes.forEach((item: ViewProcess) => {
             if (item.StatusTimeStamp) {
-              item.StatusTimeStamp = new Date(item.StatusTimeStamp).toLocaleString();
+              item.StatusTimeStamp = new Date(item.StatusTimeStamp).toLocaleString('RU');
             }
             if (item.RegisterTimestamp && item.EndTimestamp) {
               let elapsed = new Date(item.EndTimestamp).getTime() - new Date(item.RegisterTimestamp).getTime();
               item.Elapsed = (elapsed / 1000);
             }
             if (item.RegisterTimestamp) {
-              item.RegisterTimestamp = new Date(item.RegisterTimestamp).toLocaleString();
+              item.RegisterTimestamp = new Date(item.RegisterTimestamp).toLocaleString('RU');
             }
             if (item.EndTimestamp) {
-              item.EndTimestamp = new Date(item.EndTimestamp).toLocaleString();
+              item.EndTimestamp = new Date(item.EndTimestamp).toLocaleString('RU');
             }
             if (item.TimeStamp) {
-              item['LocalTimeStamp'] = new Date(item.TimeStamp).toLocaleString();
+              item['LocalTimeStamp'] = new Date(item.TimeStamp).toLocaleString('RU');
             }
             switch (item.Priority) {
               case 3: {
@@ -1122,7 +1122,7 @@ export class WfmService {
       this.ws.Command(Type, Payload)
         .then(result => {
           const Stages = [];
-          result.ProcessInfo.RegisterTimestamp = new Date(result.ProcessInfo.RegisterTimestamp).toLocaleString();
+          result.ProcessInfo.RegisterTimestamp = new Date(result.ProcessInfo.RegisterTimestamp).toLocaleString('RU');
           const Elders = {
             Type: 'Obsolete',
             Name: 'Obsolete stages',

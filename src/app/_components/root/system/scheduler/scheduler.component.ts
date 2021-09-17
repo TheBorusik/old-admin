@@ -62,8 +62,8 @@ export class SchedulerComponent implements OnInit {
               NextRunView: null,
             };
             Trigger.TTL = this.msToTime(new Date(Trigger.NextRun).getTime() - new Date().getTime());
-            Trigger.PrevRunView = new Date(Trigger.PrevRun).toLocaleString();
-            Trigger.NextRunView = new Date(Trigger.NextRun).toLocaleString();
+            Trigger.PrevRunView = new Date(Trigger.PrevRun).toLocaleString('RU');
+            Trigger.NextRunView = new Date(Trigger.NextRun).toLocaleString('RU');
             Triggers.push(Trigger);
           }
         });
@@ -75,8 +75,8 @@ export class SchedulerComponent implements OnInit {
               const ttl = new Date(Trigger.NextRun).getTime() - new Date(Trigger.PrevRun).getTime();
               Trigger.PrevRun = Trigger.NextRun;
               Trigger.NextRun = new Date(new Date(Trigger.NextRun).getTime() + ttl).toJSON();
-              Trigger.PrevRunView = new Date(Trigger.PrevRun).toLocaleString();
-              Trigger.NextRunView = new Date(Trigger.NextRun).toLocaleString();
+              Trigger.PrevRunView = new Date(Trigger.PrevRun).toLocaleString('RU');
+              Trigger.NextRunView = new Date(Trigger.NextRun).toLocaleString('RU');
             } else {
               Trigger.TTL = '--:--:--';
               clearInterval(interval);

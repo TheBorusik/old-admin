@@ -1346,8 +1346,8 @@ export class AdminAreaService {
     return new Promise<Ticket[]>((resolve, reject) => {
       this.ws.Command('AdminArea.Supports.Tickets.GetAll', {}).then(result => {
         result.Tickets.forEach(item => {
-          item.Created = new Date(item.Created).toLocaleString();
-          item.Updated = item.Updated ? new Date(item.Updated).toLocaleString() : null;
+          item.Created = new Date(item.Created).toLocaleString('RU');
+          item.Updated = item.Updated ? new Date(item.Updated).toLocaleString('RU') : null;
           item.AdditionalData = item.AdditionalData ? JSON.stringify(item.AdditionalData, null, 2) : null;
         });
         resolve(result.Tickets);

@@ -99,13 +99,13 @@ export class ObserverService {
         });
         result.AdaptersHealth.forEach((item: AdapterHealth) => {
           if (item.StartTime) {
-            item.StartTime = new Date(item.StartTime).toLocaleString();
+            item.StartTime = new Date(item.StartTime).toLocaleString('RU');
           }
           if (item.DownTime) {
-            item.DownTime = new Date(item.DownTime).toLocaleString();
+            item.DownTime = new Date(item.DownTime).toLocaleString('RU');
           }
           if (item.LastStateUpdateTime) {
-            item.LastStateUpdateTime = new Date(item.LastStateUpdateTime).toLocaleString();
+            item.LastStateUpdateTime = new Date(item.LastStateUpdateTime).toLocaleString('RU');
           }
         });
         resolve(result.AdaptersHealth);
@@ -392,7 +392,7 @@ export class ObserverService {
       }
       this.ws.Command(GetErrors, {TimeStamp, Count}).then(result => {
         result.ErrorOperations.forEach((item: ErrorOperation) => {
-          item['LocaleTime'] = new Date(item.TimeStamp).toLocaleString() + '.' + new Date(item.TimeStamp).getMilliseconds();
+          item['LocaleTime'] = new Date(item.TimeStamp).toLocaleString('RU') + '.' + new Date(item.TimeStamp).getMilliseconds();
           item.Headers = JSON.stringify(item.Headers, null, 2);
           item.Payload = JSON.stringify(item.Payload, null, 2);
           item.Exception = JSON.stringify(item.Exception, null, 2);

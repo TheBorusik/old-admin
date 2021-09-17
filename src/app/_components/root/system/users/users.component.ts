@@ -47,8 +47,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
         } else {
           item.AdditionalData = JSON.stringify(item.AdditionalData, null, 2);
         }
-        item.Created = new Date(item.Created).toLocaleString();
-        item.Updated = new Date(item.Updated).toLocaleString();
+        item.Created = new Date(item.Created).toLocaleString('RU');
+        item.Updated = new Date(item.Updated).toLocaleString('RU');
       });
       this.admin.SYSTEM_USERS_DATA = resolve;
       this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
@@ -112,8 +112,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
             } else {
               resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
             }
-            resolve.Created = new Date(resolve.Created).toLocaleString();
-            resolve.Updated = new Date(resolve.Updated).toLocaleString();
+            resolve.Created = new Date(resolve.Created).toLocaleString('RU');
+            resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
             this.admin.SYSTEM_USERS_DATA.push(resolve);
             this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
             this.sort.direction = 'desc';
@@ -164,8 +164,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
         UpdateSystemOperator.AdditionalData.IgnoreOwner = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
         this.admin.systemOperatorsUpdate(UpdateSystemOperator).then(resolve => {
           console.log(resolve);
-          resolve.Created = new Date(resolve.Created).toLocaleString();
-          resolve.Updated = new Date(resolve.Updated).toLocaleString();
+          resolve.Created = new Date(resolve.Created).toLocaleString('RU');
+          resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData ? resolve.AdditionalData : {}, null, 2);
           Object.assign(SystemOperator, resolve);
         }).catch(() => {

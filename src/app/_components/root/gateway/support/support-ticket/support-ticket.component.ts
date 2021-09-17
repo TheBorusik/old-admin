@@ -80,32 +80,32 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
 
   setTicketInProcess(ticket: Ticket) {
     this.admin.ticketSetInProcess(ticket.Id).then(result => {
-      result.Created = new Date(result.Created).toLocaleString();
-      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      result.Created = new Date(result.Created).toLocaleString('RU');
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString('RU') : null;
       Object.assign(ticket, result);
     });
   }
 
   setTicketWait(ticket: Ticket) {
     this.admin.ticketSetWait(ticket.Id).then(result => {
-      result.Created = new Date(result.Created).toLocaleString();
-      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      result.Created = new Date(result.Created).toLocaleString('RU');
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString('RU') : null;
       Object.assign(ticket, result);
     });
   }
 
   setTicketCompleted(ticket: Ticket) {
     this.admin.ticketSetCompleted(ticket.Id).then(result => {
-      result.Created = new Date(result.Created).toLocaleString();
-      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      result.Created = new Date(result.Created).toLocaleString('RU');
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString('RU') : null;
       Object.assign(ticket, result);
     });
   }
 
   setTicketCanceled(ticket: Ticket) {
     this.admin.ticketSetCanceled(ticket.Id).then(result => {
-      result.Created = new Date(result.Created).toLocaleString();
-      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString() : null;
+      result.Created = new Date(result.Created).toLocaleString('RU');
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString('RU') : null;
       Object.assign(ticket, result);
     });
   }

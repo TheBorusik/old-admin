@@ -54,9 +54,9 @@ export class LimitsComponent implements OnInit {
     this.message = 'Getting Limits...';
     this.admin.getAllLimits().then(result => {
       result.forEach(indicator => {
-        indicator.Limit.InitDate = new Date(indicator.Limit.InitDate).toLocaleString();
-        indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString();
-        indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString();
+        indicator.Limit.InitDate = new Date(indicator.Limit.InitDate).toLocaleString('RU');
+        indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString('RU');
+        indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString('RU');
         indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount);
         indicator.Limit.LimitAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.LimitAmount);
         indicator.Limit.MaxAmount = indicator.Limit.MaxAmount ? this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount) : null;
@@ -134,7 +134,7 @@ export class LimitsComponent implements OnInit {
                   } as Limit;
                   this.admin.createLimit(Indicator, Limit)
                     .then(result => {
-                      result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString();
+                      result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString('RU');
                       result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount);
                       result.Limit.MinAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MinAmount);
                       result.Limit.LimitAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.LimitAmount);

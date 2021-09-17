@@ -84,9 +84,12 @@ export class TransactionsComponent implements OnInit {
 
   updateTransaction(transactions: Transaction[]) {
     transactions.forEach(item => {
-      item.DateTime = new Date(item.DateTime).toLocaleString();
-      item.UpdateDateTime = new Date(item.UpdateDateTime).toLocaleString();
-      item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString();
+      item['TableDateTime'] = item.DateTime ? new Date(item.DateTime) : '';
+      item['TableUpdateDateTime'] = item.UpdateDateTime ? new Date(item.UpdateDateTime) : '';
+      item['TableExecDateTime'] = item.ExecDateTime ? new Date(item.ExecDateTime) : '';
+      item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+      item.UpdateDateTime = new Date(item.UpdateDateTime).toLocaleString('RU');
+      item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
       item.AdditionalInfo = JSON.stringify(item.AdditionalInfo, null, 2);
       if (item.Eci === '00' || item.Eci === '07') {
         item.Eci = 'No';
@@ -148,14 +151,17 @@ export class TransactionsComponent implements OnInit {
           RollingReserve: item.RollingReserve.Value * Math.pow(10, item.RollingReserve.MinorUnits),
           RollingReserveCurrency: item.RollingReserve.Currency,
           RollingReserveMinorUnits: item.RollingReserve.MinorUnits,
-          DateTime: new Date(item.DateTime),
-          ExecDateTime: new Date(item.ExecDateTime),
-          UpdateDateTime: new Date(item.UpdateDateTime),
+          DateTime: item['TableDateTime'],
+          ExecDateTime: item['TableUpdateDateTime'],
+          UpdateDateTime: item['TableExecDateTime']
         }
       };
       delete transaction.AdditionalInfo;
+      delete transaction['TableDateTime'];
+      delete transaction['TableUpdateDateTime'];
+      delete transaction['TableExecDateTime'];
       registry.push(transaction);
     });
-    this.app.exportAsExcelFile(registry, 'Transactions_Merchant_' + this.TransactionsFilter.get('MercId').value)
+    this.app.exportAsExcelFile(registry, 'Transactions_Merchant_' + this.TransactionsFilter.get('MercId').value);
   }
 }

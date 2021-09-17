@@ -42,9 +42,9 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
     this.admin.getChargebackAll().then(result => {
       const Chargebacks = [];
       result.forEach(item => {
-        item.Chargeback.CreationDate = new Date(item.Chargeback.CreationDate).toLocaleString();
-        item.Chargeback.Deadline = new Date(item.Chargeback.Deadline).toLocaleString();
-        item.Transaction.DateTime = new Date(item.Transaction.DateTime).toLocaleString();
+        item.Chargeback.CreationDate = new Date(item.Chargeback.CreationDate).toLocaleString('RU');
+        item.Chargeback.Deadline = new Date(item.Chargeback.Deadline).toLocaleString('RU');
+        item.Transaction.DateTime = new Date(item.Transaction.DateTime).toLocaleString('RU');
         if (item.Chargeback.Amount) {
           item.Chargeback.Amount = (item.Chargeback.Amount / 100).toFixed(2);
         }
@@ -60,9 +60,9 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
       //   item.Amount = item.Amount / 100;
       //   item.Fee = item.Fee ? item.Fee / 100 : null;
       //   item.AcquiringFee = item.AcquiringFee ? item.AcquiringFee / 100 : null;
-      //   item.CreationDate = item.CreationDate ? new Date(item.CreationDate).toLocaleString() : null;
-      //   item.TransactionDate = item.TransactionDate ? new Date(item.TransactionDate).toLocaleString() : null;
-      //   item.Deadline = item.Deadline ? new Date(item.Deadline).toLocaleString() : null;
+      //   item.CreationDate = item.CreationDate ? new Date(item.CreationDate).toLocaleString('RU') : null;
+      //   item.TransactionDate = item.TransactionDate ? new Date(item.TransactionDate).toLocaleString('RU') : null;
+      //   item.Deadline = item.Deadline ? new Date(item.Deadline).toLocaleString('RU') : null;
       // });
       this.admin.GATEWAY_CHARGEBACKS_DATA = Chargebacks;
       this.dataSource = new MatTableDataSource<Chargeback>(this.admin.GATEWAY_CHARGEBACKS_DATA);

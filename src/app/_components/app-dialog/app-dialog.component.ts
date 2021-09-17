@@ -1264,9 +1264,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         // console.log(ViewItem);
         ViewItem['Index'] = Chargeback.Index;
         ViewItem.Amount = ViewItem.Amount / 100;
-        ViewItem.CreationDate = new Date(ViewItem.CreationDate).toLocaleString();
-        ViewItem.TransactionDate = new Date(ViewItem.TransactionDate).toLocaleString();
-        ViewItem.Deadline = new Date(ViewItem.Deadline).toLocaleString();
+        ViewItem.CreationDate = new Date(ViewItem.CreationDate).toLocaleString('RU');
+        ViewItem.TransactionDate = new Date(ViewItem.TransactionDate).toLocaleString('RU');
+        ViewItem.Deadline = new Date(ViewItem.Deadline).toLocaleString('RU');
         this.chargebackDataSource.data.push(ViewItem); // = new MatTableDataSource<Chargeback>();
         this.chargebackDataSource.sort = this.chargebackSort;
         // console.log(this.ValidChargebacks);
@@ -1314,10 +1314,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         Amount: Number((Math.random() * (1000)).toFixed(2)),
         ClaimType: ClaimType[Math.floor(Math.random() * ClaimType.length)],
         Code: Code[Math.floor(Math.random() * Code.length)],
-        CreationDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString(),
+        CreationDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString('RU'),
         Currency: Currency[Math.floor(Math.random() * Currency.length)],
-        Deadline: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString(),
-        TransactionDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 5).toLocaleString(),
+        Deadline: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString('RU'),
+        TransactionDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 5).toLocaleString('RU'),
         TransactionId: 'String'
       } as Chargeback;
       chargebacks.push(chargeback);

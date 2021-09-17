@@ -79,8 +79,8 @@ export class ShortMessageComponent implements OnInit {
     const Phone = this.SmsFilter.get('Phone').value;
     this.admin.getSms(DateFrom, DateTo, Phone).then(result => {
       result.forEach(item => {
-        item.DateTime = new Date(item.DateTime).toLocaleString();
-        item.UpdateDateTime = new Date(item.UpdateDateTime).toLocaleString();
+        item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+        item.UpdateDateTime = new Date(item.UpdateDateTime).toLocaleString('RU');
       });
       this.DELIVERY_SMS_DATA = result;
       this.DELIVERY_SMS_DATA.sort((a, b) => {
