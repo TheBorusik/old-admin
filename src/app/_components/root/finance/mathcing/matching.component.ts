@@ -44,7 +44,7 @@ export class MatchingComponent implements OnInit {
               FileType: this.files[0].name.slice(this.files[0].name.indexOf('.') + 1),
               Description: null
             };
-            this.adminArea.addLoadersFiles('BOUEA', 0, new Date().toJSON(), [file])
+            this.adminArea.addLoadersFiles('RODOMIRT', 0, new Date().toJSON(), [file])
               .then(result => {
                 console.log(result);
               })
