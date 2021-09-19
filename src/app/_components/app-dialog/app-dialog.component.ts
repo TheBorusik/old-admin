@@ -471,6 +471,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
     }
+    if (!this.FormGroup) {
+      this.FormGroup = this.formBuilder.group({});
+    }
   }
 
   ngAfterViewInit(): void {
@@ -795,15 +798,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
+
+
       case 'Templates': {
-        console.log(this.FormGroup);
         if (!this.FormGroup.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
         break;
       }
-
     }
   }
 
