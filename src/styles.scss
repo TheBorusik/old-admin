@@ -90,19 +90,19 @@ $BroAdmin-dark: mat.define-dark-theme((
 @mixin Global($theme, $background, $card, $text, $primary, $secondary, $accent, $warn, $info) {
   $is-dark-theme: map-get($theme, is-dark);
 
-  .primaryColor {
+  .primary-color {
     color: $primary;
   }
 
-  .secondaryColor {
+  .secondary-color {
     color: $secondary;
   }
 
-  .accentColor {
+  .accent-color {
     color: $accent;
   }
 
-  .warnColor {
+  .warn-color {
     color: $warn;
   }
 
@@ -278,6 +278,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         font-weight: bold;
         line-height: 35px;
         background: $background;
+        z-index: 5;
 
         .icon {
           height: 30px;
@@ -288,12 +289,14 @@ $BroAdmin-dark: mat.define-dark-theme((
         button {
           @include Button(unset, auto, $text, unset, 0);
         }
+
       }
 
       .form-action {
         @include FlexBox(row, space-between, center, wrap);
         background: $background;
         margin: 10px 0;
+        z-index: 5;
 
         button {
           margin-left: 10px;
@@ -2212,6 +2215,7 @@ h1 {
 .icon {
   margin: 0 14px;
 }
+
 
 .cdk-drag-preview {
   box-sizing: border-box;

@@ -963,27 +963,40 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (event) {
       if (event.previousContainer !== event.container) {
         id = Number(event.item.element.nativeElement.id.slice(7));
+        terminal = this.TerminalsAccess.find(value => value.Id === id);
       }
     } else if (terminal) {
       id = terminal.Id;
     }
-    this.TerminalsAccess.forEach((item, i) => {
-      if (item.Id === id) {
-        this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.Id).then(() => {
-          this.TerminalsAccess.splice(i, 1);
-          this.AllTerminals.forEach(terminal => {
-            if (terminal.Id === item.TerminalId) {
-              this.AvailableTerminals.push(terminal);
-              this.AvailableTerminals.sort((a, b) => {
-                if (a.Gate > b.Gate) {
-                  return 1;
-                }
-                if (a.Gate < b.Gate) {
-                  return -1;
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Terminal "${terminal.Id} - ${terminal.Name}" from Merchant ${terminal.MercId} ?`,
+      '* after that, all merchant settings for the selected terminal will become incorrect!',
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.TerminalsAccess.forEach((item, i) => {
+          if (item.Id === id) {
+            this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.Id).then(() => {
+              this.TerminalsAccess.splice(i, 1);
+              this.AllTerminals.forEach(terminal => {
+                if (terminal.Id === item.TerminalId) {
+                  this.AvailableTerminals.push(terminal);
+                  this.AvailableTerminals.sort((a, b) => {
+                    if (a.Gate > b.Gate) {
+                      return 1;
+                    }
+                    if (a.Gate < b.Gate) {
+                      return -1;
+                    }
+                  });
                 }
               });
-            }
-          });
+            });
+          }
         });
       }
     });

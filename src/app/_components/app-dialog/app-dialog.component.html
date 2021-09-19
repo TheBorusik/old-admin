@@ -1553,7 +1553,7 @@
 </form>
 
 <form *ngIf="type === 'Settings'" [formGroup]="Settings" class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
@@ -1776,7 +1776,7 @@
 </form>
 
 <form *ngIf="type === 'Rate'" [formGroup]="Rate" class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
@@ -1937,7 +1937,7 @@
 </form>
 
 <form *ngIf="type === 'FeeRate'" [formGroup]="FeeRate" class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
@@ -1969,7 +1969,7 @@
 </form>
 
 <form *ngIf="type === 'Gate'" [formGroup]="GateType" class="form" style="height: calc(100% - 20px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
@@ -2518,7 +2518,7 @@
 </form>
 
 <div *ngIf="type === 'Permissions'" class="form" style="height: calc(100% - 40px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
@@ -2578,7 +2578,7 @@
 </div>
 
 <div *ngIf="type === 'EntityRoles'" cdkDropListGroup class="form" style="height: calc(100% - 40px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
     <span class="delimiter"></span>
@@ -2629,7 +2629,7 @@
 </div>
 
 <div *ngIf="type === 'EntityPermissions'" cdkDropListGroup class="form" style="height: calc(100% - 40px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
     <span class="delimiter"></span>
@@ -2680,7 +2680,7 @@
 </div>
 
 <div *ngIf="type === 'TerminalAccess'" cdkDropListGroup class="form" style="height: calc(100% - 40px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0; z-index: 1">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
     <span class="delimiter"></span>
@@ -3517,6 +3517,9 @@
     <mat-icon [color]="additional['Theme']" class="icon">{{icon}}</mat-icon>
     {{title}}
   </h2>
+
+  <p *ngIf="subtitle" [class.accent-color]="additional['Theme'] === 'accent'"
+     [class.warn-color]="additional['Theme'] === 'warn'">{{subtitle}}</p>
 
   <ng-template #input let-control='control' let-label='label' let-pattern='pattern'>
     <mat-form-field class="field" color="accent">
