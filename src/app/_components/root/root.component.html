@@ -109,14 +109,6 @@
         <mat-icon>security</mat-icon>
         <span *ngIf="!app.collapsedMenu">Fraud Monitoring</span>
       </button>
-      <!--      <button (click)="navigation('/home/gateway/accounts', 'gateway', 'accounts')"-->
-      <!--              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(496)"-->
-      <!--              [class.active]="app.MenuActiveItem === 'accounts'" color="accent"-->
-      <!--              mat-flat-button>-->
-      <!--        <span *ngIf="app.MenuActiveItem === 'accounts'" class="marker"></span>-->
-      <!--        <mat-icon>credit_score</mat-icon>-->
-      <!--        <span *ngIf="!app.collapsedMenu">Accounts</span>-->
-      <!--      </button>-->
       <button (click)="navigation('/home/gateway/terminals', 'gateway', 'terminals')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(497)"
               [class.active]="app.MenuActiveItem === 'terminals'" color="accent"
@@ -125,30 +117,6 @@
         <mat-icon>engineering</mat-icon>
         <span *ngIf="!app.collapsedMenu">Terminals</span>
       </button>
-      <!--      <button (click)="navigation('/home/gateway/limits', 'gateway', 'limits')"-->
-      <!--              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(528)"-->
-      <!--              [class.active]="app.MenuActiveItem === 'limits'" color="accent"-->
-      <!--              mat-flat-button>-->
-      <!--        <span *ngIf="app.MenuActiveItem === 'limits'" class="marker"></span>-->
-      <!--        <mat-icon>production_quantity_limits</mat-icon>-->
-      <!--        <span *ngIf="!app.collapsedMenu">Limits</span>-->
-      <!--      </button>-->
-      <!--      <button (click)="navigation('/home/gateway/fees', 'gateway', 'fees')"-->
-      <!--              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(565)"-->
-      <!--              [class.active]="app.MenuActiveItem === 'fees'" color="accent"-->
-      <!--              mat-flat-button>-->
-      <!--        <span *ngIf="app.MenuActiveItem === 'fees'" class="marker"></span>-->
-      <!--        <mat-icon>trending_up</mat-icon>-->
-      <!--        <span *ngIf="!app.collapsedMenu">Fees</span>-->
-      <!--      </button>-->
-      <!--      <button (click)="navigation('/home/gateway/chargebacks', 'gateway', 'chargebacks')"-->
-      <!--              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(498)"-->
-      <!--              [class.active]="app.MenuActiveItem === 'chargebacks'" color="accent"-->
-      <!--              mat-flat-button>-->
-      <!--        <span *ngIf="app.MenuActiveItem === 'chargebacks'" class="marker"></span>-->
-      <!--        <mat-icon>reply_all</mat-icon>-->
-      <!--        <span *ngIf="!app.collapsedMenu">Chargebacks</span>-->
-      <!--      </button>-->
       <button (click)="navigation('/home/gateway/support', 'gateway', 'support')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(499)"
               [class.active]="app.MenuActiveItem === 'support'" color="accent"
@@ -172,7 +140,8 @@
     app.Permissions.includes(496) ||
     app.Permissions.includes(498) ||
     app.Permissions.includes(528) ||
-    app.Permissions.includes(565)" [class.active]="app.MenuActive === 'finance'"
+    app.Permissions.includes(599) ||
+    app.Permissions.includes(598)" [class.active]="app.MenuActive === 'finance'"
             color="accent"
             mat-flat-button>
       <mat-icon>savings</mat-icon>
@@ -197,7 +166,7 @@
         <span *ngIf="!app.collapsedMenu">Limits</span>
       </button>
       <button (click)="navigation('/home/finance/fees', 'finance', 'fees')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(565)"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(598)"
               [class.active]="app.MenuActiveItem === 'fees'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'fees'" class="marker"></span>
@@ -212,11 +181,8 @@
         <mat-icon>reply_all</mat-icon>
         <span *ngIf="!app.collapsedMenu">Chargebacks</span>
       </button>
-      <!--              TODO: Permission
-      *ngIf="this.app.AuthId === 1 || app.Permissions.includes(0)"
-      -->
-      <button (click)="navigation('/home/finance/matching', 'finance', 'matching')"
-
+      <button *ngIf="this.app.AuthId === 1 || app.Permissions.includes(599)"
+              (click)="navigation('/home/finance/matching', 'finance', 'matching')"
               [class.active]="app.MenuActiveItem === 'matching'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'matching'" class="marker"></span>

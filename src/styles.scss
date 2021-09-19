@@ -297,6 +297,9 @@ $BroAdmin-dark: mat.define-dark-theme((
 
         button {
           margin-left: 10px;
+          &:disabled {
+            background: inherit;
+          }
         }
 
         .cancel-button {
