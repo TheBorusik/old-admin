@@ -618,14 +618,15 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           MercId: dialog.componentInstance.Operator.get('MercId').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         } as Operator;
-        this.admin.createOperator(NewOperator).then(() => {
-          // resolve.Operator.Created = new Date(resolve.Operator.Created).toLocaleString('RU');
-          // resolve.Operator.Updated = new Date(resolve.Operator.Updated).toLocaleString('RU');
-          // const oldOperators = merchant.OperatorSource.data;
-          // merchant.OperatorSource = new MatTableDataSource<Operator>([...oldOperators, ...[resolve.Operator]]);
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-        });
+        this.admin.createOperator(NewOperator)
+          .then(result => {
+            result.Operator.Created = new Date(result.Operator.Created).toLocaleString('RU');
+            result.Operator.Updated = new Date(result.Operator.Updated).toLocaleString('RU');
+            const oldOperators = merchant.OperatorSource.data;
+            merchant.OperatorSource = new MatTableDataSource<Operator>([...[result.Operator], ...oldOperators]);
+          })
+          .catch(() => {
+          });
       }
     });
   }
@@ -1599,9 +1600,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   updateTransaction(transactions: Transaction[]) {
     transactions.forEach(item => {
-      item['TableDateTime'] = item.DateTime? new Date(item.DateTime): '';
-      item['TableUpdateDateTime'] = item.UpdateDateTime? new Date(item.UpdateDateTime): '';
-      item['TableExecDateTime'] =item.ExecDateTime? new Date(item.ExecDateTime): '';
+      item['TableDateTime'] = item.DateTime ? new Date(item.DateTime) : '';
+      item['TableUpdateDateTime'] = item.UpdateDateTime ? new Date(item.UpdateDateTime) : '';
+      item['TableExecDateTime'] = item.ExecDateTime ? new Date(item.ExecDateTime) : '';
       item.DateTime = new Date(item.DateTime).toLocaleString('RU');
       item.UpdateDateTime = new Date(item.UpdateDateTime).toLocaleString('RU');
       item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
