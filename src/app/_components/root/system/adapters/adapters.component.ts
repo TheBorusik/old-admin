@@ -3,7 +3,15 @@ import {AppService} from '../../../../_services/app/app.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
-import {AdapterConfiguration, AdapterHealth, AdapterType, ObserverService, Section} from '../../../../_services/observer/observer.service';
+import {
+  AdapterConfiguration,
+  AdapterHealth,
+  AdapterType,
+  FieldInfo,
+  ObserverService,
+  Section,
+  Table
+} from '../../../../_services/observer/observer.service';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {MatPaginator} from '@angular/material/paginator';
 
@@ -30,6 +38,12 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   SelectedSection?: Section;
   CompleteData?: any;
   AutoUpdateSection: boolean;
+
+  tableDisplayedColumn: string[] = [];
+  tableDataSource = new MatTableDataSource<any>();
+  SelectTableMeta: FieldInfo[] | null;
+  SelectedTable: Table;
+  Tables: Table[];
 
   @ViewChild('servicesPaginator', {static: false}) servicesPaginator: MatPaginator;
   @ViewChild('typesPaginator', {static: false}) typesPaginator: MatPaginator;
@@ -70,6 +84,10 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       }
       case 'base_sections': {
         this.getBaseSections();
+        break;
+      }
+      case 'table_data': {
+        this.getTables();
         break;
       }
       default : {
@@ -538,6 +556,36 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
   }
 
+  getTables() {
+    this.observer.getAllTables()
+      .then(result => {
+        this.Tables = result;
+        this.onSelectTable(this.Tables[0]);
+      })
+      .catch();
+  }
+
+  onSelectTable(table: Table) {
+    this.SelectedTable = table;
+    this.observer.getMetaTable(table.Name)
+      .then(result => {
+        this.tableDisplayedColumn = [];
+        this.SelectTableMeta = result;
+        result.forEach(item => {
+          this.tableDisplayedColumn.push(item.FieldName);
+        });
+        this.tableDisplayedColumn.push('Action');
+        this.observer.getDataTable(table.Name)
+          .then(result => {
+            this.tableDataSource = new MatTableDataSource<any>(result);
+          })
+          .catch(() => this.SelectTableMeta = null);
+      })
+      .catch(() => this.SelectTableMeta = null);
+  }
+
+  toJson = (value: any): string => JSON.stringify(value, null, 2);
+
   applyFilter(type: string, event: Event) {
     switch (type) {
       case 'services' : {
@@ -559,6 +607,14 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       case 'sections' : {
         const filterValue = (event.target as HTMLInputElement).value;
         this.BaseFilteredSections = this.BaseSections.filter(value => value.SectionId.toLowerCase().includes(filterValue.trim().toLowerCase()));
+        break;
+      }
+      case 'table' : {
+        const filterValue = (event.target as HTMLInputElement).value;
+        this.tableDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.tableDataSource.paginator) {
+          this.tableDataSource.paginator.firstPage();
+        }
         break;
       }
     }

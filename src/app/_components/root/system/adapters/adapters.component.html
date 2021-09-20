@@ -624,13 +624,13 @@
                   </mat-icon>
                 </button>
 
-<!--                <button-->
-<!--                  (click)="SelectedSection.Locked = !SelectedSection.Locked; saveSection(SelectedSection);"-->
-<!--                  mat-icon-button-->
-<!--                  matTooltip="{{SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"-->
-<!--                  matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--                  <mat-icon>{{SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>-->
-<!--                </button>-->
+                <!--                <button-->
+                <!--                  (click)="SelectedSection.Locked = !SelectedSection.Locked; saveSection(SelectedSection);"-->
+                <!--                  mat-icon-button-->
+                <!--                  matTooltip="{{SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"-->
+                <!--                  matTooltipClass="full-content-tooltip primary-tooltip">-->
+                <!--                  <mat-icon>{{SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>-->
+                <!--                </button>-->
 
                 <span class="delimiter"></span>
                 <button (click)="restoreSection(SelectedSection)" *ngIf="!AutoUpdateSection"
@@ -680,6 +680,108 @@
                                             }" style="height: 100%; width: 100%">
               </ngx-monaco-editor>
             </div>
+          </div>
+        </div>
+        <div class="tab-content-action">
+
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab *ngIf="app.AuthId === 1 || app.Permissions.includes(365)" label="Table Data">
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Table</mat-label>
+            <mat-select [(ngModel)]="SelectedTable"
+                        [ngModelOptions]="{standalone: true}"
+                        (selectionChange)="onSelectTable($event.value)" panelClass="crud-models-select">
+              <mat-option *ngFor="let table of Tables" [value]="table">
+                {{table.Name}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button (click)="getTables()" mat-button
+                  matTooltip="Get Tables"
+                  matTooltipClass="full-content-tooltip primary-tooltip" style="align-self: stretch;">
+            <mat-icon>sync</mat-icon>
+          </button>
+        </div>
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <label for="search"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter('table', $event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getBaseSections()" [disabled]="message === 'Getting Base Sections...'"
+                  mat-button
+                  matTooltip="Get Base Sections"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <span class="delimiter"></span>
+        </div>
+
+        <div class="table-wrapper">
+          <table [dataSource]="tableDataSource" mat-table>
+            <ng-container>
+              <ng-container *ngFor="let property of SelectTableMeta">
+                <ng-container [ngSwitch]="property.FieldType">
+                  <ng-container *ngSwitchCase="'Object'" matColumnDef="{{property.FieldName}}">
+                    <th *matHeaderCellDef mat-header-cell>{{property.FieldName}}</th>
+                    <td *matCellDef="let element" mat-cell>
+                      <button
+                        (click)="app.showContext(toJson(element[property.FieldName]))"
+                        class="border-button" mat-button
+                        style="width: 100%">
+                        <mat-icon>settings_ethernet</mat-icon>
+                      </button>
+                    </td>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault matColumnDef="{{property.FieldName}}">
+                    <th *matHeaderCellDef mat-header-cell> {{property.FieldName}} </th>
+                    <td *matCellDef="let element" mat-cell>
+                      {{element[property.FieldName] ? element[property.FieldName] : '---'}}
+                    </td>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+
+              <!-- ACTION -->
+              <ng-container matColumnDef="Action">
+                <th *matHeaderCellDef mat-header-cell></th>
+                <td *matCellDef="let element" mat-cell>
+                  <button disabled
+                          color="primary"
+                          mat-icon-button
+                          matTooltip="Edit"
+                          matTooltipClass="full-content-tooltip primary-tooltip">
+                    <mat-icon>border_color</mat-icon>
+                  </button>
+                  <button disabled
+                          color="warn"
+                          mat-icon-button
+                          matTooltip="Delete selected"
+                          matTooltipClass="full-content-tooltip primary-tooltip">
+                    <mat-icon>delete_sweep</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+            </ng-container>
+
+            <tr *matHeaderRowDef="tableDisplayedColumn" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: tableDisplayedColumn;" mat-row></tr>
+          </table>
+          <mat-paginator #servicesPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="15"
+                         [showFirstLastButtons]="true"></mat-paginator>
+          <div class="tab-content-action">
           </div>
         </div>
         <div class="tab-content-action">

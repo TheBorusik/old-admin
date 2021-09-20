@@ -239,6 +239,9 @@ export enum Command {
   ConfigurationGet = 'Config.GetConfiguration',
   ConfigExport = 'Config.Export',
   ConfigImport = 'Config.Import',
+  GetAllTables = 'Config.Table.GetAllTables',
+  GetTableMeta = 'Config.Table.GetMeta',
+  GetTableData = 'Config.Table.Get',
   // endregion
 
   // region Scheduler

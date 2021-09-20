@@ -68,6 +68,21 @@ export interface Section {
   ModifyTimeStamp?: string;
 }
 
+export interface Table {
+  Name: string;
+  ExportedData: boolean;
+  ModifyTimeStamp: string;
+}
+
+export interface FieldInfo {
+  FieldType: string;
+  ColumnName: string;
+  TableFieldOrder: number;
+  FilterName: string;
+  FieldName: string;
+  IsPrimaryKey: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -357,6 +372,42 @@ export class ObserverService {
         }).catch(error => {
           reject(error);
         });
+      });
+    });
+  }
+
+  // endregion
+
+  // region Table Data Configure
+  // Получить список всех таблиц
+  getAllTables(): Promise<Table[]> {
+    return new Promise<Table[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAllTables, {}).then(result => {
+        resolve(result.Tables);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список всех полей таблицы
+  getMetaTable(TableName: string): Promise<FieldInfo[]> {
+    return new Promise<FieldInfo[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTableMeta, {TableName}).then(result => {
+        resolve(result.FieldInfos);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список данных таблицы
+  getDataTable(TableName: string): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTableData, {TableName}).then(result => {
+        resolve(result.Data);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
