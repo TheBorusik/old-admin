@@ -1442,7 +1442,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     return account.AccountingType === 'chb';
   }
 
-
   // region Templates
 
   toggleAllSelection(control: MatSelect, select: boolean) {

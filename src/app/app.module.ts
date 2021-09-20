@@ -92,6 +92,7 @@ import {AddUpdateDialogComponent} from './_components/root/finance/fees/add-upda
 import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
 import {CloneSettingsFeesDialogComponent} from './_components/root/gateway/merchants/clone-settings-fees-dialog/clone-settings-fees-dialog.component';
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
+import { ErrorMappingComponent } from './_components/root/references/error-mapping/error-mapping.component';
 
 @NgModule({
   declarations: [
@@ -150,7 +151,8 @@ import {MatchingComponent} from './_components/root/finance/mathcing/matching.co
     AddUpdateDialogComponent,
     SchedulerComponent,
     CloneSettingsFeesDialogComponent,
-    MatchingComponent
+    MatchingComponent,
+    ErrorMappingComponent
   ],
   imports: [
     BrowserModule,

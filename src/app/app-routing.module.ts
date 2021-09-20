@@ -42,6 +42,7 @@ import {ShortMessageComponent} from './_components/root/gateway/short-message/sh
 import {FeesComponent} from './_components/root/finance/fees/fees.component';
 import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
+import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
 // endregion
 
 const routes: Routes = [
@@ -176,7 +177,9 @@ const routes: Routes = [
           {
             path: 'payment-system-type', component: PaymentSystemTypesComponent,
           },
-
+          {
+            path: 'error-mapping', component: ErrorMappingComponent,
+          }
         ]
       },
       {

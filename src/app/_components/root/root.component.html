@@ -227,7 +227,8 @@
     app.Permissions.includes(510) ||
     app.Permissions.includes(511) ||
     app.Permissions.includes(512) ||
-    app.Permissions.includes(513)"
+    app.Permissions.includes(513) ||
+    app.Permissions.includes(604)"
             [class.active]="app.MenuActive === 'references'"
             color="accent"
             mat-flat-button>
@@ -298,6 +299,15 @@
         <span *ngIf="app.MenuActiveItem === 'payment-system-type'" class="marker"></span>
         <mat-icon>contactless</mat-icon>
         <span *ngIf="!app.collapsedMenu">Payment System Type</span>
+      </button>
+      <button (click)="navigation('/home/references/error-mapping', 'references', 'error-mapping')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(604)"
+              [class.active]="app.MenuActiveItem === 'error-mapping'"
+              [disabled]="app.MenuActiveItem === 'error-mapping'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'error-mapping'" class="marker"></span>
+        <mat-icon>menu_book</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Error Mapping</span>
       </button>
     </div>
     <!--  endregion  -->

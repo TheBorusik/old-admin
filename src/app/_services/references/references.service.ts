@@ -68,6 +68,15 @@ export interface Processor {
   Scheme: any
 }
 
+export interface ErrorMapping {
+  InternalCode: string;
+  Code: string;
+  Message: string;
+  Description: string;
+  Status: string;
+  MapMessage: boolean;
+}
+
 enum Command {
   GetFeeTypes = 'References.FeeTypes.GetAll',
   GetOperTypes = 'References.OperTypes.GetAll',
@@ -78,6 +87,9 @@ enum Command {
   GetRateProcessor = 'References.RateProcessorTypes.GetAll',
   GetCurrencies = 'References.CurrencyTypes.GetAvailable',
   GetTicketTypes = 'References.TicketTypes.GetAll',
+  GetErrorMapping = 'Auth.ErrorMapping.GetAll',
+  DeleteErrorMapping = 'Auth.ErrorMapping.Delete',
+  UpsertErrorMapping = 'Auth.ErrorMapping.Upsert',
 }
 
 @Injectable({
@@ -90,6 +102,7 @@ export class ReferencesService {
   public GATE_TYPE_DATA: Type[] = [];
   public OPERATION_TYPE_DATA: Type[] = [];
   public PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
+  public ERROR_MAPPING_DATA: ErrorMapping[] = [];
 
   constructor(private app: AppService, private adapterInfo: AdapterInfoService, private admin: AdminAreaService, private ws: WebSocketService) {
   }
@@ -197,6 +210,44 @@ export class ReferencesService {
       this.ws.Command(Command.GetTicketTypes, {})
         .then(result => {
           resolve(result.Views);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Получить список карт ошибок
+  getErrorMapping(): Promise<ErrorMapping[]> {
+    return new Promise<ErrorMapping[]>((resolve, reject) => {
+      this.ws.Command(Command.GetErrorMapping,
+        {}).then(result => {
+        resolve(result.ErrorMappingInfo);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Удалить карту ошибок
+  deleteErrorMapping(InternalCode: string): Promise<ErrorMapping> {
+    return new Promise<ErrorMapping>((resolve, reject) => {
+      this.ws.Command(Command.DeleteErrorMapping, {InternalCode})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Добавить/Изменить карту ошибок
+  upsertErrorMapping(ErrorMapping: ErrorMapping): Promise<ErrorMapping> {
+    return new Promise<ErrorMapping>((resolve, reject) => {
+      this.ws.Command(Command.UpsertErrorMapping, ErrorMapping)
+        .then(result => {
+          resolve(result);
         })
         .catch(error => {
           reject(error);
