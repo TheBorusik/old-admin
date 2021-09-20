@@ -4,7 +4,7 @@
   </mat-drawer>
   <div *ngIf="!DetailTicket" class="route-component">
     <h1 class="component-title">Payment Gateway - Support</h1>
-    <mat-tab-group (selectedTabChange)="Tab = $event.tab.textLabel; applyFilter(Tab)" [selectedIndex]="0"
+    <mat-tab-group (selectedTabChange)="Tab = $event.tab.textLabel; TabIndex = $event.index; applyFilter(Tab)" [selectedIndex]="TabIndex"
                    animationDuration="500ms"
                    color="primary">
       <mat-tab label="In Progress">

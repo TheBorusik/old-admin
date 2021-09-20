@@ -17,6 +17,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
   message: string;
   eventSub: SubscriptionLike;
   Tab: string;
+  TabIndex: number;
   Tickets: Ticket[] = [];
   displayedColumns: string[] = ['UnreadedCount', 'Id', 'Website', 'MercId', 'Reason', 'Created', 'Status', 'Updated'];
   dataSource = new MatTableDataSource<Ticket>(this.Tickets);
@@ -35,10 +36,12 @@ export class SupportComponent implements OnInit, AfterViewInit {
   constructor(public app: AppService, public adminArea: AdminAreaService, private ws: WebSocketService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'support';
+    this.Tab = 'In Progress';
+    this.TabIndex = 0;
   }
 
   ngOnInit(): void {
-    this.Tab = 'In Progress';
+    // this.Tab = 'In Progress';
   }
 
   ngAfterViewInit(): void {

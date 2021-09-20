@@ -113,15 +113,15 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
   goBack() {
     if (this.app.MenuActiveItem === 'support') {
       this.app.navigate('/home/gateway/support');
-      setTimeout(() => {
-        this.support.getTickets();
-      }, 100);
     }
-    this.support.DetailTicket = null;
   }
 
   ngOnDestroy() {
     this.support.files = null;
+    this.support.DetailTicket = null;
+    setTimeout(() => {
+      this.support.applyFilter(this.support.Tab);
+    }, 100);
     clearInterval(this.getMessagesInterval);
   }
 }

@@ -910,9 +910,11 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   settingMassChangeActivity(settings: AuthSetting[], enabled: boolean) {
-    settings.forEach(item => {
+    settings.forEach((item, i) => {
       if (item.Enabled === enabled) {
-        this.settingChangeActivity(item);
+        setTimeout(() => {
+          this.settingChangeActivity(item);
+        }, i * 100);
       }
     });
   }
