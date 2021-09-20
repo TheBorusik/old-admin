@@ -242,6 +242,8 @@ export enum Command {
   GetAllTables = 'Config.Table.GetAllTables',
   GetTableMeta = 'Config.Table.GetMeta',
   GetTableData = 'Config.Table.Get',
+  UpsertTableData = 'Config.Table.Upsert',
+  DeleteTableData = 'Config.Table.Delete',
   // endregion
 
   // region Scheduler

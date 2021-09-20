@@ -719,12 +719,19 @@
           </mat-form-field>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getBaseSections()" [disabled]="message === 'Getting Base Sections...'"
+          <button (click)="getTableData(SelectedTable)" [disabled]="message === 'Getting Table Date...'"
                   mat-button
-                  matTooltip="Get Base Sections"
+                  matTooltip="Get Table Date"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>get_app</mat-icon>
           </button>
+          <button (click)="upsertData()" [disabled]="message === 'Getting Table Date...'"
+                  mat-button
+                  matTooltip="Add Table Date"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>add_box</mat-icon>
+          </button>
+
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
         </div>
@@ -758,19 +765,19 @@
               <ng-container matColumnDef="Action">
                 <th *matHeaderCellDef mat-header-cell></th>
                 <td *matCellDef="let element" mat-cell>
-                  <button disabled
+                  <button (click)="upsertData(element)"
                           color="primary"
                           mat-icon-button
                           matTooltip="Edit"
                           matTooltipClass="full-content-tooltip primary-tooltip">
                     <mat-icon>border_color</mat-icon>
                   </button>
-                  <button disabled
+                  <button (click)="deleteData(element)"
                           color="warn"
                           mat-icon-button
-                          matTooltip="Delete selected"
+                          matTooltip="Delete"
                           matTooltipClass="full-content-tooltip primary-tooltip">
-                    <mat-icon>delete_sweep</mat-icon>
+                    <mat-icon>delete_forever</mat-icon>
                   </button>
                 </td>
               </ng-container>

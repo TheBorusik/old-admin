@@ -412,6 +412,26 @@ export class ObserverService {
     });
   }
 
+  upsertTableData(TableName: string, Data: object[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.UpsertTableData, {TableName, Data}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  deleteTableData(TableName: string, Data: object[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.DeleteTableData, {TableName, Data}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // endregion
 
   // region Errors

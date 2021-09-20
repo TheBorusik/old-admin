@@ -1,6 +1,5 @@
 import {CrudModel, Property} from '../../../../_services/crud/crud.service';
 
-
 export const sortProperties = (properties: Property[]): Property[] => {
   const numbers = properties.filter(x => ['long', 'long?', 'int', 'int?', 'decimal', 'decimal?', 'double', 'double?'].includes(x.Type));
   const strings = properties.filter(x => ['string'].includes(x.Type));
@@ -20,9 +19,7 @@ export const sortCrudModels = (a: CrudModel, b: CrudModel): number => {
   return 0;
 };
 
-
 export const getCRUDProperties = (model: CrudModel): Property[] => {
-
   if (model?.Type == 'History') {
     if (model.Properties.every(x => x.Name != 'Name')) {
       return model.Properties.concat([{

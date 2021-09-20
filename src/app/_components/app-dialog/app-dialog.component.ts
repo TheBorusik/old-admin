@@ -42,7 +42,7 @@ export interface ChargebackFields {
   Valid: boolean;
 }
 
-interface Filed {
+export interface Filed {
   type: string;
   label: string,
   control: string,

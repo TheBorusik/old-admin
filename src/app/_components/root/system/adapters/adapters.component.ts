@@ -14,6 +14,8 @@ import {
 } from '../../../../_services/observer/observer.service';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {MatPaginator} from '@angular/material/paginator';
+import {FormGroup, Validators} from '@angular/forms';
+import {Filed} from '../../../app-dialog/app-dialog.component';
 
 @Component({
   selector: 'app-services',
@@ -567,24 +569,105 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
 
   onSelectTable(table: Table) {
     this.SelectedTable = table;
+    this.tableDisplayedColumn = [];
     this.observer.getMetaTable(table.Name)
-      .then(result => {
-        this.tableDisplayedColumn = [];
-        this.SelectTableMeta = result;
-        result.forEach(item => {
+      .then(value => {
+        this.SelectTableMeta = value;
+        this.SelectTableMeta.forEach(item => {
           this.tableDisplayedColumn.push(item.FieldName);
         });
         this.tableDisplayedColumn.push('Action');
-        this.observer.getDataTable(table.Name)
-          .then(result => {
-            this.tableDataSource = new MatTableDataSource<any>(result);
-          })
-          .catch(() => this.SelectTableMeta = null);
+        this.getTableData(table);
+      })
+      .catch(() => {
+      });
+  }
+
+  getTableData(table: Table) {
+    this.observer.getDataTable(table.Name)
+      .then(result => {
+        this.tableDataSource = new MatTableDataSource<any>(result);
       })
       .catch(() => this.SelectTableMeta = null);
   }
 
+  upsertData(data?: object) {
+    const Form = this.getForm(data);
+    const Fields = this.getFields();
+    const dialog = this.app.dialogue('Templates', data ? 'border_color' : 'add_circle',
+      (data ? 'Edit Data in ' : 'Create Data in ') + this.SelectedTable.Name, null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: data ? 'Update' : 'Create'
+      });
+    dialog.componentInstance.FormGroup = Form;
+    dialog.componentInstance.FormFields = [Fields];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const tableData = dialog.componentInstance.FormGroup.value;
+        this.SelectTableMeta.forEach(item => {
+          if (item.FieldType.toLowerCase() === 'object') {
+            tableData[item.FieldName] = JSON.parse(tableData[item.FieldName]);
+          }
+          if (item.IsPrimaryKey) {
+            tableData[item.FieldName] = data[item.FieldName];
+          }
+        });
+        this.observer.upsertTableData(this.SelectedTable.Name, [tableData]).then(() => {
+          if (data) {
+            Object.assign(data, tableData);
+          } else {
+            this.getTableData(this.SelectedTable);
+          }
+        });
+        console.log();
+      }
+    });
+  }
+
+  deleteData(data) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Data from Table ${this.SelectedTable.Name} ?`,
+      null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.observer.deleteTableData(this.SelectedTable.Name, [data])
+          .then(() => {
+            this.getTableData(this.SelectedTable);
+          })
+          .catch();
+      }
+    });
+  }
+
   toJson = (value: any): string => JSON.stringify(value, null, 2);
+
+  getForm = (data = {}): FormGroup => (this.app.formBuilder.group({
+    ...this.SelectTableMeta.reduce((obj, property) => ({
+      ...obj,
+      [property.FieldName]: [property.FieldType.toLowerCase() === 'object' ?
+        JSON.stringify(data[property.FieldName], null, 2) :
+        ({value: data[property.FieldName], disabled: property.IsPrimaryKey && data[property.FieldName]} ?? null), property.IsPrimaryKey ?
+        Validators.required : null]
+    }), {})
+  }));
+
+  getFields = (): Filed[] => ([
+    ...this.SelectTableMeta.reduce((obj, property) => ([
+      ...obj, ...[{
+        type: property.FieldType.toLowerCase() === 'boolean' ? 'select' : (
+          property.FieldType.toLowerCase() === 'object' ? 'monaco' : property.FieldType.toLowerCase()),
+        label: property.FieldName ?? null,
+        control: property.FieldName ?? null,
+        options: property.FieldType.toLowerCase() === 'boolean' ? [true, false] : null
+      }]
+    ]), [])
+  ]);
 
   applyFilter(type: string, event: Event) {
     switch (type) {
