@@ -49,6 +49,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
 
   @ViewChild('servicesPaginator', {static: false}) servicesPaginator: MatPaginator;
   @ViewChild('typesPaginator', {static: false}) typesPaginator: MatPaginator;
+  @ViewChild('tableDataPaginator', {static: false}) tableDataPaginator: MatPaginator;
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   defaultCodeEditorText = '{\n\tCreateSection: "Push \'Add Section\' Button"\n}';
@@ -587,6 +588,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     this.observer.getDataTable(table.Name)
       .then(result => {
         this.tableDataSource = new MatTableDataSource<any>(result);
+        this.tableDataSource.paginator = this.tableDataPaginator;
       })
       .catch(() => this.SelectTableMeta = null);
   }
