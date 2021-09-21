@@ -83,9 +83,15 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   });
   TransactionsFilter: FormGroup = this.formBuilder.group({
     Type: ['Acquiring', Validators.required],
-    State: ['Complete', Validators.required],
     Count: ['100', Validators.required],
-    Website: ['All']
+    Website: ['All'],
+    DataBase: ['BackPay', Validators.required],
+    MaskCard: [null],
+    TransactionId: [null],
+    OrderId: [null],
+    Amount: [null],
+    OperationType: [null],
+    State: [null]
   });
   @ViewChild(MatMenuTrigger, {static: false}) matMenuTrigger: MatMenuTrigger;
 
@@ -1578,21 +1584,29 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   // region Transactions
 
   getTransactions(merchant: Merchant) {
-    const State = this.TransactionsFilter.get('State').value;
+    const DataBase = this.TransactionsFilter.get('DataBase').value;
     const Type = this.TransactionsFilter.get('Type').value;
     const Count = Number(this.TransactionsFilter.get('Count').value);
     const website = this.TransactionsFilter.get('Website').value !== 'All' ? this.TransactionsFilter.get('Website').value : null;
     const timeZone = -this.TransactionsDate.get('start').value.getTimezoneOffset() / 60;
     const DateFrom = new Date(this.TransactionsDate.get('start').value.getFullYear(), this.TransactionsDate.get('start').value.getMonth(), this.TransactionsDate.get('start').value.getDate(), timeZone).toJSON();
     const DateTo = new Date(this.TransactionsDate.get('end').value.getFullYear(), this.TransactionsDate.get('end').value.getMonth(), this.TransactionsDate.get('end').value.getDate(), timeZone).toJSON();
-    if (State === 'InProcess') {
-      this.admin.getOrdersActivities(merchant.Id, DateFrom, DateTo, Type, Count, undefined, {Website: website}).then(result => {
+    const Filter = {};
+    this.TransactionsFilter.get('MaskCard').value ? Filter['MaskCard'] = this.TransactionsFilter.get('MaskCard').value : null;
+    this.TransactionsFilter.get('TransactionId').value ? Filter['TransactionId'] = this.TransactionsFilter.get('TransactionId').value : null;
+    this.TransactionsFilter.get('OrderId').value ? Filter['OrderId'] = this.TransactionsFilter.get('OrderId').value : null;
+    this.TransactionsFilter.get('Amount').value ? Filter['Amount'] = this.TransactionsFilter.get('Amount').value : null;
+    this.TransactionsFilter.get('OperationType').value ? Filter['OperationType'] = this.TransactionsFilter.get('OperationType').value : null;
+    this.TransactionsFilter.get('State').value ? Filter['State'] = this.TransactionsFilter.get('State').value : null;
+
+    if (DataBase === 'FrontPay') {
+      this.admin.getOrdersActivities(merchant.Id, DateFrom, DateTo, Type, Count, {Website: website, ...Filter}).then(result => {
         this.updateTransaction(result);
         merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
         this.app.say('accent', 'Received ' + result.length + ' Transactions');
       });
     } else {
-      this.admin.getOrderList(merchant.Id, DateFrom, DateTo, Type, Count, undefined, {Website: website}).then(result => {
+      this.admin.getOrderList(merchant.Id, DateFrom, DateTo, Type, Count, {Website: website, ...Filter}).then(result => {
         this.updateTransaction(result);
         merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
         this.app.say('accent', 'Received ' + result.length + ' Transactions');

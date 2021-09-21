@@ -1,7 +1,8 @@
 <div class="route-component">
   <h1 class="component-title">Payment Gateway - Transactions</h1>
-  <form [formGroup]="TransactionsFilter" class="form" style="display: flex; align-items: center; margin: 0">
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
+  <form [formGroup]="TransactionsFilter" class="form"
+        style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Merchant</mat-label>
       <mat-select formControlName="MercId">
         <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
@@ -14,7 +15,7 @@
         {{TransactionsFilter.get('MercId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Date</mat-label>
       <mat-date-range-input
         [comparisonEnd]="TransactionsDate.value.end"
@@ -27,7 +28,7 @@
       <mat-datepicker-toggle [for]="transactionsPicker" matSuffix></mat-datepicker-toggle>
       <mat-date-range-picker #transactionsPicker></mat-date-range-picker>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Type</mat-label>
       <mat-select formControlName="Type">
         <mat-option value="Acquiring">Acquiring</mat-option>
@@ -40,24 +41,25 @@
         {{TransactionsFilter.get('Type').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Data Base</mat-label>
-      <mat-select formControlName="State">
-        <mat-option value="InProcess">In Process</mat-option>
-        <mat-option value="Complete">Complete</mat-option>
+      <mat-select formControlName="DataBase">
+        <mat-option value="FrontPay">Front Pay</mat-option>
+        <mat-option value="BackPay">Back Pay</mat-option>
       </mat-select>
-      <mat-error *ngIf="TransactionsFilter.get('State').hasError('required')">
+      <mat-error *ngIf="TransactionsFilter.get('DataBase').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="TransactionsFilter.get('State').hasError('invalid')">
-        {{TransactionsFilter.get('State').errors['invalid']}}
+      <mat-error *ngIf="TransactionsFilter.get('DataBase').hasError('invalid')">
+        {{TransactionsFilter.get('DataBase').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Count</mat-label>
       <input autocapitalize="off"
              formControlName="Count"
              matInput
+             max="10000"
              type="number">
       <mat-error *ngIf="TransactionsFilter.get('Count').hasError('required')">
         Field is <strong>required</strong>
@@ -66,22 +68,87 @@
         {{TransactionsFilter.get('Count').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <!--  <mat-form-field appearance="standard" class="field" color="accent">-->
-    <!--    <mat-label>Website</mat-label>-->
-    <!--    <mat-select formControlName="Website">-->
-    <!--      <mat-option value="All">All</mat-option>-->
-    <!--      <mat-option *ngFor="let website of expandedMerchant.WebsiteSource.data" [value]="website.AuthId">{{website.Name}}</mat-option>-->
-    <!--    </mat-select>-->
-    <!--    <mat-error *ngIf="TransactionsFilter.get('Website').hasError('required')">-->
-    <!--      Field is <strong>required</strong>-->
-    <!--    </mat-error>-->
-    <!--    <mat-error *ngIf="TransactionsFilter.get('Website').hasError('invalid')">-->
-    <!--      {{TransactionsFilter.get('Website').errors['invalid']}}-->
-    <!--    </mat-error>-->
-    <!--  </mat-form-field>-->
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Mask Card</mat-label>
+      <input autocapitalize="off"
+             formControlName="MaskCard"
+             matInput
+             type="text">
+      <mat-error *ngIf="TransactionsFilter.get('MaskCard').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="TransactionsFilter.get('MaskCard').hasError('invalid')">
+        {{TransactionsFilter.get('MaskCard').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Transaction Id</mat-label>
+      <input autocapitalize="off"
+             formControlName="TransactionId"
+             matInput
+             type="text">
+      <mat-error *ngIf="TransactionsFilter.get('TransactionId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="TransactionsFilter.get('TransactionId').hasError('invalid')">
+        {{TransactionsFilter.get('TransactionId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Order Id</mat-label>
+      <input autocapitalize="off"
+             formControlName="OrderId"
+             matInput
+             type="text">
+      <mat-error *ngIf="TransactionsFilter.get('OrderId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="TransactionsFilter.get('OrderId').hasError('invalid')">
+        {{TransactionsFilter.get('OrderId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Amount</mat-label>
+      <input autocapitalize="off"
+             formControlName="Amount"
+             matInput
+             type="number">
+      <mat-error *ngIf="TransactionsFilter.get('Amount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="TransactionsFilter.get('Amount').hasError('invalid')">
+        {{TransactionsFilter.get('Amount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Operation Type</mat-label>
+      <input autocapitalize="off"
+             formControlName="OperationType"
+             matInput
+             type="text">
+      <mat-error *ngIf="TransactionsFilter.get('OperationType').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="TransactionsFilter.get('OperationType').hasError('invalid')">
+        {{TransactionsFilter.get('OperationType').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent">
+      <mat-label>State</mat-label>
+      <input autocapitalize="off"
+             formControlName="State"
+             matInput
+             type="text">
+      <mat-error *ngIf="TransactionsFilter.get('State').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="TransactionsFilter.get('State').hasError('invalid')">
+        {{TransactionsFilter.get('State').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
     <button (click)="getTransactions()"
             [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid" color="accent" mat-flat-button
-            style="margin: 0 5px">
+            style="margin: 0 5px; flex: 1; min-width: 95px;">
       <mat-icon style="padding-right: 5px">get_app</mat-icon>
       Get
     </button>

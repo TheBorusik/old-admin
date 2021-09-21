@@ -580,20 +580,20 @@ export class AdminAreaService {
   // region Transactions
 
   // Получить список активных операций
-  getOrdersActivities(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, OrderId?: number, Filter?): Promise<Transaction[]> {
+  getOrdersActivities(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, Filter?, LastOrderId?: number): Promise<Transaction[]> {
     return new Promise<Transaction[]>((resolve, reject) => {
       this.ws.Command(Command.OrdersCurrentActivities,
-        {MercId, DateFrom, DateTo, Type, Count, OrderId, Filter})
+        {MercId, DateFrom, DateTo, Type, Count, OrderId: LastOrderId, Filter})
         .then(result => resolve(result.Orders))
         .catch(error => reject(error));
     });
   }
 
   // Получить список завершенных операций
-  getOrderList(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, OrderId?: number, Filter?): Promise<Transaction[]> {
+  getOrderList(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, Filter?, LastOrderId?: number): Promise<Transaction[]> {
     return new Promise<Transaction[]>((resolve, reject) => {
       this.ws.Command(Command.OrdersList,
-        {MercId, DateFrom, DateTo, Type, Count, OrderId, Filter})
+        {MercId, DateFrom, DateTo, Type, Count, OrderId: LastOrderId, Filter})
         .then(result => resolve(result.Orders))
         .catch(error => reject(error));
     });
@@ -1622,6 +1622,7 @@ export class AdminAreaService {
         .catch(error => reject(error));
     });
   }
+
   // endregion
 
   // endregion
