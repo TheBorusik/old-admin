@@ -256,7 +256,7 @@ export class MatchingComponent implements AfterViewInit {
       const DateFrom = new Date(this.PeriodDate.get('start').value.getFullYear(), this.PeriodDate.get('start').value.getMonth(), this.PeriodDate.get('start').value.getDate(), timeZone).toJSON();
       this.adminArea.getLoadersProtocolByDate(Gate, DateTo, DateFrom)
         .then(result => {
-          this.message = result.length <= 0 ? 'No Data' : null;
+          this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
           result.forEach(item => {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.Protocols.forEach(protocol => {
@@ -278,7 +278,7 @@ export class MatchingComponent implements AfterViewInit {
       const RegistryDate = new Date(this.GateFilter.get('RegistryDate').value.getFullYear(), this.GateFilter.get('RegistryDate').value.getMonth(), this.GateFilter.get('RegistryDate').value.getDate(), timeZone).toJSON();
       this.adminArea.getLoadersProtocolByRegistryDate(Gate, RegistryDate)
         .then(result => {
-          this.message = result.length <= 0 ? 'No Data' : null;
+          this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
           result.forEach(item => {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.Protocols.forEach(protocol => {
@@ -307,9 +307,7 @@ export class MatchingComponent implements AfterViewInit {
     const DateFrom = new Date(this.PeriodDate.get('start').value.getFullYear(), this.PeriodDate.get('start').value.getMonth(), this.PeriodDate.get('start').value.getDate(), timeZone).toJSON();
     this.adminArea.registryMerchantsProtocol(MercId, DateTo, DateFrom)
       .then(result => {
-        if (result.length <= 0) {
-          this.message = 'No Data';
-        }
+        this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
         result.forEach(item => {
           item.DateTime = new Date(item.DateTime).toLocaleString('RU');
           item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
@@ -343,7 +341,7 @@ export class MatchingComponent implements AfterViewInit {
     if (Trim === 'All') {
       this.adminArea.getLoadersAllData(Gate, DeepDays, RegistryDate)
         .then(result => {
-          this.message = result.length <= 0 ? 'No Data' : null;
+          this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
           result.forEach(item => {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
@@ -358,7 +356,7 @@ export class MatchingComponent implements AfterViewInit {
     } else {
       this.adminArea.getLoadersUnmatched(Gate, DeepDays, RegistryDate)
         .then(result => {
-          this.message = result.length <= 0 ? 'No Data' : null;
+          this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
           result.forEach(item => {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
@@ -383,7 +381,7 @@ export class MatchingComponent implements AfterViewInit {
     if (Trim === 'All') {
       this.adminArea.getMerchantsAllData(MercId, DeepDays, RegistryDate)
         .then(result => {
-          this.message = result.length <= 0 ? 'No Data' : null;
+          this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
           result.forEach(item => {
             item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
@@ -397,7 +395,7 @@ export class MatchingComponent implements AfterViewInit {
     } else {
       this.adminArea.getMerchantsUnmatched(MercId, DeepDays, RegistryDate)
         .then(result => {
-          this.message = result.length <= 0 ? 'No Data' : null;
+          this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
           result.forEach(item => {
             item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
