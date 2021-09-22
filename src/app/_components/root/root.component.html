@@ -181,8 +181,8 @@
         <mat-icon>reply_all</mat-icon>
         <span *ngIf="!app.collapsedMenu">Chargebacks</span>
       </button>
-      <button *ngIf="this.app.AuthId === 1 || app.Permissions.includes(599)"
-              (click)="navigation('/home/finance/matching', 'finance', 'matching')"
+      <button (click)="navigation('/home/finance/matching', 'finance', 'matching')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(599)"
               [class.active]="app.MenuActiveItem === 'matching'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'matching'" class="marker"></span>

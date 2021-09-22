@@ -1144,7 +1144,8 @@
                     All Orders
                   </mat-panel-description>
                 </mat-expansion-panel-header>
-                <form *ngIf="transactions.expanded" [formGroup]="TransactionsFilter" style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+                <form *ngIf="transactions.expanded" [formGroup]="TransactionsFilter"
+                      style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
                   <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Date</mat-label>
                     <mat-date-range-input

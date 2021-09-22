@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { ErrorMappingComponent } from './error-mapping.component';
+import {ErrorMappingComponent} from './error-mapping.component';
 
 describe('ErrorMappingComponent', () => {
   let component: ErrorMappingComponent;
@@ -8,9 +8,9 @@ describe('ErrorMappingComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ErrorMappingComponent ]
+      declarations: [ErrorMappingComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

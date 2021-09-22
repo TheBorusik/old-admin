@@ -1,4 +1,4 @@
-import {Fee, FeeRow} from "./fee.row";
+import {Fee, FeeRow} from './fee.row';
 
 export interface Setting {
   Id: number,
@@ -46,12 +46,12 @@ export class SettingRow {
   }
 
 
-  toggle = (selected: boolean = null) => this.toggleFees(this.Selected = selected == null ? !this.Selected : selected)
+  toggle = (selected: boolean = null) => this.toggleFees(this.Selected = selected == null ? !this.Selected : selected);
 
   toggleFee = (fee: FeeRow) => {
     this.Selected = true;
     fee.toggle();
-  }
+  };
 
-  toggleFees = (selected: boolean) => this.Fees.forEach(x => x.toggle(selected))
+  toggleFees = (selected: boolean) => this.Fees.forEach(x => x.toggle(selected));
 }

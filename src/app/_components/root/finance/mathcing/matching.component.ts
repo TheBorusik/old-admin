@@ -5,7 +5,8 @@ import {
   LoaderProtocol,
   LoaderTransaction,
   Merchant,
-  MerchantProtocol, MerchantTransaction
+  MerchantProtocol,
+  MerchantTransaction
 } from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
@@ -57,26 +58,11 @@ export class MatchingComponent implements AfterViewInit {
 
   @ViewChild(MatSort, {static: false}) sort: MatSort;
   @ViewChild('TabGroup', {static: true}) TabGroup: MatTabGroup;
-
-  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
-    this.paginator = paginator;
-    if (this.paginator) {
-      this.pageSize = this.paginator.pageSize;
-      this.app.setStorage('MatchingPageSize', this.paginator.pageSize);
-      if (this.paginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
-      }
-      this.dataSource.paginator = this.paginator;
-    }
-  }
-
   message: string;
   files: any;
-
   Gates: GateType[];
   Merchants: Merchant[];
   DeepDays: number[];
-
   GateFilter: FormGroup = this.formBuilder.group({
     Gate: ['', Validators.required],
     Type: ['Period', Validators.required]
@@ -107,6 +93,18 @@ export class MatchingComponent implements AfterViewInit {
     this.app.getStorage('MatchingPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
     });
+  }
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('MatchingPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      this.dataSource.paginator = this.paginator;
+    }
   }
 
   ngAfterViewInit() {

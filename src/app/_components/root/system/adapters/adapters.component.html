@@ -693,9 +693,9 @@
         <div class="tab-action">
           <mat-form-field appearance="fill" class="field" color="accent">
             <mat-label>Table</mat-label>
-            <mat-select [(ngModel)]="SelectedTable"
-                        [ngModelOptions]="{standalone: true}"
-                        (selectionChange)="onSelectTable($event.value)" panelClass="crud-models-select">
+            <mat-select (selectionChange)="onSelectTable($event.value)"
+                        [(ngModel)]="SelectedTable"
+                        [ngModelOptions]="{standalone: true}" panelClass="crud-models-select">
               <mat-option *ngFor="let table of Tables" [value]="table">
                 {{table.Name}}
               </mat-option>

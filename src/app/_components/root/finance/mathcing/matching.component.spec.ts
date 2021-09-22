@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { MatchingComponent } from './matching.component';
+import {MatchingComponent} from './matching.component';
 
 describe('MathcingComponent', () => {
   let component: MatchingComponent;
@@ -8,9 +8,9 @@ describe('MathcingComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ MatchingComponent ]
+      declarations: [MatchingComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

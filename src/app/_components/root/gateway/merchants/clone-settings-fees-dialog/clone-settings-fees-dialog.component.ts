@@ -1,12 +1,12 @@
 import {Component, Inject, OnInit, ViewChild} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {AppService} from "../../../../../_services/app/app.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {AdminAreaService} from "../../../../../_services/admin-area/admin-area.service";
-import {MatTableDataSource} from "@angular/material/table";
-import {animate, state, style, transition, trigger} from "@angular/animations";
-import {MatPaginator} from "@angular/material/paginator";
-import {Setting, SettingRow} from "./setting.row";
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {AppService} from '../../../../../_services/app/app.service';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {AdminAreaService} from '../../../../../_services/admin-area/admin-area.service';
+import {MatTableDataSource} from '@angular/material/table';
+import {animate, state, style, transition, trigger} from '@angular/animations';
+import {MatPaginator} from '@angular/material/paginator';
+import {Setting, SettingRow} from './setting.row';
 
 interface CloneSettingsFeesDialogComponentData {
   MercId: number,
@@ -64,9 +64,9 @@ export class CloneSettingsFeesDialogComponent implements OnInit {
               public data: CloneSettingsFeesDialogComponentData) {
     this.pending = true;
     this.onlyEnabledSettings = true;
-    this.settings = new MatTableDataSource<SettingRow>()
-    this.merchants = new Array<Merchant>()
-    this.expandedSettings = new Array<SettingRow>()
+    this.settings = new MatTableDataSource<SettingRow>();
+    this.merchants = new Array<Merchant>();
+    this.expandedSettings = new Array<SettingRow>();
     this.Form = this.formBuilder.group({
       Merchant: [null, Validators.required],
       Auth: [null, Validators.required]
@@ -74,6 +74,18 @@ export class CloneSettingsFeesDialogComponent implements OnInit {
     this.app.getStorage('FeesPageSize').then(result => {
       this.pageSize = result ? Number(result) : 10;
     });
+  }
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.settings.paginator = this.paginator;
+      this.app.setStorage('FeesPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+    }
   }
 
   ngOnInit(): void {
@@ -93,25 +105,25 @@ export class CloneSettingsFeesDialogComponent implements OnInit {
   }
 
   allSettingSelected = () => this.settings.filteredData.every(x => x.Selected);
+
   allFeeSelected = (setting: SettingRow) => setting.Fees.every(x => x.Selected) && setting.Fees.length > 0;
 
   toggleSettings = () => {
     if (this.allSettingSelected()) {
-      this.settings.filteredData.forEach(x => x.toggle(false))
+      this.settings.filteredData.forEach(x => x.toggle(false));
     } else {
-      this.settings.filteredData.forEach(x => x.toggle(true))
+      this.settings.filteredData.forEach(x => x.toggle(true));
     }
-  }
+  };
 
   toggleFees = (setting: SettingRow) => {
     setting.Selected = true;
     if (this.allFeeSelected(setting)) {
-      setting.toggleFees(false)
+      setting.toggleFees(false);
     } else {
-      setting.toggleFees(true)
+      setting.toggleFees(true);
     }
-  }
-
+  };
 
   expandSetting = (setting: SettingRow | null) => {
     if (this.expandedSetting(setting)) {
@@ -119,11 +131,12 @@ export class CloneSettingsFeesDialogComponent implements OnInit {
     } else {
       this.expandedSettings.push(setting);
     }
-  }
+  };
 
   expandedSetting = (setting: SettingRow) => this.expandedSettings.some(x => x.Id == setting.Id);
 
   expandAll = () => this.expandedSettings = this.settings.data;
+
   collapseAll = () => this.expandedSettings = new Array<SettingRow>();
 
   onSubmit() {
@@ -150,10 +163,11 @@ export class CloneSettingsFeesDialogComponent implements OnInit {
     let feesCount = 0;
     this.getSelected().forEach(s => {
       settingCount += 1;
-      feesCount += s.Fees.length
+      feesCount += s.Fees.length;
     });
-    return `${settingCount} Settings, ${feesCount} Fees`
-  }
+    return `${settingCount} Settings, ${feesCount} Fees`;
+  };
+
   sayError = (error) => this.app.say('warn', 'Error: ' + error, 100, null, null, 'OK');
 
   setPageSize() {
@@ -163,18 +177,19 @@ export class CloneSettingsFeesDialogComponent implements OnInit {
 
   showSelected = () => {
     this.showOnlySelected = !this.showOnlySelected;
-    this.applyDataSourceFilter(this.showOnlySelected ? 'selected' : '', this.settings)
-  }
+    this.applyDataSourceFilter(this.showOnlySelected ? 'selected' : '', this.settings);
+  };
 
   applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
 
     dataSource.filterPredicate = (data: SettingRow, filters: string) => {
-      if (filters == 'selected')
+      if (filters == 'selected') {
         return data.Selected;
+      }
 
       const matchFilter = [];
       const filterArray = filters.split('+');
-      const columns = (<any>Object).values(data);
+      const columns = (<any> Object).values(data);
 
       filterArray.forEach(filter => {
         const customFilter = [];
@@ -184,18 +199,6 @@ export class CloneSettingsFeesDialogComponent implements OnInit {
       return matchFilter.every(Boolean); // AND
     };
     dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
-  }
-
-  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
-    this.paginator = paginator;
-    if (this.paginator) {
-      this.pageSize = this.paginator.pageSize;
-      this.settings.paginator = this.paginator;
-      this.app.setStorage('FeesPageSize', this.paginator.pageSize);
-      if (this.paginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
-      }
-    }
   }
 
 }

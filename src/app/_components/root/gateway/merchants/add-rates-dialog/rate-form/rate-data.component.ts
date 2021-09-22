@@ -27,8 +27,6 @@ export class RateDataComponent implements OnInit {
     }
   }
 
-  private toNumber = (value) => value ? value : null
-
   addFeeRatesData(Rate?, Min?, Max?, Fix?, LeftAmount?, RightAmount?, LeftOperator?, RightOperator = '<=') {
     const currentRate = this.formBuilder.group({
       Rate: [Rate, Validators.required],
@@ -76,6 +74,8 @@ export class RateDataComponent implements OnInit {
   rightOperatorChanged(index: number, value: string) {
     this.getRateData().at(index + 1)?.get('LeftOperator').setValue(value == '<' ? '<=' : '<');
   }
+
+  private toNumber = (value) => value ? value : null;
 
 }
 

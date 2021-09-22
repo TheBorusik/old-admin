@@ -51,5 +51,5 @@ export class FeeRow {
     this.Selected = false;
   }
 
-  toggle = (selected: boolean = null) => this.Selected = selected == null ? !this.Selected : selected
+  toggle = (selected: boolean = null) => this.Selected = selected == null ? !this.Selected : selected;
 }
