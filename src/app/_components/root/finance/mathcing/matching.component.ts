@@ -125,6 +125,10 @@ export class MatchingComponent implements AfterViewInit {
     this.adminArea.getMerchants().then(result => {
       this.Merchants = result;
     });
+    this.DeepDays = [];
+    for (let i = 0; i < 100; i++) {
+      this.DeepDays.push(i);
+    }
   }
 
   addFile(event): void {
@@ -154,12 +158,13 @@ export class MatchingComponent implements AfterViewInit {
           type: 'select',
           label: 'Gate',
           control: 'Gate',
-          options: this.Gates.map(value => [value.Name])
+          options: this.Gates.map(value => value.Name)
         },
         {
-          type: 'number',
+          type: 'select',
           label: 'Deep Days',
           control: 'DeepDays',
+          options: this.DeepDays
         },
         {
           type: 'date',
@@ -214,10 +219,6 @@ export class MatchingComponent implements AfterViewInit {
         break;
       }
       case 'GateTransaction': {
-        this.DeepDays = [];
-        for (let i = 0; i < 100; i++) {
-          this.DeepDays.push(i);
-        }
         if (!this.GateTransactionFilter.invalid) {
           this.getGateTransactions();
         }
@@ -230,10 +231,6 @@ export class MatchingComponent implements AfterViewInit {
         break;
       }
       case 'MerchantTransaction': {
-        this.DeepDays = [];
-        for (let i = 0; i < 100; i++) {
-          this.DeepDays.push(i);
-        }
         if (!this.MerchantTransactionFilter.invalid) {
           this.getMerchantsTransaction();
         }
