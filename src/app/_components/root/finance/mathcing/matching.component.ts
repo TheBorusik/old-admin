@@ -90,9 +90,10 @@ export class MatchingComponent implements AfterViewInit {
   constructor(public app: AppService, public adminArea: AdminAreaService, private reference: ReferencesService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'matching';
-    this.app.getStorage('MatchingPageSize').then(result => {
-      this.pageSize = result ? Number(result) : 5;
-    });
+    this.app.getStorage('MatchingPageSize')
+      .then(result => {
+        this.pageSize = result ? Number(result) : 5;
+      });
   }
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
@@ -119,12 +120,14 @@ export class MatchingComponent implements AfterViewInit {
   }
 
   getReferences() {
-    this.reference.getGateType().then(result => {
-      this.Gates = result;
-    });
-    this.adminArea.getMerchants().then(result => {
-      this.Merchants = result;
-    });
+    this.reference.getGateType()
+      .then(result => {
+        this.Gates = result;
+      });
+    this.adminArea.getMerchants()
+      .then(result => {
+        this.Merchants = result;
+      });
     this.DeepDays = [];
     for (let i = 0; i < 100; i++) {
       this.DeepDays.push(i);
@@ -207,6 +210,7 @@ export class MatchingComponent implements AfterViewInit {
   }
 
   selectTab(type: string) {
+    this.message = 'Please enter the values and click the "Get" button';
     this.gateProtocols = null;
     this.merchantProtocols = null;
     this.dataSource = new MatTableDataSource<any>([]);
@@ -243,6 +247,7 @@ export class MatchingComponent implements AfterViewInit {
   }
 
   getGateProtocols() {
+    this.message = 'Getting Data...';
     const Gate = this.GateFilter.get('Gate').value;
     const Type = this.GateFilter.get('Type').value;
     if (Type === 'Period') {
@@ -251,6 +256,7 @@ export class MatchingComponent implements AfterViewInit {
       const DateFrom = new Date(this.PeriodDate.get('start').value.getFullYear(), this.PeriodDate.get('start').value.getMonth(), this.PeriodDate.get('start').value.getDate(), timeZone).toJSON();
       this.adminArea.getLoadersProtocolByDate(Gate, DateTo, DateFrom)
         .then(result => {
+          this.message = result.length <= 0 ? 'No Data' : null;
           result.forEach(item => {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.Protocols.forEach(protocol => {
@@ -264,12 +270,15 @@ export class MatchingComponent implements AfterViewInit {
           this.gateProtocols = result;
           this.dataSource = new MatTableDataSource<LoaderProtocol>(this.gateProtocols);
         })
-        .catch();
+        .catch(error => {
+          this.message = error;
+        });
     } else {
       const timeZone = -this.GateFilter.get('RegistryDate').value.getTimezoneOffset() / 60;
       const RegistryDate = new Date(this.GateFilter.get('RegistryDate').value.getFullYear(), this.GateFilter.get('RegistryDate').value.getMonth(), this.GateFilter.get('RegistryDate').value.getDate(), timeZone).toJSON();
       this.adminArea.getLoadersProtocolByRegistryDate(Gate, RegistryDate)
         .then(result => {
+          this.message = result.length <= 0 ? 'No Data' : null;
           result.forEach(item => {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.Protocols.forEach(protocol => {
@@ -284,38 +293,48 @@ export class MatchingComponent implements AfterViewInit {
           this.gateProtocols = result;
           this.dataSource = new MatTableDataSource<LoaderProtocol>(this.gateProtocols);
         })
-        .catch();
+        .catch(error => {
+          this.message = error;
+        });
     }
   }
 
   getMerchantProtocols() {
+    this.message = 'Getting Data...';
     const MercId = this.MerchantFilter.get('MercId').value;
     const timeZone = -this.PeriodDate.get('start').value.getTimezoneOffset() / 60;
     const DateTo = new Date(this.PeriodDate.get('end').value.getFullYear(), this.PeriodDate.get('end').value.getMonth(), this.PeriodDate.get('end').value.getDate(), timeZone).toJSON();
     const DateFrom = new Date(this.PeriodDate.get('start').value.getFullYear(), this.PeriodDate.get('start').value.getMonth(), this.PeriodDate.get('start').value.getDate(), timeZone).toJSON();
-    this.adminArea.registryMerchantsProtocol(MercId, DateTo, DateFrom).then(result => {
-      result.forEach(item => {
-        item.DateTime = new Date(item.DateTime).toLocaleString('RU');
-        item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
-        item.Actions.forEach(action => {
-          action.DateTime = new Date(action.DateTime).toLocaleString('RU');
-          action.Protocols.forEach(protocol => {
-            if (protocol) {
-              protocol.DateTime = new Date(protocol.DateTime).toLocaleString('RU');
-              protocol.RegistryDate ? protocol.RegistryDate = new Date(protocol.RegistryDate).toLocaleString('RU') : null;
-            } else {
-              action.Protocols = [];
-            }
+    this.adminArea.registryMerchantsProtocol(MercId, DateTo, DateFrom)
+      .then(result => {
+        if (result.length <= 0) {
+          this.message = 'No Data';
+        }
+        result.forEach(item => {
+          item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+          item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
+          item.Actions.forEach(action => {
+            action.DateTime = new Date(action.DateTime).toLocaleString('RU');
+            action.Protocols.forEach(protocol => {
+              if (protocol) {
+                protocol.DateTime = new Date(protocol.DateTime).toLocaleString('RU');
+                protocol.RegistryDate ? protocol.RegistryDate = new Date(protocol.RegistryDate).toLocaleString('RU') : null;
+              } else {
+                action.Protocols = [];
+              }
+            });
           });
+          item['dataSource'] = new MatTableDataSource<LoaderProtocol>(item.Actions);
         });
-        item['dataSource'] = new MatTableDataSource<LoaderProtocol>(item.Actions);
-      });
-      this.merchantProtocols = result;
-      this.dataSource = new MatTableDataSource<MerchantProtocol>(this.merchantProtocols);
-    }).catch();
+        this.merchantProtocols = result;
+        this.dataSource = new MatTableDataSource<MerchantProtocol>(this.merchantProtocols);
+      }).catch(error => {
+      this.message = error;
+    });
   }
 
   getGateTransactions() {
+    this.message = 'Getting Data...';
     const Gate = this.GateTransactionFilter.get('Gate').value;
     const DeepDays = this.GateTransactionFilter.get('DeepDays').value;
     const Trim = this.GateTransactionFilter.get('Trim').value;
@@ -324,6 +343,7 @@ export class MatchingComponent implements AfterViewInit {
     if (Trim === 'All') {
       this.adminArea.getLoadersAllData(Gate, DeepDays, RegistryDate)
         .then(result => {
+          this.message = result.length <= 0 ? 'No Data' : null;
           result.forEach(item => {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
@@ -332,10 +352,13 @@ export class MatchingComponent implements AfterViewInit {
           this.gateTransactions = result;
           this.dataSource = new MatTableDataSource<LoaderTransaction>(this.gateTransactions);
         })
-        .catch();
+        .catch(error => {
+          this.message = error;
+        });
     } else {
       this.adminArea.getLoadersUnmatched(Gate, DeepDays, RegistryDate)
         .then(result => {
+          this.message = result.length <= 0 ? 'No Data' : null;
           result.forEach(item => {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
@@ -344,11 +367,14 @@ export class MatchingComponent implements AfterViewInit {
           this.gateTransactions = result;
           this.dataSource = new MatTableDataSource<LoaderTransaction>(this.gateTransactions);
         })
-        .catch();
+        .catch(error => {
+          this.message = error;
+        });
     }
   }
 
   getMerchantsTransaction() {
+    this.message = 'Getting Data...';
     const MercId = this.MerchantTransactionFilter.get('MercId').value;
     const DeepDays = this.MerchantTransactionFilter.get('DeepDays').value;
     const Trim = this.MerchantTransactionFilter.get('Trim').value;
@@ -357,6 +383,7 @@ export class MatchingComponent implements AfterViewInit {
     if (Trim === 'All') {
       this.adminArea.getMerchantsAllData(MercId, DeepDays, RegistryDate)
         .then(result => {
+          this.message = result.length <= 0 ? 'No Data' : null;
           result.forEach(item => {
             item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
@@ -364,10 +391,13 @@ export class MatchingComponent implements AfterViewInit {
           this.merchantTransactions = result;
           this.dataSource = new MatTableDataSource<MerchantTransaction>(this.merchantTransactions);
         })
-        .catch();
+        .catch(error => {
+          this.message = error;
+        });
     } else {
       this.adminArea.getMerchantsUnmatched(MercId, DeepDays, RegistryDate)
         .then(result => {
+          this.message = result.length <= 0 ? 'No Data' : null;
           result.forEach(item => {
             item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
@@ -375,7 +405,9 @@ export class MatchingComponent implements AfterViewInit {
           this.merchantTransactions = result;
           this.dataSource = new MatTableDataSource<MerchantTransaction>(this.merchantTransactions);
         })
-        .catch();
+        .catch(error => {
+          this.message = error;
+        });
     }
 
   }

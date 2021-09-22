@@ -231,6 +231,7 @@
               class="detail-row" mat-row style="height: 0"></tr>
         </table>
       </div>
+      <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
     <mat-tab label="Gate Transaction">
       <form *ngIf="SelectedTab === 'GateTransaction'" [formGroup]="GateTransactionFilter" class="form"
@@ -397,6 +398,7 @@
               mat-row></tr>
         </table>
       </div>
+      <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
     <mat-tab label="Merchant Protocol">
       <form *ngIf="SelectedTab === 'MerchantProtocol'" [formGroup]="MerchantFilter" class="form"
@@ -676,6 +678,7 @@
               mat-row style="height: 0"></tr>
         </table>
       </div>
+      <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
     <mat-tab label="Merchant Transaction">
       <form *ngIf="SelectedTab === 'MerchantTransaction'" [formGroup]="MerchantTransactionFilter" class="form"
@@ -836,6 +839,7 @@
               mat-row></tr>
         </table>
       </div>
+      <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
   </mat-tab-group>
   <mat-paginator #paginator *ngIf="dataSource.data.length > 0"
