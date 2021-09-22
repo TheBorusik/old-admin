@@ -414,6 +414,95 @@ export interface Scheduled {
   TriggerSource?: MatTableDataSource<Scheduled>;
 }
 
+export interface Protocol {
+  Id: number;
+  DateTime: string;
+  Note: {
+    Value?: {
+      Message: string;
+    };
+    Gate?: string;
+    Elapsed?: string;
+    Message?: string;
+  };
+  Status?: string;
+  GateLoaderId?: number;
+  RegistryDate?: string;
+  Hid?: number;
+  ActionId?: number;
+}
+
+export interface LoaderProtocol {
+  Id: number;
+  DateTime: string;
+  Status: string;
+  Protocols: Protocol[];
+  Gate?: string;
+  Source?: string;
+  Action?: string;
+  RegistryId?: number;
+  Hid?: number;
+}
+
+export interface MerchantProtocol {
+  Id: number;
+  MercId: number;
+  RegistryDate: string;
+  DateTime: string;
+  Number: string;
+  Status: string;
+  LastActionId: number;
+  Actions: LoaderProtocol[];
+}
+
+export interface LoaderTransaction {
+  BprDataId: number;
+  DetailId: number;
+  RegistryDate: string;
+  Gate: string;
+  GateOrderId: string;
+  Deleted: boolean;
+  OrderDate: string;
+  ExecDate: string;
+  ExternalId: string;
+  CardNumber: string;
+  Mps: string;
+  Amount: number;
+  FeeAmount: number;
+  Currency: string;
+  AllData: object;
+  MatchedType: string;
+  MatchedInfo: object;
+  DateTime: string;
+  Source: string;
+  PayOrderId: number;
+  TransactionId: number;
+  AccpTransactionId: number;
+}
+
+export interface MerchantTransaction {
+  TransactionId: number;
+  MercId: number;
+  AuthId: number;
+  OrderId: number;
+  Gate: string;
+  Matched: true,
+  RegistryDate: string;
+  Amount: number;
+  FeeAmount: number;
+  Currency: string;
+  Rrn: string;
+  Mps: string;
+  AdditionalInfo: object;
+  MatchedType: string;
+  MatchedInfo: object;
+  GateOrderId: string;
+  AccountingDocumentId: number;
+  RegistryId: number;
+  ExecDateTime: string;
+}
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -1524,86 +1613,68 @@ export class AdminAreaService {
     });
   }
 
-  // region 1 - раздел просмотра протокола загрузки относительно гейта/провайдера
-
   // Протоколы загрузки по дате реестра за период
-  getLoadersProtocolByRegistryDate(Gate: string, RegistryDate: string): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  getLoadersProtocolByRegistryDate(Gate: string, RegistryDate: string): Promise<LoaderProtocol[]> {
+    return new Promise<LoaderProtocol[]>((resolve, reject) => {
       this.ws.Command(Command.MatchingLoadersProtocolByRegistryDate, {Gate, RegistryDate})
-        .then(result => resolve(result))
+        .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });
   }
 
   // Протоколы загрузки по дате за период
-  getLoadersProtocolByDate(Gate: string, DateTo: string, DateFrom: string): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  getLoadersProtocolByDate(Gate: string, DateTo: string, DateFrom: string): Promise<LoaderProtocol[]> {
+    return new Promise<LoaderProtocol[]>((resolve, reject) => {
       this.ws.Command(Command.MatchingLoadersProtocolByDate, {Gate, DateTo, DateFrom})
-        .then(result => resolve(result))
+        .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });
   }
-
-  // endregion
-
-  // region 2. - раздел просмотра протоколов формирования реестров по мерчантам за период
 
   // Протоколы формирования реестров за период
-  registryMerchantsProtocol(MercId: number, DateTo: string, DateFrom: string): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  registryMerchantsProtocol(MercId: number, DateTo: string, DateFrom: string): Promise<MerchantProtocol[]> {
+    return new Promise<MerchantProtocol[]>((resolve, reject) => {
       this.ws.Command(Command.MatchingMerchantsRegistryProtocol, {MercId, DateTo, DateFrom})
-        .then(result => resolve(result))
+        .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });
   }
 
-  // endregion
-
-  // region 3. - раздел транзакций полученных от гейта/провайдера
-
   // Выгрузка загруженных транзакций
-  getLoadersAllData(Gate: string, DeepDays: number, RegistryDate: string): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  getLoadersAllData(Gate: string, DeepDays: number, RegistryDate: string): Promise<LoaderTransaction[]> {
+    return new Promise<LoaderTransaction[]>((resolve, reject) => {
       this.ws.Command(Command.MatchingLoadersAllData, {Gate, DeepDays, RegistryDate})
-        .then(result => resolve(result))
+        .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });
   }
 
   // Выгрузка не сквитованных транзакций
-  getLoadersUnmatched(Gate: string, DeepDays: number, RegistryDate: string): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  getLoadersUnmatched(Gate: string, DeepDays: number, RegistryDate: string): Promise<LoaderTransaction[]> {
+    return new Promise<LoaderTransaction[]>((resolve, reject) => {
       this.ws.Command(Command.MatchingLoadersUnmatched, {Gate, DeepDays, RegistryDate})
-        .then(result => resolve(result))
+        .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });
   }
 
-  // endregion
-
-  // region 4. - раздел транзакций квитовки по мерчантам
-
   // Выгрузка данных для квитовки
-  getMerchantsAllData(MercId: number, DeepDays: number, RegistryDate: string): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  getMerchantsAllData(MercId: number, DeepDays: number, RegistryDate: string): Promise<MerchantTransaction[]> {
+    return new Promise<MerchantTransaction[]>((resolve, reject) => {
       this.ws.Command(Command.MatchingMerchantsAllData, {MercId, DeepDays, RegistryDate})
-        .then(result => resolve(result))
+        .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });
   }
 
   // Выгрузка не сквитованных данных
-  getMerchantsUnmatched(MercId: number, DeepDays: number, RegistryDate: string): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  getMerchantsUnmatched(MercId: number, DeepDays: number, RegistryDate: string): Promise<MerchantTransaction[]> {
+    return new Promise<MerchantTransaction[]>((resolve, reject) => {
       this.ws.Command(Command.MatchingMerchantsUnmatched, {MercId, DeepDays, RegistryDate})
-        .then(result => resolve(result))
+        .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });
   }
-
-  // endregion
-
-  // region 5. - работа с транзакциями от гейта/провайдера
 
   // Установить признак сквитованноси
   setLoadersMatched(Gate: number, BprData: object, Transaction: object): Promise<any> {

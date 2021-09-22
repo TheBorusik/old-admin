@@ -554,7 +554,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
     }
-
   }
 
   addPermissionIds() {
