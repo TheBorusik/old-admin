@@ -198,15 +198,15 @@
                   </ng-container>
                   <!-- Action Column -->
                   <ng-container matColumnDef="Action">
-                    <mat-header-cell *matHeaderCellDef></mat-header-cell>
-                    <mat-cell *matCellDef="let ticket">
+                    <th *matHeaderCellDef></th>
+                    <td *matCellDef="let ticket">
                       {{ticket['Updated'] ? 'Updated: ' + ticket['Updated'] : 'NEW'}}
                       <button
                         (click)="$event.stopPropagation(); getTicketMessages(expandedMerchant, expandedMerchant.expandedTicket === ticket? null : ticket)"
                         mat-icon-button>
                         <mat-icon>{{ticket === expandedMerchant.expandedTicket ? 'expand_less' : 'expand_more'}}</mat-icon>
                       </button>
-                    </mat-cell>
+                    </td>
                   </ng-container>
                   <!-- Expanded Content Column -->
                   <ng-container matColumnDef="expandedDetail">

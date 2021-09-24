@@ -1,0 +1,118 @@
+<div class="route-component">
+  <h1 class="component-title">Finance - Reports</h1>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Report</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getReports()" [disabled]="message === 'Getting Reports...'"
+            mat-button
+            matTooltip="Get Reports"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addReport()" [disabled]="message === 'Getting Reports...'"
+            mat-button
+            matTooltip="Add Report"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+  </div>
+  <div>
+    <table [dataSource]="dataSource" mat-table matSort>
+      <!-- Id Column -->
+      <ng-container matColumnDef="Id">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Id'] ? element['Id'] : '-'}} </td>
+      </ng-container>
+      <!-- MercId Column -->
+      <ng-container matColumnDef="MercId">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['MercId']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['MercId'] ? element['MercId'] : '-'}} </td>
+      </ng-container>
+      <!-- Name Column -->
+      <ng-container matColumnDef="Name">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Name'] ? element['Name'] : '-'}} </td>
+      </ng-container>
+      <!-- ReportType Column -->
+      <ng-container matColumnDef="ReportType">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Report Type</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['ReportType']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['ReportType'] ? element['ReportType'] : '-'}} </td>
+      </ng-container>
+      <!-- DateTime Column -->
+      <ng-container matColumnDef="DateTime">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Created At</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['DateTime']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['DateTime'] ? element['DateTime'] : '-'}} </td>
+      </ng-container>
+      <!-- AuthId Column -->
+      <ng-container matColumnDef="AuthId">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Created By</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthId']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['AuthId'] ? element['AuthId'] : '-'}} </td>
+      </ng-container>
+      <!-- Period Column -->
+      <ng-container matColumnDef="Period">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Period</th>
+        <td *matCellDef="let element" mat-cell
+            matTooltip="{{element['Settings']['PeriodStart'] ? element['Settings']['PeriodStart'] : '-'}}
+          - {{element['Settings']['PeriodEnd'] ? element['Settings']['PeriodEnd'] : '-'}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Settings']['PeriodStart'] ? element['Settings']['PeriodStart'] : '-'}}
+          - {{element['Settings']['PeriodEnd'] ? element['Settings']['PeriodEnd'] : '-'}} </td>
+      </ng-container>
+      <!-- Websites Column -->
+      <ng-container matColumnDef="Websites">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Websites</th>
+        <td *matCellDef="let element" mat-cell>
+          <span *ngFor="let Site of element['Settings']['Websites']">
+            <span style="margin-right: 5px;">{{Site['Name']}}</span>
+          </span>
+          <span *ngIf="element['Settings']['Websites'].length <= 0">All Websites</span>
+        </td>
+      </ng-container>
+      <!-- Action Column -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell></th>
+        <td *matCellDef="let element" mat-cell
+            style="padding-right: 15px; height: 48px; justify-content: flex-end">
+          <button (click)="downloadReport(element)" [disabled]="element['Status'] !== 'Completed'"
+                  mat-icon-button
+                  style="font-weight: bold; width: 40px">
+            <mat-icon matTooltip="{{element['State']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+              {{element['State'] === 'InProcess' ? 'downloading' : element['State'].toLowerCase()}}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+      <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
+    </table>
+  </div>
+  <mat-paginator #paginator *ngIf="dataSource.data.length > 0"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+</div>

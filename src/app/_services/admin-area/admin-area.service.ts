@@ -502,6 +502,32 @@ export interface MerchantTransaction {
   ExecDateTime: string;
 }
 
+export interface Report {
+  Id: number;
+  MercId: number;
+  AuthId: number;
+  DateTime: string;
+  Status: string;
+  State: string;
+  FileLink: string;
+  Name: string;
+  OperatorName: string;
+  MercName: string;
+  ReportGroup: string;
+  ReportType: string;
+  Settings: {
+    MercId: number;
+    PeriodEnd: string;
+    PeriodStart: string;
+    Websites: []
+    Currencies: []
+    PaymentsSystems: []
+    Providers: []
+    Terminals: []
+    TransactionTypes: []
+  };
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -688,6 +714,15 @@ export class AdminAreaService {
     });
   }
 
+  // Повторить отправку вебхука
+  resendCallback(OrderId: number, MercId: number) {
+    this.ws.Command(Command.ResendCallback, {OrderId, MercId})
+      .then(() => {
+        this.app.say('accent', 'Callback by operation ' + OrderId + ' Resend', 10);
+      })
+      .catch();
+  }
+
   // endregion
 
   // region Scheduler
@@ -750,15 +785,6 @@ export class AdminAreaService {
   }
 
   // endregion
-
-  // Повторить отправку вебхука
-  resendCallback(OrderId: number, MercId: number) {
-    this.ws.Command(Command.ResendCallback, {OrderId, MercId})
-      .then(() => {
-        this.app.say('accent', 'Callback by operation ' + OrderId + ' Resend', 10);
-      })
-      .catch();
-  }
 
   // region Settings
 
@@ -1695,6 +1721,44 @@ export class AdminAreaService {
   }
 
   // endregion
+
+  // region Reports
+
+  //
+  getRegistryList(): Promise<Report[]> {
+    return new Promise<Report[]>((resolve, reject) => {
+      this.ws.Command(Command.RegistryGetList, {}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  //
+  generateRegistry(MercId: number, FileName: number, PeriodStart: string, PeriodEnd: string): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) => {
+      this.ws.Command(Command.RegistryGenerate, {
+        MercId,
+        FileName,
+        PeriodEnd,
+        PeriodStart
+      })
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  getRegistryFiles(Id: number): Promise<File> {
+    return new Promise<File>((resolve, reject) => {
+      this.ws.Command(Command.RegistryGetFile, {Id}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 
   // endregion
 

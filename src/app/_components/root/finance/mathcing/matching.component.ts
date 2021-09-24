@@ -39,7 +39,6 @@ export class MatchingComponent implements AfterViewInit {
   merchantProtocolColumns: string[] = ['Id', 'RegistryDate', 'DateTime', 'Number', 'Status', 'LastActionId', 'Action'];
   merchantTransactionColumns: string[] = ['TransactionId', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
-
   merchantActionColumns: string[] = ['Id', 'Working', 'DateTime', 'Status', 'Action'];
 
   dataSource = new MatTableDataSource<any>();
@@ -196,6 +195,7 @@ export class MatchingComponent implements AfterViewInit {
                 this.adminArea.addLoadersFiles(Gate, DeepDays, RegistryDate, [file])
                   .then(() => {
                     this.app.say('accent', 'File loaded', 100);
+                    this.files = null;
                   })
                   .catch();
               })
@@ -262,6 +262,7 @@ export class MatchingComponent implements AfterViewInit {
             item.Protocols.forEach(protocol => {
               if (protocol) {
                 protocol.DateTime = new Date(protocol.DateTime).toLocaleString('RU');
+                protocol.RegistryDate ? protocol.RegistryDate = new Date(protocol.RegistryDate).toLocaleString('RU') : null;
               } else {
                 item.Protocols = [];
               }

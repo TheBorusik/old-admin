@@ -187,6 +187,10 @@ export enum Command {
   ChargeBacksGetAll = 'AdminArea.ChargeBacks.GetAll',
   ChargeBacksValidate = 'AdminArea.ChargeBacks.Validate',
 
+  RegistryGetList = 'AdminArea.Registry.GetList',
+  RegistryGenerate = 'AdminArea.Registry.Generate',
+  RegistryGetFile = 'AdminArea.Registry.GetFile',
+
   // endregion
 
   // region Matching

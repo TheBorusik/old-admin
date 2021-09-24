@@ -43,6 +43,7 @@ import {FeesComponent} from './_components/root/finance/fees/fees.component';
 import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
 import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
+import {ReportsComponent} from './_components/root/finance/reports/reports.component';
 // endregion
 
 const routes: Routes = [
@@ -123,6 +124,9 @@ const routes: Routes = [
           },
           {
             path: 'matching', component: MatchingComponent,
+          },
+          {
+            path: 'reports', component: ReportsComponent,
           }
         ]
       },
