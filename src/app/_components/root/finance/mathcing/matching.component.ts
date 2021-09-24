@@ -135,7 +135,8 @@ export class MatchingComponent implements AfterViewInit {
 
   addFile(event): void {
     if (event.target.files.length > 0) {
-      this.files = event.target.files;
+      this.files = [...event.target.files];
+      event.target.value = [];
       this.sendFile();
     }
   }
@@ -194,7 +195,7 @@ export class MatchingComponent implements AfterViewInit {
                 };
                 this.adminArea.addLoadersFiles(Gate, DeepDays, RegistryDate, [file])
                   .then(() => {
-                    this.app.say('accent', 'File loaded', 100);
+                    this.app.say('accent', 'File loaded', 10);
                     this.files = null;
                   })
                   .catch();
@@ -205,6 +206,8 @@ export class MatchingComponent implements AfterViewInit {
               });
           })
           .catch();
+      } else {
+        this.files = null;
       }
     });
   }

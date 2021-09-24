@@ -8,7 +8,7 @@
         <mat-icon>attach_file</mat-icon>
         Add Matching File
       </button>
-      <input #fileInput (change)="addFile($event)" hidden id="file" multiple type="file">
+      <input #fileInput (input)="addFile($event)" hidden id="file" type="file">
     </form>
   </div>
   <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.replaceAll(' ', ''))"
