@@ -69,7 +69,9 @@ export interface Processor {
 }
 
 export interface ErrorMapping {
-  InternalCode: string;
+  InternalCode?: string;
+  Gate?: string;
+  GateCode?: string;
   Code: string;
   Message: string;
   Description: string;
@@ -88,8 +90,11 @@ enum Command {
   GetCurrencies = 'References.CurrencyTypes.GetAvailable',
   GetTicketTypes = 'References.TicketTypes.GetAll',
   GetErrorMapping = 'Auth.ErrorMapping.GetAll',
+  GetGateErrorMapping = 'GateProcessing.ErrorMapping.GetAll',
   DeleteErrorMapping = 'Auth.ErrorMapping.Delete',
+  DeleteGateErrorMapping = 'GateProcessing.ErrorMapping.Delete',
   UpsertErrorMapping = 'Auth.ErrorMapping.Upsert',
+  UpsertGateErrorMapping = 'GateProcessing.ErrorMapping.Upsert',
 }
 
 @Injectable({
@@ -228,11 +233,32 @@ export class ReferencesService {
       });
     });
   }
+  getGateErrorMapping(Gate: string): Promise<ErrorMapping[]> {
+    return new Promise<ErrorMapping[]>((resolve, reject) => {
+      this.ws.Command(Command.GetGateErrorMapping,
+        {Gate}).then(result => {
+        resolve(result.ErrorMappings);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 
   // Удалить карту ошибок
   deleteErrorMapping(InternalCode: string): Promise<ErrorMapping> {
     return new Promise<ErrorMapping>((resolve, reject) => {
       this.ws.Command(Command.DeleteErrorMapping, {InternalCode})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+  deleteGateErrorMapping(Gate: string, GateCode: string): Promise<ErrorMapping> {
+    return new Promise<ErrorMapping>((resolve, reject) => {
+      this.ws.Command(Command.DeleteGateErrorMapping, {Gate, GateCode})
         .then(result => {
           resolve(result);
         })
@@ -254,4 +280,78 @@ export class ReferencesService {
         });
     });
   }
+  upsertGateErrorMapping(ErrorMapping: ErrorMapping): Promise<ErrorMapping> {
+    return new Promise<ErrorMapping>((resolve, reject) => {
+      this.ws.Command(Command.UpsertGateErrorMapping, ErrorMapping)
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+
+  // Паша Куклев, [24 Sep 2021, 10:04:20]:
+  // ...    public class DeleteErrorMappingCommand
+  //     {
+  //         [Required]
+  //         [MinLength(3)]
+  //         public string Gate { get; set; }
+  //
+  //         [Required]
+  //         [MinLength(3)]
+  //         public string GateCode { get; set; }
+  //
+  //
+  //     }
+  //
+  // public class UpsertErrorMappingCommand
+  //     {
+  //         [Required]
+  //         [MinLength(3)]
+  //         public string Gate { get; set; }
+  //
+  //         [Required]
+  //         [MinLength(3)]
+  //         public string GateCode { get; set; }
+  //
+  //
+  //         [Required]
+  //         [MinLength(3)]
+  //         public string Code { get; set; }
+  //         [Required]
+  //         public string Message { get; set; }
+  //
+  //         public string Description { get; set; }
+  //
+  //         [Required]
+  //         [MinLength(3)]
+  //         public string Status { get; set; }
+  //
+  //
+  //     }
+  //
+  // public class GetAllGateErrorMappingCommand
+  //     {
+  //         [Required]
+  //         [MinLength(3)]
+  //         public string Gate { get; set; }
+  //     }
+  //
+  // public class GetAllGateErrorMappingResult
+  //     {
+  //         public ErrorMappingInfo[] ErrorMappings { get; set; }
+  //     }
+  //
+  // public class ErrorMappingInfo
+  //     {
+  //         public string Gate { get; set; }
+  //         public string GateCode { get; set; }
+  //         public string Code { get; set; }
+  //         public string Message { get; set; }
+  //         public string Description { get; set; }
+  //         public string Status { get; set; }
+  //     }
 }

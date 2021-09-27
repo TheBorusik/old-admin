@@ -33,11 +33,11 @@ export class MatchingComponent implements AfterViewInit {
   SelectedTab: string;
   gateProtocolColumns: string[] = ['Id', 'Gate', 'Source', 'DateTime', 'Status', 'Action'];
   gateTransactionColumns: string[] = [
-    'BprDataId', 'DateTime', 'OrderDate', 'GateOrderId', 'TransactionId',
+    'BprDataId', 'Method', 'DateTime', 'OrderDate', 'GateOrderId', 'TransactionId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'
   ];
   merchantProtocolColumns: string[] = ['Id', 'RegistryDate', 'DateTime', 'Number', 'Status', 'LastActionId', 'Action'];
-  merchantTransactionColumns: string[] = ['TransactionId', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
+  merchantTransactionColumns: string[] = ['TransactionId',  'Method', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
   merchantActionColumns: string[] = ['Id', 'Working', 'DateTime', 'Status', 'Action'];
 

@@ -153,19 +153,14 @@
                   <div class="detail-container">
                     <div class="detail-container" style="flex-wrap: wrap">
                       <mat-card *ngFor="let protocol of expandedGateProtocol.Protocols" class="detail-content"
-                                style="box-shadow: none; margin: 10px; max-width: calc(50% - 20px)">
+                                style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
                           <div class="chat-image" mat-card-avatar>
                             <mat-icon>calculate</mat-icon>
                           </div>
-                          <mat-card-title>{{protocol.Status ? protocol.Status : ''}}</mat-card-title>
+                          <mat-card-title>{{protocol.Status ? protocol.Status : '---'}}</mat-card-title>
                           <mat-card-subtitle>ID: {{protocol.Id}} </mat-card-subtitle>
                         </mat-card-header>
-                        <div *ngIf="protocol.Hid" class="detail-item">
-                          <span class="name"> Hid </span>
-                          <span
-                            class="value"> {{protocol.Hid}} </span>
-                        </div>
                         <div *ngIf="protocol.Note.Message" class="detail-item">
                           <span class="name"> Message </span>
                           <span
@@ -195,11 +190,6 @@
                           <span class="name"> Date Time </span>
                           <span
                             class="value"> {{protocol.DateTime}} </span>
-                        </div>
-                        <div *ngIf="protocol.ActionId" class="detail-item">
-                          <span class="name"> Action ID </span>
-                          <span
-                            class="value"> {{protocol.ActionId}} </span>
                         </div>
                         <div class="detail-action"></div>
                       </mat-card>
@@ -314,7 +304,24 @@
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Bpr Data ID</th>
             <td *matCellDef="let element" mat-cell matTooltip="{{element['BprDataId']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['BprDataId']}} </td>
+                matTooltipPosition="left">
+              <div style="display: flex; margin-left: 10px; user-select: text">
+                <mat-icon matTooltip="{{element['Matched']? 'Matched' : 'Unmatched' }}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="right" style="margin-right: 10px"
+                          [color]="element['Matched']? 'accent' : 'warn'">
+                  {{element['Matched'] ? 'done_all' : 'error'}}
+                </mat-icon>
+                {{element['BprDataId']}}
+              </div>
+            </td>
+          </ng-container>
+          <!-- Method Column -->
+          <ng-container matColumnDef="Method">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Method']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Method']}} </td>
           </ng-container>
           <!-- DateTime Column -->
           <ng-container matColumnDef="DateTime">
@@ -384,17 +391,20 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
+              <button *ngIf="!element['Matched']"
+                      (click)="app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                      class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
+                Matched Info
+              </button>
               <button
                 (click)="app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
                 class="border-button" mat-button style="height: 36px;">
-                <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                 ...All Data
-                <mat-icon class="icon">keyboard_arrow_right</mat-icon>
               </button>
             </td>
           </ng-container>
           <tr *matHeaderRowDef="gateTransactionColumns" mat-header-row></tr>
-          <tr *matRowDef="let element; columns: gateTransactionColumns;"
+          <tr *matRowDef="let element; columns: gateTransactionColumns;" [class.deleted]="element['Deleted']"
               mat-row></tr>
         </table>
       </div>
@@ -584,19 +594,14 @@
                                style="width: 100%;">
                             <div class="detail-container" style="flex-wrap: wrap">
                               <mat-card *ngFor="let protocol of expandedGateProtocol.Protocols" class="detail-content"
-                                        style="box-shadow: none; margin: 10px; max-width: calc(50% - 20px)">
+                                        style="box-shadow: none; margin: 10px; max-width: 100%">
                                 <mat-card-header>
                                   <div class="chat-image" mat-card-avatar>
                                     <mat-icon>calculate</mat-icon>
                                   </div>
-                                  <mat-card-title>{{protocol.Status ? protocol.Status : ''}}</mat-card-title>
+                                  <mat-card-title>{{protocol.Status ? protocol.Status : '---'}}</mat-card-title>
                                   <mat-card-subtitle>ID: {{protocol.Id}} </mat-card-subtitle>
                                 </mat-card-header>
-                                <div *ngIf="protocol.Hid" class="detail-item">
-                                  <span class="name"> Hid </span>
-                                  <span
-                                    class="value"> {{protocol.Hid}} </span>
-                                </div>
                                 <div *ngIf="protocol.Note.Message" class="detail-item">
                                   <span class="name"> Message </span>
                                   <span
@@ -626,11 +631,6 @@
                                   <span class="name"> Date Time </span>
                                   <span
                                     class="value"> {{protocol.DateTime}} </span>
-                                </div>
-                                <div *ngIf="protocol.ActionId" class="detail-item">
-                                  <span class="name"> Action ID </span>
-                                  <span
-                                    class="value"> {{protocol.ActionId}} </span>
                                 </div>
                                 <div class="detail-action"></div>
                               </mat-card>
@@ -762,7 +762,23 @@
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction ID</th>
             <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['TransactionId']}} </td>
+                matTooltipPosition="left">
+              <div style="display: flex; margin-left: 10px; user-select: text">
+                <mat-icon matTooltip="{{element['Matched']? 'Matched' : 'Unmatched' }}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="right" style="margin-right: 10px"
+                          [color]="element['Matched']? 'accent' : 'warn'">
+                  {{element['Matched'] ? 'done_all' : 'error'}}
+                </mat-icon>
+                {{element['TransactionId']}}
+              </div>
+          </ng-container>
+          <!-- Method Column -->
+          <ng-container matColumnDef="Method">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Method']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Method']}} </td>
           </ng-container>
           <!-- RegistryDate Column -->
           <ng-container matColumnDef="RegistryDate">
@@ -825,17 +841,20 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
+              <button *ngIf="!element['Matched']"
+                      (click)="app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                      class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
+                Matched Info
+              </button>
               <button
                 (click)="app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
                 class="border-button" mat-button style="height: 36px;">
-                <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                 ...All Data
-                <mat-icon class="icon">keyboard_arrow_right</mat-icon>
               </button>
             </td>
           </ng-container>
           <tr *matHeaderRowDef="merchantTransactionColumns" mat-header-row></tr>
-          <tr *matRowDef="let element; columns: merchantTransactionColumns;"
+          <tr *matRowDef="let element; columns: merchantTransactionColumns;" [class.deleted]="element['Deleted']"
               mat-row></tr>
         </table>
       </div>

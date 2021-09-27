@@ -787,22 +787,14 @@
       </mat-error>
     </mat-form-field>
   </div>
-  <span class="code-title">
+  <div class="field-container">
+    <mat-checkbox class="checkbox" (change)="additional['TerminalSettings'] = $event.checked"  >Set Settings
+    </mat-checkbox>
+  </div>
+  <span *ngIf="additional['TerminalSettings']" class="code-title">
         Settings:
       </span>
-  <div class="code-mirror" style="height: 150px">
-    <!--    <ngx-codemirror #Setting-->
-    <!--                    [options]="{-->
-    <!--                        theme: 'material',-->
-    <!--                        mode: {name: 'javascript', jsonld: true},-->
-    <!--                        autoCloseBrackets: true,-->
-    <!--                        lineNumbers: true,-->
-    <!--                        lineWrapping: true,-->
-    <!--                        matchBrackets: true,-->
-    <!--                        readOnly: false-->
-    <!--                      }">-->
-    <!--    </ngx-codemirror>-->
-
+  <div *ngIf="additional['TerminalSettings']" class="code-mirror" style="height: 150px">
     <ngx-monaco-editor [(ngModel)]="Setting"
                        [ngModelOptions]="{standalone: true}"
                        [options]="monacoOption" style="height: 100%; width: 100%">

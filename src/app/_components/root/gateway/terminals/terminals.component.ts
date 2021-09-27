@@ -114,63 +114,64 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
   }
 
   updateTerminal(terminal: Terminal) {
-    this.references.getCurrencies().then(Currencies => {
-      this.references.getGateType().then(Gate => {
-        this.admin.getMerchants().then(Merchants => {
-          const dialog = this.app.dialogue('Terminal', 'build',
-            'Edit Terminal', null, null, {
-              edit: false,
-              width: '40%',
-              Submit: 'Save'
-            });
-          dialog.afterOpened().subscribe(() => {
-            dialog.componentInstance.GateTypes = Gate;
-            dialog.componentInstance.Currencies = Currencies;
-            dialog.componentInstance.Merchants = Merchants;
-            dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
-            dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
-            dialog.componentInstance.Terminal.get('Gate').disable();
-            dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
-            dialog.componentInstance.Terminal.get('Currency').disable();
-            dialog.componentInstance.Terminal.get('MercId').setValue(terminal.MercId);
-            dialog.componentInstance.Terminal.get('MercId').disable();
-            dialog.componentInstance.Setting = terminal.Settings;
-          });
-          dialog.afterClosed().subscribe(() => {
-            if (dialog.componentInstance.Submit) {
-              const updateTerminal = {
-                Id: terminal.Id,
-                Name: dialog.componentInstance.Terminal.get('Name').value,
-                Gate: dialog.componentInstance.Terminal.get('Gate').value,
-                Currency: dialog.componentInstance.Terminal.get('Currency').value,
-                MercId: dialog.componentInstance.Terminal.get('MercId').value,
-                Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
-              } as Terminal;
-              this.admin.updateTerminal(updateTerminal).then(resolve => {
-                this.admin.GATEWAY_TERMINALS_DATA.forEach(item => {
-                  if (terminal.Id === item.Id) {
-                    resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
-                    resolve.Created = new Date(resolve.Created).toLocaleString('RU');
-                    resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
-                    Object.assign(item, resolve);
+    this.references.getCurrencies()
+      .then(Currencies => {
+        this.references.getGateType()
+          .then(Gate => {
+            this.admin.getMerchants()
+              .then(Merchants => {
+                const dialog = this.app.dialogue('Terminal', 'build',
+                  'Edit Terminal', null, null, {
+                    edit: false,
+                    width: '40%',
+                    Submit: 'Save'
+                  });
+                dialog.afterOpened().subscribe(() => {
+                  dialog.componentInstance.GateTypes = Gate;
+                  dialog.componentInstance.Currencies = Currencies;
+                  dialog.componentInstance.Merchants = Merchants;
+                  dialog.componentInstance.Terminal.get('Name').setValue(terminal.Name);
+                  dialog.componentInstance.Terminal.get('Gate').setValue(terminal.Gate);
+                  dialog.componentInstance.Terminal.get('Gate').disable();
+                  dialog.componentInstance.Terminal.get('Currency').setValue(terminal.Currency);
+                  dialog.componentInstance.Terminal.get('Currency').disable();
+                  dialog.componentInstance.Terminal.get('MercId').setValue(terminal.MercId);
+                  dialog.componentInstance.Terminal.get('MercId').disable();
+                  dialog.componentInstance.Setting = terminal.Settings;
+                });
+                dialog.afterClosed().subscribe(() => {
+                  if (dialog.componentInstance.Submit) {
+                    const updateTerminal = {
+                      Id: terminal.Id,
+                      Name: dialog.componentInstance.Terminal.get('Name').value,
+                      Gate: dialog.componentInstance.Terminal.get('Gate').value,
+                      Currency: dialog.componentInstance.Terminal.get('Currency').value,
+                      MercId: dialog.componentInstance.Terminal.get('MercId').value,
+                      Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : terminal.Settings ? terminal.Settings : '{}'),
+                    } as Terminal;
+                    this.admin.updateTerminal(updateTerminal)
+                      .then(resolve => {
+                        this.admin.GATEWAY_TERMINALS_DATA.forEach(item => {
+                          if (terminal.Id === item.Id) {
+                            resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+                            resolve.Created = new Date(resolve.Created).toLocaleString('RU');
+                            resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
+                            Object.assign(item, resolve);
+                          }
+                        });
+                        this.message = null;
+                      })
+                      .catch(() => {
+                        this.updateTerminal(updateTerminal);
+                      });
                   }
                 });
-                this.message = null;
-              }).catch(reject => {
-                this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-                this.updateTerminal(updateTerminal);
-              });
-            }
-          });
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-        });
-      }).catch(reject => {
-        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-      });
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
+              })
+              .catch();
+          })
+          .catch();
+      })
+      .catch();
   }
 
   blockTerminal(Terminal: Terminal) {

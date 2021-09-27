@@ -1,9 +1,9 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {ErrorMapping, ReferencesService} from '../../../../_services/references/references.service';
+import {ErrorMapping, GateType, ReferencesService} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
-import {Validators} from '@angular/forms';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-error-mapping',
@@ -13,12 +13,18 @@ import {Validators} from '@angular/forms';
 
 export class ErrorMappingComponent implements OnInit {
   displayedColumns: string[] = ['InternalCode', 'Code', 'Message', 'Description', 'Status', 'Action'];
+  displayedGateColumns: string[] = ['Gate', 'GateCode', 'Code', 'Message', 'Description', 'Status', 'Action'];
   dataSource = new MatTableDataSource<ErrorMapping>(this.references.ERROR_MAPPING_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
+  GateFilter: FormGroup = this.formBuilder.group({
+    Gate: ['', Validators.required]
+  });
+  SelectedTab: string;
   message: string;
+  Gates: GateType[];
 
-  constructor(public app: AppService, public references: ReferencesService) {
+  constructor(public app: AppService, public references: ReferencesService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'error-mapping';
   }
@@ -30,7 +36,8 @@ export class ErrorMappingComponent implements OnInit {
     this.app.navigate('home/references/error-mapping');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getErrorMapping();
+        this.getAuthErrorMapping();
+        this.getReferences();
         this.sort.direction = 'asc';
         this.sort.active = 'InternalCode';
         this.dataSource.sort = this.sort;
@@ -39,9 +46,46 @@ export class ErrorMappingComponent implements OnInit {
     }, 100);
   }
 
-  getErrorMapping() {
-    this.message = 'Getting Error Mapping...';
+  selectTab(type: string) {
+    console.log(type);
+    this.dataSource = new MatTableDataSource<any>([]);
+    this.SelectedTab = type;
+    switch (type) {
+      case 'GateProtocol': {
+        this.getAuthErrorMapping();
+        break;
+      }
+      default : {
+        break;
+      }
+    }
+  }
+
+  getReferences() {
+    this.references.getGateType()
+      .then(result => {
+        this.Gates = result;
+      })
+      .catch();
+  }
+
+  getAuthErrorMapping() {
+    this.message = 'Getting Auth Error Mapping...';
     this.references.getErrorMapping().then(resolve => {
+      this.references.ERROR_MAPPING_DATA = resolve;
+      this.dataSource = new MatTableDataSource<ErrorMapping>(this.references.ERROR_MAPPING_DATA);
+      this.sort.direction = 'asc';
+      this.sort.active = 'InternalCode';
+      this.dataSource.sort = this.sort;
+      this.message = null;
+    }).catch(reject => {
+      this.message = reject;
+    });
+  }
+
+  getGateErrorMapping() {
+    this.message = 'Getting Gate Error Mapping...';
+    this.references.getGateErrorMapping(this.GateFilter.get('Gate').value).then(resolve => {
       this.references.ERROR_MAPPING_DATA = resolve;
       this.dataSource = new MatTableDataSource<ErrorMapping>(this.references.ERROR_MAPPING_DATA);
       this.sort.direction = 'asc';
@@ -66,7 +110,27 @@ export class ErrorMappingComponent implements OnInit {
       if (dialog.componentInstance.Submit) {
         this.references.deleteErrorMapping(map.InternalCode)
           .then(() => {
-            this.getErrorMapping();
+            this.getAuthErrorMapping();
+          })
+          .catch();
+      }
+    });
+  }
+
+  deleteGateErrorMapping(map: ErrorMapping) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Error Map "${map.GateCode}" > "${map.Message}" ?`,
+      null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.references.deleteGateErrorMapping(map.Gate, map.GateCode)
+          .then(() => {
+            this.getGateErrorMapping();
           })
           .catch();
       }
@@ -75,7 +139,7 @@ export class ErrorMappingComponent implements OnInit {
 
   upsertErrorMapping(map?: ErrorMapping) {
     const dialog = this.app.dialogue('Templates', map ? 'border_color' : 'add_circle',
-      map ? `Edit Error Mapping` : 'Create Error Mapping', null, null, {
+      map ? `Edit Auth Error Mapping` : 'Create Auth Error Mapping', null, null, {
         width: '40%',
         Theme: 'accent',
         Submit: map ? 'Update' : 'Create'
@@ -142,11 +206,90 @@ export class ErrorMappingComponent implements OnInit {
             if (map) {
               Object.assign(map, ErrorMap);
             } else {
-              this.getErrorMapping();
+              this.getAuthErrorMapping();
             }
           })
           .catch(() => {
             this.upsertErrorMapping(ErrorMap);
+          });
+      }
+    });
+  }
+
+  upsertGateErrorMapping(map?: ErrorMapping) {
+    const dialog = this.app.dialogue('Templates', map ? 'border_color' : 'add_circle',
+      map ? `Edit Gate Error Mapping` : 'Create Gate Error Mapping', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: map ? 'Update' : 'Create'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Gate: [{value: this.GateFilter.get('Gate').value, disabled: true}],
+      GateCode: [map?.GateCode, Validators.required],
+      Code: [map?.Code, Validators.required],
+      Message: [map?.Message, Validators.required],
+      Description: [map?.Description, Validators.required],
+      Status: [map?.Status, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Gate',
+          control: 'Gate',
+          options: this.Gates.map(value => value.Name)
+        },
+        {
+          type: 'input',
+          label: 'Gate Code',
+          control: 'GateCode'
+        },
+        {
+          type: 'input',
+          label: 'Code',
+          control: 'Code'
+        }
+      ],
+      [
+        {
+          type: 'input',
+          label: 'Message',
+          control: 'Message'
+        },
+        {
+          type: 'input',
+          label: 'Description',
+          control: 'Description'
+        }
+      ],
+      [
+        {
+          type: 'input',
+          label: 'Status',
+          control: 'Status'
+        }
+      ],
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const ErrorMap = {
+          Gate: dialog.componentInstance.FormGroup.get('Gate').value,
+          GateCode: dialog.componentInstance.FormGroup.get('GateCode').value,
+          Code: dialog.componentInstance.FormGroup.get('Code').value,
+          Message: dialog.componentInstance.FormGroup.get('Message').value,
+          Description: dialog.componentInstance.FormGroup.get('Description').value,
+          Status: dialog.componentInstance.FormGroup.get('Status').value
+        } as ErrorMapping;
+        this.references.upsertGateErrorMapping(ErrorMap)
+          .then(() => {
+            if (map) {
+              Object.assign(map, ErrorMap);
+            } else {
+              this.getGateErrorMapping();
+            }
+          })
+          .catch(() => {
+            this.upsertGateErrorMapping(ErrorMap);
           });
       }
     });

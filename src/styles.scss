@@ -1693,7 +1693,7 @@ $BroAdmin-dark: mat.define-dark-theme((
               .detail-item {
                 @include FlexBox(row, flex-start, center, nowrap);
                 min-width: 250px;
-                height: 48px;
+                min-height: 48px;
 
                 .name {
                   font-weight: 600;
