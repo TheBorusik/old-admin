@@ -93,7 +93,7 @@ import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.
 import {CloneSettingsFeesDialogComponent} from './_components/root/gateway/merchants/clone-settings-fees-dialog/clone-settings-fees-dialog.component';
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
 import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
-import { ReportsComponent } from './_components/root/finance/reports/reports.component';
+import {ReportsComponent} from './_components/root/finance/reports/reports.component';
 
 @NgModule({
   declarations: [

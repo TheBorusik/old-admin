@@ -233,6 +233,7 @@ export class ReferencesService {
       });
     });
   }
+
   getGateErrorMapping(Gate: string): Promise<ErrorMapping[]> {
     return new Promise<ErrorMapping[]>((resolve, reject) => {
       this.ws.Command(Command.GetGateErrorMapping,
@@ -256,6 +257,7 @@ export class ReferencesService {
         });
     });
   }
+
   deleteGateErrorMapping(Gate: string, GateCode: string): Promise<ErrorMapping> {
     return new Promise<ErrorMapping>((resolve, reject) => {
       this.ws.Command(Command.DeleteGateErrorMapping, {Gate, GateCode})
@@ -280,6 +282,7 @@ export class ReferencesService {
         });
     });
   }
+
   upsertGateErrorMapping(ErrorMapping: ErrorMapping): Promise<ErrorMapping> {
     return new Promise<ErrorMapping>((resolve, reject) => {
       this.ws.Command(Command.UpsertGateErrorMapping, ErrorMapping)

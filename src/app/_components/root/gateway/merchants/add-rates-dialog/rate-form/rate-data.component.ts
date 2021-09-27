@@ -41,8 +41,8 @@ export class RateDataComponent implements OnInit {
 
     const index = this.getRateData().length;
     currentRate.get('Rate').valueChanges.subscribe((value: string) => {
-      currentRate.get('Rate').setValue(value.replace(',', '.'), {emitEvent: false})
-    })
+      currentRate.get('Rate').setValue(value.replace(',', '.'), {emitEvent: false});
+    });
     currentRate.get('RightAmount').valueChanges.subscribe(value => this.rightAmountChanged(index, value));
     currentRate.get('RightOperator').valueChanges.subscribe(value => this.rightOperatorChanged(index, value));
     currentRate.get('RightAmount').validator = () => this.rightAmountValidation(currentRate);

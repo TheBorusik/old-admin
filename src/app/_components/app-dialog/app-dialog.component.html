@@ -788,7 +788,7 @@
     </mat-form-field>
   </div>
   <div class="field-container">
-    <mat-checkbox class="checkbox" (change)="additional['TerminalSettings'] = $event.checked"  >Set Settings
+    <mat-checkbox (change)="additional['TerminalSettings'] = $event.checked" class="checkbox">Set Settings
     </mat-checkbox>
   </div>
   <span *ngIf="additional['TerminalSettings']" class="code-title">

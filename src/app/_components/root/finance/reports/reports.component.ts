@@ -31,6 +31,7 @@ export class ReportsComponent implements AfterViewInit {
   // Countries = [];
   //
   // NewReport: FormGroup;
+  @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   constructor(public app: AppService, public adminArea: AdminAreaService) {
     this.app.MenuActive = 'finance';
@@ -40,8 +41,6 @@ export class ReportsComponent implements AfterViewInit {
         this.pageSize = result ? Number(result) : 5;
       });
   }
-
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
