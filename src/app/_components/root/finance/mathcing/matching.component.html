@@ -307,10 +307,10 @@
                 matTooltipPosition="left">
               <div style="display: flex; margin-left: 10px; user-select: text">
                 <mat-icon [color]="element['Matched']? 'accent' : 'warn'"
-                          matTooltip="{{element['Matched']? 'Matched' : 'Unmatched' }}"
+                          matTooltip="{{element['Deleted']? 'Deleted' : element['Matched']? 'Matched' : 'Unmatched' }}"
                           matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="right"
                           style="margin-right: 10px">
-                  {{element['Matched'] ? 'done_all' : 'error'}}
+                  {{element['Deleted']? 'remove_circle' : element['Matched'] ? 'done_all' : 'error'}}
                 </mat-icon>
                 {{element['BprDataId']}}
               </div>
@@ -404,7 +404,8 @@
             </td>
           </ng-container>
           <tr *matHeaderRowDef="gateTransactionColumns" mat-header-row></tr>
-          <tr *matRowDef="let element; columns: gateTransactionColumns;" [class.deleted]="element['Deleted']"
+          <tr *matRowDef="let element; columns: gateTransactionColumns;"
+              [style]="element['Deleted']? 'opacity: 0.5':'opacity: 1'"
               mat-row></tr>
         </table>
       </div>
@@ -765,10 +766,10 @@
                 matTooltipPosition="left">
               <div style="display: flex; margin-left: 10px; user-select: text">
                 <mat-icon [color]="element['Matched']? 'accent' : 'warn'"
-                          matTooltip="{{element['Matched']? 'Matched' : 'Unmatched' }}"
+                          matTooltip="{{element['Deleted']? 'Deleted' : element['Matched']? 'Matched' : 'Unmatched' }}"
                           matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="right"
                           style="margin-right: 10px">
-                  {{element['Matched'] ? 'done_all' : 'error'}}
+                  {{element['Deleted']? 'remove_circle' : element['Matched'] ? 'done_all' : 'error'}}
                 </mat-icon>
                 {{element['TransactionId']}}
               </div>
@@ -854,7 +855,8 @@
             </td>
           </ng-container>
           <tr *matHeaderRowDef="merchantTransactionColumns" mat-header-row></tr>
-          <tr *matRowDef="let element; columns: merchantTransactionColumns;" [class.deleted]="element['Deleted']"
+          <tr *matRowDef="let element; columns: merchantTransactionColumns;"
+              [style]="element['Deleted']? 'opacity: 0.5':'opacity: 1'"
               mat-row></tr>
         </table>
       </div>

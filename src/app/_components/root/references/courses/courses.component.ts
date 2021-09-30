@@ -221,23 +221,44 @@ export class CoursesComponent implements OnInit {
     });
   }
 
-  addReference(Reference?: ReferenceModel) {
-    const dialog = this.app.dialogue('CourseReference', 'add_circle',
-      'Create ' + ' Source', null, null, {
-        edit: false,
+  addReference(reference?: ReferenceModel) {
+    const dialog = this.app.dialogue('Templates', reference ? 'border_color' : 'add_circle',
+      reference ? `Edit Source` : 'Create Source', null, null, {
         width: '40%',
-        Submit: 'Create'
+        Theme: 'accent',
+        Submit: reference ? 'Update' : 'Create'
       });
-    dialog.afterOpened().subscribe(() => {
-      if (Reference) {
-        dialog.componentInstance.CourseReference.get('CourseType').setValue(Reference.CourseType);
-        dialog.componentInstance.Setting = Reference.Settings;
-      }
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      CourseType: [reference?.CourseType ? reference.CourseType : '', Validators.required],
+      Name: [reference?.Name ? reference.Name : '', Validators.required],
+      Settings: [reference?.Settings ? reference.Settings : '{}', Validators.required]
     });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'CourseType',
+          control: 'CourseType'
+        }
+      ],
+      [
+        {
+          type: 'monaco',
+          label: 'Settings:',
+          control: 'Settings'
+        }
+      ],
+    ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const NewReference = {
-          CourseType: dialog.componentInstance.CourseReference.get('CourseType').value,
+          Name: dialog.componentInstance.FormGroup.get('Name').value,
+          CourseType: dialog.componentInstance.FormGroup.get('CourseType').value,
           Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}')
         } as ReferenceModel;
         this.courses.AddReferenceCourses(NewReference).then(result => {

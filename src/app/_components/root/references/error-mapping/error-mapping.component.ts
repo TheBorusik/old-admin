@@ -47,12 +47,17 @@ export class ErrorMappingComponent implements OnInit {
   }
 
   selectTab(type: string) {
-    console.log(type);
     this.dataSource = new MatTableDataSource<any>([]);
     this.SelectedTab = type;
     switch (type) {
-      case 'GateProtocol': {
+      case 'AuthErrors': {
         this.getAuthErrorMapping();
+        break;
+      }
+      case 'GateErrors': {
+        if (!this.GateFilter.invalid) {
+          this.getGateErrorMapping();
+        }
         break;
       }
       default : {

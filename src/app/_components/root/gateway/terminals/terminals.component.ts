@@ -89,7 +89,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
                   Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
                 } as Terminal;
                 this.admin.createTerminal(NewTerminal).then(resolve => {
-                  resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+                  resolve.Settings = JSON.stringify(resolve.Settings ? resolve.Settings : '{}', null, 2);
                   resolve.Created = new Date(resolve.Created).toLocaleString('RU');
                   resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
                   this.admin.GATEWAY_TERMINALS_DATA.push(resolve);
