@@ -89,7 +89,7 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const NewType = {
-          Name: dialog.componentInstance.InputRequestTow.get('InputOne').value,
+          Name: dialog.componentInstance.InputRequestTow.get('InputOne').value.toLowerCase(),
           Description: dialog.componentInstance.InputRequestTow.get('InputTow').value
         };
         this.admin.addAccountingType(NewType).then(result => {
