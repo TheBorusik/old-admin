@@ -916,8 +916,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   settingMassChangeActivity(settings: AuthSetting[], enabled: boolean) {
-    settings.forEach((item, i) => {
+    let i = 0;
+    settings.forEach((item) => {
       if (item.Enabled === enabled) {
+        i++;
         setTimeout(() => {
           this.settingChangeActivity(item);
         }, i * 100);
@@ -1149,7 +1151,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         }
         case EventTypes.NewTicketAnswerEvent : {
           const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
-          if (this.expandedMerchant && this.expandedMerchant.expandedTicket && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
+          if (this.expandedMerchant && this.expandedMerchant.expandedTicket
+            && this.expandedMerchant.expandedTicket.Id === NewTicketMessage.TicketId) {
             setTimeout(() => {
               this.getTicketMessages(this.expandedMerchant, this.expandedMerchant.expandedTicket);
             }, 500);

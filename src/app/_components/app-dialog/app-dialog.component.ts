@@ -47,6 +47,7 @@ export interface Filed {
   label: string,
   control: string,
   prop: string,
+  propName: string,
   options: any;
   pattern: string;
 }

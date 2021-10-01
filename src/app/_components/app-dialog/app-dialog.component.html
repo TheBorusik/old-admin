@@ -3545,11 +3545,14 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #select let-control='control' let-label='label' let-options='options' let-prop='prop'>
+  <ng-template #select let-control='control' let-label='label' let-options='options' let-prop='prop' let-propName='propName'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
       <mat-select formControlName="{{control}}">
-        <mat-option *ngFor="let option of options" [value]="option">{{prop ? option[prop] : option}}</mat-option>
+        <mat-option *ngFor="let option of options" [value]="prop ? option[prop] : option">
+          {{prop ? option[prop] : option}}
+          {{propName? ' - ' + option[propName] : null}}
+        </mat-option>
       </mat-select>
     </mat-form-field>
   </ng-template>
@@ -3569,6 +3572,22 @@
     </mat-form-field>
   </ng-template>
 
+  <ng-template #period let-control='control' let-label='label'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <mat-date-range-input
+        [comparisonEnd]="FormGroup.get(control).value.end"
+        [comparisonStart]="FormGroup.get(control).value.start"
+        [formGroup]="FormGroup.get(control)"
+        [rangePicker]="PeriodDatePicker">
+        <input formControlName="start" matStartDate placeholder="Start date">
+        <input formControlName="end" matEndDate placeholder="End date">
+      </mat-date-range-input>
+      <mat-datepicker-toggle [for]="PeriodDatePicker" matSuffix></mat-datepicker-toggle>
+      <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
+    </mat-form-field>
+  </ng-template>
+
   <ng-template #monaco let-control='control' let-label='label'>
     <span class="code-title" style="width: 100%">{{label}}</span>
     <div class="code-mirror" style="width: 100%; height: 250px">
@@ -3584,6 +3603,7 @@
                   label: field.label,
                   control: field.control,
                   prop: field.prop,
+                  propName: field.propName,
                   options: field.options,
                   pattern: field.pattern}"
                   [ngTemplateOutlet]="
@@ -3591,9 +3611,10 @@
                   field.type === 'string' ? input :(
                   field.type === 'select' ? select :(
                   field.type === 'date'? date :(
+                  field.type === 'period'? period: (
                   field.type === 'number'? number :(
                   field.type === 'long'? number :(
-                  field.type === 'monaco'? monaco : null))))))">
+                  field.type === 'monaco'? monaco : null)))))))">
     </ng-container>
   </div>
 

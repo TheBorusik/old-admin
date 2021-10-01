@@ -4,6 +4,7 @@ import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
+import {Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-reports',
@@ -72,8 +73,8 @@ export class ReportsComponent implements AfterViewInit {
           item.State = item.Status === 'Completed' ? 'Download' : item.Status;
           item.DateTime = new Date(item.DateTime).toLocaleString('RU');
           if (item.Settings) {
-            item.Settings.PeriodStart = new Date(item.Settings.PeriodStart).toLocaleString('RU');
-            item.Settings.PeriodEnd = new Date(item.Settings.PeriodEnd).toLocaleString('RU');
+            item.Settings.PeriodStart = new Date(item.Settings.PeriodStart).toLocaleDateString('RU');
+            item.Settings.PeriodEnd = new Date(item.Settings.PeriodEnd).toLocaleDateString('RU');
             item.Settings.Websites = item.Settings.Websites ? item.Settings.Websites : [];
             item.Settings.Currencies = item.Settings.Currencies ? item.Settings.Currencies : [];
             item.Settings.PaymentsSystems = item.Settings.PaymentsSystems ? item.Settings.PaymentsSystems : [];
@@ -106,6 +107,55 @@ export class ReportsComponent implements AfterViewInit {
   }
 
   addReport() {
+    this.adminArea.getMerchants().then(merchants => {
+      const dialog = this.app.dialogue('Templates', 'add_circle',
+        'Create Report', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Create'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        MercId: [null, Validators.required],
+        Date: this.app.formBuilder.group({
+          start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
+          end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
+        })
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'select',
+            label: 'Merchant',
+            control: 'MercId',
+            options: merchants,
+            prop: 'Id',
+            propName: 'Name'
+          },
+          {
+            type: 'period',
+            label: 'Period',
+            control: 'Date'
+          }
+        ]
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const MercId = dialog.componentInstance.FormGroup.get('MercId').value;
+          const start = dialog.componentInstance.FormGroup.get('Date').value.start;
+          const end = dialog.componentInstance.FormGroup.get('Date').value.end;
+          const timeZone = -start.getTimezoneOffset() / 60;
+          const PeriodStart = new Date(start.getFullYear(), start.getMonth(), start.getDate(), timeZone).toJSON();
+          const PeriodEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate(), timeZone).toJSON();
+          const FileName = `Report on the merchant ${MercId} (${new Date(PeriodStart).toLocaleDateString('RU')} - ${new Date(PeriodEnd).toLocaleDateString('RU')})`;
+          this.adminArea.generateRegistry(MercId, FileName, PeriodStart, PeriodEnd).then(() => {
+            this.getReports();
+            this.message = null;
+          }).catch(error => {
+            this.message = error;
+          });
+        }
+      });
+    }).catch();
   }
 
   downloadReport(Report: Report) {

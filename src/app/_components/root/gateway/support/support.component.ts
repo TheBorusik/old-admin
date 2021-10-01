@@ -85,22 +85,9 @@ export class SupportComponent implements OnInit, AfterViewInit {
         case EventTypes.NewTicketAnswerEvent : {
           const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
           if (this.DetailTicket && this.DetailTicket.Id === NewTicketMessage.TicketId) {
-            NewTicketMessage.SupportReaded = true;
-            this.DetailTicket.Messages.push(NewTicketMessage);
-            this.adminArea.readAllTicketMessages(this.DetailTicket.Id).then(() => {
-              this.DetailTicket.UnreadedCount = null;
-            });
             setTimeout(() => {
-              const wrapper = document.getElementById('wrapper');
-              wrapper.scrollTop = wrapper.scrollHeight;
-            }, 1000);
-          } else {
-            this.Tickets.forEach(ticket => {
-              if (ticket.Id === NewTicketMessage.TicketId) {
-                ticket.UnreadedCount += 1;
-                this.viewUpdate();
-              }
-            });
+              this.getDetail(this.DetailTicket);
+            }, 500);
           }
           break;
         }
