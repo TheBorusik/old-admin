@@ -310,7 +310,7 @@
                           matTooltip="{{element['Deleted']? 'Deleted' : element['Matched']? 'Matched' : 'Unmatched' }}"
                           matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="right"
                           style="margin-right: 10px">
-                  {{element['Deleted']? 'remove_circle' : element['Matched'] ? 'done_all' : 'error'}}
+                  {{element['Deleted'] ? 'remove_circle' : element['Matched'] ? 'done_all' : 'error'}}
                 </mat-icon>
                 {{element['BprDataId']}}
               </div>
@@ -391,9 +391,10 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
-              <button (click)="app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
-                      *ngIf="!element['Matched']"
-                      class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
+              <button
+                (click)="app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                *ngIf="!element['Matched']"
+                class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
                 Matched Info
               </button>
               <button
@@ -769,7 +770,7 @@
                           matTooltip="{{element['Deleted']? 'Deleted' : element['Matched']? 'Matched' : 'Unmatched' }}"
                           matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="right"
                           style="margin-right: 10px">
-                  {{element['Deleted']? 'remove_circle' : element['Matched'] ? 'done_all' : 'error'}}
+                  {{element['Deleted'] ? 'remove_circle' : element['Matched'] ? 'done_all' : 'error'}}
                 </mat-icon>
                 {{element['TransactionId']}}
               </div>
@@ -842,9 +843,10 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
-              <button (click)="app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
-                      *ngIf="!element['Matched']"
-                      class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
+              <button
+                (click)="app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                *ngIf="!element['Matched']"
+                class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
                 Matched Info
               </button>
               <button

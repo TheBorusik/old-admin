@@ -3545,13 +3545,14 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #select let-control='control' let-label='label' let-options='options' let-prop='prop' let-propName='propName'>
+  <ng-template #select let-control='control' let-label='label' let-options='options' let-prop='prop'
+               let-propName='propName'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
       <mat-select formControlName="{{control}}">
         <mat-option *ngFor="let option of options" [value]="prop ? option[prop] : option">
           {{prop ? option[prop] : option}}
-          {{propName? ' - ' + option[propName] : null}}
+          {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>
     </mat-form-field>

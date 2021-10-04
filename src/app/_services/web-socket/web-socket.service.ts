@@ -91,6 +91,7 @@ export enum Command {
   WFMLockProcessVersion = 'WFM.LockProcessVersion',
   WFMUnLockProcessVersion = 'WFM.UnLockProcessVersion',
   WFMSetProcessDescription = 'WFM.SetProcessDescription',
+  WFMSetProcessType = 'WFM.SetProcessType',
   WFMSaveProcessVersion = 'WFM.SaveProcessVersion',
   WFMLoadProcessVersion = 'WFM.LoadProcessVersion',
   WFMCreateProcessVersion = 'WFM.CreateProcessVersion',

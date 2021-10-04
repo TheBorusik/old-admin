@@ -71,21 +71,25 @@
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let element" mat-cell>
-        <button (click)="view(element)" *ngIf="!element['Edited']" color="primary" mat-stroked-button
+        <button (click)="$event.stopPropagation(); view(element)" *ngIf="!element['Edited']" color="primary"
+                mat-stroked-button
                 style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">preview</mat-icon>
           View
         </button>
-        <button (click)="new(element)" *ngIf="!element['Edited']" mat-stroked-button style="margin: 0 5px">
+        <button (click)="$event.stopPropagation(); new(element)" *ngIf="!element['Edited']" mat-stroked-button
+                style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">post_add</mat-icon>
           New
         </button>
-        <button (click)="edit(element)" *ngIf="element['Edited']" color="primary" mat-stroked-button
+        <button (click)="$event.stopPropagation(); edit(element)" *ngIf="element['Edited']" color="primary"
+                mat-stroked-button
                 style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">edit_note</mat-icon>
           Edit
         </button>
-        <button (click)="confirm(element)" *ngIf="element['Edited']" color="accent" mat-stroked-button
+        <button (click)="$event.stopPropagation(); confirm(element)" *ngIf="element['Edited']" color="accent"
+                mat-stroked-button
                 style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">check</mat-icon>
           Confirm
@@ -102,18 +106,38 @@
       <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
         <div *ngIf="!message" [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'"
              class="element-detail">
-          <mat-form-field style="width: 100%">
-            <mat-label>Description</mat-label>
-            <input (click)="$event.stopPropagation()"
-                   (keydown)="$event.stopPropagation()"
-                   (keypress)="$event.stopPropagation()"
-                   (keyup)="$event.stopPropagation()"
-                   (ngModelChange)="wfm.setProcessDescription(element['Name'], $event)"
-                   [(ngModel)]="element['Description']"
-                   autocapitalize="off"
-                   autocomplete="Description"
-                   matInput>
-          </mat-form-field>
+          <div style="width: 100%">
+            <mat-form-field class="field" color="accent">
+              <mat-label>Type</mat-label>
+              <mat-select (ngModelChange)="wfm.setProcessType(element['Name'], $event)"
+                          [(ngModel)]="element['Type']">
+                <mat-option value="Api">
+                  Api
+                </mat-option>
+                <mat-option value="Lk">
+                  Personal Area
+                </mat-option>
+                <mat-option value="Admin">
+                  Admin Area
+                </mat-option>
+                <mat-option value="Other">
+                  Other
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field style="width: 100%">
+              <mat-label>Description</mat-label>
+              <input (click)="$event.stopPropagation()"
+                     (keydown)="$event.stopPropagation()"
+                     (keypress)="$event.stopPropagation()"
+                     (keyup)="$event.stopPropagation()"
+                     (ngModelChange)="wfm.setProcessDescription(element['Name'], $event)"
+                     [(ngModel)]="element['Description']"
+                     autocapitalize="off"
+                     autocomplete="Description"
+                     matInput>
+            </mat-form-field>
+          </div>
           <span *ngIf="element['isEnabled']" class="expand-title">Versions:</span>
           <span *ngIf="!element['isEnabled']" class="expand-title">No active versions</span>
           <div *ngFor="let version of element['Versions']" style="width: 100%">

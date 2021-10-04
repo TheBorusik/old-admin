@@ -47,7 +47,8 @@
       <!-- Name Column -->
       <ng-container matColumnDef="Name">
         <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['Settings']['FileName'] ? element['Settings']['FileName'] : '-'}}"
+        <td *matCellDef="let element" mat-cell
+            matTooltip="{{element['Settings']['FileName'] ? element['Settings']['FileName'] : '-'}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left"> {{element['Settings']['FileName'] ? element['Settings']['FileName'] : '-'}} </td>
       </ng-container>

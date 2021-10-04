@@ -5,23 +5,31 @@ import {LeaderLine} from 'src/assets/leader-line.js';
 import {Subject} from 'rxjs';
 
 export interface ProcessVersion {
-  Enable: boolean,
-  Locked: boolean,
-  IsDefault: boolean,
-  MaxPriority: number,
-  Version: string
+  ModifyTimeStamp?: any;
+  LastModifyTimeStamp?: any;
+  ProcessConfig?: any;
+  Enable: boolean;
+  Locked: boolean;
+  IsDefault: boolean;
+  MaxPriority: number;
+  Version: string;
 }
 
 export interface Process {
-  Name: string,
-  Description: string,
-  DefaultVersion: string,
-  Versions: [ProcessVersion]
-  Enable: boolean,
-  Locked: boolean,
-  MaxPriority: number,
-  Version: string,
-  ModifyTimeStamp: string,
+  Saved?: boolean;
+  Edited?: boolean;
+  isDisabled?: boolean;
+  isEnabled?: boolean;
+  Name: string;
+  Description: string;
+  DefaultVersion: string;
+  Versions: [ProcessVersion];
+  Enable: boolean;
+  Locked: boolean;
+  MaxPriority: number;
+  Version: string;
+  Type: ProcessTypes;
+  ModifyTimeStamp: string;
   ProcessConfig: {
     StartupStageName: string,
     Stages: object;
@@ -33,7 +41,7 @@ export interface Process {
       Arrows?: object;
       StageSize?: string;
     }
-  }
+  };
 }
 
 export interface ViewProcess {
@@ -155,6 +163,13 @@ export enum ComparisonOperators {
   In, //      - все (предлагаю исключить DateTime, TimeStamp)
   NotIn,//   - все (предлагаю исключить DateTime, TimeStamp)
   Between,// - все (предлагаю исключить TimeStamp, String)
+}
+
+export enum ProcessTypes {
+  api = 'Api',
+  lk = 'Lk',
+  admin = 'Admin',
+  other = 'Other'
 }
 
 @Injectable({
@@ -282,6 +297,17 @@ export class WfmService {
   setProcessDescription(Name: string, Description: string): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command(Command.WFMSetProcessDescription, {Name, Description})
+        .then(() => {
+          resolve('Success');
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  // Установка/изменение типа для процесса
+  setProcessType(Name: string, Type: ProcessTypes): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command(Command.WFMSetProcessType, {Name, Type})
         .then(() => {
           resolve('Success');
         })
@@ -417,10 +443,10 @@ export class WfmService {
   }
 
   // Создать процесс в БД
-  createProcess(Name: string, Description: string): Promise<Process> {
+  createProcess(Name: string, Description: string, Type?: ProcessTypes): Promise<Process> {
     return new Promise<Process>((resolve, reject) => {
       this.ws.Command('WFM.Process.Add', {
-        Name, Description
+        Name, Description, Type
       }).then(result => {
         this.app.say('accent', 'Process Created');
         resolve(result);
