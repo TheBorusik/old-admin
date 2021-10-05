@@ -64,6 +64,13 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left"> {{element['Version']}} </td>
           </ng-container>
+          <!-- Type Column -->
+          <ng-container matColumnDef="Type">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Type']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Type']}} </td>
+          </ng-container>
           <!-- RegisterTimestamp Column -->
           <ng-container matColumnDef="RegisterTimestamp">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Register Timestamp</th>
@@ -167,6 +174,13 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left"> {{element['Version']}} </td>
           </ng-container>
+          <!-- Type Column -->
+          <ng-container matColumnDef="Type">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Type']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Type']}} </td>
+          </ng-container>
           <!-- Priority Column -->
           <ng-container matColumnDef="Priority">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Priority</th>
@@ -252,6 +266,13 @@
             <td *matCellDef="let element" mat-cell matTooltip="{{element['Version']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left"> {{element['Version']}} </td>
+          </ng-container>
+          <!-- Type Column -->
+          <ng-container matColumnDef="Type">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Type']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Type']}} </td>
           </ng-container>
           <!-- Priority Column -->
           <ng-container matColumnDef="Priority">
@@ -342,29 +363,12 @@
       </div>
     </mat-tab>
   </mat-tab-group>
-  <!--  <mat-paginator *ngIf="TabGroup.selectedIndex === 0" #completedPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"-->
-  <!--                 [pageSize]="pageSize" [pageIndex]="paginatorPageIndex"-->
-  <!--                 (page)="!completedPaginator.hasNextPage()? getProcesses('Completed', true, completedPaginator.pageSize): null"-->
-  <!--                 [showFirstLastButtons]="true"-->
-  <!--                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>-->
-  <!--  <mat-paginator *ngIf="TabGroup.selectedIndex === 1" #manualPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"-->
-  <!--                 [pageSize]="pageSize" [pageIndex]="paginatorPageIndex"-->
-  <!--                 (page)="!manualPaginator.hasNextPage()? getProcesses('Manual', true, manualPaginator.pageSize): null"-->
-  <!--                 [showFirstLastButtons]="true"-->
-  <!--                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>-->
-  <!--  <mat-paginator *ngIf="TabGroup.selectedIndex === 2" #idlePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"-->
-  <!--                 [pageSize]="pageSize" [pageIndex]="paginatorPageIndex"-->
-  <!--                 (page)="!idlePaginator.hasNextPage()? getProcesses('Idle', true, idlePaginator.pageSize): null"-->
-  <!--                 [showFirstLastButtons]="true"-->
-  <!--                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>-->
-
   <mat-paginator #paginator
                  (page)="!paginator.hasNextPage()? getProcesses(wfm.viewerSelectTab, true, paginator.pageSize): null"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]"
                  [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
-
   <app-view-filter *ngIf="!wfm.ProcessViewName && wfm.viewerSelectTab !== 'Corrupted'"></app-view-filter>
 </div>
 

@@ -45,6 +45,7 @@ export interface Process {
 }
 
 export interface ViewProcess {
+  Type: string;
   ProcessId: number,
   Name: string,
   Version: string,
