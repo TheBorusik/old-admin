@@ -2461,11 +2461,11 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Inherited</mat-label>
-    <mat-select (selectionChange)="Section.get('Name').setValue(Section.get('Inherited').value);
-    Section.get('DisplayName').setValue(Section.get('Inherited').value? Section.get('Inherited').value + '_' + additional['AdapterType'] : '')"
+    <mat-select (selectionChange)="Section.get('Name').setValue(Section.get('Inherited').value.Name);
+    Section.get('DisplayName').setValue(Section.get('Inherited').value.DisplayName)"
                 formControlName="Inherited">
       <mat-option [value]="null">NO INHERITED</mat-option>
-      <mat-option *ngFor="let base of baseSection" [value]="base.SectionId">{{base.SectionId}}</mat-option>
+      <mat-option *ngFor="let base of baseSection" [value]="base">{{base.SectionId}}</mat-option>
     </mat-select>
   </mat-form-field>
   <mat-form-field (click)="validation()" appearance="standard" class="field"

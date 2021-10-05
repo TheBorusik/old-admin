@@ -697,7 +697,7 @@
                         [(ngModel)]="SelectedTable"
                         [ngModelOptions]="{standalone: true}" panelClass="crud-models-select">
               <mat-option *ngFor="let table of Tables" [value]="table">
-                {{table.Name}}
+                {{table.Name}} (Exported Data: {{table.ExportedData}})
               </mat-option>
             </mat-select>
           </mat-form-field>
