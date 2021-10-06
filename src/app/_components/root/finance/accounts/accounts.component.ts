@@ -152,8 +152,8 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               dialog.componentInstance.Account.get('Currency').setValue(Account.Currency);
               dialog.componentInstance.Account.get('MercId').setValue(Account.Attribute['MercId']);
               dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute['Gate']);
-              dialog.componentInstance.Account.get('RestAmount').setValue(Account.RestAmount / 100);
-              dialog.componentInstance.Account.get('ExecutiveAmount').setValue(Account.ExecutiveAmount / 100);
+              dialog.componentInstance.Account.get('RestAmount').setValue(Account.RestAmount / Math.pow(10, Account.Attribute.MinorUnits ? Account.Attribute.MinorUnits : 0));
+              dialog.componentInstance.Account.get('ExecutiveAmount').setValue(Account.ExecutiveAmount / Math.pow(10, Account.Attribute.MinorUnits ? Account.Attribute.MinorUnits : 0));
               dialog.componentInstance.Account.get('Acquiring').setValue(Account.Attribute['Acquiring']);
               dialog.componentInstance.Account.get('Payouts').setValue(Account.Attribute['Payouts']);
               dialog.componentInstance.Account.get('WireTransfers').setValue(Account.Attribute['WireTransfers']);
@@ -172,8 +172,8 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                 Name: dialog.componentInstance.Account.get('Name').value,
                 AccountType: dialog.componentInstance.Account.get('AccountType').value,
                 Currency: dialog.componentInstance.Account.get('Currency').value,
-                RestAmount: dialog.componentInstance.Account.get('RestAmount').value * 100,
-                ExecutiveAmount: dialog.componentInstance.Account.get('ExecutiveAmount').value * 100,
+                RestAmount: dialog.componentInstance.Account.get('RestAmount').value,
+                ExecutiveAmount: dialog.componentInstance.Account.get('ExecutiveAmount').value,
                 Attribute: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
                 Enabled: true
               };
@@ -185,6 +185,8 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               Currencies.forEach(item => {
                 if (item.Code === NewAccount.Currency) {
                   NewAccount.Attribute['MinorUnits'] = item.MinorUnits;
+                  NewAccount.RestAmount = NewAccount.RestAmount * Math.pow(10, NewAccount.Attribute.MinorUnits ? NewAccount.Attribute.MinorUnits : 0);
+                  NewAccount.ExecutiveAmount = NewAccount.RestAmount * Math.pow(10, NewAccount.Attribute.MinorUnits ? NewAccount.Attribute.MinorUnits : 0);
                 }
               });
               let canCreate = true;
@@ -200,8 +202,8 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                   } else {
                     result.Attribute = JSON.stringify(result.Attribute, null, 2);
                   }
-                  result.RestAmount = this.app.AmountFormatter(result.Currency).format(result.RestAmount / 100);
-                  result.ExecutiveAmount = this.app.AmountFormatter(result.Currency).format(result.ExecutiveAmount / 100);
+                  result.RestAmount = this.app.AmountFormatter(result.Currency).format(result.RestAmount / Math.pow(10, result.Attribute['MinorUnits'] ? result.Attribute['MinorUnits'] : 0));
+                  result.ExecutiveAmount = this.app.AmountFormatter(result.Currency).format(result.ExecutiveAmount / Math.pow(10, result.Attribute['MinorUnits'] ? result.Attribute['MinorUnits'] : 0));
                   this.admin.GATEWAY_ACCOUNTS_DATA.push(result);
                   this.admin.GATEWAY_ACCOUNTS_DATA.sort((a, b) => {
                     if (a.AccountId > b.AccountId) {
@@ -282,13 +284,13 @@ export class AccountsComponent implements OnInit, AfterViewInit {
                   Account.Attribute['MinorUnits'] = item.MinorUnits;
                 }
               });
-              this.admin.updateAccount(Account).then(resolve => {
+              this.admin.updateAccount(Account).then(result => {
                 this.admin.GATEWAY_ACCOUNTS_DATA.forEach(item => {
-                  if (resolve.AccountId === item.AccountId) {
-                    resolve.Attribute = JSON.stringify(resolve.Attribute, null, 2);
-                    resolve.RestAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.RestAmount / 100);
-                    resolve.ExecutiveAmount = this.app.AmountFormatter(resolve.Currency).format(resolve.ExecutiveAmount / 100);
-                    Object.assign(item, resolve);
+                  if (result.AccountId === item.AccountId) {
+                    result.Attribute = JSON.stringify(result.Attribute, null, 2);
+                    result.RestAmount = this.app.AmountFormatter(result.Currency).format(result.RestAmount / Math.pow(10, result.Attribute['MinorUnits'] ? result.Attribute['MinorUnits'] : 0));
+                    result.ExecutiveAmount = this.app.AmountFormatter(result.Currency).format(result.ExecutiveAmount / Math.pow(10, result.Attribute['MinorUnits'] ? result.Attribute['MinorUnits'] : 0));
+                    Object.assign(item, result);
                   }
                 });
                 this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
@@ -347,12 +349,12 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const Action = dialog.componentInstance.Balance.get('Action').value;
-        const Amount = dialog.componentInstance.Balance.get('Amount').value * 100;
+        const Amount = dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
         const Direction = dialog.componentInstance.Balance.get('Direction').value;
         switch (Action) {
           case 'Set' : {
             this.admin.setRestAmount(Account.AccountId, Amount).then(() => {
-              Account.RestAmount = Amount / 100;
+              Account.RestAmount = Amount / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
               Account.RestAmount = this.app.AmountFormatter(Account.Currency).format(Account.RestAmount);
             });
             break;
@@ -360,9 +362,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
           case 'Change' : {
             this.admin.changeRestAmount(Account.AccountId, Amount, Direction).then(() => {
               if (Direction === 'C') {
-                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * 100) + Amount) / 100;
+                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0)) + Amount) / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
               } else {
-                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * 100) - Amount) / 100;
+                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0)) - Amount) / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
               }
               Account.RestAmount = this.app.AmountFormatter(Account.Currency).format(Account.RestAmount);
             });
@@ -379,23 +381,22 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const Action = dialog.componentInstance.Balance.get('Action').value;
-        const Amount = dialog.componentInstance.Balance.get('Amount').value * 100;
+        const Amount = dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
         const Direction = dialog.componentInstance.Balance.get('Direction').value;
         switch (Action) {
           case 'Set' : {
             this.admin.setExecutiveAmount(Account.AccountId, Amount).then(() => {
-              Account.ExecutiveAmount = Amount / 100;
+              Account.ExecutiveAmount = Amount / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
               Account.ExecutiveAmount = this.app.AmountFormatter(Account.Currency).format(Account.ExecutiveAmount);
             });
             break;
           }
           case 'Change' : {
             this.admin.changeExecutiveAmount(Account.AccountId, Amount, Direction).then(() => {
-
               if (Direction === 'C') {
-                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * 100) + Amount) / 100;
+                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0)) + Amount) / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
               } else {
-                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * 100) - Amount) / 100;
+                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0)) - Amount) / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
               }
               Account.ExecutiveAmount = this.app.AmountFormatter(Account.Currency).format(Account.ExecutiveAmount);
             });
