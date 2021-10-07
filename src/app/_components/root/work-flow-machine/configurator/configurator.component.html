@@ -106,7 +106,7 @@
       <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
         <div *ngIf="!message" [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'"
              class="element-detail">
-          <div style="width: 100%">
+          <div style="display: flex; width: 100%">
             <mat-form-field class="field" color="accent">
               <mat-label>Type</mat-label>
               <mat-select (ngModelChange)="wfm.setProcessType(element['Name'], $event)"
@@ -125,7 +125,7 @@
                 </mat-option>
               </mat-select>
             </mat-form-field>
-            <mat-form-field style="width: 100%">
+            <mat-form-field style="flex: 1">
               <mat-label>Description</mat-label>
               <input (click)="$event.stopPropagation()"
                      (keydown)="$event.stopPropagation()"

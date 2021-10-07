@@ -1105,9 +1105,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         Gate: terminal.Gate,
         Acquiring: true,
         Payouts: true,
-        WireTransfers: true,
+        WireTransfers: true
       }
     };
+    this.Currencies.forEach(item => {
+      if (Account.Currency === item.Code) {
+        Account.Attribute['MinorUnits'] = item.MinorUnits;
+      }
+    });
     this.admin.addAccount(Account).then(result => {
       this.AccountsAccess.push(result);
       switch (AccountingType) {

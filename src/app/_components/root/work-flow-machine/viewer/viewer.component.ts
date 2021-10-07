@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {FilterInfo, ProcessFilter, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
+import {FilterInfo, ProcessFilter, ProcessTypes, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
@@ -18,7 +18,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
   displayedColumns: string[] = [
     'ProcessId', 'Name',
-    'Version', 'Priority',
+    'Version', 'Type', 'Priority',
     'StatusTimeStamp', 'Status'
   ];
   corruptedColumns: string[] = [
@@ -27,7 +27,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   ];
   completedColumns: string[] = [
     'ProcessId', 'Name',
-    'Version', 'RegisterTimestamp', 'EndTimestamp', 'Elapsed', 'ResultCode'
+    'Version', 'Type',
+    'RegisterTimestamp', 'EndTimestamp',
+    'Elapsed', 'ResultCode'
   ];
 
   @ViewChild('manualSort', {static: false}) manualSort: MatSort;
@@ -39,10 +41,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   pageIndex: number = 0;
 
   paginator: MatPaginator;
-  // completedPaginator: MatPaginator;
-  // manualPaginator: MatPaginator;
-  // idlePaginator: MatPaginator;
-  // corruptedPaginator: MatPaginator;
 
   message = null;
 
@@ -343,6 +341,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     this.paginator.pageIndex = this.pageIndex;
     switch (this.wfm.viewerSelectTab) {
       case 'Completed': {
+        this.wfm.COMPLETED_PROCESS_DATA.forEach(process => {
+          process.Type = process.Type? process.Type : ProcessTypes.other;
+        });
         this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
         this.paginator.pageIndex = this.pageIndex;
         this.completedDataSource.paginator = this.paginator;
@@ -350,6 +351,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Manual': {
+        this.wfm.MANUAL_PROCESS_DATA.forEach(process => {
+          process.Type = process.Type? process.Type : ProcessTypes.other;
+        });
         this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
         this.paginator.pageIndex = this.pageIndex;
         this.manualDataSource.paginator = this.paginator;
@@ -357,6 +361,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Idle': {
+        this.wfm.IDLE_PROCESS_DATA.forEach(process => {
+          process.Type = process.Type? process.Type : ProcessTypes.other;
+        });
         this.idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
         this.paginator.pageIndex = this.pageIndex;
         this.idleDataSource.paginator = this.paginator;
