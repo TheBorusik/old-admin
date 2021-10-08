@@ -278,10 +278,10 @@ export class SupportComponent implements OnInit, AfterViewInit {
     });
   }
 
-  deleteMessage(ticket: Ticket, MessageId: number): void {
-    this.adminArea.deleteTicketMessage(MessageId).then(() => {
-      ticket.Messages.forEach((message, i) => {
-        if (message.Id === MessageId) {
+  deleteMessage(ticket: Ticket, message: TicketMessage): void {
+    this.adminArea.deleteTicketMessage(message.Id).then(() => {
+      ticket.Messages.forEach((item, i) => {
+        if (item.Id === message.Id) {
           ticket.Messages.splice(i, 1);
         }
       });
