@@ -5,6 +5,7 @@ import {FilterInfo, ProcessFilter, ProcessTypes, ViewProcess, WfmService} from '
 import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
+import {SelectionModel} from '@angular/cdk/collections';
 
 @Component({
   selector: 'app-viewer',
@@ -17,7 +18,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
   completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
   displayedColumns: string[] = [
-    'ProcessId', 'Name',
+    'select', 'Name',
     'Version', 'Type', 'Priority',
     'StatusTimeStamp', 'Status'
   ];
@@ -26,11 +27,17 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     'TimeStamp'
   ];
   completedColumns: string[] = [
-    'ProcessId', 'Name',
+    'select', 'Name',
     'Version', 'Type',
     'RegisterTimestamp', 'EndTimestamp',
     'Elapsed', 'ResultCode'
   ];
+  selection = new SelectionModel<ViewProcess>(true, []);
+  SelectedProcesses: {
+    NewStatus: string;
+    ProcessId: number;
+    CurrentStatus: string;
+  }[] = [];
 
   @ViewChild('manualSort', {static: false}) manualSort: MatSort;
   @ViewChild('idleSort', {static: false}) idleSort: MatSort;
@@ -230,6 +237,8 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     }).catch(() => {
       this.message = null;
     });
+    this.selection.clear();
+    this.SelectedProcesses = [];
   }
 
   showProcessDetail(type: string, id: number, timeStamp?: string,) {
@@ -342,7 +351,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     switch (this.wfm.viewerSelectTab) {
       case 'Completed': {
         this.wfm.COMPLETED_PROCESS_DATA.forEach(process => {
-          process.Type = process.Type? process.Type : ProcessTypes.other;
+          process.Type = process.Type ? process.Type : ProcessTypes.other;
         });
         this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
         this.paginator.pageIndex = this.pageIndex;
@@ -352,7 +361,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       }
       case 'Manual': {
         this.wfm.MANUAL_PROCESS_DATA.forEach(process => {
-          process.Type = process.Type? process.Type : ProcessTypes.other;
+          process.Type = process.Type ? process.Type : ProcessTypes.other;
         });
         this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
         this.paginator.pageIndex = this.pageIndex;
@@ -362,7 +371,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       }
       case 'Idle': {
         this.wfm.IDLE_PROCESS_DATA.forEach(process => {
-          process.Type = process.Type? process.Type : ProcessTypes.other;
+          process.Type = process.Type ? process.Type : ProcessTypes.other;
         });
         this.idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
         this.paginator.pageIndex = this.pageIndex;
@@ -399,5 +408,65 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       this.getProcesses(this.wfm.viewerSelectTab, false, count);
     }
   }
+
+  MoveToManual() {
+    this.wfm.ChangeProcessesStatus(this.SelectedProcesses).then(() => {
+      this.getProcesses('Completed', false, 101);
+      this.getProcesses('Manual', false, 101);
+      this.getProcesses('Idle', false, 101);
+      this.getProcesses('Corrupted', false, 101);
+    });
+  }
+
+  MoveToComplete() {
+    const processIds = [];
+    this.SelectedProcesses.forEach(item => {
+      processIds.push(item.ProcessId);
+    });
+    this.wfm.ProcessesMoveToCompleted(processIds).then(() => {
+      this.getProcesses('Completed', false, 101);
+      this.getProcesses('Manual', false, 101);
+      this.getProcesses('Idle', false, 101);
+      this.getProcesses('Corrupted', false, 101);
+    });
+  }
+
+  MoveFromComplete() {
+    const processIds = [];
+    this.SelectedProcesses.forEach(item => {
+      processIds.push(item.ProcessId);
+    });
+    this.wfm.ProcessesMoveFromCompleted(processIds).then(() => {
+      this.getProcesses('Completed', false, 101);
+      this.getProcesses('Manual', false, 101);
+      this.getProcesses('Idle', false, 101);
+      this.getProcesses('Corrupted', false, 101);
+    });
+  }
+
+  isAllSelected = (dataSource) => {
+    const numSelected = this.selection.selected.length;
+    const numRows = dataSource.filteredData.length;
+    return numSelected === numRows;
+  };
+
+  masterToggle = (dataSource) => {
+    if (this.isAllSelected(dataSource)) {
+      this.selection.clear();
+      return;
+    }
+    this.selection.select(...dataSource.filteredData);
+  };
+
+  selectProcess = () => {
+    this.SelectedProcesses = [];
+    this.selection.selected.forEach(item => {
+      this.SelectedProcesses.push({
+        NewStatus: 'ManualControl',
+        ProcessId: item.ProcessId,
+        CurrentStatus: item.Status
+      });
+    });
+  };
 
 }

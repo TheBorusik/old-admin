@@ -1228,5 +1228,45 @@ export class WfmService {
     return pad(d) + '.' + pad(h) + ':' + pad(m) + ':' + pad(s);
   }
 
+  // Отправить на ручное управление - только для IDLE
+  ChangeProcessesStatus(Processes: {
+    NewStatus: string;
+    ProcessId: number;
+    CurrentStatus: string;
+  }[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMChangeProcessesStatus, {Processes}
+      ).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Вернуть в последнее рабочее состояние
+  ProcessesMoveFromCompleted(ProcessIds: number[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessesMoveFromCompleted, {ProcessIds}
+      ).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Отправить в завершенные
+  ProcessesMoveToCompleted(ProcessIds: number[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessesMoveToCompleted, {ProcessIds}
+      ).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // endregion
 }

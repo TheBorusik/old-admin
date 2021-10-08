@@ -173,6 +173,14 @@ export class RolesComponent implements OnInit, AfterViewInit {
             }
           });
         }
+      });0
+      resolve.sort((a, b) => {
+        if (a.PermissionId > b.PermissionId) {
+          return -1;
+        }
+        if (a.PermissionId < b.PermissionId) {
+          return 1;
+        }
       });
       const dialog = this.app.dialogue('Permissions', 'create_new_folder', 'Add Permission To Role', 'Id ' + Role.RoleId, null, {
         edit: false,

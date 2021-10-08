@@ -38,16 +38,34 @@
             <mat-icon>clear</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <button (click)="MoveFromComplete()" [disabled]="SelectedProcesses.length <= 0"
+                  mat-button
+                  matTooltip="Move To Last State"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>play_arrow</mat-icon>
+            <mat-icon>published_with_changes</mat-icon>
+          </button>
           <span class="delimiter"></span>
         </div>
         <table #completedSort="matSort" [dataSource]="completedDataSource" class="table-viewer-process" mat-table
                matSort>
-          <!-- ProcessId Column -->
-          <ng-container matColumnDef="ProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ProcessId']}} </td>
+          <!-- select Column -->
+          <ng-container matColumnDef="select">
+            <th *matHeaderCellDef mat-header-cell>
+              <mat-checkbox (change)="$event ? masterToggle(completedDataSource): null; selectProcess()"
+                            [checked]="selection.hasValue() && isAllSelected(completedDataSource)"
+                            [indeterminate]="selection.hasValue() && !isAllSelected(completedDataSource)"
+                            style="padding-left: 12px">
+                <span style="padding-left: 12px">Process Id</span>
+              </mat-checkbox>
+            </th>
+            <td *matCellDef="let element" mat-cell>
+              <mat-checkbox (change)="$event ? selection.toggle(element) : null; selectProcess()"
+                            (click)="$event.stopPropagation()"
+                            [checked]="selection.isSelected(element)" style="padding-left: 12px">
+                <span style="padding-left: 12px; user-select: text">{{element['ProcessId']}}</span>
+              </mat-checkbox>
+            </td>
           </ng-container>
           <!-- Name Column -->
           <ng-container matColumnDef="Name">
@@ -149,15 +167,33 @@
             <mat-icon>clear</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <button (click)="MoveToComplete()" [disabled]="SelectedProcesses.length <= 0"
+                  mat-button
+                  matTooltip="Move To Complete"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>play_arrow</mat-icon>
+            <mat-icon>check_circle</mat-icon>
+          </button>
           <span class="delimiter"></span>
         </div>
         <table #manualSort="matSort" [dataSource]="manualDataSource" class="table-viewer-process" mat-table matSort>
-          <!-- ProcessId Column -->
-          <ng-container matColumnDef="ProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ProcessId']}} </td>
+          <!-- select Column -->
+          <ng-container matColumnDef="select">
+            <th *matHeaderCellDef mat-header-cell>
+              <mat-checkbox (change)="$event ? masterToggle(manualDataSource): null; selectProcess()"
+                            [checked]="selection.hasValue() && isAllSelected(manualDataSource)"
+                            [indeterminate]="selection.hasValue() && !isAllSelected(manualDataSource)"
+                            style="padding-left: 12px">
+                <span style="padding-left: 12px">Process Id</span>
+              </mat-checkbox>
+            </th>
+            <td *matCellDef="let element" mat-cell>
+              <mat-checkbox (change)="$event ? selection.toggle(element) : null; selectProcess()"
+                            (click)="$event.stopPropagation()"
+                            [checked]="selection.isSelected(element)" style="padding-left: 12px">
+                <span style="padding-left: 12px; user-select: text">{{element['ProcessId']}}</span>
+              </mat-checkbox>
+            </td>
           </ng-container>
           <!-- Name Column -->
           <ng-container matColumnDef="Name">
@@ -242,15 +278,40 @@
             <mat-icon>clear</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <button (click)="MoveToManual()" [disabled]="SelectedProcesses.length <= 0"
+                  mat-button
+                  matTooltip="Move To Manual Control"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>play_arrow</mat-icon>
+            <mat-icon>back_hand</mat-icon>
+          </button>
+          <button (click)="MoveToComplete()" [disabled]="SelectedProcesses.length <= 0"
+                  mat-button
+                  matTooltip="Move To Complete"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>play_arrow</mat-icon>
+            <mat-icon>check_circle</mat-icon>
+          </button>
           <span class="delimiter"></span>
         </div>
         <table #idleSort="matSort" [dataSource]="idleDataSource" class="table-viewer-process" mat-table matSort>
-          <!-- ProcessId Column -->
-          <ng-container matColumnDef="ProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ProcessId']}} </td>
+          <!-- select Column -->
+          <ng-container matColumnDef="select">
+            <th *matHeaderCellDef mat-header-cell>
+              <mat-checkbox (change)="$event ? masterToggle(idleDataSource): null; selectProcess()"
+                            [checked]="selection.hasValue() && isAllSelected(idleDataSource)"
+                            [indeterminate]="selection.hasValue() && !isAllSelected(idleDataSource)"
+                            style="padding-left: 12px">
+                <span style="padding-left: 12px">Process Id</span>
+              </mat-checkbox>
+            </th>
+            <td *matCellDef="let element" mat-cell>
+              <mat-checkbox (change)="$event ? selection.toggle(element) : null; selectProcess()"
+                            (click)="$event.stopPropagation()"
+                            [checked]="selection.isSelected(element)" style="padding-left: 12px">
+                <span style="padding-left: 12px; user-select: text">{{element['ProcessId']}}</span>
+              </mat-checkbox>
+            </td>
           </ng-container>
           <!-- Name Column -->
           <ng-container matColumnDef="Name">

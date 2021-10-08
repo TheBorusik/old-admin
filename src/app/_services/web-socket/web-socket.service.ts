@@ -101,6 +101,9 @@ export enum Command {
   WFMCreateRelease = 'WFM.CreateRelease',
   WFMGetReleases = 'WFM.GetReleases',
   WFMExportProcesses = 'WFM.ExportProcesses',
+  WFMChangeProcessesStatus = 'WFM.Process.ChangeStatus',
+  WFMProcessesMoveFromCompleted = 'WFM.Process.MoveFromCompleted',
+  WFMProcessesMoveToCompleted = 'WFM.Process.MoveToCompleted',
   // endregion
 
   // region Observer

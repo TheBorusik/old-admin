@@ -2510,21 +2510,24 @@
 </form>
 
 <div *ngIf="type === 'Permissions'" class="form" style="height: calc(100% - 40px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
-    <mat-icon class="icon">{{icon}}</mat-icon>
-    {{title}}
-  </h2>
-  <mat-form-field appearance="fill" class="field" color="accent"
-                  style="width: 100%; position: sticky; top: 35px; z-index: 1; background: inherit">
-    <mat-label>Search</mat-label>
-    <mat-icon matPrefix>search</mat-icon>
-    <input (keyup)="applyFilter($event, 'permission')"
-           [disabled]="permissionDataSource.data.length <= 0"
-           autocapitalize="off"
-           autocomplete="search"
-           id="searchPermission"
-           matInput>
-  </mat-form-field>
+  <div class="form-header">
+    <h2 class="form-title" style="width: 100%;">
+      <mat-icon class="icon">{{icon}}</mat-icon>
+      {{title}}
+    </h2>
+    <mat-form-field appearance="fill" class="field" color="accent"
+                    style="width: 100%;">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event, 'permission')"
+             [disabled]="permissionDataSource.data.length <= 0"
+             autocapitalize="off"
+             autocomplete="search"
+             id="searchPermission"
+             matInput>
+    </mat-form-field>
+  </div>
+
   <table [dataSource]="permissionDataSource" class="dialog-table" mat-table style="width: 100%">
     <!-- Checkbox Column -->
     <ng-container matColumnDef="Select">
