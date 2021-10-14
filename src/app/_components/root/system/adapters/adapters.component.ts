@@ -200,9 +200,6 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
 
   getAdapterConfiguration(Type: AdapterType) {
     this.observer.getAdapterConfiguration(Type.AdapterType).then(result => {
-      result.forEach(item => {
-        item.Exported = item.Exported ? item.Exported : true;
-      });
       Type.Configurations = result;
     });
   }
