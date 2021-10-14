@@ -42,6 +42,7 @@ export interface AdapterConfiguration {
   };
   Name: string;
   Description: string;
+  Exported: boolean;
   Enabled: boolean;
   ConfigSections?: Section[];
   SelectedSection?: Section;
