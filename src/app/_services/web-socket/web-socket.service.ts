@@ -1031,10 +1031,9 @@ export class WebSocketService {
         this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
       }
     } else {
-      this.app.log('warn', 'REQUEST DON\'T SEND', data);
       const webSocketError = {
         CorrelationId: null,
-        Payload: {Code: 'REQUEST DON\'T SEND'},
+        Payload: {Code: 'Request don\'t send, please try again'},
         Type: 'Error',
         SessionInfo: null,
         TimeStamp: null,
