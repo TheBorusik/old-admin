@@ -167,17 +167,20 @@
         </div>
         <mat-accordion>
           <mat-expansion-panel (opened)="getAdapterConfiguration(AdapterType)"
-                               *ngFor="let AdapterType of typesDataSource.filteredData">
-            <mat-expansion-panel-header>
+                               *ngFor="let AdapterType of typesDataSource.filteredData" >
+            <mat-expansion-panel-header style="padding-left: 0">
               <mat-panel-title style="width: 100%; user-select: text; display: flex; align-items: center;">
-                {{AdapterType.AdapterType}}
+                <button (click)="$event.stopPropagation(); AdapterType.Exported = !AdapterType.Exported; updateAdapterType(AdapterType)"
+                        [color]="AdapterType.Exported ? null : 'primary'"
+                        mat-button
+                        [matTooltip]="AdapterType.Exported ? 'Exportable' : 'Not exportable'"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        matTooltipPosition="before">
+                  <mat-icon >{{AdapterType.Exported ? 'open_in_new' : 'open_in_new_off'}}</mat-icon>
+                  {{AdapterType.AdapterType}}
+                </button>
               </mat-panel-title>
               <mat-panel-description style="display: flex; align-items: center;">
-                <mat-checkbox (click)="$event.stopPropagation()"
-                              (ngModelChange)="updateAdapterType(AdapterType)"
-                              [(ngModel)]="AdapterType.Exported"
-                              style="margin-left: 15px;">Exported
-                </mat-checkbox>
                 <span style="width: 120px; margin-left: 10px">Max Instances:</span>
                 <mat-form-field style="width: 40px; margin-right: 15px">
                   <mat-label></mat-label>
