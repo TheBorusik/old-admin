@@ -172,13 +172,13 @@
               <mat-panel-title style="width: 100%; user-select: text; display: flex; align-items: center;">
                 <button (click)="$event.stopPropagation(); AdapterType.Exported = !AdapterType.Exported; updateAdapterType(AdapterType)"
                         [color]="AdapterType.Exported ? null : 'primary'"
-                        mat-button
+                        mat-icon-button
                         [matTooltip]="AdapterType.Exported ? 'Exportable' : 'Not exportable'"
                         matTooltipClass="full-content-tooltip primary-tooltip"
                         matTooltipPosition="before">
                   <mat-icon >{{AdapterType.Exported ? 'open_in_new' : 'open_in_new_off'}}</mat-icon>
-                  {{AdapterType.AdapterType}}
                 </button>
+                <span [class.primary-color]="!AdapterType.Exported">{{AdapterType.AdapterType}}</span>
               </mat-panel-title>
               <mat-panel-description style="display: flex; align-items: center;">
                 <span style="width: 120px; margin-left: 10px">Max Instances:</span>
