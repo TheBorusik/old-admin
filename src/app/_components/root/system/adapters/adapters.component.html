@@ -167,16 +167,17 @@
         </div>
         <mat-accordion>
           <mat-expansion-panel (opened)="getAdapterConfiguration(AdapterType)"
-                               *ngFor="let AdapterType of typesDataSource.filteredData" >
+                               *ngFor="let AdapterType of typesDataSource.filteredData">
             <mat-expansion-panel-header style="padding-left: 0">
               <mat-panel-title style="width: 100%; user-select: text; display: flex; align-items: center;">
-                <button (click)="$event.stopPropagation(); AdapterType.Exported = !AdapterType.Exported; updateAdapterType(AdapterType)"
-                        [color]="AdapterType.Exported ? null : 'primary'"
-                        mat-icon-button
-                        [matTooltip]="AdapterType.Exported ? 'Exportable' : 'Not exportable'"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        matTooltipPosition="before">
-                  <mat-icon >{{AdapterType.Exported ? 'open_in_new' : 'open_in_new_off'}}</mat-icon>
+                <button
+                  (click)="$event.stopPropagation(); AdapterType.Exported = !AdapterType.Exported; updateAdapterType(AdapterType)"
+                  [color]="AdapterType.Exported ? null : 'primary'"
+                  mat-icon-button
+                  [matTooltip]="AdapterType.Exported ? 'Exportable' : 'Not exportable'"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="before">
+                  <mat-icon>{{AdapterType.Exported ? 'open_in_new' : 'open_in_new_off'}}</mat-icon>
                 </button>
                 <span [class.primary-color]="!AdapterType.Exported">{{AdapterType.AdapterType}}</span>
               </mat-panel-title>
@@ -402,7 +403,6 @@
                           matTooltipPosition="after">
                         </mat-icon>
                       </button>
-
                       <button
                         (click)="config.SelectedSection.Locked = !config.SelectedSection.Locked; saveSection(config.SelectedSection);"
                         mat-icon-button
@@ -410,7 +410,6 @@
                         matTooltipClass="full-content-tooltip primary-tooltip">
                         <mat-icon>{{config.SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>
                       </button>
-
                       <span class="delimiter"></span>
                       <button (click)="restoreSection(config.SelectedSection)" *ngIf="!AutoUpdateSection"
                               color="warn"
@@ -621,15 +620,13 @@
                     matTooltipPosition="after">
                   </mat-icon>
                 </button>
-
-                <!--                <button-->
-                <!--                  (click)="SelectedSection.Locked = !SelectedSection.Locked; saveSection(SelectedSection);"-->
-                <!--                  mat-icon-button-->
-                <!--                  matTooltip="{{SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"-->
-                <!--                  matTooltipClass="full-content-tooltip primary-tooltip">-->
-                <!--                  <mat-icon>{{SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>-->
-                <!--                </button>-->
-
+                <button
+                  (click)="SelectedSection.Locked = !SelectedSection.Locked; saveSection(SelectedSection);"
+                  mat-icon-button
+                  matTooltip="{{SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>{{SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>
+                </button>
                 <span class="delimiter"></span>
                 <button (click)="restoreSection(SelectedSection)" *ngIf="!AutoUpdateSection"
                         color="warn"
