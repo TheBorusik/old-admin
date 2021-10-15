@@ -160,18 +160,8 @@
                   mat-button
                   matTooltip="Export Configurations"
                   matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>archive</mat-icon>
+            <mat-icon>new_releases</mat-icon>
           </button>
-          <div class="upload-file">
-            <button (click)="uploadFile()" [disabled]="message === 'Getting Adapter Types...'"
-                    mat-button
-                    matTooltip="Import Configurations"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>unarchive</mat-icon>
-            </button>
-            <input (change)="importConfigurations($event)"
-                   accept=".cpf" hidden="hidden" id="upload-file" type="file"/>
-          </div>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
         </div>
@@ -183,14 +173,19 @@
                 {{AdapterType.AdapterType}}
               </mat-panel-title>
               <mat-panel-description style="display: flex; align-items: center;">
-                <span style="width: 120px;">Max Instances:</span>
+                <mat-checkbox (click)="$event.stopPropagation()"
+                              (ngModelChange)="updateAdapterType(AdapterType)"
+                              [(ngModel)]="AdapterType.Exported"
+                              style="margin-left: 15px;">Exported
+                </mat-checkbox>
+                <span style="width: 120px; margin-left: 10px">Max Instances:</span>
                 <mat-form-field style="width: 40px; margin-right: 15px">
                   <mat-label></mat-label>
                   <mat-select (click)="$event.stopPropagation()"
                               (keydown)="$event.stopPropagation()"
                               (keypress)="$event.stopPropagation()"
                               (keyup)="$event.stopPropagation()"
-                              (ngModelChange)="updateAdapterType(AdapterType, $event)"
+                              (ngModelChange)="updateAdapterType(AdapterType)"
                               [(ngModel)]="AdapterType.MaxInstances">
                     <mat-option [value]="-1">-1</mat-option>
                     <mat-option [value]="0">0</mat-option>
@@ -255,10 +250,6 @@
                     matTooltipPosition="after">
                     <mat-icon>{{config.CompleteData ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
-                  <mat-checkbox (ngModelChange)="updateAdapterConfiguration(config)"
-                                [(ngModel)]="config.Exported"
-                                style="margin-left: 15px;">Exported
-                  </mat-checkbox>
                   <mat-checkbox (change)="setCondition(config)" [checked]="!!config.Condition"
                                 style="margin-left: 15px; margin-right: 15px;">Condition
                   </mat-checkbox>
