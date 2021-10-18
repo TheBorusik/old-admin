@@ -47,6 +47,11 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
         } else {
           item.Settings = JSON.stringify(item.Settings, null, 2);
         }
+        if (!item.PublicSettings) {
+          item.PublicSettings = JSON.stringify({}, null, 2);
+        } else {
+          item.PublicSettings = JSON.stringify(item.PublicSettings, null, 2);
+        }
         item.Created = new Date(item.Created).toLocaleString('RU');
         item.Updated = new Date(item.Updated).toLocaleString('RU');
       });
@@ -87,9 +92,11 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
                   Currency: dialog.componentInstance.Terminal.get('Currency').value,
                   MercId: MercId ? MercId : null,
                   Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
+                  PublicSettings: JSON.parse(dialog.componentInstance.PublicSettings ? dialog.componentInstance.PublicSettings : '{}'),
                 } as Terminal;
                 this.admin.createTerminal(NewTerminal).then(resolve => {
                   resolve.Settings = JSON.stringify(resolve.Settings ? resolve.Settings : '{}', null, 2);
+                  resolve.PublicSettings = JSON.stringify(resolve.PublicSettings ? resolve.PublicSettings : '{}', null, 2);
                   resolve.Created = new Date(resolve.Created).toLocaleString('RU');
                   resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
                   this.admin.GATEWAY_TERMINALS_DATA.push(resolve);
@@ -137,23 +144,28 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
                   dialog.componentInstance.Terminal.get('Currency').disable();
                   dialog.componentInstance.Terminal.get('MercId').setValue(terminal.MercId);
                   dialog.componentInstance.Terminal.get('MercId').disable();
-                  dialog.componentInstance.Setting = terminal.Settings;
+                  dialog.componentInstance.PublicSettings = terminal.PublicSettings;
                 });
                 dialog.afterClosed().subscribe(() => {
                   if (dialog.componentInstance.Submit) {
-                    const updateTerminal = {
+                    const UpdateTerminal = {
                       Id: terminal.Id,
                       Name: dialog.componentInstance.Terminal.get('Name').value,
                       Gate: dialog.componentInstance.Terminal.get('Gate').value,
                       Currency: dialog.componentInstance.Terminal.get('Currency').value,
                       MercId: dialog.componentInstance.Terminal.get('MercId').value,
-                      Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : terminal.Settings ? terminal.Settings : '{}'),
+                      PublicSettings: JSON.parse(dialog.componentInstance.PublicSettings ? dialog.componentInstance.PublicSettings : terminal.PublicSettings ? terminal.PublicSettings : '{}'),
                     } as Terminal;
-                    this.admin.updateTerminal(updateTerminal)
+                    if (dialog.componentInstance.additional['TerminalSettings']) {
+                      UpdateTerminal.Settings = JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : terminal.Settings ? terminal.Settings : '{}');
+                    }
+                    this.admin.updateTerminal(UpdateTerminal)
                       .then(resolve => {
+                        console.log(JSON.stringify(UpdateTerminal, null, 2));
+                        console.log(JSON.stringify(resolve, null, 2));
                         this.admin.GATEWAY_TERMINALS_DATA.forEach(item => {
                           if (terminal.Id === item.Id) {
-                            resolve.Settings = JSON.stringify(resolve.Settings, null, 2);
+                            resolve.PublicSettings = JSON.stringify(resolve.PublicSettings ? resolve.PublicSettings : {}, null, 2);
                             resolve.Created = new Date(resolve.Created).toLocaleString('RU');
                             resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
                             Object.assign(item, resolve);
@@ -162,7 +174,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
                         this.message = null;
                       })
                       .catch(() => {
-                        this.updateTerminal(updateTerminal);
+                        this.updateTerminal(UpdateTerminal);
                       });
                   }
                 });

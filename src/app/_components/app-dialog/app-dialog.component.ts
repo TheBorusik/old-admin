@@ -156,6 +156,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   codeReader = '{}';
   codeEditor = '{}';
   Setting = '{}';
+  PublicSettings = '{}';
   AdditionalData = '{}';
 
   ChargebackFile;

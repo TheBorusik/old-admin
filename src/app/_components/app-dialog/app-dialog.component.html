@@ -788,11 +788,21 @@
     </mat-form-field>
   </div>
   <div class="field-container">
-    <mat-checkbox (change)="additional['TerminalSettings'] = $event.checked" class="checkbox">Set Settings
+    <mat-checkbox *ngIf="app.Permissions.includes(656)" (change)="additional['TerminalSettings'] = $event.checked" class="checkbox">Set Private Settings
     </mat-checkbox>
   </div>
+  <span class="code-title">
+        Public Settings:
+      </span>
+  <div class="code-mirror" style="height: 150px">
+    <ngx-monaco-editor [(ngModel)]="PublicSettings"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+
   <span *ngIf="additional['TerminalSettings']" class="code-title">
-        Settings:
+        Private Settings:
       </span>
   <div *ngIf="additional['TerminalSettings']" class="code-mirror" style="height: 150px">
     <ngx-monaco-editor [(ngModel)]="Setting"

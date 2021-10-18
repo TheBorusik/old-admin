@@ -105,6 +105,7 @@ export interface Terminal {
   Gate: string;
   Currency: string;
   Settings: string;
+  PublicSettings: string;
   Account: string;
   RollingReserveAccount: string;
   DaysReserve: number;
