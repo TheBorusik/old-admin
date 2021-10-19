@@ -104,7 +104,7 @@ export interface Terminal {
   Updated: string;
   Gate: string;
   Currency: string;
-  Settings: string;
+  PrivateSettings: string;
   PublicSettings: string;
   Account: string;
   RollingReserveAccount: string;

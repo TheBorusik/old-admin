@@ -42,10 +42,10 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Terminals...';
     this.admin.getTerminals().then(resolve => {
       resolve.forEach(item => {
-        if (!item.Settings) {
-          item.Settings = JSON.stringify({}, null, 2);
+        if (!item.PrivateSettings) {
+          item.PrivateSettings = JSON.stringify({}, null, 2);
         } else {
-          item.Settings = JSON.stringify(item.Settings, null, 2);
+          item.PrivateSettings = JSON.stringify(item.PrivateSettings, null, 2);
         }
         if (!item.PublicSettings) {
           item.PublicSettings = JSON.stringify({}, null, 2);
@@ -91,11 +91,11 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
                   Gate: dialog.componentInstance.Terminal.get('Gate').value,
                   Currency: dialog.componentInstance.Terminal.get('Currency').value,
                   MercId: MercId ? MercId : null,
-                  Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
+                  PrivateSettings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
                   PublicSettings: JSON.parse(dialog.componentInstance.PublicSettings ? dialog.componentInstance.PublicSettings : '{}'),
                 } as Terminal;
                 this.admin.createTerminal(NewTerminal).then(resolve => {
-                  resolve.Settings = JSON.stringify(resolve.Settings ? resolve.Settings : '{}', null, 2);
+                  resolve.PrivateSettings = JSON.stringify(resolve.PrivateSettings ? resolve.PrivateSettings : '{}', null, 2);
                   resolve.PublicSettings = JSON.stringify(resolve.PublicSettings ? resolve.PublicSettings : '{}', null, 2);
                   resolve.Created = new Date(resolve.Created).toLocaleString('RU');
                   resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
@@ -157,7 +157,7 @@ export class TerminalsComponent implements OnInit, AfterViewInit {
                       PublicSettings: JSON.parse(dialog.componentInstance.PublicSettings ? dialog.componentInstance.PublicSettings : terminal.PublicSettings ? terminal.PublicSettings : '{}'),
                     } as Terminal;
                     if (dialog.componentInstance.additional['TerminalSettings']) {
-                      UpdateTerminal.Settings = JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : terminal.Settings ? terminal.Settings : '{}');
+                      UpdateTerminal.PrivateSettings = JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : terminal.PrivateSettings ? terminal.PrivateSettings : '{}');
                     }
                     this.admin.updateTerminal(UpdateTerminal)
                       .then(resolve => {
