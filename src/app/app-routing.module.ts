@@ -44,6 +44,7 @@ import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
 import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
 import {ReportsComponent} from './_components/root/finance/reports/reports.component';
+import {ProvidersComponent} from './_components/root/references/providers/providers.component';
 // endregion
 
 const routes: Routes = [
@@ -171,6 +172,9 @@ const routes: Routes = [
           },
           {
             path: 'channel-type', component: ChannelTypesComponent,
+          },
+          {
+            path: 'providers', component: ProvidersComponent,
           },
           {
             path: 'gate-type', component: GateTypesComponent,
