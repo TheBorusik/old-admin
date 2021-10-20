@@ -25,7 +25,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatMenuTrigger} from '@angular/material/menu';
 import {SubscriptionLike} from 'rxjs';
 import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
-import {ReferencesService} from '../../../../_services/references/references.service';
+import {Currency, ReferencesService} from '../../../../_services/references/references.service';
 import {CloneSettingsFeesDialogComponent} from './clone-settings-fees-dialog/clone-settings-fees-dialog.component';
 
 @Component({
@@ -77,6 +77,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   files: any;
 
+  Currencies: Currency[];
+
   TransactionsDate: FormGroup = this.formBuilder.group({
     start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
     end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
@@ -90,6 +92,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     TransactionId: [null],
     OrderId: [null],
     Amount: [null],
+    Currency: [null],
     OperationType: [null],
     State: [null]
   });
@@ -141,6 +144,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getMerchants();
+        this.references.getCurrencies().then(result => {
+          this.Currencies = result;
+        });
         this.eventsListener();
         clearInterval(interval);
       }
@@ -1601,6 +1607,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.TransactionsFilter.get('TransactionId').value ? Filter['TransactionId'] = this.TransactionsFilter.get('TransactionId').value : null;
     this.TransactionsFilter.get('OrderId').value ? Filter['OrderId'] = this.TransactionsFilter.get('OrderId').value : null;
     this.TransactionsFilter.get('Amount').value ? Filter['Amount'] = this.TransactionsFilter.get('Amount').value : null;
+    this.TransactionsFilter.get('Currency').value ? Filter['Currency'] = this.TransactionsFilter.get('Currency').value : null;
     this.TransactionsFilter.get('OperationType').value ? Filter['OperationType'] = this.TransactionsFilter.get('OperationType').value : null;
     this.TransactionsFilter.get('State').value ? Filter['State'] = this.TransactionsFilter.get('State').value : null;
 

@@ -1798,4 +1798,29 @@ export class AdminAreaService {
   };
 
   // endregion
+
+  // region AutoTester
+
+  // методы вывода:
+  //
+  // Front.TesterSections.GetAll - список всех секций
+  // Front.TesterSettings.GetAll - список всех настроек
+  // Front.TesterMethods.Common - список общих методов
+  // Front.TesterMethods.BySection - список методов по секции
+  // Front.TesterChecks.BySection - список проверок  по секции
+  // Front.TesterCheckConfigures.ByCheck - конфигурация проверки 
+  // методы редактирования
+  //
+  // Front.TesterSections.Upsert- добавить/обновить информацию по секции
+  // Front.TesterSettings.Upsert - добавить/обновить информацию по настройки
+  // Front.TesterMethods.Upsert -добавить/обновить информацию по  методу
+  // Front.TesterChecks.Upsert - добавить/обновить информацию по  проверке
+  // Front.TesterCheckConfigures.Upsert - добавить/обновить информацию по  конфигурации проверки
+  //  
+  //
+  // Необходимо организовать раздел для отображения результата тестирования
+  //
+  // Front.TesterResults.Query - список по свободным реквизитам
+
+  // endregion
 }
