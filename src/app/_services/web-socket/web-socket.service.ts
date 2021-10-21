@@ -1047,6 +1047,7 @@ export class WebSocketService {
         TimeStamp: null,
       } as any;
       this.messages.next(webSocketError);
+      this.stop();
     }
   }
 
