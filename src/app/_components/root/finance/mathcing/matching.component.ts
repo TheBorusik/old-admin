@@ -87,7 +87,7 @@ export class MatchingComponent implements AfterViewInit {
     MercId: ['', Validators.required]
   });
   SummaryTransactionFilter: FormGroup = this.formBuilder.group({
-    RegistryDate: ['', Validators.required],
+    RegistryDate: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1)), Validators.required],
     Gate: [],
     Currency: []
   });
@@ -254,6 +254,12 @@ export class MatchingComponent implements AfterViewInit {
       case 'MerchantTransaction': {
         if (!this.MerchantTransactionFilter.invalid) {
           this.getMerchantsTransaction();
+        }
+        break;
+      }
+      case 'SummaryTransaction': {
+        if (!this.SummaryTransactionFilter.invalid) {
+          this.getSummaryTransaction();
         }
         break;
       }
