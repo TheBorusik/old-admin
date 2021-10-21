@@ -74,14 +74,14 @@ export class MatchingComponent implements AfterViewInit {
   GateTransactionFilter: FormGroup = this.formBuilder.group({
     Gate: ['', Validators.required],
     Trim: ['All', Validators.required],
-    RegistryDate: ['', Validators.required],
-    DeepDays: ['', Validators.required]
+    RegistryDate: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1)), Validators.required],
+    DeepDays: [0, Validators.required]
   });
   MerchantTransactionFilter: FormGroup = this.formBuilder.group({
     MercId: ['', Validators.required],
     Trim: ['All', Validators.required],
-    RegistryDate: ['', Validators.required],
-    DeepDays: ['', Validators.required]
+    RegistryDate: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1)), Validators.required],
+    DeepDays: [0, Validators.required]
   });
   MerchantFilter: FormGroup = this.formBuilder.group({
     MercId: ['', Validators.required]
