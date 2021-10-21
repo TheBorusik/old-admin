@@ -65,7 +65,7 @@ export class TransactionsComponent implements OnInit {
         });
         this.references.getCurrencies().then(result => {
           this.Currencies = result;
-        })
+        });
         clearInterval(interval);
       }
     }, 100);

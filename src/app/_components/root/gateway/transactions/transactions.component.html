@@ -160,7 +160,8 @@
       </mat-error>
     </mat-form-field>
     <button (click)="getTransactions()"
-            [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid || TransactionsFilter.get('Amount').value && !TransactionsFilter.get('Currency').value" color="accent" mat-flat-button
+            [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid || TransactionsFilter.get('Amount').value && !TransactionsFilter.get('Currency').value"
+            color="accent" mat-flat-button
             style="margin: 0 5px; flex: 1; min-width: 95px;">
       <mat-icon style="padding-right: 5px">get_app</mat-icon>
       Get

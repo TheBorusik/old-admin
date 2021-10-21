@@ -94,7 +94,7 @@ import {CloneSettingsFeesDialogComponent} from './_components/root/gateway/merch
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
 import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
 import {ReportsComponent} from './_components/root/finance/reports/reports.component';
-import { ProvidersComponent } from './_components/root/references/providers/providers.component';
+import {ProvidersComponent} from './_components/root/references/providers/providers.component';
 
 @NgModule({
   declarations: [

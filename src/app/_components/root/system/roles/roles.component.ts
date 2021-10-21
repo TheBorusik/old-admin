@@ -173,7 +173,8 @@ export class RolesComponent implements OnInit, AfterViewInit {
             }
           });
         }
-      });0
+      });
+      0;
       resolve.sort((a, b) => {
         if (a.PermissionId > b.PermissionId) {
           return -1;

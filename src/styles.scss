@@ -279,6 +279,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         z-index: 5;
         background: $background;
       }
+
       .form-title {
         @include FlexBox(row, flex-start, center, nowrap);
         font-size: 26px;

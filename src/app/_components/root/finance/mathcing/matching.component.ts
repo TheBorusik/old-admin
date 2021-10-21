@@ -454,13 +454,13 @@ export class MatchingComponent implements AfterViewInit {
             OurAmount += our.Amount;
             OurFeeAmount += our.FeeAmount;
             our.Amount = this.app.AmountFormatter(item.Currency).format(our.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-            our.FeeAmount =  this.app.AmountFormatter(item.Currency).format(our.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            our.FeeAmount = this.app.AmountFormatter(item.Currency).format(our.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           item.Provider.forEach(provider => {
             ProviderAmount += provider.Amount;
             ProviderFeeAmount += provider.FeeAmount;
             provider.Amount = this.app.AmountFormatter(item.Currency).format(provider.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-            provider.FeeAmount =  this.app.AmountFormatter(item.Currency).format(provider.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            provider.FeeAmount = this.app.AmountFormatter(item.Currency).format(provider.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           item.Amount = this.app.AmountFormatter(item.Currency).format((OurAmount - ProviderAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           item.FeeAmount = this.app.AmountFormatter(item.Currency).format((OurFeeAmount - ProviderFeeAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));

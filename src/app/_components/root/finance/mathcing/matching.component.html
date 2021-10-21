@@ -955,18 +955,18 @@
           <!-- Amount Column -->
           <ng-container matColumnDef="Amount">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Amount']}}"
+            <td *matCellDef="let element" [style]="element['Amount'] !== '0.00'? 'color: red':'color: green'" mat-cell
+                matTooltip="{{element['Amount']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"
-                [style]="element['Amount'] !== '0.00'? 'color: red':'color: green'"> {{element['Amount']}} </td>
+                matTooltipPosition="left"> {{element['Amount']}} </td>
           </ng-container>
           <!-- FeeAmount Column -->
           <ng-container matColumnDef="FeeAmount">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Amount</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['FeeAmount']}}"
+            <td *matCellDef="let element" [style]="element['FeeAmount'] !== '0.00'? 'color: red':'color: green'" mat-cell
+                matTooltip="{{element['FeeAmount']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"
-                [style]="element['FeeAmount'] !== '0.00'? 'color: red':'color: green'"> {{element['FeeAmount']}} </td>
+                matTooltipPosition="left"> {{element['FeeAmount']}} </td>
           </ng-container>
           <!-- Currency Column -->
           <ng-container matColumnDef="Currency">

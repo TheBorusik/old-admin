@@ -173,8 +173,8 @@
                 <button
                   (click)="$event.stopPropagation(); AdapterType.Exported = !AdapterType.Exported; updateAdapterType(AdapterType)"
                   [color]="AdapterType.Exported ? null : 'primary'"
-                  mat-icon-button
                   [matTooltip]="AdapterType.Exported ? 'Exportable' : 'Not exportable'"
+                  mat-icon-button
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="before">
                   <mat-icon>{{AdapterType.Exported ? 'open_in_new' : 'open_in_new_off'}}</mat-icon>
