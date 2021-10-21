@@ -45,7 +45,8 @@ export enum EventTypes {
   WaitTicketEvent = 'WaitTicketEvent',
   CompletedTicketEvent = 'CompletedTicketEvent',
   CanceledTicketEvent = 'CanceledTicketEvent',
-  DeleteTicketMessageEvent = 'DeleteTicketMessageEvent'
+  DeleteTicketMessageEvent = 'DeleteTicketMessageEvent',
+  NotificationEvent = 'NotificationEvent'
 }
 
 export enum Command {
@@ -872,7 +873,9 @@ export class WebSocketService {
         if (data.Type === MessageTypes.RequireConfirm) {
           this.ConfirmOperation(data);
         }
-        if (data.Type !== MessageTypes.Ping) {
+        if (data.Type !== MessageTypes.Ping &&
+          data.Type !== MessageTypes.Pong &&
+          data.Type !== MessageTypes.Subscribe) {
           this.app.isLoaded = false;
         }
       },
@@ -941,6 +944,10 @@ export class WebSocketService {
           }
           case EventTypes.NewWebsiteEvent : {
             // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.NotificationEvent : {
+            // this.app.say('accent', 'Received a new notification - ' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
             break;
           }
           default : {
@@ -1033,7 +1040,7 @@ export class WebSocketService {
     } else {
       const webSocketError = {
         CorrelationId: null,
-        Payload: {Code: 'Request don\'t send, please try again'},
+        Payload: {Code: 'Request don\'t send', Message: 'Please try again'},
         Type: 'Error',
         SessionInfo: null,
         TimeStamp: null,

@@ -198,8 +198,8 @@
                   </ng-container>
                   <!-- Action Column -->
                   <ng-container matColumnDef="Action">
-                    <th *matHeaderCellDef></th>
-                    <td *matCellDef="let ticket">
+                    <th *matHeaderCellDef mat-header-cell></th>
+                    <td *matCellDef="let ticket" mat-cell>
                       {{ticket['Updated'] ? 'Updated: ' + ticket['Updated'] : 'NEW'}}
                       <button
                         (click)="$event.stopPropagation(); getTicketMessages(expandedMerchant, expandedMerchant.expandedTicket === ticket? null : ticket)"
@@ -1268,7 +1268,8 @@
                     <mat-label>Currency</mat-label>
                     <mat-select formControlName="Currency">
                       <mat-option [value]="null">---</mat-option>
-                      <mat-option *ngFor="let currency of Currencies" [value]="currency.Code">{{currency.Code}}</mat-option>
+                      <mat-option *ngFor="let currency of Currencies"
+                                  [value]="currency.Code">{{currency.Code}}</mat-option>
                     </mat-select>
                     <mat-error *ngIf="TransactionsFilter.get('Currency').hasError('required')">
                       Field is <strong>required</strong>
@@ -1304,7 +1305,8 @@
                     </mat-error>
                   </mat-form-field>
                   <button (click)="getTransactions(expandedMerchant)"
-                          [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid || TransactionsFilter.get('Amount').value && !TransactionsFilter.get('Currency').value" color="accent"
+                          [disabled]="TransactionsDate.invalid || TransactionsFilter.invalid || TransactionsFilter.get('Amount').value && !TransactionsFilter.get('Currency').value"
+                          color="accent"
                           mat-flat-button
                           style="margin: 0 5px; flex: 1; min-width: 95px;">
                     <mat-icon style="padding-right: 5px">get_app</mat-icon>

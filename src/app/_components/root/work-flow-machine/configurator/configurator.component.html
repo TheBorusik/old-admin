@@ -3,12 +3,13 @@
     <h1 class="component-title">Work Flow Machine - Configurator</h1>
   </div>
   <div class="tab-action">
-    <mat-form-field [formGroup]="search" appearance="fill" class="field" color="accent">
+    <mat-form-field [formGroup]="search" appearance="fill" class="field" color="accent" >
       <mat-label>Search Process</mat-label>
       <mat-icon matPrefix>search</mat-icon>
       <input (keydown.enter)="autocompleteTrigger.closePanel()" (keyup)="applyFilter()"
              [matAutocomplete]="ProcessNameAutocomplete"
              autocapitalize="off"
+             autocomplete="off"
              formControlName="ProcessName"
              matInput>
       <button (click)="search.get('ProcessName').setValue(''); applyFilter()" *ngIf="wfm.SearchValue" aria-label="Clear"

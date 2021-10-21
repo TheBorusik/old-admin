@@ -787,10 +787,7 @@
       </mat-error>
     </mat-form-field>
   </div>
-  <div class="field-container">
-    <mat-checkbox *ngIf="app.Permissions.includes(656)" (change)="additional['TerminalSettings'] = $event.checked" class="checkbox">Set Private Settings
-    </mat-checkbox>
-  </div>
+
   <span class="code-title">
         Public Settings:
       </span>
@@ -800,7 +797,10 @@
                        [options]="monacoOption" style="height: 100%; width: 100%">
     </ngx-monaco-editor>
   </div>
-
+  <div class="field-container">
+    <mat-checkbox *ngIf="app.Permissions.includes(656)" (change)="additional['TerminalSettings'] = $event.checked" class="checkbox">Set Private Settings
+    </mat-checkbox>
+  </div>
   <span *ngIf="additional['TerminalSettings']" class="code-title">
         Private Settings:
       </span>
@@ -3220,7 +3220,7 @@
                     color="accent">
       <mat-label>Website</mat-label>
       <mat-select formControlName="Website">
-        <mat-option *ngFor="let website of Websites" [value]="website.AuthId">{{website.AuthId}}
+        <mat-option *ngFor="let website of Websites" [value]="website.Name">{{website.AuthId}}
           - {{website.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Ticket.get('Website').hasError('required')">
@@ -3253,6 +3253,7 @@
       <mat-label>Type</mat-label>
       <mat-select (selectionChange)="Ticket.get('Reason').setValue(Ticket.get('Type').value['Description'])"
                   formControlName="Type">
+        <mat-option [value]="null">---</mat-option>
         <mat-option *ngFor="let type of TicketTypes" [value]="type">{{type.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Ticket.get('Type').hasError('required')">
