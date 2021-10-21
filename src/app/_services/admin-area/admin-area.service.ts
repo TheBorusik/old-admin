@@ -503,6 +503,29 @@ export interface MerchantTransaction {
   ExecDateTime: string;
 }
 
+export interface SummaryTransaction {
+  Gate: string;
+  RegistryDate: string;
+  OperType: string;
+  Currency: string;
+  MinorUnits: number;
+  Amount: number;
+  FeeAmount: number;
+  Provider: {
+    TerminalId: number;
+    AccountId: number;
+    Amount: number;
+    FeeAmount: number;
+  }[];
+  Our: {
+    TerminalId: number;
+    AccountId: number;
+    Amount: number;
+    FeeAmount: number;
+  }[];
+}
+
+
 export interface Report {
   Id: number;
   MercId: number;
@@ -1689,6 +1712,15 @@ export class AdminAreaService {
   getMerchantsAllData(MercId: number, DeepDays: number, RegistryDate: string): Promise<MerchantTransaction[]> {
     return new Promise<MerchantTransaction[]>((resolve, reject) => {
       this.ws.Command(Command.MatchingMerchantsAllData, {MercId, DeepDays, RegistryDate})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Выгрузка данных для квитовки
+  getSummaryTransactions(RegistryDate: string, Gate: string, Currency: string): Promise<SummaryTransaction[]> {
+    return new Promise<SummaryTransaction[]>((resolve, reject) => {
+      this.ws.Command(Command.MatchingSummaryTransactions, {RegistryDate, Gate, Currency})
         .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });

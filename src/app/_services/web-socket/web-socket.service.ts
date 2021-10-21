@@ -215,6 +215,7 @@ export enum Command {
 
   MatchingLoadersSetMatched = 'Matching.Loaders.SetMatched',
   MatchingLoadersClearMatched = 'Matching.Loaders.ClearMatched',
+  MatchingSummaryTransactions = 'Matching.Summary.Transactions',
   // endregion
 
   // region FileAccessServer

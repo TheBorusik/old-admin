@@ -6,14 +6,15 @@ import {
   LoaderTransaction,
   Merchant,
   MerchantProtocol,
-  MerchantTransaction
+  MerchantTransaction,
+  SummaryTransaction
 } from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
-import {GateType, ReferencesService} from '../../../../_services/references/references.service';
+import {Currency, GateType, ReferencesService} from '../../../../_services/references/references.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 
 @Component({
@@ -39,6 +40,7 @@ export class MatchingComponent implements AfterViewInit {
   merchantProtocolColumns: string[] = ['Id', 'RegistryDate', 'DateTime', 'Number', 'Status', 'LastActionId', 'Action'];
   merchantTransactionColumns: string[] = ['TransactionId', 'Method', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
+  summaryTransactionColumns: string[] = ['Gate', 'OperType', 'Amount', 'FeeAmount', 'Currency', 'RegistryDate', 'Action'];
   merchantActionColumns: string[] = ['Id', 'Working', 'DateTime', 'Status', 'Action'];
 
   dataSource = new MatTableDataSource<any>();
@@ -47,9 +49,11 @@ export class MatchingComponent implements AfterViewInit {
   gateTransactions: LoaderTransaction[];
   merchantTransactions: MerchantTransaction[];
   merchantProtocols: MerchantProtocol[];
+  summaryTransactions: SummaryTransaction[];
 
   expandedGateProtocol: LoaderProtocol | null;
   expandedMerchantProtocol: MerchantProtocol | null;
+  expandedSummaryTransaction: SummaryTransaction | null;
 
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
@@ -60,6 +64,7 @@ export class MatchingComponent implements AfterViewInit {
   message: string;
   files: any;
   Gates: GateType[];
+  Currencies: Currency[];
   Merchants: Merchant[];
   DeepDays: number[];
   GateFilter: FormGroup = this.formBuilder.group({
@@ -80,6 +85,11 @@ export class MatchingComponent implements AfterViewInit {
   });
   MerchantFilter: FormGroup = this.formBuilder.group({
     MercId: ['', Validators.required]
+  });
+  SummaryTransactionFilter: FormGroup = this.formBuilder.group({
+    RegistryDate: ['', Validators.required],
+    Gate: [],
+    Currency: []
   });
   PeriodDate: FormGroup = this.formBuilder.group({
     start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
@@ -122,6 +132,10 @@ export class MatchingComponent implements AfterViewInit {
     this.reference.getGateType()
       .then(result => {
         this.Gates = result;
+      });
+    this.reference.getCurrencies()
+      .then(result => {
+        this.Currencies = result;
       });
     this.adminArea.getMerchants()
       .then(result => {
@@ -414,6 +428,45 @@ export class MatchingComponent implements AfterViewInit {
 
   }
 
+  getSummaryTransaction() {
+    this.message = 'Getting Data...';
+    const Gate = this.SummaryTransactionFilter.get('Gate').value;
+    const Currency = this.SummaryTransactionFilter.get('Currency').value;
+    const timeZone = -this.SummaryTransactionFilter.get('RegistryDate').value.getTimezoneOffset() / 60;
+    const RegistryDate = new Date(this.SummaryTransactionFilter.get('RegistryDate').value.getFullYear(), this.SummaryTransactionFilter.get('RegistryDate').value.getMonth(), this.SummaryTransactionFilter.get('RegistryDate').value.getDate(), timeZone).toJSON();
+    this.adminArea.getSummaryTransactions(RegistryDate, Gate, Currency)
+      .then(result => {
+        this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
+        result.forEach(item => {
+          item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
+          item.OperType = item.OperType === 'P' ? item.OperType = 'Payin' : item.OperType === 'O' ? item.OperType = 'Payout' : item.OperType === 'R' ? item.OperType = 'Reversal' : item.OperType;
+          let OurAmount = 0;
+          let OurFeeAmount = 0;
+          let ProviderAmount = 0;
+          let ProviderFeeAmount = 0;
+          item.Our.forEach(our => {
+            OurAmount += our.Amount;
+            OurFeeAmount += our.FeeAmount;
+            our.Amount = our.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
+            our.FeeAmount = our.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
+          });
+          item.Provider.forEach(provider => {
+            ProviderAmount += provider.Amount;
+            ProviderFeeAmount += provider.FeeAmount;
+            provider.Amount = provider.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
+            provider.FeeAmount = provider.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
+          });
+          item.Amount = (OurAmount - ProviderAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
+          item.FeeAmount = (OurFeeAmount - ProviderFeeAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
+        });
+        this.summaryTransactions = result;
+        this.dataSource = new MatTableDataSource<SummaryTransaction>(this.summaryTransactions);
+      })
+      .catch(error => {
+        this.message = error;
+      });
+  }
+
   setType(Type: string) {
     if (Type === 'RegistryDate') {
       this.GateFilter.registerControl('RegistryDate', new FormControl(new Date(), Validators.required));
@@ -428,6 +481,10 @@ export class MatchingComponent implements AfterViewInit {
 
   expandMerchantProtocol(protocol: MerchantProtocol | null) {
     this.expandedMerchantProtocol = protocol;
+  }
+
+  expandSummaryTransaction(transaction: SummaryTransaction | null) {
+    this.expandedSummaryTransaction = transaction;
   }
 
   applyFilter(event: Event, type?: string) {
