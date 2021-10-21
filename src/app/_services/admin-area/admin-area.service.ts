@@ -509,19 +509,19 @@ export interface SummaryTransaction {
   OperType: string;
   Currency: string;
   MinorUnits: number;
-  Amount: number;
-  FeeAmount: number;
+  Amount: any;
+  FeeAmount: any;
   Provider: {
     TerminalId: number;
     AccountId: number;
-    Amount: number;
-    FeeAmount: number;
+    Amount: any;
+    FeeAmount: any;
   }[];
   Our: {
     TerminalId: number;
     AccountId: number;
-    Amount: number;
-    FeeAmount: number;
+    Amount: any;
+    FeeAmount: any;
   }[];
 }
 

@@ -438,7 +438,7 @@ export class MatchingComponent implements AfterViewInit {
       .then(result => {
         this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
         result.forEach(item => {
-          item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
+          item.RegistryDate = new Date(item.RegistryDate).toLocaleDateString('RU');
           item.OperType = item.OperType === 'P' ? item.OperType = 'Payin' : item.OperType === 'O' ? item.OperType = 'Payout' : item.OperType === 'R' ? item.OperType = 'Reversal' : item.OperType;
           let OurAmount = 0;
           let OurFeeAmount = 0;
@@ -447,17 +447,17 @@ export class MatchingComponent implements AfterViewInit {
           item.Our.forEach(our => {
             OurAmount += our.Amount;
             OurFeeAmount += our.FeeAmount;
-            our.Amount = our.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
-            our.FeeAmount = our.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
+            our.Amount = this.app.AmountFormatter(item.Currency).format(our.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            our.FeeAmount =  this.app.AmountFormatter(item.Currency).format(our.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           item.Provider.forEach(provider => {
             ProviderAmount += provider.Amount;
             ProviderFeeAmount += provider.FeeAmount;
-            provider.Amount = provider.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
-            provider.FeeAmount = provider.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
+            provider.Amount = this.app.AmountFormatter(item.Currency).format(provider.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            provider.FeeAmount =  this.app.AmountFormatter(item.Currency).format(provider.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
-          item.Amount = (OurAmount - ProviderAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
-          item.FeeAmount = (OurFeeAmount - ProviderFeeAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
+          item.Amount = this.app.AmountFormatter(item.Currency).format((OurAmount - ProviderAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          item.FeeAmount = this.app.AmountFormatter(item.Currency).format((OurFeeAmount - ProviderFeeAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
         });
         this.summaryTransactions = result;
         this.dataSource = new MatTableDataSource<SummaryTransaction>(this.summaryTransactions);

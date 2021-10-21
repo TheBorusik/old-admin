@@ -957,14 +957,16 @@
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
             <td *matCellDef="let element" mat-cell matTooltip="{{element['Amount']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Amount']}} </td>
+                matTooltipPosition="left"
+                [style]="element['Amount'] !== '0.00'? 'color: red':'color: green'"> {{element['Amount']}} </td>
           </ng-container>
           <!-- FeeAmount Column -->
           <ng-container matColumnDef="FeeAmount">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Amount</th>
             <td *matCellDef="let element" mat-cell matTooltip="{{element['FeeAmount']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['FeeAmount']}} </td>
+                matTooltipPosition="left"
+                [style]="element['FeeAmount'] !== '0.00'? 'color: red':'color: green'"> {{element['FeeAmount']}} </td>
           </ng-container>
           <!-- Currency Column -->
           <ng-container matColumnDef="Currency">
@@ -999,13 +1001,11 @@
                                 style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
                           <mat-card-title>Provider</mat-card-title>
-                          <mat-card-subtitle *ngIf="provider.TerminalId">Terminal ID: {{provider.TerminalId}}</mat-card-subtitle>
+                          <mat-card-subtitle>
+                            <span *ngIf="provider.TerminalId"> Terminal ID: {{provider.TerminalId}} </span>
+                            <span *ngIf="provider.AccountId"> Account ID: {{provider.AccountId}} </span>
+                          </mat-card-subtitle>
                         </mat-card-header>
-                        <div *ngIf="provider.AccountId" class="detail-item">
-                          <span class="name"> Account ID </span>
-                          <span
-                            class="value"> {{provider.AccountId}} </span>
-                        </div>
                         <div *ngIf="provider.Amount" class="detail-item">
                           <span class="name"> Amount </span>
                           <span
@@ -1022,13 +1022,11 @@
                                 style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
                           <mat-card-title>Our</mat-card-title>
-                          <mat-card-subtitle *ngIf="our.TerminalId">Terminal ID: {{our.TerminalId}}</mat-card-subtitle>
+                          <mat-card-subtitle>
+                            <span *ngIf="our.TerminalId"> Terminal ID: {{our.TerminalId}} </span>
+                            <span *ngIf="our.AccountId"> Account ID: {{our.AccountId}} </span>
+                          </mat-card-subtitle>
                         </mat-card-header>
-                        <div *ngIf="our.AccountId" class="detail-item">
-                          <span class="name"> Account ID </span>
-                          <span
-                            class="value"> {{our.AccountId}} </span>
-                        </div>
                         <div *ngIf="our.Amount" class="detail-item">
                           <span class="name"> Amount </span>
                           <span
