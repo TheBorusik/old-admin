@@ -1002,7 +1002,7 @@
                           <mat-card-subtitle *ngIf="provider.TerminalId">Terminal ID: {{provider.TerminalId}}</mat-card-subtitle>
                         </mat-card-header>
                         <div *ngIf="provider.AccountId" class="detail-item">
-                          <span class="name"> Account </span>
+                          <span class="name"> Account ID </span>
                           <span
                             class="value"> {{provider.AccountId}} </span>
                         </div>
@@ -1021,11 +1021,11 @@
                       <mat-card *ngFor="let our of expandedSummaryTransaction.Our" class="detail-content"
                                 style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
-                          <mat-card-title>OUR</mat-card-title>
+                          <mat-card-title>Our</mat-card-title>
                           <mat-card-subtitle *ngIf="our.TerminalId">Terminal ID: {{our.TerminalId}}</mat-card-subtitle>
                         </mat-card-header>
                         <div *ngIf="our.AccountId" class="detail-item">
-                          <span class="name"> Account </span>
+                          <span class="name"> Account ID </span>
                           <span
                             class="value"> {{our.AccountId}} </span>
                         </div>
