@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {AfterContentChecked, ChangeDetectorRef, Component} from '@angular/core';
 import packageInfo from '../../package.json';
 import {AppService} from './_services/app/app.service';
 import {MatIconRegistry} from '@angular/material/icon';
@@ -9,11 +9,11 @@ import {DomSanitizer} from '@angular/platform-browser';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent {
+export class AppComponent implements AfterContentChecked {
   title = 'BroAdmin';
   version = packageInfo.version;
 
-  constructor(private matIconRegistry: MatIconRegistry, private domSanitizer: DomSanitizer, public app: AppService) {
+  constructor(private changeDetector: ChangeDetectorRef, private matIconRegistry: MatIconRegistry, private domSanitizer: DomSanitizer, public app: AppService) {
     // this.matIconRegistry.addSvgIcon(
     //   `add_eco`,
     //   this.domSanitizer.bypassSecurityTrustResourceUrl('assets/icons/add_eco.svg')
@@ -48,4 +48,7 @@ export class AppComponent {
     );
   }
 
+  ngAfterContentChecked(): void {
+    this.changeDetector.detectChanges();
+  }
 }
