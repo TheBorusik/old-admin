@@ -931,7 +931,11 @@ export class WfmService {
       });
     }
     const elmWrapper = document.getElementById('line-wrapper');
+    const rectWrapper = elmWrapper?.getBoundingClientRect();
     this.Lines.forEach(item => {
+      item.Element.style.transform = 'translate(-' +
+        (rectWrapper.left + pageXOffset) + 'px, -' +
+        (rectWrapper.top + pageYOffset) + 'px)';
       elmWrapper.appendChild(item.Element);
     });
     const updateInterval = setInterval(() => {
@@ -945,11 +949,13 @@ export class WfmService {
   // Обновить позиции всех линий
   linesUpdate() {
     const elmWrapper = document.getElementById('line-wrapper');
-    const rectWrapper = elmWrapper.getBoundingClientRect();
+    const rectWrapper = elmWrapper?.getBoundingClientRect();
     this.Lines.forEach(item => {
-      item.Element.style.transform = 'translate(-' +
-        (rectWrapper.left + pageXOffset) + 'px, -' +
-        (rectWrapper.top + pageYOffset) + 'px)';
+      if (rectWrapper) {
+        item.Element.style.transform = 'translate(-' +
+          (rectWrapper.left + pageXOffset) + 'px, -' +
+          (rectWrapper.top + pageYOffset) + 'px)';
+      }
       item.Line.position();
     });
   }
@@ -968,12 +974,14 @@ export class WfmService {
   // Удалить все линии
   lineRemove() {
     const elmWrapper = document.getElementById('body');
-    const rectWrapper = elmWrapper.getBoundingClientRect();
+    const rectWrapper = elmWrapper?.getBoundingClientRect();
     this.Lines.forEach(item => {
-      item.Element.style.transform = 'translate(-' +
-        (rectWrapper.left + pageXOffset) + 'px, -' +
-        (rectWrapper.top + pageYOffset) + 'px)';
-      elmWrapper.appendChild(item.Element);
+      if (rectWrapper) {
+        item.Element.style.transform = 'translate(-' +
+          (rectWrapper.left + pageXOffset) + 'px, -' +
+          (rectWrapper.top + pageYOffset) + 'px)';
+        elmWrapper.appendChild(item.Element);
+      }
       item.Line.remove();
     });
     this.Lines = new Array<any>();
@@ -991,7 +999,7 @@ export class WfmService {
     // if (config.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
     //   config.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
     // } else
-      if (multiple) {
+    if (multiple) {
       config.ProcessConfig.Stages[key].WebData.Position = {
         x: config.ProcessConfig.Stages[key].WebData.Position.x + multiple.x,
         y: config.ProcessConfig.Stages[key].WebData.Position.y + multiple.y
