@@ -930,18 +930,26 @@ export class WfmService {
         }
       });
     }
+    const elmWrapper = document.getElementById('line-wrapper');
+    this.Lines.forEach(item => {
+      elmWrapper.appendChild(item.Element);
+    });
     const updateInterval = setInterval(() => {
       this.linesUpdate();
     });
     setTimeout(() => {
       clearInterval(updateInterval);
     }, 500);
-
   }
 
   // Обновить позиции всех линий
   linesUpdate() {
+    const elmWrapper = document.getElementById('line-wrapper');
+    const rectWrapper = elmWrapper.getBoundingClientRect();
     this.Lines.forEach(item => {
+      item.Element.style.transform = 'translate(-' +
+        (rectWrapper.left + pageXOffset) + 'px, -' +
+        (rectWrapper.top + pageYOffset) + 'px)';
       item.Line.position();
     });
   }
@@ -959,23 +967,35 @@ export class WfmService {
 
   // Удалить все линии
   lineRemove() {
+    const elmWrapper = document.getElementById('body');
+    const rectWrapper = elmWrapper.getBoundingClientRect();
     this.Lines.forEach(item => {
+      item.Element.style.transform = 'translate(-' +
+        (rectWrapper.left + pageXOffset) + 'px, -' +
+        (rectWrapper.top + pageYOffset) + 'px)';
+      elmWrapper.appendChild(item.Element);
       item.Line.remove();
     });
     this.Lines = new Array<any>();
   }
 
   // Обновить позицию шага
-  setStagePosition(key, config) {
-    const offsetX = document.getElementById('boundary').offsetWidth - 220;
+  setStagePosition(key, config, multiple?) {
+    // const offsetX = document.getElementById('boundary').offsetWidth - 220;
     const element = document.getElementById(key);
     const values = element.style.transform.split(/\w+\(|\);?/);
     if (!values[1] || !values[1].length) {
       return [];
     }
     const transform = values[1].split(/,\s?/g);
-    if (config.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
-      config.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
+    // if (config.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
+    //   config.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
+    // } else
+      if (multiple) {
+      config.ProcessConfig.Stages[key].WebData.Position = {
+        x: config.ProcessConfig.Stages[key].WebData.Position.x + multiple.x,
+        y: config.ProcessConfig.Stages[key].WebData.Position.y + multiple.y
+      };
     } else {
       config.ProcessConfig.Stages[key].WebData.Position = {
         x: Number(transform[0].replace('px', '')),

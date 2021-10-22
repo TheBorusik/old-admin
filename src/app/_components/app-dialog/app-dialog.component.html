@@ -798,8 +798,7 @@
     </ngx-monaco-editor>
   </div>
   <div class="field-container">
-    <mat-checkbox (change)="additional['TerminalSettings'] = $event.checked" *ngIf="app.Permissions.includes(656)"
-                  class="checkbox">Set Private Settings
+    <mat-checkbox *ngIf="app.Permissions.includes(656)" (change)="additional['TerminalSettings'] = $event.checked" class="checkbox">Set Private Settings
     </mat-checkbox>
   </div>
   <span *ngIf="additional['TerminalSettings']" class="code-title">

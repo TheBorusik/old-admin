@@ -15,6 +15,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   wrapper: any;
   scrollSub;
   keyListen;
+  MultipleStartPosition;
 
   constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService, private adapterInfo: AdapterInfoService) {
     this.keyListen = function(e) {
@@ -43,6 +44,45 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       this.wrapper.nativeElement.addEventListener('scroll', () => {
         this.wfm.linesUpdate();
       });
+    }
+  }
+
+  multipleMove(type) {
+    const element = document.getElementById('multiple-drag');
+    const values = element.style.transform.split(/\w+\(|\);?/);
+    if (!values[1] || !values[1].length) {
+      return [];
+    }
+    const transform = values[1].split(/,\s?/g);
+    if (!this.MultipleStartPosition) {
+      this.MultipleStartPosition =  {
+        x: 0,
+        y: 0
+      };
+    }
+    if (type === 'start') {
+      this.MultipleStartPosition = {
+        x: Number(transform[0].replace('px', '')),
+        y: Number(transform[1].replace('px', ''))
+      };
+    }
+    if (type === 'move') {
+    }
+    if (type === 'end') {
+      const Position = {
+        x: Number(transform[0].replace('px', '')) - this.MultipleStartPosition.x,
+        y: Number(transform[1].replace('px', '')) - this.MultipleStartPosition.y
+      };
+      console.log(transform);
+      console.log(this.MultipleStartPosition);
+      console.log(Position);
+      Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
+        this.wfm.setStagePosition(stage, this.wfm.ProcessConfigure, Position);
+      });
+      this.MultipleStartPosition =  {
+        x: 0,
+        y: 0
+      };
     }
   }
 
