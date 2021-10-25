@@ -147,8 +147,8 @@
                  [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'"
                  style="width: 100%">
               <button (click)="getProcessConfiguration(element, version)"
-                      [disabled]="!version['Locked'] && !manualVersionControl" mat-icon-button
-                      matTooltip="{{version['Locked']? 'View' : 'Configure'}}"
+                      mat-icon-button
+                      matTooltip="{{version['Locked']? 'View' : 'Edit'}}"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon>{{version['Locked'] ? 'preview' : 'construction'}}</mat-icon>
               </button>

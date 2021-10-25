@@ -30,6 +30,7 @@ export interface Process {
   Version: string;
   Type: ProcessTypes;
   ModifyTimeStamp: string;
+  LastModifyTimeStamp: string;
   ProcessConfig: {
     StartupStageName: string,
     Stages: object;
@@ -234,6 +235,11 @@ export class WfmService {
         .then(result => {
           this.ProcessConfigure = result;
           this.ProcessConfigure.Versions = Process.Versions;
+          this.ProcessConfigure.LastModifyTimeStamp = new Date(this.ProcessConfigure.ModifyTimeStamp).toLocaleString('RU');
+          const modifyDate = new Date(this.ProcessConfigure.ModifyTimeStamp);
+          const nowDate = new Date();
+          const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
+          this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) > 1 ? Math.ceil(timeDiff / (1000 * 3600 * 24)) : 0;
           if (Object.keys(this.ProcessConfigure.ProcessConfig.WebData).length <= 0) {
             this.ProcessConfigure.ProcessConfig.WebData = {
               LineType: 'fluid',
@@ -435,6 +441,11 @@ export class WfmService {
         });
         if (this.ProcessConfigure) {
           this.ProcessConfigure.ModifyTimeStamp = Result.ModifyTimestamp;
+          this.ProcessConfigure.LastModifyTimeStamp = new Date(this.ProcessConfigure.ModifyTimeStamp).toLocaleString('RU');
+          const modifyDate = new Date(this.ProcessConfigure.ModifyTimeStamp);
+          const nowDate = new Date();
+          const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
+          this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) > 1 ? Math.ceil(timeDiff / (1000 * 3600 * 24)) : 0;
         }
         resolve('Success');
       }).catch(error => {

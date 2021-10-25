@@ -668,9 +668,7 @@
     </div>
   </div>
   <div class="expand-action-buttons">
-    <!--    <button (click)="removeVersion()" [disabled]="wfm.ProcessConfigure.Locked" color="warn"-->
-    <!--            mat-button>Delete Version-->
-    <!--    </button>-->
+    <span>Last Modify Time Stamp: {{wfm.ProcessConfigure.LastModifyTimeStamp}} ({{wfm.ProcessConfigure['DaysAgo']}} days ago)</span>
   </div>
 </div>
 <router-outlet *ngIf="!wfm.ProcessList"></router-outlet>
