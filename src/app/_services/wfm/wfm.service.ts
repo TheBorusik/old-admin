@@ -239,7 +239,7 @@ export class WfmService {
           const modifyDate = new Date(this.ProcessConfigure.ModifyTimeStamp);
           const nowDate = new Date();
           const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
-          this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) > 1 ? Math.ceil(timeDiff / (1000 * 3600 * 24)) : 0;
+          this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) -1;
           if (Object.keys(this.ProcessConfigure.ProcessConfig.WebData).length <= 0) {
             this.ProcessConfigure.ProcessConfig.WebData = {
               LineType: 'fluid',
@@ -445,7 +445,7 @@ export class WfmService {
           const modifyDate = new Date(this.ProcessConfigure.ModifyTimeStamp);
           const nowDate = new Date();
           const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
-          this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) > 1 ? Math.ceil(timeDiff / (1000 * 3600 * 24)) : 0;
+          this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) -1;
         }
         resolve('Success');
       }).catch(error => {
