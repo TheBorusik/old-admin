@@ -1348,6 +1348,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   addNewRelease() {
+    this.WfmRelease.get('ReleaseVersion').setValue('');
     let increment;
     if (this.Releases.length > 0) {
       const LustRelease = this.Releases[0];
@@ -1360,17 +1361,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       ReleaseName: 'v.' + increment.toFixed(0),
       ProcessNames: this.additional['Names']
     } as ReleaseInfo;
-    // this.Releases.push(NewRelease);
-    // this.Releases.sort((a, b) => {
-    //   if (a.ReleaseName < b.ReleaseName) {
-    //     return 1;
-    //   } else {
-    //     return -1;
-    //   }
-    // });
-    this.WfmRelease.get('ReleaseVersion').setValue(increment.toString());
-    // this.WfmRelease.get('ReleaseVersion').disable();
-    this.WfmRelease.get('IsPath').setValue(false);
+    this.selectedRelease = null;
+    setTimeout(() => {
+      this.WfmRelease.get('ReleaseVersion').setValue(this.NewRelease.ReleaseName.slice(2));
+      this.WfmRelease.get('IsPath').setValue(false);
+    }, 100);
   }
 
   setRelease(Release: ReleaseInfo) {
