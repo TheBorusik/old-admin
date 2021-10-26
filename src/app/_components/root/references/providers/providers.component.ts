@@ -133,7 +133,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
 
                 AcquiringRatio: GateType.get('AcquiringRatio').value,
                 PayoutRatio: GateType.get('PayoutRatio').value,
-                Logo: fileId,
+                Logo: '/files/' + fileId,
 
                 AdditionalData: {
                   Available: {
@@ -225,7 +225,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
 
                 AcquiringRatio: Number(GateType.get('AcquiringRatio').value),
                 PayoutRatio: Number(GateType.get('PayoutRatio').value),
-                Logo: fileId,
+                Logo: '/files/' + fileId,
 
                 AdditionalData: {
                   Available: {
