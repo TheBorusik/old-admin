@@ -42,13 +42,13 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Providers...';
     this.references.getProviders().then(resolve => {
       resolve.forEach(item => {
-        if (item.Logo) {
-          item.Files.forEach(file => {
-            if (item.Logo === file.StoreId) {
-              item.Logo = file.FileLink;
-            }
-          });
-        }
+        // if (item.Logo) {
+        //   item.Files.forEach(file => {
+        //     if (item.Logo === file.StoreId) {
+        //       item.Logo = file.FileLink;
+        //     }
+        //   });
+        // }
         if (!item.AdditionalData) {
           item.AdditionalData = {
             Available: {
@@ -224,12 +224,12 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
         if (files.length > 0) {
           this.admin.registerUploadFile(files[0].name).then(fileId => {
             this.admin.sendFile(fileId, files).then(() => {
-              const file = {
-                StoreId: fileId,
-                FileName: files[0].name,
-                FileType: files[0].name.slice(files[0].name.lastIndexOf('.') + 1),
-                Description: 'Gate logo'
-              };
+              // const file = {
+              //   StoreId: fileId,
+              //   FileName: files[0].name,
+              //   FileType: files[0].name.slice(files[0].name.lastIndexOf('.') + 1),
+              //   Description: 'Gate logo'
+              // };
               const newProvider = {
                 Name: GateType.get('FullName').value,
                 FullName: GateType.get('FullName').value,
@@ -244,7 +244,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
 
                 AcquiringRatio: GateType.get('AcquiringRatio').value,
                 PayoutRatio: GateType.get('PayoutRatio').value,
-                File: file,
+                Logo: fileId,
 
                 AdditionalData: {
                   Available: {
