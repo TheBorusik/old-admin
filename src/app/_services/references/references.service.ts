@@ -95,6 +95,9 @@ enum Command {
   DeleteGateErrorMapping = 'GateProcessing.ErrorMapping.Delete',
   UpsertErrorMapping = 'Auth.ErrorMapping.Upsert',
   UpsertGateErrorMapping = 'GateProcessing.ErrorMapping.Upsert',
+  ReferencesProvidersGetAll = 'References.Providers.GetAll',
+  ReferencesProvidersUpdate = 'References.Providers.Update',
+  ReferencesProvidersAdd = 'References.Providers.Add',
 }
 
 @Injectable({
@@ -105,6 +108,7 @@ export class ReferencesService {
   public FEE_TYPE_DATA: Type[] = [];
   public CHANNEL_TYPE_DATA: Type[] = [];
   public GATE_TYPE_DATA: Type[] = [];
+  public PROVIDER_DATA: Type[] = [];
   public OPERATION_TYPE_DATA: Type[] = [];
   public PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
   public ERROR_MAPPING_DATA: ErrorMapping[] = [];
@@ -164,6 +168,40 @@ export class ReferencesService {
   updateGateType(Gate: GateType): Promise<GateType> {
     return new Promise<GateType>((resolve, reject) => {
       this.ws.Command(Command.UpdateGateTypes, Gate).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список шлюзов
+  getProviders(): Promise<GateType[]> {
+    return new Promise<GateType[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProvidersGetAll,
+        {}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Изменить параметры шлюза
+  updateProvider(Gate: GateType): Promise<GateType> {
+    return new Promise<GateType>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProvidersUpdate, Gate).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Изменить параметры шлюза
+  addProvider(provider): Promise<GateType> {
+    return new Promise<GateType>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProvidersAdd, provider).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -295,66 +333,7 @@ export class ReferencesService {
     });
   }
 
-
-  // Паша Куклев, [24 Sep 2021, 10:04:20]:
-  // ...    public class DeleteErrorMappingCommand
-  //     {
-  //         [Required]
-  //         [MinLength(3)]
-  //         public string Gate { get; set; }
-  //
-  //         [Required]
-  //         [MinLength(3)]
-  //         public string GateCode { get; set; }
-  //
-  //
-  //     }
-  //
-  // public class UpsertErrorMappingCommand
-  //     {
-  //         [Required]
-  //         [MinLength(3)]
-  //         public string Gate { get; set; }
-  //
-  //         [Required]
-  //         [MinLength(3)]
-  //         public string GateCode { get; set; }
-  //
-  //
-  //         [Required]
-  //         [MinLength(3)]
-  //         public string Code { get; set; }
-  //         [Required]
-  //         public string Message { get; set; }
-  //
-  //         public string Description { get; set; }
-  //
-  //         [Required]
-  //         [MinLength(3)]
-  //         public string Status { get; set; }
-  //
-  //
-  //     }
-  //
-  // public class GetAllGateErrorMappingCommand
-  //     {
-  //         [Required]
-  //         [MinLength(3)]
-  //         public string Gate { get; set; }
-  //     }
-  //
-  // public class GetAllGateErrorMappingResult
-  //     {
-  //         public ErrorMappingInfo[] ErrorMappings { get; set; }
-  //     }
-  //
-  // public class ErrorMappingInfo
-  //     {
-  //         public string Gate { get; set; }
-  //         public string GateCode { get; set; }
-  //         public string Code { get; set; }
-  //         public string Message { get; set; }
-  //         public string Description { get; set; }
-  //         public string Status { get; set; }
-  //     }
+// References.Providers.Get
+// References.Providers.Add
+// References.Providers.Delete
 }

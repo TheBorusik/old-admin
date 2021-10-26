@@ -12,7 +12,7 @@ import {AdminAreaService} from '../../../../_services/admin-area/admin-area.serv
 })
 export class ProvidersComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Id', 'Logo', 'Name', 'FullName', 'Description', 'AdditionalData', 'Action'];
-  dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
+  dataSource = new MatTableDataSource<Type>(this.references.PROVIDER_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
@@ -29,7 +29,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/references/providers');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getGateType();
+        this.getProviders();
         this.sort.direction = 'asc';
         this.sort.active = 'Id';
         this.dataSource.sort = this.sort;
@@ -38,9 +38,9 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getGateType() {
+  getProviders() {
     this.message = 'Getting Providers...';
-    this.references.getGateType().then(resolve => {
+    this.references.getProviders().then(resolve => {
       resolve.forEach(item => {
         if (item.Logo) {
           item.Files.forEach(file => {
@@ -71,8 +71,8 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
           }
         }, null, 2);
       });
-      this.references.GATE_TYPE_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
+      this.references.PROVIDER_DATA = resolve;
+      this.dataSource = new MatTableDataSource<Type>(this.references.PROVIDER_DATA);
       this.sort.direction = 'asc';
       this.sort.active = 'Id';
       this.dataSource.sort = this.sort;
@@ -85,7 +85,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateGateType(gate: GateType) {
+  updateProvider(gate: GateType) {
     const dialog = this.app.dialogue('Gate', 'border_color',
       'Edit ' + gate.Name, null, null, {
         width: '60%',
@@ -208,8 +208,100 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
     });
   }
 
+  createProvider() {
+    const dialog = this.app.dialogue('Gate', 'add_circle',
+      'Create Provider', null, null, {
+        width: '60%',
+        edit: true,
+        Submit: 'Create'
+      });
+    dialog.afterClosed().subscribe(() => {
+      const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
+      if (dialog.componentInstance.Submit) {
+        const GateType = dialog.componentInstance.GateType;
+        const ProviderPayouts = dialog.componentInstance.ProviderPayouts;
+        const ProviderAcquiring = dialog.componentInstance.ProviderAcquiring;
+        if (files.length > 0) {
+          this.admin.registerUploadFile(files[0].name).then(fileId => {
+            this.admin.sendFile(fileId, files).then(() => {
+              const file = {
+                StoreId: fileId,
+                FileName: files[0].name,
+                FileType: files[0].name.slice(files[0].name.lastIndexOf('.') + 1),
+                Description: 'Gate logo'
+              };
+              const newProvider = {
+                Name: GateType.get('FullName').value,
+                FullName: GateType.get('FullName').value,
+                Description: GateType.get('Description').value,
+                AcquiringSystems: GateType.get('AcquiringSystems').value,
+                PayoutSystems: GateType.get('PayoutSystems').value,
+
+                TargetJurisdictions: GateType.get('TargetJurisdictions').value,
+                TargetIndustries: GateType.get('TargetIndustries').value,
+                ProhibitedJurisdictions: GateType.get('ProhibitedJurisdictions').value,
+                ProhibitedIndustries: GateType.get('ProhibitedIndustries').value,
+
+                AcquiringRatio: GateType.get('AcquiringRatio').value,
+                PayoutRatio: GateType.get('PayoutRatio').value,
+                File: file,
+
+                AdditionalData: {
+                  Available: {
+                    Payouts: [],
+                    Acquiring: []
+                  },
+                  Documentation: ''
+                }
+              }
+              newProvider.AdditionalData.Documentation = GateType.get('Documentation').value;
+              newProvider.AdditionalData.Available.Payouts = ProviderPayouts;
+              newProvider.AdditionalData.Available.Acquiring = ProviderAcquiring;
+              this.references.addProvider(newProvider).then(() => {
+                this.getProviders();
+              });
+            }).catch(error => {
+              this.app.say('warn', 'Error: ' + error.message,
+                100, null, null, 'OK');
+            });
+          });
+        } else {
+          const newProvider = {
+            Name: GateType.get('FullName').value,
+            FullName: GateType.get('FullName').value,
+            Description: GateType.get('Description').value,
+            AcquiringSystems: GateType.get('AcquiringSystems').value,
+            PayoutSystems: GateType.get('PayoutSystems').value,
+
+            TargetJurisdictions: GateType.get('TargetJurisdictions').value,
+            TargetIndustries: GateType.get('TargetIndustries').value,
+            ProhibitedJurisdictions: GateType.get('ProhibitedJurisdictions').value,
+            ProhibitedIndustries: GateType.get('ProhibitedIndustries').value,
+
+            AcquiringRatio: Number(GateType.get('AcquiringRatio').value),
+            PayoutRatio: Number(GateType.get('PayoutRatio').value),
+
+            AdditionalData: {
+              Available: {
+                Payouts: [],
+                Acquiring: []
+              },
+              Documentation: ''
+            }
+          };
+          newProvider.AdditionalData.Documentation = GateType.get('Documentation').value;
+          newProvider.AdditionalData.Available.Payouts = ProviderPayouts;
+          newProvider.AdditionalData.Available.Acquiring = ProviderAcquiring;
+          this.references.addProvider(newProvider).then(() => {
+            this.getProviders();
+          });
+        }
+      }
+    });
+  }
+
   updateReference(gate: GateType, updateGate: GateType) {
-    this.references.updateGateType(updateGate).then(result => {
+    this.references.updateProvider(updateGate).then(result => {
       if (result.Logo) {
         result.Files.forEach(file => {
           if (result.Logo === file.StoreId) {

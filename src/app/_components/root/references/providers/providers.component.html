@@ -20,13 +20,19 @@
     </button>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getGateType()" [disabled]="message === 'Getting Providers...'"
+    <button (click)="getProviders()" [disabled]="message === 'Getting Providers...'"
             mat-button
             matTooltip="Get Users"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="createProvider()" [disabled]="message === 'Getting Processes...'"
+            mat-button
+            matTooltip="Add New Provider"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
     <span class="delimiter"></span>
   </div>
   <div>
@@ -101,7 +107,7 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-            <button (click)="updateGateType(element)" color="primary"
+            <button (click)="updateProvider(element)" color="primary"
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
