@@ -107,11 +107,6 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
       dialog.componentInstance.ProviderPayouts = gate.AdditionalData.Available.Payouts;
       dialog.componentInstance.ProviderAcquiring = gate.AdditionalData.Available.Acquiring;
       dialog.componentInstance.file = gate.Logo;
-      gate.Files.forEach(file => {
-        if (gate.Logo === file.StoreId) {
-          dialog.componentInstance.file = file.FileLink;
-        }
-      });
     });
     dialog.afterClosed().subscribe(() => {
       const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
@@ -123,12 +118,6 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
         if (files.length > 0) {
           this.admin.registerUploadFile(files[0].name).then(fileId => {
             this.admin.sendFile(fileId, files).then(() => {
-              const file = {
-                StoreId: fileId,
-                FileName: files[0].name,
-                FileType: files[0].name.slice(files[0].name.lastIndexOf('.') + 1),
-                Description: 'Gate logo'
-              };
               const updateGate = {
                 Id: gate.Id,
                 Name: gate.Name,
@@ -144,7 +133,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
 
                 AcquiringRatio: GateType.get('AcquiringRatio').value,
                 PayoutRatio: GateType.get('PayoutRatio').value,
-                File: file,
+                Logo: fileId,
 
                 AdditionalData: {
                   Available: {
@@ -192,15 +181,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
           updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
           updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
           if (!File) {
-            updateGate.File = null;
             updateGate.Logo = null;
-          } else {
-            gate.Files.forEach(file => {
-              if (gate.Logo === file.FileLink) {
-                updateGate.File = file;
-                updateGate.Logo = file.StoreId;
-              }
-            });
           }
           this.updateReference(gate, updateGate);
         }
@@ -242,8 +223,8 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
                 ProhibitedJurisdictions: GateType.get('ProhibitedJurisdictions').value,
                 ProhibitedIndustries: GateType.get('ProhibitedIndustries').value,
 
-                AcquiringRatio: GateType.get('AcquiringRatio').value,
-                PayoutRatio: GateType.get('PayoutRatio').value,
+                AcquiringRatio: Number(GateType.get('AcquiringRatio').value),
+                PayoutRatio: Number(GateType.get('PayoutRatio').value),
                 Logo: fileId,
 
                 AdditionalData: {
