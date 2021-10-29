@@ -34,6 +34,7 @@ export interface Merchant {
   OperatorSource?: MatTableDataSource<Operator>;
   TransactionSource?: MatTableDataSource<Transaction>;
   LimitsSource?: MatTableDataSource<Indicator>;
+  ProviderSource?: MatTableDataSource<Provider>;
 
   expandedWebsite?: Auth;
   expandedSetting?: AuthSetting;
@@ -525,7 +526,6 @@ export interface SummaryTransaction {
   }[];
 }
 
-
 export interface Report {
   Id: number;
   MercId: number;
@@ -552,6 +552,84 @@ export interface Report {
   };
 }
 
+export interface PaymentRout {
+  Id: number;
+  Name: string;
+  PaymentSystem: string;
+  Website: string;
+  State: 'Blocked' | 'Active' | 'NotConfigured';
+  Terminals: {
+    Name: string;
+    Rules: {
+      Type: string;
+      Amount: {
+        Value: number;
+        Currency: string;
+        MinorUnits: number;
+      };
+      Priority: number;
+      Period?: 'Day' | 'Week' | 'Month';
+    }[];
+    Priority: number;
+  }[];
+  Countries: string[];
+  Priority: number;
+}
+
+export interface Provider {
+  ProviderId: number;
+  Name: string;
+  FullName: string;
+  Description: string;
+  Logo: string;
+  Visible: boolean;
+  ConnectionStatus: string;
+}
+
+export interface TesterSection {
+  Id: number;
+  Name: string;
+  Description: string;
+  Type: string;
+  Enabled: boolean;
+}
+
+export interface TesterSetting {
+  Id: number;
+  Name: string;
+  Description: string;
+  SectionId?: number;
+  Context: string;
+}
+
+export interface TesterMethod {
+  Id: number;
+  Name: string;
+  Description: string;
+  SectionId?: number;
+  Type: string;
+  Context: string;
+}
+
+export interface TesterCheck {
+  Id: number;
+  Name: string;
+  Description: string;
+  SectionId: string;
+  MethodId: string;
+  SettingId: number;
+  Context: string;
+  Enabled: boolean;
+}
+
+export interface TesterCheckConfigure {
+  Id: number;
+  Name: string;
+  Description: string;
+  CheckId: string;
+  Context: string;
+  Enabled: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -634,6 +712,14 @@ export class AdminAreaService {
     return new Promise<GateAccess[]>((resolve, reject) => {
       this.ws.Command(Command.GateAccessesGetAll, {})
         .then(result => resolve(result.Operators))
+        .catch(error => reject(error));
+    });
+  }
+
+  getMerchantAuth(MercId: number): Promise<Auth[]> {
+    return new Promise<Auth[]>((resolve, reject) => {
+      this.ws.Command(Command.AuthsMerchantGet, {MercId})
+        .then(result => resolve(result.Auths))
         .catch(error => reject(error));
     });
   }
@@ -1831,28 +1917,121 @@ export class AdminAreaService {
 
   // endregion
 
+  // region Providers
+  getMerchantProviders(MercId: number): Promise<Provider[]> {
+    return new Promise<Provider[]>((resolve, reject) => {
+      this.ws.Command(Command.ProvidersGetAll, {MercId}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  providersChangeVisibility(MercId: number, ProviderId: number, Visibility: boolean): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ProvidersChangeVisibility, {MercId, ProviderId, Visibility}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  providersChangeConnectionStatus(MercId: number, ProviderId: number, ConnectionStatus: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ProvidersChangeConnectionStatus, {MercId, ProviderId, ConnectionStatus}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
   // region AutoTester
 
+  // Section >  Method > Check > CheckConfig
+
+  // еще есть общие
+  // Settings
+  // Methods
+
+  testerSectionsGetAll(IncludeDisabled: boolean): Promise<TesterSection[]> {
+    return new Promise<TesterSection[]>((resolve, reject) => {
+      this.ws.Command(Command.TesterSectionsGetAll, {IncludeDisabled}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  testerMethodsBySection(SectionId: number): Promise<TesterMethod[]> {
+    return new Promise<TesterMethod[]>((resolve, reject) => {
+      this.ws.Command(Command.TesterMethodsBySection, {SectionId}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  testerChecksBySection(SectionId: number, IncludeDisabled: boolean): Promise<TesterCheck[]> {
+    return new Promise<TesterCheck[]>((resolve, reject) => {
+      this.ws.Command(Command.TesterChecksBySection, {SectionId, IncludeDisabled}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  testerCheckConfiguresByCheck(CheckId: number): Promise<TesterCheckConfigure[]> {
+    return new Promise<TesterCheckConfigure[]>((resolve, reject) => {
+      this.ws.Command(Command.TesterCheckConfiguresByCheck, {CheckId}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  testerSettingsGetAll(): Promise<TesterSetting[]> {
+    return new Promise<TesterSetting[]>((resolve, reject) => {
+      this.ws.Command(Command.TesterSettingsGetAll, {}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  testerMethodsCommon(): Promise<TesterMethod[]> {
+    return new Promise<TesterMethod[]>((resolve, reject) => {
+      this.ws.Command(Command.TesterMethodsCommon, {}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // методы вывода:
-  //
-  // Front.TesterSections.GetAll - список всех секций
-  // Front.TesterSettings.GetAll - список всех настроек
-  // Front.TesterMethods.Common - список общих методов
-  // Front.TesterMethods.BySection - список методов по секции
-  // Front.TesterChecks.BySection - список проверок  по секции
-  // Front.TesterCheckConfigures.ByCheck - конфигурация проверки 
-  // методы редактирования
-  //
-  // Front.TesterSections.Upsert- добавить/обновить информацию по секции
-  // Front.TesterSettings.Upsert - добавить/обновить информацию по настройки
-  // Front.TesterMethods.Upsert -добавить/обновить информацию по  методу
-  // Front.TesterChecks.Upsert - добавить/обновить информацию по  проверке
-  // Front.TesterCheckConfigures.Upsert - добавить/обновить информацию по  конфигурации проверки
-  //  
-  //
-  // Необходимо организовать раздел для отображения результата тестирования
-  //
-  // Front.TesterResults.Query - список по свободным реквизитам
+  //   TesterSectionsGetAll = 'Front.TesterSections.GetAll',
+  //   TesterSettingsGetAll = 'Front.TesterSettings.GetAll',
+  //   TesterMethodsCommon = 'Front.TesterMethods.Common',
+  //   TesterMethodsBySection = 'Front.TesterMethods.BySection',
+  //   TesterCheckConfiguresByCheck = 'Front.TesterCheckConfigures.ByCheck',
+  // методы редактирования:
+  //   TesterSectionsUpsert = 'Front.TesterSections.Upsert',
+  //   TesterSettingsUpsert = 'Front.TesterSettings.Upsert',
+  //   TesterMethodsUpsert = 'Front.TesterMethods.Upsert',
+  //   TesterChecksUpsert = 'Front.TesterChecks.Upsert',
+  //   TesterCheckConfiguresUpsert = 'Front.TesterCheckConfigures.Upsert',
+  // метод результата тестирования:
+  //   TesterResultsQuery = 'Front.TesterResults.Query',
 
   // endregion
 }

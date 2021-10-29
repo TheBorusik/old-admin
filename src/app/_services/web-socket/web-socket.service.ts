@@ -196,6 +196,10 @@ export enum Command {
   RegistryGenerate = 'AdminArea.Registry.Generate',
   RegistryGetFile = 'AdminArea.Registry.GetFile',
 
+  ProvidersGetAll = 'AdminArea.Providers.GetAll',
+  ProvidersChangeVisibility = 'AdminArea.Providers.ChangeVisibility',
+  ProvidersChangeConnectionStatus = 'AdminArea.Providers.ChangeConnectionStatus',
+
   // endregion
 
   // region Matching
@@ -267,6 +271,22 @@ export enum Command {
   SchedulerJobAdd = 'Scheduler.JobAdd',
   SchedulerTriggerAdd = 'Scheduler.TriggerAdd',
   SchedulerTriggerDelete = 'Scheduler.TriggerDelete',
+  // endregion
+
+  // region AutoTester
+  TesterSectionsGetAll = 'Front.TesterSections.GetAll',
+  TesterSettingsGetAll = 'Front.TesterSettings.GetAll',
+  TesterChecksBySection = 'Front.TesterChecks.BySection ',
+  TesterMethodsCommon = 'Front.TesterMethods.Common',
+  TesterMethodsBySection = 'Front.TesterMethods.BySection',
+  TesterCheckConfiguresByCheck = 'Front.TesterCheckConfigures.ByCheck',
+  TesterSectionsUpsert = 'Front.TesterSections.Upsert',
+  TesterSettingsUpsert = 'Front.TesterSettings.Upsert',
+  TesterMethodsUpsert = 'Front.TesterMethods.Upsert',
+  TesterChecksUpsert = 'Front.TesterChecks.Upsert',
+  TesterCheckConfiguresUpsert = 'Front.TesterCheckConfigures.Upsert',
+  TesterResultsQuery = 'Front.TesterResults.Query',
+
   // endregion
 
   // region Other
