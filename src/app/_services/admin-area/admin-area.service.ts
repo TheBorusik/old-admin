@@ -89,7 +89,7 @@ export interface Account {
   Enabled: boolean;
   AccountType: string;
   Currency: string;
-  Attribute: string;
+  Attribute: any;
 }
 
 export interface Terminal {

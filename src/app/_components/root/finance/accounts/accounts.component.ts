@@ -348,13 +348,16 @@ export class AccountsComponent implements OnInit, AfterViewInit {
       null, null);
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
+        const MinorUnits = JSON.parse(Account.Attribute)['MinorUnits'];
+        console.log(Account.Attribute);
+        console.log(dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, MinorUnits));
         const Action = dialog.componentInstance.Balance.get('Action').value;
-        const Amount = dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
+        const Amount = dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, MinorUnits ? MinorUnits : 0);
         const Direction = dialog.componentInstance.Balance.get('Direction').value;
         switch (Action) {
           case 'Set' : {
             this.admin.setRestAmount(Account.AccountId, Amount).then(() => {
-              Account.RestAmount = Amount / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
+              Account.RestAmount = Amount / Math.pow(10, MinorUnits ? MinorUnits : 0);
               Account.RestAmount = this.app.AmountFormatter(Account.Currency).format(Account.RestAmount);
             });
             break;
@@ -362,9 +365,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
           case 'Change' : {
             this.admin.changeRestAmount(Account.AccountId, Amount, Direction).then(() => {
               if (Direction === 'C') {
-                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0)) + Amount) / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
+                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * Math.pow(10, MinorUnits ? MinorUnits : 0)) + Amount) / Math.pow(10, MinorUnits ? MinorUnits : 0);
               } else {
-                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0)) - Amount) / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
+                Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * Math.pow(10, MinorUnits ? MinorUnits : 0)) - Amount) / Math.pow(10, MinorUnits ? MinorUnits : 0);
               }
               Account.RestAmount = this.app.AmountFormatter(Account.Currency).format(Account.RestAmount);
             });
@@ -380,13 +383,14 @@ export class AccountsComponent implements OnInit, AfterViewInit {
       null, null);
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
+        const MinorUnits = JSON.parse(Account.Attribute)['MinorUnits'];
         const Action = dialog.componentInstance.Balance.get('Action').value;
-        const Amount = dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
+        const Amount = dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, MinorUnits ? MinorUnits : 0);
         const Direction = dialog.componentInstance.Balance.get('Direction').value;
         switch (Action) {
           case 'Set' : {
             this.admin.setExecutiveAmount(Account.AccountId, Amount).then(() => {
-              Account.ExecutiveAmount = Amount / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
+              Account.ExecutiveAmount = Amount / Math.pow(10, MinorUnits ? MinorUnits : 0);
               Account.ExecutiveAmount = this.app.AmountFormatter(Account.Currency).format(Account.ExecutiveAmount);
             });
             break;
@@ -394,9 +398,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
           case 'Change' : {
             this.admin.changeExecutiveAmount(Account.AccountId, Amount, Direction).then(() => {
               if (Direction === 'C') {
-                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0)) + Amount) / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
+                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * Math.pow(10, MinorUnits ? MinorUnits : 0)) + Amount) / Math.pow(10, MinorUnits ? MinorUnits : 0);
               } else {
-                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0)) - Amount) / Math.pow(10, Account.Attribute['MinorUnits'] ? Account.Attribute['MinorUnits'] : 0);
+                Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * Math.pow(10, MinorUnits ? MinorUnits : 0)) - Amount) / Math.pow(10, MinorUnits ? MinorUnits : 0);
               }
               Account.ExecutiveAmount = this.app.AmountFormatter(Account.Currency).format(Account.ExecutiveAmount);
             });
