@@ -95,6 +95,7 @@ import {MatchingComponent} from './_components/root/finance/mathcing/matching.co
 import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
 import {ReportsComponent} from './_components/root/finance/reports/reports.component';
 import {ProvidersComponent} from './_components/root/references/providers/providers.component';
+import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
 
 @NgModule({
   declarations: [
@@ -156,7 +157,8 @@ import {ProvidersComponent} from './_components/root/references/providers/provid
     MatchingComponent,
     ErrorMappingComponent,
     ReportsComponent,
-    ProvidersComponent
+    ProvidersComponent,
+    AutoTesterComponent
   ],
   imports: [
     BrowserModule,

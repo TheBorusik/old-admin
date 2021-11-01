@@ -1618,6 +1618,8 @@
                           assistant_direction
                         </mat-icon>
                         {{provider['ProviderId']}}
+                        <img *ngIf="provider['Logo']" [src]="provider['Logo']" alt="Logo"
+                             style="margin-left: 10px; max-height: 38px; max-width: 100px">
                       </div>
                     </td>
                   </ng-container>
@@ -1642,7 +1644,7 @@
                     <td *matCellDef="let provider" mat-cell style="width: 350px">
                       <section>
                         <mat-button-toggle-group (change)="providerChangeStatus(merchant, provider)"
-                                                 [(ngModel)]="provider['ConnectionStatus']" >
+                                                 [(ngModel)]="provider['ConnectionStatus']">
                           <mat-button-toggle value="None">None</mat-button-toggle>
                           <mat-button-toggle value="Requested">Requested</mat-button-toggle>
                           <mat-button-toggle value="Connected">Connected</mat-button-toggle>

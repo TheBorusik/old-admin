@@ -33,6 +33,14 @@
         <mat-icon>report</mat-icon>
         <span *ngIf="!app.collapsedMenu">Errors</span>
       </button>
+      <button (click)="navigation('/home/system/tester', 'system', 'tester')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(491)"
+              [class.active]="app.MenuActiveItem === 'tester'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'tester'" class="marker"></span>
+        <mat-icon>bug_report</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Auto Tester</span>
+      </button>
       <button (click)="navigation('/home/system/scheduler', 'system', 'scheduler')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(488)"
               [class.active]="app.MenuActiveItem === 'scheduler'" color="accent"

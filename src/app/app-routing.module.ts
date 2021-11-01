@@ -45,6 +45,7 @@ import {MatchingComponent} from './_components/root/finance/mathcing/matching.co
 import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
 import {ReportsComponent} from './_components/root/finance/reports/reports.component';
 import {ProvidersComponent} from './_components/root/references/providers/providers.component';
+import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
 // endregion
 
 const routes: Routes = [
@@ -65,6 +66,9 @@ const routes: Routes = [
           },
           {
             path: 'errors', component: ErrorsComponent,
+          },
+          {
+            path: 'tester', component: AutoTesterComponent,
           },
           {
             path: 'scheduler', component: SchedulerComponent,

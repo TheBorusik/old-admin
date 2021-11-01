@@ -592,6 +592,7 @@ export interface TesterSection {
   Description: string;
   Type: string;
   Enabled: boolean;
+  MethodsSource?: MatTableDataSource<TesterMethod>;
 }
 
 export interface TesterSetting {
@@ -609,6 +610,7 @@ export interface TesterMethod {
   SectionId?: number;
   Type: string;
   Context: string;
+  CheckSource?: MatTableDataSource<TesterCheck>;
 }
 
 export interface TesterCheck {
@@ -620,6 +622,7 @@ export interface TesterCheck {
   SettingId: number;
   Context: string;
   Enabled: boolean;
+  ConfigureSource?: MatTableDataSource<TesterCheckConfigure>;
 }
 
 export interface TesterCheckConfigure {

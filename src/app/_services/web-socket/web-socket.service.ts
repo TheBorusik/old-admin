@@ -276,7 +276,7 @@ export enum Command {
   // region AutoTester
   TesterSectionsGetAll = 'Front.TesterSections.GetAll',
   TesterSettingsGetAll = 'Front.TesterSettings.GetAll',
-  TesterChecksBySection = 'Front.TesterChecks.BySection ',
+  TesterChecksBySection = 'Front.TesterChecks.BySection',
   TesterMethodsCommon = 'Front.TesterMethods.Common',
   TesterMethodsBySection = 'Front.TesterMethods.BySection',
   TesterCheckConfiguresByCheck = 'Front.TesterCheckConfigures.ByCheck',
