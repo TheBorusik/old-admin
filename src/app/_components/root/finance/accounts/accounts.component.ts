@@ -133,105 +133,109 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   }
 
   addAccount(Account?) {
-    this.admin.getMerchants().then(Merchants => {
-      this.references.getGateType().then(Gates => {
-        this.references.getCurrencies().then(Currencies => {
-          const dialog = this.app.dialogue('Account', 'add_circle',
-            'Create ' + this.CurrentType + ' Account', null, null, {
-              edit: false,
-              width: '40%',
-              Submit: 'Create'
-            });
-          dialog.afterOpened().subscribe(() => {
-            dialog.componentInstance.Merchants = Merchants;
-            dialog.componentInstance.Currencies = Currencies;
-            dialog.componentInstance.GateTypes = Gates;
-            if (Account) {
-              dialog.componentInstance.Account.get('Name').setValue(Account.Name);
-              dialog.componentInstance.Account.get('AccountType').setValue(Account.AccountType);
-              dialog.componentInstance.Account.get('Currency').setValue(Account.Currency);
-              dialog.componentInstance.Account.get('MercId').setValue(Account.Attribute['MercId']);
-              dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute['Gate']);
-              dialog.componentInstance.Account.get('RestAmount').setValue(Account.RestAmount / Math.pow(10, Account.Attribute.MinorUnits ? Account.Attribute.MinorUnits : 0));
-              dialog.componentInstance.Account.get('ExecutiveAmount').setValue(Account.ExecutiveAmount / Math.pow(10, Account.Attribute.MinorUnits ? Account.Attribute.MinorUnits : 0));
-              dialog.componentInstance.Account.get('Acquiring').setValue(Account.Attribute['Acquiring']);
-              dialog.componentInstance.Account.get('Payouts').setValue(Account.Attribute['Payouts']);
-              dialog.componentInstance.Account.get('WireTransfers').setValue(Account.Attribute['WireTransfers']);
-              delete Account.Attribute['MercId'];
-              delete Account.Attribute['Gate'];
-              delete Account.Attribute['Acquiring'];
-              delete Account.Attribute['Payouts'];
-              delete Account.Attribute['WireTransfers'];
-              dialog.componentInstance.Setting = JSON.stringify(Account.Attribute, null, 2);
-            }
-          });
-          dialog.afterClosed().subscribe(() => {
-            if (dialog.componentInstance.Submit) {
-              const NewAccount = {
-                AccountingType: this.CurrentType,
-                Name: dialog.componentInstance.Account.get('Name').value,
-                AccountType: dialog.componentInstance.Account.get('AccountType').value,
-                Currency: dialog.componentInstance.Account.get('Currency').value,
-                RestAmount: dialog.componentInstance.Account.get('RestAmount').value,
-                ExecutiveAmount: dialog.componentInstance.Account.get('ExecutiveAmount').value,
-                Attribute: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
-                Enabled: true
-              };
-              NewAccount.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
-              NewAccount.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
-              NewAccount.Attribute['Acquiring'] = dialog.componentInstance.Account.get('Acquiring').value;
-              NewAccount.Attribute['Payouts'] = dialog.componentInstance.Account.get('Payouts').value;
-              NewAccount.Attribute['WireTransfers'] = dialog.componentInstance.Account.get('WireTransfers').value;
-              Currencies.forEach(item => {
-                if (item.Code === NewAccount.Currency) {
-                  NewAccount.Attribute['MinorUnits'] = item.MinorUnits;
-                  NewAccount.RestAmount = NewAccount.RestAmount * Math.pow(10, NewAccount.Attribute.MinorUnits ? NewAccount.Attribute.MinorUnits : 0);
-                  NewAccount.ExecutiveAmount = NewAccount.RestAmount * Math.pow(10, NewAccount.Attribute.MinorUnits ? NewAccount.Attribute.MinorUnits : 0);
-                }
-              });
-              let canCreate = true;
-              this.admin.GATEWAY_ACCOUNTS_DATA.forEach(account => {
-                if (NewAccount.Name === account.Name) {
-                  canCreate = false;
-                }
-              });
-              if (canCreate) {
-                this.admin.addAccount(NewAccount).then(result => {
-                  if (!result.Attribute) {
-                    result.Attribute = JSON.stringify({}, null, 2);
-                  } else {
-                    result.Attribute = JSON.stringify(result.Attribute, null, 2);
-                  }
-                  result.RestAmount = this.app.AmountFormatter(result.Currency).format(result.RestAmount / Math.pow(10, result.Attribute['MinorUnits'] ? result.Attribute['MinorUnits'] : 0));
-                  result.ExecutiveAmount = this.app.AmountFormatter(result.Currency).format(result.ExecutiveAmount / Math.pow(10, result.Attribute['MinorUnits'] ? result.Attribute['MinorUnits'] : 0));
-                  this.admin.GATEWAY_ACCOUNTS_DATA.push(result);
-                  this.admin.GATEWAY_ACCOUNTS_DATA.sort((a, b) => {
-                    if (a.AccountId > b.AccountId) {
-                      return -1;
-                    }
-                    if (a.AccountId < b.AccountId) {
-                      return 1;
-                    }
+    this.admin.getMerchants()
+      .then(Merchants => {
+        this.references.getGateType()
+          .then(Gates => {
+            this.references.getCurrencies()
+              .then(Currencies => {
+                const dialog = this.app.dialogue('Account', 'add_circle',
+                  'Create ' + this.CurrentType + ' Account', null, null, {
+                    edit: false,
+                    width: '40%',
+                    Submit: 'Create'
                   });
-                  this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-                  this.dataSource.sort = this.sort;
-                  this.message = null;
+                dialog.afterOpened().subscribe(() => {
+                  dialog.componentInstance.Merchants = Merchants;
+                  dialog.componentInstance.Currencies = Currencies;
+                  dialog.componentInstance.GateTypes = Gates;
+                  if (Account) {
+                    dialog.componentInstance.Account.get('Name').setValue(Account.Name);
+                    dialog.componentInstance.Account.get('AccountType').setValue(Account.AccountType);
+                    dialog.componentInstance.Account.get('Currency').setValue(Account.Currency);
+                    dialog.componentInstance.Account.get('MercId').setValue(Account.Attribute.MercId);
+                    dialog.componentInstance.Account.get('Gate').setValue(Account.Attribute.Gate);
+                    dialog.componentInstance.Account.get('RestAmount').setValue(Account.RestAmount / Math.pow(10, Account.Attribute.MinorUnits ? Account.Attribute.MinorUnits : 0));
+                    dialog.componentInstance.Account.get('ExecutiveAmount').setValue(Account.ExecutiveAmount / Math.pow(10, Account.Attribute.MinorUnits ? Account.Attribute.MinorUnits : 0));
+                    dialog.componentInstance.Account.get('Acquiring').setValue(Account.Attribute.Acquiring);
+                    dialog.componentInstance.Account.get('Payouts').setValue(Account.Attribute.Payouts);
+                    dialog.componentInstance.Account.get('WireTransfers').setValue(Account.Attribute.WireTransfers);
+                    delete Account.Attribute.MercId;
+                    delete Account.Attribute.Gate;
+                    delete Account.Attribute.Acquiring;
+                    delete Account.Attribute.Payouts;
+                    delete Account.Attribute.WireTransfers;
+                    dialog.componentInstance.Setting = JSON.stringify(Account.Attribute, null, 2);
+                  }
                 });
-              } else {
-                this.addAccount(NewAccount);
-                this.app.say('warn', 'Error: Account already exists');
-              }
-            }
+                dialog.afterClosed().subscribe(() => {
+                  if (dialog.componentInstance.Submit) {
+                    const NewAccount = {
+                      AccountingType: this.CurrentType,
+                      Name: dialog.componentInstance.Account.get('Name').value,
+                      AccountType: dialog.componentInstance.Account.get('AccountType').value,
+                      Currency: dialog.componentInstance.Account.get('Currency').value,
+                      RestAmount: dialog.componentInstance.Account.get('RestAmount').value,
+                      ExecutiveAmount: dialog.componentInstance.Account.get('ExecutiveAmount').value,
+                      Attribute: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
+                      Enabled: true
+                    };
+                    NewAccount.Attribute['MercId'] = dialog.componentInstance.Account.get('MercId').value;
+                    NewAccount.Attribute['Gate'] = dialog.componentInstance.Account.get('Gate').value;
+                    NewAccount.Attribute['Acquiring'] = dialog.componentInstance.Account.get('Acquiring').value;
+                    NewAccount.Attribute['Payouts'] = dialog.componentInstance.Account.get('Payouts').value;
+                    NewAccount.Attribute['WireTransfers'] = dialog.componentInstance.Account.get('WireTransfers').value;
+                    Currencies.forEach(item => {
+                      if (item.Code === NewAccount.Currency) {
+                        NewAccount.Attribute['MinorUnits'] = item.MinorUnits;
+                        NewAccount.RestAmount = NewAccount.RestAmount * Math.pow(10, item.MinorUnits);
+                        NewAccount.ExecutiveAmount = NewAccount.ExecutiveAmount * Math.pow(10, item.MinorUnits);
+                      }
+                    });
+                    let canCreate = true;
+                    this.admin.GATEWAY_ACCOUNTS_DATA.forEach(account => {
+                      if (NewAccount.Name === account.Name) {
+                        canCreate = false;
+                      }
+                    });
+                    if (canCreate) {
+                      this.admin.addAccount(NewAccount).then(result => {
+                        if (!result.Attribute) {
+                          result.Attribute = JSON.stringify({}, null, 2);
+                        } else {
+                          result.RestAmount = this.app.AmountFormatter(result.Currency).format(result.RestAmount / Math.pow(10, result.Attribute.MinorUnits ? result.Attribute.MinorUnits : 0));
+                          result.ExecutiveAmount = this.app.AmountFormatter(result.Currency).format(result.ExecutiveAmount / Math.pow(10, result.Attribute.MinorUnits ? result.Attribute.MinorUnits : 0));
+                          result.MercId = result.Attribute.MercId;
+                          result.Attribute = JSON.stringify(result.Attribute, null, 2);
+                        }
+                        this.admin.GATEWAY_ACCOUNTS_DATA.push(result);
+                        this.admin.GATEWAY_ACCOUNTS_DATA.sort((a, b) => {
+                          if (a.AccountId > b.AccountId) {
+                            return -1;
+                          }
+                          if (a.AccountId < b.AccountId) {
+                            return 1;
+                          }
+                        });
+                        this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
+                        this.dataSource.sort = this.sort;
+                        this.message = null;
+                      });
+                    } else {
+                      this.addAccount(NewAccount);
+                      this.app.say('warn', 'Error: Account already exists');
+                    }
+                  }
+                });
+              })
+              .catch(() => {
+              });
+          })
+          .catch(() => {
           });
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-        });
-      }).catch(reject => {
-        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+      })
+      .catch(() => {
       });
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
   }
 
   updateAccount(Account) {
@@ -287,9 +291,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
               this.admin.updateAccount(Account).then(result => {
                 this.admin.GATEWAY_ACCOUNTS_DATA.forEach(item => {
                   if (result.AccountId === item.AccountId) {
-                    result.Attribute = JSON.stringify(result.Attribute, null, 2);
                     result.RestAmount = this.app.AmountFormatter(result.Currency).format(result.RestAmount / Math.pow(10, result.Attribute['MinorUnits'] ? result.Attribute['MinorUnits'] : 0));
                     result.ExecutiveAmount = this.app.AmountFormatter(result.Currency).format(result.ExecutiveAmount / Math.pow(10, result.Attribute['MinorUnits'] ? result.Attribute['MinorUnits'] : 0));
+                    result.Attribute = JSON.stringify(result.Attribute, null, 2);
                     Object.assign(item, result);
                   }
                 });
@@ -349,8 +353,6 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const MinorUnits = JSON.parse(Account.Attribute)['MinorUnits'];
-        console.log(Account.Attribute);
-        console.log(dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, MinorUnits));
         const Action = dialog.componentInstance.Balance.get('Action').value;
         const Amount = dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, MinorUnits ? MinorUnits : 0);
         const Direction = dialog.componentInstance.Balance.get('Direction').value;
