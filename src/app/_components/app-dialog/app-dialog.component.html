@@ -426,7 +426,7 @@
       <mat-option (click)="addNewRelease()" *ngIf="!NewRelease">
         New Release
       </mat-option>
-      <mat-option (click)="WfmRelease.get('IsPath').setValue(false);" *ngIf="NewRelease"
+      <mat-option (click)="selectedRelease = null; WfmRelease.get('IsPath').setValue(false);" *ngIf="NewRelease"
                   [value]="NewRelease.ReleaseName.slice(2)">
         {{NewRelease.ReleaseName}}
       </mat-option>
@@ -787,12 +787,22 @@
       </mat-error>
     </mat-form-field>
   </div>
+
+  <span class="code-title">
+        Public Settings:
+      </span>
+  <div class="code-mirror" style="height: 150px">
+    <ngx-monaco-editor [(ngModel)]="PublicSettings"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
   <div class="field-container">
-    <mat-checkbox (change)="additional['TerminalSettings'] = $event.checked" class="checkbox">Set Settings
+    <mat-checkbox *ngIf="app.Permissions.includes(656)" (change)="additional['TerminalSettings'] = $event.checked" class="checkbox">Set Private Settings
     </mat-checkbox>
   </div>
   <span *ngIf="additional['TerminalSettings']" class="code-title">
-        Settings:
+        Private Settings:
       </span>
   <div *ngIf="additional['TerminalSettings']" class="code-mirror" style="height: 150px">
     <ngx-monaco-editor [(ngModel)]="Setting"
@@ -2510,21 +2520,24 @@
 </form>
 
 <div *ngIf="type === 'Permissions'" class="form" style="height: calc(100% - 40px);">
-  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
-    <mat-icon class="icon">{{icon}}</mat-icon>
-    {{title}}
-  </h2>
-  <mat-form-field appearance="fill" class="field" color="accent"
-                  style="width: 100%; position: sticky; top: 35px; z-index: 1; background: inherit">
-    <mat-label>Search</mat-label>
-    <mat-icon matPrefix>search</mat-icon>
-    <input (keyup)="applyFilter($event, 'permission')"
-           [disabled]="permissionDataSource.data.length <= 0"
-           autocapitalize="off"
-           autocomplete="search"
-           id="searchPermission"
-           matInput>
-  </mat-form-field>
+  <div class="form-header">
+    <h2 class="form-title" style="width: 100%;">
+      <mat-icon class="icon">{{icon}}</mat-icon>
+      {{title}}
+    </h2>
+    <mat-form-field appearance="fill" class="field" color="accent"
+                    style="width: 100%;">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event, 'permission')"
+             [disabled]="permissionDataSource.data.length <= 0"
+             autocapitalize="off"
+             autocomplete="search"
+             id="searchPermission"
+             matInput>
+    </mat-form-field>
+  </div>
+
   <table [dataSource]="permissionDataSource" class="dialog-table" mat-table style="width: 100%">
     <!-- Checkbox Column -->
     <ng-container matColumnDef="Select">
@@ -3207,7 +3220,7 @@
                     color="accent">
       <mat-label>Website</mat-label>
       <mat-select formControlName="Website">
-        <mat-option *ngFor="let website of Websites" [value]="website.AuthId">{{website.AuthId}}
+        <mat-option *ngFor="let website of Websites" [value]="website.Name">{{website.AuthId}}
           - {{website.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Ticket.get('Website').hasError('required')">
@@ -3240,6 +3253,7 @@
       <mat-label>Type</mat-label>
       <mat-select (selectionChange)="Ticket.get('Reason').setValue(Ticket.get('Type').value['Description'])"
                   formControlName="Type">
+        <mat-option [value]="null">---</mat-option>
         <mat-option *ngFor="let type of TicketTypes" [value]="type">{{type.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Ticket.get('Type').hasError('required')">

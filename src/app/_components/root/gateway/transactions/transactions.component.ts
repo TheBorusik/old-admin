@@ -4,6 +4,7 @@ import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService, AuthSetting, Merchant, Transaction} from '../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
+import {Currency, ReferencesService} from '../../../../_services/references/references.service';
 
 @Component({
   selector: 'app-transactions',
@@ -19,6 +20,7 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 })
 export class TransactionsComponent implements OnInit {
   Merchants: Merchant[];
+  Currencies: Currency[];
 
   transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
@@ -39,12 +41,13 @@ export class TransactionsComponent implements OnInit {
     TransactionId: [null],
     OrderId: [null],
     Amount: [null],
+    Currency: [null],
     OperationType: [null],
     State: [null],
     Website: ['All']
   });
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'transactions';
   }
@@ -59,6 +62,9 @@ export class TransactionsComponent implements OnInit {
       if (this.app.Authorized) {
         this.admin.getMerchants().then(result => {
           this.Merchants = result;
+        });
+        this.references.getCurrencies().then(result => {
+          this.Currencies = result;
         });
         clearInterval(interval);
       }
@@ -78,6 +84,7 @@ export class TransactionsComponent implements OnInit {
     this.TransactionsFilter.get('TransactionId').value ? Filter['TransactionId'] = this.TransactionsFilter.get('TransactionId').value : null;
     this.TransactionsFilter.get('OrderId').value ? Filter['OrderId'] = this.TransactionsFilter.get('OrderId').value : null;
     this.TransactionsFilter.get('Amount').value ? Filter['Amount'] = this.TransactionsFilter.get('Amount').value : null;
+    this.TransactionsFilter.get('Currency').value ? Filter['Currency'] = this.TransactionsFilter.get('Currency').value : null;
     this.TransactionsFilter.get('OperationType').value ? Filter['OperationType'] = this.TransactionsFilter.get('OperationType').value : null;
     this.TransactionsFilter.get('State').value ? Filter['State'] = this.TransactionsFilter.get('State').value : null;
 

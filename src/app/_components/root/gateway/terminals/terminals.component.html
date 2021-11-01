@@ -90,11 +90,12 @@
         </ng-container>
         <!-- Settings Column -->
         <ng-container matColumnDef="Settings">
-          <th *matHeaderCellDef mat-header-cell>Settings</th>
+          <th *matHeaderCellDef mat-header-cell>Public Settings</th>
           <td *matCellDef="let element" mat-cell>
-            <button (click)="app.showContext(element['Settings'], 'Terminal ID: ' + element['Id'], 'Settings')"
-                    class="border-button" mat-button
-                    style="width: 100%">
+            <button
+              (click)="app.showContext(element['PublicSettings'], 'Terminal ID: ' + element['Id'], 'Public Settings')"
+              class="border-button" mat-button
+              style="width: 100%">
               <mat-icon>settings_ethernet</mat-icon>
             </button>
           </td>

@@ -203,6 +203,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
 
   getDetail(ticket: Ticket): void {
     this.adminArea.getTicketMessages(ticket.Id).then(result => {
+      let TicketFiles = [];
       const Messages = new Array<TicketMessage>();
       let currentDate = null;
       result.forEach(item => {
@@ -217,8 +218,10 @@ export class SupportComponent implements OnInit, AfterViewInit {
           } as TicketMessage;
           Messages.push(dateTime);
         }
+        TicketFiles = [...TicketFiles, ...item.Files];
         Messages.push(item);
       });
+      ticket.Files = TicketFiles;
       ticket.Messages = Messages;
       this.DetailTicket = ticket;
       this.app.navigate('/home/gateway/support/ticket/' + ticket.Id);

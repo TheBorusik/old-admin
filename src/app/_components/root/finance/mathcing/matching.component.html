@@ -392,13 +392,13 @@
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
               <button
-                (click)="app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                (click)="$event.stopPropagation(); app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
                 *ngIf="!element['Matched']"
                 class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
                 Matched Info
               </button>
               <button
-                (click)="app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                (click)="$event.stopPropagation(); app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
                 class="border-button" mat-button style="height: 36px;">
                 ...All Data
               </button>
@@ -844,13 +844,13 @@
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
               <button
-                (click)="app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                (click)="$event.stopPropagation(); app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
                 *ngIf="!element['Matched']"
                 class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
                 Matched Info
               </button>
               <button
-                (click)="app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                (click)="$event.stopPropagation(); app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
                 class="border-button" mat-button style="height: 36px;">
                 ...All Data
               </button>
@@ -860,6 +860,202 @@
           <tr *matRowDef="let element; columns: merchantTransactionColumns;"
               [style]="element['Deleted']? 'opacity: 0.5':'opacity: 1'"
               mat-row></tr>
+        </table>
+      </div>
+      <h1 *ngIf="message">{{message}}</h1>
+    </mat-tab>
+    <mat-tab label="Summary Transaction">
+      <form *ngIf="SelectedTab === 'SummaryTransaction'" [formGroup]="SummaryTransactionFilter" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Registry Date</mat-label>
+          <input [matDatepicker]="picker"
+                 autocapitalize="off"
+                 autocomplete="RegistryDate"
+                 formControlName="RegistryDate" matInput>
+          <mat-datepicker-toggle [for]="picker" matSuffix>
+            <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
+          </mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error *ngIf="SummaryTransactionFilter.get('RegistryDate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="SummaryTransactionFilter.get('RegistryDate').hasError('invalid')">
+            {{SummaryTransactionFilter.get('RegistryDate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Gate</mat-label>
+          <mat-select formControlName="Gate">
+            <mat-option [value]="null">---</mat-option>
+            <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="SummaryTransactionFilter.get('Gate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="SummaryTransactionFilter.get('Gate').hasError('invalid')">
+            {{SummaryTransactionFilter.get('Gate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Currency</mat-label>
+          <mat-select formControlName="Currency">
+            <mat-option [value]="null">---</mat-option>
+            <mat-option *ngFor="let currency of Currencies" [value]="currency.Code">{{currency.Code}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="SummaryTransactionFilter.get('Currency').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="SummaryTransactionFilter.get('Currency').hasError('invalid')">
+            {{SummaryTransactionFilter.get('Currency').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <button (click)="getSummaryTransaction()"
+                [disabled]="SummaryTransactionFilter.invalid" color="accent" mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div *ngIf="SelectedTab === 'SummaryTransaction' && dataSource.data.length > 0">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+          <!-- Gate Column -->
+          <ng-container matColumnDef="Gate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['Gate']}}
+          </ng-container>
+          <!-- OperType Column -->
+          <ng-container matColumnDef="OperType">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['OperType']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['OperType']}}
+          </ng-container>
+          <!-- RegistryDate Column -->
+          <ng-container matColumnDef="RegistryDate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Registry Date</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['RegistryDate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['RegistryDate']}} </td>
+          </ng-container>
+          <!-- Amount Column -->
+          <ng-container matColumnDef="Amount">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
+            <td *matCellDef="let element" [style]="element['Amount'] !== '0.00'? 'color: red':'color: green'" mat-cell
+                matTooltip="{{element['Amount']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Amount']}} </td>
+          </ng-container>
+          <!-- FeeAmount Column -->
+          <ng-container matColumnDef="FeeAmount">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Amount</th>
+            <td *matCellDef="let element" [style]="element['FeeAmount'] !== '0.00'? 'color: red':'color: green'" mat-cell
+                matTooltip="{{element['FeeAmount']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['FeeAmount']}} </td>
+          </ng-container>
+          <!-- Currency Column -->
+          <ng-container matColumnDef="Currency">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Currency</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Currency']}} </td>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell
+                style="padding-right: 15px; height: 48px; justify-content: flex-end">
+              <button
+                (click)="$event.stopPropagation(); app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                class="border-button" mat-button style="height: 36px;">
+                ...All Data
+              </button>
+            </td>
+          </ng-container>
+          <!-- Expanded Content Column -->
+          <ng-container matColumnDef="expandedDetail">
+            <td *matCellDef="let element" [attr.colspan]="summaryTransactionColumns.length" mat-cell>
+              <div
+                [@detailExpand]="element === expandedSummaryTransaction ? 'expanded' : 'collapsed'"
+                class="element-detail">
+                <div *ngIf="expandedSummaryTransaction === element"
+                     style="width: 100%;">
+                  <div class="detail-container">
+                    <div class="detail-container" style="flex-wrap: wrap">
+                      <mat-card *ngFor="let provider of expandedSummaryTransaction.Provider" class="detail-content"
+                                style="box-shadow: none; margin: 10px; max-width: 100%">
+                        <mat-card-header>
+                          <mat-card-title>Provider</mat-card-title>
+                          <mat-card-subtitle>
+                            <span *ngIf="provider.TerminalId"> Terminal ID: {{provider.TerminalId}} </span>
+                            <span *ngIf="provider.AccountId"> Account ID: {{provider.AccountId}} </span>
+                          </mat-card-subtitle>
+                        </mat-card-header>
+                        <div *ngIf="provider.Amount" class="detail-item">
+                          <span class="name"> Amount </span>
+                          <span
+                            class="value"> {{provider.Amount}} </span>
+                        </div>
+                        <div *ngIf="provider.FeeAmount" class="detail-item">
+                          <span class="name"> Fee Amount </span>
+                          <span
+                            class="value"> {{provider.FeeAmount}} </span>
+                        </div>
+                        <div class="detail-action"></div>
+                      </mat-card>
+                      <mat-card *ngFor="let our of expandedSummaryTransaction.Our" class="detail-content"
+                                style="box-shadow: none; margin: 10px; max-width: 100%">
+                        <mat-card-header>
+                          <mat-card-title>Our</mat-card-title>
+                          <mat-card-subtitle>
+                            <span *ngIf="our.TerminalId"> Terminal ID: {{our.TerminalId}} </span>
+                            <span *ngIf="our.AccountId"> Account ID: {{our.AccountId}} </span>
+                          </mat-card-subtitle>
+                        </mat-card-header>
+                        <div *ngIf="our.Amount" class="detail-item">
+                          <span class="name"> Amount </span>
+                          <span
+                            class="value"> {{our.Amount}} </span>
+                        </div>
+                        <div *ngIf="our.FeeAmount" class="detail-item">
+                          <span class="name"> Fee Amount </span>
+                          <span
+                            class="value"> {{our.FeeAmount}} </span>
+                        </div>
+                        <div class="detail-action"></div>
+                      </mat-card>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr *matHeaderRowDef="summaryTransactionColumns" mat-header-row></tr>
+          <tr
+            (click)="expandSummaryTransaction(expandedSummaryTransaction === element ? null : element)"
+            *matRowDef="let element; columns: summaryTransactionColumns;"
+            [class.expand-element]="element === expandedSummaryTransaction"
+            class="element"
+            mat-row></tr>
+          <tr *matRowDef="let element; columns: ['expandedDetail']"
+              [class.expand-element]="element === expandedSummaryTransaction"
+              class="detail-row" mat-row style="height: 0"></tr>
         </table>
       </div>
       <h1 *ngIf="message">{{message}}</h1>

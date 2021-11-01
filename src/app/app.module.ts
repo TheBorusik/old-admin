@@ -94,6 +94,8 @@ import {CloneSettingsFeesDialogComponent} from './_components/root/gateway/merch
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
 import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
 import {ReportsComponent} from './_components/root/finance/reports/reports.component';
+import {ProvidersComponent} from './_components/root/references/providers/providers.component';
+import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
 
 @NgModule({
   declarations: [
@@ -154,7 +156,9 @@ import {ReportsComponent} from './_components/root/finance/reports/reports.compo
     CloneSettingsFeesDialogComponent,
     MatchingComponent,
     ErrorMappingComponent,
-    ReportsComponent
+    ReportsComponent,
+    ProvidersComponent,
+    AutoTesterComponent
   ],
   imports: [
     BrowserModule,

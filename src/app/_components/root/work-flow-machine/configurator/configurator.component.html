@@ -9,6 +9,7 @@
       <input (keydown.enter)="autocompleteTrigger.closePanel()" (keyup)="applyFilter()"
              [matAutocomplete]="ProcessNameAutocomplete"
              autocapitalize="off"
+             autocomplete="off"
              formControlName="ProcessName"
              matInput>
       <button (click)="search.get('ProcessName').setValue(''); applyFilter()" *ngIf="wfm.SearchValue" aria-label="Clear"
@@ -104,7 +105,8 @@
     <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
     <ng-container matColumnDef="expandedDetail">
       <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
-        <div *ngIf="!message" [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'"
+        <div *ngIf="!message && element == expandedElement"
+             [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'"
              class="element-detail">
           <div style="display: flex; width: 100%">
             <mat-form-field class="field" color="accent">
@@ -145,8 +147,8 @@
                  [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'"
                  style="width: 100%">
               <button (click)="getProcessConfiguration(element, version)"
-                      [disabled]="!version['Locked'] && !manualVersionControl" mat-icon-button
-                      matTooltip="{{version['Locked']? 'View' : 'Configure'}}"
+                      mat-icon-button
+                      matTooltip="{{version['Locked']? 'View' : 'Edit'}}"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon>{{version['Locked'] ? 'preview' : 'construction'}}</mat-icon>
               </button>

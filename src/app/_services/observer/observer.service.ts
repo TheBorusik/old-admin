@@ -51,6 +51,7 @@ export interface AdapterConfiguration {
 export interface AdapterType {
   AdapterType: string;
   MaxInstances: number;
+  Exported: boolean;
   Configurations?: AdapterConfiguration[];
 }
 

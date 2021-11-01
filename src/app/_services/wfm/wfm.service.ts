@@ -30,6 +30,7 @@ export interface Process {
   Version: string;
   Type: ProcessTypes;
   ModifyTimeStamp: string;
+  LastModifyTimeStamp: string;
   ProcessConfig: {
     StartupStageName: string,
     Stages: object;
@@ -234,6 +235,11 @@ export class WfmService {
         .then(result => {
           this.ProcessConfigure = result;
           this.ProcessConfigure.Versions = Process.Versions;
+          this.ProcessConfigure.LastModifyTimeStamp = new Date(this.ProcessConfigure.ModifyTimeStamp).toLocaleString('RU');
+          const modifyDate = new Date(this.ProcessConfigure.ModifyTimeStamp);
+          const nowDate = new Date();
+          const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
+          this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) -1;
           if (Object.keys(this.ProcessConfigure.ProcessConfig.WebData).length <= 0) {
             this.ProcessConfigure.ProcessConfig.WebData = {
               LineType: 'fluid',
@@ -435,6 +441,11 @@ export class WfmService {
         });
         if (this.ProcessConfigure) {
           this.ProcessConfigure.ModifyTimeStamp = Result.ModifyTimestamp;
+          this.ProcessConfigure.LastModifyTimeStamp = new Date(this.ProcessConfigure.ModifyTimeStamp).toLocaleString('RU');
+          const modifyDate = new Date(this.ProcessConfigure.ModifyTimeStamp);
+          const nowDate = new Date();
+          const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
+          this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) -1;
         }
         resolve('Success');
       }).catch(error => {
@@ -930,18 +941,32 @@ export class WfmService {
         }
       });
     }
+    const elmWrapper = document.getElementById('line-wrapper');
+    const rectWrapper = elmWrapper?.getBoundingClientRect();
+    this.Lines.forEach(item => {
+      item.Element.style.transform = 'translate(-' +
+        (rectWrapper.left + pageXOffset) + 'px, -' +
+        (rectWrapper.top + pageYOffset) + 'px)';
+      elmWrapper.appendChild(item.Element);
+    });
     const updateInterval = setInterval(() => {
       this.linesUpdate();
     });
     setTimeout(() => {
       clearInterval(updateInterval);
     }, 500);
-
   }
 
   // Обновить позиции всех линий
   linesUpdate() {
+    const elmWrapper = document.getElementById('line-wrapper');
+    const rectWrapper = elmWrapper?.getBoundingClientRect();
     this.Lines.forEach(item => {
+      if (rectWrapper) {
+        item.Element.style.transform = 'translate(-' +
+          (rectWrapper.left + pageXOffset) + 'px, -' +
+          (rectWrapper.top + pageYOffset) + 'px)';
+      }
       item.Line.position();
     });
   }
@@ -959,23 +984,37 @@ export class WfmService {
 
   // Удалить все линии
   lineRemove() {
+    const elmWrapper = document.getElementById('body');
+    const rectWrapper = elmWrapper?.getBoundingClientRect();
     this.Lines.forEach(item => {
+      if (rectWrapper) {
+        item.Element.style.transform = 'translate(-' +
+          (rectWrapper.left + pageXOffset) + 'px, -' +
+          (rectWrapper.top + pageYOffset) + 'px)';
+        elmWrapper.appendChild(item.Element);
+      }
       item.Line.remove();
     });
     this.Lines = new Array<any>();
   }
 
   // Обновить позицию шага
-  setStagePosition(key, config) {
-    const offsetX = document.getElementById('boundary').offsetWidth - 220;
+  setStagePosition(key, config, multiple?) {
+    // const offsetX = document.getElementById('boundary').offsetWidth - 220;
     const element = document.getElementById(key);
     const values = element.style.transform.split(/\w+\(|\);?/);
     if (!values[1] || !values[1].length) {
       return [];
     }
     const transform = values[1].split(/,\s?/g);
-    if (config.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
-      config.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
+    // if (config.ProcessConfig.Stages[key].WebData.Position.x > offsetX) {
+    //   config.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
+    // } else
+    if (multiple) {
+      config.ProcessConfig.Stages[key].WebData.Position = {
+        x: config.ProcessConfig.Stages[key].WebData.Position.x + multiple.x,
+        y: config.ProcessConfig.Stages[key].WebData.Position.y + multiple.y
+      };
     } else {
       config.ProcessConfig.Stages[key].WebData.Position = {
         x: Number(transform[0].replace('px', '')),
@@ -1226,6 +1265,46 @@ export class WfmService {
     }
 
     return pad(d) + '.' + pad(h) + ':' + pad(m) + ':' + pad(s);
+  }
+
+  // Отправить на ручное управление - только для IDLE
+  ChangeProcessesStatus(Processes: {
+    NewStatus: string;
+    ProcessId: number;
+    CurrentStatus: string;
+  }[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMChangeProcessesStatus, {Processes}
+      ).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Вернуть в последнее рабочее состояние
+  ProcessesMoveFromCompleted(ProcessIds: number[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessesMoveFromCompleted, {ProcessIds}
+      ).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Отправить в завершенные
+  ProcessesMoveToCompleted(ProcessIds: number[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessesMoveToCompleted, {ProcessIds}
+      ).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
+      });
+    });
   }
 
   // endregion

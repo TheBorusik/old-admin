@@ -97,6 +97,7 @@ export class ConfiguratorComponent implements OnInit {
           process.isDisabled = !!process.Versions.find(el => el.Enable === false);
           process.Edited = !!process.Versions.find(el => el.Locked === false);
           process.Type = process.Type ? process.Type : ProcessTypes.other;
+          process.ModifyTimeStamp = new Date(process.ModifyTimeStamp).toLocaleString('RU');
         });
         this.dataSource = new MatTableDataSource<Process>(this.wfm.PROCESSES_DATA);
         this.dataUpdate();

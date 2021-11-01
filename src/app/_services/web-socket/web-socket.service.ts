@@ -45,7 +45,8 @@ export enum EventTypes {
   WaitTicketEvent = 'WaitTicketEvent',
   CompletedTicketEvent = 'CompletedTicketEvent',
   CanceledTicketEvent = 'CanceledTicketEvent',
-  DeleteTicketMessageEvent = 'DeleteTicketMessageEvent'
+  DeleteTicketMessageEvent = 'DeleteTicketMessageEvent',
+  NotificationEvent = 'NotificationEvent'
 }
 
 export enum Command {
@@ -101,6 +102,9 @@ export enum Command {
   WFMCreateRelease = 'WFM.CreateRelease',
   WFMGetReleases = 'WFM.GetReleases',
   WFMExportProcesses = 'WFM.ExportProcesses',
+  WFMChangeProcessesStatus = 'WFM.Process.ChangeStatus',
+  WFMProcessesMoveFromCompleted = 'WFM.Process.MoveFromCompleted',
+  WFMProcessesMoveToCompleted = 'WFM.Process.MoveToCompleted',
   // endregion
 
   // region Observer
@@ -192,6 +196,10 @@ export enum Command {
   RegistryGenerate = 'AdminArea.Registry.Generate',
   RegistryGetFile = 'AdminArea.Registry.GetFile',
 
+  ProvidersGetAll = 'AdminArea.Providers.GetAll',
+  ProvidersChangeVisibility = 'AdminArea.Providers.ChangeVisibility',
+  ProvidersChangeConnectionStatus = 'AdminArea.Providers.ChangeConnectionStatus',
+
   // endregion
 
   // region Matching
@@ -211,6 +219,7 @@ export enum Command {
 
   MatchingLoadersSetMatched = 'Matching.Loaders.SetMatched',
   MatchingLoadersClearMatched = 'Matching.Loaders.ClearMatched',
+  MatchingSummaryTransactions = 'Matching.Summary.Transactions',
   // endregion
 
   // region FileAccessServer
@@ -262,6 +271,22 @@ export enum Command {
   SchedulerJobAdd = 'Scheduler.JobAdd',
   SchedulerTriggerAdd = 'Scheduler.TriggerAdd',
   SchedulerTriggerDelete = 'Scheduler.TriggerDelete',
+  // endregion
+
+  // region AutoTester
+  TesterSectionsGetAll = 'Front.TesterSections.GetAll',
+  TesterSettingsGetAll = 'Front.TesterSettings.GetAll',
+  TesterChecksBySection = 'Front.TesterChecks.BySection',
+  TesterMethodsCommon = 'Front.TesterMethods.Common',
+  TesterMethodsBySection = 'Front.TesterMethods.BySection',
+  TesterCheckConfiguresByCheck = 'Front.TesterCheckConfigures.ByCheck',
+  TesterSectionsUpsert = 'Front.TesterSections.Upsert',
+  TesterSettingsUpsert = 'Front.TesterSettings.Upsert',
+  TesterMethodsUpsert = 'Front.TesterMethods.Upsert',
+  TesterChecksUpsert = 'Front.TesterChecks.Upsert',
+  TesterCheckConfiguresUpsert = 'Front.TesterCheckConfigures.Upsert',
+  TesterResultsQuery = 'Front.TesterResults.Query',
+
   // endregion
 
   // region Other
@@ -869,7 +894,9 @@ export class WebSocketService {
         if (data.Type === MessageTypes.RequireConfirm) {
           this.ConfirmOperation(data);
         }
-        if (data.Type !== MessageTypes.Ping) {
+        if (data.Type !== MessageTypes.Ping &&
+          data.Type !== MessageTypes.Pong &&
+          data.Type !== MessageTypes.Subscribe) {
           this.app.isLoaded = false;
         }
       },
@@ -938,6 +965,10 @@ export class WebSocketService {
           }
           case EventTypes.NewWebsiteEvent : {
             // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.NotificationEvent : {
+            // this.app.say('accent', 'Received a new notification - ' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
             break;
           }
           default : {
@@ -1028,15 +1059,15 @@ export class WebSocketService {
         this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
       }
     } else {
-      this.app.log('warn', 'REQUEST DON\'T SEND', data);
       const webSocketError = {
         CorrelationId: null,
-        Payload: {Code: 'REQUEST DON\'T SEND'},
+        Payload: {Code: 'Request don\'t send', Message: 'Please try again'},
         Type: 'Error',
         SessionInfo: null,
         TimeStamp: null,
       } as any;
       this.messages.next(webSocketError);
+      this.stop();
     }
   }
 

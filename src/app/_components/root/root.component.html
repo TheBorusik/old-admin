@@ -33,6 +33,14 @@
         <mat-icon>report</mat-icon>
         <span *ngIf="!app.collapsedMenu">Errors</span>
       </button>
+      <button (click)="navigation('/home/system/tester', 'system', 'tester')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(491)"
+              [class.active]="app.MenuActiveItem === 'tester'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'tester'" class="marker"></span>
+        <mat-icon>bug_report</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Auto Tester</span>
+      </button>
       <button (click)="navigation('/home/system/scheduler', 'system', 'scheduler')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(488)"
               [class.active]="app.MenuActiveItem === 'scheduler'" color="accent"
@@ -288,8 +296,8 @@
               [disabled]="app.MenuActiveItem === 'gate-type'"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'gate-type'" class="marker"></span>
-        <mat-icon>multiple_stop</mat-icon>
-        <span *ngIf="!app.collapsedMenu">Providers</span>
+        <mat-icon>assistant_direction</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Gate Type</span>
       </button>
       <button (click)="navigation('/home/references/operation-type', 'references', 'operation-type')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(512)"
@@ -308,6 +316,15 @@
         <span *ngIf="app.MenuActiveItem === 'payment-system-type'" class="marker"></span>
         <mat-icon>contactless</mat-icon>
         <span *ngIf="!app.collapsedMenu">Payment System Type</span>
+      </button>
+      <button (click)="navigation('/home/references/providers', 'references', 'providers')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(511)"
+              [class.active]="app.MenuActiveItem === 'providers'"
+              [disabled]="app.MenuActiveItem === 'providers'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'providers'" class="marker"></span>
+        <mat-icon>multiple_stop</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Providers</span>
       </button>
       <button (click)="navigation('/home/references/error-mapping', 'references', 'error-mapping')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(604)"

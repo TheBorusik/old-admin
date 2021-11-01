@@ -49,7 +49,8 @@
     </mat-button-toggle-group>
   </div>
   <div class="process-container">
-    <div #boundary *ngIf="!wfm.ProcessList" class="boundary" id="boundary" style="overflow: auto">
+    <div #boundary *ngIf="!wfm.ProcessList" class="boundary" id="boundary" style="overflow: scroll;">
+      <div id="line-wrapper" style="position: sticky; top: 0; left: 0; width: 0; height: 0;"></div>
       <div class="boundary-action" style="position: sticky; top: 0; left: 0;">
         <button [disabled]="wfm.ProcessConfigure.Locked" [matMenuTriggerFor]="view" color="primary"
                 mat-icon-button>
@@ -121,7 +122,18 @@
           </mat-select>
         </span>
       </div>
-      <div style="position: relative; width: 1920px; height: 1080px;">
+      <div style="position: relative; min-width: 1920px; min-height: 1080px;">
+<!--        <div (cdkDragStarted)="multipleMove('start')"-->
+<!--             (cdkDragMoved)="multipleMove('move')"-->
+<!--             (cdkDragEnded)="multipleMove('end')"-->
+<!--             cdkDrag-->
+<!--             cdkDragBoundary=".boundary"-->
+<!--             id="multiple-drag"-->
+<!--             class="stage" style="top: -55px; left: -15px">-->
+<!--          <div [cdkDragHandleDisabled]="wfm.ProcessConfigure.Locked" cdkDragHandle class="handle">-->
+<!--            <mat-icon>zoom_out_map</mat-icon>-->
+<!--          </div>-->
+<!--        </div>-->
         <div (cdkDragEnded)="wfm.setStagePosition(stage, wfm.ProcessConfigure)"
              (cdkDragMoved)="wfm.linesUpdate(); wfm.ProcessConfigure['Saved'] = false;"
              *ngFor="let stage of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages)"
@@ -421,7 +433,7 @@
           </div>
         </div>
       </div>
-      <div id="wrapper" style=" width: 0; height: 0; position: fixed; top: 0; left: 0; z-index: 1"></div>
+      <!--      <div id="wrapper" style="width: 0; height: 0; position: fixed; top: 0; left: 0; z-index: 1"></div>-->
       <div class="boundary-action" style="position: sticky; bottom: 0; left: 0;">
         <span class="delimiter"></span>
         <button (click)="wfm.validateProcess(wfm.ProcessConfigure)" color="warn" mat-button>
@@ -429,6 +441,7 @@
         </button>
       </div>
     </div>
+    <!--    <div id="line-wrapper" style="width: 0; height: 0; position: relative;"></div>-->
     <div #boundary_list *ngIf="wfm.ProcessList" class="boundary-list" id="boundary-list" style="overflow: auto">
       <div class="boundary-action" style="position: sticky; top: 0; left: 0;">
         <button [matMenuTriggerFor]="view" color="primary" disabled
@@ -655,9 +668,7 @@
     </div>
   </div>
   <div class="expand-action-buttons">
-    <!--    <button (click)="removeVersion()" [disabled]="wfm.ProcessConfigure.Locked" color="warn"-->
-    <!--            mat-button>Delete Version-->
-    <!--    </button>-->
+    <span>Last Modify Time Stamp: {{wfm.ProcessConfigure.LastModifyTimeStamp}} ({{wfm.ProcessConfigure['DaysAgo']}} days ago)</span>
   </div>
 </div>
 <router-outlet *ngIf="!wfm.ProcessList"></router-outlet>

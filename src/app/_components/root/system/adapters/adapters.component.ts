@@ -167,17 +167,8 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateAdapterType(AdapterType: AdapterType, event?) {
-    if (event !== undefined) {
-      // console.log('Set MaxInstances: ', event);
-    }
-    const UpdateType = {
-      AdapterType: AdapterType.AdapterType,
-      MaxInstances: event !== undefined ? event : AdapterType.MaxInstances
-    };
-    this.observer.upsertAdapterType(UpdateType).then(() => {
-    }).catch(() => {
-    });
+  updateAdapterType(AdapterType: AdapterType) {
+    this.observer.upsertAdapterType(AdapterType).then().catch();
   }
 
   deleteAdapterType(AdapterType: AdapterType) {

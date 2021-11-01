@@ -160,37 +160,36 @@
                   mat-button
                   matTooltip="Export Configurations"
                   matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>archive</mat-icon>
+            <mat-icon>new_releases</mat-icon>
           </button>
-          <div class="upload-file">
-            <button (click)="uploadFile()" [disabled]="message === 'Getting Adapter Types...'"
-                    mat-button
-                    matTooltip="Import Configurations"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>unarchive</mat-icon>
-            </button>
-            <input (change)="importConfigurations($event)"
-                   accept=".cpf" hidden="hidden" id="upload-file" type="file"/>
-          </div>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
         </div>
         <mat-accordion>
           <mat-expansion-panel (opened)="getAdapterConfiguration(AdapterType)"
                                *ngFor="let AdapterType of typesDataSource.filteredData">
-            <mat-expansion-panel-header>
+            <mat-expansion-panel-header style="padding-left: 0">
               <mat-panel-title style="width: 100%; user-select: text; display: flex; align-items: center;">
-                {{AdapterType.AdapterType}}
+                <button
+                  (click)="$event.stopPropagation(); AdapterType.Exported = !AdapterType.Exported; updateAdapterType(AdapterType)"
+                  [color]="AdapterType.Exported ? null : 'primary'"
+                  [matTooltip]="AdapterType.Exported ? 'Exportable' : 'Not exportable'"
+                  mat-icon-button
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="before">
+                  <mat-icon>{{AdapterType.Exported ? 'open_in_new' : 'open_in_new_off'}}</mat-icon>
+                </button>
+                <span [class.primary-color]="!AdapterType.Exported">{{AdapterType.AdapterType}}</span>
               </mat-panel-title>
               <mat-panel-description style="display: flex; align-items: center;">
-                <span style="width: 120px;">Max Instances:</span>
+                <span style="width: 120px; margin-left: 10px">Max Instances:</span>
                 <mat-form-field style="width: 40px; margin-right: 15px">
                   <mat-label></mat-label>
                   <mat-select (click)="$event.stopPropagation()"
                               (keydown)="$event.stopPropagation()"
                               (keypress)="$event.stopPropagation()"
                               (keyup)="$event.stopPropagation()"
-                              (ngModelChange)="updateAdapterType(AdapterType, $event)"
+                              (ngModelChange)="updateAdapterType(AdapterType)"
                               [(ngModel)]="AdapterType.MaxInstances">
                     <mat-option [value]="-1">-1</mat-option>
                     <mat-option [value]="0">0</mat-option>
@@ -231,17 +230,6 @@
                          autocomplete="off"
                          matInput>
                 </mat-form-field>
-                <mat-form-field *ngIf="config.Condition">
-                  <mat-label>Host</mat-label>
-                  <input (ngModelChange)="updateAdapterConfiguration(config)"
-                         [(ngModel)]="config.Condition.Host"
-                         autocomplete="off"
-                         matInput>
-                </mat-form-field>
-                <mat-checkbox (ngModelChange)="updateAdapterConfiguration(config)" *ngIf="config.Condition"
-                              [(ngModel)]="config.Condition.IsContainerised"
-                              style="margin-right: 15px;">Is Containerised
-                </mat-checkbox>
                 <section style="margin-right: 15px;">
                   <mat-slide-toggle (toggleChange)="changeActivity(config)"
                                     [(ngModel)]="config.Enabled"
@@ -267,7 +255,18 @@
                     <mat-icon>{{config.CompleteData ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
                   <mat-checkbox (change)="setCondition(config)" [checked]="!!config.Condition"
-                                style="margin: 15px;">Condition
+                                style="margin-left: 15px; margin-right: 15px;">Condition
+                  </mat-checkbox>
+                  <mat-form-field *ngIf="config.Condition">
+                    <mat-label>Host</mat-label>
+                    <input (ngModelChange)="updateAdapterConfiguration(config)"
+                           [(ngModel)]="config.Condition.Host"
+                           autocomplete="off"
+                           matInput>
+                  </mat-form-field>
+                  <mat-checkbox (ngModelChange)="updateAdapterConfiguration(config)" *ngIf="config.Condition"
+                                [(ngModel)]="config.Condition.IsContainerised"
+                                style="margin-left: 15px;">Is Containerised
                   </mat-checkbox>
                   <span class="delimiter"></span>
                   <span class="title">
@@ -404,7 +403,6 @@
                           matTooltipPosition="after">
                         </mat-icon>
                       </button>
-
                       <button
                         (click)="config.SelectedSection.Locked = !config.SelectedSection.Locked; saveSection(config.SelectedSection);"
                         mat-icon-button
@@ -412,7 +410,6 @@
                         matTooltipClass="full-content-tooltip primary-tooltip">
                         <mat-icon>{{config.SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>
                       </button>
-
                       <span class="delimiter"></span>
                       <button (click)="restoreSection(config.SelectedSection)" *ngIf="!AutoUpdateSection"
                               color="warn"
@@ -623,15 +620,13 @@
                     matTooltipPosition="after">
                   </mat-icon>
                 </button>
-
-                <!--                <button-->
-                <!--                  (click)="SelectedSection.Locked = !SelectedSection.Locked; saveSection(SelectedSection);"-->
-                <!--                  mat-icon-button-->
-                <!--                  matTooltip="{{SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"-->
-                <!--                  matTooltipClass="full-content-tooltip primary-tooltip">-->
-                <!--                  <mat-icon>{{SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>-->
-                <!--                </button>-->
-
+                <button
+                  (click)="SelectedSection.Locked = !SelectedSection.Locked; saveSection(SelectedSection);"
+                  mat-icon-button
+                  matTooltip="{{SelectedSection.Locked  ? 'Lock' : 'Unlock'}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>{{SelectedSection.Locked ? 'lock' : 'lock_open'}}</mat-icon>
+                </button>
                 <span class="delimiter"></span>
                 <button (click)="restoreSection(SelectedSection)" *ngIf="!AutoUpdateSection"
                         color="warn"
