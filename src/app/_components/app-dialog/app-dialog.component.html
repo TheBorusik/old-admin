@@ -2710,7 +2710,7 @@
         <mat-label>Provider</mat-label>
         <mat-select [(ngModel)]="NewGateAccess"
                     [ngModelOptions]="{standalone: true}">
-          <mat-option [value]="null"> ---</mat-option>
+          <mat-option [value]="null"> ------</mat-option>
           <mat-option *ngFor="let gate of GateTypes"
                       [value]="gate.Name"
                       matTooltip="{{gate.FullName}}"
@@ -3253,7 +3253,7 @@
       <mat-label>Type</mat-label>
       <mat-select (selectionChange)="Ticket.get('Reason').setValue(Ticket.get('Type').value['Description'])"
                   formControlName="Type">
-        <mat-option [value]="null">---</mat-option>
+        <mat-option [value]="null">------</mat-option>
         <mat-option *ngFor="let type of TicketTypes" [value]="type">{{type.Name}}</mat-option>
       </mat-select>
       <mat-error *ngIf="Ticket.get('Type').hasError('required')">

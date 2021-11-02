@@ -45,7 +45,7 @@
                           style="margin-right: 10px">
                   {{section === expandedSection ? 'reply' : 'pest_control'}}
                 </mat-icon>
-                {{section['Id'] ? section['Id'] : '---' }}
+                {{section['Id'] ? section['Id'] : '------' }}
               </div>
             </td>
           </ng-container>
@@ -56,7 +56,7 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
               <span *ngIf="!section['Edited']"
-                    style="height: 40px; width: 100%">{{section['Name'] ? section['Name'] : '---'}}</span>
+                    style="height: 40px; width: 100%">{{section['Name'] ? section['Name'] : '------'}}</span>
               <mat-form-field *ngIf="section['Edited']"
                               style="position: relative; top: -10px; height: 40px; width: 100%">
                 <input (click)="$event.stopPropagation()"
@@ -75,7 +75,7 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
               <span *ngIf="!section['Edited']"
-                    style="height: 40px; width: 100%">{{section['Description'] ? section['Description'] : '---'}}</span>
+                    style="height: 40px; width: 100%">{{section['Description'] ? section['Description'] : '------'}}</span>
               <mat-form-field *ngIf="section['Edited']"
                               style="position: relative; top: -10px; height: 40px; width: 100%">
                 <input (click)="$event.stopPropagation()"
@@ -94,7 +94,7 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
               <span *ngIf="!section['Edited']"
-                    style="height: 40px; width: 100%">{{section['Type'] ? section['Type'] : '---'}}</span>
+                    style="height: 40px; width: 100%">{{section['Type'] ? section['Type'] : '------'}}</span>
               <mat-form-field *ngIf="section['Edited']"
                               style="position: relative; top: -10px; height: 40px; width: 100%">
                 <input (click)="$event.stopPropagation()"

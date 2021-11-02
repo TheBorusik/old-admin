@@ -1267,7 +1267,7 @@
                   <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Currency</mat-label>
                     <mat-select formControlName="Currency">
-                      <mat-option [value]="null">---</mat-option>
+                      <mat-option [value]="null">------</mat-option>
                       <mat-option *ngFor="let currency of Currencies"
                                   [value]="currency.Code">{{currency.Code}}</mat-option>
                     </mat-select>

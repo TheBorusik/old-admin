@@ -749,7 +749,7 @@
                   <ng-container *ngSwitchDefault matColumnDef="{{property.FieldName}}">
                     <th *matHeaderCellDef mat-header-cell> {{property.FieldName}} </th>
                     <td *matCellDef="let element" mat-cell>
-                      {{element[property.FieldName] ? element[property.FieldName] : '---'}}
+                      {{element[property.FieldName] ? element[property.FieldName] : '------'}}
                     </td>
                   </ng-container>
                 </ng-container>

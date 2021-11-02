@@ -158,7 +158,7 @@
                           <div class="chat-image" mat-card-avatar>
                             <mat-icon>calculate</mat-icon>
                           </div>
-                          <mat-card-title>{{protocol.Status ? protocol.Status : '---'}}</mat-card-title>
+                          <mat-card-title>{{protocol.Status ? protocol.Status : '------'}}</mat-card-title>
                           <mat-card-subtitle>ID: {{protocol.Id}} </mat-card-subtitle>
                         </mat-card-header>
                         <div *ngIf="protocol.Note.Message" class="detail-item">
@@ -601,7 +601,7 @@
                                   <div class="chat-image" mat-card-avatar>
                                     <mat-icon>calculate</mat-icon>
                                   </div>
-                                  <mat-card-title>{{protocol.Status ? protocol.Status : '---'}}</mat-card-title>
+                                  <mat-card-title>{{protocol.Status ? protocol.Status : '------'}}</mat-card-title>
                                   <mat-card-subtitle>ID: {{protocol.Id}} </mat-card-subtitle>
                                 </mat-card-header>
                                 <div *ngIf="protocol.Note.Message" class="detail-item">
@@ -887,7 +887,7 @@
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Gate</mat-label>
           <mat-select formControlName="Gate">
-            <mat-option [value]="null">---</mat-option>
+            <mat-option [value]="null">------</mat-option>
             <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
           </mat-select>
           <mat-error *ngIf="SummaryTransactionFilter.get('Gate').hasError('required')">
@@ -900,7 +900,7 @@
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Currency</mat-label>
           <mat-select formControlName="Currency">
-            <mat-option [value]="null">---</mat-option>
+            <mat-option [value]="null">------</mat-option>
             <mat-option *ngFor="let currency of Currencies" [value]="currency.Code">{{currency.Code}}</mat-option>
           </mat-select>
           <mat-error *ngIf="SummaryTransactionFilter.get('Currency').hasError('required')">
