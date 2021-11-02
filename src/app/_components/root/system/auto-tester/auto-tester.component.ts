@@ -1,7 +1,6 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {
   AdminAreaService,
-  Scheduled,
   TesterCheck,
   TesterCheckConfigure,
   TesterMethod,
@@ -26,7 +25,7 @@ import {MatPaginator} from '@angular/material/paginator';
     ]),
   ]
 })
-export class AutoTesterComponent implements OnInit {
+export class AutoTesterComponent implements AfterViewInit {
   IncludeDisabledTesterSections: boolean = true;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
   @ViewChild('TabGroup', {static: true}) TabGroup: MatTabGroup;
@@ -35,10 +34,12 @@ export class AutoTesterComponent implements OnInit {
   TesterSections: TesterSection[] = [];
   TesterSectionMethods: TesterMethod[] = [];
   displayedColumns: string[] = ['Id', 'Name', 'Description', 'Type', 'Action'];
+  displayedShortColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
   dataSource = new MatTableDataSource<any>([]);
   expandedSection: TesterSection | null;
   expandedMethod: TesterMethod | null;
   expandedCheck: TesterCheck | null;
+  expandedConfigure: TesterCheckConfigure | null;
 
   CurrentType: string;
   CurrentTab: number = 0;
@@ -53,6 +54,7 @@ export class AutoTesterComponent implements OnInit {
       this.pageSize = result ? Number(result) : 5;
     });
     this.app.getStorage('IncludeDisabledTesterSections').then(result => {
+      console.log(result);
       this.IncludeDisabledTesterSections = result === 'true';
     });
   }
@@ -69,9 +71,6 @@ export class AutoTesterComponent implements OnInit {
     }
   }
 
-  ngOnInit(): void {
-  }
-
   ngAfterViewInit() {
     this.app.navigate('home/system/tester');
     const interval = setInterval(() => {
@@ -86,7 +85,16 @@ export class AutoTesterComponent implements OnInit {
     this.message = 'Getting Sections...';
     this.TesterSections = [];
     this.dataSource = new MatTableDataSource<any>(this.TesterSections);
-    this.admin.testerSectionsGetAll(false).then(result => {
+    this.admin.testerSectionsGetAll(this.IncludeDisabledTesterSections).then(result => {
+      result.sort((a, b) => {
+        if (a.Id < b.Id) {
+          return 1;
+        }
+        if (a.Id > b.Id) {
+          return -1;
+        }
+        return 0;
+      });
       this.TesterSections = result;
       this.TesterSections.forEach(item => {
         item.MethodsSource = new MatTableDataSource<TesterMethod>([]);
@@ -98,56 +106,175 @@ export class AutoTesterComponent implements OnInit {
   }
 
   addSection() {
+    const newSection = {
+      Id: null,
+      Name: '',
+      Description: '',
+      Type: '',
+      Enabled: false,
+      MethodsSource: new MatTableDataSource<TesterMethod>(),
+      Edited: true
+    } as TesterSection;
+    const Sections = this.dataSource.data;
+    Sections.unshift(newSection);
+    this.dataSource = new MatTableDataSource<TesterSection>(Sections);
+  }
+
+  addMethod(section: TesterSection) {
+    const newMethod = {
+      Id: null,
+      SectionId: section.Id,
+      Name: '',
+      Description: '',
+      Type: '',
+      Context: '{}',
+      CheckSource: new MatTableDataSource<TesterCheck>(),
+      Edited: true
+    } as TesterMethod;
+    const Methods = section.MethodsSource.data;
+    Methods.unshift(newMethod);
+    section.MethodsSource = new MatTableDataSource<TesterMethod>(Methods);
+    this.expandedMethod = newMethod;
+  }
+
+  addCheck(section: TesterSection, method: TesterMethod) {
 
   }
 
-  blockSection(section) {
-    console.log(section);
-  }
+  addConfigure(section: TesterSection, method: TesterMethod, check: TesterCheck) {
 
-  getSectionMethods(section: TesterSection) {
-    this.admin.testerMethodsBySection(section.Id).then(result => {
-      result.forEach(item => {
-        item.CheckSource = new MatTableDataSource<TesterCheck>([]);
-      });
-      section.MethodsSource = new MatTableDataSource<TesterMethod>(result);
-    });
-  }
-
-  getMethodChecks(method: TesterMethod) {
-    this.admin.testerChecksBySection(method.SectionId, this.IncludeDisabledTesterSections).then(result => {
-      result.forEach(item => {
-        item.ConfigureSource = new MatTableDataSource<TesterCheckConfigure>([]);
-      });
-      method.CheckSource = new MatTableDataSource<TesterCheck>(result);
-    });
-  }
-
-  getCheckConfigure(check: TesterCheck) {
-    this.admin.testerCheckConfiguresByCheck(check.Id).then(result => {
-      check.ConfigureSource = new MatTableDataSource<TesterCheckConfigure>(result);
-    });
   }
 
   expandSection(section: TesterSection | null) {
-    if (section) {
-      this.getSectionMethods(section);
+    if (section && section.Id) {
+      this.admin.testerMethodsBySection(section.Id)
+        .then(result => {
+          result.forEach(item => {
+            item.Context = JSON.stringify(item.Context, null, 2);
+            item.CheckSource = new MatTableDataSource<TesterCheck>([]);
+          });
+          section.MethodsSource = new MatTableDataSource<TesterMethod>(result);
+          this.expandedSection = section;
+        })
+        .catch(() => {
+          this.expandedSection = null;
+        });
+    } else {
+      this.expandedSection = null;
     }
-    this.expandedSection = section;
+    this.expandedMethod = null;
+    this.expandedCheck = null;
+    this.expandedConfigure = null;
   }
 
   expandMethod(method: TesterMethod | null) {
     if (method) {
-      this.getMethodChecks(method);
+      this.admin.testerChecksBySection(method.SectionId, this.IncludeDisabledTesterSections)
+        .then(result => {
+          result.forEach(item => {
+            item.Context = JSON.stringify(item.Context, null, 2);
+            item.ConfigureSource = new MatTableDataSource<TesterCheckConfigure>([]);
+          });
+          method.CheckSource = new MatTableDataSource<TesterCheck>(result);
+          this.expandedMethod = method;
+        })
+        .catch(() => {
+          this.expandedMethod = null;
+        });
+    } else {
+      this.expandedMethod = null;
     }
-    this.expandedMethod = method;
+    this.expandedCheck = null;
+    this.expandedConfigure = null;
   }
 
   expandCheck(check: TesterCheck | null) {
     if (check) {
-      this.getCheckConfigure(check);
+      this.admin.testerCheckConfiguresByCheck(check.Id).then(result => {
+        result.forEach(item => {
+          item.Context = JSON.stringify(item.Context, null, 2);
+        });
+        check.ConfigureSource = new MatTableDataSource<TesterCheckConfigure>(result);
+        this.expandedCheck = check;
+      }).catch(() => {
+        this.expandedCheck = null;
+      });
+    } else {
+      this.expandedCheck = null;
     }
-    this.expandedCheck = check;
+    this.expandedConfigure = null;
+  }
+
+  expandConfigure(configure: TesterCheckConfigure | null) {
+    this.expandedConfigure = configure;
+  }
+
+  changeActivitySection(section: TesterSection) {
+    const enabled = !section.Enabled;
+    const UpsertSection = {...section, Enabled: enabled};
+    delete UpsertSection.Edited;
+    delete UpsertSection.MethodsSource;
+    this.admin.testerSectionUpsert(UpsertSection)
+      .then(result => {
+        Object.assign(section, result);
+      })
+      .catch(() => {
+        section.Enabled = !enabled;
+      });
+  }
+
+  changeActivityCheck(check: TesterCheck) {
+    const enabled = !check.Enabled;
+    const UpsertCheck = {...check, Enabled: enabled, Context: JSON.parse(check.Context)};
+    delete UpsertCheck.ConfigureSource;
+    this.admin.testerCheckUpsert(UpsertCheck)
+      .then(result => {
+        result.Context = JSON.stringify(result.Context, null, 2);
+        Object.assign(check, result);
+      })
+      .catch(() => {
+        check.Enabled = !enabled;
+      });
+  }
+
+  changeActivityConfigure(configure: TesterCheckConfigure) {
+    const enabled = !configure.Enabled;
+    const UpsertConfigure = {...configure, Enabled: enabled, Context: JSON.parse(configure.Context)};
+    this.admin.testerCheckConfigureUpsert(UpsertConfigure)
+      .then(result => {
+        result.Context = JSON.stringify(result.Context, null, 2);
+        Object.assign(configure, result);
+      })
+      .catch(() => {
+        configure.Enabled = !enabled;
+      });
+  }
+
+  upsertSection(section: TesterSection) {
+    const UpsertSection = {...section};
+    delete UpsertSection.Edited;
+    delete UpsertSection.MethodsSource;
+    this.admin.testerSectionUpsert(UpsertSection)
+      .then(result => {
+        Object.assign(section, result);
+      })
+      .catch(() => {
+        section.Edited = true;
+      });
+  }
+
+  upsertMethod(method: TesterMethod) {
+    const UpsertMethod = {...method,  Context: JSON.parse(method.Context)};
+    delete UpsertMethod.Edited;
+    delete UpsertMethod.CheckSource;
+    this.admin.testerMethodUpsert(UpsertMethod)
+      .then(result => {
+        result.Context = JSON.stringify(result.Context, null, 2);
+        Object.assign(method, result);
+      })
+      .catch(() => {
+        method.Edited = true;
+      });
   }
 
   applyFilter(event: Event) {
@@ -174,25 +301,6 @@ export class AutoTesterComponent implements OnInit {
         break;
       }
     }
-  }
-
-  applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
-    dataSource.filterPredicate =
-      (data: Scheduled, filters: string) => {
-        const matchFilter = [];
-        const filterArray = filters.split('+');
-        const columns = (<any> Object).values(data);
-
-        filterArray.forEach(filter => {
-          const customFilter = [];
-          columns.forEach(column => customFilter.push(column ? column.toString().toLowerCase().includes(filter) : null));
-          matchFilter.push(customFilter.some(Boolean)); // OR
-        });
-
-        return matchFilter.every(Boolean); // AND
-      };
-
-    dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
   }
 
 }

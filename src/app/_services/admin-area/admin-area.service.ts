@@ -592,6 +592,7 @@ export interface TesterSection {
   Description: string;
   Type: string;
   Enabled: boolean;
+  Edited?: boolean;
   MethodsSource?: MatTableDataSource<TesterMethod>;
 }
 
@@ -611,6 +612,7 @@ export interface TesterMethod {
   Type: string;
   Context: string;
   CheckSource?: MatTableDataSource<TesterCheck>;
+  Edited?: boolean;
 }
 
 export interface TesterCheck {
@@ -1971,10 +1973,30 @@ export class AdminAreaService {
     });
   }
 
+  testerSectionUpsert(section: TesterSection): Promise<TesterSection> {
+    return new Promise<TesterSection>((resolve, reject) => {
+      this.ws.Command(Command.TesterSectionsUpsert, section).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   testerMethodsBySection(SectionId: number): Promise<TesterMethod[]> {
     return new Promise<TesterMethod[]>((resolve, reject) => {
       this.ws.Command(Command.TesterMethodsBySection, {SectionId}).then(result => {
         resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  testerMethodUpsert(method: TesterMethod): Promise<TesterMethod> {
+    return new Promise<TesterMethod>((resolve, reject) => {
+      this.ws.Command(Command.TesterMethodsUpsert, method).then(result => {
+        resolve(result.Model);
       }).catch(error => {
         reject(error);
       });
@@ -1991,10 +2013,30 @@ export class AdminAreaService {
     });
   }
 
+  testerCheckUpsert(check: TesterCheck): Promise<TesterCheck> {
+    return new Promise<TesterCheck>((resolve, reject) => {
+      this.ws.Command(Command.TesterChecksUpsert, check).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   testerCheckConfiguresByCheck(CheckId: number): Promise<TesterCheckConfigure[]> {
     return new Promise<TesterCheckConfigure[]>((resolve, reject) => {
       this.ws.Command(Command.TesterCheckConfiguresByCheck, {CheckId}).then(result => {
         resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  testerCheckConfigureUpsert(configure: TesterCheckConfigure): Promise<TesterCheckConfigure> {
+    return new Promise<TesterCheckConfigure>((resolve, reject) => {
+      this.ws.Command(Command.TesterCheckConfiguresUpsert, configure).then(result => {
+        resolve(result.Model);
       }).catch(error => {
         reject(error);
       });

@@ -197,7 +197,6 @@ import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-te
     MatNativeDateModule,
     MonacoEditorModule,
     MatRippleModule,
-    MonacoEditorModule,
     MatDividerModule,
     MatStepperModule
   ],
