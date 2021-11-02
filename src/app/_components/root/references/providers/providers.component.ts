@@ -234,7 +234,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
                   },
                   Documentation: ''
                 }
-              }
+              };
               newProvider.AdditionalData.Documentation = GateType.get('Documentation').value;
               newProvider.AdditionalData.Available.Payouts = ProviderPayouts;
               newProvider.AdditionalData.Available.Acquiring = ProviderAcquiring;

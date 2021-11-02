@@ -129,14 +129,14 @@
               <section style="margin: 0 0 0 10px">
                 <mat-slide-toggle (click)="$event.stopPropagation()" (toggleChange)="changeActivitySection(section)"
                                   [(ngModel)]="section['Enabled']"
-                                  [matTooltip]="section['Enabled']? 'Enabled' : 'Disabled'"
                                   [disabled]="section['Edited']"
+                                  [matTooltip]="section['Enabled']? 'Enabled' : 'Disabled'"
                                   color="accent"
                                   matTooltipClass="full-content-tooltip primary-tooltip">
                 </mat-slide-toggle>
               </section>
-              <button [disabled]="!section['Id']"
-                      (click)="$event.stopPropagation(); expandSection(expandedSection === section ? null : section);"
+              <button (click)="$event.stopPropagation(); expandSection(expandedSection === section ? null : section);"
+                      [disabled]="!section['Id']"
                       mat-icon-button>
                 <mat-icon>{{section == expandedSection ? 'expand_less' : 'expand_more'}}</mat-icon>
               </button>
@@ -172,11 +172,11 @@
                         matTooltipPosition="left">
                       <span *ngIf="!method['Edited']">{{method['Name']}}</span>
                       <mat-form-field *ngIf="method['Edited']" style="position: relative; top: -10px; height: 40px">
-                        <input *ngIf="method['Edited']"
-                               (click)="$event.stopPropagation()"
+                        <input (click)="$event.stopPropagation()"
                                (keydown)="$event.stopPropagation()"
                                (keypress)="$event.stopPropagation()"
                                (keyup)="$event.stopPropagation()"
+                               *ngIf="method['Edited']"
                                [(ngModel)]="method['Name']"
                                matInput>
                       </mat-form-field>
@@ -190,11 +190,11 @@
                         matTooltipPosition="left">
                       <span *ngIf="!method['Edited']">{{method['Description']}}</span>
                       <mat-form-field *ngIf="method['Edited']" style="position: relative; top: -10px; height: 40px">
-                        <input *ngIf="method['Edited']"
-                               (click)="$event.stopPropagation()"
+                        <input (click)="$event.stopPropagation()"
                                (keydown)="$event.stopPropagation()"
                                (keypress)="$event.stopPropagation()"
                                (keyup)="$event.stopPropagation()"
+                               *ngIf="method['Edited']"
                                [(ngModel)]="method['Description']"
                                matInput>
                       </mat-form-field>
@@ -208,11 +208,11 @@
                         matTooltipPosition="left">
                       <span *ngIf="!method['Edited']">{{method['Type']}}</span>
                       <mat-form-field *ngIf="method['Edited']" style="position: relative; top: -10px; height: 40px">
-                        <input *ngIf="method['Edited']"
-                               (click)="$event.stopPropagation()"
+                        <input (click)="$event.stopPropagation()"
                                (keydown)="$event.stopPropagation()"
                                (keypress)="$event.stopPropagation()"
                                (keyup)="$event.stopPropagation()"
+                               *ngIf="method['Edited']"
                                [(ngModel)]="method['Type']"
                                matInput>
                       </mat-form-field>
@@ -222,23 +222,25 @@
                   <ng-container matColumnDef="Action">
                     <th *matHeaderCellDef mat-header-cell style="display: flex">
                       <span class="delimiter"></span>
-                      <button [disabled]="section['Edited']" (click)="$event.stopPropagation(); addMethod(section);" color="accent" mat-flat-button
+                      <button (click)="$event.stopPropagation(); addMethod(section);" [disabled]="section['Edited']"
+                              color="accent" mat-flat-button
                               style="margin: 0; width: 150px;">
                         <mat-icon style="padding-right: 5px">add_box</mat-icon>
                         Add Method
                       </button>
                     </th>
                     <td *matCellDef="let method" mat-cell>
-                      <button (click)="$event.stopPropagation(); method['Edited'] = !method['Edited']; !method['Edited']? upsertMethod(method) : null;"
-                              [color]="method['Edited'] ? 'accent' : 'primary'"
-                              [disabled]="section['Edited']"
-                              mat-stroked-button
-                              style="margin: 0; width: 90px">
+                      <button
+                        (click)="$event.stopPropagation(); method['Edited'] = !method['Edited']; !method['Edited']? upsertMethod(method) : null;"
+                        [color]="method['Edited'] ? 'accent' : 'primary'"
+                        [disabled]="section['Edited']"
+                        mat-stroked-button
+                        style="margin: 0; width: 90px">
                         <mat-icon style="padding-right: 10px">{{method['Edited'] ? 'save' : 'edit_note'}} </mat-icon>
                         {{method['Edited'] ? 'Save' : 'Edit'}}
                       </button>
-                      <button [disabled]="method['Edited']"
-                              (click)="$event.stopPropagation(); expandMethod(expandedMethod === method ? null : method);"
+                      <button (click)="$event.stopPropagation(); expandMethod(expandedMethod === method ? null : method);"
+                              [disabled]="method['Edited']"
                               mat-icon-button>
                         <mat-icon>{{method == expandedMethod ? 'expand_less' : 'expand_more'}}</mat-icon>
                       </button>
@@ -302,8 +304,8 @@
                           <ng-container matColumnDef="Action">
                             <th *matHeaderCellDef mat-header-cell style="display: flex">
                               <span class="delimiter"></span>
-                              <button [disabled]="section['Edited'] || method['Edited']"
-                                      (click)="$event.stopPropagation(); addCheck(section, method);" color="accent"
+                              <button (click)="$event.stopPropagation(); addCheck(section, method);"
+                                      [disabled]="section['Edited'] || method['Edited']" color="accent"
                                       mat-flat-button
                                       style="margin: 0; width: 150px;">
                                 <mat-icon style="padding-right: 5px">add_box</mat-icon>
@@ -313,9 +315,9 @@
                             <td *matCellDef="let check" mat-cell
                                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
                               <span class="delimiter"></span>
-                              <button [disabled]="section['Edited'] || method['Edited']"
-                                      (click)="$event.stopPropagation(); check['Edited'] = !check['Edited']"
+                              <button (click)="$event.stopPropagation(); check['Edited'] = !check['Edited']"
                                       [color]="check['Edited'] ? 'accent' : 'primary'"
+                                      [disabled]="section['Edited'] || method['Edited']"
                                       mat-stroked-button
                                       style="margin: 0 15px; width: 90px">
                                 <mat-icon
@@ -326,8 +328,8 @@
                                 <mat-slide-toggle (click)="$event.stopPropagation()"
                                                   (toggleChange)="changeActivityCheck(check)"
                                                   [(ngModel)]="check['Enabled']"
-                                                  [matTooltip]="check['Enabled']? 'Enabled' : 'Disabled'"
                                                   [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
+                                                  [matTooltip]="check['Enabled']? 'Enabled' : 'Disabled'"
                                                   color="accent"
                                                   matTooltipClass="full-content-tooltip primary-tooltip">
                                 </mat-slide-toggle>
@@ -395,8 +397,8 @@
                                   <ng-container matColumnDef="Action">
                                     <th *matHeaderCellDef mat-header-cell style="display: flex">
                                       <span class="delimiter"></span>
-                                      <button [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
-                                              (click)="$event.stopPropagation(); addConfigure(section, method, check);"
+                                      <button (click)="$event.stopPropagation(); addConfigure(section, method, check);"
+                                              [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
                                               color="accent"
                                               mat-flat-button
                                               style="margin: 0; width: 150px;">
@@ -407,11 +409,11 @@
                                     <td *matCellDef="let configure" mat-cell
                                         style="padding-right: 15px; height: 48px; justify-content: flex-end">
                                       <span class="delimiter"></span>
-                                      <button [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
-                                              (click)="$event.stopPropagation(); configure['Edited'] = !configure['Edited']"
-                                        [color]="configure['Edited'] ? 'accent' : 'primary'"
-                                        mat-stroked-button
-                                        style="margin: 0 15px; width: 90px">
+                                      <button (click)="$event.stopPropagation(); configure['Edited'] = !configure['Edited']"
+                                              [color]="configure['Edited'] ? 'accent' : 'primary'"
+                                              [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
+                                              mat-stroked-button
+                                              style="margin: 0 15px; width: 90px">
                                         <mat-icon
                                           style="padding-right: 10px">{{configure['Edited'] ? 'save' : 'edit_note'}} </mat-icon>
                                         {{configure['Edited'] ? 'Save' : 'Edit'}}
@@ -420,8 +422,8 @@
                                         <mat-slide-toggle (click)="$event.stopPropagation()"
                                                           (toggleChange)="changeActivityConfigure(configure)"
                                                           [(ngModel)]="configure['Enabled']"
-                                                          [matTooltip]="configure['Enabled']? 'Enabled' : 'Disabled'"
                                                           [disabled]="section['Edited'] || method['Edited'] || check['Edited'] || configure['Edited']"
+                                                          [matTooltip]="configure['Enabled']? 'Enabled' : 'Disabled'"
                                                           color="accent"
                                                           matTooltipClass="full-content-tooltip primary-tooltip">
                                         </mat-slide-toggle>
@@ -430,7 +432,8 @@
                                   </ng-container>
                                   <!-- Expanded Content Column -->
                                   <ng-container matColumnDef="expandedDetail">
-                                    <td *matCellDef="let configure" [attr.colspan]="displayedShortColumns.length" mat-cell>
+                                    <td *matCellDef="let configure" [attr.colspan]="displayedShortColumns.length"
+                                        mat-cell>
                                       <div
                                         [@detailExpand]="configure === expandedConfigure? 'expanded' : 'collapsed'"
                                         class="element-detail">

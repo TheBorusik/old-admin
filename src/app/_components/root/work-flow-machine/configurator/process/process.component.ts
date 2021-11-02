@@ -55,7 +55,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     }
     const transform = values[1].split(/,\s?/g);
     if (!this.MultipleStartPosition) {
-      this.MultipleStartPosition =  {
+      this.MultipleStartPosition = {
         x: 0,
         y: 0
       };
@@ -79,7 +79,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
         this.wfm.setStagePosition(stage, this.wfm.ProcessConfigure, Position);
       });
-      this.MultipleStartPosition =  {
+      this.MultipleStartPosition = {
         x: 0,
         y: 0
       };

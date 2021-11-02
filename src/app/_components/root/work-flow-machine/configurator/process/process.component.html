@@ -123,17 +123,17 @@
         </span>
       </div>
       <div style="position: relative; min-width: 1920px; min-height: 1080px;">
-<!--        <div (cdkDragStarted)="multipleMove('start')"-->
-<!--             (cdkDragMoved)="multipleMove('move')"-->
-<!--             (cdkDragEnded)="multipleMove('end')"-->
-<!--             cdkDrag-->
-<!--             cdkDragBoundary=".boundary"-->
-<!--             id="multiple-drag"-->
-<!--             class="stage" style="top: -55px; left: -15px">-->
-<!--          <div [cdkDragHandleDisabled]="wfm.ProcessConfigure.Locked" cdkDragHandle class="handle">-->
-<!--            <mat-icon>zoom_out_map</mat-icon>-->
-<!--          </div>-->
-<!--        </div>-->
+        <!--        <div (cdkDragStarted)="multipleMove('start')"-->
+        <!--             (cdkDragMoved)="multipleMove('move')"-->
+        <!--             (cdkDragEnded)="multipleMove('end')"-->
+        <!--             cdkDrag-->
+        <!--             cdkDragBoundary=".boundary"-->
+        <!--             id="multiple-drag"-->
+        <!--             class="stage" style="top: -55px; left: -15px">-->
+        <!--          <div [cdkDragHandleDisabled]="wfm.ProcessConfigure.Locked" cdkDragHandle class="handle">-->
+        <!--            <mat-icon>zoom_out_map</mat-icon>-->
+        <!--          </div>-->
+        <!--        </div>-->
         <div (cdkDragEnded)="wfm.setStagePosition(stage, wfm.ProcessConfigure)"
              (cdkDragMoved)="wfm.linesUpdate(); wfm.ProcessConfigure['Saved'] = false;"
              *ngFor="let stage of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages)"

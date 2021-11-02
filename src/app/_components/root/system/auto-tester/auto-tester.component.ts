@@ -264,7 +264,7 @@ export class AutoTesterComponent implements AfterViewInit {
   }
 
   upsertMethod(method: TesterMethod) {
-    const UpsertMethod = {...method,  Context: JSON.parse(method.Context)};
+    const UpsertMethod = {...method, Context: JSON.parse(method.Context)};
     delete UpsertMethod.Edited;
     delete UpsertMethod.CheckSource;
     this.admin.testerMethodUpsert(UpsertMethod)

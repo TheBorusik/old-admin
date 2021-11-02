@@ -963,7 +963,8 @@
           <!-- FeeAmount Column -->
           <ng-container matColumnDef="FeeAmount">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Amount</th>
-            <td *matCellDef="let element" [style]="element['FeeAmount'] !== '0.00'? 'color: red':'color: green'" mat-cell
+            <td *matCellDef="let element" [style]="element['FeeAmount'] !== '0.00'? 'color: red':'color: green'"
+                mat-cell
                 matTooltip="{{element['FeeAmount']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left"> {{element['FeeAmount']}} </td>
