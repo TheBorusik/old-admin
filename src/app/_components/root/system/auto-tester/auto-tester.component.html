@@ -222,7 +222,7 @@
                   <ng-container matColumnDef="Action">
                     <th *matHeaderCellDef mat-header-cell style="display: flex">
                       <span class="delimiter"></span>
-                      <button (click)="$event.stopPropagation(); addMethod(section);" color="accent" mat-flat-button
+                      <button [disabled]="section['Edited']" (click)="$event.stopPropagation(); addMethod(section);" color="accent" mat-flat-button
                               style="margin: 0; width: 150px;">
                         <mat-icon style="padding-right: 5px">add_box</mat-icon>
                         Add Method
@@ -231,6 +231,7 @@
                     <td *matCellDef="let method" mat-cell>
                       <button (click)="$event.stopPropagation(); method['Edited'] = !method['Edited']; !method['Edited']? upsertMethod(method) : null;"
                               [color]="method['Edited'] ? 'accent' : 'primary'"
+                              [disabled]="section['Edited']"
                               mat-stroked-button
                               style="margin: 0; width: 90px">
                         <mat-icon style="padding-right: 10px">{{method['Edited'] ? 'save' : 'edit_note'}} </mat-icon>
@@ -251,7 +252,7 @@
                         <div *ngIf="method === expandedMethod" class="code-container">
                           <span class="code-title">
                             <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                            Context
+                            Method Context
                             <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                           </span>
                           <div class="code-mirror" style="height: 500px">
@@ -301,7 +302,7 @@
                           <ng-container matColumnDef="Action">
                             <th *matHeaderCellDef mat-header-cell style="display: flex">
                               <span class="delimiter"></span>
-                              <button [disabled]="method['Edited']"
+                              <button [disabled]="section['Edited'] || method['Edited']"
                                       (click)="$event.stopPropagation(); addCheck(section, method);" color="accent"
                                       mat-flat-button
                                       style="margin: 0; width: 150px;">
@@ -312,7 +313,8 @@
                             <td *matCellDef="let check" mat-cell
                                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
                               <span class="delimiter"></span>
-                              <button (click)="$event.stopPropagation(); check['Edited'] = !check['Edited']"
+                              <button [disabled]="section['Edited'] || method['Edited']"
+                                      (click)="$event.stopPropagation(); check['Edited'] = !check['Edited']"
                                       [color]="check['Edited'] ? 'accent' : 'primary'"
                                       mat-stroked-button
                                       style="margin: 0 15px; width: 90px">
@@ -325,7 +327,7 @@
                                                   (toggleChange)="changeActivityCheck(check)"
                                                   [(ngModel)]="check['Enabled']"
                                                   [matTooltip]="check['Enabled']? 'Enabled' : 'Disabled'"
-                                                  [disabled]="check['Edited']"
+                                                  [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
                                                   color="accent"
                                                   matTooltipClass="full-content-tooltip primary-tooltip">
                                 </mat-slide-toggle>
@@ -341,7 +343,7 @@
                                 <div *ngIf="check === expandedCheck" class="code-container">
                                   <span class="code-title">
                                     <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                    Context
+                                    Check Context
                                     <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                                   </span>
                                   <div class="code-mirror" style="height: 500px">
@@ -393,7 +395,8 @@
                                   <ng-container matColumnDef="Action">
                                     <th *matHeaderCellDef mat-header-cell style="display: flex">
                                       <span class="delimiter"></span>
-                                      <button (click)="$event.stopPropagation(); addConfigure(section, method, check);"
+                                      <button [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
+                                              (click)="$event.stopPropagation(); addConfigure(section, method, check);"
                                               color="accent"
                                               mat-flat-button
                                               style="margin: 0; width: 150px;">
@@ -404,8 +407,8 @@
                                     <td *matCellDef="let configure" mat-cell
                                         style="padding-right: 15px; height: 48px; justify-content: flex-end">
                                       <span class="delimiter"></span>
-                                      <button
-                                        (click)="$event.stopPropagation(); configure['Edited'] = !configure['Edited']"
+                                      <button [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
+                                              (click)="$event.stopPropagation(); configure['Edited'] = !configure['Edited']"
                                         [color]="configure['Edited'] ? 'accent' : 'primary'"
                                         mat-stroked-button
                                         style="margin: 0 15px; width: 90px">
@@ -418,7 +421,7 @@
                                                           (toggleChange)="changeActivityConfigure(configure)"
                                                           [(ngModel)]="configure['Enabled']"
                                                           [matTooltip]="configure['Enabled']? 'Enabled' : 'Disabled'"
-                                                          [disabled]="configure['Edited']"
+                                                          [disabled]="section['Edited'] || method['Edited'] || check['Edited'] || configure['Edited']"
                                                           color="accent"
                                                           matTooltipClass="full-content-tooltip primary-tooltip">
                                         </mat-slide-toggle>
@@ -434,7 +437,7 @@
                                         <div *ngIf="configure === expandedConfigure" class="code-container">
                                           <span class="code-title">
                                             <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                            Context
+                                            Configure Context
                                             <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                                           </span>
                                           <div class="code-mirror" style="height: 500px">
