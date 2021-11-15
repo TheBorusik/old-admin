@@ -1848,11 +1848,10 @@ export class AdminAreaService {
 
   // region Reports
 
-  //
-  getRegistryList(): Promise<Report[]> {
-    return new Promise<Report[]>((resolve, reject) => {
-      this.ws.Command(Command.RegistryGetList, {}).then(result => {
-        resolve(result.Models);
+  getRegistryList(Id: Number, Count: Number): Promise<{Models: Report[], TotalCount: number}> {
+    return new Promise<{Models: Report[], TotalCount: number}>((resolve, reject) => {
+      this.ws.Command(Command.RegistryGetList, {Id, Count}).then(result => {
+        resolve(result);
       }).catch(error => {
         reject(error);
       });

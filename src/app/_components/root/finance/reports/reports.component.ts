@@ -13,25 +13,16 @@ import {Validators} from '@angular/forms';
 })
 export class ReportsComponent implements AfterViewInit {
   Reports: Report[] = [];
-  displayedColumns: string[] = ['Id', 'MercId', 'Name', 'ReportType', 'DateTime', 'AuthId', 'Period', 'Websites', 'Action'];
+  displayedColumns: string[] = ['Id', 'MerchantName', 'Name', 'ReportType', 'DateTime', 'OperatorName', 'Period', 'Websites', 'Action'];
   dataSource = new MatTableDataSource<Report>(this.Reports);
 
   paginator: MatPaginator;
-  paginatorPageIndex: number = 0;
+  pageIndex: number = 0;
   pageSize: number;
+  paginatorLength: number;
 
   message: string;
 
-  // Merchants = [];
-  // Websites = [];
-  // PaymentSystems = [];
-  // Currencies = [];
-  // Providers = [];
-  // Terminals = [];
-  // TransactionTypes = [];
-  // Countries = [];
-  //
-  // NewReport: FormGroup;
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   constructor(public app: AppService, public adminArea: AdminAreaService) {
@@ -49,7 +40,7 @@ export class ReportsComponent implements AfterViewInit {
       this.pageSize = this.paginator.pageSize;
       this.app.setStorage('ReportsPageSize', this.paginator.pageSize);
       if (this.paginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
+        this.pageIndex = this.paginator.pageIndex;
       }
       this.dataSource.paginator = this.paginator;
     }
@@ -59,17 +50,25 @@ export class ReportsComponent implements AfterViewInit {
     this.app.navigate('/home/finance/reports');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getReports();
+        this.getReports(false, this.paginator.pageSize + 1);
         this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
   }
 
-  getReports() {
-    this.adminArea.getRegistryList()
+  getReports(More: boolean, Count: number) {
+    let StartId = undefined;
+    if (More) {
+      if (this.Reports.length > 0) {
+        StartId = this.Reports[this.Reports.length - 1].Id;
+      }
+    } else {
+      this.pageIndex = 0;
+    }
+    this.adminArea.getRegistryList(StartId, Count)
       .then(result => {
-        result.forEach(item => {
+        result.Models.forEach(item => {
           item.State = item.Status === 'Completed' ? 'Download' : item.Status;
           item.DateTime = new Date(item.DateTime).toLocaleString('RU');
           if (item.Settings) {
@@ -95,13 +94,37 @@ export class ReportsComponent implements AfterViewInit {
             };
           }
         });
-        this.Reports = result;
-        this.dataSource = new MatTableDataSource<Report>(this.Reports);
-        setTimeout(() => {
-          this.sort.direction = 'desc';
-          this.sort.active = 'DateTime';
-          this.dataSource.sort = this.sort;
-        });
+        if (More && result.Models.length <= 0) {
+          this.app.say('accent', 'No more entries');
+          this.message = null;
+        } else {
+          if (More) {
+            this.Reports = this.Reports.concat(result.Models);
+          } else {
+            this.Reports = result.Models;
+            this.paginatorLength = result.TotalCount;
+            this.paginator.firstPage();
+            this.paginator._intl.getRangeLabel = (page: number, pageSize: number, length: number) => {
+              if (length == 0 || pageSize == 0) {
+                return `0 of ${this.paginatorLength}`;
+              }
+              length = Math.max(length, 0);
+              const startIndex = page * pageSize;
+              const endIndex = startIndex < length ?
+                Math.min(startIndex + pageSize, length) :
+                startIndex + pageSize;
+              return `${startIndex + 1} - ${endIndex} of ${this.paginatorLength}`;
+            };
+            console.log(this.paginator._intl.getRangeLabel(this.paginator.pageIndex, this.pageSize, this.paginatorLength));
+          }
+          this.dataSource = new MatTableDataSource<Report>(this.Reports);
+          setTimeout(() => {
+            this.sort.direction = 'desc';
+            this.sort.active = 'Id';
+            this.dataSource.sort = this.sort;
+          });
+          this.message = null;
+        }
       })
       .catch();
   }
@@ -156,7 +179,7 @@ export class ReportsComponent implements AfterViewInit {
           const PeriodEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate(), timeZone).toJSON();
           const FileName = `Report on the merchant ${MercId} (${new Date(PeriodStart).toLocaleDateString('RU')} - ${new Date(PeriodEnd).toLocaleDateString('RU')})`;
           this.adminArea.generateRegistry(MercId, ReportType, FileName, PeriodStart, PeriodEnd).then(() => {
-            this.getReports();
+            this.getReports(false, this.paginator.pageSize + 1);
             this.message = null;
           }).catch(error => {
             this.message = error;

@@ -13,7 +13,7 @@
     </mat-form-field>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getReports()" [disabled]="message === 'Getting Reports...'"
+    <button (click)="getReports(false, paginator.pageSize + 1)" [disabled]="message === 'Getting Reports...'"
             mat-button
             matTooltip="Get Reports"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -37,12 +37,12 @@
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left"> {{element['Id'] ? element['Id'] : '-'}} </td>
       </ng-container>
-      <!-- MercId Column -->
-      <ng-container matColumnDef="MercId">
-        <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['MercId']}}"
+      <!-- MerchantName Column -->
+      <ng-container matColumnDef="MerchantName">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['MerchantName']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left"> {{element['MercId'] ? element['MercId'] : '-'}} </td>
+            matTooltipPosition="left"> {{element['MerchantName'] ? element['MerchantName'] : '-'}} </td>
       </ng-container>
       <!-- Name Column -->
       <ng-container matColumnDef="Name">
@@ -66,12 +66,12 @@
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left"> {{element['DateTime'] ? element['DateTime'] : '-'}} </td>
       </ng-container>
-      <!-- AuthId Column -->
-      <ng-container matColumnDef="AuthId">
+      <!-- OperatorName Column -->
+      <ng-container matColumnDef="OperatorName">
         <th *matHeaderCellDef mat-header-cell mat-sort-header>Created By</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthId']}}"
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['OperatorName']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left"> {{element['AuthId'] ? element['AuthId'] : '-'}} </td>
+            matTooltipPosition="left"> {{element['OperatorName'] ? element['OperatorName'] : '-'}} </td>
       </ng-container>
       <!-- Period Column -->
       <ng-container matColumnDef="Period">
@@ -112,8 +112,10 @@
       <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
     </table>
   </div>
-  <mat-paginator #paginator *ngIf="dataSource.data.length > 0"
+  <mat-paginator #paginator
+                 (page)="!paginator.hasNextPage()? getReports(true, paginator.pageSize + 1): null"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
+                 [length]="paginatorLength"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
 </div>
