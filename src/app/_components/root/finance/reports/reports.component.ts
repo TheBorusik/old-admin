@@ -116,6 +116,7 @@ export class ReportsComponent implements AfterViewInit {
         });
       dialog.componentInstance.FormGroup = this.app.formBuilder.group({
         MercId: [null, Validators.required],
+        ReportType: [null, Validators.required],
         Date: this.app.formBuilder.group({
           start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
           end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
@@ -132,6 +133,12 @@ export class ReportsComponent implements AfterViewInit {
             propName: 'Name'
           },
           {
+            type: 'select',
+            label: 'Report Type',
+            control: 'ReportType',
+            options: ['Financial Transaction List', 'Transaction List']
+          },
+          {
             type: 'period',
             label: 'Period',
             control: 'Date'
@@ -141,13 +148,14 @@ export class ReportsComponent implements AfterViewInit {
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const MercId = dialog.componentInstance.FormGroup.get('MercId').value;
+          const ReportType = dialog.componentInstance.FormGroup.get('ReportType').value;
           const start = dialog.componentInstance.FormGroup.get('Date').value.start;
           const end = dialog.componentInstance.FormGroup.get('Date').value.end;
           const timeZone = -start.getTimezoneOffset() / 60;
           const PeriodStart = new Date(start.getFullYear(), start.getMonth(), start.getDate(), timeZone).toJSON();
           const PeriodEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate(), timeZone).toJSON();
           const FileName = `Report on the merchant ${MercId} (${new Date(PeriodStart).toLocaleDateString('RU')} - ${new Date(PeriodEnd).toLocaleDateString('RU')})`;
-          this.adminArea.generateRegistry(MercId, FileName, PeriodStart, PeriodEnd).then(() => {
+          this.adminArea.generateRegistry(MercId, ReportType, FileName, PeriodStart, PeriodEnd).then(() => {
             this.getReports();
             this.message = null;
           }).catch(error => {

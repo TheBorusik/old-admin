@@ -1860,10 +1860,11 @@ export class AdminAreaService {
   }
 
   //
-  generateRegistry(MercId: number, FileName: string, PeriodStart: string, PeriodEnd: string): Promise<any[]> {
+  generateRegistry(MercId: number, ReportType: string, FileName: string, PeriodStart: string, PeriodEnd: string): Promise<any[]> {
     return new Promise<any[]>((resolve, reject) => {
       this.ws.Command(Command.RegistryGenerate, {
         MercId,
+        ReportType,
         FileName,
         PeriodEnd,
         PeriodStart
