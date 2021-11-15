@@ -115,7 +115,6 @@ export class ReportsComponent implements AfterViewInit {
                 startIndex + pageSize;
               return `${startIndex + 1} - ${endIndex} of ${this.paginatorLength}`;
             };
-            console.log(this.paginator._intl.getRangeLabel(this.paginator.pageIndex, this.pageSize, this.paginatorLength));
           }
           this.dataSource = new MatTableDataSource<Report>(this.Reports);
           setTimeout(() => {
