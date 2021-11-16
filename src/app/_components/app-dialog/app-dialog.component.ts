@@ -14,7 +14,7 @@ import {
   Chargeback,
   Fraud,
   GateAccess,
-  Merchant,
+  Merchant, Provider,
   Terminal
 } from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
@@ -124,6 +124,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Gate: string[];
   Currency: string[];
   GateTypes: GateType[] = [];
+  Providers: Provider[] = [];
   Currencies: Currency[] = [];
 
   References: ReferenceModel[] = [];
@@ -147,6 +148,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Frauds: Fraud[] = [];
   Websites: Auth[] = [];
   NewGateAccess: string;
+  FilterGates: string;
+  FilterGatesAccess: string;
 
   monacoOption = {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -1149,9 +1152,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateTerminal(Terminal: Terminal) {
-    this.admin.updateTerminalAccess(Terminal).then(result => {
-      Terminal = result;
+  updateTerminal(terminal: Terminal) {
+    if(!terminal.DaysReserve) {
+      terminal.DaysReserve = 180;
+    }
+    this.admin.updateTerminalAccess(terminal).then(result => {
+      terminal = result;
     });
   }
 
@@ -1441,6 +1447,34 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   filterChargeAccount(account: Account) {
     return account.AccountingType === 'chb';
+  }
+
+  filterGateTerminals() {
+    if (this.FilterGates) {
+      let result: Terminal[] = [];
+      this.AvailableTerminals.forEach(TerminalsAccess => {
+        if (this.FilterGates === TerminalsAccess.Gate) {
+          result = result.concat(this.AvailableTerminals.filter(terminal => terminal.Id === TerminalsAccess.Id));
+        }
+      });
+      return result;
+    } else {
+      return this.AvailableTerminals;
+    }
+  }
+
+  filterGateTerminalsAccess() {
+    if (this.FilterGatesAccess) {
+      let result: Terminal[] = [];
+      this.TerminalsAccess.forEach(TerminalsAccess => {
+        if (this.FilterGatesAccess === TerminalsAccess.Gate) {
+          result = result.concat(this.TerminalsAccess.filter(terminal => terminal.Id === TerminalsAccess.Id));
+        }
+      });
+      return result;
+    } else {
+      return this.TerminalsAccess;
+    }
   }
 
   // region Templates

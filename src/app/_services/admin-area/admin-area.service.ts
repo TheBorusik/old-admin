@@ -97,6 +97,7 @@ export interface Terminal {
   Id: number;
   MercId: number;
   TerminalId: number;
+  ProviderId: number;
   TerminalName: string;
   TerminalAccessId: number;
   AccessName: string;

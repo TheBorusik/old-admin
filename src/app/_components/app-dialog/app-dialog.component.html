@@ -2692,10 +2692,26 @@
     <span class="delimiter"></span>
     <span style="padding: 0 14px;">{{subtitle}}</span>
   </h2>
-  <div class="drag-drop-container">
+  <div class="drag-drop-container" style="overflow: scroll; height: 600px">
     <h2 class="drag-drop-container-title">Available Terminals</h2>
+    <div class="drag-drop-container-title" *ngIf="GateTypes.length > 0" style="top: 32px; width: 100%; margin-top: 10px">
+      <mat-form-field appearance="outline" class="field"
+                      color="accent">
+        <mat-label>Gate</mat-label>
+        <mat-select [(ngModel)]="FilterGates"
+                    [ngModelOptions]="{standalone: true}">
+          <mat-option [value]="null">All</mat-option>
+          <mat-option *ngFor="let gate of GateTypes"
+                      [value]="gate.Name"
+                      matTooltip="{{gate.FullName}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+            {{gate.Id}}: {{gate.FullName ? gate.FullName : gate.Name}}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
     <div (cdkDropListDropped)="removeTerminal($event)" [cdkDropListData]="AvailableTerminals" cdkDropList class="list">
-      <div *ngFor="let item of AvailableTerminals" [cdkDragDisabled]="!item['Enabled']"
+      <div *ngFor="let item of filterGateTerminals()" [cdkDragDisabled]="!item['Enabled']"
            [style]="!item['Enabled']? 'opacity: 0.3' : ''" cdkDrag
            class="box"
            id="Terminal_{{item.Id}}">
@@ -2705,13 +2721,16 @@
         </button>
       </div>
     </div>
-    <div *ngIf="GateTypes.length > 0" style="width: 100%; margin-top: 10px">
+  </div>
+  <div class="drag-drop-container" style="overflow: scroll; height: 600px">
+    <h2 class="drag-drop-container-title">Terminal Access</h2>
+    <div class="drag-drop-container-title" *ngIf="GateTypes.length > 0" style="top: 32px; width: 100%; margin-top: 10px">
       <mat-form-field appearance="outline" class="field"
                       color="accent">
-        <mat-label>Provider</mat-label>
-        <mat-select [(ngModel)]="NewGateAccess"
+        <mat-label>Gate</mat-label>
+        <mat-select [(ngModel)]="FilterGatesAccess"
                     [ngModelOptions]="{standalone: true}">
-          <mat-option [value]="null"> ------</mat-option>
+          <mat-option [value]="null">All</mat-option>
           <mat-option *ngFor="let gate of GateTypes"
                       [value]="gate.Name"
                       matTooltip="{{gate.FullName}}"
@@ -2720,16 +2739,9 @@
           </mat-option>
         </mat-select>
       </mat-form-field>
-      <button (click)="addGateAccess()" [disabled]="!NewGateAccess" color="accent" mat-flat-button style="width: 100%">
-        <mat-icon style="padding-right: 5px">assistant_direction</mat-icon>
-        New Provider Access
-      </button>
     </div>
-  </div>
-  <div class="drag-drop-container">
-    <h2 class="drag-drop-container-title">Terminal Access</h2>
     <div (cdkDropListDropped)="addTerminal($event)" [cdkDropListData]="TerminalsAccess" cdkDropList class="list">
-      <div *ngFor="let item of TerminalsAccess"
+      <div *ngFor="let item of filterGateTerminalsAccess()"
            [matTooltipClass]="item['OriginalEnabled']?  'full-content-tooltip primary-tooltip' : 'full-content-tooltip warn-tooltip'"
            [matTooltip]="item['OriginalEnabled']? 'Original Terminal ID: ' + item['TerminalId'] : 'Original Terminal ID: ' + item['TerminalId'] + ' DISABLED'"
            [style]="!item['OriginalEnabled']? 'color: red':''"
@@ -2842,6 +2854,20 @@
             <!--                    style="margin: 3px">-->
             <!--              <mat-icon>add</mat-icon>-->
             <!--            </button>-->
+          </form>
+          <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">
+            <mat-form-field appearance="outline" class="field"
+                            color="accent">
+              <mat-label>Provider</mat-label>
+              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['ProviderId']"
+                          [ngModelOptions]="{standalone: true}">
+                <mat-option *ngFor="let provider of Providers" [value]="provider.ProviderId"
+                            matTooltip="{{provider.Description}}"
+                            matTooltipClass="full-content-tooltip primary-tooltip">
+                  {{provider.ProviderId}}: {{provider.Name}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
           </form>
           <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">
             <mat-form-field appearance="outline" class="field"

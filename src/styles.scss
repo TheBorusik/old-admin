@@ -2062,7 +2062,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
   .drag-drop-container {
     width: calc(50% - 10px);
-    height: calc(100% - 130px);
+    //height: calc(100% - 130px);
     overflow: auto;
     margin: 5px;
     display: inline-block;
