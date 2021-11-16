@@ -2694,7 +2694,8 @@
   </h2>
   <div class="drag-drop-container" style="overflow: scroll; height: 600px">
     <h2 class="drag-drop-container-title">Available Terminals</h2>
-    <div class="drag-drop-container-title" *ngIf="GateTypes.length > 0" style="top: 32px; width: 100%; margin-top: 10px">
+    <div class="drag-drop-container-title" *ngIf="GateTypes.length > 0"
+         style="top: 32px; width: 100%; margin-top: 10px">
       <mat-form-field appearance="outline" class="field"
                       color="accent">
         <mat-label>Gate</mat-label>
@@ -2724,7 +2725,8 @@
   </div>
   <div class="drag-drop-container" style="overflow: scroll; height: 600px">
     <h2 class="drag-drop-container-title">Terminal Access</h2>
-    <div class="drag-drop-container-title" *ngIf="GateTypes.length > 0" style="top: 32px; width: 100%; margin-top: 10px">
+    <div class="drag-drop-container-title" *ngIf="GateTypes.length > 0"
+         style="top: 32px; width: 100%; margin-top: 10px">
       <mat-form-field appearance="outline" class="field"
                       color="accent">
         <mat-label>Gate</mat-label>
@@ -2858,6 +2860,19 @@
           <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">
             <mat-form-field appearance="outline" class="field"
                             color="accent">
+              <mat-label>Days Reserve</mat-label>
+              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['DaysReserve']"
+                          [ngModelOptions]="{standalone: true}">
+                <mat-option [value]="45">45</mat-option>
+                <mat-option [value]="90">90</mat-option>
+                <mat-option [value]="180">180</mat-option>
+                <mat-option [value]="360">360</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </form>
+          <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">
+            <mat-form-field appearance="outline" class="field"
+                            color="accent">
               <mat-label>Provider</mat-label>
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['ProviderId']"
                           [ngModelOptions]="{standalone: true}">
@@ -2866,19 +2881,6 @@
                             matTooltipClass="full-content-tooltip primary-tooltip">
                   {{provider.ProviderId}}: {{provider.Name}}
                 </mat-option>
-              </mat-select>
-            </mat-form-field>
-          </form>
-          <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">
-            <mat-form-field appearance="outline" class="field"
-                            color="accent">
-              <mat-label>Days Reserve</mat-label>
-              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['DaysReserve']"
-                          [ngModelOptions]="{standalone: true}">
-                <mat-option [value]="45">45</mat-option>
-                <mat-option [value]="90">90</mat-option>
-                <mat-option [value]="180">180</mat-option>
-                <mat-option [value]="360">360</mat-option>
               </mat-select>
             </mat-form-field>
           </form>
