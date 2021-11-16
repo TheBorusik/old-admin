@@ -1,0 +1,74 @@
+<div class="route-component">
+  <h1 class="component-title">Finance - Documents</h1>
+  <form [formGroup]="DocumentsFilter" class="form"
+        style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Merchant</mat-label>
+      <mat-select (selectionChange)="getAccounts($event.value)" formControlName="MercId">
+        <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
+          - {{merchant.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="DocumentsFilter.get('MercId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="DocumentsFilter.get('MercId').hasError('invalid')">
+        {{DocumentsFilter.get('MercId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Account Type</mat-label>
+      <mat-select (selectionChange)="DocumentsFilter.get('AccountId').setValue('')"
+                  formControlName="AccountType">
+        <mat-option *ngFor="let type of AccountingTypes" [value]="type.Name"
+                    matTooltip="{{type.Description}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="above">
+          {{type.Name}}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="DocumentsFilter.get('AccountType').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="DocumentsFilter.get('AccountType').hasError('invalid')">
+        {{DocumentsFilter.get('AccountType').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Account</mat-label>
+      <mat-select (selectionChange)="DocumentsFilter.get('AccountType').setValue($event.value['AccountingType'])"
+                  formControlName="AccountId">
+        <mat-option *ngFor="let account of filterAccounts()" [value]="account"
+                    matTooltip="Type - {{account.AccountingType}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="above">
+          {{account.AccountId}} - {{account.Name}}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="DocumentsFilter.get('AccountId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="DocumentsFilter.get('AccountId').hasError('invalid')">
+        {{DocumentsFilter.get('AccountId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Date</mat-label>
+      <mat-date-range-input
+        [comparisonEnd]="DocumentsDate.value.end"
+        [comparisonStart]="DocumentsDate.value.start"
+        [formGroup]="DocumentsDate"
+        [rangePicker]="transactionsPicker">
+        <input formControlName="start" matStartDate placeholder="Start date">
+        <input formControlName="end" matEndDate placeholder="End date">
+      </mat-date-range-input>
+      <mat-datepicker-toggle [for]="transactionsPicker" matSuffix></mat-datepicker-toggle>
+      <mat-date-range-picker #transactionsPicker></mat-date-range-picker>
+    </mat-form-field>
+    <button (click)="getDocuments()"
+            [disabled]="DocumentsDate.invalid || DocumentsFilter.invalid"
+            color="accent" mat-flat-button
+            style="margin: 0 5px; flex: 1; min-width: 95px;">
+      <mat-icon style="padding-right: 5px">get_app</mat-icon>
+      Get
+    </button>
+  </form>
+
+</div>

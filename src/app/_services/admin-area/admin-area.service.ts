@@ -1485,6 +1485,24 @@ export class AdminAreaService {
     });
   }
 
+  getAccountingDocuments(MercId: number, AccountType: string, Start: string, End: string, AccountId: number, Count: number, Id: Number): Promise<{ Transactions: [], Documents: [], TotalCount: string }> {
+    return new Promise<{ Transactions: [], Documents: [], TotalCount: string }>((resolve, reject) => {
+      this.ws.Command('Accounting.Documents.GetList', {
+        MercId,
+        AccountType,
+        Start,
+        End,
+        AccountId,
+        Count,
+        Id
+      })
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
   // endregion
 
   // region Configuration
@@ -1849,8 +1867,8 @@ export class AdminAreaService {
 
   // region Reports
 
-  getRegistryList(Id: Number, Count: Number): Promise<{Models: Report[], TotalCount: number}> {
-    return new Promise<{Models: Report[], TotalCount: number}>((resolve, reject) => {
+  getRegistryList(Id: Number, Count: Number): Promise<{ Models: Report[], TotalCount: number }> {
+    return new Promise<{ Models: Report[], TotalCount: number }>((resolve, reject) => {
       this.ws.Command(Command.RegistryGetList, {Id, Count}).then(result => {
         resolve(result);
       }).catch(error => {
