@@ -190,8 +190,29 @@
                style="width: 100%;">
             <div class="detail-container">
               <div class="detail-container" style="flex-wrap: wrap">
-                {{element['OldBalance']}}{{element['Direction'] === 'C' ? ' + ' : ' - '}}{{element['Amount']}}
-                = {{element['NewBalance']}}
+                <mat-card class="detail-content" style="box-shadow: none; margin: 10px; max-width: 100%">
+                  <mat-card-header>
+                    <mat-card-title></mat-card-title>
+                    <mat-card-subtitle></mat-card-subtitle>
+                  </mat-card-header>
+                  <div class="detail-item">
+                    <span class="name"> Document Type </span>
+                    <span class="value"> {{element['DocumentType']}} </span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="name"> Old Balance </span>
+                    <span class="value"> {{element['OldBalance']}} </span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="name"> New Balance </span>
+                    <span class="value"> {{element['NewBalance']}} </span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="name"> Balance calculation </span>
+                    <span class="value"> {{element['OldBalance']}}{{element['Direction'] === 'C' ? ' + ' : ' - '}}{{element['Amount']}} = {{element['NewBalance']}} </span>
+                  </div>
+                  <div class="detail-action"></div>
+                </mat-card>
               </div>
             </div>
           </div>

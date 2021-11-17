@@ -644,21 +644,15 @@ export interface AccountTransaction {
   DocumentId: number;
   Direction: string;
   Delta: any;
-
   Amount: any;
   OldBalance: any;
   NewBalance: any;
-
   BalanceType: string;
-
   Currency: string;
   MinorUnits: number;
-
   DateTime: string;
   Status: string;
-
   IsRevoked: boolean;
-
   Attribute: {};
 }
 

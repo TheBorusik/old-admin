@@ -12,6 +12,7 @@ import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
+import {MatSort} from '@angular/material/sort';
 
 @Component({
   selector: 'app-documents',
@@ -46,6 +47,7 @@ export class DocumentsComponent implements AfterViewInit {
   dataSource = new MatTableDataSource<AccountTransaction>(this.AccountTransactions);
   expandedTransaction: AccountTransaction | null;
 
+  sort: MatSort;
   paginator: MatPaginator;
   pageIndex: number = 0;
   paginatorLength: number;
@@ -59,6 +61,13 @@ export class DocumentsComponent implements AfterViewInit {
     this.app.getStorage('DocumentsPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
     });
+  }
+
+  @ViewChild('sort', {static: false}) set Sort(sort: MatSort) {
+    this.sort = sort;
+    if (this.sort) {
+      this.dataSource.sort = this.sort;
+    }
   }
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
@@ -181,18 +190,14 @@ export class DocumentsComponent implements AfterViewInit {
 
   expandTransaction(transaction: AccountTransaction | null) {
     this.expandedTransaction = transaction;
-    const transactionDoc = this.AccountDocuments.find(document => document.DocumentId === transaction.DocumentId);
-    if(transactionDoc.OwnerId) {
-      const OwnerDoc = this.AccountDocuments.find(document => document.DocumentId === OwnerDoc.OwnerId);
+    if (this.expandedTransaction) {
+      let Document = this.AccountDocuments.find(document => document.DocumentId === transaction.DocumentId);
+      transaction['DocumentType'] = Document.DocumentType;
+      do {
+        Document = this.AccountDocuments.find(item => item.DocumentId === Document.OwnerId);
+        // console.log(Document);
+      } while (Document?.OwnerId);
     }
-  }
-
-  getDocumentById(Id: number) {
-    this.AccountDocuments.forEach(item => {
-      if (item.DocumentId === Id) {
-        return item;
-      }
-    });
   }
 
   applyFilter(event: Event) {
