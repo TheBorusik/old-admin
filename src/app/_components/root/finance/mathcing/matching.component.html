@@ -775,6 +775,13 @@
                 {{element['TransactionId']}}
               </div>
           </ng-container>
+          <!-- Gate Column -->
+          <ng-container matColumnDef="Gate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Gate']}} </td>
+          </ng-container>
           <!-- Method Column -->
           <ng-container matColumnDef="Method">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>

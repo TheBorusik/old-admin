@@ -38,7 +38,7 @@ export class MatchingComponent implements AfterViewInit {
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'
   ];
   merchantProtocolColumns: string[] = ['Id', 'RegistryDate', 'DateTime', 'Number', 'Status', 'LastActionId', 'Action'];
-  merchantTransactionColumns: string[] = ['TransactionId', 'Method', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
+  merchantTransactionColumns: string[] = ['TransactionId', 'Gate', 'Method', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
   summaryTransactionColumns: string[] = ['Gate', 'OperType', 'Amount', 'FeeAmount', 'Currency', 'RegistryDate', 'Action'];
   merchantActionColumns: string[] = ['Id', 'Working', 'DateTime', 'Status', 'Action'];
