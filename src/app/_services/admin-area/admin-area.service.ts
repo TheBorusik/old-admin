@@ -637,6 +637,41 @@ export interface TesterCheckConfigure {
   Enabled: boolean;
 }
 
+export interface AccountTransaction {
+  AccountId: number;
+  Name: string;
+  TransactionId: number;
+  DocumentId: number;
+  Direction: string;
+  Delta: any;
+
+  Amount: any;
+  OldBalance: any;
+  NewBalance: any;
+
+  BalanceType: string;
+
+  Currency: string;
+  MinorUnits: number;
+
+  DateTime: string;
+  Status: string;
+
+  IsRevoked: boolean;
+
+  Attribute: {};
+}
+
+export interface AccountDocument {
+  DocumentId: number;
+  OwnerId: number;
+  DocumentType: string;
+  Description: string;
+  Status: string;
+  DateTime: string;
+  Attribute: {};
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -1485,8 +1520,16 @@ export class AdminAreaService {
     });
   }
 
-  getAccountingDocuments(MercId: number, AccountType: string, Start: string, End: string, AccountId: number, Count: number, Id: Number): Promise<{ Transactions: [], Documents: [], TotalCount: string }> {
-    return new Promise<{ Transactions: [], Documents: [], TotalCount: string }>((resolve, reject) => {
+  getAccountingDocuments(MercId: number, AccountType: string, Start: string, End: string, AccountId: number, Count: number, Id: Number): Promise<{
+    Transactions: AccountTransaction[],
+    Documents: AccountDocument[],
+    TotalCount: number
+  }> {
+    return new Promise<{
+      Transactions: AccountTransaction[],
+      Documents: AccountDocument[],
+      TotalCount: number
+    }>((resolve, reject) => {
       this.ws.Command('Accounting.Documents.GetList', {
         MercId,
         AccountType,

@@ -507,7 +507,4 @@ export class MatchingComponent implements AfterViewInit {
       this.dataSource.paginator.firstPage();
     }
   }
-
-  toJson = (value: any): string => JSON.stringify(value, null, 2);
-
 }

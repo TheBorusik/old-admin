@@ -1,38 +1,57 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {Account, AccountingType, AdminAreaService, Merchant} from '../../../../_services/admin-area/admin-area.service';
+import {
+  Account,
+  AccountDocument,
+  AccountingType,
+  AccountTransaction,
+  AdminAreaService,
+  Merchant
+} from '../../../../_services/admin-area/admin-area.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatTableDataSource} from '@angular/material/table';
+import {animate, state, style, transition, trigger} from '@angular/animations';
 
 @Component({
   selector: 'app-documents',
   templateUrl: './documents.component.html',
-  styleUrls: ['./documents.component.scss']
+  styleUrls: ['./documents.component.scss'],
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
 })
 export class DocumentsComponent implements AfterViewInit {
   Merchants: Merchant[] = [];
   AccountingTypes: AccountingType[] = [];
   Accounts: Account[] = [];
-
   DocumentsDate: FormGroup = this.formBuilder.group({
     start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate())), Validators.required],
     end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
   });
-
   DocumentsFilter: FormGroup = this.formBuilder.group({
     MercId: ['', Validators.required],
     AccountType: ['', Validators.required],
-    AccountId: [''],
-    Count: ['100'],
+    AccountId: ['']
   });
 
-  displayedColumns: string[] = ['AccountId', 'AccountType', 'MercId', 'Name', 'Currency', 'RestAmount', 'ExecutiveAmount', 'Action'];
-  dataSource = new MatTableDataSource<any>([]);
+  displayedColumns: string[] = ['Account', 'TransactionId', 'DocumentId', 'Direction', 'Delta', 'Currency', 'BalanceType', 'DateTime', 'Status', 'IsRevoked', 'Action'];
+
+  AccountTransactions: AccountTransaction[] = [];
+  AccountDocuments: AccountDocument[] = [];
+  dataSource = new MatTableDataSource<AccountTransaction>(this.AccountTransactions);
+  expandedTransaction: AccountTransaction | null;
 
   paginator: MatPaginator;
-  paginatorPageIndex: number = 0;
+  pageIndex: number = 0;
+  paginatorLength: number;
   pageSize: number;
+
+  message: string = 'Please enter the values and click the "Get" button';
 
   constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'finance';
@@ -48,7 +67,7 @@ export class DocumentsComponent implements AfterViewInit {
       this.pageSize = this.paginator.pageSize;
       this.app.setStorage('DocumentsPageSize', this.paginator.pageSize);
       if (this.paginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
+        this.pageIndex = this.paginator.pageIndex;
       }
       this.dataSource.paginator = this.paginator;
     }
@@ -92,20 +111,62 @@ export class DocumentsComponent implements AfterViewInit {
       });
   }
 
-  getDocuments() {
+  getDocuments(More: boolean, Count: number) {
+    this.message = 'Getting Data...';
     const MercId = this.DocumentsFilter.get('MercId').value;
     const AccountType = this.DocumentsFilter.get('AccountType').value;
     const AccountId = this.DocumentsFilter.get('AccountId').value['AccountId'];
-    const Count = Number(this.DocumentsFilter.get('Count').value);
     const timeZone = -this.DocumentsDate.get('start').value.getTimezoneOffset() / 60;
     const Start = new Date(this.DocumentsDate.get('start').value.getFullYear(), this.DocumentsDate.get('start').value.getMonth(), this.DocumentsDate.get('start').value.getDate(), timeZone).toJSON();
     const End = new Date(this.DocumentsDate.get('end').value.getFullYear(), this.DocumentsDate.get('end').value.getMonth(), this.DocumentsDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
-    const Id = undefined;
+    let Id = undefined;
+    if (More) {
+      if (this.AccountTransactions.length > 0) {
+        Id = this.AccountTransactions[this.AccountTransactions.length - 1].TransactionId;
+      }
+    } else {
+      this.pageIndex = 0;
+    }
     this.admin.getAccountingDocuments(MercId, AccountType, Start, End, AccountId, Count, Id)
       .then(result => {
-        console.log(result);
+        result.Transactions.forEach(item => {
+          item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+          item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          item.OldBalance = this.app.AmountFormatter(item.Currency).format(item.OldBalance / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          item.Delta = this.app.AmountFormatter(item.Currency).format(item.Delta / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          item.NewBalance = this.app.AmountFormatter(item.Currency).format(item.NewBalance / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+        });
+        if (More && result.Transactions.length <= 0) {
+          this.app.say('accent', 'No more entries');
+          this.message = null;
+        } else {
+          if (More) {
+            this.AccountDocuments = this.AccountDocuments.concat(result.Documents);
+            this.AccountTransactions = this.AccountTransactions.concat(result.Transactions);
+            this.message = null;
+          } else {
+            this.AccountDocuments = result.Documents;
+            this.AccountTransactions = result.Transactions;
+            this.paginatorLength = result.TotalCount;
+            this.paginator.firstPage();
+            this.paginator._intl.getRangeLabel = (page: number, pageSize: number, length: number) => {
+              if (length == 0 || pageSize == 0) {
+                return `0 of ${this.paginatorLength}`;
+              }
+              length = Math.max(length, 0);
+              const startIndex = page * pageSize;
+              const endIndex = startIndex < length ?
+                Math.min(startIndex + pageSize, length) :
+                startIndex + pageSize;
+              return `${startIndex + 1} - ${endIndex} of ${this.paginatorLength}`;
+            };
+            this.message = result.Transactions.length <= 0 ? 'No Data. Please enter other values' : null;
+          }
+          this.dataSource = new MatTableDataSource<AccountTransaction>(this.AccountTransactions);
+        }
       })
-      .catch(() => {
+      .catch(error => {
+        this.message = error;
       });
   }
 
@@ -117,4 +178,29 @@ export class DocumentsComponent implements AfterViewInit {
       return this.Accounts;
     }
   }
+
+  expandTransaction(transaction: AccountTransaction | null) {
+    this.expandedTransaction = transaction;
+    const transactionDoc = this.AccountDocuments.find(document => document.DocumentId === transaction.DocumentId);
+    if(transactionDoc.OwnerId) {
+      const OwnerDoc = this.AccountDocuments.find(document => document.DocumentId === OwnerDoc.OwnerId);
+    }
+  }
+
+  getDocumentById(Id: number) {
+    this.AccountDocuments.forEach(item => {
+      if (item.DocumentId === Id) {
+        return item;
+      }
+    });
+  }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = filterValue.trim().toLowerCase();
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
+  }
+
 }

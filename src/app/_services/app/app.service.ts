@@ -218,6 +218,9 @@ export class AppService implements OnDestroy {
     });
   }
 
+  // JSON.stringify
+  stringifyJson = (value: any): string => JSON.stringify(value, null, 2);
+
   // Автоматическое изменение высоты поля ввода текста
   textareaResize(areaId: string) {
     setTimeout(() => {
@@ -244,6 +247,7 @@ export class AppService implements OnDestroy {
     }
     document.body.removeChild(el);
   }
+
 
   // Логирование приложения
   log(type?: string, message?: string, object?: object) {

@@ -392,13 +392,13 @@
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
               <button
-                (click)="$event.stopPropagation(); app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
                 *ngIf="!element['Matched']"
                 class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
                 Matched Info
               </button>
               <button
-                (click)="$event.stopPropagation(); app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
                 class="border-button" mat-button style="height: 36px;">
                 ...All Data
               </button>
@@ -844,13 +844,13 @@
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
               <button
-                (click)="$event.stopPropagation(); app.showContext(toJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
                 *ngIf="!element['Matched']"
                 class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
                 Matched Info
               </button>
               <button
-                (click)="$event.stopPropagation(); app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
                 class="border-button" mat-button style="height: 36px;">
                 ...All Data
               </button>
@@ -982,7 +982,7 @@
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
               <button
-                (click)="$event.stopPropagation(); app.showContext(toJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
                 class="border-button" mat-button style="height: 36px;">
                 ...All Data
               </button>
