@@ -219,7 +219,10 @@ export class AppService implements OnDestroy {
   }
 
   // JSON.stringify
-  stringifyJson = (value: any): string => JSON.stringify(value, null, 2);
+  stringifyJson = (value: {}): string => JSON.stringify(value, null, 2);
+
+  // JSON.parse
+  parseJson = (value: string): string => JSON.parse(value);
 
   // Автоматическое изменение высоты поля ввода текста
   textareaResize(areaId: string) {

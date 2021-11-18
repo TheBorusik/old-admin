@@ -14,7 +14,8 @@ import {
   Chargeback,
   Fraud,
   GateAccess,
-  Merchant, Provider,
+  Merchant,
+  Provider,
   Terminal
 } from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
@@ -1153,7 +1154,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   updateTerminal(terminal: Terminal) {
-    if(!terminal.DaysReserve) {
+    if (!terminal.DaysReserve) {
       terminal.DaysReserve = 180;
     }
     this.admin.updateTerminalAccess(terminal).then(result => {

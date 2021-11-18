@@ -213,13 +213,14 @@ export enum Command {
   MatchingMerchantsRegistryProtocol = 'Matching.Merchants.RegistryProtocol',
 
   MatchingLoadersAllData = 'Matching.Loaders.AllData',
+  MatchingLoadersSetMatched = 'Matching.Loaders.SetMatched',
   MatchingLoadersUnmatched = 'Matching.Loaders.Unmatched',
+  MatchingLoadersClearMatched = 'Matching.Loaders.ClearMatched',
 
   MatchingMerchantsAllData = 'Matching.Merchants.AllData',
   MatchingMerchantsUnmatched = 'Matching.Merchants.Unmatched',
+  MatchingMerchantsClearMatched = 'Matching.Merchants.ClearMatched',
 
-  MatchingLoadersSetMatched = 'Matching.Loaders.SetMatched',
-  MatchingLoadersClearMatched = 'Matching.Loaders.ClearMatched',
   MatchingSummaryTransactions = 'Matching.Summary.Transactions',
   // endregion
 

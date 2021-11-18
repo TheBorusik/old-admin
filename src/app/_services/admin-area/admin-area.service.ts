@@ -470,9 +470,10 @@ export interface LoaderTransaction {
   ExternalId: string;
   CardNumber: string;
   Mps: string;
-  Amount: number;
-  FeeAmount: number;
+  Amount: any;
+  FeeAmount: any;
   Currency: string;
+  MinorUnits: number;
   AllData: object;
   MatchedType: string;
   MatchedInfo: object;
@@ -491,9 +492,10 @@ export interface MerchantTransaction {
   Gate: string;
   Matched: true,
   RegistryDate: string;
-  Amount: number;
-  FeeAmount: number;
+  Amount: any;
+  FeeAmount: any;
   Currency: string;
+  MinorUnits: number;
   Rrn: string;
   Mps: string;
   AdditionalInfo: object;
@@ -1895,18 +1897,27 @@ export class AdminAreaService {
   }
 
   // Установить признак сквитованноси
-  setLoadersMatched(Gate: number, BprData: object, Transaction: object): Promise<any> {
+  setLoadersMatched(Gate: string, BprDataId: number, TransactionId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.MatchingMerchantsAllData, {Gate, BprData, Transaction})
+      this.ws.Command(Command.MatchingLoadersSetMatched, {Gate, BprDataId, TransactionId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
   }
 
-  // Убрать признак сквитованности
+  // Убрать признак сквитованности у транзакции гейта
   clearLoadersMatched(Ids: number[], Gate: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.MatchingMerchantsAllData, {Ids, Gate})
+      this.ws.Command(Command.MatchingLoadersClearMatched, {Ids, Gate})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Убрать признак сквитованности у транзакции мерчанта
+  clearMerchantMatched(Ids: number[], MercId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsClearMatched, {Ids, MercId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });

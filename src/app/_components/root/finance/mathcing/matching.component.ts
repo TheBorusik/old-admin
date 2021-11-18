@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {
   AdminAreaService,
@@ -16,6 +16,9 @@ import {MatTabGroup} from '@angular/material/tabs';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {Currency, GateType, ReferencesService} from '../../../../_services/references/references.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
+import {SelectionModel} from '@angular/cdk/collections';
+import {ErrorOperation} from '../../../../_services/observer/observer.service';
+import {MatStepper} from '@angular/material/stepper';
 
 @Component({
   selector: 'app-matching',
@@ -27,23 +30,29 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
       state('expanded', style({height: '*'})),
       transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
     ]),
-  ],
+  ]
 })
 
-export class MatchingComponent implements AfterViewInit {
+export class MatchingComponent implements OnInit, AfterViewInit {
   SelectedTab: string;
   gateProtocolColumns: string[] = ['Id', 'Gate', 'Source', 'DateTime', 'Status', 'Action'];
   gateTransactionColumns: string[] = [
-    'BprDataId', 'Method', 'DateTime', 'OrderDate', 'GateOrderId', 'TransactionId',
-    'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'
+    'Select', 'BprDataId', 'Method', 'DateTime', 'OrderDate', 'GateOrderId',
+    'TransactionId', 'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'
   ];
   merchantProtocolColumns: string[] = ['Id', 'RegistryDate', 'DateTime', 'Number', 'Status', 'LastActionId', 'Action'];
-  merchantTransactionColumns: string[] = ['TransactionId', 'Gate', 'Method', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
+  merchantTransactionColumns: string[] = ['Select', 'TransactionId', 'Gate', 'Method', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
   summaryTransactionColumns: string[] = ['Gate', 'OperType', 'Amount', 'FeeAmount', 'Currency', 'RegistryDate', 'Action'];
   merchantActionColumns: string[] = ['Id', 'Working', 'DateTime', 'Status', 'Action'];
 
+  manualGateColumns: string[] = ['BprDataId', 'Method', 'GateOrderId',
+    'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
+  manualMerchantColumns: string[] = ['TransactionId', 'Method', 'GateOrderId',
+    'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
+
   dataSource = new MatTableDataSource<any>();
+  selection = new SelectionModel<any>(true, []);
 
   gateProtocols: LoaderProtocol[];
   gateTransactions: LoaderTransaction[];
@@ -58,8 +67,28 @@ export class MatchingComponent implements AfterViewInit {
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
   pageSize: number;
+  sort: MatSort;
+  gateSort: MatSort;
+  merchantSort: MatSort;
 
-  @ViewChild(MatSort, {static: false}) sort: MatSort;
+  manualGateSource = new MatTableDataSource<any>();
+  clickedGateTransactions = new Set<any>();
+
+  manualMerchantSource = new MatTableDataSource<any>();
+  clickedMerchantTransactions = new Set<any>();
+
+  GateTransaction;
+  MerchantTransaction;
+
+  firstFormGroup: FormGroup;
+  secondFormGroup: FormGroup;
+
+  monacoOption = {
+    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+    language: 'json',
+    readOnly: true
+  };
+
   @ViewChild('TabGroup', {static: true}) TabGroup: MatTabGroup;
   message: string;
   files: any;
@@ -83,6 +112,12 @@ export class MatchingComponent implements AfterViewInit {
     RegistryDate: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1)), Validators.required],
     DeepDays: [0, Validators.required]
   });
+  ManualMatchingFilter: FormGroup = this.formBuilder.group({
+    Gate: ['', Validators.required],
+    MercId: ['', Validators.required],
+    RegistryDate: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1)), Validators.required],
+    DeepDays: [0, Validators.required]
+  });
   MerchantFilter: FormGroup = this.formBuilder.group({
     MercId: ['', Validators.required]
   });
@@ -96,7 +131,7 @@ export class MatchingComponent implements AfterViewInit {
     end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
   });
 
-  constructor(public app: AppService, public adminArea: AdminAreaService, private reference: ReferencesService, private formBuilder: FormBuilder) {
+  constructor(private _formBuilder: FormBuilder, public app: AppService, public adminArea: AdminAreaService, private reference: ReferencesService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'matching';
     this.app.getStorage('MatchingPageSize')
@@ -117,12 +152,42 @@ export class MatchingComponent implements AfterViewInit {
     }
   }
 
+  @ViewChild('sort', {static: false}) set Sort(sort: MatSort) {
+    this.sort = sort;
+    if (this.sort) {
+      this.dataSource.sort = this.sort;
+    }
+  }
+
+  @ViewChild('manualGateSort', {static: false}) set manualGateSort(sort: MatSort) {
+    this.gateSort = sort;
+    if (this.gateSort) {
+      this.manualGateSource.sort = this.gateSort;
+    }
+  }
+
+  @ViewChild('manualMerchantSort', {static: false}) set manualMerchantSort(sort: MatSort) {
+    this.merchantSort = sort;
+    if (this.merchantSort) {
+      this.manualMerchantSource.sort = this.merchantSort;
+    }
+  }
+
+  ngOnInit() {
+    this.firstFormGroup = this._formBuilder.group({
+      firstCtrl: ['', Validators.required],
+    });
+    this.secondFormGroup = this._formBuilder.group({
+      secondCtrl: ['', Validators.required],
+    });
+  }
+
   ngAfterViewInit() {
     this.app.navigate('home/finance/matching');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getReferences();
-        this.selectTab('GateProtocol');
+        this.selectTab('SummaryTransaction');
         clearInterval(interval);
       }
     }, 100);
@@ -275,6 +340,8 @@ export class MatchingComponent implements AfterViewInit {
     this.gateProtocols = null;
     this.merchantProtocols = null;
     this.dataSource = new MatTableDataSource<any>([]);
+    this.dataSource.sort = this.sort;
+    this.selection.clear();
     this.SelectedTab = type;
     switch (type) {
       case 'GateProtocol': {
@@ -304,6 +371,12 @@ export class MatchingComponent implements AfterViewInit {
       case 'SummaryTransaction': {
         if (!this.SummaryTransactionFilter.invalid) {
           this.getSummaryTransaction();
+        }
+        break;
+      }
+      case 'ManualMatching': {
+        if (!this.ManualMatchingFilter.invalid) {
+          this.getManualTransactions();
         }
         break;
       }
@@ -337,6 +410,7 @@ export class MatchingComponent implements AfterViewInit {
           });
           this.gateProtocols = result;
           this.dataSource = new MatTableDataSource<LoaderProtocol>(this.gateProtocols);
+          this.dataSource.sort = this.sort;
         })
         .catch(error => {
           this.message = error;
@@ -360,6 +434,7 @@ export class MatchingComponent implements AfterViewInit {
           });
           this.gateProtocols = result;
           this.dataSource = new MatTableDataSource<LoaderProtocol>(this.gateProtocols);
+          this.dataSource.sort = this.sort;
         })
         .catch(error => {
           this.message = error;
@@ -394,6 +469,7 @@ export class MatchingComponent implements AfterViewInit {
         });
         this.merchantProtocols = result;
         this.dataSource = new MatTableDataSource<MerchantProtocol>(this.merchantProtocols);
+        this.dataSource.sort = this.sort;
       }).catch(error => {
       this.message = error;
     });
@@ -414,9 +490,12 @@ export class MatchingComponent implements AfterViewInit {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
             item.OrderDate = new Date(item.OrderDate).toLocaleString('RU');
+            item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           this.gateTransactions = result;
           this.dataSource = new MatTableDataSource<LoaderTransaction>(this.gateTransactions);
+          this.dataSource.sort = this.sort;
         })
         .catch(error => {
           this.message = error;
@@ -429,9 +508,12 @@ export class MatchingComponent implements AfterViewInit {
             item.DateTime = new Date(item.DateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
             item.OrderDate = new Date(item.OrderDate).toLocaleString('RU');
+            item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           this.gateTransactions = result;
           this.dataSource = new MatTableDataSource<LoaderTransaction>(this.gateTransactions);
+          this.dataSource.sort = this.sort;
         })
         .catch(error => {
           this.message = error;
@@ -453,9 +535,12 @@ export class MatchingComponent implements AfterViewInit {
           result.forEach(item => {
             item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
+            item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           this.merchantTransactions = result;
           this.dataSource = new MatTableDataSource<MerchantTransaction>(this.merchantTransactions);
+          this.dataSource.sort = this.sort;
         })
         .catch(error => {
           this.message = error;
@@ -467,15 +552,58 @@ export class MatchingComponent implements AfterViewInit {
           result.forEach(item => {
             item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
             item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
+            item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           this.merchantTransactions = result;
           this.dataSource = new MatTableDataSource<MerchantTransaction>(this.merchantTransactions);
+          this.dataSource.sort = this.sort;
         })
         .catch(error => {
           this.message = error;
         });
     }
+  }
 
+  getManualTransactions() {
+    this.message = 'Getting Data...';
+    const Gate = this.ManualMatchingFilter.get('Gate').value;
+    const MercId = this.ManualMatchingFilter.get('MercId').value;
+    const DeepDays = this.ManualMatchingFilter.get('DeepDays').value;
+    const timeZone = -this.ManualMatchingFilter.get('RegistryDate').value.getTimezoneOffset() / 60;
+    const RegistryDate = new Date(this.ManualMatchingFilter.get('RegistryDate').value.getFullYear(), this.ManualMatchingFilter.get('RegistryDate').value.getMonth(), this.ManualMatchingFilter.get('RegistryDate').value.getDate(), timeZone).toJSON();
+    this.adminArea.getLoadersUnmatched(Gate, DeepDays, RegistryDate)
+      .then(result => {
+        result.forEach(item => {
+          item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+          item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
+          item.OrderDate = new Date(item.OrderDate).toLocaleString('RU');
+          item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+        });
+        this.gateTransactions = result;
+        this.manualGateSource = new MatTableDataSource<LoaderTransaction>(this.gateTransactions);
+        this.manualGateSource.sort = this.gateSort;
+        this.adminArea.getMerchantsUnmatched(MercId, DeepDays, RegistryDate)
+          .then(result => {
+            result.forEach(item => {
+              item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
+              item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
+              item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+              item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            });
+            this.merchantTransactions = result.filter(transition => transition.Gate === Gate);
+            this.manualMerchantSource = new MatTableDataSource<MerchantTransaction>(this.merchantTransactions);
+            this.manualMerchantSource.sort = this.merchantSort;
+            this.message = this.merchantTransactions.length <= 0 || this.gateTransactions.length <= 0 ? 'No Data. Please enter other values' : null;
+          })
+          .catch(error => {
+            this.message = error;
+          });
+      })
+      .catch(error => {
+        this.message = error;
+      });
   }
 
   getSummaryTransaction() {
@@ -511,9 +639,72 @@ export class MatchingComponent implements AfterViewInit {
         });
         this.summaryTransactions = result;
         this.dataSource = new MatTableDataSource<SummaryTransaction>(this.summaryTransactions);
+        this.dataSource.sort = this.sort;
       })
       .catch(error => {
         this.message = error;
+      });
+  }
+
+  clearMatched() {
+    switch (this.SelectedTab) {
+      case 'GateTransaction': {
+        if (this.selection.selected.length > 0) {
+          const Ids: number[] = [];
+          const Gate = this.GateTransactionFilter.get('Gate').value;
+          this.selection.selected.forEach(item => {
+            Ids.push(item.BprDataId);
+          });
+          this.adminArea.clearLoadersMatched(Ids, Gate)
+            .then(() => {
+              this.selection.clear();
+              this.app.say('accent', 'Success', 10);
+              this.getGateTransactions();
+            })
+            .catch(() => {
+
+            });
+        }
+        break;
+      }
+      case 'MerchantTransaction': {
+        if (this.selection.selected.length > 0) {
+          const Ids: number[] = [];
+          const MercId = this.MerchantTransactionFilter.get('MercId').value;
+          this.selection.selected.forEach(item => {
+            Ids.push(item.TransactionId);
+          });
+          this.adminArea.clearMerchantMatched(Ids, MercId)
+            .then(() => {
+              this.selection.clear();
+              this.app.say('accent', 'Success', 10);
+              this.getMerchantsTransaction();
+            })
+            .catch(() => {
+
+            });
+        }
+        break;
+      }
+      default : {
+        break;
+      }
+    }
+  }
+
+  matchedTransaction(stepper: MatStepper) {
+    const Gate = this.ManualMatchingFilter.get('Gate').value;
+    const BprDataId = this.firstFormGroup.get('firstCtrl').value;
+    const TransactionId = this.secondFormGroup.get('secondCtrl').value;
+    this.adminArea.setLoadersMatched(Gate, BprDataId, TransactionId)
+      .then(() => {
+        this.app.say('accent', 'Success', 10);
+        this.getManualTransactions();
+        stepper.reset();
+      })
+      .catch(() => {
+        // this.getManualTransactions();
+        // stepper.reset();
       });
   }
 
@@ -541,6 +732,10 @@ export class MatchingComponent implements AfterViewInit {
     const filterValue = (event.target as HTMLInputElement).value;
     if (type === 'actions') {
       this.expandedMerchantProtocol['dataSource'].filter = filterValue.trim().toLowerCase();
+    } else if (type === 'manualMerchant') {
+      this.manualMerchantSource.filter = filterValue.trim().toLowerCase();
+    }  else if (type === 'manualGate') {
+      this.manualGateSource.filter = filterValue.trim().toLowerCase();
     } else {
       this.dataSource.filter = filterValue.trim().toLowerCase();
       if (this.expandedMerchantProtocol['dataSource']) {
@@ -550,5 +745,24 @@ export class MatchingComponent implements AfterViewInit {
     if (this.dataSource.paginator) {
       this.dataSource.paginator.firstPage();
     }
+  }
+
+  isAllSelected(source: MatTableDataSource<ErrorOperation>) {
+    const numSelected = this.selection.selected.length;
+    const numRows = source.filteredData.length;
+    return numSelected === numRows;
+  }
+
+  masterToggle(source: MatTableDataSource<ErrorOperation>) {
+    this.isAllSelected(source) ?
+      this.selection.clear() :
+      source.filteredData.forEach(row => this.selection.select(row));
+  }
+
+  checkboxLabel(source: MatTableDataSource<ErrorOperation>, row?: ErrorOperation): string {
+    if (!row) {
+      return `${this.isAllSelected(source) ? 'select' : 'deselect'} all`;
+    }
+    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.AdapterType + 1}`;
   }
 }

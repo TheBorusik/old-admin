@@ -239,9 +239,10 @@
                         <mat-icon style="padding-right: 10px">{{method['Edited'] ? 'save' : 'edit_note'}} </mat-icon>
                         {{method['Edited'] ? 'Save' : 'Edit'}}
                       </button>
-                      <button (click)="$event.stopPropagation(); expandMethod(expandedMethod === method ? null : method);"
-                              [disabled]="method['Edited']"
-                              mat-icon-button>
+                      <button
+                        (click)="$event.stopPropagation(); expandMethod(expandedMethod === method ? null : method);"
+                        [disabled]="method['Edited']"
+                        mat-icon-button>
                         <mat-icon>{{method == expandedMethod ? 'expand_less' : 'expand_more'}}</mat-icon>
                       </button>
                     </td>
@@ -409,11 +410,12 @@
                                     <td *matCellDef="let configure" mat-cell
                                         style="padding-right: 15px; height: 48px; justify-content: flex-end">
                                       <span class="delimiter"></span>
-                                      <button (click)="$event.stopPropagation(); configure['Edited'] = !configure['Edited']"
-                                              [color]="configure['Edited'] ? 'accent' : 'primary'"
-                                              [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
-                                              mat-stroked-button
-                                              style="margin: 0 15px; width: 90px">
+                                      <button
+                                        (click)="$event.stopPropagation(); configure['Edited'] = !configure['Edited']"
+                                        [color]="configure['Edited'] ? 'accent' : 'primary'"
+                                        [disabled]="section['Edited'] || method['Edited'] || check['Edited']"
+                                        mat-stroked-button
+                                        style="margin: 0 15px; width: 90px">
                                         <mat-icon
                                           style="padding-right: 10px">{{configure['Edited'] ? 'save' : 'edit_note'}} </mat-icon>
                                         {{configure['Edited'] ? 'Save' : 'Edit'}}

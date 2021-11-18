@@ -96,7 +96,7 @@ import {ErrorMappingComponent} from './_components/root/references/error-mapping
 import {ReportsComponent} from './_components/root/finance/reports/reports.component';
 import {ProvidersComponent} from './_components/root/references/providers/providers.component';
 import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
-import { DocumentsComponent } from './_components/root/finance/documents/documents.component';
+import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 
 @NgModule({
   declarations: [

@@ -81,7 +81,8 @@
              matInput>
     </mat-form-field>
   </div>
-  <table *ngIf="AccountTransactions.length > 0" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+  <table #sort="matSort" *ngIf="AccountTransactions.length > 0" [dataSource]="dataSource" mat-table matSort
+         multiTemplateDataRows>
     <!-- Account Column -->
     <ng-container matColumnDef="Account">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>Account</th>
@@ -209,9 +210,11 @@
                   </div>
                   <div class="detail-item">
                     <span class="name"> Balance calculation </span>
-                    <span class="value"> {{element['OldBalance']}}{{element['Direction'] === 'C' ? ' + ' : ' - '}}{{element['Amount']}} = {{element['NewBalance']}} </span>
+                    <span
+                      class="value"> {{element['OldBalance']}}{{element['Direction'] === 'C' ? ' + ' : ' - '}}{{element['Amount']}}
+                      = {{element['NewBalance']}} </span>
                   </div>
-                  <div class="detail-item" *ngFor="let key of objectKeys(element['Document']['Attribute'])">
+                  <div *ngFor="let key of objectKeys(element['Document']['Attribute'])" class="detail-item">
                     <span class="name"> {{key}} </span>
                     <span class="value"> {{element['Document']['Attribute'][key]}} </span>
                   </div>
@@ -238,9 +241,9 @@
   <h1 *ngIf="message">{{message}}</h1>
   <mat-paginator #paginator
                  (page)="!paginator.hasNextPage()? getDocuments(true, paginator.pageSize + 1): null"
-                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [length]="paginatorLength" [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
-                 [length]="paginatorLength"
                  [style]="AccountTransactions.length <= 0 ? 'visibility: hidden' : ''"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
 </div>

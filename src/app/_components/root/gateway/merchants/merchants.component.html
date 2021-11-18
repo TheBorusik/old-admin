@@ -1592,7 +1592,8 @@
               </mat-expansion-panel>
               <!-- endregion -->
               <!-- region transactions-->
-              <mat-expansion-panel #providers (expandedChange)="$event === true? getMerchantProviders(merchant) : null" [class.collapsed]="!providers.expanded"
+              <mat-expansion-panel #providers (expandedChange)="$event === true? getMerchantProviders(merchant) : null"
+                                   [class.collapsed]="!providers.expanded"
                                    [expanded]="false">
                 <mat-expansion-panel-header>
                   <mat-panel-title>
@@ -1651,7 +1652,8 @@
                         </mat-button-toggle-group>
                       </section>
                       <span class="delimiter"></span>
-                      <button (click)="$event.stopPropagation(); providerChangeVisible(merchant, provider)" [color]="provider['Visible']? 'accent' : 'primary'"
+                      <button (click)="$event.stopPropagation(); providerChangeVisible(merchant, provider)"
+                              [color]="provider['Visible']? 'accent' : 'primary'"
                               [matTooltip]="provider['Visible']? 'Visible' : 'Invisible'"
                               mat-icon-button
                               matTooltipClass="full-content-tooltip primary-tooltip"
