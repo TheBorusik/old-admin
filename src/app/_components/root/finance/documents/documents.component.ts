@@ -27,6 +27,7 @@ import {MatSort} from '@angular/material/sort';
   ],
 })
 export class DocumentsComponent implements AfterViewInit {
+  objectKeys = Object.keys;
   Merchants: Merchant[] = [];
   AccountingTypes: AccountingType[] = [];
   Accounts: Account[] = [];
@@ -193,11 +194,11 @@ export class DocumentsComponent implements AfterViewInit {
     this.expandedTransaction = transaction;
     if (this.expandedTransaction) {
       let Document = this.AccountDocuments.find(document => document.DocumentId === transaction.DocumentId);
+      transaction['Document'] = Document;
       transaction['DocumentType'] = Document.DocumentType;
       console.log(Document);
       do {
         Document = this.AccountDocuments.find(item => item.DocumentId === Document.OwnerId);
-        console.log(Document);
         transaction['DocumentType'] = Document.DocumentType + ' > ' + transaction['DocumentType'];
       } while (Document?.OwnerId);
     }
