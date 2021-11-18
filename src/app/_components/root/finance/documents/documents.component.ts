@@ -150,7 +150,7 @@ export class DocumentsComponent implements AfterViewInit {
           this.message = null;
         } else {
           if (More) {
-            this.AccountDocuments = [...this.AccountDocuments, ...result.Documents];
+            this.AccountDocuments = this.app.uniq_array(this.AccountDocuments.concat(result.Documents), 'DocumentId');
             this.AccountTransactions = this.AccountTransactions.concat(result.Transactions);
             this.message = null;
           } else {
@@ -171,6 +171,7 @@ export class DocumentsComponent implements AfterViewInit {
             };
             this.message = result.Transactions.length <= 0 ? 'No Data. Please enter other values' : null;
           }
+          console.log(this.AccountDocuments);
           this.dataSource = new MatTableDataSource<AccountTransaction>(this.AccountTransactions);
         }
       })
