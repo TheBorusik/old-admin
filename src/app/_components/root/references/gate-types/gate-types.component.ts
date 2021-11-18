@@ -28,7 +28,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/references/gate-type');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getFeeType();
+        this.getGateType();
         this.sort.direction = 'asc';
         this.sort.active = 'Id';
         this.dataSource.sort = this.sort;
@@ -37,7 +37,7 @@ export class GateTypesComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getFeeType() {
+  getGateType() {
     this.message = 'Getting Gate Type...';
     this.references.getGateType().then(resolve => {
       this.references.GATE_TYPE_DATA = resolve;

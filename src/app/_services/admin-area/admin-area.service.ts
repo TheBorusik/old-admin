@@ -1810,6 +1810,18 @@ export class AdminAreaService {
     });
   }
 
+  // Проверка файлов на ресурсах и квитовка по ним
+  checkResourceLoaders(DeepDays: number, RegistryDate: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersCheckResource, {
+        DeepDays,
+        RegistryDate
+      })
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
   // Протоколы загрузки по дате реестра за период
   getLoadersProtocolByRegistryDate(Gate: string, RegistryDate: string): Promise<LoaderProtocol[]> {
     return new Promise<LoaderProtocol[]>((resolve, reject) => {

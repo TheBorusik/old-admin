@@ -205,6 +205,7 @@ export enum Command {
   // region Matching
 
   MatchingLoadersFiles = 'Matching.Loaders.ProcessFiles',
+  MatchingLoadersCheckResource = 'Matching.Loaders.CheckResource',
 
   MatchingLoadersProtocolByDate = 'Matching.Loaders.ProtocolByDate',
   MatchingLoadersProtocolByRegistryDate = 'Matching.Loaders.ProtocolByRegistryDate',

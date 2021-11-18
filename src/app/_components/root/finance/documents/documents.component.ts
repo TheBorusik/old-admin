@@ -150,7 +150,7 @@ export class DocumentsComponent implements AfterViewInit {
           this.message = null;
         } else {
           if (More) {
-            this.AccountDocuments = this.AccountDocuments.concat(result.Documents);
+            this.AccountDocuments = [...this.AccountDocuments, ...result.Documents];
             this.AccountTransactions = this.AccountTransactions.concat(result.Transactions);
             this.message = null;
           } else {
@@ -193,9 +193,11 @@ export class DocumentsComponent implements AfterViewInit {
     if (this.expandedTransaction) {
       let Document = this.AccountDocuments.find(document => document.DocumentId === transaction.DocumentId);
       transaction['DocumentType'] = Document.DocumentType;
+      console.log(Document);
       do {
         Document = this.AccountDocuments.find(item => item.DocumentId === Document.OwnerId);
-        // console.log(Document);
+        console.log(Document);
+        transaction['DocumentType'] = Document.DocumentType + ' > ' + transaction['DocumentType'];
       } while (Document?.OwnerId);
     }
   }

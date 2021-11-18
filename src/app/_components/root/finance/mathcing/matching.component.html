@@ -3,6 +3,11 @@
     <h1 class="component-title">Finance - Matching</h1>
     <span class="delimiter"></span>
     <form name="form">
+      <button (click)="checkResource()" color="accent"
+              mat-flat-button style="margin: 0 5px;">
+        <mat-icon>published_with_changes</mat-icon>
+        Check Resource
+      </button>
       <button (click)="fileInput.click()" [disabled]="!Gates" color="accent"
               mat-flat-button style="margin: 0 5px; background: #28a745!important">
         <mat-icon>attach_file</mat-icon>

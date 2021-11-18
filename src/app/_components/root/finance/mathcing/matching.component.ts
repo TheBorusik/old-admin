@@ -226,6 +226,50 @@ export class MatchingComponent implements AfterViewInit {
     });
   }
 
+  checkResource() {
+    const dialog = this.app.dialogue('Templates', 'published_with_changes', `Check resources for files and run matching" ?`,
+      null,
+      null,
+      {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Check'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      DeepDays: ['', Validators.required],
+      RegistryDate: ['', Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Deep Days',
+          control: 'DeepDays',
+          options: this.DeepDays
+        },
+        {
+          type: 'date',
+          label: 'Registry Date',
+          control: 'RegistryDate',
+        },
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const DeepDays = dialog.componentInstance.FormGroup.get('DeepDays').value;
+        const date = dialog.componentInstance.FormGroup.get('RegistryDate').value;
+        const timeZone = -date.getTimezoneOffset() / 60;
+        const RegistryDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), timeZone).toJSON();
+        this.adminArea.checkResourceLoaders(DeepDays, RegistryDate)
+          .then(() => {
+            this.app.say('accent', 'Success', 10);
+          })
+          .catch(() => {
+          });
+      }
+    });
+  }
+
   selectTab(type: string) {
     this.message = 'Please enter the values and click the "Get" button';
     this.gateProtocols = null;
