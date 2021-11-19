@@ -335,7 +335,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
   .stepper-form {
     overflow: auto;
-    height: 600px;
+    max-height: 600px;
 
     .tab-action {
       position: sticky;

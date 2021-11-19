@@ -1191,10 +1191,16 @@
       </form>
       <div *ngIf="SelectedTab === 'ManualMatching'">
         <mat-stepper #stepper *ngIf="manualGateSource.data.length > 0 && manualMerchantSource.data.length > 0 " linear>
-          <mat-step [editable]="true" [errorMessage]="'Please select a transaction'" [hasError]="!GateTransaction"
+          <mat-step #firstStep [editable]="true" [errorMessage]="'Please select a transaction'"
+                    [hasError]="!GateTransaction"
                     [stepControl]="firstFormGroup">
             <form class="stepper-form">
-              <ng-template matStepLabel>First, specify the Gate transaction</ng-template>
+              <ng-template matStepLabel>
+                <span
+                  [style]="stepper.selected === firstStep? 'font-size: 20px; font-weight: bold; transition: 0.5s;': 'transition: 0.5s;'">
+                  First, specify the Gate transaction
+                </span>
+              </ng-template>
               <div class="tab-action">
                 <mat-form-field appearance="fill" class="field" color="accent">
                   <mat-label>Search</mat-label>
@@ -1302,10 +1308,16 @@
               </div>
             </form>
           </mat-step>
-          <mat-step [editable]="true" [errorMessage]="'Please select a transaction'" [hasError]="!MerchantTransaction"
+          <mat-step #secondStep [editable]="true" [errorMessage]="'Please select a transaction'"
+                    [hasError]="!MerchantTransaction"
                     [stepControl]="secondFormGroup">
             <form class="stepper-form">
-              <ng-template matStepLabel>Next, specify the Merchant transaction</ng-template>
+              <ng-template matStepLabel>
+                <span
+                  [style]="stepper.selected === secondStep? 'font-size: 20px; font-weight: bold; transition: 0.5s;': 'transition: 0.5s;'">
+                  Next, specify the Merchant transaction
+                </span>
+              </ng-template>
               <div class="tab-action">
                 <mat-form-field appearance="fill" class="field" color="accent">
                   <mat-label>Search</mat-label>
@@ -1401,7 +1413,11 @@
                   mat-row></tr>
               </table>
               <div class="stepper-form-action">
-                <span class="delimiter"></span>
+                <button mat-flat-button matStepperPrevious
+                        style="margin: 0 5px; flex: 1; min-width: 95px;">
+                  Back
+                  <mat-icon style="padding-left: 5px">navigate_before</mat-icon>
+                </button>
                 <span class="delimiter"></span>
                 <button [disabled]="!MerchantTransaction" color="accent" mat-flat-button
                         matStepperNext
@@ -1412,8 +1428,13 @@
               </div>
             </form>
           </mat-step>
-          <mat-step [editable]="GateTransaction !== null && MerchantTransaction !== null">
-            <ng-template matStepLabel>Done, matching transactions</ng-template>
+          <mat-step #lastStep [editable]="GateTransaction !== null && MerchantTransaction !== null">
+            <ng-template matStepLabel>
+              <span
+                [style]="stepper.selected === lastStep? 'font-size: 20px; font-weight: bold; transition: 0.5s;': 'transition: 0.5s;'">
+                  Done, matching transactions
+                </span>
+            </ng-template>
             <div style="display: flex">
               <div class="code-container" style="flex: 1">
                 <span class="code-title">
@@ -1444,6 +1465,11 @@
             </div>
             <div>
               <div style="display: flex; margin-top: 20px">
+                <button mat-flat-button matStepperPrevious
+                        style="margin: 0 5px; flex: 1; min-width: 95px;">
+                  Back
+                  <mat-icon style="padding-left: 5px">navigate_before</mat-icon>
+                </button>
                 <button
                   (click)="stepper.reset(); clickedGateTransactions.clear(); clickedMerchantTransactions.clear(); GateTransaction = null; MerchantTransaction = null;"
                   color="primary" mat-flat-button
@@ -1451,7 +1477,6 @@
                   <mat-icon style="padding-right: 5px">restart_alt</mat-icon>
                   Reset
                 </button>
-                <span class="delimiter"></span>
                 <button (click)="matchedTransaction(stepper)" color="accent" mat-flat-button
                         style="margin: 0 5px; flex: 1; min-width: 95px;">
                   <mat-icon style="padding-right: 5px">done_all</mat-icon>
