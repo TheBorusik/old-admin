@@ -21,7 +21,7 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 })
 export class ShortMessageComponent implements OnInit {
   DELIVERY_SMS_DATA: SMS[] = [];
-  displayedColumns: string[] = ['SmscId', 'GateName', 'DateTime', 'Phone', 'Text', 'UpdateDateTime', 'Status'];
+  displayedColumns: string[] = ['SmsCId', 'GateName', 'DateTime', 'Phone', 'Text', 'UpdateDateTime', 'Status'];
   dataSource = new MatTableDataSource<SMS>(this.DELIVERY_SMS_DATA);
   paginator: MatPaginator;
   paginatorPageIndex: number;

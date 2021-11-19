@@ -395,7 +395,7 @@ export interface SMS {
   DateTime: string;
   GateName: string;
   Phone: string;
-  SmscId: string;
+  SmsCId: string;
   Status: string;
   Text: string;
   UpdateDateTime: string;

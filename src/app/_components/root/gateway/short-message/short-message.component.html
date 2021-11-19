@@ -57,12 +57,12 @@
     <span class="delimiter"></span>
   </div>
   <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
-    <!-- SmscId Column -->
-    <ng-container matColumnDef="SmscId">
+    <!-- SmsCId Column -->
+    <ng-container matColumnDef="SmsCId">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
-      <td *matCellDef="let element" mat-cell matTooltip="{{element['SmscId']}}"
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['SmsCId']}}"
           matTooltipClass="full-content-tooltip primary-tooltip"
-          matTooltipPosition="left"> {{element['SmscId']}} </td>
+          matTooltipPosition="left"> {{element['SmsCId']}} </td>
     </ng-container>
     <!-- GateName Column -->
     <ng-container matColumnDef="GateName">
