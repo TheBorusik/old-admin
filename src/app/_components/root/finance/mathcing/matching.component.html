@@ -19,6 +19,10 @@
   <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.replaceAll(' ', ''))"
                  animationDuration="500ms" color="primary">
     <mat-tab label="Summary Transaction">
+      <ng-template mat-tab-label>
+<!--        <mat-icon style="margin-right: 5px">summarize</mat-icon>-->
+        Summary Transaction
+      </ng-template>
       <form *ngIf="SelectedTab === 'SummaryTransaction'" [formGroup]="SummaryTransactionFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
@@ -216,6 +220,10 @@
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
     <mat-tab label="Gate Protocol">
+      <ng-template mat-tab-label>
+<!--        <mat-icon style="margin-right: 5px">inventory</mat-icon>-->
+        Gate Protocol
+      </ng-template>
       <form *ngIf="SelectedTab === 'GateProtocol'" [formGroup]="GateFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
@@ -426,6 +434,10 @@
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
     <mat-tab label="Gate Transaction">
+      <ng-template mat-tab-label>
+<!--        <mat-icon style="margin-right: 5px">receipt_long</mat-icon>-->
+        Gate Transaction
+      </ng-template>
       <form *ngIf="SelectedTab === 'GateTransaction'" [formGroup]="GateTransactionFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
@@ -641,6 +653,10 @@
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
     <mat-tab label="Merchant Protocol">
+      <ng-template mat-tab-label>
+<!--        <mat-icon style="margin-right: 5px">inventory</mat-icon>-->
+        Merchant Protocol
+      </ng-template>
       <form *ngIf="SelectedTab === 'MerchantProtocol'" [formGroup]="MerchantFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
@@ -911,6 +927,10 @@
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
     <mat-tab label="Merchant Transaction">
+      <ng-template mat-tab-label>
+<!--        <mat-icon style="margin-right: 5px">receipt_long</mat-icon>-->
+        Merchant Transaction
+      </ng-template>
       <form *ngIf="SelectedTab === 'MerchantTransaction'" [formGroup]="MerchantTransactionFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
@@ -1126,6 +1146,10 @@
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
     <mat-tab label="Manual Matching">
+      <ng-template mat-tab-label>
+<!--        <mat-icon style="margin-right: 5px">front_hand</mat-icon>-->
+        Manual Matching
+      </ng-template>
       <form *ngIf="SelectedTab === 'ManualMatching'" [formGroup]="ManualMatchingFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
