@@ -26,23 +26,6 @@
       <form *ngIf="SelectedTab === 'SummaryTransaction'" [formGroup]="SummaryTransactionFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
-          <mat-label>Registry Date</mat-label>
-          <input [matDatepicker]="picker"
-                 autocapitalize="off"
-                 autocomplete="RegistryDate"
-                 formControlName="RegistryDate" matInput>
-          <mat-datepicker-toggle [for]="picker" matSuffix>
-            <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
-          </mat-datepicker-toggle>
-          <mat-datepicker #picker></mat-datepicker>
-          <mat-error *ngIf="SummaryTransactionFilter.get('RegistryDate').hasError('required')">
-            Field is <strong>required</strong>
-          </mat-error>
-          <mat-error *ngIf="SummaryTransactionFilter.get('RegistryDate').hasError('invalid')">
-            {{SummaryTransactionFilter.get('RegistryDate').errors['invalid']}}
-          </mat-error>
-        </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Gate</mat-label>
           <mat-select formControlName="Gate">
             <mat-option [value]="null">------</mat-option>
@@ -66,6 +49,23 @@
           </mat-error>
           <mat-error *ngIf="SummaryTransactionFilter.get('Currency').hasError('invalid')">
             {{SummaryTransactionFilter.get('Currency').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Registry Date</mat-label>
+          <input [matDatepicker]="picker"
+                 autocapitalize="off"
+                 autocomplete="RegistryDate"
+                 formControlName="RegistryDate" matInput>
+          <mat-datepicker-toggle [for]="picker" matSuffix>
+            <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
+          </mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error *ngIf="SummaryTransactionFilter.get('RegistryDate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="SummaryTransactionFilter.get('RegistryDate').hasError('invalid')">
+            {{SummaryTransactionFilter.get('RegistryDate').errors['invalid']}}
           </mat-error>
         </mat-form-field>
         <button (click)="getSummaryTransaction()"

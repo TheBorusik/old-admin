@@ -96,39 +96,48 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   Currencies: Currency[];
   Merchants: Merchant[];
   DeepDays: number[];
+
+  GateFiltrate;
+  MercIdFiltrate;
+  RegistryDateFiltrate = new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1));
+  DeepDaysFiltrate = 0;
+  TrimFiltrate = 'All';
+  CurrencyFiltrate;
+
+  SummaryTransactionFilter: FormGroup = this.formBuilder.group({
+    RegistryDate: [this.RegistryDateFiltrate, Validators.required],
+    Gate: [],
+    Currency: []
+  });
   GateFilter: FormGroup = this.formBuilder.group({
     Gate: ['', Validators.required],
-    Type: ['Period', Validators.required]
+    Type: ['RegistryDate', Validators.required],
+    RegistryDate: [this.RegistryDateFiltrate, Validators.required]
   });
   GateTransactionFilter: FormGroup = this.formBuilder.group({
     Gate: ['', Validators.required],
     Trim: ['All', Validators.required],
-    RegistryDate: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1)), Validators.required],
-    DeepDays: [0, Validators.required]
-  });
-  MerchantTransactionFilter: FormGroup = this.formBuilder.group({
-    MercId: ['', Validators.required],
-    Trim: ['All', Validators.required],
-    RegistryDate: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1)), Validators.required],
-    DeepDays: [0, Validators.required]
-  });
-  ManualMatchingFilter: FormGroup = this.formBuilder.group({
-    Gate: ['', Validators.required],
-    MercId: ['', Validators.required],
-    RegistryDate: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1)), Validators.required],
+    RegistryDate: [this.RegistryDateFiltrate, Validators.required],
     DeepDays: [0, Validators.required]
   });
   MerchantFilter: FormGroup = this.formBuilder.group({
     MercId: ['', Validators.required]
   });
-  SummaryTransactionFilter: FormGroup = this.formBuilder.group({
-    RegistryDate: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 1)), Validators.required],
-    Gate: [],
-    Currency: []
+  MerchantTransactionFilter: FormGroup = this.formBuilder.group({
+    MercId: ['', Validators.required],
+    Trim: ['All', Validators.required],
+    RegistryDate: [this.RegistryDateFiltrate, Validators.required],
+    DeepDays: [0, Validators.required]
+  });
+  ManualMatchingFilter: FormGroup = this.formBuilder.group({
+    Gate: ['', Validators.required],
+    MercId: ['', Validators.required],
+    RegistryDate: [this.RegistryDateFiltrate, Validators.required],
+    DeepDays: [0, Validators.required]
   });
   PeriodDate: FormGroup = this.formBuilder.group({
-    start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
-    end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
+    start: [new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() - 1)), Validators.required],
+    end: [new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() + 1)), Validators.required]
   });
 
   constructor(private _formBuilder: FormBuilder, public app: AppService, public adminArea: AdminAreaService, private reference: ReferencesService, private formBuilder: FormBuilder) {
@@ -180,6 +189,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     this.secondFormGroup = this._formBuilder.group({
       secondCtrl: ['', Validators.required],
     });
+    this.setFilters();
   }
 
   ngAfterViewInit() {
@@ -344,37 +354,62 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     this.selection.clear();
     this.SelectedTab = type;
     switch (type) {
+      case 'SummaryTransaction': {
+        this.SummaryTransactionFilter.get('Gate').setValue(this.GateFiltrate);
+        this.SummaryTransactionFilter.get('Currency').setValue(this.CurrencyFiltrate);
+        this.SummaryTransactionFilter.get('RegistryDate').setValue(this.RegistryDateFiltrate);
+        if (!this.SummaryTransactionFilter.invalid) {
+          this.getSummaryTransaction();
+        }
+        break;
+      }
       case 'GateProtocol': {
+        this.GateFilter.get('Gate').setValue(this.GateFiltrate);
+        if (this.GateFilter.get('Type').value !== 'Period') {
+          this.GateFilter.get('RegistryDate').setValue(this.RegistryDateFiltrate);
+        } else {
+          // this.PeriodDate.get('start').setValue(new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() - 1)));
+          // this.PeriodDate.get('end').setValue(new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() + 1)));
+        }
         if (!this.GateFilter.invalid && !this.PeriodDate.invalid) {
           this.getGateProtocols();
         }
         break;
       }
       case 'GateTransaction': {
+        this.GateTransactionFilter.get('Gate').setValue(this.GateFiltrate);
+        this.GateTransactionFilter.get('DeepDays').setValue(this.DeepDaysFiltrate);
+        this.GateTransactionFilter.get('RegistryDate').setValue(this.RegistryDateFiltrate);
+        this.GateTransactionFilter.get('Trim').setValue(this.TrimFiltrate);
         if (!this.GateTransactionFilter.invalid) {
           this.getGateTransactions();
         }
         break;
       }
       case 'MerchantProtocol': {
+        this.MerchantFilter.get('MercId').setValue(this.MercIdFiltrate);
+        // this.PeriodDate.get('start').setValue(new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() - 1)));
+        // this.PeriodDate.get('end').setValue(new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() + 1)));
         if (!this.MerchantFilter.invalid && !this.PeriodDate.invalid) {
           this.getMerchantProtocols();
         }
         break;
       }
       case 'MerchantTransaction': {
+        this.MerchantTransactionFilter.get('MercId').setValue(this.MercIdFiltrate);
+        this.MerchantTransactionFilter.get('DeepDays').setValue(this.DeepDaysFiltrate);
+        this.MerchantTransactionFilter.get('Trim').setValue(this.TrimFiltrate);
+        this.MerchantTransactionFilter.get('RegistryDate').setValue(this.RegistryDateFiltrate);
         if (!this.MerchantTransactionFilter.invalid) {
           this.getMerchantsTransaction();
         }
         break;
       }
-      case 'SummaryTransaction': {
-        if (!this.SummaryTransactionFilter.invalid) {
-          this.getSummaryTransaction();
-        }
-        break;
-      }
       case 'ManualMatching': {
+        this.ManualMatchingFilter.get('MercId').setValue(this.MercIdFiltrate);
+        this.ManualMatchingFilter.get('Gate').setValue(this.GateFiltrate);
+        this.ManualMatchingFilter.get('DeepDays').setValue(this.DeepDaysFiltrate);
+        this.ManualMatchingFilter.get('RegistryDate').setValue(this.RegistryDateFiltrate);
         if (!this.ManualMatchingFilter.invalid) {
           this.getManualTransactions();
         }
@@ -384,6 +419,46 @@ export class MatchingComponent implements OnInit, AfterViewInit {
         break;
       }
     }
+  }
+
+  getSummaryTransaction() {
+    this.message = 'Getting Data...';
+    const Gate = this.SummaryTransactionFilter.get('Gate').value;
+    const Currency = this.SummaryTransactionFilter.get('Currency').value;
+    const timeZone = -this.SummaryTransactionFilter.get('RegistryDate').value.getTimezoneOffset() / 60;
+    const RegistryDate = new Date(this.SummaryTransactionFilter.get('RegistryDate').value.getFullYear(), this.SummaryTransactionFilter.get('RegistryDate').value.getMonth(), this.SummaryTransactionFilter.get('RegistryDate').value.getDate(), timeZone).toJSON();
+    this.adminArea.getSummaryTransactions(RegistryDate, Gate, Currency)
+      .then(result => {
+        this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
+        result.forEach(item => {
+          item.RegistryDate = new Date(item.RegistryDate).toLocaleDateString('RU');
+          item.OperType = item.OperType === 'P' ? item.OperType = 'Payin' : item.OperType === 'O' ? item.OperType = 'Payout' : item.OperType === 'R' ? item.OperType = 'Reversal' : item.OperType;
+          let OurAmount = 0;
+          let OurFeeAmount = 0;
+          let ProviderAmount = 0;
+          let ProviderFeeAmount = 0;
+          item.Our.forEach(our => {
+            OurAmount += our.Amount;
+            OurFeeAmount += our.FeeAmount;
+            our.Amount = this.app.AmountFormatter(item.Currency).format(our.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            our.FeeAmount = this.app.AmountFormatter(item.Currency).format(our.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          });
+          item.Provider.forEach(provider => {
+            ProviderAmount += provider.Amount;
+            ProviderFeeAmount += provider.FeeAmount;
+            provider.Amount = this.app.AmountFormatter(item.Currency).format(provider.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+            provider.FeeAmount = this.app.AmountFormatter(item.Currency).format(provider.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          });
+          item.Amount = this.app.AmountFormatter(item.Currency).format((OurAmount - ProviderAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          item.FeeAmount = this.app.AmountFormatter(item.Currency).format((OurFeeAmount - ProviderFeeAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+        });
+        this.summaryTransactions = result;
+        this.dataSource = new MatTableDataSource<SummaryTransaction>(this.summaryTransactions);
+        this.dataSource.sort = this.sort;
+      })
+      .catch(error => {
+        this.message = error;
+      });
   }
 
   getGateProtocols() {
@@ -606,44 +681,78 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       });
   }
 
-  getSummaryTransaction() {
-    this.message = 'Getting Data...';
-    const Gate = this.SummaryTransactionFilter.get('Gate').value;
-    const Currency = this.SummaryTransactionFilter.get('Currency').value;
-    const timeZone = -this.SummaryTransactionFilter.get('RegistryDate').value.getTimezoneOffset() / 60;
-    const RegistryDate = new Date(this.SummaryTransactionFilter.get('RegistryDate').value.getFullYear(), this.SummaryTransactionFilter.get('RegistryDate').value.getMonth(), this.SummaryTransactionFilter.get('RegistryDate').value.getDate(), timeZone).toJSON();
-    this.adminArea.getSummaryTransactions(RegistryDate, Gate, Currency)
-      .then(result => {
-        this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
-        result.forEach(item => {
-          item.RegistryDate = new Date(item.RegistryDate).toLocaleDateString('RU');
-          item.OperType = item.OperType === 'P' ? item.OperType = 'Payin' : item.OperType === 'O' ? item.OperType = 'Payout' : item.OperType === 'R' ? item.OperType = 'Reversal' : item.OperType;
-          let OurAmount = 0;
-          let OurFeeAmount = 0;
-          let ProviderAmount = 0;
-          let ProviderFeeAmount = 0;
-          item.Our.forEach(our => {
-            OurAmount += our.Amount;
-            OurFeeAmount += our.FeeAmount;
-            our.Amount = this.app.AmountFormatter(item.Currency).format(our.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-            our.FeeAmount = this.app.AmountFormatter(item.Currency).format(our.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-          });
-          item.Provider.forEach(provider => {
-            ProviderAmount += provider.Amount;
-            ProviderFeeAmount += provider.FeeAmount;
-            provider.Amount = this.app.AmountFormatter(item.Currency).format(provider.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-            provider.FeeAmount = this.app.AmountFormatter(item.Currency).format(provider.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-          });
-          item.Amount = this.app.AmountFormatter(item.Currency).format((OurAmount - ProviderAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-          item.FeeAmount = this.app.AmountFormatter(item.Currency).format((OurFeeAmount - ProviderFeeAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-        });
-        this.summaryTransactions = result;
-        this.dataSource = new MatTableDataSource<SummaryTransaction>(this.summaryTransactions);
-        this.dataSource.sort = this.sort;
-      })
-      .catch(error => {
-        this.message = error;
-      });
+  setFilters() {
+    //region Gate
+    this.SummaryTransactionFilter.get('Gate').valueChanges.subscribe(value => {
+      this.GateFiltrate = value;
+    });
+    this.GateFilter.get('Gate').valueChanges.subscribe(value => {
+      this.GateFiltrate = value;
+    });
+    this.GateTransactionFilter.get('Gate').valueChanges.subscribe(value => {
+      this.GateFiltrate = value;
+    });
+    this.ManualMatchingFilter.get('Gate').valueChanges.subscribe(value => {
+      this.GateFiltrate = value;
+    });
+    // endregion
+    // region MercId
+    this.MerchantFilter.get('MercId').valueChanges.subscribe(value => {
+      this.MercIdFiltrate = value;
+    });
+    this.MerchantTransactionFilter.get('MercId').valueChanges.subscribe(value => {
+      this.MercIdFiltrate = value;
+    });
+    this.ManualMatchingFilter.get('MercId').valueChanges.subscribe(value => {
+      this.MercIdFiltrate = value;
+    });
+    // endregion
+    // region RegistryDate
+    this.SummaryTransactionFilter.get('RegistryDate').valueChanges.subscribe(value => {
+      this.RegistryDateFiltrate = value;
+    });
+    this.GateTransactionFilter.get('RegistryDate').valueChanges.subscribe(value => {
+      this.RegistryDateFiltrate = value;
+    });
+    this.GateTransactionFilter.get('RegistryDate').valueChanges.subscribe(value => {
+      this.RegistryDateFiltrate = value;
+    });
+    this.MerchantTransactionFilter.get('RegistryDate').valueChanges.subscribe(value => {
+      this.RegistryDateFiltrate = value;
+    });
+    this.ManualMatchingFilter.get('RegistryDate').valueChanges.subscribe(value => {
+      this.RegistryDateFiltrate = value;
+    });
+    // endregion
+    // region DeepDays
+    this.GateTransactionFilter.get('DeepDays').valueChanges.subscribe(value => {
+      this.DeepDaysFiltrate = value;
+    });
+    this.MerchantTransactionFilter.get('DeepDays').valueChanges.subscribe(value => {
+      this.DeepDaysFiltrate = value;
+    });
+    this.ManualMatchingFilter.get('DeepDays').valueChanges.subscribe(value => {
+      this.DeepDaysFiltrate = value;
+    });
+    // endregion
+    // region Trim
+    this.GateTransactionFilter.get('Trim').valueChanges.subscribe(value => {
+      this.TrimFiltrate = value;
+    });
+    this.MerchantTransactionFilter.get('Trim').valueChanges.subscribe(value => {
+      this.TrimFiltrate = value;
+    });
+    // endregion
+
+    // this.PeriodDate.get('start').valueChanges.subscribe(value => {
+    //   this.RegistryDateFiltrate = new Date(value.getFullYear(), value.getMonth(), (value.getDate() + 1));
+    // });
+    // this.PeriodDate.get('end').valueChanges.subscribe(value => {
+    //   this.RegistryDateFiltrate = new Date(value.getFullYear(), value.getMonth(), (value.getDate() + 1));
+    // });
+    this.SummaryTransactionFilter.get('Currency').valueChanges.subscribe(value => {
+      this.CurrencyFiltrate = value;
+    });
   }
 
   clearMatched() {
@@ -710,9 +819,11 @@ export class MatchingComponent implements OnInit, AfterViewInit {
 
   setType(Type: string) {
     if (Type === 'RegistryDate') {
-      this.GateFilter.registerControl('RegistryDate', new FormControl(new Date(), Validators.required));
+      this.GateFilter.registerControl('RegistryDate', new FormControl(this.RegistryDateFiltrate, Validators.required));
     } else {
       this.GateFilter.removeControl('RegistryDate');
+      this.PeriodDate.get('start').setValue(new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() - 1)));
+      this.PeriodDate.get('end').setValue(new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() + 1)));
     }
   }
 
@@ -734,7 +845,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       this.expandedMerchantProtocol['dataSource'].filter = filterValue.trim().toLowerCase();
     } else if (type === 'manualMerchant') {
       this.manualMerchantSource.filter = filterValue.trim().toLowerCase();
-    }  else if (type === 'manualGate') {
+    } else if (type === 'manualGate') {
       this.manualGateSource.filter = filterValue.trim().toLowerCase();
     } else {
       this.dataSource.filter = filterValue.trim().toLowerCase();
