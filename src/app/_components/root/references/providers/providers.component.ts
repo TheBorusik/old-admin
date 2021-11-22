@@ -11,7 +11,7 @@ import {AdminAreaService} from '../../../../_services/admin-area/admin-area.serv
   styleUrls: ['./providers.component.scss']
 })
 export class ProvidersComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Logo', 'Name', 'FullName', 'Description', 'AdditionalData', 'Action'];
+  displayedColumns: string[] = ['Id', 'Logo', 'FullName', 'Description', 'AdditionalData', 'Action'];
   dataSource = new MatTableDataSource<Type>(this.references.PROVIDER_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -42,13 +42,6 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Providers...';
     this.references.getProviders().then(resolve => {
       resolve.forEach(item => {
-        // if (item.Logo) {
-        //   item.Files.forEach(file => {
-        //     if (item.Logo === file.StoreId) {
-        //       item.Logo = file.FileLink;
-        //     }
-        //   });
-        // }
         if (!item.AdditionalData) {
           item.AdditionalData = {
             Available: {
@@ -120,7 +113,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
             this.admin.sendFile(fileId, files).then(() => {
               const updateGate = {
                 Id: gate.Id,
-                Name: gate.Name,
+                Name: GateType.get('FullName').value,
                 FullName: GateType.get('FullName').value,
                 Description: GateType.get('Description').value,
                 AcquiringSystems: GateType.get('AcquiringSystems').value,
@@ -131,8 +124,8 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
                 ProhibitedJurisdictions: GateType.get('ProhibitedJurisdictions').value,
                 ProhibitedIndustries: GateType.get('ProhibitedIndustries').value,
 
-                AcquiringRatio: GateType.get('AcquiringRatio').value,
-                PayoutRatio: GateType.get('PayoutRatio').value,
+                AcquiringRatio: Number(GateType.get('AcquiringRatio').value),
+                PayoutRatio: Number(GateType.get('PayoutRatio').value),
                 Logo: '/files/' + fileId,
 
                 AdditionalData: {
@@ -146,7 +139,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
               updateGate.AdditionalData.Documentation = GateType.get('Documentation').value;
               updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
               updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
-              this.updateReference(gate, updateGate);
+              this.updateReference(updateGate);
             }).catch(error => {
               this.app.say('warn', 'Error: ' + error.message,
                 100, null, null, 'OK');
@@ -155,7 +148,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
         } else {
           const updateGate = {
             Id: gate.Id,
-            Name: gate.Name,
+            Name: GateType.get('FullName').value,
             FullName: GateType.get('FullName').value,
             Description: GateType.get('Description').value,
             AcquiringSystems: GateType.get('AcquiringSystems').value,
@@ -166,8 +159,8 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
             ProhibitedJurisdictions: GateType.get('ProhibitedJurisdictions').value,
             ProhibitedIndustries: GateType.get('ProhibitedIndustries').value,
 
-            AcquiringRatio: GateType.get('AcquiringRatio').value,
-            PayoutRatio: GateType.get('PayoutRatio').value,
+            AcquiringRatio: Number(GateType.get('AcquiringRatio').value),
+            PayoutRatio: Number(GateType.get('PayoutRatio').value),
 
             AdditionalData: {
               Available: {
@@ -183,7 +176,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
           if (!File) {
             updateGate.Logo = null;
           }
-          this.updateReference(gate, updateGate);
+          this.updateReference(updateGate);
         }
       }
     });
@@ -205,12 +198,6 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
         if (files.length > 0) {
           this.admin.registerUploadFile(files[0].name).then(fileId => {
             this.admin.sendFile(fileId, files).then(() => {
-              // const file = {
-              //   StoreId: fileId,
-              //   FileName: files[0].name,
-              //   FileType: files[0].name.slice(files[0].name.lastIndexOf('.') + 1),
-              //   Description: 'Gate logo'
-              // };
               const newProvider = {
                 Name: GateType.get('FullName').value,
                 FullName: GateType.get('FullName').value,
@@ -281,14 +268,16 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateReference(gate: GateType, updateGate: GateType) {
+  updateReference(updateGate: GateType) {
     this.references.updateProvider(updateGate).then(result => {
-      if (result.Logo) {
-        result.Files.forEach(file => {
-          if (result.Logo === file.StoreId) {
-            result.Logo = file.FileLink;
-          }
-        });
+      if (!result.AdditionalData) {
+        result.AdditionalData = {
+          Available: {
+            Payouts: [],
+            Acquiring: []
+          },
+          Documentation: ''
+        };
       }
       result.Context = JSON.stringify({
         ...result.AdditionalData, ...{
@@ -302,7 +291,12 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
           PayoutRatio: result.PayoutRatio,
         }
       }, null, 2);
-      Object.assign(gate, result);
+      this.references.PROVIDER_DATA.forEach(item => {
+        if (item.Id === result.Id) {
+          Object.assign(item, result);
+        }
+      })
+      this.dataSource = new MatTableDataSource<Type>(this.references.PROVIDER_DATA);
     });
   }
 

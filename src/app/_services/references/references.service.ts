@@ -175,7 +175,7 @@ export class ReferencesService {
     });
   }
 
-  // Получить список шлюзов
+  // Получить список провайдеров
   getProviders(): Promise<GateType[]> {
     return new Promise<GateType[]>((resolve, reject) => {
       this.ws.Command(Command.ReferencesProvidersGetAll,
@@ -187,20 +187,20 @@ export class ReferencesService {
     });
   }
 
-  // Изменить параметры шлюза
+  // Изменить параметры провайдера
   updateProvider(Gate: GateType): Promise<GateType> {
     return new Promise<GateType>((resolve, reject) => {
       this.ws.Command(Command.ReferencesProvidersUpdate, Gate).then(result => {
-        resolve(result);
+        resolve(result.View);
       }).catch(error => {
         reject(error);
       });
     });
   }
 
-  // Изменить параметры шлюза
-  addProvider(provider): Promise<GateType> {
-    return new Promise<GateType>((resolve, reject) => {
+  // Создать провайдера
+  addProvider(provider): Promise<{ProviderId: number}> {
+    return new Promise<{ProviderId: number}>((resolve, reject) => {
       this.ws.Command(Command.ReferencesProvidersAdd, provider).then(result => {
         resolve(result);
       }).catch(error => {
