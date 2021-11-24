@@ -85,7 +85,8 @@
     app.Permissions.includes(528) ||
     app.Permissions.includes(534) ||
     app.Permissions.includes(559) ||
-    app.Permissions.includes(565)" [class.active]="app.MenuActive === 'gateway'"
+    app.Permissions.includes(565) ||
+    app.Permissions.includes(694)" [class.active]="app.MenuActive === 'gateway'"
             color="accent"
             mat-flat-button>
       <mat-icon>perm_data_setting</mat-icon>
@@ -108,6 +109,14 @@
         <span *ngIf="app.MenuActiveItem === 'transactions'" class="marker"></span>
         <mat-icon>receipt_long</mat-icon>
         <span *ngIf="!app.collapsedMenu">Transactions</span>
+      </button>
+      <button (click)="navigation('/home/gateway/routes', 'gateway', 'routes')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(694)"
+              [class.active]="app.MenuActiveItem === 'routes'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'routes'" class="marker"></span>
+        <mat-icon>alt_route</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Routes</span>
       </button>
       <button (click)="navigation('/home/gateway/fraud', 'gateway', 'fraud')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(495)"
@@ -150,6 +159,7 @@
     app.Permissions.includes(528) ||
     app.Permissions.includes(598) ||
     app.Permissions.includes(599) ||
+    app.Permissions.includes(693) ||
     app.Permissions.includes(610)" [class.active]="app.MenuActive === 'finance'"
             color="accent"
             mat-flat-button>
@@ -167,7 +177,7 @@
         <span *ngIf="!app.collapsedMenu">Accounts</span>
       </button>
       <button (click)="navigation('/home/finance/documents', 'finance', 'documents')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(688)"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(693)"
               [class.active]="app.MenuActiveItem === 'documents'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'documents'" class="marker"></span>
