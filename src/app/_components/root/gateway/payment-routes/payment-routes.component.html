@@ -152,8 +152,12 @@
         <div
           style="display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: column; flex: 3">
           <div style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">
-            <div *ngFor="let Provider of Route.Terminals" style="border-top: 2px solid; margin: 0 10px 20px 10px">
-              <span>{{Provider.Priority}} {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>
+            <div *ngFor="let Provider of Route.Terminals" style="border-top: 2px solid; margin: 0 10px 20px 10px"
+                 matTooltip="Priority: {{Provider.Priority}}"
+                 matTooltipPosition="above"
+                 matTooltipClass="full-content-tooltip primary-tooltip">
+              <span>{{Provider.TerminalAccessId}}
+                - {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>
               <div *ngIf="Provider.Rules.length > 0 && Provider.Rules.length < 3">
                 <div *ngFor="let Rule of Provider.Rules" style="opacity: 0.4">
                   {{Rule.Type}} {{Rule.Period ? ' · ' + Rule.Period : ''}}
@@ -253,12 +257,14 @@
       <!-- Priority Column -->
       <ng-container matColumnDef="Priority">
         <th *matHeaderCellDef mat-header-cell>Priority</th>
-        <td *matCellDef="let route" mat-cell [style]="route['Conflict']? 'color: #de0000': ''">{{route['Priority'] ? route['Priority'] : '-'}}</td>
+        <td *matCellDef="let route" mat-cell
+            [style]="route['Conflict']? 'color: #de0000': ''">{{route['Priority'] ? route['Priority'] : '-'}}</td>
       </ng-container>
       <!-- Name Column -->
       <ng-container matColumnDef="Name">
         <th *matHeaderCellDef mat-header-cell>Name</th>
-        <td *matCellDef="let route" mat-cell [style]="route['Conflict']? 'color: #de0000': ''">{{route['Name'] ? route['Name'] : '-'}}</td>
+        <td *matCellDef="let route" mat-cell
+            [style]="route['Conflict']? 'color: #de0000': ''">{{route['Name'] ? route['Name'] : '-'}}</td>
       </ng-container>
       <!-- MercId Column -->
       <ng-container matColumnDef="MercId">
@@ -331,8 +337,12 @@
                 <div style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">
                   <span style="margin: 10px; width: 100%; font-weight: 500; font-size: 14px; line-height: 19px;">Terminals</span>
                   <div *ngFor="let Provider of expandedRoute.Terminals"
-                       style="border-top: 2px solid; margin: 0 10px 20px 10px">
-                    <span>{{Provider.Priority}} {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>
+                       style="border-top: 2px solid; margin: 0 10px 20px 10px"
+                       matTooltip="Priority: {{Provider.Priority}}"
+                       matTooltipPosition="above"
+                       matTooltipClass="full-content-tooltip primary-tooltip">
+                    <span>{{Provider.TerminalAccessId}}
+                      - {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>
                     <div *ngIf="Provider.Rules.length > 0">
                       <div *ngFor="let Rule of Provider.Rules" style="opacity: 0.4">
                         {{Rule.Type}} {{Rule.Period ? ' · ' + Rule.Period : ''}}

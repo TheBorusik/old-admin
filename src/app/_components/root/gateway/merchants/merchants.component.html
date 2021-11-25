@@ -1605,12 +1605,14 @@
                   <mat-panel-description>
                     Payment Routes for Merchant
                     <mat-button-toggle-group appearance="legacy" [(ngModel)]="RoutesCard" *ngIf="routes.expanded">
-                      <mat-button-toggle (click)="$event.stopPropagation();" (change)="RoutesCardView($event);" [value]="true"
+                      <mat-button-toggle (click)="$event.stopPropagation();" (change)="RoutesCardView($event);"
+                                         [value]="true"
                                          matTooltip="Card View"
                                          matTooltipClass="full-content-tooltip primary-tooltip">
                         <mat-icon style="margin: 0">view_agenda</mat-icon>
                       </mat-button-toggle>
-                      <mat-button-toggle (click)="$event.stopPropagation();" (change)="RoutesCardView($event);" [value]="false"
+                      <mat-button-toggle (click)="$event.stopPropagation();" (change)="RoutesCardView($event);"
+                                         [value]="false"
                                          matTooltip="Table View"
                                          matTooltipClass="full-content-tooltip primary-tooltip">
                         <mat-icon style="margin: 0">table_rows</mat-icon>
@@ -1748,8 +1750,12 @@
                         <div
                           style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">
                           <div *ngFor="let Provider of Route.Terminals"
-                               style="border-top: 2px solid; margin: 0 10px 20px 10px">
-                            <span>{{Provider.Priority}} {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>
+                               style="border-top: 2px solid; margin: 0 10px 20px 10px"
+                               matTooltip="Priority: {{Provider.Priority}}"
+                               matTooltipPosition="above"
+                               matTooltipClass="full-content-tooltip primary-tooltip">
+                            <span>{{Provider.TerminalAccessId}}
+                              - {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>
                             <div *ngIf="Provider.Rules.length > 0 && Provider.Rules.length < 3">
                               <div *ngFor="let Rule of Provider.Rules" style="opacity: 0.4">
                                 {{Rule.Type}} {{Rule.Period ? ' · ' + Rule.Period : ''}}
@@ -1933,8 +1939,12 @@
                                 <span
                                   style="margin: 10px; width: 100%; font-weight: 500; font-size: 14px; line-height: 19px;">Terminals</span>
                                 <div *ngFor="let Provider of expandedMerchant.expandedRoute.Terminals"
-                                     style="border-top: 2px solid; margin: 0 10px 20px 10px">
-                                  <span>{{Provider.Priority}} {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>
+                                     style="border-top: 2px solid; margin: 0 10px 20px 10px"
+                                     matTooltip="Priority: {{Provider.Priority}}"
+                                     matTooltipPosition="above"
+                                     matTooltipClass="full-content-tooltip primary-tooltip">
+                                  <span>{{Provider.TerminalAccessId}}
+                                    - {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>
                                   <div *ngIf="Provider.Rules.length > 0">
                                     <div *ngFor="let Rule of Provider.Rules" style="opacity: 0.4">
                                       {{Rule.Type}} {{Rule.Period ? ' · ' + Rule.Period : ''}}
