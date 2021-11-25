@@ -97,7 +97,7 @@ import {ReportsComponent} from './_components/root/finance/reports/reports.compo
 import {ProvidersComponent} from './_components/root/references/providers/providers.component';
 import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
-import { PaymentRoutesComponent } from './_components/root/gateway/payment-routes/payment-routes.component';
+import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 
 @NgModule({
   declarations: [

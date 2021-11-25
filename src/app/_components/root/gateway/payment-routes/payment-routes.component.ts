@@ -22,7 +22,7 @@ import {MatPaginator} from '@angular/material/paginator';
 export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   PaymentRoutes: PaymentRoute[] = [];
   dataSource = new MatTableDataSource<PaymentRoute>(this.PaymentRoutes);
-  displayedColumns: string[] = ['Id', 'Priority', 'Name', 'MercId', 'Website', 'Currency', 'PaymentSystem', 'Countries', 'State', 'Action'];
+  displayedColumns: string[] = ['Id', 'Priority', 'Name', 'MercId', 'Website', 'Currency', 'PaymentSystem', 'Action'];
   expandedRoute: PaymentRoute | null;
 
   // Id: 488

@@ -199,8 +199,8 @@ export class ReferencesService {
   }
 
   // Создать провайдера
-  addProvider(provider): Promise<{ProviderId: number}> {
-    return new Promise<{ProviderId: number}>((resolve, reject) => {
+  addProvider(provider): Promise<{ ProviderId: number }> {
+    return new Promise<{ ProviderId: number }>((resolve, reject) => {
       this.ws.Command(Command.ReferencesProvidersAdd, provider).then(result => {
         resolve(result);
       }).catch(error => {

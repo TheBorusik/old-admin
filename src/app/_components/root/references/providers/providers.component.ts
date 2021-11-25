@@ -295,7 +295,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
         if (item.Id === result.Id) {
           Object.assign(item, result);
         }
-      })
+      });
       this.dataSource = new MatTableDataSource<Type>(this.references.PROVIDER_DATA);
     });
   }

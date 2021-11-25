@@ -20,7 +20,7 @@
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
     <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Merchants</mat-label>
-      <mat-select formControlName="MercIdList" multiple (selectionChange)="getWebsites()">
+      <mat-select (selectionChange)="getWebsites()" formControlName="MercIdList" multiple>
         <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
           - {{merchant.Name}}</mat-option>
       </mat-select>
@@ -239,7 +239,7 @@
       <!-- Id Column -->
       <ng-container matColumnDef="Id">
         <th *matHeaderCellDef mat-header-cell>Route ID</th>
-        <td *matCellDef="let route">
+        <td *matCellDef="let route" mat-cell>
           <div style="display: flex; margin-left: 10px; user-select: text">
             <mat-icon
               [style]="route === expandedRoute? 'transform: rotate(270deg)' : ''"
@@ -255,63 +255,39 @@
       <!-- Priority Column -->
       <ng-container matColumnDef="Priority">
         <th *matHeaderCellDef mat-header-cell>Priority</th>
-        <td *matCellDef="let route">{{route['Priority'] ? route['Priority'] : '-'}}</td>
+        <td *matCellDef="let route" mat-cell [style]="route['Conflict']? 'color: #de0000': ''">{{route['Priority'] ? route['Priority'] : '-'}}</td>
       </ng-container>
       <!-- Name Column -->
       <ng-container matColumnDef="Name">
         <th *matHeaderCellDef mat-header-cell>Name</th>
-        <td *matCellDef="let route">{{route['Name'] ? route['Name'] : '-'}}</td>
+        <td *matCellDef="let route" mat-cell [style]="route['Conflict']? 'color: #de0000': ''">{{route['Name'] ? route['Name'] : '-'}}</td>
       </ng-container>
       <!-- MercId Column -->
       <ng-container matColumnDef="MercId">
         <th *matHeaderCellDef mat-header-cell>Merchant</th>
-        <td *matCellDef="let route">
+        <td *matCellDef="let route" mat-cell>
           {{route['MercId'] ? route['MercId'] : '-'}} - {{route['MercName'] ? route['MercName'] : '-'}}
         </td>
       </ng-container>
       <!-- Website Column -->
       <ng-container matColumnDef="Website">
         <th *matHeaderCellDef mat-header-cell>Website</th>
-        <td *matCellDef="let route">
+        <td *matCellDef="let route" mat-cell>
           {{route['Website'] ? route['Website']['Id'] + ' - ' + route['Website']['Name'] : '-'}}
         </td>
       </ng-container>
       <!-- Currency Column -->
       <ng-container matColumnDef="Currency">
         <th *matHeaderCellDef mat-header-cell>Currency</th>
-        <td *matCellDef="let route">
+        <td *matCellDef="let route" mat-cell>
           {{route['Currency'] ? route['Currency'] : '-'}}
         </td>
       </ng-container>
       <!-- PaymentSystem Column -->
       <ng-container matColumnDef="PaymentSystem">
         <th *matHeaderCellDef mat-header-cell>PaymentSystem</th>
-        <td *matCellDef="let route">
+        <td *matCellDef="let route" mat-cell>
           {{route['PaymentSystem'] ? route['PaymentSystem'] : '-'}}
-        </td>
-      </ng-container>
-      <!-- Countries Column -->
-      <ng-container matColumnDef="Countries">
-        <th *matHeaderCellDef mat-header-cell>Countries</th>
-        <td *matCellDef="let route">
-          {{route['Countries'].length > 0 ? route['Countries'] : 'Worldwide'}}
-        </td>
-      </ng-container>
-      <!-- State Column -->
-      <ng-container matColumnDef="State">
-        <th *matHeaderCellDef mat-header-cell>State</th>
-        <td *matCellDef="let route">
-          <div *ngIf="route['State']!== 'NotConfigured'"
-               [style]="route['State'] === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"
-               class="chips">{{route['State']}}</div>
-          <div *ngIf="route['State'] === 'NotConfigured'"
-               class="chips"
-               style="background: #000000">Not configured
-          </div>
-          <div *ngIf="route['Conflict']"
-               class="chips"
-               style="margin-top: 5px; background: #de0000">Conflict of priority
-          </div>
         </td>
       </ng-container>
       <!-- Action Column -->
@@ -319,6 +295,19 @@
         <th *matHeaderCellDef mat-header-cell></th>
         <td *matCellDef="let route" mat-cell
             style="padding-right: 15px; height: 48px; justify-content: flex-end">
+          <div style="display: flex; justify-content: center; align-items: center; margin-right: 10px">
+            <div *ngIf="route['Conflict']"
+                 class="chips"
+                 style="margin-top: 5px; background: #de0000">Conflict of priority
+            </div>
+            <div *ngIf="route['State']!== 'NotConfigured'"
+                 [style]="route['State'] === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"
+                 class="chips">{{route['State']}}</div>
+            <div *ngIf="route['State'] === 'NotConfigured'"
+                 class="chips"
+                 style="background: #000000">Not configured
+            </div>
+          </div>
           <button
             (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(route), 'Route ID ' + route['Id'], 'All Data')"
             class="border-button" mat-button style="height: 36px;">
@@ -340,8 +329,9 @@
             class="element-detail">
             <div *ngIf="expandedRoute === route"
                  style="width: 100%;">
-              <div class="detail-container">
+              <div class="detail-container" style="flex-direction: column">
                 <div style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">
+                  <span style="margin: 10px; width: 100%; font-weight: 500; font-size: 14px; line-height: 19px;">Terminals</span>
                   <div *ngFor="let Provider of expandedRoute.Terminals"
                        style="border-top: 2px solid; margin: 0 10px 20px 10px">
                     <span>{{Provider.Priority}} {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>
@@ -353,7 +343,22 @@
                       </div>
                     </div>
                   </div>
-                  <div *ngIf="expandedRoute.Terminals.length <= 0">No Terminals</div>
+                  <div *ngIf="expandedRoute.Terminals.length <= 0"
+                       style="margin: 10px; width: 100%; font-weight: 500; font-size: 14px; line-height: 19px;"> ------
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; margin: 10px">
+                  <span style="font-weight: 500; font-size: 14px; line-height: 19px;">Countries</span>
+                  <div *ngIf="expandedRoute.Countries.length > 0 && expandedRoute.Countries.length < 10">
+              <span *ngFor="let Country of expandedRoute.Countries; let i = index"
+                    style="opacity: 0.4; margin-right: 5px">
+                 <span *ngIf="i < expandedRoute.Countries.length -1">{{Country}},</span>
+                 <span *ngIf="i === expandedRoute.Countries.length -1">{{Country}}</span>
+              </span>
+                  </div>
+                  <span *ngIf="expandedRoute.Countries.length >= 10"
+                        style="opacity: 0.4;">{{expandedRoute.Countries.length}}</span>
+                  <span *ngIf="expandedRoute.Countries.length <= 0" style="opacity: 0.4;">Worldwide</span>
                 </div>
               </div>
             </div>
@@ -366,7 +371,6 @@
         (click)="expandRoute(expandedRoute === route ? null : route)"
         *matRowDef="let route; columns: displayedColumns;"
         [class.expand-element]="route === expandedRoute"
-        [style]="route['Conflict']? 'color: #de0000': ''"
         class="element"
         mat-row></tr>
       <tr *matRowDef="let route; columns: ['expandedDetail']"
