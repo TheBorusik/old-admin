@@ -1816,11 +1816,11 @@ export class MerchantsComponent implements OnInit, OnDestroy {
                 this.Countries = result;
                 this.admin.getPaymentRoutes(filter).then(result => {
                   result.forEach(route => {
-                    this.updateRouteView(merchant, route);
+                    this.updateRoute(merchant, route);
                   });
                   merchant.RouteSource = new MatTableDataSource<PaymentRoute>(result);
                   merchant.RouteSource.paginator = this.routePaginator;
-                  this.updateView(merchant);
+                  this.updateRoutesView(merchant);
                 });
               })
               .catch(() => {
@@ -1833,7 +1833,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       });
   }
 
-  updateView(merchant: Merchant) {
+  updateRoutesView(merchant: Merchant) {
     let PaymentRoutes = merchant.RouteSource.data;
     PaymentRoutes = this.app.MultipleSort(PaymentRoutes, [
       {name: 'MercId', direction: 'desc'},
@@ -1858,7 +1858,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     merchant.RouteSource.paginator = this.routePaginator;
   }
 
-  updateRouteView(merchant: Merchant, route: PaymentRoute) {
+  updateRoute(merchant: Merchant, route: PaymentRoute) {
     this.Countries.forEach(country => {
       route.Countries.forEach((item, i) => {
         if (country.Alpha3 === item) {
@@ -1908,6 +1908,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   RoutesCardView(select) {
     this.expandedMerchant.expandedRoute = select.value;
     this.app.setStorage('RoutesCardView', select.value);
+    setTimeout(() => {
+      this.updateRoutesView(this.expandedMerchant);
+    });
   }
 
   // endregion
