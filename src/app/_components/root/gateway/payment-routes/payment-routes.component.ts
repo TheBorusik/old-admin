@@ -25,17 +25,6 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Id', 'Priority', 'Name', 'MercId', 'Website', 'Currency', 'PaymentSystem', 'Action'];
   expandedRoute: PaymentRoute | null;
 
-  // Id: 488
-
-  // MercName: "TestMerchant"
-
-  // Name: "MASTER RUB 22.11.2021-2"
-
-  // Priority: 100
-  // State: "Active"
-  // Terminals: (2) [{…}, {…}]
-  // Website: {Id: 219, Name: 'MockProcessingTester'}
-
   PaymentRoutesFilter: FormGroup = this.formBuilder.group({
     MercIdList: [[]],
     Country: [null],

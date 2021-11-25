@@ -32,6 +32,7 @@ export interface Merchant {
   WebsiteSource?: MatTableDataSource<Auth>;
   OperatorSource?: MatTableDataSource<Operator>;
   TransactionSource?: MatTableDataSource<Transaction>;
+  RouteSource?: MatTableDataSource<PaymentRoute>;
   LimitsSource?: MatTableDataSource<Indicator>;
   ProviderSource?: MatTableDataSource<Provider>;
 
@@ -39,6 +40,7 @@ export interface Merchant {
   expandedSetting?: AuthSetting;
   expandedTicket?: Ticket;
   expandedTransaction?: Transaction;
+  expandedRoute?: PaymentRoute;
   expandedRate?: Rate;
 }
 

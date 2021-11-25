@@ -4,10 +4,12 @@ import {
   AdminAreaService,
   Auth,
   AuthSetting,
+  Country,
   Indicator,
   Limit,
   Merchant,
   Operator,
+  PaymentRoute,
   Provider,
   Rate,
   Terminal,
@@ -26,7 +28,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatMenuTrigger} from '@angular/material/menu';
 import {SubscriptionLike} from 'rxjs';
 import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
-import {Currency, ReferencesService} from '../../../../_services/references/references.service';
+import {Currency, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {CloneSettingsFeesDialogComponent} from './clone-settings-fees-dialog/clone-settings-fees-dialog.component';
 
 @Component({
@@ -51,19 +53,17 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   MERCHANTS: Merchant[] = [];
   displayedColumns = ['Id', 'Name', 'Phone', 'Email', 'Action'];
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
-
-  providerColumns = ['ProviderId', 'Name', 'FullName', 'Description', 'Action'];
-
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
   settingColumns = ['Id', 'Gate', 'OperType', 'Mps', 'Channel', 'Currency', 'Country', 'Action'];
   rateColumns = ['Id', 'Name', 'FeeType', 'Formula', 'BeginDate', 'EndDate', 'Action'];
-
-
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
-  transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
-    'CardNumber', 'Amount', 'Currency', 'Action'];
   limitsColumns = ['Id', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
     'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
+  transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
+    'CardNumber', 'Amount', 'Currency', 'Action'];
+  routeColumns = ['Id', 'Priority', 'Name', 'MercId', 'Website', 'Currency', 'PaymentSystem', 'Action'];
+  providerColumns = ['ProviderId', 'Name', 'FullName', 'Description', 'Action'];
+
   dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
   expandedMerchant: Merchant | null;
 
@@ -71,17 +71,23 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   paginator: MatPaginator;
   settingPaginator: MatPaginator;
+  routePaginator: MatPaginator;
   paginatorPageIndex: number = 0;
   settingPaginatorPageIndex: number = 0;
   pageSize: number;
   settingPageSize: number;
+  routePageSize: number;
 
   message: string;
   FilterBy = 'Id';
 
+  RoutesCard: boolean;
   files: any;
 
-  Currencies: Currency[];
+  Currencies: Currency[] = [];
+  PaymentSystems: Type[] = [];
+  Websites: Auth[] = [];
+  Countries: Country[] = [];
 
   TransactionsDate: FormGroup = this.formBuilder.group({
     start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
@@ -100,6 +106,13 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     OperationType: [null],
     State: [null]
   });
+  PaymentRoutesFilter: FormGroup = this.formBuilder.group({
+    MercIdList: [[]],
+    Country: [null],
+    Currency: [null],
+    PaymentSystem: [null],
+    Website: [null]
+  });
   @ViewChild(MatMenuTrigger, {static: false}) matMenuTrigger: MatMenuTrigger;
 
   constructor(private formBuilder: FormBuilder, public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
@@ -111,6 +124,12 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     });
     this.app.getStorage('SettingPageSize').then(result => {
       this.settingPageSize = result ? Number(result) : 5;
+    });
+    this.app.getStorage('RoutePageSize').then(result => {
+      this.routePageSize = result ? Number(result) : 5;
+    });
+    this.app.getStorage('RoutesCardView').then(result => {
+      this.RoutesCard = result === 'true';
     });
     this.app.getStorage('MerchantAuthScroll').then(result => {
       this.autoScroll = result === 'true';
@@ -140,6 +159,15 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       if (this.settingPaginator.pageIndex > 0) {
         this.settingPaginatorPageIndex = this.settingPaginator.pageIndex;
       }
+    }
+  }
+
+  @ViewChild('routePaginator', {static: false}) set RoutePaginator(paginator: MatPaginator) {
+    this.routePaginator = paginator;
+    if (this.routePaginator) {
+      this.routePageSize = this.routePaginator.pageSize;
+      this.app.setStorage('RoutePageSize', this.routePaginator.pageSize);
+      // this.expandedMerchant.RouteSource.paginator = this.routePaginator;
     }
   }
 
@@ -1768,6 +1796,118 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         item.RollingReserve.Value = item.RollingReserve.Value ? (item.RollingReserve.Value / Math.pow(10, item.RollingReserve.MinorUnits)).toFixed(2) : null;
       }
     });
+  }
+
+  // endregion
+
+  // region PaymentRoutes
+
+  getRouteList(merchant: Merchant) {
+    const filter = this.PaymentRoutesFilter.value;
+    filter.MercIdList = [merchant.Id];
+    this.references.getCurrencies()
+      .then(result => {
+        this.Currencies = result;
+        this.references.getPaymentSystemType()
+          .then(result => {
+            this.PaymentSystems = result;
+            this.admin.getCountries()
+              .then(result => {
+                this.Countries = result;
+                this.admin.getPaymentRoutes(filter).then(result => {
+                  result.forEach(route => {
+                    this.updateRouteView(merchant, route);
+                  });
+                  merchant.RouteSource = new MatTableDataSource<PaymentRoute>(result);
+                  merchant.RouteSource.paginator = this.routePaginator;
+                  this.updateView(merchant);
+                });
+              })
+              .catch(() => {
+              });
+          })
+          .catch(() => {
+          });
+      })
+      .catch(() => {
+      });
+  }
+
+  updateView(merchant: Merchant) {
+    let PaymentRoutes = merchant.RouteSource.data;
+    PaymentRoutes = this.app.MultipleSort(PaymentRoutes, [
+      {name: 'MercId', direction: 'desc'},
+      {name: 'Website', direction: 'asc', subName: 'Id'},
+      {name: 'PaymentSystem', direction: 'asc'},
+      {name: 'Currency', direction: 'asc'},
+      {name: 'Priority', direction: 'desc'}]);
+    PaymentRoutes.forEach(route => {
+      PaymentRoutes.forEach(item => {
+        if (item.Id !== route.Id) {
+          if (item.Priority === route.Priority &&
+            item.Website.Id === route.Website.Id &&
+            item.PaymentSystem === route.PaymentSystem &&
+            item.Currency === route.Currency) {
+            route.Conflict = true;
+            item.Conflict = true;
+          }
+        }
+      });
+    });
+    merchant.RouteSource = new MatTableDataSource<PaymentRoute>(PaymentRoutes);
+    merchant.RouteSource.paginator = this.routePaginator;
+  }
+
+  updateRouteView(merchant: Merchant, route: PaymentRoute) {
+    this.Countries.forEach(country => {
+      route.Countries.forEach((item, i) => {
+        if (country.Alpha3 === item) {
+          route.Countries.splice(i, 1);
+          route.Countries.push(country.Name);
+        }
+      });
+    });
+    route.MercName = merchant.Name;
+    route.Terminals.sort((a, b) => {
+      if (a.Priority > b.Priority) {
+        return -1;
+      }
+      if (a.Priority < b.Priority) {
+        return 1;
+      }
+      return 0;
+    });
+    route.Terminals.forEach(terminal => {
+      terminal.Rules.sort((a, b) => {
+        if (a.Type > b.Type) {
+          return -1;
+        }
+        if (a.Type < b.Type) {
+          return 1;
+        }
+        return 0;
+      });
+      terminal.Rules.forEach(rule => {
+        rule.Amount = (rule.Amount / Math.pow(10, route.MinorUnits)).toFixed(2);
+      });
+    });
+  }
+
+  applyRouteFilter(event?: Event) {
+    const filterValue = event ? (event.target as HTMLInputElement).value.toLowerCase() : '';
+    this.expandedMerchant.RouteSource.filter = filterValue.trim().toLowerCase();
+    if (this.expandedMerchant.RouteSource.paginator) {
+      this.expandedMerchant.RouteSource.paginator.firstPage();
+    }
+  }
+
+  expandRoute(route: PaymentRoute | null) {
+    this.expandedMerchant.expandedRoute = route;
+  }
+
+  RoutesCardView(select) {
+    this.expandedMerchant.expandedRoute = select.value;
+    this.app.setStorage('RoutesCardView', select.value);
   }
 
   // endregion
