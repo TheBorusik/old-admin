@@ -128,7 +128,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.app.getStorage('RoutePageSize').then(result => {
       this.routePageSize = result ? Number(result) : 5;
     });
-    this.app.getStorage('RoutesCardView').then(result => {
+    this.app.getStorage('RouteCardView').then(result => {
       this.RoutesCard = result === 'true';
     });
     this.app.getStorage('MerchantAuthScroll').then(result => {
@@ -1907,7 +1907,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   RoutesCardView(select) {
     this.expandedMerchant.expandedRoute = select.value;
-    this.app.setStorage('RoutesCardView', select.value);
+    this.app.setStorage('RouteCardView', select.value);
     setTimeout(() => {
       this.updateRoutesView(this.expandedMerchant);
     });
