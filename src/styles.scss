@@ -145,6 +145,7 @@ $BroAdmin-dark: mat.define-dark-theme((
       top: 5px;
       width: 100%;
       background-color: $background;
+      color: $text;
       padding: 7px 0;
 
       .popover-menu-item {
@@ -153,6 +154,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         font-size: 14px;
         font-weight: 600;
         text-align: start;
+        color: $text;
 
         .mat-button-wrapper {
           @include FlexBox(row, space-between, center, nowrap);
@@ -352,6 +354,43 @@ $BroAdmin-dark: mat.define-dark-theme((
       background: $background;
       z-index: 10;
     }
+  }
+
+  .card-container {
+    @include FlexBox(row, flex-start, flex-start, nowrap);
+    margin-top: 10px;
+    padding: 30px;
+    background: rgba($accent, 0.03);
+
+    .provider-info {
+      h3 {
+        margin: 0;
+        font-weight: 500;
+        font-size: 12px;
+        line-height: 16px;
+        color: #000000;
+        opacity: 0.4;
+      }
+
+      p {
+        font-weight: 500;
+        font-size: 14px;
+        line-height: 19px;
+      }
+
+    }
+  }
+
+  .chips {
+    height: 23px;
+    padding: 4px 9px;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 15px;
+    color: white;
+    border-radius: 25px;
+    width: fit-content;
+    white-space: nowrap;
   }
 
   .border-button {

@@ -200,6 +200,8 @@ export enum Command {
   ProvidersChangeVisibility = 'AdminArea.Providers.ChangeVisibility',
   ProvidersChangeConnectionStatus = 'AdminArea.Providers.ChangeConnectionStatus',
 
+  GetPaymentRoutes = 'AdminArea.PaymentRoutes.GetList',
+
   // endregion
 
   // region Matching

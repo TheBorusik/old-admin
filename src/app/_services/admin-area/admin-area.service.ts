@@ -3,7 +3,6 @@ import {Command, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
-import {CrudModel} from '../crud/crud.service';
 
 export interface Merchant {
   Id: number;
@@ -668,6 +667,57 @@ export interface AccountDocument {
   Attribute: {};
 }
 
+export interface PaymentRoute {
+  Id: number;
+  Name: string;
+  PaymentSystem: string;
+  Currency: string;
+  MinorUnits: number;
+  Website: {
+    Id: number;
+    Name: string;
+  };
+  MercId: number;
+  MercName: string;
+  State: 'Blocked' | 'Active' | 'NotConfigured';
+  Terminals: PaymentRouteTerminal[];
+  Countries: string[];
+  Priority: number;
+  Conflict?: boolean;
+  MenuTrigger?: boolean;
+}
+
+export interface PaymentRouteTerminal {
+  Id: number;
+  TerminalAccessId: number;
+  Name: string;
+  ProviderName: string;
+  RouteId: number;
+  Rules: PaymentRouteTerminalRule[];
+  Priority: number;
+  Conflict?: boolean;
+}
+
+export interface PaymentRouteTerminalRule {
+  Id: number;
+  RouteTerminalsId: number;
+  Type: 'Min Transaction Amount' | 'Max Transaction Amount' | 'Fix Transaction Amount' | 'Turnover' | 'BIN Allow' | 'BIN Disallow';
+  Amount: any;
+  Priority: number;
+  BinList?: string[];
+  Period?: 'Day' | 'Week' | 'Month';
+}
+
+export interface Country {
+  Id: number;
+  Alpha2: string;
+  Alpha3: string;
+  Digital: string;
+  HasState: boolean;
+  Name: string;
+  Enabled: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -934,15 +984,6 @@ export class AdminAreaService {
   // endregion
 
   // region Settings
-
-  // Получить справочники для настроек
-  getCountries(): Promise<any> {
-    return new Promise<CrudModel>((resolve, reject) =>
-      this.ws.Command(Command.GetCountries, {})
-        .then(result => resolve(result.Countries))
-        .catch(error => reject(error))
-    );
-  }
 
 // Получить справочники для коммисий
   getCommonFeeRelatedData(): Promise<any> {
@@ -2156,6 +2197,39 @@ export class AdminAreaService {
   //   TesterCheckConfiguresUpsert = 'Front.TesterCheckConfigures.Upsert',
   // метод результата тестирования:
   //   TesterResultsQuery = 'Front.TesterResults.Query',
+
+  // endregion
+
+  // region Payment Routes
+
+  // Получить список роутов настроенных мерчантами
+  getPaymentRoutes(Filter: {
+    MercIdList: number[],
+    Country: string,
+    Website: 0,
+    Currency: string,
+    PaymentSystem: string
+  }): Promise<PaymentRoute[]> {
+    return new Promise<PaymentRoute[]>((resolve, reject) => {
+      this.ws.Command(Command.GetPaymentRoutes, {Filter}).then(result => {
+        resolve(result.PaymentRoutes);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+  // region Other
+  // Получить справочники стран
+  getCountries(): Promise<Country[]> {
+    return new Promise<Country[]>((resolve, reject) =>
+      this.ws.Command(Command.GetCountries, {})
+        .then(result => resolve(result.Countries))
+        .catch(error => reject(error))
+    );
+  }
 
   // endregion
 }

@@ -526,6 +526,37 @@ export class AppService implements OnDestroy {
     });
   }
 
+  MultipleSort(array: Array<any>, keys: Array<{ name: string, direction: 'asc' | 'desc', subName?: string }>): Array<any> {
+    function sortByMultipleKey(keys: Array<{ name: string, direction: 'asc' | 'desc', subName?: string }>) {
+      return function(a, b) {
+        if (keys.length == 0) {
+          return 0;
+        }
+        const key = keys[0];
+        if (key.subName) {
+          if (a[key.name][key.subName] < b[key.name][key.subName]) {
+            return key.direction === 'desc' ? 1 : -1;
+          } else if (a[key.name][key.subName] > b[key.name][key.subName]) {
+            return key.direction === 'desc' ? -1 : 1;
+          } else {
+            return sortByMultipleKey(keys.slice(1))(a, b);
+          }
+        } else {
+          if (a[key.name] < b[key.name]) {
+            return key.direction === 'desc' ? 1 : -1;
+          } else if (a[key.name] > b[key.name]) {
+            return key.direction === 'desc' ? -1 : 1;
+          } else {
+            return sortByMultipleKey(keys.slice(1))(a, b);
+          }
+        }
+
+      };
+    }
+
+    return array.sort(sortByMultipleKey(keys));
+  }
+
   // Получить дату начала месяца
   // getFirstDayOfMonth(date): Date {
   //   const timezoneOffset = new Date().getTimezoneOffset();
