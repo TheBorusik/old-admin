@@ -214,11 +214,12 @@
                       class="value"> {{element['OldBalance']}}{{element['Direction'] === 'C' ? ' + ' : ' - '}}{{element['Amount']}}
                       = {{element['NewBalance']}} </span>
                   </div>
-                  <div *ngFor="let key of objectKeys(element['Document']['Attribute'])" class="detail-item">
-                    <span class="name"> {{key}} </span>
-                    <span class="value"> {{element['Document']['Attribute'][key]}} </span>
+                  <div *ngIf="element['Document']['Attribute']">
+                    <div *ngFor="let key of objectKeys(element['Document']['Attribute'])" class="detail-item">
+                      <span class="name"> {{key}} </span>
+                      <span class="value"> {{element['Document']['Attribute'][key]}} </span>
+                    </div>
                   </div>
-
                   <div class="detail-action"></div>
                 </mat-card>
               </div>

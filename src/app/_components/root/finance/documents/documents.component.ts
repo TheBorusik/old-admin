@@ -172,7 +172,6 @@ export class DocumentsComponent implements AfterViewInit {
             };
             this.message = result.Transactions.length <= 0 ? 'No Data. Please enter other values' : null;
           }
-          console.log(this.AccountDocuments);
           this.dataSource = new MatTableDataSource<AccountTransaction>(this.AccountTransactions);
         }
       })
@@ -196,10 +195,11 @@ export class DocumentsComponent implements AfterViewInit {
       let Document = this.AccountDocuments.find(document => document.DocumentId === transaction.DocumentId);
       transaction['Document'] = Document;
       transaction['DocumentType'] = Document.DocumentType;
-      console.log(Document);
       do {
         Document = this.AccountDocuments.find(item => item.DocumentId === Document.OwnerId);
-        transaction['DocumentType'] = Document.DocumentType + ' > ' + transaction['DocumentType'];
+        if (Document) {
+          transaction['DocumentType'] = Document.DocumentType + ' > ' + transaction['DocumentType'];
+        }
       } while (Document?.OwnerId);
     }
   }
