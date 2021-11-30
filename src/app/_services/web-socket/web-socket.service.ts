@@ -412,40 +412,45 @@ export class WebSocketService {
 
   // region Auth
   login(login: string, password: string) {
-    if (!this.isConnected) {
-      this.start();
-    }
-    this.app.generateRSAKey().then(key => {
-      const hash = hmac_sha1(password, this.app.DeviceId);
-      const authMessage = {} as Payload;
-      authMessage.CorrelationId = 'Login_' + ((Math.random() * (999)).toString());
-      authMessage.TimeStamp = new Date().toJSON();
-      authMessage.Type = MessageTypes.Login;
-      authMessage.Payload = {
-        Login: login,
-        Password: hash,
-        DeviceId: this.app.DeviceId,
-        Encrypted: this.app.settings.encrypted,
-        PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
-      };
-      const auth = this.messages.subscribe(data => {
-        if (data.CorrelationId === authMessage.CorrelationId) {
-          if (data.Type === MessageTypes.AuthResult) {
-            this.app.Login = login;
-            this.setSessionData(data);
-          } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
-            this.app.Authorized = true;
-            if (this.router.url === '/') {
-              setTimeout(() => {
-                this.app.navigate('/home');
-              }, 100);
+    const interval = setInterval(() => {
+      if (!this.isConnected) {
+        this.start();
+      }
+      if (this.isConnected && this.app.DeviceId) {
+        clearInterval(interval);
+        this.app.generateRSAKey().then(key => {
+          const hash = hmac_sha1(password, this.app.DeviceId);
+          const authMessage = {} as Payload;
+          authMessage.CorrelationId = 'Login_' + ((Math.random() * (999)).toString());
+          authMessage.TimeStamp = new Date().toJSON();
+          authMessage.Type = MessageTypes.Login;
+          authMessage.Payload = {
+            Login: login,
+            Password: hash,
+            DeviceId: this.app.DeviceId,
+            Encrypted: this.app.settings.encrypted,
+            PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
+          };
+          const auth = this.messages.subscribe(data => {
+            if (data.CorrelationId === authMessage.CorrelationId) {
+              if (data.Type === MessageTypes.AuthResult) {
+                this.app.Login = login;
+                this.setSessionData(data);
+              } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
+                this.app.Authorized = true;
+                if (this.router.url === '/') {
+                  setTimeout(() => {
+                    this.app.navigate('/home');
+                  }, 100);
+                }
+              }
+              auth.unsubscribe();
             }
-          }
-          auth.unsubscribe();
-        }
-      });
-      this.sendMessage(authMessage, false);
-    });
+          });
+          this.sendMessage(authMessage, false);
+        });
+      }
+    }, 100);
   }
 
   reAuth() {
@@ -1011,71 +1016,64 @@ export class WebSocketService {
   }
 
   public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
-    if (!this.isConnected) {
-      this.start();
-    }
-    // if (this.isConnected) {
-      let sendMessage;
-      data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
-      if (data.Type !== MessageTypes.Login) {
-        if (encrypted) {
-          this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
-            const nonce = window.crypto.getRandomValues(new Uint8Array(12));
-            const additional = {
-              MessageCode: messageCount.Key,
-              MessageKeyCount: messageCount.Count,
-              StartHOTP: this.app.HOTPKey.slice(0, 4),
-              EndHOTP: this.app.HOTPKey.slice(this.app.HOTPKey.length - 4)
-            };
-            this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
+    const interval = setInterval(() => {
+      if (!this.isConnected) {
+        this.start();
+      }
+      if (this.isConnected && this.app.DeviceId) {
+        clearInterval(interval);
+        let sendMessage;
+        data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
+        if (data.Type !== MessageTypes.Login) {
+          if (encrypted) {
+            this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
+              const nonce = window.crypto.getRandomValues(new Uint8Array(12));
+              const additional = {
+                MessageCode: messageCount.Key,
+                MessageKeyCount: messageCount.Count,
+                StartHOTP: this.app.HOTPKey.slice(0, 4),
+                EndHOTP: this.app.HOTPKey.slice(this.app.HOTPKey.length - 4)
+              };
+              this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
+                sendMessage = {
+                  AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
+                  Payload: this.app.arrayBufferToBase64(result),
+                  Encrypted: encrypted,
+                  Nonce: this.app.arrayBufferToBase64(nonce)
+                };
+                this.timeOfSession(data.Type);
+                this.websocket.next(sendMessage);
+                this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+                if (!noLoader) {
+                  this.app.isLoaded = true;
+                }
+              });
+            });
+          } else {
+            this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
+              const additional = {
+                MessageCode: messageCount.Key,
+                MessageKeyCount: messageCount.Count,
+              };
               sendMessage = {
                 AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
-                Payload: this.app.arrayBufferToBase64(result),
-                Encrypted: encrypted,
-                Nonce: this.app.arrayBufferToBase64(nonce)
+                Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
               };
               this.timeOfSession(data.Type);
               this.websocket.next(sendMessage);
               this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
-              if (!noLoader) {
-                this.app.isLoaded = true;
-              }
             });
-          });
+          }
         } else {
-          this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
-            const additional = {
-              MessageCode: messageCount.Key,
-              MessageKeyCount: messageCount.Count,
-            };
-            sendMessage = {
-              AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
-              Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
-            };
-            this.timeOfSession(data.Type);
-            this.websocket.next(sendMessage);
-            this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
-          });
+          sendMessage = {
+            Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
+          };
+          this.timeOfSession(data.Type);
+          this.websocket.next(sendMessage);
+          this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
         }
-      } else {
-        sendMessage = {
-          Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
-        };
-        this.timeOfSession(data.Type);
-        this.websocket.next(sendMessage);
-        this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
       }
-    // } else {
-    //   const webSocketError = {
-    //     CorrelationId: null,
-    //     Payload: {Code: 'Request don\'t send', Message: 'Please try again'},
-    //     Type: 'Error',
-    //     SessionInfo: null,
-    //     TimeStamp: null,
-    //   } as any;
-    //   this.messages.next(webSocketError);
-    //   this.stop();
-    // }
+    }, 100);
   }
 
   public stop(disconnect?: boolean): void {
