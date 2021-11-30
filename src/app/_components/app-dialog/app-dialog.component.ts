@@ -399,7 +399,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.Balance = this.formBuilder.group({
           Action: ['Change', Validators.required],
           Direction: ['D', Validators.required],
-          Amount: ['', Validators.required]
+          Amount: ['', Validators.required],
+          Description: ['']
         });
         break;
       }

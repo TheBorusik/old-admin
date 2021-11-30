@@ -221,6 +221,23 @@
       </mat-error>
     </mat-form-field>
   </div>
+  <div class="field-container">
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Description</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             formControlName="Description"
+             matInput>
+      <mat-error *ngIf="Balance.get('Description').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Balance.get('Description').hasError('invalid')">
+        {{Balance.get('Description').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
   <div class="form-action">
     <span style="opacity: 0.5;">Account ID: {{subtitle}}</span>
     <span class="delimiter"></span>

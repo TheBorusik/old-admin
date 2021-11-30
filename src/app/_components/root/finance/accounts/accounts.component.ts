@@ -356,16 +356,17 @@ export class AccountsComponent implements OnInit, AfterViewInit {
         const Action = dialog.componentInstance.Balance.get('Action').value;
         const Amount = dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, MinorUnits ? MinorUnits : 0);
         const Direction = dialog.componentInstance.Balance.get('Direction').value;
+        const Description = dialog.componentInstance.Balance.get('Description').value;
         switch (Action) {
           case 'Set' : {
-            this.admin.setRestAmount(Account.AccountId, Amount).then(() => {
+            this.admin.setRestAmount(Account.AccountId, Amount, Description).then(() => {
               Account.RestAmount = Amount / Math.pow(10, MinorUnits ? MinorUnits : 0);
               Account.RestAmount = this.app.AmountFormatter(Account.Currency).format(Account.RestAmount);
             });
             break;
           }
           case 'Change' : {
-            this.admin.changeRestAmount(Account.AccountId, Amount, Direction).then(() => {
+            this.admin.changeRestAmount(Account.AccountId, Amount, Direction, Description).then(() => {
               if (Direction === 'C') {
                 Account.RestAmount = ((Account.RestAmount.replaceAll(',', '') * Math.pow(10, MinorUnits ? MinorUnits : 0)) + Amount) / Math.pow(10, MinorUnits ? MinorUnits : 0);
               } else {
@@ -389,16 +390,17 @@ export class AccountsComponent implements OnInit, AfterViewInit {
         const Action = dialog.componentInstance.Balance.get('Action').value;
         const Amount = dialog.componentInstance.Balance.get('Amount').value * Math.pow(10, MinorUnits ? MinorUnits : 0);
         const Direction = dialog.componentInstance.Balance.get('Direction').value;
+        const Description = dialog.componentInstance.Balance.get('Description').value;
         switch (Action) {
           case 'Set' : {
-            this.admin.setExecutiveAmount(Account.AccountId, Amount).then(() => {
+            this.admin.setExecutiveAmount(Account.AccountId, Amount, Description).then(() => {
               Account.ExecutiveAmount = Amount / Math.pow(10, MinorUnits ? MinorUnits : 0);
               Account.ExecutiveAmount = this.app.AmountFormatter(Account.Currency).format(Account.ExecutiveAmount);
             });
             break;
           }
           case 'Change' : {
-            this.admin.changeExecutiveAmount(Account.AccountId, Amount, Direction).then(() => {
+            this.admin.changeExecutiveAmount(Account.AccountId, Amount, Direction, Description).then(() => {
               if (Direction === 'C') {
                 Account.ExecutiveAmount = ((Account.ExecutiveAmount.replaceAll(',', '') * Math.pow(10, MinorUnits ? MinorUnits : 0)) + Amount) / Math.pow(10, MinorUnits ? MinorUnits : 0);
               } else {

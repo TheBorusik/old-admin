@@ -1505,7 +1505,7 @@ export class AdminAreaService {
     });
   }
 
-  setRestAmount(AccountId: number, Amount: number): Promise<any> {
+  setRestAmount(AccountId: number, Amount: number, Description: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.Rest.Set', {
         AccountId,
@@ -1518,12 +1518,13 @@ export class AdminAreaService {
     });
   }
 
-  changeRestAmount(AccountId: number, Amount: number, Direction: string): Promise<any> {
+  changeRestAmount(AccountId: number, Amount: number, Direction: string, Description: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.Rest.Change', {
         AccountId,
         Amount,
-        Direction
+        Direction,
+        Description
       })
         .then(result => {
           resolve(result);
@@ -1532,11 +1533,12 @@ export class AdminAreaService {
     });
   }
 
-  setExecutiveAmount(AccountId, Amount): Promise<any> {
+  setExecutiveAmount(AccountId: number, Amount: number, Description: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.Executive.Set', {
         AccountId,
-        Amount
+        Amount,
+        Description
       })
         .then(result => {
           resolve(result);
@@ -1545,12 +1547,13 @@ export class AdminAreaService {
     });
   }
 
-  changeExecutiveAmount(AccountId, Amount, Direction): Promise<any> {
+  changeExecutiveAmount(AccountId: number, Amount: number, Direction: string, Description: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.Executive.Change', {
         AccountId,
         Amount,
-        Direction
+        Direction,
+        Description
       })
         .then(result => {
           resolve(result);

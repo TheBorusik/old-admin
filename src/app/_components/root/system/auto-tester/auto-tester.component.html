@@ -6,7 +6,7 @@
     <mat-tab label="Configuration">
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
-          <mat-label>Search Section</mat-label>
+          <mat-label>Search Test</mat-label>
           <label for="search"></label>
           <mat-icon matPrefix>search</mat-icon>
           <input (keyup)="applyFilter($event)"
@@ -110,11 +110,11 @@
           <ng-container matColumnDef="Action">
             <th *matHeaderCellDef mat-header-cell style="display: flex">
               <span class="delimiter"></span>
-              <button (click)="$event.stopPropagation(); addSection();" color="accent"
+              <button (click)="$event.stopPropagation(); addTest();" color="accent"
                       mat-flat-button
                       style="margin: 0; width: 150px;">
                 <mat-icon style="padding-right: 5px">add_box</mat-icon>
-                Add Section
+                Add Test
               </button>
             </th>
             <td *matCellDef="let section" mat-cell>
@@ -222,11 +222,11 @@
                   <ng-container matColumnDef="Action">
                     <th *matHeaderCellDef mat-header-cell style="display: flex">
                       <span class="delimiter"></span>
-                      <button (click)="$event.stopPropagation(); addMethod(section);" [disabled]="section['Edited']"
+                      <button (click)="$event.stopPropagation(); addCase(section);" [disabled]="section['Edited']"
                               color="accent" mat-flat-button
                               style="margin: 0; width: 150px;">
                         <mat-icon style="padding-right: 5px">add_box</mat-icon>
-                        Add Method
+                        Add Case
                       </button>
                     </th>
                     <td *matCellDef="let method" mat-cell>

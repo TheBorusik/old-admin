@@ -105,8 +105,8 @@ export class AutoTesterComponent implements AfterViewInit {
     });
   }
 
-  addSection() {
-    const newSection = {
+  addTest() {
+    const newTest = {
       Id: null,
       Name: '',
       Description: '',
@@ -116,11 +116,11 @@ export class AutoTesterComponent implements AfterViewInit {
       Edited: true
     } as TesterSection;
     const Sections = this.dataSource.data;
-    Sections.unshift(newSection);
+    Sections.unshift(newTest);
     this.dataSource = new MatTableDataSource<TesterSection>(Sections);
   }
 
-  addMethod(section: TesterSection) {
+  addCase(section: TesterSection) {
     const newMethod = {
       Id: null,
       SectionId: section.Id,

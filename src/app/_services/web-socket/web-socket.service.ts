@@ -1011,7 +1011,10 @@ export class WebSocketService {
   }
 
   public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
-    if (this.isConnected) {
+    if (!this.isConnected) {
+      this.start();
+    }
+    // if (this.isConnected) {
       let sendMessage;
       data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
       if (data.Type !== MessageTypes.Login) {
@@ -1062,17 +1065,17 @@ export class WebSocketService {
         this.websocket.next(sendMessage);
         this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
       }
-    } else {
-      const webSocketError = {
-        CorrelationId: null,
-        Payload: {Code: 'Request don\'t send', Message: 'Please try again'},
-        Type: 'Error',
-        SessionInfo: null,
-        TimeStamp: null,
-      } as any;
-      this.messages.next(webSocketError);
-      this.stop();
-    }
+    // } else {
+    //   const webSocketError = {
+    //     CorrelationId: null,
+    //     Payload: {Code: 'Request don\'t send', Message: 'Please try again'},
+    //     Type: 'Error',
+    //     SessionInfo: null,
+    //     TimeStamp: null,
+    //   } as any;
+    //   this.messages.next(webSocketError);
+    //   this.stop();
+    // }
   }
 
   public stop(disconnect?: boolean): void {
