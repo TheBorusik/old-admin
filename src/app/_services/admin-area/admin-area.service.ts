@@ -1509,7 +1509,10 @@ export class AdminAreaService {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.Rest.Set', {
         AccountId,
-        Amount
+        Amount,
+        Document: {
+          Description
+        }
       })
         .then(result => {
           resolve(result);
@@ -1524,7 +1527,9 @@ export class AdminAreaService {
         AccountId,
         Amount,
         Direction,
-        Description
+        Document: {
+          Description
+        }
       })
         .then(result => {
           resolve(result);
@@ -1538,7 +1543,9 @@ export class AdminAreaService {
       this.ws.Command('Accounting.Accounts.Executive.Set', {
         AccountId,
         Amount,
-        Description
+        Document: {
+          Description
+        }
       })
         .then(result => {
           resolve(result);
@@ -1553,7 +1560,9 @@ export class AdminAreaService {
         AccountId,
         Amount,
         Direction,
-        Description
+        Document: {
+          Description
+        }
       })
         .then(result => {
           resolve(result);
