@@ -724,7 +724,6 @@ export interface Country {
   providedIn: 'root'
 })
 export class AdminAreaService {
-  public GATEWAY_TERMINALS_DATA: Terminal[] = [];
   public GATEWAY_FRAUD_DATA: Fraud[] = [];
   public GATEWAY_ACCOUNTS_DATA: Account[] = [];
   public GATEWAY_CHARGEBACKS_DATA: Chargeback[] = [];

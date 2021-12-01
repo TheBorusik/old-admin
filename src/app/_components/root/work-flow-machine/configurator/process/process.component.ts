@@ -5,216 +5,216 @@ import {ConfiguratorComponent} from '../configurator.component';
 import {AdapterInfoService} from '../../../../../_services/adapter-info/adapter-info.service';
 
 @Component({
-    selector: 'app-process',
-    templateUrl: './process.component.html',
-    styleUrls: ['./process.component.scss']
+  selector: 'app-process',
+  templateUrl: './process.component.html',
+  styleUrls: ['./process.component.scss']
 })
 
 export class ProcessComponent implements AfterViewInit, OnDestroy {
-    objectKeys = Object.keys;
-    wrapper: any;
-    scrollSub;
-    keyListen;
-    MultipleStartPosition;
+  objectKeys = Object.keys;
+  wrapper: any;
+  scrollSub;
+  keyListen;
+  MultipleStartPosition;
 
-    constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService, private adapterInfo: AdapterInfoService) {
-        this.keyListen = function(e) {
-            if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
-                e.preventDefault();
-                if (wfm.ProcessConfigure && !wfm.ProcessConfigure.Locked) {
-                    wfm.storeProcessVersion(wfm.ProcessConfigure).then(() => {
-                        // TODO обрабатывать маркер
-                        wfm.ProcessConfigure['Saved'] = true;
-                    });
-                } else {
-                    app.say('primary', 'No data to save');
-                }
-                return false;
-            }
-        };
-        this.app.getStorage('ConfigureView').then(result => {
-            this.wfm.ProcessList = result === 'true';
-        });
-        this.adapterInfo.GetAdaptersInfo();
-    }
-
-    @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
-        this.wrapper = wrapper;
-        if (this.wrapper) {
-            this.wrapper.nativeElement.addEventListener('scroll', () => {
-                this.wfm.linesUpdate();
-            });
-        }
-    }
-
-    multipleMove(type) {
-        const element = document.getElementById('multiple-drag');
-        const values = element.style.transform.split(/\w+\(|\);?/);
-        if (!values[1] || !values[1].length) {
-            return [];
-        }
-        const transform = values[1].split(/,\s?/g);
-        if (!this.MultipleStartPosition) {
-            this.MultipleStartPosition = {
-                x: 0,
-                y: 0
-            };
-        }
-        if (type === 'start') {
-            this.MultipleStartPosition = {
-                x: Number(transform[0].replace('px', '')),
-                y: Number(transform[1].replace('px', ''))
-            };
-        }
-        if (type === 'move') {
-        }
-        if (type === 'end') {
-            const Position = {
-                x: Number(transform[0].replace('px', '')) - this.MultipleStartPosition.x,
-                y: Number(transform[1].replace('px', '')) - this.MultipleStartPosition.y
-            };
-            console.log(transform);
-            console.log(this.MultipleStartPosition);
-            console.log(Position);
-            Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
-                this.wfm.setStagePosition(stage, this.wfm.ProcessConfigure, Position);
-            });
-            this.MultipleStartPosition = {
-                x: 0,
-                y: 0
-            };
-        }
-    }
-
-    ngAfterViewInit() {
-        if (this.wfm.ProcessConfigure) {
-            this.wfm.ProcessConfigure['Saved'] = true;
-            this.wfm.lineCreate();
-            document.addEventListener('keydown', this.keyListen);
-        }
-        if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
-            this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
-        }
-    }
-
-    uploadFile() {
-        document.getElementById('upload-file').click();
-    }
-
-    removeStage(stage: string) {
-        const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
-            'Delete Stage "' + stage + '" ?', null, null, {Submit: 'Delete'});
-        dialog.afterClosed().subscribe(() => {
-            if (dialog.componentInstance.Submit) {
-                this.wfm.deleteStage(stage);
-                this.wfm.ProcessConfigure['Saved'] = false;
-            }
-        });
-    }
-
-    removeVersion() {
-        const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
-            'Delete Version "' + this.wfm.ProcessConfigure.Version + '" ?', null, null, {Submit: 'Delete'});
-        dialog.afterClosed().subscribe(() => {
-            if (dialog.componentInstance.Submit) {
-                this.wfm.removeProcessVersion(this.wfm.ProcessConfigure.Name, this.wfm.ProcessConfigure.Version).then(resolve => {
-                    if (resolve === 'Success') {
-                        this.wfm.ProcessConfigure.Versions.forEach((item, i) => {
-                            if (item.Version === this.wfm.ProcessConfigure.Version) {
-                                this.wfm.ProcessConfigure.Versions.splice(i, 1);
-                            }
-                        });
-                        this.app.navigate('/home/wfm/configurator/');
-                    }
-                }).catch(reject => {
-                    this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
-                });
-            }
-        });
-    }
-
-    goConfigure(noSearch?: boolean) {
-        if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
-            const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
-                'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
-            dialog.afterClosed().subscribe(() => {
-                if (dialog.componentInstance.Submit) {
-                    this.app.navigate('/home/wfm/configurator/');
-                    this.wfm.ProcessView = null;
-                    this.configurator.dataUpdate();
-                }
-            });
+  constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService, private adapterInfo: AdapterInfoService) {
+    this.keyListen = function(e) {
+      if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
+        e.preventDefault();
+        if (wfm.ProcessConfigure && !wfm.ProcessConfigure.Locked) {
+          wfm.storeProcessVersion(wfm.ProcessConfigure).then(() => {
+            // TODO обрабатывать маркер
+            wfm.ProcessConfigure['Saved'] = true;
+          });
         } else {
+          app.say('primary', 'No data to save');
+        }
+        return false;
+      }
+    };
+    this.app.getStorage('ConfigureView').then(result => {
+      this.wfm.ProcessList = result === 'true';
+    });
+    this.adapterInfo.GetAdaptersInfo();
+  }
+
+  @ViewChild('boundary', {static: false}) set Wrapper(wrapper: any) {
+    this.wrapper = wrapper;
+    if (this.wrapper) {
+      this.wrapper.nativeElement.addEventListener('scroll', () => {
+        this.wfm.linesUpdate();
+      });
+    }
+  }
+
+  multipleMove(type) {
+    const element = document.getElementById('multiple-drag');
+    const values = element.style.transform.split(/\w+\(|\);?/);
+    if (!values[1] || !values[1].length) {
+      return [];
+    }
+    const transform = values[1].split(/,\s?/g);
+    if (!this.MultipleStartPosition) {
+      this.MultipleStartPosition = {
+        x: 0,
+        y: 0
+      };
+    }
+    if (type === 'start') {
+      this.MultipleStartPosition = {
+        x: Number(transform[0].replace('px', '')),
+        y: Number(transform[1].replace('px', ''))
+      };
+    }
+    if (type === 'move') {
+    }
+    if (type === 'end') {
+      const Position = {
+        x: Number(transform[0].replace('px', '')) - this.MultipleStartPosition.x,
+        y: Number(transform[1].replace('px', '')) - this.MultipleStartPosition.y
+      };
+      console.log(transform);
+      console.log(this.MultipleStartPosition);
+      console.log(Position);
+      Object.keys(this.wfm.ProcessConfigure.ProcessConfig.Stages).forEach(stage => {
+        this.wfm.setStagePosition(stage, this.wfm.ProcessConfigure, Position);
+      });
+      this.MultipleStartPosition = {
+        x: 0,
+        y: 0
+      };
+    }
+  }
+
+  ngAfterViewInit() {
+    if (this.wfm.ProcessConfigure) {
+      this.wfm.ProcessConfigure['Saved'] = true;
+      this.wfm.lineCreate();
+      document.addEventListener('keydown', this.keyListen);
+    }
+    if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
+      this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
+    }
+  }
+
+  uploadFile() {
+    document.getElementById('upload-file').click();
+  }
+
+  removeStage(stage: string) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete Stage "' + stage + '" ?', null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.wfm.deleteStage(stage);
+        this.wfm.ProcessConfigure['Saved'] = false;
+      }
+    });
+  }
+
+  removeVersion() {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete Version "' + this.wfm.ProcessConfigure.Version + '" ?', null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.wfm.removeProcessVersion(this.wfm.ProcessConfigure.Name, this.wfm.ProcessConfigure.Version).then(resolve => {
+          if (resolve === 'Success') {
+            this.wfm.ProcessConfigure.Versions.forEach((item, i) => {
+              if (item.Version === this.wfm.ProcessConfigure.Version) {
+                this.wfm.ProcessConfigure.Versions.splice(i, 1);
+              }
+            });
             this.app.navigate('/home/wfm/configurator/');
-            this.wfm.ProcessView = null;
-            this.configurator.dataUpdate();
-        }
-        if (!noSearch) {
-            this.configurator.search.get('ProcessName').setValue(this.wfm.ProcessConfigure.Name);
-        }
-    }
-
-    goPreview() {
-        if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
-            const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
-                'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
-            dialog.afterClosed().subscribe(() => {
-                if (dialog.componentInstance.Submit) {
-                    this.goProcess();
-                }
-            });
-        } else {
-            this.goProcess();
-        }
-    }
-
-    goProcess() {
-        const previewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
-        this.wfm.lineRemove();
-        this.wfm.getProcessConfiguration(previewProcess, previewProcess.Version).then(result => {
-            const id = result.Name.replace(/\s/g, '') + '-' + previewProcess.Version;
-            this.wfm.ProcessConfigureName = result.Name + ' - ' + previewProcess.Version;
-            this.app.navigate('/home/wfm/configurator', id);
-            this.wfm.ProcessConfigure['Saved'] = true;
-            this.configurator.PreviewProcesses.splice(this.configurator.PreviewProcesses.length - 1, 1);
-            this.wfm.PreviewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
-            setTimeout(() => {
-                this.wfm.lineCreate();
-                if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
-                    this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
-                }
-            }, 100);
+          }
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
         });
-    }
+      }
+    });
+  }
 
-    goViewer() {
-        this.wfm.GetProcessDetail(this.wfm.ProcessType, this.wfm.ProcessView.ProcessId, this.wfm.ProcessView.TimeStamp).then(result => {
-            if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
-                const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
-                    'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
-                dialog.afterClosed().subscribe(() => {
-                    if (dialog.componentInstance.Submit) {
-                        this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
-                        this.wfm.ProcessView = result;
-                        this.app.navigate('/home/wfm/viewer', this.wfm.ProcessView.ProcessId);
-                    }
-                });
-            } else {
-                this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
-                this.wfm.ProcessView = result;
-                this.app.navigate('/home/wfm/viewer', this.wfm.ProcessView.ProcessId);
-            }
+  goConfigure(noSearch?: boolean) {
+    if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
+      const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+        'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          this.app.navigate('/home/wfm/configurator/');
+          this.wfm.ProcessView = null;
+          this.configurator.dataUpdate();
+        }
+      });
+    } else {
+      this.app.navigate('/home/wfm/configurator/');
+      this.wfm.ProcessView = null;
+      this.configurator.dataUpdate();
+    }
+    if (!noSearch) {
+      this.configurator.search.get('ProcessName').setValue(this.wfm.ProcessConfigure.Name);
+    }
+  }
+
+  goPreview() {
+    if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
+      const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+        'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          this.goProcess();
+        }
+      });
+    } else {
+      this.goProcess();
+    }
+  }
+
+  goProcess() {
+    const previewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
+    this.wfm.lineRemove();
+    this.wfm.getProcessConfiguration(previewProcess, previewProcess.Version).then(result => {
+      const id = result.Name.replace(/\s/g, '') + '-' + previewProcess.Version;
+      this.wfm.ProcessConfigureName = result.Name + ' - ' + previewProcess.Version;
+      this.app.navigate('/home/wfm/configurator', id);
+      this.wfm.ProcessConfigure['Saved'] = true;
+      this.configurator.PreviewProcesses.splice(this.configurator.PreviewProcesses.length - 1, 1);
+      this.wfm.PreviewProcess = this.configurator.PreviewProcesses[this.configurator.PreviewProcesses.length - 1];
+      setTimeout(() => {
+        this.wfm.lineCreate();
+        if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.StartupStageName) {
+          this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.StartupStageName);
+        }
+      }, 100);
+    });
+  }
+
+  goViewer() {
+    this.wfm.GetProcessDetail(this.wfm.ProcessType, this.wfm.ProcessView.ProcessId, this.wfm.ProcessView.TimeStamp).then(result => {
+      if (!this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
+        const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+          'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+            this.wfm.ProcessView = result;
+            this.app.navigate('/home/wfm/viewer', this.wfm.ProcessView.ProcessId);
+          }
         });
-    }
+      } else {
+        this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+        this.wfm.ProcessView = result;
+        this.app.navigate('/home/wfm/viewer', this.wfm.ProcessView.ProcessId);
+      }
+    });
+  }
 
-    ngOnDestroy() {
-        this.wfm.ProcessConfigureName = null;
-        this.wfm.ProcessConfigure = null;
-        this.wfm.PreviewProcess = null;
-        this.wfm.Stage = null;
-        // this.wfm.ProcessView = null;
-        this.configurator.PreviewProcesses = new Array<Process>();
-        this.wfm.lineRemove();
-        document.removeEventListener('keydown', this.keyListen);
-    }
+  ngOnDestroy() {
+    this.wfm.ProcessConfigureName = null;
+    this.wfm.ProcessConfigure = null;
+    this.wfm.PreviewProcess = null;
+    this.wfm.Stage = null;
+    // this.wfm.ProcessView = null;
+    this.configurator.PreviewProcesses = new Array<Process>();
+    this.wfm.lineRemove();
+    document.removeEventListener('keydown', this.keyListen);
+  }
 }

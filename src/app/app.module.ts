@@ -68,7 +68,6 @@ import {PermissionsComponent} from './_components/root/system/permissions/permis
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/finance/accounts/accounts.component';
 import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
-import {GatewayComponent} from './_components/root/gateway/gateway.component';
 import {ChargebacksComponent} from './_components/root/finance/chargebacks/chargebacks.component';
 import {DragAndDropDirective} from './_directives/drag-and-drop.directive';
 import {SupportComponent} from './_components/root/gateway/support/support.component';
@@ -136,7 +135,6 @@ import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/
     RolesComponent,
     AccountsComponent,
     FraudComponent,
-    GatewayComponent,
     ChargebacksComponent,
     SupportComponent,
     SupportTicketComponent,

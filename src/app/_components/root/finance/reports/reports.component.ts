@@ -37,6 +37,7 @@ export class ReportsComponent implements AfterViewInit {
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
     if (this.paginator) {
+      console.log(paginator);
       this.pageSize = this.paginator.pageSize;
       this.app.setStorage('ReportsPageSize', this.paginator.pageSize);
       if (this.paginator.pageIndex > 0) {
@@ -51,7 +52,6 @@ export class ReportsComponent implements AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getReports(false, this.paginator.pageSize + 1);
-        this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);

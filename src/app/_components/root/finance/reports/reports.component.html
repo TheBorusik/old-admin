@@ -28,7 +28,7 @@
     </button>
     <span class="delimiter"></span>
   </div>
-  <div>
+  <div class="table-wrapper">
     <table [dataSource]="dataSource" mat-table matSort>
       <!-- Id Column -->
       <ng-container matColumnDef="Id">
@@ -107,7 +107,6 @@
           </button>
         </td>
       </ng-container>
-
       <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
       <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
     </table>

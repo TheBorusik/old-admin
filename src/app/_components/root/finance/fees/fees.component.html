@@ -26,6 +26,7 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>get_app</mat-icon>
     </button>
+    <mat-checkbox (change)="getFees()" [(ngModel)]="includeExpired">Include expired</mat-checkbox>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <button (click)="addFee()" [disabled]="message === 'Getting Common Fees...'"
             mat-button
@@ -33,7 +34,6 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
-    <mat-checkbox (change)="getFees()" [(ngModel)]="includeExpired">Include expired</mat-checkbox>
     <span class="delimiter"></span>
   </div>
   <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>

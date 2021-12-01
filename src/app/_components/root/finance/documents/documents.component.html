@@ -200,7 +200,7 @@
                     <span class="name"> Document Type </span>
                     <span class="value"> {{element['DocumentType']}} </span>
                   </div>
-                  <div class="detail-item" *ngIf="element['Document']['Description']">
+                  <div *ngIf="element['Document']['Description']" class="detail-item">
                     <span class="name"> Document Description </span>
                     <span class="value"> {{element['Document']['Description']}} </span>
                   </div>

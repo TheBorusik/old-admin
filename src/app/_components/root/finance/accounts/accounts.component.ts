@@ -1,6 +1,6 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {Account, AccountingType, AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
-import {MatSort} from '@angular/material/sort';
+import {MatSort, Sort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {ReferencesService} from '../../../../_services/references/references.service';
@@ -12,7 +12,7 @@ import {MatPaginator} from '@angular/material/paginator';
   templateUrl: './accounts.component.html',
   styleUrls: ['./accounts.component.scss']
 })
-export class AccountsComponent implements OnInit, AfterViewInit {
+export class AccountsComponent implements AfterViewInit {
   displayedColumns: string[] = ['AccountId', 'AccountType', 'MercId', 'Name', 'Currency', 'RestAmount', 'ExecutiveAmount', 'Action'];
   dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
 
@@ -24,8 +24,9 @@ export class AccountsComponent implements OnInit, AfterViewInit {
   paginatorPageIndex: number = 0;
   pageSize: number;
 
-  @ViewChild(MatSort, {static: false}) sort: MatSort;
-  @ViewChild('TabGroup', {static: true}) TabGroup: MatTabGroup;
+  @ViewChild(MatSort) sort: MatSort;
+
+  @ViewChild('TabGroup', {static: false}) TabGroup: MatTabGroup;
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
@@ -51,7 +52,39 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  ngOnInit(): void {
+  sortData(sort: Sort) {
+    this.sort.active = sort.active;
+    this.sort.direction = sort.direction;
+    if (sort.active === 'RestAmount') {
+      this.dataSource.data.forEach(item => {
+        const MinorUnits = JSON.parse(item.Attribute).MinorUnits;
+        item.RestAmount = item.RestAmount.replaceAll(',', '') * Math.pow(10, MinorUnits ? MinorUnits : 0);
+      });
+    }
+    if (sort.active === 'ExecutiveAmount') {
+      this.dataSource.data.forEach(item => {
+        const MinorUnits = JSON.parse(item.Attribute).MinorUnits;
+        item.ExecutiveAmount = item.ExecutiveAmount.replaceAll(',', '') * Math.pow(10, MinorUnits ? MinorUnits : 0);
+      });
+    }
+    this.dataSource.sort = this.sort;
+    setTimeout(() => {
+      if (sort.active === 'RestAmount') {
+        this.dataSource.data.forEach(item => {
+          const MinorUnits = JSON.parse(item.Attribute).MinorUnits;
+          item.RestAmount = item.RestAmount / Math.pow(10, MinorUnits ? MinorUnits : 0);
+          item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount);
+        });
+      }
+      if (sort.active === 'ExecutiveAmount') {
+        this.dataSource.data.forEach(item => {
+          const MinorUnits = JSON.parse(item.Attribute).MinorUnits;
+          item.ExecutiveAmount = item.ExecutiveAmount / Math.pow(10, MinorUnits ? MinorUnits : 0);
+          item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount);
+        });
+      }
+    })
+
   }
 
   ngAfterViewInit() {
@@ -66,21 +99,22 @@ export class AccountsComponent implements OnInit, AfterViewInit {
 
   getAccountTypes() {
     this.message = 'Getting Accounts...';
-    this.admin.getAccountingTypes().then(resolve => {
-      resolve.sort((a, b) => {
-        if (a.AccountingTypeId < b.AccountingTypeId) {
-          return -1;
-        }
+    this.admin.getAccountingTypes()
+      .then(resolve => {
+        resolve.sort((a, b) => {
+          if (a.AccountingTypeId < b.AccountingTypeId) {
+            return -1;
+          }
+        });
+        resolve.sort(a => {
+          if (a.Name === 'processing') {
+            return -1;
+          }
+        });
+        this.AccountTypes = resolve;
+      })
+      .catch(() => {
       });
-      resolve.sort(a => {
-        if (a.Name === 'processing') {
-          return -1;
-        }
-      });
-      this.AccountTypes = resolve;
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
   }
 
   addAccountingType() {
@@ -122,14 +156,14 @@ export class AccountsComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Accounts...';
     this.admin.GATEWAY_ACCOUNTS_DATA = [];
     this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-    this.admin.getAccountsByType(Type, this.IncludeDisabled).then(resolve => {
-      this.admin.GATEWAY_ACCOUNTS_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-      this.dataSource.sort = this.sort;
-      this.message = null;
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    });
+    this.admin.getAccountsByType(Type, this.IncludeDisabled)
+      .then(resolve => {
+        this.admin.GATEWAY_ACCOUNTS_DATA = resolve;
+        this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
+        this.message = null;
+      })
+      .catch(() => {
+      });
   }
 
   addAccount(Account?) {
