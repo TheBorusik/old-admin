@@ -16,8 +16,8 @@
                    id="searchWfm"
                    matInput>
           </mat-form-field>
-          <button (click)="this.app.exportAsExcelFile(wfmDataSource.data, 'WFM_ERRORS')"
-                  [disabled]="wfmDataSource.data.length <= 0 || message === 'Getting Data...'"
+          <button (click)="this.app.exportAsExcelFile(wfmDataSource.filteredData, 'WFM_ERRORS')"
+                  [disabled]="wfmDataSource.filteredData.length <= 0 || message === 'Getting Data...'"
                   class="export-button"
                   mat-button>
             <img alt="" src="assets/icons/export.svg">
@@ -234,8 +234,8 @@
                    id="searchCommand"
                    matInput>
           </mat-form-field>
-          <button (click)="this.app.exportAsExcelFile(commandDataSource.data, 'COMMAND_ERRORS')"
-                  [disabled]="commandDataSource.data.length <= 0 || message === 'Getting Data...'"
+          <button (click)="this.app.exportAsExcelFile(commandDataSource.filteredData, 'COMMAND_ERRORS')"
+                  [disabled]="commandDataSource.filteredData.length <= 0 || message === 'Getting Data...'"
                   class="export-button"
                   mat-button>
             <img alt="" src="assets/icons/export.svg">
@@ -451,8 +451,8 @@
                    id="searchEvent"
                    matInput>
           </mat-form-field>
-          <button (click)="this.app.exportAsExcelFile(eventDataSource.data, 'EVENT_ERRORS')"
-                  [disabled]="eventDataSource.data.length <= 0 || message === 'Getting Data...'"
+          <button (click)="this.app.exportAsExcelFile(eventDataSource.filteredData, 'EVENT_ERRORS')"
+                  [disabled]="eventDataSource.filteredData.length <= 0 || message === 'Getting Data...'"
                   class="export-button"
                   mat-button>
             <img alt="" src="assets/icons/export.svg">
@@ -669,8 +669,8 @@
                    id="searchResult"
                    matInput>
           </mat-form-field>
-          <button (click)="this.app.exportAsExcelFile(resultDataSource.data, 'RESULT_ERRORS')"
-                  [disabled]="resultDataSource.data.length <= 0 || message === 'Getting Data...'"
+          <button (click)="this.app.exportAsExcelFile(resultDataSource.filteredData, 'RESULT_ERRORS')"
+                  [disabled]="resultDataSource.filteredData.length <= 0 || message === 'Getting Data...'"
                   class="export-button"
                   mat-button>
             <img alt="" src="assets/icons/export.svg">
@@ -887,8 +887,8 @@
                    id="searchOther"
                    matInput>
           </mat-form-field>
-          <button (click)="this.app.exportAsExcelFile(otherDataSource.data, 'OTHER_ERRORS')"
-                  [disabled]="otherDataSource.data.length <= 0 || message === 'Getting Data...'"
+          <button (click)="this.app.exportAsExcelFile(otherDataSource.filteredData, 'OTHER_ERRORS')"
+                  [disabled]="otherDataSource.filteredData.length <= 0 || message === 'Getting Data...'"
                   class="export-button"
                   mat-button>
             <img alt="" src="assets/icons/export.svg">

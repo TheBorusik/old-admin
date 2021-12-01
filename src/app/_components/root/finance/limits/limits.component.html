@@ -1,5 +1,5 @@
 <div class="route-component">
-  <h1 class="component-title">Payment Gateway - Limits</h1>
+  <h1 class="component-title">Finance - Limits</h1>
   <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search</mat-label>
@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Limits')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Limits...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Limits')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Limits...'"
             class="export-button"
             mat-button>
       <img alt="" src="../../../../../assets/icons/export.svg">

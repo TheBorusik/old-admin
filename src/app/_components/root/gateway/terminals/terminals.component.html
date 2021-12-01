@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Terminals')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Terminals...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Terminals')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Terminals...'"
             class="export-button"
             mat-button>
       <img alt="" src="../../../../../assets/icons/export.svg">

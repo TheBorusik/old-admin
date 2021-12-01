@@ -24,8 +24,8 @@
         <mat-option value="Email">Email</mat-option>
       </mat-select>
     </mat-form-field>
-    <button (click)="app.exportAsExcelFile(dataSource.data, 'Merchants')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Merchants...'"
+    <button (click)="app.exportAsExcelFile(dataSource.filteredData, 'Merchants')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Merchants...'"
             class="export-button"
             mat-button>
       <img alt="" src="../../../../../assets/icons/export.svg">

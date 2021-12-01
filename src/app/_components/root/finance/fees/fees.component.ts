@@ -64,8 +64,12 @@ export class FeesComponent implements OnInit {
 
   getFees(): void {
     this.message = 'Getting Common Fees...';
-    this.admin.getCommonRates(this.includeExpired).then(fees => {
-      this.fees = fees;
+    this.admin.getCommonRates(this.includeExpired).then(result => {
+      result.forEach(item => {
+        item.BeginDate = new Date(item.BeginDate).toLocaleString('RU');
+        item.EndDate = new Date(item.EndDate).toLocaleString('RU');
+      });
+      this.fees = result;
       this.dataSource = new MatTableDataSource<CommonFee>(this.fees);
       this.dataSource.paginator = this.paginator;
     }).catch(error => this.message = error).finally(() => this.message = null);
@@ -89,10 +93,9 @@ export class FeesComponent implements OnInit {
     });
   }
 
-  deleteFee(fee: CommonFee): void {
-    console.log(fee);
-    this.app.say('primary', `Обратитесь к разработчику с причиной необходимости удаления`, 100, null, null, 'OK');
-  }
+  // deleteFee(fee: CommonFee): void {
+  //   this.app.say('primary', `Обратитесь к разработчику с причиной необходимости удаления`, 100, null, null, 'OK');
+  // }
 
   updateFee(fee: CommonFee): void {
     let data = {
@@ -121,12 +124,6 @@ export class FeesComponent implements OnInit {
     dialogRef.afterClosed().subscribe(_ => {
       this.getFees();
     });
-  }
-
-  formatDate = (value: string): string => new Date(value).toLocaleString('RU');
-
-  formatRange(leftAmount?: string, leftOperator?: string, rightOperator?: string, rightAmount?: string) {
-    return !leftAmount && !leftOperator && !rightOperator && !rightAmount ? '-' : `${leftAmount} ${leftOperator} X ${rightOperator} ${rightAmount}`;
   }
 
   expiredFee(fee: CommonFee): boolean {

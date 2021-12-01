@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Gate-Type')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Providers...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Rate-Gate-Type')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Providers...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">
@@ -41,9 +41,6 @@
                      [showFirstLastButtons]="true"
                      style="height: 0; display: none;">
       </mat-paginator>
-      <!--
-      'Id', 'Logo', 'Name', 'FullName', 'Description', 'AcquiringSystems', 'PayoutSystems', 'TargetTerms', 'ProhibitedTerms', 'AmountInMinorUnits', 'AspEnabled', 'Action'
-      -->
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
         <!-- Id Column -->
         <ng-container matColumnDef="Id">
@@ -76,7 +73,9 @@
         <!-- Description Column -->
         <ng-container matColumnDef="Description">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
-          <td *matCellDef="let element" mat-cell> {{element['Description']}} </td>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Description']}} </td>
         </ng-container>
         <!-- AdditionalData Column -->
         <ng-container matColumnDef="AdditionalData">

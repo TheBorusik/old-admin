@@ -44,8 +44,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Short Message Service')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Messages...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Short Message Service')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Messages...'"
             class="export-button"
             mat-button>
       <img alt="" src="../../../../../assets/icons/export.svg">

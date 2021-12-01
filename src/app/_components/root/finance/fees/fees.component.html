@@ -1,5 +1,5 @@
 <div class="route-component">
-  <h1 class="component-title">Payment Gateway - Common Fees</h1>
+  <h1 class="component-title">Finance - Common Fees</h1>
   <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search</mat-label>
@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'CommonFees')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Common Fees...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'CommonFees')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Common Fees...'"
             class="export-button"
             mat-button>
       <img alt="" src="../../../../../assets/icons/export.svg">
@@ -62,13 +62,13 @@
     <!-- BeginDate Column -->
     <ng-container matColumnDef="BeginDate">
       <th *matHeaderCellDef mat-header-cell> Begin Date</th>
-      <td *matCellDef="let fee" mat-cell> {{ formatDate(fee['BeginDate'])  }} </td>
+      <td *matCellDef="let fee" mat-cell> {{fee['BeginDate']}} </td>
     </ng-container>
     <!-- EndDate Column -->
     <ng-container matColumnDef="EndDate">
       <th *matHeaderCellDef mat-header-cell> End Date</th>
       <td *matCellDef="let fee"
-          mat-cell> {{formatDate(fee['EndDate'])}} </td>
+          mat-cell> {{fee['EndDate']}} </td>
     </ng-container>
     <!-- Operation Column -->
     <ng-container matColumnDef="Operation">
@@ -112,14 +112,14 @@
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>border_color</mat-icon>
         </button>
-        <button (click)="$event.stopPropagation(); deleteFee(fee)"
-                color="warn"
-                mat-icon-button
-                matTooltip="Delete Common Fee"
-                matTooltipClass="full-content-tooltip warn-tooltip"
-                matTooltipPosition="before">
-          <mat-icon>delete_forever</mat-icon>
-        </button>
+<!--        <button (click)="$event.stopPropagation(); deleteFee(fee)"-->
+<!--                color="warn"-->
+<!--                mat-icon-button-->
+<!--                matTooltip="Delete Common Fee"-->
+<!--                matTooltipClass="full-content-tooltip warn-tooltip"-->
+<!--                matTooltipPosition="before">-->
+<!--          <mat-icon>delete_forever</mat-icon>-->
+<!--        </button>-->
       </td>
     </ng-container>
 

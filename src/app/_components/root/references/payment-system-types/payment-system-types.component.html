@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Payment-System-Type')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Payment System Type...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Rate-Payment-System-Type')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Payment System Type...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">

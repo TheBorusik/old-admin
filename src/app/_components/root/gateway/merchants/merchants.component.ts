@@ -192,8 +192,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.admin.getMerchantTree()
       .then(merchants => {
         merchants.forEach(merchant => {
-          merchant.Created = new Date(merchant.Created).toLocaleString('RU', {});
+          merchant.Created = new Date(merchant.Created).toLocaleString('RU');
           merchant.Updated = new Date(merchant.Updated).toLocaleString('RU');
+          merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
           merchant.UnreadMessage = 0;
           merchant.TicketSource = new MatTableDataSource<Ticket>([]);
           merchant.Children[0].Children.forEach(website => {
@@ -1409,6 +1410,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           const operator = event.Payload.Payload.Operator as Operator;
           merchant.Created = new Date(merchant.Created).toLocaleString('RU');
           merchant.Updated = new Date(merchant.Updated).toLocaleString('RU');
+          merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
           merchant.TicketSource = new MatTableDataSource<Ticket>([]);
           merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
           operator.Updated = new Date(operator.Updated).toLocaleString('RU');

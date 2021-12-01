@@ -17,6 +17,7 @@ export interface CoursesModel {
   Multiplier: number;
   CourseOwner: string;
   StartTime: string;
+  NextTime: string;
   Initiator: string;
 }
 

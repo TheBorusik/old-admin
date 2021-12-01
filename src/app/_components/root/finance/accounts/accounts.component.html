@@ -1,5 +1,5 @@
 <div class="route-component">
-  <h1 class="component-title">Payment Gateway - Accounts</h1>
+  <h1 class="component-title">Finance - Accounts</h1>
   <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event, $event.tab.textLabel.toLowerCase())"
                  animationDuration="500ms"
                  color="primary">
@@ -26,8 +26,8 @@
                  id="search"
                  matInput>
         </mat-form-field>
-        <button (click)="this.app.exportAsExcelFile(dataSource.data, AccountType.Name.toUpperCase() + ' Accounts')"
-                [disabled]="dataSource.data.length <= 0 || message === 'Getting Accounts...'"
+        <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, AccountType.Name.toUpperCase() + ' Accounts')"
+                [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Accounts...'"
                 class="export-button"
                 mat-button>
           <img alt="" src="../../../../../assets/icons/export.svg">

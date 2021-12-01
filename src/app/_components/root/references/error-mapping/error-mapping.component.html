@@ -12,8 +12,8 @@
                  autocomplete="search"
                  matInput>
         </mat-form-field>
-        <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Auth Error Mapping')"
-                [disabled]="dataSource.data.length <= 0 || message === 'Getting Auth Error Mapping...'"
+        <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Auth Error Mapping')"
+                [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Auth Error Mapping...'"
                 class="export-button"
                 mat-button>
           <img alt="" src="assets/icons/export.svg">
@@ -131,8 +131,8 @@
                  autocomplete="search"
                  matInput>
         </mat-form-field>
-        <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Gate Error Mapping')"
-                [disabled]="dataSource.data.length <= 0 || message === 'Getting Gate Error Mapping...'"
+        <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Gate Error Mapping')"
+                [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Gate Error Mapping...'"
                 class="export-button"
                 mat-button>
           <img alt="" src="assets/icons/export.svg">

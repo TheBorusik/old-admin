@@ -17,8 +17,8 @@
                    id="search"
                    matInput>
           </mat-form-field>
-          <button (click)="this.app.exportAsExcelFile(servicesDataSource.data, 'Adapters')"
-                  [disabled]="servicesDataSource.data.length <= 0 || message === 'Getting Services...'"
+          <button (click)="this.app.exportAsExcelFile(servicesDataSource.filteredData, 'Adapters')"
+                  [disabled]="servicesDataSource.filteredData.length <= 0 || message === 'Getting Services...'"
                   class="export-button"
                   mat-button>
             <img alt="" src="assets/icons/export.svg">

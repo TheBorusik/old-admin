@@ -18,8 +18,8 @@
                  id="search"
                  matInput>
         </mat-form-field>
-        <button (click)="this.app.exportAsExcelFile(dataCourse.data, 'Courses')"
-                [disabled]="dataCourse.data.length <= 0 || message === 'Getting Courses...'"
+        <button (click)="this.app.exportAsExcelFile(dataCourse.filteredData, 'Courses')"
+                [disabled]="dataCourse.filteredData.length <= 0 || message === 'Getting Courses...'"
                 class="export-button"
                 mat-button>
           <img alt="" src="assets/icons/export.svg">
@@ -148,8 +148,8 @@
                  id="searchSource"
                  matInput>
         </mat-form-field>
-        <button (click)="this.app.exportAsExcelFile(dataCourse.data, 'Course Sources')"
-                [disabled]="dataCourse.data.length <= 0 || message === 'Getting Sources...'"
+        <button (click)="this.app.exportAsExcelFile(dataCourse.filteredData, 'Course Sources')"
+                [disabled]="dataCourse.filteredData.length <= 0 || message === 'Getting Sources...'"
                 class="export-button"
                 mat-button>
           <img alt="" src="assets/icons/export.svg">

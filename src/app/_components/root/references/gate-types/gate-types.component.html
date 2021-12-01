@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Gate-Type')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Gate Type...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Rate-Gate-Type')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Gate Type...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">

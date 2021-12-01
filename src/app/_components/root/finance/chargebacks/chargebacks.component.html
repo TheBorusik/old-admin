@@ -1,5 +1,5 @@
 <div class="route-component">
-  <h1 class="component-title">Payment Gateway - Chargebacks</h1>
+  <h1 class="component-title">Finance - Chargebacks</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search Chargeback</mat-label>
@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Chargebacks')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Chargebacks...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Chargebacks')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Chargebacks...'"
             class="export-button"
             mat-button>
       <img alt="" src="../../../../../assets/icons/export.svg">
