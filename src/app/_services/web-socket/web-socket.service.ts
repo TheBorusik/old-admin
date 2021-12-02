@@ -479,8 +479,6 @@ export class WebSocketService {
                 this.app.Authorized = true;
                 if (this.router.url === '/') {
                   this.app.navigate('/home');
-                } else {
-                  // this.app.navigate(this.router.url);
                 }
               }
               reAuth.unsubscribe();
@@ -512,18 +510,6 @@ export class WebSocketService {
         HOTP: this.app.HOTPKey
       }));
       document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
-      // this.Command(Command.ObserverAdaptersHealthGet, {})
-      //   .then(() => {
-      //     this.getPermissions();
-      //     this.eventSubscribe();
-      //     this.app.Authorized = true;
-      //     if (this.router.url === '/') {
-      //       this.app.navigate('/home');
-      //     }
-      //   })
-      //   .catch(() => {
-      //     this.logOut();
-      //   });
       this.getPermissions();
       this.eventSubscribe();
       this.app.Authorized = true;
@@ -634,6 +620,7 @@ export class WebSocketService {
       if (result.CorrelationId === SessionProlongation.CorrelationId) {
         if (result.Type === MessageTypes.SessionProlongation) {
           this.app.SessionExpire = new Date(new Date().getTime() + this.sessionTTL).toJSON();
+          document.cookie = 'FileAccessCookie' + '=' + (result.Payload.FileAccessCookie || '') + '; path=/';
           this.app.log('warn', 'Session Extended');
           sub.unsubscribe();
         }
