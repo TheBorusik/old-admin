@@ -766,6 +766,26 @@ export class AdminAreaService {
     });
   }
 
+  // Получить список всех мерчантов
+  getMerchantDetail(MercId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsGetDetails, {MercId})
+        .then(result => {
+            // result.Merchants.sort((a, b) => {
+            //   if (a.MercId > b.MercId) {
+            //     return 1;
+            //   }
+            //   if (a.MercId < b.MercId) {
+            //     return -1;
+            //   }
+            // });
+            resolve(result.Merchant);
+          }
+        )
+        .catch(error => reject(error));
+    });
+  }
+
   // Создать нового мерчанта
   createMerchant(merchant: Merchant): Promise<any> {
     return new Promise<any>((resolve, reject) => {

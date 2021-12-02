@@ -124,6 +124,7 @@ export enum Command {
   // region Merchants
   MerchantsGetTree = 'Merchants.GetTree',
   MerchantsGetAll = 'Merchants.GetAll',
+  MerchantsGetDetails = 'Merchants.Details',
   MerchantsAdd = 'Merchants.Add',
   MerchantsUpdate = 'Merchants.Update',
   MerchantsChangeActivity = 'Merchants.ChangeActivity',
