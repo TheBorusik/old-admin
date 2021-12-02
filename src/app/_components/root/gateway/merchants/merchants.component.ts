@@ -30,6 +30,7 @@ import {SubscriptionLike} from 'rxjs';
 import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
 import {Currency, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {CloneSettingsFeesDialogComponent} from './clone-settings-fees-dialog/clone-settings-fees-dialog.component';
+import {MatSort} from '@angular/material/sort';
 
 @Component({
   selector: 'app-merchants',
@@ -114,6 +115,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     Website: [null]
   });
   @ViewChild(MatMenuTrigger, {static: false}) matMenuTrigger: MatMenuTrigger;
+  @ViewChild(MatSort) sort: MatSort;
 
   constructor(private formBuilder: FormBuilder, public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public authAdapter: AuthAdapterService, private ws: WebSocketService) {
@@ -441,7 +443,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         }
       });
       merchant.LimitsSource = new MatTableDataSource<Indicator>(result.Children[2].Children);
-
       merchant.TransactionSource = new MatTableDataSource<Transaction>([]);
       merchant.ProviderSource = new MatTableDataSource<Provider>([]);
       delete result.Children;
