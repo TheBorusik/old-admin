@@ -6,7 +6,7 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatSort} from '@angular/material/sort';
 import {MatPaginator} from '@angular/material/paginator';
 
-import jsf from 'json-schema-faker';
+// import jsf from 'json-schema-faker';
 import {ObserverService} from '../../../../_services/observer/observer.service';
 
 @Component({
@@ -109,6 +109,15 @@ export class AutoTesterComponent implements AfterViewInit {
 
   getTests() {
     this.message = 'Getting Test Configuration...';
+    this.admin.getTests(this.IncludeDisabledTest)
+      .then(result => {
+        this.Tests = result;
+        this.dataSource = new MatTableDataSource<Test>(this.Tests);
+        this.message = null;
+      })
+      .catch(error => {
+        this.message = error;
+      });
   }
 
   addTest() {
@@ -117,7 +126,7 @@ export class AutoTesterComponent implements AfterViewInit {
 
   expandTest(test: Test | null) {
     if (test && test.Id) {
-      this.admin.getTestCases(test.Id)
+      this.admin.getTestCases(test.Id, this.IncludeDisabledTest)
         .then(result => {
           result.forEach(item => {
 

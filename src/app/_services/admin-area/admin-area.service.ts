@@ -2092,10 +2092,9 @@ export class AdminAreaService {
   // endregion
 
   // region AutoTester
-
-  getTestCases(TestId: number) : Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.GetTestCases, {TestId}).then(result => {
+  getTests(IncludeDisabled: boolean): Promise<Test[]> {
+    return new Promise<Test[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTests, {IncludeDisabled}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -2103,9 +2102,29 @@ export class AdminAreaService {
     });
   }
 
-  upsertTest(Test: Test) : Promise<any> {
-    return new Promise<any>((resolve, reject) => {
+  getTestCases(TestId: number, IncludeDisabled: boolean): Promise<Case[]> {
+    return new Promise<Case[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTestCases, {TestId, IncludeDisabled}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  upsertTest(Test: Test): Promise<Test> {
+    return new Promise<Test>((resolve, reject) => {
       this.ws.Command(Command.UpsertTest, Test).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  upsertTestCase(Case: Case): Promise<Test> {
+    return new Promise<Test>((resolve, reject) => {
+      this.ws.Command(Command.UpsertTestCase, Case).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
