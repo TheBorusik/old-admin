@@ -336,6 +336,7 @@ export class WebSocketService {
   public reconnectAttempts: number;
 
   public serverTime: string;
+  public pingTime: string;
   public sessionTTL: number;
   private SessionValidateInterval: any;
 
@@ -547,6 +548,9 @@ export class WebSocketService {
       clearTimeout(this.app.sessionTimeOut);
       clearTimeout(this.SessionValidateInterval);
       this.app.SessionExpire = new Date(new Date().getTime() + this.sessionTTL).toJSON();
+      if (this.pingTime && new Date(this.pingTime).getTime() + 3000000 < new Date().getTime()) {
+        this.stop();
+      }
       this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
       this.app.sessionTimeOut = setTimeout(() => {
         clearTimeout(this.app.sessionTimeOut);
@@ -882,6 +886,7 @@ export class WebSocketService {
         }
         if (data.Type === MessageTypes.Ping) {
           this.pong(data.CorrelationId);
+          this.pingTime = data.Payload.Timestamp;
         }
         if (data.Type === MessageTypes.Pong) {
           // public DateTime Timestamp { get; set; }
