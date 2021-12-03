@@ -84,6 +84,15 @@ export interface FieldInfo {
   IsPrimaryKey: boolean;
 }
 
+export interface CommandInfo {
+  CommandSchema: object;
+  Hash: string;
+  IsFront: boolean;
+  Name: string;
+  ResultSchema: object;
+  TimeStamp: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -532,4 +541,15 @@ export class ObserverService {
   }
 
   // endregion
+
+  getCommands(IsFront: boolean): Promise<CommandInfo[]> {
+    return new Promise<CommandInfo[]>((resolve, reject) => {
+      this.ws.Command(Command.ObserverCommandsGet, {IsFront})
+        .then(result => {
+          resolve(result.CommandInfo);
+        }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 }

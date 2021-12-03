@@ -590,54 +590,37 @@ export interface Provider {
   ConnectionStatus: string;
 }
 
-export interface TesterSection {
+export interface Test {
   Id: number;
   Name: string;
   Description: string;
+  Cases: Case[];
+  Enabled: boolean;
+  Edited: boolean;
+}
+
+export interface Case {
+  Id: number;
+  TestId: number;
+  Order: number;
+  Name: string;
+  Description: string;
+  CaseType: 'Positive' | 'Negative';
+  Method: string;
+  Request: object;
+  Response: {
+    JSchema: object;
+    Values: CheckValue[];
+  };
+  Enabled: boolean;
+}
+
+export interface CheckValue {
+  CaseId: number;
+  Name: string;
+  Path: string;
   Type: string;
-  Enabled: boolean;
-  Edited?: boolean;
-  MethodsSource?: MatTableDataSource<TesterMethod>;
-}
-
-export interface TesterSetting {
-  Id: number;
-  Name: string;
-  Description: string;
-  SectionId?: number;
-  Context: string;
-}
-
-export interface TesterMethod {
-  Id: number;
-  Name: string;
-  Description: string;
-  SectionId?: number;
-  Type: string;
-  Context: string;
-  CheckSource?: MatTableDataSource<TesterCheck>;
-  Edited?: boolean;
-}
-
-export interface TesterCheck {
-  Id: number;
-  Name: string;
-  Description: string;
-  SectionId: string;
-  MethodId: string;
-  SettingId: number;
-  Context: string;
-  Enabled: boolean;
-  ConfigureSource?: MatTableDataSource<TesterCheckConfigure>;
-}
-
-export interface TesterCheckConfigure {
-  Id: number;
-  Name: string;
-  Description: string;
-  CheckId: string;
-  Context: string;
-  Enabled: boolean;
+  ComparisonOperator: 'Unknown' | 'Equal' | 'NotEqual' | 'IsNullOrEmpty' | 'IsNotNullOrEmpty';
 }
 
 export interface AccountTransaction {
@@ -2110,126 +2093,25 @@ export class AdminAreaService {
 
   // region AutoTester
 
-  // Section >  Method > Check > CheckConfig
-
-  // еще есть общие
-  // Settings
-  // Methods
-
-  testerSectionsGetAll(IncludeDisabled: boolean): Promise<TesterSection[]> {
-    return new Promise<TesterSection[]>((resolve, reject) => {
-      this.ws.Command(Command.TesterSectionsGetAll, {IncludeDisabled}).then(result => {
-        resolve(result.Models);
+  getTestCases(TestId: number) : Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetTestCases, {TestId}).then(result => {
+        resolve(result);
       }).catch(error => {
         reject(error);
       });
     });
   }
 
-  testerSectionUpsert(section: TesterSection): Promise<TesterSection> {
-    return new Promise<TesterSection>((resolve, reject) => {
-      this.ws.Command(Command.TesterSectionsUpsert, section).then(result => {
-        resolve(result.Model);
+  upsertTest(Test: Test) : Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.UpsertTest, Test).then(result => {
+        resolve(result);
       }).catch(error => {
         reject(error);
       });
     });
   }
-
-  testerMethodsBySection(SectionId: number): Promise<TesterMethod[]> {
-    return new Promise<TesterMethod[]>((resolve, reject) => {
-      this.ws.Command(Command.TesterMethodsBySection, {SectionId}).then(result => {
-        resolve(result.Models);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  testerMethodUpsert(method: TesterMethod): Promise<TesterMethod> {
-    return new Promise<TesterMethod>((resolve, reject) => {
-      this.ws.Command(Command.TesterMethodsUpsert, method).then(result => {
-        resolve(result.Model);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  testerChecksBySection(SectionId: number, IncludeDisabled: boolean): Promise<TesterCheck[]> {
-    return new Promise<TesterCheck[]>((resolve, reject) => {
-      this.ws.Command(Command.TesterChecksBySection, {SectionId, IncludeDisabled}).then(result => {
-        resolve(result.Models);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  testerCheckUpsert(check: TesterCheck): Promise<TesterCheck> {
-    return new Promise<TesterCheck>((resolve, reject) => {
-      this.ws.Command(Command.TesterChecksUpsert, check).then(result => {
-        resolve(result.Model);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  testerCheckConfiguresByCheck(CheckId: number): Promise<TesterCheckConfigure[]> {
-    return new Promise<TesterCheckConfigure[]>((resolve, reject) => {
-      this.ws.Command(Command.TesterCheckConfiguresByCheck, {CheckId}).then(result => {
-        resolve(result.Models);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  testerCheckConfigureUpsert(configure: TesterCheckConfigure): Promise<TesterCheckConfigure> {
-    return new Promise<TesterCheckConfigure>((resolve, reject) => {
-      this.ws.Command(Command.TesterCheckConfiguresUpsert, configure).then(result => {
-        resolve(result.Model);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  testerSettingsGetAll(): Promise<TesterSetting[]> {
-    return new Promise<TesterSetting[]>((resolve, reject) => {
-      this.ws.Command(Command.TesterSettingsGetAll, {}).then(result => {
-        resolve(result.Models);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  testerMethodsCommon(): Promise<TesterMethod[]> {
-    return new Promise<TesterMethod[]>((resolve, reject) => {
-      this.ws.Command(Command.TesterMethodsCommon, {}).then(result => {
-        resolve(result.Models);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  // методы вывода:
-  //   TesterSectionsGetAll = 'Front.TesterSections.GetAll',
-  //   TesterSettingsGetAll = 'Front.TesterSettings.GetAll',
-  //   TesterMethodsCommon = 'Front.TesterMethods.Common',
-  //   TesterMethodsBySection = 'Front.TesterMethods.BySection',
-  //   TesterCheckConfiguresByCheck = 'Front.TesterCheckConfigures.ByCheck',
-  // методы редактирования:
-  //   TesterSectionsUpsert = 'Front.TesterSections.Upsert',
-  //   TesterSettingsUpsert = 'Front.TesterSettings.Upsert',
-  //   TesterMethodsUpsert = 'Front.TesterMethods.Upsert',
-  //   TesterChecksUpsert = 'Front.TesterChecks.Upsert',
-  //   TesterCheckConfiguresUpsert = 'Front.TesterCheckConfigures.Upsert',
-  // метод результата тестирования:
-  //   TesterResultsQuery = 'Front.TesterResults.Query',
 
   // endregion
 

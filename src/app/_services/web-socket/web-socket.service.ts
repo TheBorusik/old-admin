@@ -108,6 +108,7 @@ export enum Command {
   // endregion
 
   // region Observer
+  ObserverCommandsGet = 'Observer.GetCommands',
   ObserverAdaptersHealthGet = 'Observer.GetAdaptersHealth',
   ObserverAdapterHealthDelete = 'Observer.DeleteAdapterHealth',
   ObserverCommandErrorsGet = 'Observer.GetCommandErrors',
@@ -279,18 +280,10 @@ export enum Command {
   // endregion
 
   // region AutoTester
-  TesterSectionsGetAll = 'Front.TesterSections.GetAll',
-  TesterSettingsGetAll = 'Front.TesterSettings.GetAll',
-  TesterChecksBySection = 'Front.TesterChecks.BySection',
-  TesterMethodsCommon = 'Front.TesterMethods.Common',
-  TesterMethodsBySection = 'Front.TesterMethods.BySection',
-  TesterCheckConfiguresByCheck = 'Front.TesterCheckConfigures.ByCheck',
-  TesterSectionsUpsert = 'Front.TesterSections.Upsert',
-  TesterSettingsUpsert = 'Front.TesterSettings.Upsert',
-  TesterMethodsUpsert = 'Front.TesterMethods.Upsert',
-  TesterChecksUpsert = 'Front.TesterChecks.Upsert',
-  TesterCheckConfiguresUpsert = 'Front.TesterCheckConfigures.Upsert',
-  TesterResultsQuery = 'Front.TesterResults.Query',
+
+  UpsertTest = 'UpsertTest',
+
+  GetTestCases = 'GetTestCases',
 
   // endregion
 
