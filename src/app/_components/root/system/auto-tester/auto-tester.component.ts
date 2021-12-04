@@ -77,32 +77,32 @@ export class AutoTesterComponent implements AfterViewInit {
 
   getCommands() {
     this.observer.getCommands(true).then(result => {
-      result.forEach(item => {
-        console.group(item.Name);
-        console.log('CommandSchema', item.CommandSchema);
-        try {
-          const sample = jsf.generate(item.CommandSchema);
-          if (sample) {
-            console.log('Command', sample);
-          } else {
-            console.warn('Command', 'Empty');
-          }
-        } catch (error) {
-          console.error('Command', error);
-        }
-        console.log('ResultSchema', item.ResultSchema);
-        try {
-          const sample = jsf.generate(item.ResultSchema);
-          if (sample) {
-            console.log('Result', sample);
-          } else {
-            console.warn('Result', 'Empty');
-          }
-        } catch (error) {
-          console.error('Result', error);
-        }
-        console.groupEnd();
-      });
+      // result.forEach(item => {
+      //   console.group(item.Name);
+      //   console.log('CommandSchema', item.CommandSchema);
+      //   try {
+      //     const sample = jsf.generate(item.CommandSchema);
+      //     if (sample) {
+      //       console.log('Command', sample);
+      //     } else {
+      //       console.warn('Command', 'Empty');
+      //     }
+      //   } catch (error) {
+      //     console.error('Command', error);
+      //   }
+      //   console.log('ResultSchema', item.ResultSchema);
+      //   try {
+      //     const sample = jsf.generate(item.ResultSchema);
+      //     if (sample) {
+      //       console.log('Result', sample);
+      //     } else {
+      //       console.warn('Result', 'Empty');
+      //     }
+      //   } catch (error) {
+      //     console.error('Result', error);
+      //   }
+      //   console.groupEnd();
+      // });
       console.log(result);
     });
   }
