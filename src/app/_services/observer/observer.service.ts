@@ -85,11 +85,13 @@ export interface FieldInfo {
 }
 
 export interface CommandInfo {
-  CommandSchema: object;
+  CommandSchema: any;
+  Request?: any;
   Hash: string;
   IsFront: boolean;
   Name: string;
-  ResultSchema: object;
+  ResultSchema: any;
+  Response?: any;
   TimeStamp: string;
 }
 

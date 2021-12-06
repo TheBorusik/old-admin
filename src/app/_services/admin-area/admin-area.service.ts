@@ -591,12 +591,13 @@ export interface Provider {
 }
 
 export interface Test {
-  Id: number;
+  Id?: number;
   Name: string;
   Description: string;
-  Cases: Case[];
+  Cases?: Case[];
   Enabled: boolean;
-  Edited: boolean;
+  Edited?: boolean;
+  CasesSource?: MatTableDataSource<Case>;
 }
 
 export interface Case {
@@ -607,10 +608,11 @@ export interface Case {
   Description: string;
   CaseType: 'Positive' | 'Negative';
   Method: string;
-  Request: object;
+  Request: any;
+  RequestScheme?: any;
   Response: {
-    JSchema: object;
-    Values: CheckValue[];
+    JSchema: any;
+    Values: any | CheckValue[];
   };
   Enabled: boolean;
 }
@@ -2095,7 +2097,7 @@ export class AdminAreaService {
   getTests(IncludeDisabled: boolean): Promise<Test[]> {
     return new Promise<Test[]>((resolve, reject) => {
       this.ws.Command(Command.GetTests, {IncludeDisabled}).then(result => {
-        resolve(result);
+        resolve(result.Models);
       }).catch(error => {
         reject(error);
       });
@@ -2105,7 +2107,7 @@ export class AdminAreaService {
   getTestCases(TestId: number, IncludeDisabled: boolean): Promise<Case[]> {
     return new Promise<Case[]>((resolve, reject) => {
       this.ws.Command(Command.GetTestCases, {TestId, IncludeDisabled}).then(result => {
-        resolve(result);
+        resolve(result.Models);
       }).catch(error => {
         reject(error);
       });
@@ -2115,17 +2117,17 @@ export class AdminAreaService {
   upsertTest(Test: Test): Promise<Test> {
     return new Promise<Test>((resolve, reject) => {
       this.ws.Command(Command.UpsertTest, Test).then(result => {
-        resolve(result);
+        resolve(result.Model);
       }).catch(error => {
         reject(error);
       });
     });
   }
 
-  upsertTestCase(Case: Case): Promise<Test> {
-    return new Promise<Test>((resolve, reject) => {
+  upsertTestCase(Case: Case): Promise<Case> {
+    return new Promise<Case>((resolve, reject) => {
       this.ws.Command(Command.UpsertTestCase, Case).then(result => {
-        resolve(result);
+        resolve(result.Model);
       }).catch(error => {
         reject(error);
       });

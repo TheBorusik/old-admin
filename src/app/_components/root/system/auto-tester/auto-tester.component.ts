@@ -1,13 +1,14 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
-import {AdminAreaService, Test} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Case, Test} from '../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatSort} from '@angular/material/sort';
 import {MatPaginator} from '@angular/material/paginator';
-
-// import jsf from 'json-schema-faker';
-import {ObserverService} from '../../../../_services/observer/observer.service';
+import {CommandInfo, ObserverService} from '../../../../_services/observer/observer.service';
+import {MatTabGroup} from '@angular/material/tabs';
+import {Validators} from '@angular/forms';
+import {map, startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'app-auto-tester',
@@ -25,19 +26,40 @@ export class AutoTesterComponent implements AfterViewInit {
   IncludeDisabledTest: boolean = true;
 
   Tests: Test[] = [];
+  Commands: CommandInfo[] = [];
 
-  displayedColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
-
+  testsColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
+  casesColumns: string[] = ['Id', 'Method', 'Name', 'Description', 'CaseType', 'Action'];
   dataSource = new MatTableDataSource<Test>(this.Tests);
-
   expandedTest: Test | null;
+  expandedCase: Case | null;
+
+  commandsColumns: string[] = ['Name', 'Action'];
+  commandSource = new MatTableDataSource<CommandInfo>(this.Commands);
+  expandedCommand: CommandInfo | null;
 
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
   pageSize: number;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
+  @ViewChild('TabGroup', {static: false}) TabGroup: MatTabGroup;
+
+  CurrentTab: number;
+
   message: string;
+
+  monacoReadOnly = {
+    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+    language: 'json',
+    readOnly: true
+  };
+
+  monacoWrite = {
+    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+    language: 'json',
+    readOnly: false
+  };
 
   constructor(public app: AppService, private admin: AdminAreaService, private observer: ObserverService) {
     this.app.MenuActive = 'system';
@@ -46,7 +68,6 @@ export class AutoTesterComponent implements AfterViewInit {
       this.pageSize = result ? Number(result) : 5;
     });
     this.app.getStorage('IncludeDisabledTest').then(result => {
-      console.log(result);
       this.IncludeDisabledTest = result === 'true';
     });
   }
@@ -69,7 +90,6 @@ export class AutoTesterComponent implements AfterViewInit {
       if (this.app.Authorized) {
         this.getCommands();
         this.getTests();
-
         clearInterval(interval);
       }
     }, 100);
@@ -77,35 +97,81 @@ export class AutoTesterComponent implements AfterViewInit {
 
   getCommands() {
     this.observer.getCommands(true).then(result => {
-      // result.forEach(item => {
-      //   console.group(item.Name);
-      //   console.log('CommandSchema', item.CommandSchema);
-      //   try {
-      //     const sample = jsf.generate(item.CommandSchema);
-      //     if (sample) {
-      //       console.log('Command', sample);
-      //     } else {
-      //       console.warn('Command', 'Empty');
-      //     }
-      //   } catch (error) {
-      //     console.error('Command', error);
-      //   }
-      //   console.log('ResultSchema', item.ResultSchema);
-      //   try {
-      //     const sample = jsf.generate(item.ResultSchema);
-      //     if (sample) {
-      //       console.log('Result', sample);
-      //     } else {
-      //       console.warn('Result', 'Empty');
-      //     }
-      //   } catch (error) {
-      //     console.error('Result', error);
-      //   }
-      //   console.groupEnd();
-      // });
-      console.log(result);
+      this.Commands = result;
+      this.commandSource = new MatTableDataSource<CommandInfo>(this.Commands);
+      result.forEach(item => {
+        item.Request = JSON.stringify(this.walkObject(item.CommandSchema), null, 2);
+        item.CommandSchema = JSON.stringify(item.CommandSchema, null, 2);
+        item.Response = JSON.stringify(this.walkObject(item.ResultSchema), null, 2);
+        item.ResultSchema = JSON.stringify(item.ResultSchema, null, 2);
+      });
     });
   }
+
+  walkObject(scheme) {
+    const PROPS = scheme.properties;
+    let child = {};
+    const type = function(types) {
+      let type = '';
+      types.forEach(item => {
+        type = type.length > 0 ? type + ' | ' + item : item;
+      });
+      return type;
+    };
+    if (PROPS) {
+      for (let key in PROPS) {
+        //   console.log('key:' + key + ' type:' + PROPS[key].type + ' default:' + PROPS[key].default + ' format:' + PROPS[key].format);
+        if (Array.isArray(PROPS[key].type)) {
+          switch (PROPS[key].type[0]) {
+            case 'boolean':
+              child[key] = PROPS[key].default || PROPS[key].type[0];
+              break;
+            case 'integer':
+            case 'number':
+              child[key] = PROPS[key].default || PROPS[key].type[0];
+              break;
+            case 'array':
+              child[key] = [PROPS[key].items ? this.walkObject(PROPS[key].items) : {}];
+              break;
+            case 'object':
+              child[key] = PROPS[key].properties ? this.walkObject(PROPS[key]) : {};
+              break;
+            case 'string':
+              child[key] = PROPS[key].default || PROPS[key].format || PROPS[key].type[0];
+              break;
+            default :
+              child[key] = PROPS[key].default || PROPS[key].type[0]?.length > 0 ? type(PROPS[key].type[0]) : PROPS[key].type[0];
+              break;
+          }
+        } else {
+          switch (PROPS[key].type) {
+            case 'boolean':
+              child[key] = PROPS[key].default || PROPS[key].type;
+              break;
+            case 'integer':
+            case 'number':
+              child[key] = PROPS[key].default || PROPS[key].type;
+              break;
+            case 'array':
+              child[key] = [PROPS[key].items ? this.walkObject(PROPS[key].items) : {}];
+              break;
+            case 'object':
+              child[key] = PROPS[key].properties ? this.walkObject(PROPS[key]) : {};
+              break;
+            case 'string':
+              child[key] = PROPS[key].default || PROPS[key].format || PROPS[key].type;
+              break;
+            default :
+              child[key] = PROPS[key].default || PROPS[key].type?.length > 0 ? type(PROPS[key].type) : PROPS[key].type;
+              break;
+          }
+        }
+      }
+      return child;
+    } else {
+      return {};
+    }
+  };
 
   getTests() {
     this.message = 'Getting Test Configuration...';
@@ -121,7 +187,103 @@ export class AutoTesterComponent implements AfterViewInit {
   }
 
   addTest() {
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      'Create Test', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Create'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [null, Validators.required],
+      Description: [null, Validators.required],
+      Enabled: [true, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'Description',
+          control: 'Description'
+        },
+        {
+          type: 'select',
+          label: 'Enabled',
+          control: 'Enabled',
+          options: [true, false]
+        },
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewTest = {
+          Name: dialog.componentInstance.FormGroup.get('Name').value,
+          Description: dialog.componentInstance.FormGroup.get('Description').value,
+          Enabled: dialog.componentInstance.FormGroup.get('Enabled').value
+        } as Test;
+        this.admin.upsertTest(NewTest)
+          .then(result => {
+            this.Tests.push(result);
+            this.dataSource = new MatTableDataSource<Test>(this.Tests);
+          })
+          .catch(() => {
+          });
+      }
+    });
+  }
 
+  editTest(test: Test) {
+    const dialog = this.app.dialogue('Templates', 'border_color',
+      'Edit Test', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Save'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [test.Name, Validators.required],
+      Description: [test.Description, Validators.required],
+      Enabled: [test.Enabled, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'Description',
+          control: 'Description'
+        },
+        {
+          type: 'select',
+          label: 'Enabled',
+          control: 'Enabled',
+          options: [true, false]
+        },
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewTest = {
+          ...test,
+          Name: dialog.componentInstance.FormGroup.get('Name').value,
+          Description: dialog.componentInstance.FormGroup.get('Description').value,
+          Enabled: dialog.componentInstance.FormGroup.get('Enabled').value
+        } as Test;
+        this.admin.upsertTest(NewTest)
+          .then(result => {
+            Object.assign(test, result);
+          })
+          .catch(() => {
+          });
+      }
+    });
   }
 
   expandTest(test: Test | null) {
@@ -129,9 +291,18 @@ export class AutoTesterComponent implements AfterViewInit {
       this.admin.getTestCases(test.Id, this.IncludeDisabledTest)
         .then(result => {
           result.forEach(item => {
-
+            item.Request = JSON.stringify(item.Request, null, 2);
+            item.RequestScheme = JSON.stringify({}, null, 2);
+            item.Response.JSchema = JSON.stringify(item.Response.JSchema, null, 2);
+            item.Response.Values = JSON.stringify(item.Response.Values, null, 2);
+            this.Commands.forEach(command => {
+              if (command.Name === item.Method) {
+                item.RequestScheme = command.CommandSchema;
+              }
+            });
           });
           test.Cases = result;
+          test.CasesSource = new MatTableDataSource<Case>(test.Cases);
           this.expandedTest = test;
         })
         .catch(() => {
@@ -142,25 +313,156 @@ export class AutoTesterComponent implements AfterViewInit {
     }
   }
 
-  upsertTest(test: Test) {
-    const UpsertSection = {...test};
-    this.admin.upsertTest(UpsertSection)
-      .then(result => {
-        Object.assign(test, result);
-      })
-      .catch(() => {
+  addCase(test: Test) {
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      'Create Case', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Create'
       });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [null, Validators.required],
+      Description: [null, Validators.required],
+      Method: [null, Validators.required],
+      Order: [null, Validators.required],
+      CaseType: [null, Validators.required],
+      Enabled: [true, Validators.required]
+    });
+    const filteredCommand = dialog.componentInstance.FormGroup.get('Method').valueChanges
+      .pipe(
+        startWith(''),
+        map(value => typeof value === 'string' ? value : value['Name']),
+        map(Name => Name ? this._commandName(Name) : this.Commands.slice())
+      );
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'Description',
+          control: 'Description'
+        },
+        {
+          type: 'select',
+          label: 'Enabled',
+          control: 'Enabled',
+          options: [true, false]
+        },
+      ],
+      [
+        {
+          type: 'autocomplete',
+          label: 'Method',
+          control: 'Method',
+          options: filteredCommand,
+          prop: 'Name'
+        },
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Type',
+          control: 'CaseType',
+          options: ['Positive', 'Negative']
+        },
+        {
+          type: 'long',
+          label: 'Order',
+          control: 'Order'
+        },
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewCase = {
+          TestId: test.Id,
+          Name: dialog.componentInstance.FormGroup.get('Name').value,
+          Description: dialog.componentInstance.FormGroup.get('Description').value,
+          Enabled: dialog.componentInstance.FormGroup.get('Enabled').value,
+          Method: dialog.componentInstance.FormGroup.get('Method').value,
+          CaseType: dialog.componentInstance.FormGroup.get('CaseType').value,
+          Order: dialog.componentInstance.FormGroup.get('Order').value,
+        } as Case;
+        this.Commands.forEach(item => {
+          if (item.Name === NewCase.Method) {
+            NewCase.Request = JSON.parse(item.Request);
+            NewCase.Response = {
+              JSchema: JSON.parse(item.ResultSchema),
+              Values: []
+            };
+            for (let key in NewCase.Response.JSchema.properties) {
+              const value = {
+                Name: key,
+                Type: NewCase.Response.JSchema.properties[key].type,
+                Path: '',
+                ComparisonOperator: 'Unknown',
+              };
+              NewCase.Response.Values.push(value);
+            }
+          }
+        });
+        this.admin.upsertTestCase(NewCase)
+          .then(result => {
+            test.Cases.push(result);
+            test.CasesSource = new MatTableDataSource<Case>(test.Cases);
+          })
+          .catch(() => {
+          });
+      }
+    });
+  }
+
+  expandCase(testCase: Case | null) {
+    this.expandedCase = testCase;
+  }
+
+  expandCommand(command: CommandInfo | null) {
+    this.expandedCommand = command;
   }
 
   changeActivityTest(test: Test) {
     const enabled = !test.Enabled;
-    const UpsertSection = {...test, Enabled: enabled};
-    this.admin.upsertTest(UpsertSection)
+    const UpsertTest = {...test, Enabled: enabled};
+    this.admin.upsertTest(UpsertTest)
       .then(result => {
         Object.assign(test, result);
       })
       .catch(() => {
         test.Enabled = !enabled;
+      });
+  }
+
+  changeActivityCase(testCase: Case) {
+    const enabled = !testCase.Enabled;
+    const UpsertCase = {
+      ...testCase,
+      Request: JSON.parse(testCase.Request),
+      Response: {
+        JSchema: JSON.parse(testCase.Response.JSchema),
+        Values: JSON.parse(testCase.Response.Values)
+      },
+      Enabled: enabled
+    };
+    delete UpsertCase.RequestScheme;
+    this.admin.upsertTestCase(UpsertCase)
+      .then(result => {
+        result.Request = JSON.stringify(result.Request, null, 2);
+        result.RequestScheme = JSON.stringify({}, null, 2);
+        result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
+        result.Response.Values = JSON.stringify(result.Response.Values, null, 2);
+        this.Commands.forEach(command => {
+          if (command.Name === result.Method) {
+            result.RequestScheme = command.CommandSchema;
+          }
+        });
+        Object.assign(testCase, result);
+      })
+      .catch(() => {
+        testCase.Enabled = !enabled;
       });
   }
 
@@ -170,6 +472,11 @@ export class AutoTesterComponent implements AfterViewInit {
     if (this.dataSource.paginator) {
       this.dataSource.paginator.firstPage();
     }
+  }
+
+  private _commandName(name): CommandInfo[] {
+    const filterValue = name.toLowerCase();
+    return this.Commands.filter(command => command.Name.toLowerCase().includes(filterValue));
   }
 
 }

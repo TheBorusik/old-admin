@@ -3589,6 +3589,25 @@
     </mat-form-field>
   </ng-template>
 
+  <ng-template #autocompleteInput let-control='control' let-label='label' let-options='options' let-prop='prop' let-propName='propName'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <input formControlName="{{control}}" matInput [matAutocomplete]="autocomplete">
+      <mat-autocomplete #autocomplete="matAutocomplete">
+        <mat-option *ngFor="let option of options | async" [value]="prop ? option[prop] : option">
+          {{prop ? option[prop] : option}}
+          {{propName ? ' - ' + option[propName] : null}}
+        </mat-option>
+      </mat-autocomplete>
+      <mat-error *ngIf="FormGroup.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get(control).hasError('invalid')">
+        {{FormGroup.get(control).errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </ng-template>
+
   <ng-template #number let-control='control' let-label='label' let-pattern='pattern'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
@@ -3639,7 +3658,7 @@
       <mat-date-range-input
         [comparisonEnd]="FormGroup.get(control).value.end"
         [comparisonStart]="FormGroup.get(control).value.start"
-        [formGroup]="FormGroup.get(control)"
+        [formGroup]="FormGroup.get(control) //noinspection ValidateTypes"
         [rangePicker]="PeriodDatePicker">
         <input formControlName="start" matStartDate placeholder="Start date">
         <input formControlName="end" matEndDate placeholder="End date">
@@ -3675,7 +3694,8 @@
                   field.type === 'period'? period: (
                   field.type === 'number'? number :(
                   field.type === 'long'? number :(
-                  field.type === 'monaco'? monaco : null)))))))">
+                  field.type === 'autocomplete'? autocompleteInput :(
+                  field.type === 'monaco'? monaco : null))))))))">
     </ng-container>
   </div>
 

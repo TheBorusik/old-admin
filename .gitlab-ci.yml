@@ -21,7 +21,7 @@ build-app:
   tags:
     - docker
   script:
-    - npm i
+    - npm ci --cache .npm --prefer-offline
     - npm version 3.1.$BUILD --no-git-tag-version
     - npm run build -- --base-href={BASE_URL}
     - mv ./dist/assets/config.json ./dist/config.json
