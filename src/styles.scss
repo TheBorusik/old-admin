@@ -1,7 +1,7 @@
-@use '@angular/material' as mat;
+@use '~@angular/material' as mat;
 @import '_animate';
 
-@import '@angular/material/theming';
+@import '~@angular/material/theming';
 
 $mat-theme-ignore-duplication-warnings: true;
 //mat.$theme-ignore-duplication-warnings: true;
