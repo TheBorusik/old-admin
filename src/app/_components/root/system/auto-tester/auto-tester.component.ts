@@ -29,7 +29,7 @@ export class AutoTesterComponent implements AfterViewInit {
   Commands: CommandInfo[] = [];
 
   testsColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
-  casesColumns: string[] = ['Id', 'Method', 'Name', 'Description', 'CaseType', 'Order', 'Action'];
+  casesColumns: string[] = ['Id', 'Method', 'Name', 'Description', 'CaseType', 'OrderId', 'Action'];
   dataSource = new MatTableDataSource<Test>(this.Tests);
   expandedTest: Test | null;
   expandedCase: Case | null;
@@ -399,7 +399,7 @@ export class AutoTesterComponent implements AfterViewInit {
           Enabled: dialog.componentInstance.FormGroup.get('Enabled').value,
           Method: dialog.componentInstance.FormGroup.get('Method').value,
           CaseType: dialog.componentInstance.FormGroup.get('CaseType').value,
-          Order: dialog.componentInstance.FormGroup.get('Order').value,
+          OrderId: dialog.componentInstance.FormGroup.get('Order').value,
         } as Case;
         this.Commands.forEach(item => {
           if (item.Name === NewCase.Method) {
@@ -441,7 +441,7 @@ export class AutoTesterComponent implements AfterViewInit {
       Name: [testCase.Name, Validators.required],
       Description: [testCase.Description, Validators.required],
       Method: [testCase.Method, Validators.required],
-      Order: [testCase.Order, Validators.required],
+      Order: [testCase.OrderId, Validators.required],
       CaseType: [testCase.CaseType, Validators.required],
       Enabled: [testCase.Enabled, Validators.required]
     });
@@ -502,7 +502,7 @@ export class AutoTesterComponent implements AfterViewInit {
           Enabled: dialog.componentInstance.FormGroup.get('Enabled').value,
           Method: dialog.componentInstance.FormGroup.get('Method').value,
           CaseType: dialog.componentInstance.FormGroup.get('CaseType').value,
-          Order: dialog.componentInstance.FormGroup.get('Order').value,
+          OrderId: dialog.componentInstance.FormGroup.get('Order').value,
         } as Case;
         if (testCase.Method !== dialog.componentInstance.FormGroup.get('Method').value) {
           const confirm = this.app.dialogue('Templates', 'info',

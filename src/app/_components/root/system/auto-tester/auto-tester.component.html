@@ -228,14 +228,14 @@
                     style="height: 40px; width: 100%">{{testCase['CaseType'] ? testCase['CaseType'] : '------'}}</span>
                     </td>
                   </ng-container>
-                  <!-- Order Column -->
-                  <ng-container matColumnDef="Order">
+                  <!-- OrderId Column -->
+                  <ng-container matColumnDef="OrderId">
                     <th *matHeaderCellDef mat-header-cell>Order</th>
-                    <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Order']}}"
+                    <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['OrderId']}}"
                         matTooltipClass="full-content-tooltip primary-tooltip"
                         matTooltipPosition="left">
                       <span
-                        style="height: 40px; width: 100%">{{testCase['Order'] ? testCase['Order'] : '------'}}</span>
+                        style="height: 40px; width: 100%">{{testCase['OrderId']}}</span>
                     </td>
                   </ng-container>
                   <!-- Action -->

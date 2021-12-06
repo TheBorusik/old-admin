@@ -603,7 +603,7 @@ export interface Test {
 export interface Case {
   Id: number;
   TestId: number;
-  Order: number;
+  OrderId: number;
   Name: string;
   Description: string;
   CaseType: 'Positive' | 'Negative';
