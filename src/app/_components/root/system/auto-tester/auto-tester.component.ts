@@ -29,16 +29,17 @@ export class AutoTesterComponent implements AfterViewInit {
   Commands: CommandInfo[] = [];
 
   testsColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
-  casesColumns: string[] = ['Id', 'Method', 'Name', 'Description', 'CaseType', 'Action'];
+  casesColumns: string[] = ['Id', 'Method', 'Name', 'Description', 'CaseType', 'Order', 'Action'];
   dataSource = new MatTableDataSource<Test>(this.Tests);
   expandedTest: Test | null;
   expandedCase: Case | null;
 
   commandsColumns: string[] = ['Name', 'Action'];
-  commandSource = new MatTableDataSource<CommandInfo>(this.Commands);
+  methodSource = new MatTableDataSource<CommandInfo>(this.Commands);
   expandedCommand: CommandInfo | null;
 
   paginator: MatPaginator;
+  methodPaginator: MatPaginator;
   paginatorPageIndex: number = 0;
   pageSize: number;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
@@ -83,6 +84,17 @@ export class AutoTesterComponent implements AfterViewInit {
       this.dataSource.paginator = this.paginator;
     }
   }
+  @ViewChild('methodPaginator', {static: false}) set MethodPaginator(paginator: MatPaginator) {
+    this.methodPaginator = paginator;
+    if (this.methodPaginator) {
+      this.pageSize = this.methodPaginator.pageSize;
+      this.app.setStorage('TesterPageSize', this.methodPaginator.pageSize);
+      if (this.methodPaginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.methodPaginator.pageIndex;
+      }
+      this.methodSource.paginator = this.methodPaginator;
+    }
+  }
 
   ngAfterViewInit() {
     this.app.navigate('home/system/tester');
@@ -98,7 +110,7 @@ export class AutoTesterComponent implements AfterViewInit {
   getCommands() {
     this.observer.getCommands(true).then(result => {
       this.Commands = result;
-      this.commandSource = new MatTableDataSource<CommandInfo>(this.Commands);
+      this.methodSource = new MatTableDataSource<CommandInfo>(this.Commands);
       result.forEach(item => {
         item.Request = JSON.stringify(this.walkObject(item.CommandSchema), null, 2);
         item.CommandSchema = JSON.stringify(item.CommandSchema, null, 2);
@@ -276,6 +288,8 @@ export class AutoTesterComponent implements AfterViewInit {
           Description: dialog.componentInstance.FormGroup.get('Description').value,
           Enabled: dialog.componentInstance.FormGroup.get('Enabled').value
         } as Test;
+        delete NewTest.CasesSource;
+        delete NewTest.Edited;
         this.admin.upsertTest(NewTest)
           .then(result => {
             Object.assign(test, result);
@@ -416,6 +430,152 @@ export class AutoTesterComponent implements AfterViewInit {
     });
   }
 
+  editCase(testCase: Case) {
+    const dialog = this.app.dialogue('Templates', 'border_color',
+      'Edit Case', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Save'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [testCase.Name, Validators.required],
+      Description: [testCase.Description, Validators.required],
+      Method: [testCase.Method, Validators.required],
+      Order: [testCase.Order, Validators.required],
+      CaseType: [testCase.CaseType, Validators.required],
+      Enabled: [testCase.Enabled, Validators.required]
+    });
+    const filteredCommand = dialog.componentInstance.FormGroup.get('Method').valueChanges
+      .pipe(
+        startWith(''),
+        map(value => typeof value === 'string' ? value : value['Name']),
+        map(Name => Name ? this._commandName(Name) : this.Commands.slice())
+      );
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'Description',
+          control: 'Description'
+        },
+        {
+          type: 'select',
+          label: 'Enabled',
+          control: 'Enabled',
+          options: [true, false]
+        },
+      ],
+      [
+        {
+          type: 'autocomplete',
+          label: 'Method',
+          control: 'Method',
+          options: filteredCommand,
+          prop: 'Name'
+        },
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Type',
+          control: 'CaseType',
+          options: ['Positive', 'Negative']
+        },
+        {
+          type: 'long',
+          label: 'Order',
+          control: 'Order'
+        },
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const NewCase = {
+          ...testCase,
+          Name: dialog.componentInstance.FormGroup.get('Name').value,
+          Description: dialog.componentInstance.FormGroup.get('Description').value,
+          Enabled: dialog.componentInstance.FormGroup.get('Enabled').value,
+          Method: dialog.componentInstance.FormGroup.get('Method').value,
+          CaseType: dialog.componentInstance.FormGroup.get('CaseType').value,
+          Order: dialog.componentInstance.FormGroup.get('Order').value,
+        } as Case;
+        if (testCase.Method !== dialog.componentInstance.FormGroup.get('Method').value) {
+          const confirm = this.app.dialogue('Templates', 'info',
+            `Do you want to update the method and related schemas?`,
+            null,
+            null, {
+              width: '40%',
+              Theme: 'warn',
+              Submit: 'Confirm'
+            });
+          confirm.afterClosed().subscribe(() => {
+            if (confirm.componentInstance.Submit) {
+              this.Commands.forEach(item => {
+                if (item.Name === NewCase.Method) {
+                  NewCase.Request = JSON.parse(item.Request);
+                  NewCase.Response = {
+                    JSchema: JSON.parse(item.ResultSchema),
+                    Values: []
+                  };
+                  for (let key in NewCase.Response.JSchema.properties) {
+                    const value = {
+                      Name: key,
+                      Type: NewCase.Response.JSchema.properties[key].type,
+                      Path: '',
+                      ComparisonOperator: 'Unknown',
+                    };
+                    NewCase.Response.Values.push(value);
+                  }
+                }
+              });
+              this.admin.upsertTestCase(NewCase)
+                .then(result => {
+                  result.Request = JSON.stringify(result.Request, null, 2);
+                  result.RequestScheme = JSON.stringify({}, null, 2);
+                  result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
+                  result.Response.Values = JSON.stringify(result.Response.Values, null, 2);
+                  this.Commands.forEach(command => {
+                    if (command.Name === result.Method) {
+                      result.RequestScheme = command.CommandSchema;
+                    }
+                  });
+                  Object.assign(testCase, result);
+                })
+                .catch(() => {
+                });
+            }
+          });
+        } else {
+          NewCase.Request = JSON.parse(NewCase.Request);
+          NewCase.Response = {
+            JSchema: JSON.parse(NewCase.Response.JSchema),
+            Values: JSON.parse(NewCase.Response.Values)
+          };
+          this.admin.upsertTestCase(NewCase)
+            .then(result => {
+              result.Request = JSON.stringify(result.Request, null, 2);
+              result.RequestScheme = JSON.stringify({}, null, 2);
+              result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
+              result.Response.Values = JSON.stringify(result.Response.Values, null, 2);
+              this.Commands.forEach(command => {
+                if (command.Name === result.Method) {
+                  result.RequestScheme = command.CommandSchema;
+                }
+              });
+              Object.assign(testCase, result);
+            })
+            .catch(() => {
+            });
+        }
+      }
+    });
+  }
+
   expandCase(testCase: Case | null) {
     this.expandedCase = testCase;
   }
@@ -427,6 +587,8 @@ export class AutoTesterComponent implements AfterViewInit {
   changeActivityTest(test: Test) {
     const enabled = !test.Enabled;
     const UpsertTest = {...test, Enabled: enabled};
+    delete UpsertTest.CasesSource;
+    delete UpsertTest.Edited;
     this.admin.upsertTest(UpsertTest)
       .then(result => {
         Object.assign(test, result);
@@ -466,11 +628,40 @@ export class AutoTesterComponent implements AfterViewInit {
       });
   }
 
-  applyFilter(event: Event) {
+  upsertTestCase(testCase: Case, key: string) {
+    testCase[key] = !testCase[key]
+    if (!testCase[key]) {
+      const NewCase = {
+        ...testCase
+      } as Case;
+      NewCase.Request = JSON.parse(NewCase.Request);
+      NewCase.Response = {
+        JSchema: JSON.parse(NewCase.Response.JSchema),
+        Values: JSON.parse(NewCase.Response.Values)
+      };
+      this.admin.upsertTestCase(NewCase)
+        .then(result => {
+          result.Request = JSON.stringify(result.Request, null, 2);
+          result.RequestScheme = JSON.stringify({}, null, 2);
+          result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
+          result.Response.Values = JSON.stringify(result.Response.Values, null, 2);
+          this.Commands.forEach(command => {
+            if (command.Name === result.Method) {
+              result.RequestScheme = command.CommandSchema;
+            }
+          });
+          Object.assign(testCase, result);
+        })
+        .catch(() => {
+        });
+    }
+  }
+
+  applyFilter(event: Event, source) {
     const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
+    source.filter = filterValue.trim().toLowerCase();
+    if (source.paginator) {
+      source.paginator.firstPage();
     }
   }
 

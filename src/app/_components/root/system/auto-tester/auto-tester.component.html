@@ -1,18 +1,12 @@
 <div class="route-component">
   <h1 class="component-title">System - Auto Tester</h1>
-
   <mat-tab-group #TabGroup (selectedTabChange)="CurrentTab = $event.index" animationDuration="500ms" color="primary">
     <mat-tab label="Tests">
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
           <mat-label>Search Test</mat-label>
-          <label for="search"></label>
           <mat-icon matPrefix>search</mat-icon>
-          <input (keyup)="applyFilter($event)"
-                 autocapitalize="off"
-                 autocomplete="search"
-                 id="search"
-                 matInput>
+          <input (keyup)="applyFilter($event, dataSource)" matInput>
         </mat-form-field>
       </div>
       <div class="expand-action-buttons">
@@ -149,7 +143,8 @@
             <td *matCellDef="let test" [attr.colspan]="testsColumns.length" mat-cell>
               <div [@detailExpand]="test === expandedTest? 'expanded' : 'collapsed'"
                    class="element-detail">
-                <table *ngIf="expandedTest && expandedTest['CasesSource']" [dataSource]="expandedTest['CasesSource']"
+                <table *ngIf="test === expandedTest && expandedTest['CasesSource']"
+                       [dataSource]="expandedTest['CasesSource']"
                        mat-table matSort multiTemplateDataRows>
                   <!-- Id Column -->
                   <ng-container matColumnDef="Id">
@@ -233,12 +228,22 @@
                     style="height: 40px; width: 100%">{{testCase['CaseType'] ? testCase['CaseType'] : '------'}}</span>
                     </td>
                   </ng-container>
+                  <!-- Order Column -->
+                  <ng-container matColumnDef="Order">
+                    <th *matHeaderCellDef mat-header-cell>Order</th>
+                    <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Order']}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        matTooltipPosition="left">
+                      <span
+                        style="height: 40px; width: 100%">{{testCase['Order'] ? testCase['Order'] : '------'}}</span>
+                    </td>
+                  </ng-container>
                   <!-- Action -->
                   <ng-container matColumnDef="Action">
                     <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
                     <td *matCellDef="let testCase" mat-cell>
                       <button
-                        (click)="$event.stopPropagation(); editTest(test)"
+                        (click)="$event.stopPropagation(); editCase(testCase)"
                         color="primary"
                         mat-icon-button
                         matTooltip="Edit"
@@ -273,29 +278,41 @@
                           <mat-tab label="Request">
                             <div style="display: flex; width: 100%;">
                               <div class="code-container" style="flex: 1">
-                                <span class="code-title">
+                                <div class="code-title">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  Method Request Scheme
+                                  Request Scheme
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                </span>
+                                </div>
                                 <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="expandedCase.RequestScheme"
-                                                     [options]="monacoReadOnly"
+                                  <ngx-monaco-editor [(ngModel)]="testCase.RequestScheme"
+                                                     [options]="expandedCase['EditRequestScheme']? monacoWrite : monacoReadOnly"
                                                      style="height: 100%; width: 100%">
                                   </ngx-monaco-editor>
                                 </div>
+                                <div class="script-action">
+                                  <button disabled
+                                          mat-button style="margin-left: 0; width: 100%;">
+                                    Read Only
+                                  </button>
+                                </div>
                               </div>
                               <div class="code-container" style="flex: 1">
-                                <span class="code-title">
+                                <div class="code-title">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                                   Request
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                </span>
+                                </div>
                                 <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="expandedCase.Request"
-                                                     [options]="monacoReadOnly"
+                                  <ngx-monaco-editor [(ngModel)]="testCase.Request"
+                                                     [options]="expandedCase['EditRequest']? monacoWrite : monacoReadOnly"
                                                      style="height: 100%; width: 100%">
                                   </ngx-monaco-editor>
+                                </div>
+                                <div class="script-action">
+                                  <button (click)="upsertTestCase(testCase, 'EditRequest')"
+                                          mat-button style="margin-left: 0; width: 100%;">
+                                    {{expandedCase['EditRequest'] ? 'Save' : 'Edit'}}
+                                  </button>
                                 </div>
                               </div>
                             </div>
@@ -303,59 +320,46 @@
                           <mat-tab label="Response">
                             <div style="display: flex; width: 100%;">
                               <div class="code-container" style="flex: 1">
-                        <span class="code-title">
-                          <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                          Method Response Scheme
-                          <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                        </span>
+                                <div class="code-title">
+                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                  Response Scheme
+                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                                </div>
                                 <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="expandedCase.Response.JSchema"
-                                                     [options]="monacoReadOnly"
+                                  <ngx-monaco-editor [(ngModel)]="testCase.Response.JSchema"
+                                                     [options]="expandedCase['EditResponseScheme']? monacoWrite : monacoReadOnly"
                                                      style="height: 100%; width: 100%">
                                   </ngx-monaco-editor>
                                 </div>
+                                <div class="script-action">
+                                  <button (click)="upsertTestCase(testCase, 'EditResponseScheme')"
+                                          mat-button style="margin-left: 0; width: 100%;">
+                                    {{expandedCase['EditResponseScheme'] ? 'Save' : 'Edit'}}
+                                  </button>
+                                </div>
                               </div>
                               <div class="code-container" style="flex: 1">
-                                <span class="code-title">
+                                <div class="code-title">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                                   Check Value
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                </span>
+                                </div>
                                 <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="expandedCase.Response.Values"
-                                                     [options]="monacoReadOnly"
+                                  <ngx-monaco-editor [(ngModel)]="testCase.Response.Values"
+                                                     [options]="expandedCase['EditCheckValue']? monacoWrite : monacoReadOnly"
                                                      style="height: 100%; width: 100%">
                                   </ngx-monaco-editor>
+                                </div>
+                                <div class="script-action">
+                                  <button (click)="upsertTestCase(testCase, 'EditCheckValue')"
+                                          mat-button style="margin-left: 0; width: 100%;">
+                                    {{expandedCase['EditCheckValue'] ? 'Save' : 'Edit'}}
+                                  </button>
                                 </div>
                               </div>
                             </div>
                           </mat-tab>
                         </mat-tab-group>
-                        <!--
-                        export interface Case {
-                          Id: number;
-                          TestId: number;
-                          Order: number;
-                          Name: string;
-                          Description: string;
-                          CaseType: 'Positive' | 'Negative';
-                          Method: string;
-                          Request: object;
-                          Response: {
-                            JSchema: object;
-                            Values: CheckValue[];
-                          };
-                          Enabled: boolean;
-                        }
-
-                        export interface CheckValue {
-                          CaseId: number;
-                          Name: string;
-                          Path: string;
-                          Type: string;
-                          ComparisonOperator: 'Unknown' | 'Equal' | 'NotEqual' | 'IsNullOrEmpty' | 'IsNotNullOrEmpty';
-                        }
-                        -->
                       </div>
                     </td>
                   </ng-container>
@@ -386,18 +390,12 @@
         </table>
       </div>
     </mat-tab>
-
     <mat-tab label="Methods">
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
           <mat-label>Search Method</mat-label>
-          <label for="search"></label>
           <mat-icon matPrefix>search</mat-icon>
-          <input (keyup)="applyFilter($event)"
-                 autocapitalize="off"
-                 autocomplete="search"
-                 id="searchMethod"
-                 matInput>
+          <input (keyup)="applyFilter($event, methodSource)" matInput>
         </mat-form-field>
       </div>
       <div class="expand-action-buttons">
@@ -411,7 +409,7 @@
         <span class="delimiter"></span>
       </div>
       <div class="table-wrapper">
-        <table [dataSource]="commandSource"
+        <table [dataSource]="methodSource"
                mat-table matSort multiTemplateDataRows>
           <!-- Name Column -->
           <ng-container matColumnDef="Name">
@@ -521,8 +519,11 @@
       </div>
     </mat-tab>
   </mat-tab-group>
-
-  <mat-paginator #paginator
+  <mat-paginator #paginator *ngIf="TabGroup.selectedIndex === 0"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+  <mat-paginator #methodPaginator *ngIf="TabGroup.selectedIndex === 1"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
