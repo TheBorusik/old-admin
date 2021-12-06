@@ -23,8 +23,8 @@
           <mat-icon>get_app</mat-icon>
         </button>
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
-        <mat-checkbox *ngIf="message === null"
-                      (change)="app.setStorage('IncludeDisabledTest', $event.checked); getTests()"
+        <mat-checkbox (change)="app.setStorage('IncludeDisabledTest', $event.checked); getTests()"
+                      *ngIf="message === null"
                       [(ngModel)]="IncludeDisabledTest">
           Include Disabled
         </mat-checkbox>
@@ -41,7 +41,7 @@
                mat-table multiTemplateDataRows>
           <!-- Id Column -->
           <ng-container matColumnDef="Id">
-            <th *matHeaderCellDef mat-header-cell >Test ID</th>
+            <th *matHeaderCellDef mat-header-cell>Test ID</th>
             <td *matCellDef="let test" mat-cell matTooltip="{{test['Id']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
@@ -56,7 +56,7 @@
           </ng-container>
           <!-- Name Column -->
           <ng-container matColumnDef="Name">
-            <th *matHeaderCellDef mat-header-cell >Name</th>
+            <th *matHeaderCellDef mat-header-cell>Name</th>
             <td *matCellDef="let test" mat-cell matTooltip="{{test['Name']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
@@ -75,7 +75,7 @@
           </ng-container>
           <!-- Description Column -->
           <ng-container matColumnDef="Description">
-            <th *matHeaderCellDef mat-header-cell >Description</th>
+            <th *matHeaderCellDef mat-header-cell>Description</th>
             <td *matCellDef="let test" mat-cell matTooltip="{{test['Description']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
@@ -94,7 +94,7 @@
           </ng-container>
           <!-- Type Column -->
           <ng-container matColumnDef="Type">
-            <th *matHeaderCellDef mat-header-cell >Type</th>
+            <th *matHeaderCellDef mat-header-cell>Type</th>
             <td *matCellDef="let test" mat-cell matTooltip="{{test['Type']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
@@ -153,7 +153,7 @@
                        mat-table matSort multiTemplateDataRows>
                   <!-- Id Column -->
                   <ng-container matColumnDef="Id">
-                    <th *matHeaderCellDef mat-header-cell >Case ID</th>
+                    <th *matHeaderCellDef mat-header-cell>Case ID</th>
                     <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Id']}}"
                         matTooltipClass="full-content-tooltip primary-tooltip"
                         matTooltipPosition="left">
@@ -168,7 +168,7 @@
                   </ng-container>
                   <!-- Method Column -->
                   <ng-container matColumnDef="Method">
-                    <th *matHeaderCellDef mat-header-cell >Method</th>
+                    <th *matHeaderCellDef mat-header-cell>Method</th>
                     <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Method']}}"
                         matTooltipClass="full-content-tooltip primary-tooltip"
                         matTooltipPosition="left">
@@ -187,7 +187,7 @@
                   </ng-container>
                   <!-- Name Column -->
                   <ng-container matColumnDef="Name">
-                    <th *matHeaderCellDef mat-header-cell >Name</th>
+                    <th *matHeaderCellDef mat-header-cell>Name</th>
                     <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Name']}}"
                         matTooltipClass="full-content-tooltip primary-tooltip"
                         matTooltipPosition="left">
@@ -206,7 +206,7 @@
                   </ng-container>
                   <!-- Description Column -->
                   <ng-container matColumnDef="Description">
-                    <th *matHeaderCellDef mat-header-cell >Description</th>
+                    <th *matHeaderCellDef mat-header-cell>Description</th>
                     <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Description']}}"
                         matTooltipClass="full-content-tooltip primary-tooltip"
                         matTooltipPosition="left">
@@ -225,7 +225,7 @@
                   </ng-container>
                   <!-- CaseType Column -->
                   <ng-container matColumnDef="CaseType">
-                    <th *matHeaderCellDef mat-header-cell >CaseType</th>
+                    <th *matHeaderCellDef mat-header-cell>CaseType</th>
                     <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['CaseType']}}"
                         matTooltipClass="full-content-tooltip primary-tooltip"
                         matTooltipPosition="left">
@@ -269,7 +269,7 @@
                     <td *matCellDef="let testCase" [attr.colspan]="casesColumns.length" mat-cell>
                       <div [@detailExpand]="testCase === expandedCase? 'expanded' : 'collapsed'"
                            class="element-detail">
-                        <mat-tab-group style="width: 100%;" *ngIf="testCase === expandedCase">
+                        <mat-tab-group *ngIf="testCase === expandedCase" style="width: 100%;">
                           <mat-tab label="Request">
                             <div style="display: flex; width: 100%;">
                               <div class="code-container" style="flex: 1">
@@ -415,7 +415,7 @@
                mat-table matSort multiTemplateDataRows>
           <!-- Name Column -->
           <ng-container matColumnDef="Name">
-            <th *matHeaderCellDef mat-header-cell >Name</th>
+            <th *matHeaderCellDef mat-header-cell>Name</th>
             <td *matCellDef="let command" mat-cell>
               <div style="display: flex; margin-left: 10px; user-select: text">
                 <mat-icon [style]="command === expandedCommand? 'transform: rotate(270deg)' : ''"
@@ -442,7 +442,7 @@
             <td *matCellDef="let command" [attr.colspan]="commandsColumns.length" mat-cell>
               <div [@detailExpand]="command === expandedCommand? 'expanded' : 'collapsed'"
                    class="element-detail">
-                <mat-tab-group style="width: 100%;" *ngIf="command === expandedCommand">
+                <mat-tab-group *ngIf="command === expandedCommand" style="width: 100%;">
                   <mat-tab label="Request">
                     <div style="display: flex; width: 100%;">
                       <div class="code-container" style="flex: 1">

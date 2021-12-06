@@ -57,7 +57,7 @@
     <table [dataSource]="dataSource" mat-table multiTemplateDataRows>
       <!-- Id Column -->
       <ng-container matColumnDef="Id">
-        <th *matHeaderCellDef mat-header-cell >Merchant ID</th>
+        <th *matHeaderCellDef mat-header-cell>Merchant ID</th>
         <td *matCellDef="let merchant" mat-cell matTooltip="{{merchant['Id']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left">
@@ -72,21 +72,21 @@
       </ng-container>
       <!-- Name Column -->
       <ng-container matColumnDef="Name">
-        <th *matHeaderCellDef mat-header-cell >Name</th>
+        <th *matHeaderCellDef mat-header-cell>Name</th>
         <td *matCellDef="let merchant" mat-cell matTooltip="{{merchant['Name']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left"> {{merchant['Name']}} </td>
       </ng-container>
       <!-- Phone Column -->
       <ng-container matColumnDef="Phone">
-        <th *matHeaderCellDef mat-header-cell >Phone</th>
+        <th *matHeaderCellDef mat-header-cell>Phone</th>
         <td *matCellDef="let merchant" mat-cell matTooltip="{{merchant['Phone']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left"> {{merchant['Phone']}} </td>
       </ng-container>
       <!-- Email Column -->
       <ng-container matColumnDef="Email">
-        <th *matHeaderCellDef mat-header-cell >Email</th>
+        <th *matHeaderCellDef mat-header-cell>Email</th>
         <td *matCellDef="let merchant" mat-cell matTooltip="{{merchant['Email']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left"> {{merchant['Email']}} </td>
@@ -1592,7 +1592,8 @@
               </mat-expansion-panel>
               <!-- endregion -->
               <!-- region routes-->
-              <mat-expansion-panel #routes (afterExpand)="getRouteList(expandedMerchant)" [class.collapsed]="!routes.expanded"
+              <mat-expansion-panel #routes (afterExpand)="getRouteList(expandedMerchant)"
+                                   [class.collapsed]="!routes.expanded"
                                    [expanded]="false">
                 <mat-expansion-panel-header>
                   <mat-panel-title>

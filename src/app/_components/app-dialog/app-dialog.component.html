@@ -3589,10 +3589,11 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #autocompleteInput let-control='control' let-label='label' let-options='options' let-prop='prop' let-propName='propName'>
+  <ng-template #autocompleteInput let-control='control' let-label='label' let-options='options' let-prop='prop'
+               let-propName='propName'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <input formControlName="{{control}}" matInput [matAutocomplete]="autocomplete">
+      <input [matAutocomplete]="autocomplete" formControlName="{{control}}" matInput>
       <mat-autocomplete #autocomplete="matAutocomplete">
         <mat-option *ngFor="let option of options | async" [value]="prop ? option[prop] : option">
           {{prop ? option[prop] : option}}

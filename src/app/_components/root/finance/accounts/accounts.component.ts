@@ -83,7 +83,7 @@ export class AccountsComponent implements AfterViewInit {
           item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount);
         });
       }
-    })
+    });
 
   }
 

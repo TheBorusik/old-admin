@@ -26,10 +26,11 @@
                  id="search"
                  matInput>
         </mat-form-field>
-        <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, AccountType.Name.toUpperCase() + ' Accounts')"
-                [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Accounts...'"
-                class="export-button"
-                mat-button>
+        <button
+          (click)="this.app.exportAsExcelFile(dataSource.filteredData, AccountType.Name.toUpperCase() + ' Accounts')"
+          [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Accounts...'"
+          class="export-button"
+          mat-button>
           <img alt="" src="../../../../../assets/icons/export.svg">
           Export data
         </button>
@@ -56,9 +57,9 @@
         <span class="delimiter"></span>
       </div>
       <div class="table-wrapper">
-        <table #sort="matSort" [hidden]="CurrentTab !== TabGroup.selectedIndex && dataSource.data.length <= 0"
-               (matSortChange)="sortData($event)"
-               [dataSource]="dataSource" mat-table matSort>
+        <table #sort="matSort" (matSortChange)="sortData($event)"
+               [dataSource]="dataSource"
+               [hidden]="CurrentTab !== TabGroup.selectedIndex && dataSource.data.length <= 0" mat-table matSort>
           <!-- AccountId Column -->
           <ng-container matColumnDef="AccountId">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Account ID</th>

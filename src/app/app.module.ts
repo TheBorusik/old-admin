@@ -75,8 +75,12 @@ import {SupportTicketComponent} from './_components/root/gateway/support/support
 import {CoursesComponent} from './_components/root/references/courses/courses.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {CrudComponent} from './_components/root/crud/crud.component';
-import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
-import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
+import {
+  JsonEditorDialogComponent
+} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
+import {
+  AddUpdateDeleteDialogComponent
+} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 import {MatDividerModule} from '@angular/material/divider';
 import {AddSettingsDialogComponent} from './_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component';
 import {AddRatesDialogComponent} from './_components/root/gateway/merchants/add-rates-dialog/add-rates-dialog.component';
@@ -89,7 +93,9 @@ import {FeesComponent} from './_components/root/finance/fees/fees.component';
 import {RateDataComponent} from './_components/root/gateway/merchants/add-rates-dialog/rate-form/rate-data.component';
 import {AddUpdateDialogComponent} from './_components/root/finance/fees/add-update-dialog/add-update-dialog.component';
 import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
-import {CloneSettingsFeesDialogComponent} from './_components/root/gateway/merchants/clone-settings-fees-dialog/clone-settings-fees-dialog.component';
+import {
+  CloneSettingsFeesDialogComponent
+} from './_components/root/gateway/merchants/clone-settings-fees-dialog/clone-settings-fees-dialog.component';
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
 import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
 import {ReportsComponent} from './_components/root/finance/reports/reports.component';
