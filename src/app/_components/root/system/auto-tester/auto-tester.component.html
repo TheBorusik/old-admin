@@ -280,12 +280,12 @@
                               <div class="code-container" style="flex: 1">
                                 <div class="code-title">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  Request Scheme
+                                  Request Schema
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                                 </div>
                                 <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="testCase.RequestScheme"
-                                                     [options]="expandedCase['EditRequestScheme']? monacoWrite : monacoReadOnly"
+                                  <ngx-monaco-editor [(ngModel)]="testCase.RequestSchema"
+                                                     [options]="expandedCase['EditRequestSchema']? monacoWrite : monacoReadOnly"
                                                      style="height: 100%; width: 100%">
                                   </ngx-monaco-editor>
                                 </div>
@@ -322,38 +322,116 @@
                               <div class="code-container" style="flex: 1">
                                 <div class="code-title">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  Response Scheme
+                                  Response Schema
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                                 </div>
                                 <div class="code-mirror" style="display: flex; height: 500px">
                                   <ngx-monaco-editor [(ngModel)]="testCase.Response.JSchema"
-                                                     [options]="expandedCase['EditResponseScheme']? monacoWrite : monacoReadOnly"
+                                                     [options]="expandedCase['EditResponseSchema']? monacoWrite : monacoReadOnly"
                                                      style="height: 100%; width: 100%">
                                   </ngx-monaco-editor>
                                 </div>
                                 <div class="script-action">
-                                  <button (click)="upsertTestCase(testCase, 'EditResponseScheme')"
+                                  <button (click)="upsertTestCase(testCase, 'EditResponseSchema')"
                                           mat-button style="margin-left: 0; width: 100%;">
-                                    {{expandedCase['EditResponseScheme'] ? 'Save' : 'Edit'}}
+                                    {{expandedCase['EditResponseSchema'] ? 'Save' : 'Edit'}}
                                   </button>
                                 </div>
                               </div>
                               <div class="code-container" style="flex: 1">
                                 <div class="code-title">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  Check Value
+                                  Check Values
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                                 </div>
-                                <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="testCase.Response.Values"
-                                                     [options]="expandedCase['EditCheckValue']? monacoWrite : monacoReadOnly"
-                                                     style="height: 100%; width: 100%">
-                                  </ngx-monaco-editor>
+                                <div class="code-block" style="height: 500px; overflow: auto">
+                                  <table *ngIf="testCase === expandedCase && expandedCase.Response.ValuesSource"
+                                         [dataSource]="expandedCase.Response.ValuesSource"
+                                         mat-table matSort>
+                                    <!-- Name Column -->
+                                    <ng-container matColumnDef="Name">
+                                      <th *matHeaderCellDef mat-header-cell>Name</th>
+                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Name']}}"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="left">
+                                        <div style="display: flex; margin-left: 10px; user-select: text">
+                                          <mat-icon style="margin-right: 10px">
+                                            beenhere
+                                          </mat-icon>
+                                          {{checkValue['Name'] ? checkValue['Name'] : '------' }}
+                                        </div>
+                                      </td>
+                                    </ng-container>
+                                    <!-- Path Column -->
+                                    <ng-container matColumnDef="Path">
+                                      <th *matHeaderCellDef mat-header-cell>Path</th>
+                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Path']}}"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="left">
+                                        {{checkValue['Path'] ? checkValue['Path'] : '------'}}
+                                      </td>
+                                    </ng-container>
+                                    <!-- Type Column -->
+                                    <ng-container matColumnDef="Type">
+                                      <th *matHeaderCellDef mat-header-cell>Type</th>
+                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Type']}}"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="left">
+                                        {{checkValue['Type'] ? checkValue['Type'] : '------'}}
+                                      </td>
+                                    </ng-container>
+                                    <!-- Compare Column -->
+                                    <ng-container matColumnDef="Compare">
+                                      <th *matHeaderCellDef mat-header-cell>Compare</th>
+                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Compare']}}"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="left">
+                                        {{checkValue['Compare'] ? checkValue['Compare'] : '------'}}
+                                      </td>
+                                    </ng-container>
+                                    <!-- Value Column -->
+                                    <ng-container matColumnDef="Value">
+                                      <th *matHeaderCellDef mat-header-cell>Value</th>
+                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Value']}}"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="left">
+                                        {{checkValue['Value'] ? checkValue['Value'] : '------'}}
+                                      </td>
+                                    </ng-container>
+                                    <!-- Action -->
+                                    <ng-container matColumnDef="Action">
+                                      <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+                                      <td *matCellDef="let checkValue" mat-cell>
+                                        <button
+                                          (click)="$event.stopPropagation(); editCheck(testCase, checkValue)"
+                                          color="primary"
+                                          mat-icon-button
+                                          matTooltip="Edit"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="left">
+                                          <mat-icon>border_color</mat-icon>
+                                        </button>
+                                        <button
+                                          (click)="$event.stopPropagation(); removeCheck(testCase, checkValue)"
+                                          color="warn"
+                                          mat-icon-button
+                                          matTooltip="Remove"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="left">
+                                          <mat-icon>delete_sweep</mat-icon>
+                                        </button>
+                                      </td>
+                                    </ng-container>
+
+                                    <tr *matHeaderRowDef="valuesColumns" mat-header-row></tr>
+                                    <tr *matRowDef="let checkValue; columns: valuesColumns;"
+                                        mat-row></tr>
+                                  </table>
                                 </div>
                                 <div class="script-action">
-                                  <button (click)="upsertTestCase(testCase, 'EditCheckValue')"
+                                  <button (click)="addCheck(testCase)"
                                           mat-button style="margin-left: 0; width: 100%;">
-                                    {{expandedCase['EditCheckValue'] ? 'Save' : 'Edit'}}
+                                    Add Check
                                   </button>
                                 </div>
                               </div>
@@ -446,7 +524,7 @@
                       <div class="code-container" style="flex: 1">
                     <span class="code-title">
                           <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                          Scheme
+                          Schema
                           <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                         </span>
                         <div class="code-mirror" style="display: flex; height: 500px">
@@ -476,7 +554,7 @@
                       <div class="code-container" style="flex: 1">
                     <span class="code-title">
                       <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                      Scheme
+                      Schema
                       <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                   </span>
                         <div class="code-mirror" style="display: flex; height: 500px">

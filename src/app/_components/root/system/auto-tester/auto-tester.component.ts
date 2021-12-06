@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
-import {AdminAreaService, Case, Test} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Case, CheckValue, Test} from '../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
@@ -30,6 +30,8 @@ export class AutoTesterComponent implements AfterViewInit {
 
   testsColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
   casesColumns: string[] = ['Id', 'Method', 'Name', 'Description', 'CaseType', 'OrderId', 'Action'];
+  valuesColumns: string[] = ['Name', 'Path', 'Type', 'Compare', 'Value', 'Action'];
+
   dataSource = new MatTableDataSource<Test>(this.Tests);
   expandedTest: Test | null;
   expandedCase: Case | null;
@@ -84,6 +86,7 @@ export class AutoTesterComponent implements AfterViewInit {
       this.dataSource.paginator = this.paginator;
     }
   }
+
   @ViewChild('methodPaginator', {static: false}) set MethodPaginator(paginator: MatPaginator) {
     this.methodPaginator = paginator;
     if (this.methodPaginator) {
@@ -120,8 +123,8 @@ export class AutoTesterComponent implements AfterViewInit {
     });
   }
 
-  walkObject(scheme) {
-    const PROPS = scheme.properties;
+  walkObject(Schema) {
+    const PROPS = Schema.properties;
     let child = {};
     const type = function(types) {
       let type = '';
@@ -182,6 +185,43 @@ export class AutoTesterComponent implements AfterViewInit {
       return child;
     } else {
       return {};
+    }
+  };
+
+  getValues(Schema, path: string) {
+    const PROPS = Schema.properties;
+    let values = [];
+    if (PROPS) {
+      for (let key in PROPS) {
+        if (Array.isArray(PROPS[key].type)) {
+          const value = {
+            Name: key,
+            Type: PROPS[key].type[0],
+            Path: path + '.' + key,
+            Compare: 'Unknown'
+          };
+          values.push(value);
+          if (PROPS[key].type[0] === 'object') {
+            const propsValues = this.getValues(PROPS[key], `${path}.${key}`);
+            values = values.concat(propsValues);
+          }
+        } else {
+          const value = {
+            Name: key,
+            Type: PROPS[key].type,
+            Path: path + '.' + key,
+            Compare: 'Unknown'
+          };
+          values.push(value);
+          if (PROPS[key].type === 'object') {
+            const propsValues = this.getValues(PROPS[key], `${path}.${key}`);
+            values = values.concat(propsValues);
+          }
+        }
+      }
+      return values;
+    } else {
+      return [];
     }
   };
 
@@ -306,12 +346,12 @@ export class AutoTesterComponent implements AfterViewInit {
         .then(result => {
           result.forEach(item => {
             item.Request = JSON.stringify(item.Request, null, 2);
-            item.RequestScheme = JSON.stringify({}, null, 2);
+            item.RequestSchema = JSON.stringify({}, null, 2);
             item.Response.JSchema = JSON.stringify(item.Response.JSchema, null, 2);
-            item.Response.Values = JSON.stringify(item.Response.Values, null, 2);
+            // item.Response.Values = JSON.stringify(item.Response.Values, null, 2);
             this.Commands.forEach(command => {
               if (command.Name === item.Method) {
-                item.RequestScheme = command.CommandSchema;
+                item.RequestSchema = command.CommandSchema;
               }
             });
           });
@@ -325,6 +365,20 @@ export class AutoTesterComponent implements AfterViewInit {
     } else {
       this.expandedTest = null;
     }
+  }
+
+  changeActivityTest(test: Test) {
+    const enabled = !test.Enabled;
+    const UpsertTest = {...test, Enabled: enabled};
+    delete UpsertTest.CasesSource;
+    delete UpsertTest.Edited;
+    this.admin.upsertTest(UpsertTest)
+      .then(result => {
+        Object.assign(test, result);
+      })
+      .catch(() => {
+        test.Enabled = !enabled;
+      });
   }
 
   addCase(test: Test) {
@@ -408,19 +462,20 @@ export class AutoTesterComponent implements AfterViewInit {
               JSchema: JSON.parse(item.ResultSchema),
               Values: []
             };
-            for (let key in NewCase.Response.JSchema.properties) {
-              const value = {
-                Name: key,
-                Type: NewCase.Response.JSchema.properties[key].type,
-                Path: '',
-                ComparisonOperator: 'Unknown',
-              };
-              NewCase.Response.Values.push(value);
-            }
+            NewCase.Response.Values = this.getValues(NewCase.Response.JSchema, '$');
           }
         });
         this.admin.upsertTestCase(NewCase)
           .then(result => {
+            result.Request = JSON.stringify(result.Request, null, 2);
+            result.RequestSchema = JSON.stringify({}, null, 2);
+            result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
+            // result.Response.Values = JSON.stringify(result.Response.Values, null, 2);
+            this.Commands.forEach(command => {
+              if (command.Name === result.Method) {
+                result.RequestSchema = command.CommandSchema;
+              }
+            });
             test.Cases.push(result);
             test.CasesSource = new MatTableDataSource<Case>(test.Cases);
           })
@@ -522,29 +577,23 @@ export class AutoTesterComponent implements AfterViewInit {
                     JSchema: JSON.parse(item.ResultSchema),
                     Values: []
                   };
-                  for (let key in NewCase.Response.JSchema.properties) {
-                    const value = {
-                      Name: key,
-                      Type: NewCase.Response.JSchema.properties[key].type,
-                      Path: '',
-                      ComparisonOperator: 'Unknown',
-                    };
-                    NewCase.Response.Values.push(value);
-                  }
+                  NewCase.Response.Values = this.getValues(NewCase.Response.JSchema, '$');
                 }
               });
               this.admin.upsertTestCase(NewCase)
                 .then(result => {
                   result.Request = JSON.stringify(result.Request, null, 2);
-                  result.RequestScheme = JSON.stringify({}, null, 2);
+                  result.RequestSchema = JSON.stringify({}, null, 2);
                   result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
-                  result.Response.Values = JSON.stringify(result.Response.Values, null, 2);
                   this.Commands.forEach(command => {
                     if (command.Name === result.Method) {
-                      result.RequestScheme = command.CommandSchema;
+                      result.RequestSchema = command.CommandSchema;
                     }
                   });
                   Object.assign(testCase, result);
+                  if (this.expandedCase) {
+                    this.expandedCase.Response.ValuesSource = new MatTableDataSource<CheckValue>(result.Response.Values);
+                  }
                 })
                 .catch(() => {
                 });
@@ -554,20 +603,22 @@ export class AutoTesterComponent implements AfterViewInit {
           NewCase.Request = JSON.parse(NewCase.Request);
           NewCase.Response = {
             JSchema: JSON.parse(NewCase.Response.JSchema),
-            Values: JSON.parse(NewCase.Response.Values)
+            Values: NewCase.Response.Values
           };
           this.admin.upsertTestCase(NewCase)
             .then(result => {
               result.Request = JSON.stringify(result.Request, null, 2);
-              result.RequestScheme = JSON.stringify({}, null, 2);
+              result.RequestSchema = JSON.stringify({}, null, 2);
               result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
-              result.Response.Values = JSON.stringify(result.Response.Values, null, 2);
               this.Commands.forEach(command => {
                 if (command.Name === result.Method) {
-                  result.RequestScheme = command.CommandSchema;
+                  result.RequestSchema = command.CommandSchema;
                 }
               });
               Object.assign(testCase, result);
+              if (this.expandedCase) {
+                this.expandedCase.Response.ValuesSource = new MatTableDataSource<CheckValue>(result.Response.Values);
+              }
             })
             .catch(() => {
             });
@@ -578,24 +629,40 @@ export class AutoTesterComponent implements AfterViewInit {
 
   expandCase(testCase: Case | null) {
     this.expandedCase = testCase;
+    if (this.expandedCase) {
+      this.expandedCase.Response.ValuesSource = new MatTableDataSource<CheckValue>(testCase.Response.Values);
+    }
   }
 
-  expandCommand(command: CommandInfo | null) {
-    this.expandedCommand = command;
-  }
-
-  changeActivityTest(test: Test) {
-    const enabled = !test.Enabled;
-    const UpsertTest = {...test, Enabled: enabled};
-    delete UpsertTest.CasesSource;
-    delete UpsertTest.Edited;
-    this.admin.upsertTest(UpsertTest)
-      .then(result => {
-        Object.assign(test, result);
-      })
-      .catch(() => {
-        test.Enabled = !enabled;
-      });
+  upsertTestCase(testCase: Case, key: string) {
+    testCase[key] = !testCase[key];
+    if (!testCase[key]) {
+      const NewCase = {
+        ...testCase
+      } as Case;
+      NewCase.Request = JSON.parse(NewCase.Request);
+      NewCase.Response = {
+        JSchema: JSON.parse(NewCase.Response.JSchema),
+        Values: NewCase.Response.Values
+      };
+      this.admin.upsertTestCase(NewCase)
+        .then(result => {
+          result.Request = JSON.stringify(result.Request, null, 2);
+          result.RequestSchema = JSON.stringify({}, null, 2);
+          result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
+          this.Commands.forEach(command => {
+            if (command.Name === result.Method) {
+              result.RequestSchema = command.CommandSchema;
+            }
+          });
+          Object.assign(testCase, result);
+          if (this.expandedCase) {
+            this.expandedCase.Response.ValuesSource = new MatTableDataSource<CheckValue>(result.Response.Values);
+          }
+        })
+        .catch(() => {
+        });
+    }
   }
 
   changeActivityCase(testCase: Case) {
@@ -605,56 +672,240 @@ export class AutoTesterComponent implements AfterViewInit {
       Request: JSON.parse(testCase.Request),
       Response: {
         JSchema: JSON.parse(testCase.Response.JSchema),
-        Values: JSON.parse(testCase.Response.Values)
+        Values: testCase.Response.Values
       },
       Enabled: enabled
     };
-    delete UpsertCase.RequestScheme;
+    delete UpsertCase.RequestSchema;
     this.admin.upsertTestCase(UpsertCase)
       .then(result => {
         result.Request = JSON.stringify(result.Request, null, 2);
-        result.RequestScheme = JSON.stringify({}, null, 2);
+        result.RequestSchema = JSON.stringify({}, null, 2);
         result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
-        result.Response.Values = JSON.stringify(result.Response.Values, null, 2);
         this.Commands.forEach(command => {
           if (command.Name === result.Method) {
-            result.RequestScheme = command.CommandSchema;
+            result.RequestSchema = command.CommandSchema;
           }
         });
         Object.assign(testCase, result);
+        if (this.expandedCase) {
+          this.expandedCase.Response.ValuesSource = new MatTableDataSource<CheckValue>(result.Response.Values);
+        }
       })
       .catch(() => {
         testCase.Enabled = !enabled;
       });
   }
 
-  upsertTestCase(testCase: Case, key: string) {
-    testCase[key] = !testCase[key]
-    if (!testCase[key]) {
-      const NewCase = {
-        ...testCase
-      } as Case;
-      NewCase.Request = JSON.parse(NewCase.Request);
-      NewCase.Response = {
-        JSchema: JSON.parse(NewCase.Response.JSchema),
-        Values: JSON.parse(NewCase.Response.Values)
-      };
-      this.admin.upsertTestCase(NewCase)
-        .then(result => {
-          result.Request = JSON.stringify(result.Request, null, 2);
-          result.RequestScheme = JSON.stringify({}, null, 2);
-          result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
-          result.Response.Values = JSON.stringify(result.Response.Values, null, 2);
-          this.Commands.forEach(command => {
-            if (command.Name === result.Method) {
-              result.RequestScheme = command.CommandSchema;
+  addCheck(testCase: Case) {
+    const values = this.getValues(JSON.parse(testCase.Response.JSchema), '$');
+    console.log(values);
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      'Add Check', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Add'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [null, Validators.required],
+      Path: [null, Validators.required],
+      Type: [null, Validators.required],
+      Compare: [null, Validators.required],
+      Value: [null, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'Path',
+          control: 'Path'
+        },
+        {
+          type: 'input',
+          label: 'Type',
+          control: 'Type'
+        }
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Compare',
+          control: 'Compare',
+          options: ['Unknown', 'Equal', 'NotEqual', 'IsNullOrEmpty', 'IsNotNullOrEmpty']
+        },
+        {
+          type: 'input',
+          label: 'Value',
+          control: 'Value'
+        }
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const UpsertCase = {
+          ...testCase,
+        } as Case;
+        const value = {
+          Name: dialog.componentInstance.FormGroup.get('Name').value,
+          Path: dialog.componentInstance.FormGroup.get('Path').value,
+          Type: dialog.componentInstance.FormGroup.get('Type').value,
+          Compare: dialog.componentInstance.FormGroup.get('Compare').value,
+          Value: dialog.componentInstance.FormGroup.get('Value').value
+        } as CheckValue;
+        UpsertCase.Response.Values.push(value);
+        UpsertCase.Request = JSON.parse(UpsertCase.Request);
+        UpsertCase.Response = {
+          JSchema: JSON.parse(UpsertCase.Response.JSchema),
+          Values: UpsertCase.Response.Values
+        };
+        this.admin.upsertTestCase(UpsertCase)
+          .then(result => {
+            result.Request = JSON.stringify(result.Request, null, 2);
+            result.RequestSchema = JSON.stringify({}, null, 2);
+            result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
+            this.Commands.forEach(command => {
+              if (command.Name === result.Method) {
+                result.RequestSchema = command.CommandSchema;
+              }
+            });
+            Object.assign(testCase, result);
+            if (this.expandedCase) {
+              this.expandedCase.Response.ValuesSource = new MatTableDataSource<CheckValue>(result.Response.Values);
             }
+          })
+          .catch(() => {
           });
-          Object.assign(testCase, result);
-        })
-        .catch(() => {
+      }
+    });
+  }
+
+  editCheck(testCase: Case, check: CheckValue) {
+    const values = this.getValues(JSON.parse(testCase.Response.JSchema), '$');
+    console.log(values);
+    const dialog = this.app.dialogue('Templates', 'border_color',
+      'Edit Check', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Save'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [check.Name, Validators.required],
+      Path: [check.Path, Validators.required],
+      Type: [check.Type, Validators.required],
+      Compare: [check.Compare, Validators.required],
+      Value: [check.Value, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'Path',
+          control: 'Path'
+        },
+        {
+          type: 'input',
+          label: 'Type',
+          control: 'Type'
+        }
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Compare',
+          control: 'Compare',
+          options: ['Unknown', 'Equal', 'NotEqual', 'IsNullOrEmpty', 'IsNotNullOrEmpty']
+        },
+        {
+          type: 'input',
+          label: 'Value',
+          control: 'Value'
+        }
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const UpsertCase = {
+          ...testCase,
+        } as Case;
+        const value = {
+          Name: dialog.componentInstance.FormGroup.get('Name').value,
+          Path: dialog.componentInstance.FormGroup.get('Path').value,
+          Type: dialog.componentInstance.FormGroup.get('Type').value,
+          Compare: dialog.componentInstance.FormGroup.get('Compare').value,
+          Value: dialog.componentInstance.FormGroup.get('Value').value
+        } as CheckValue;
+        Object.assign(check, value);
+        UpsertCase.Request = JSON.parse(UpsertCase.Request);
+        UpsertCase.Response = {
+          JSchema: JSON.parse(UpsertCase.Response.JSchema),
+          Values: UpsertCase.Response.Values
+        };
+        this.admin.upsertTestCase(UpsertCase)
+          .then(result => {
+            result.Request = JSON.stringify(result.Request, null, 2);
+            result.RequestSchema = JSON.stringify({}, null, 2);
+            result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
+            this.Commands.forEach(command => {
+              if (command.Name === result.Method) {
+                result.RequestSchema = command.CommandSchema;
+              }
+            });
+            Object.assign(testCase, result);
+            if (this.expandedCase) {
+              this.expandedCase.Response.ValuesSource = new MatTableDataSource<CheckValue>(result.Response.Values);
+            }
+          })
+          .catch(() => {
+          });
+      }
+    });
+  }
+
+  removeCheck(testCase: Case, check: CheckValue) {
+    const UpsertCase = {
+      ...testCase,
+    } as Case;
+    UpsertCase.Response.Values.forEach((item, i) => {
+      if (check.Name === item.Name && check.Path === item.Path) {
+        UpsertCase.Response.Values.splice(i, 1);
+      }
+    });
+    UpsertCase.Request = JSON.parse(UpsertCase.Request);
+    UpsertCase.Response = {
+      JSchema: JSON.parse(UpsertCase.Response.JSchema),
+      Values: UpsertCase.Response.Values
+    };
+    this.admin.upsertTestCase(UpsertCase)
+      .then(result => {
+        result.Request = JSON.stringify(result.Request, null, 2);
+        result.RequestSchema = JSON.stringify({}, null, 2);
+        result.Response.JSchema = JSON.stringify(result.Response.JSchema, null, 2);
+        this.Commands.forEach(command => {
+          if (command.Name === result.Method) {
+            result.RequestSchema = command.CommandSchema;
+          }
         });
-    }
+        Object.assign(testCase, result);
+        if (this.expandedCase) {
+          this.expandedCase.Response.ValuesSource = new MatTableDataSource<CheckValue>(result.Response.Values);
+        }
+      })
+      .catch(() => {
+      });
+  }
+
+  expandCommand(command: CommandInfo | null) {
+    this.expandedCommand = command;
   }
 
   applyFilter(event: Event, source) {

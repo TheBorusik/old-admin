@@ -602,11 +602,17 @@ $BroAdmin-dark: mat.define-dark-theme((
     .code-title {
       @include FlexBox(row, flex-start, center, nowrap);
       padding: 10px;
-      //background: $background; //  #1e1e1e; //#fffffe
       background: if($is-dark-theme, #1e1e1e, #fffffe);
       width: 100%;
       color: $text;
-      //border-top: 1px solid black;
+    }
+
+    .code-block {
+      @include FlexBox(column, flex-start, flex-start, nowrap);
+      padding: 10px;
+      background: if($is-dark-theme, #1e1e1e, #fffffe);
+      width: 100%;
+      color: $text;
     }
 
     .code-mirror {

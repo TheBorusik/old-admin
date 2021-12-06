@@ -609,10 +609,11 @@ export interface Case {
   CaseType: 'Positive' | 'Negative';
   Method: string;
   Request: any;
-  RequestScheme?: any;
+  RequestSchema?: any;
   Response: {
     JSchema: any;
     Values: any | CheckValue[];
+    ValuesSource?: MatTableDataSource<CheckValue>;
   };
   Enabled: boolean;
 }
@@ -622,7 +623,8 @@ export interface CheckValue {
   Name: string;
   Path: string;
   Type: string;
-  ComparisonOperator: 'Unknown' | 'Equal' | 'NotEqual' | 'IsNullOrEmpty' | 'IsNotNullOrEmpty';
+  Compare: 'Unknown' | 'Equal' | 'NotEqual' | 'IsNullOrEmpty' | 'IsNotNullOrEmpty';
+  Value?: string;
 }
 
 export interface AccountTransaction {
