@@ -6,25 +6,27 @@
       /_/   \_\_| |_|\__, |\__,_|_|\__,_|_|       \____|_____|___|
                      |___/
 
-    Angular CLI: 12.0.5
-    Node: 14.17.1
-    Package Manager: npm 6.14.13
-    OS: darwin x64
-    
-    Angular: 12.0.5
-    ... animations, cdk, cli, common, compiler, compiler-cli, core
-    ... forms, material, platform-browser, platform-browser-dynamic
-    ... router
-    
-    Package                         Version
-    ---------------------------------------------------------
-    @angular-devkit/architect       0.1200.5
-    @angular-devkit/build-angular   12.0.5
-    @angular-devkit/core            12.0.5
-    @angular-devkit/schematics      12.0.5
-    @schematics/angular             12.0.5
-    rxjs                            6.6.7
-    typescript                      4.2.4
+
+      Angular CLI: 13.0.4
+      Node: 16.13.1
+      Package Manager: npm 8.2.0
+      OS: darwin x64
+      
+      Angular: 13.0.3
+      ... animations, cdk, common, compiler, compiler-cli, core, forms
+      ... material, platform-browser, platform-browser-dynamic, router
+      
+      Package                         Version
+      ---------------------------------------------------------
+      @angular-devkit/architect       0.1300.4
+      @angular-devkit/build-angular   13.0.4
+      @angular-devkit/core            13.0.4
+      @angular-devkit/schematics      13.0.4
+      @angular/cli                    13.0.4
+      @schematics/angular             13.0.4
+      rxjs                            7.4.0
+      typescript                      4.4.4
+
 
 
 This project was `generated` with [Angular CLI](https://github.com/angular/angular-cli) version 10.0.5.
