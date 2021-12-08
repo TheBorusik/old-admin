@@ -542,9 +542,6 @@ export class WebSocketService {
       clearTimeout(this.app.sessionTimeOut);
       clearTimeout(this.SessionValidateInterval);
       this.app.SessionExpire = new Date(new Date().getTime() + this.sessionTTL).toJSON();
-      if (this.pingTime && new Date(this.pingTime).getTime() + 3000000 < new Date().getTime()) {
-        this.stop();
-      }
       this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
       this.app.sessionTimeOut = setTimeout(() => {
         clearTimeout(this.app.sessionTimeOut);
@@ -576,7 +573,6 @@ export class WebSocketService {
       }, this.sessionTTL);
     }
   }
-
   getPermissions() {
     const GetPermissions = {} as Payload;
     GetPermissions.CorrelationId = 'GetPermission_' + ((Math.random() * (999)).toString());
