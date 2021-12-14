@@ -200,6 +200,7 @@ export class HistoryComponent implements AfterViewInit {
     });
     this.admin.getHistoryData(Start, End, Filter, Count, Id)
       .then(result => {
+        this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
         result.forEach(item => {
           item.DateTime = new Date(item.DateTime).toLocaleString('RU');
         });
@@ -218,7 +219,6 @@ export class HistoryComponent implements AfterViewInit {
           //   this.sort.active = 'Id';
           //   this.dataSource.sort = this.sort;
           // });
-          this.message = null;
         }
       })
       .catch(error => {
