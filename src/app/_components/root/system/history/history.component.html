@@ -1,0 +1,294 @@
+<div class="route-component">
+  <h1 class="component-title">System - History</h1>
+  <form [formGroup]="HistoryFilter" class="form"
+        style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Date</mat-label>
+      <mat-date-range-input
+        [comparisonEnd]="HistoryDate.value.end"
+        [comparisonStart]="HistoryDate.value.start"
+        [formGroup]="HistoryDate"
+        [rangePicker]="transactionsPicker">
+        <input formControlName="start" matStartDate placeholder="Start date">
+        <input formControlName="end" matEndDate placeholder="End date">
+      </mat-date-range-input>
+      <mat-datepicker-toggle [for]="transactionsPicker" matSuffix></mat-datepicker-toggle>
+      <mat-date-range-picker #transactionsPicker></mat-date-range-picker>
+    </mat-form-field>
+
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="EntryType">
+        <mat-option [value]="null">------</mat-option>
+        <mat-option *ngFor="let type of EntryTypes" [value]="type">
+          {{type}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="HistoryFilter.get('EntryType').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="HistoryFilter.get('EntryType').hasError('invalid')">
+        {{HistoryFilter.get('EntryType').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Action</mat-label>
+      <mat-select formControlName="Action">
+        <mat-option [value]="null">------</mat-option>
+        <mat-option *ngFor="let action of Actions" [value]="action">
+          {{action}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="HistoryFilter.get('Action').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="HistoryFilter.get('Action').hasError('invalid')">
+        {{HistoryFilter.get('Action').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Merchant</mat-label>
+      <mat-select (selectionChange)="HistoryFilter.get('AuthId').setValue(null); getAuths($event.value);"
+                  formControlName="MercId">
+        <mat-option [value]="null">------</mat-option>
+        <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">
+          {{merchant.Id}} - {{merchant.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="HistoryFilter.get('MercId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="HistoryFilter.get('MercId').hasError('invalid')">
+        {{HistoryFilter.get('MercId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Auth ID</mat-label>
+      <input [matAutocomplete]="autocomplete" formControlName="AuthId" matInput type="number">
+      <mat-autocomplete #autocomplete="matAutocomplete">
+        <mat-option *ngFor="let option of filtrateAuths | async" [value]="option.AuthId"
+                    matTooltip="{{option['Type']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+          {{option.AuthId}} - {{option.Name}}
+        </mat-option>
+      </mat-autocomplete>
+      <mat-error *ngIf="HistoryFilter.get('AuthId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="HistoryFilter.get('AuthId').hasError('invalid')">
+        {{HistoryFilter.get('AuthId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Correlation ID</mat-label>
+      <input formControlName="CorrelationId" matInput>
+      <mat-error *ngIf="HistoryFilter.get('CorrelationId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="HistoryFilter.get('CorrelationId').hasError('invalid')">
+        {{HistoryFilter.get('CorrelationId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Operation ID</mat-label>
+      <input formControlName="OperationId" matInput>
+      <mat-error *ngIf="HistoryFilter.get('OperationId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="HistoryFilter.get('OperationId').hasError('invalid')">
+        {{HistoryFilter.get('OperationId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Session ID</mat-label>
+      <input formControlName="SessionId" matInput>
+      <mat-error *ngIf="HistoryFilter.get('SessionId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="HistoryFilter.get('SessionId').hasError('invalid')">
+        {{HistoryFilter.get('SessionId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Process ID</mat-label>
+      <input formControlName="ProcessId" matInput type="number">
+      <mat-error *ngIf="HistoryFilter.get('ProcessId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="HistoryFilter.get('ProcessId').hasError('invalid')">
+        {{HistoryFilter.get('ProcessId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Entry ID</mat-label>
+      <input formControlName="EntryId" matInput type="number">
+      <mat-error *ngIf="HistoryFilter.get('EntryId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="HistoryFilter.get('EntryId').hasError('invalid')">
+        {{HistoryFilter.get('EntryId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <button (click)="getHistory(false, paginator.pageSize + 1)"
+            [disabled]="HistoryDate.invalid || HistoryFilter.invalid"
+            color="accent" mat-flat-button
+            style="margin: 0 5px; flex: 1; min-width: 95px;">
+      <mat-icon style="padding-right: 5px">get_app</mat-icon>
+      Get
+    </button>
+  </form>
+
+  <div *ngIf="HistoryData.length > 0" class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             matInput>
+    </mat-form-field>
+  </div>
+  <table #sort="matSort" *ngIf="HistoryData.length > 0" [dataSource]="dataSource" mat-table matSort
+         multiTemplateDataRows>
+    <!-- Id Column -->
+    <ng-container matColumnDef="Id">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left">
+        <div style="display: flex; margin-left: 10px; user-select: text">
+          <mat-icon
+            [style]="element === expandedHistoryData? 'transform: rotate(270deg)' : ''"
+            style="margin-right: 10px">
+            {{element === expandedHistoryData ? 'reply' : 'change_history'}}
+          </mat-icon>
+          <span>
+              {{element['Id'] ? element['Id'] : '-'}}
+            </span>
+        </div>
+    </ng-container>
+    <!-- EntryType Column -->
+    <ng-container matColumnDef="EntryType">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Type</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['EntryType']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['EntryType']}} </td>
+    </ng-container>
+    <!-- EntryId Column -->
+    <ng-container matColumnDef="EntryId">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Entry ID</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['EntryId']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['EntryId']}} </td>
+    </ng-container>
+    <!-- Effect Column -->
+    <ng-container matColumnDef="Effect">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Action</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['Action']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['Action']}}
+      </td>
+    </ng-container>
+    <!-- DateTime Column -->
+    <ng-container matColumnDef="DateTime">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Date Time</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['DateTime']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['DateTime']}}
+      </td>
+    </ng-container>
+    <!-- Action Column -->
+    <ng-container matColumnDef="Action">
+      <th *matHeaderCellDef mat-header-cell></th>
+      <td *matCellDef="let element" mat-cell
+          style="padding-right: 15px; height: 48px; justify-content: flex-end">
+        <button
+          (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'ID ' + element['Id'], 'All Data')"
+          class="border-button" mat-button style="margin-right: 15px">
+          ...All Data
+        </button>
+        <button
+          (click)="$event.stopPropagation(); expandTransaction(element === expandedHistoryData ? null : element)"
+          mat-icon-button>
+          <mat-icon>{{element === expandedHistoryData ? 'expand_less' : 'expand_more'}}</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+    <!-- Expanded Content Column -->
+    <ng-container matColumnDef="expandedDetail">
+      <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
+        <div
+          [@detailExpand]="element === expandedHistoryData ? 'expanded' : 'collapsed'"
+          class="element-detail">
+          <div *ngIf="element === expandedHistoryData"
+               style="width: 100%;">
+            <div class="detail-container">
+              <div class="detail-container" style="flex-wrap: wrap">
+                <mat-card class="detail-content" style="box-shadow: none; margin: 10px; max-width: 100%">
+                  <mat-card-header>
+                    <mat-card-title></mat-card-title>
+                    <mat-card-subtitle></mat-card-subtitle>
+                  </mat-card-header>
+                  <div *ngIf="element['MercId']" class="detail-item">
+                    <span class="name"> Merchant ID </span>
+                    <span class="value"> {{element['MercId']}} </span>
+                  </div>
+                  <div *ngIf="element['AuthId']" class="detail-item">
+                    <span class="name"> Auth ID </span>
+                    <span class="value"> {{element['AuthId']}} </span>
+                  </div>
+                  <div *ngIf="element['SessionId']" class="detail-item">
+                    <span class="name"> Session ID </span>
+                    <span class="value"> {{element['SessionId']}} </span>
+                  </div>
+                  <div *ngIf="element['CorrelationId']" class="detail-item">
+                    <span class="name"> Correlation ID </span>
+                    <span class="value"> {{element['CorrelationId']}} </span>
+                  </div>
+                  <div *ngIf="element['OperationId']" class="detail-item">
+                    <span class="name"> Operation ID </span>
+                    <span class="value"> {{element['OperationId']}} </span>
+                  </div>
+                  <div *ngIf="element['ProcessId']" class="detail-item">
+                    <span class="name"> Process ID </span>
+                    <span class="value"> {{element['ProcessId']}} </span>
+                  </div>
+                  <div class="detail-action"></div>
+                </mat-card>
+                <div class="code-container" style="flex: 1">
+                    <span class="code-title">
+                      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                        History Diff
+                      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                    </span>
+                  <div class="code-mirror" style="display: flex; height: 500px">
+                    <ngx-monaco-diff-editor [modified]="expandedModifiedModel"
+                                            [options]="monacoOption"
+                                            [original]="expandedOriginalModel"
+                                            style="height: 100%; width: 100%">
+                    </ngx-monaco-diff-editor>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+    <tr (click)="expandTransaction(element === expandedHistoryData ? null : element)"
+        *matRowDef="let element; columns: displayedColumns;"
+        [class.expand-element]="element === expandedHistoryData"
+        class="element"
+        mat-row></tr>
+    <tr *matRowDef="let element; columns: ['expandedDetail']"
+        [class.expand-element]="element === expandedHistoryData"
+        class="detail-row" mat-row style="height: 0"></tr>
+  </table>
+  <h1 *ngIf="message">{{message}}</h1>
+  <mat-paginator #paginator
+                 (page)="!paginator.hasNextPage()? getHistory(true, paginator.pageSize + 1): null"
+                 [length]="paginatorLength" [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 [style]="HistoryData.length <= 0 ? 'visibility: hidden' : ''"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+</div>

@@ -103,6 +103,7 @@ import {ProvidersComponent} from './_components/root/references/providers/provid
 import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
+import {HistoryComponent} from './_components/root/system/history/history.component';
 
 @NgModule({
   declarations: [
@@ -166,7 +167,8 @@ import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/
     ProvidersComponent,
     AutoTesterComponent,
     DocumentsComponent,
-    PaymentRoutesComponent
+    PaymentRoutesComponent,
+    HistoryComponent
   ],
   imports: [
     BrowserModule,

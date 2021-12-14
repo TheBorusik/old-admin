@@ -9,7 +9,8 @@
     app.Permissions.includes(488) ||
     app.Permissions.includes(489) ||
     app.Permissions.includes(490) ||
-    app.Permissions.includes(491)" [class.active]="app.MenuActive === 'system'"
+    app.Permissions.includes(491)||
+    app.Permissions.includes(704)" [class.active]="app.MenuActive === 'system'"
             color="accent"
             mat-flat-button>
       <mat-icon>architecture</mat-icon>
@@ -48,6 +49,14 @@
         <span *ngIf="app.MenuActiveItem === 'scheduler'" class="marker"></span>
         <mat-icon>schedule_send</mat-icon>
         <span *ngIf="!app.collapsedMenu">Scheduler</span>
+      </button>
+      <button (click)="navigation('/home/system/history', 'system', 'history')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(704)"
+              [class.active]="app.MenuActiveItem === 'history'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'history'" class="marker"></span>
+        <mat-icon>history_toggle_off</mat-icon>
+        <span *ngIf="!app.collapsedMenu">History</span>
       </button>
       <button (click)="navigation('/home/system/permissions', 'system', 'permissions')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(489)"

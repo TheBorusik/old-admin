@@ -288,6 +288,12 @@ export enum Command {
 
   // endregion
 
+  // region History
+  GetHistoryData = 'Front.UserAction.ByDetail',
+  GetHistoryReferences = 'Front.UserAction.References',
+
+  // endregion
+
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
   // endregion
@@ -573,6 +579,7 @@ export class WebSocketService {
       }, this.sessionTTL);
     }
   }
+
   getPermissions() {
     const GetPermissions = {} as Payload;
     GetPermissions.CorrelationId = 'GetPermission_' + ((Math.random() * (999)).toString());

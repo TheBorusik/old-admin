@@ -43,6 +43,7 @@ import {ProvidersComponent} from './_components/root/references/providers/provid
 import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
+import {HistoryComponent} from './_components/root/system/history/history.component';
 // endregion
 
 const routes: Routes = [
@@ -69,6 +70,9 @@ const routes: Routes = [
           },
           {
             path: 'scheduler', component: SchedulerComponent,
+          },
+          {
+            path: 'history', component: HistoryComponent,
           },
           {
             path: 'users', component: UsersComponent,

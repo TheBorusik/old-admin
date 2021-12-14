@@ -707,6 +707,24 @@ export interface Country {
   Enabled: boolean;
 }
 
+export interface HistoryData {
+  Id: number;
+  Action: string;
+  AuthId: number;
+  MercId: number;
+  SessionId: string;
+  CorrelationId: string;
+  OperationId: string;
+  ProcessId: number;
+  EntryId: number;
+  EntryType: string;
+  DateTime: string;
+  Data: {
+    Data: any;
+    Diff: any;
+  };
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -815,6 +833,14 @@ export class AdminAreaService {
     return new Promise<Auth[]>((resolve, reject) => {
       this.ws.Command(Command.AuthsMerchantGet, {MercId})
         .then(result => resolve(result.Auths))
+        .catch(error => reject(error));
+    });
+  }
+
+  getMerchantOperators(MercId: number): Promise<Auth[]> {
+    return new Promise<Auth[]>((resolve, reject) => {
+      this.ws.Command(Command.OperatorsGetMerchant, {MercId})
+        .then(result => resolve(result.Operators))
         .catch(error => reject(error));
     });
   }
@@ -2155,6 +2181,37 @@ export class AdminAreaService {
         reject(error);
       });
     });
+  }
+
+  // endregion
+
+  // region History
+
+  getHistoryReferences(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetHistoryReferences, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getHistoryData(DateFrom: string, DateTo: string, Filter: any, Count?: number, Id?: number): Promise<HistoryData[]> {
+    return new Promise<HistoryData[]>((resolve, reject) => {
+      this.ws.Command(Command.GetHistoryData, {
+        DateFrom,
+        DateTo,
+        Filter,
+        Count: Count ? Count : 10,
+        Id
+      }).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+
   }
 
   // endregion
