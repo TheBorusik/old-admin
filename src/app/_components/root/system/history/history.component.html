@@ -145,11 +145,10 @@
              matInput>
     </mat-form-field>
   </div>
-  <table #sort="matSort" *ngIf="HistoryData.length > 0" [dataSource]="dataSource" mat-table matSort
-         multiTemplateDataRows>
+  <table *ngIf="HistoryData.length > 0" [dataSource]="dataSource" mat-table multiTemplateDataRows>
     <!-- Id Column -->
     <ng-container matColumnDef="Id">
-      <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+      <th *matHeaderCellDef mat-header-cell>ID</th>
       <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
           matTooltipClass="full-content-tooltip primary-tooltip"
           matTooltipPosition="left">
@@ -166,21 +165,21 @@
     </ng-container>
     <!-- EntryType Column -->
     <ng-container matColumnDef="EntryType">
-      <th *matHeaderCellDef mat-header-cell mat-sort-header>Type</th>
+      <th *matHeaderCellDef mat-header-cell>Type</th>
       <td *matCellDef="let element" mat-cell matTooltip="{{element['EntryType']}}"
           matTooltipClass="full-content-tooltip primary-tooltip"
           matTooltipPosition="left"> {{element['EntryType']}} </td>
     </ng-container>
     <!-- EntryId Column -->
     <ng-container matColumnDef="EntryId">
-      <th *matHeaderCellDef mat-header-cell mat-sort-header>Entry ID</th>
+      <th *matHeaderCellDef mat-header-cell>Entry ID</th>
       <td *matCellDef="let element" mat-cell matTooltip="{{element['EntryId']}}"
           matTooltipClass="full-content-tooltip primary-tooltip"
           matTooltipPosition="left"> {{element['EntryId']}} </td>
     </ng-container>
     <!-- Effect Column -->
     <ng-container matColumnDef="Effect">
-      <th *matHeaderCellDef mat-header-cell mat-sort-header>Action</th>
+      <th *matHeaderCellDef mat-header-cell>Action</th>
       <td *matCellDef="let element" mat-cell matTooltip="{{element['Action']}}"
           matTooltipClass="full-content-tooltip primary-tooltip"
           matTooltipPosition="left"> {{element['Action']}}
@@ -188,7 +187,7 @@
     </ng-container>
     <!-- DateTime Column -->
     <ng-container matColumnDef="DateTime">
-      <th *matHeaderCellDef mat-header-cell mat-sort-header>Date Time</th>
+      <th *matHeaderCellDef mat-header-cell>Date Time</th>
       <td *matCellDef="let element" mat-cell matTooltip="{{element['DateTime']}}"
           matTooltipClass="full-content-tooltip primary-tooltip"
           matTooltipPosition="left"> {{element['DateTime']}}
