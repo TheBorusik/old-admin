@@ -213,11 +213,11 @@ export class HistoryComponent implements AfterViewInit {
             this.HistoryData = result;
           }
           this.dataSource = new MatTableDataSource<HistoryData>(this.HistoryData);
-          setTimeout(() => {
-            this.sort.direction = 'desc';
-            this.sort.active = 'Id';
-            this.dataSource.sort = this.sort;
-          });
+          // setTimeout(() => {
+          //   this.sort.direction = 'desc';
+          //   this.sort.active = 'Id';
+          //   this.dataSource.sort = this.sort;
+          // });
           this.message = null;
         }
       })
