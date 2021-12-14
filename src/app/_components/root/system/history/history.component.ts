@@ -70,7 +70,7 @@ export class HistoryComponent implements AfterViewInit {
   constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'history';
-    this.app.getStorage('DocumentsPageSize').then(result => {
+    this.app.getStorage('HistoryPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
     });
   }
@@ -86,7 +86,7 @@ export class HistoryComponent implements AfterViewInit {
     this.paginator = paginator;
     if (this.paginator) {
       this.pageSize = this.paginator.pageSize;
-      this.app.setStorage('DocumentsPageSize', this.paginator.pageSize);
+      this.app.setStorage('HistoryPageSize', this.paginator.pageSize);
       if (this.paginator.pageIndex > 0) {
         this.pageIndex = this.paginator.pageIndex;
       }
