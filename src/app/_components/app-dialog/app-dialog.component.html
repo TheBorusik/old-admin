@@ -3701,6 +3701,11 @@
   </div>
 
   <div class="form-action">
+    <mat-checkbox *ngIf="additional['AskAgain']" class="checkbox"
+                  [(ngModel)]="DontAskAgain"
+                  [ngModelOptions]="{standalone: true}">
+      Don't ask again
+    </mat-checkbox>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button type="button">Cancel
     </button>

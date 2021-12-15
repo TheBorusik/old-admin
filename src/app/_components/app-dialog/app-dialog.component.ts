@@ -76,6 +76,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   files: any;
   tfa: boolean;
 
+  DontAskAgain: boolean;
+
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
   ExportProcesses: FormGroup;

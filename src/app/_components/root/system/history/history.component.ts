@@ -8,6 +8,7 @@ import {AppService} from '../../../../_services/app/app.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {map, startWith} from 'rxjs/operators';
 import {Observable} from 'rxjs';
+import {WfmService} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-history',
@@ -67,7 +68,7 @@ export class HistoryComponent implements AfterViewInit {
     readOnly: true
   };
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, public wfm: WfmService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'history';
     this.app.getStorage('HistoryPageSize').then(result => {
@@ -232,6 +233,44 @@ export class HistoryComponent implements AfterViewInit {
       this.expandedOriginalModel = JSON.stringify(history.Data.Diff, null, 2);
       this.expandedModifiedModel = JSON.stringify(history.Data.Data, null, 2);
     }
+  }
+
+  getProcessDetail(processId: number) {
+    this.app.getStorage('DontAskAgain(history>process)').then(result => {
+      if (result === 'true') {
+        this.wfm.GetProcessDetail('Completed', processId).then(result => {
+          if (!this.wfm.ProcessViewName) {
+            this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+            this.wfm.ProcessView = result;
+            this.wfm.ProcessType = 'Completed';
+            this.app.navigate('/home/wfm/viewer', processId);
+          }
+        });
+      } else {
+        const dialog = this.app.dialogue('Templates', 'help_outline',
+          `Do you want to leave this page?`,
+          null,
+          null, {
+            width: '40%',
+            Theme: 'warn',
+            AskAgain: true,
+            Submit: 'Yes! View Process'
+          });
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            this.app.setStorage('DontAskAgain(history>process)', dialog.componentInstance.DontAskAgain);
+            this.wfm.GetProcessDetail('Completed', processId).then(result => {
+              if (!this.wfm.ProcessViewName) {
+                this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+                this.wfm.ProcessView = result;
+                this.wfm.ProcessType = 'Completed';
+                this.app.navigate('/home/wfm/viewer', processId);
+              }
+            });
+          }
+        });
+      }
+    });
   }
 
   applyFilter(event: Event) {

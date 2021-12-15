@@ -247,7 +247,14 @@
                   </div>
                   <div *ngIf="element['ProcessId']" class="detail-item">
                     <span class="name"> Process ID </span>
-                    <span class="value"> {{element['ProcessId']}} </span>
+                    <div class="value" style="display: flex; align-items: center">
+                      {{element['ProcessId']}}
+                      <span class="delimiter"></span>
+                      <button mat-flat-button color="primary" (click)="getProcessDetail(element['ProcessId'])">
+                        <mat-icon>account_tree</mat-icon>
+                        View Process
+                      </button>
+                    </div>
                   </div>
                   <div class="detail-action"></div>
                 </mat-card>

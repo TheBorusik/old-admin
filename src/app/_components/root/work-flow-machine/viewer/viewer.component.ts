@@ -241,8 +241,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     this.SelectedProcesses = [];
   }
 
-  showProcessDetail(type: string, id: number, timeStamp?: string,) {
-    console.log(this.paginator.pageIndex);
+  showProcessDetail(type: string, id: number, timeStamp?: string) {
     this.pageIndex = this.paginator.pageIndex;
     this.wfm.GetProcessDetail(type, id, timeStamp).then(result => {
       if (!this.wfm.ProcessViewName) {
