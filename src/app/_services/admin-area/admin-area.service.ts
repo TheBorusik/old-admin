@@ -152,6 +152,35 @@ export interface GateAccess {
   Updated: string;
 }
 
+export interface FeeGroup {
+  Id: number;
+  TerminalId: number;
+  Gate: string;
+  Currency: string;
+  Operation: string;
+  FeeType: string,
+  Status: string,
+}
+
+export interface FeeRate {
+  Id: number,
+  FeeGroupId: number,
+  Order: number,
+  Rate: number,
+  Min?: number,
+  Max?: number,
+  Fix?: number
+  RoundingMode: string,
+  RoundingDigit: number,
+  Conditions?: FeeCondition[]
+}
+
+export interface FeeCondition {
+  PropName: string,
+  Operator: string;
+  Value: any;
+}
+
 export interface CommonFee {
   Id: number;
   Name: string;
@@ -1163,6 +1192,7 @@ export class AdminAreaService {
     });
   }
 
+
   createIndividualRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.FeeSettingAddList, data)
       .then(result => resolve(result))
@@ -1189,6 +1219,69 @@ export class AdminAreaService {
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
+
+  //NEW FEES
+
+  // Получить список групп комиссий
+  getFeeGroups(): Promise<FeeGroup[]> {
+    return new Promise<FeeGroup[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeGroupGetAll, {})
+        .then(result => resolve(result.FeeGroups))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить справочники для групп коммисий
+  getFeeGroupsRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.FeeGroupsRelatedData, {})
+        .then(result => resolve(result.RelatedData))
+        .catch(error => reject(error))
+    );
+  }
+
+  createFeeGroup = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeGroupAdd, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  getFeeRates(feeGroup: FeeGroup): Promise<FeeRate[]> {
+    return new Promise<FeeRate[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeGroupFeeRateGetAll, {FeeGroupId: feeGroup.Id})
+        .then(result => resolve(result.FeeRates))
+        .catch(error => reject(error));
+    });
+  }
+
+  createFeeRate = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeGroupFeeRateAdd, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  updateFeeRate = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeGroupFeeRateUpdate, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  changeFeeRateOrder = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeGroupFeeRateChangeOrder, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+
+  // Получить справочники для коммисий
+  getFeeRatesRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.FeeGroupFeeRatesRelatedData, {})
+        .then(result => resolve(result.RelatedData))
+        .catch(error => reject(error))
+    );
+  }
+
 
   // endregion
 

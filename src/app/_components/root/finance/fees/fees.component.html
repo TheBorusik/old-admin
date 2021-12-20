@@ -20,15 +20,14 @@
     </button>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getFees()" [disabled]="message === 'Getting Common Fees...'"
+    <button (click)="getFees()" [disabled]="message === 'Getting Fee Groups...'"
             mat-button
             matTooltip="Get Common Fees"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>get_app</mat-icon>
     </button>
-    <mat-checkbox (change)="getFees()" [(ngModel)]="includeExpired">Include expired</mat-checkbox>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <button (click)="addFee()" [disabled]="message === 'Getting Common Fees...'"
+    <button (click)="addFeeGroup()" [disabled]="message === 'Getting Fee Groups...'"
             mat-button
             matTooltip="Add New Common Fee"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -40,166 +39,199 @@
     <!-- Id Column -->
     <ng-container matColumnDef="Id">
       <th *matHeaderCellDef mat-header-cell> ID</th>
-      <td *matCellDef="let fee" mat-cell>
+      <td *matCellDef="let feeGroup" mat-cell>
         <div style="display: flex; margin-left: 10px; user-select: text">
           <mat-icon style="margin-right: 10px">
             trending_up
           </mat-icon>
-          {{fee['Id']}}
+          {{feeGroup['Id']}}
         </div>
       </td>
     </ng-container>
+    <!-- Operation Column -->
+    <ng-container matColumnDef="FeeType">
+      <th *matHeaderCellDef mat-header-cell> FeeType</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['FeeType']}} </td>
+    </ng-container>
     <!-- Name Column -->
-    <ng-container matColumnDef="Name">
-      <th *matHeaderCellDef mat-header-cell> Name</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['Name']}} </td>
+    <ng-container matColumnDef="TerminalId">
+      <th *matHeaderCellDef mat-header-cell> TerminalId</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['TerminalId']}} </td>
     </ng-container>
     <!-- Formula Column -->
-    <ng-container matColumnDef="Formula">
-      <th *matHeaderCellDef mat-header-cell> Formula</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['Formula'] }} </td>
+    <ng-container matColumnDef="Gate">
+      <th *matHeaderCellDef mat-header-cell> Gate</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Gate'] }} </td>
     </ng-container>
     <!-- BeginDate Column -->
-    <ng-container matColumnDef="BeginDate">
-      <th *matHeaderCellDef mat-header-cell> Begin Date</th>
-      <td *matCellDef="let fee" mat-cell> {{fee['BeginDate']}} </td>
+    <ng-container matColumnDef="Currency">
+      <th *matHeaderCellDef mat-header-cell> Currency</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Currency']}} </td>
     </ng-container>
     <!-- EndDate Column -->
-    <ng-container matColumnDef="EndDate">
-      <th *matHeaderCellDef mat-header-cell> End Date</th>
-      <td *matCellDef="let fee"
-          mat-cell> {{fee['EndDate']}} </td>
-    </ng-container>
-    <!-- Operation Column -->
     <ng-container matColumnDef="Operation">
-      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Operation</th>
-      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Operation'] ? fee['Operation'] : '-'}} </td>
+      <th *matHeaderCellDef mat-header-cell> Operation</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Operation']}} </td>
     </ng-container>
     <!-- PaymentSystem Column -->
-    <ng-container matColumnDef="PaymentSystem">
-      <th *matHeaderCellDef mat-header-cell style="text-align: center"> PaymentSystem</th>
-      <td *matCellDef="let fee" mat-cell
-          style="text-align: center"> {{fee['PaymentSystem'] ? fee['PaymentSystem'] : '-'}} </td>
+    <ng-container matColumnDef="Status">
+      <th *matHeaderCellDef mat-header-cell> Status</th>
+      <td *matCellDef="let fee" mat-cell> {{fee['Status']}} </td>
     </ng-container>
-    <!-- Gate Column -->
-    <ng-container matColumnDef="Gate">
-      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Gate</th>
-      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Gate'] ? fee['Gate'] : '-'}} </td>
-    </ng-container>
-    <!-- Channel Column -->
-    <ng-container matColumnDef="Channel">
-      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Channel</th>
-      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{ fee['Channel'] ? fee['Channel'] : '-'}} </td>
-    </ng-container>
-    <!-- Currency Column -->
-    <ng-container matColumnDef="Currency">
-      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Currency</th>
-      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Currency'] ? fee['Currency'] : '-'}} </td>
-    </ng-container>
-    <!-- Country Column -->
-    <ng-container matColumnDef="Country">
-      <th *matHeaderCellDef mat-header-cell style="text-align: center"> Country</th>
-      <td *matCellDef="let fee" mat-cell style="text-align: center"> {{fee['Country'] ? fee['Country'] : '-'}} </td>
-    </ng-container>
+
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let fee" mat-cell>
-        <button (click)="$event.stopPropagation(); updateFee(fee)" [disabled]="expiredFee(fee)"
-                color="primary"
-                mat-icon-button
-                matTooltip="Edit"
-                matTooltipClass="full-content-tooltip primary-tooltip">
-          <mat-icon>border_color</mat-icon>
+        <button (click)="$event.stopPropagation(); addFeeRate(fee)"
+                mat-flat-button
+                style="margin: 0 5px; background: #28a745!important">
+          <mat-icon style="margin: 0 5px;">auto_graph</mat-icon>
+          New
         </button>
-        <!--        <button (click)="$event.stopPropagation(); deleteFee(fee)"-->
-        <!--                color="warn"-->
-        <!--                mat-icon-button-->
-        <!--                matTooltip="Delete Common Fee"-->
-        <!--                matTooltipClass="full-content-tooltip warn-tooltip"-->
-        <!--                matTooltipPosition="before">-->
-        <!--          <mat-icon>delete_forever</mat-icon>-->
-        <!--        </button>-->
+        <button (click)="$event.stopPropagation(); deleteFee(fee)"
+                color="warn"
+                mat-icon-button
+                matTooltip="Delete Common Fee"
+                matTooltipClass="full-content-tooltip warn-tooltip"
+                matTooltipPosition="before">
+          <mat-icon>delete_forever</mat-icon>
+        </button>
       </td>
     </ng-container>
-
-
     <!-- Expanded Content Column -->
     <ng-container matColumnDef="expandedDetail">
-      <td *matCellDef="let fee" [attr.colspan]="feeColumns.length" mat-cell>
-        <div [@detailExpand]="fee === expandedFee ? 'expanded' : 'collapsed'" class="element-detail form"
-             style="margin: 0;">
-          <div *ngFor="let data of fee['RateData']" class="field-container"
-               style="position: relative; width: 100%; border: 1px dashed #78909c; border-radius: 5px; margin: 10px; padding: 5px; justify-content: space-around;">
+      <td *matCellDef="let feeGroup" [attr.colspan]="feeGroupColumns.length" mat-cell>
+        <div [@detailExpand]="feeGroup === expandedFeeGroup ? 'expanded' : 'collapsed'" class="element-detail form"
+             style="margin:0">
+          <table  #table [dataSource]="feeRates"
+                 mat-table
+                 cdkDropList
+                 [cdkDropListData]="feeRates"
+                 (cdkDropListDropped)="dropFeeRate($event)" style="margin-left: 20px">
 
-            <!-- Rate Column -->
-            <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
-              <mat-label>Rate</mat-label>
-              <input [value]="data['Rate']" autocapitalize="off" matInput readonly>
-            </mat-form-field>
 
-            <!-- Min Column -->
-            <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
-              <mat-label>Min</mat-label>
-              <input [value]="data['Min']" autocapitalize="off" matInput readonly>
-            </mat-form-field>
+            <!-- Rate -->
+            <ng-container matColumnDef="Rate">
+              <th *matHeaderCellDef mat-header-cell> Rate</th>
+              <td *matCellDef="let feeRate" mat-cell> {{getRateView(feeRate)}} </td>
+            </ng-container>
 
-            <!-- Max Column -->
-            <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
-              <mat-label>Max</mat-label>
-              <input [value]="data['Max']" autocapitalize="off" matInput readonly>
-            </mat-form-field>
+            <!-- Rounding -->
+            <ng-container matColumnDef="Rounding">
+              <th *matHeaderCellDef mat-header-cell> Rounding</th>
+              <td *matCellDef="let feeRate" mat-cell> {{getRounding(feeRate)}} </td>
+            </ng-container>
 
-            <!-- Fix Column -->
-            <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;">
-              <mat-label>Fix</mat-label>
-              <input [value]="data['Fix']" autocapitalize="off" matInput readonly>
-            </mat-form-field>
+            <!-- EndDate -->
+            <ng-container matColumnDef="EndDate">
+              <th *matHeaderCellDef mat-header-cell> EndDate</th>
+              <td *matCellDef="let feeRate" mat-cell> {{getEndDate(feeRate)}} </td>
+            </ng-container>
 
-            <div style="display: flex; flex-wrap: wrap;">
-              <!-- LeftAmount Column -->
-              <mat-form-field appearance="standard" class="field" color="accent"
-                              style="max-width: 100px;text-align: center">
-                <input [value]="data['LeftAmount']? data['LeftAmount'] : 0" autocapitalize="off" matInput readonly>
-              </mat-form-field>
+            <!-- EndDate -->
+            <ng-container matColumnDef="Amount">
+              <th *matHeaderCellDef mat-header-cell> Amount</th>
+              <td *matCellDef="let feeRate" mat-cell> {{getAmount(feeRate)}} </td>
+            </ng-container>
 
-              <!-- LeftOperator Column -->
-              <div style="display: flex; height: 60px; align-items: flex-end;">
-                <mat-icon [svgIcon]="data['LeftOperator'] === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
-              </div>
+            <!-- CardBrand -->
+            <ng-container matColumnDef="CardBrand">
+              <th *matHeaderCellDef mat-header-cell> CardBrand</th>
+              <td *matCellDef="let feeRate" mat-cell>
+                <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getCondition(feeRate, 'CardBrand')}}
+                </pre>
+              </td>
+            </ng-container>
 
-              <!-- X Column -->
-              <div style="display: flex; height: 60px; align-items: flex-end;">
-                <mat-icon>clear</mat-icon>
-              </div>
+            <!-- CardType -->
+            <ng-container matColumnDef="CardType">
+              <th *matHeaderCellDef mat-header-cell> CardType</th>
+              <td *matCellDef="let feeRate" mat-cell>
+                  <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getCondition(feeRate, 'CardType')}}
+                </pre>
+              </td>
+            </ng-container>
 
-              <!--RightOperator Column -->
-              <div style="display: flex; height: 60px; align-items: flex-end;">
-                <mat-icon [svgIcon]="data['RightOperator'] === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
-              </div>
+            <!-- CardCategory -->
+            <ng-container matColumnDef="CardCategory">
+              <th *matHeaderCellDef mat-header-cell> CardCategory</th>
+              <td *matCellDef="let feeRate" mat-cell>    <pre
+                style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getCondition(feeRate, 'CardCategory')}}
+                </pre>
+              </td>
+            </ng-container>
 
-              <!--RightAmount Column -->
-              <mat-form-field appearance="standard" class="field" color="accent"
-                              style="max-width: 100px;text-align: center">
-                <input [value]="data['RightAmount']? data['RightAmount'] : null" autocapitalize="off" matInput
-                       placeholder="&#8734;"
-                       readonly>
-              </mat-form-field>
-            </div>
-          </div>
+            <!-- CardCountry -->
+            <ng-container matColumnDef="CardCountry">
+              <th *matHeaderCellDef mat-header-cell> CardCountry</th>
+              <td *matCellDef="let feeRate" mat-cell>    <pre
+                style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getCondition(feeRate, 'CardCountry')}}
+                </pre>
+              </td>
+            </ng-container>
+
+            <!-- CardBank -->
+            <ng-container matColumnDef="CardBank">
+              <th *matHeaderCellDef mat-header-cell> CardBank</th>
+              <td *matCellDef="let feeRate" mat-cell>    <pre
+                style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getCondition(feeRate, 'CardBank')}}
+                </pre>
+              </td>
+            </ng-container>
+
+            <!-- CardBin -->
+            <ng-container matColumnDef="CardBin">
+              <th *matHeaderCellDef mat-header-cell> CardBin</th>
+              <td *matCellDef="let feeRate" mat-cell>    <pre
+                style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getCondition(feeRate, 'CardBin')}}
+                </pre>
+              </td>
+            </ng-container>
+
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td *matCellDef="let feeRate" mat-cell>
+                <button (click)="$event.stopPropagation(); updateFee(feeGroup,feeRate)"
+                        color="primary"
+                        mat-icon-button
+                        matTooltip="Edit"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>border_color</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="feeRateColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: feeRateColumns;"
+                cdkDrag
+                [cdkDragData]=row></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" colspan="11">No fee rates</td>
+            </tr>
+          </table>
+
         </div>
       </td>
     </ng-container>
+    -
 
-    <tr *matHeaderRowDef="feeColumns" mat-header-row></tr>
-    <tr (click)="expandFee(expandedFee === fee ? null : fee)"
-        *matRowDef="let fee; columns: feeColumns;"
-        [class.expand-element]="fee === expandedFee"
-        [style]="expiredFee(fee) ? 'opacity: 0.5':'opacity: 1'"
+    <tr *matHeaderRowDef="feeGroupColumns" mat-header-row></tr>
+    <tr (click)="expandFee(expandedFeeGroup === fee ? null : fee)"
+        *matRowDef="let fee; columns: feeGroupColumns;"
+        [class.expand-element]="fee === expandedFeeGroup"
         class="element"
         mat-row></tr>
     <tr *matRowDef="let fee; columns: ['expandedDetail']"
-        [class.expand-element]="fee === expandedFee"
+        [class.expand-element]="fee === expandedFeeGroup"
         class="detail-row" mat-row style="height: 0"></tr>
   </table>
   <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"

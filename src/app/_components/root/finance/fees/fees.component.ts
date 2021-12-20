@@ -1,11 +1,13 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, CommonFee} from '../../../../_services/admin-area/admin-area.service';
-import {MatTableDataSource} from '@angular/material/table';
+import {AdminAreaService, CommonFee, FeeGroup, FeeRate} from '../../../../_services/admin-area/admin-area.service';
+import {MatTable, MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatDialog} from '@angular/material/dialog';
 import {AddUpdateDialogComponent} from './add-update-dialog/add-update-dialog.component';
 import {animate, state, style, transition, trigger} from '@angular/animations';
+import {AddFeeGroupDialogComponent} from "./add-feegroup-dialog/add-fee-group-dialog.component";
+import {CdkDragDrop, moveItemInArray} from "@angular/cdk/drag-drop";
 
 @Component({
   selector: 'app-fees',
@@ -20,12 +22,13 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
   ]
 })
 export class FeesComponent implements OnInit {
-  fees: CommonFee[] = [];
-  includeExpired: boolean;
-  dataSource = new MatTableDataSource<CommonFee>(this.fees);
-  feeColumns = ['Id', 'Name', 'Formula', 'BeginDate', 'EndDate', 'Operation', 'PaymentSystem', 'Gate', 'Channel', 'Currency', 'Country', 'Action'];
-  rateColumns = ['Rate', 'Min', 'Max', 'Fix', 'Range', 'Currency'];
-  expandedFee: CommonFee | null;
+  feeGroups: FeeGroup[] = [];
+  @ViewChild('table') table: MatTable<FeeRate>;
+  feeRates: FeeRate[] = [];
+  dataSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
+  feeGroupColumns = ['Id', 'Operation', 'FeeType', 'TerminalId', 'Gate', 'Currency', 'Status', 'Action'];
+  feeRateColumns = ['Rate', 'Rounding', 'EndDate', 'Amount', 'CardBrand', 'CardType', 'CardCategory', 'CardCountry', 'CardBank', 'CardBin', 'Action'];
+  expandedFeeGroup: FeeGroup | null;
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;
@@ -34,7 +37,6 @@ export class FeesComponent implements OnInit {
   constructor(public app: AppService, private admin: AdminAreaService, public dialog: MatDialog) {
     this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'fees';
-    this.includeExpired = false;
     this.app.getStorage('FeesPageSize').then(result => {
       this.pageSize = result ? Number(result) : 10;
     });
@@ -63,88 +65,76 @@ export class FeesComponent implements OnInit {
   }
 
   getFees(): void {
-    this.message = 'Getting Common Fees...';
-    this.admin.getCommonRates(this.includeExpired).then(result => {
-      result.forEach(item => {
-        item.BeginDate = new Date(item.BeginDate).toLocaleString('RU');
-        item.EndDate = new Date(item.EndDate).toLocaleString('RU');
-      });
-      this.fees = result;
-      this.dataSource = new MatTableDataSource<CommonFee>(this.fees);
+    this.message = 'Getting Fee Groups...';
+    this.admin.getFeeGroups().then(result => {
+      this.feeGroups = result;
+      this.dataSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
       this.dataSource.paginator = this.paginator;
     }).catch(error => this.message = error).finally(() => this.message = null);
   }
 
-  addFee(): void {
-    const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
+  getFeeRates(feeGroup: FeeGroup): void {
+    this.admin.getFeeRates(feeGroup).then(result => {
+      this.feeRates = result.sort((a, b) => a.Order > b.Order ? 1 : -1);
+    }).catch(error => this.message = error)
+      .finally(() => this.message = null);
+  }
+
+  changeOrder(feeRate: FeeRate, feeGroup: FeeGroup, order: number): void {
+    this.admin.changeFeeRateOrder({FeeRateId: feeRate.Id, FeeGroupId: feeGroup.Id, Order: order}).then(_ => {
+      this.getFeeRates(this.expandedFeeGroup);
+    }).catch(error => this.message = error)
+      .finally(() => this.message = null);
+  }
+
+  addFeeGroup(): void {
+    const dialogRef = this.dialog.open(AddFeeGroupDialogComponent, {
       width: '40%',
+      minHeight: '400',
       panelClass: 'dialog',
-      data: {
-        Action: 'ADD',
-        BeginDate: new Date()
-      }
+      data: {}
     });
 
-    dialogRef.afterClosed().subscribe(fees => {
-      if (fees) {
-        this.app.say('primary', `Added ${fees.length} rates`, 100, null, null, 'OK');
+    dialogRef.afterClosed().subscribe(success => {
+      if (success) {
         this.getFees();
       }
     });
   }
 
-  // deleteFee(fee: CommonFee): void {
-  //   this.app.say('primary', `Обратитесь к разработчику с причиной необходимости удаления`, 100, null, null, 'OK');
-  // }
-
-  updateFee(fee: CommonFee): void {
-    let data = {
-      Action: 'UPDATE',
-      Id: fee.Id,
-      Name: fee.Name,
-      Formula: fee.Formula,
-      BeginDate: fee.BeginDate,
-      EndDate: fee.EndDate,
-      MercId: fee.MercId,
-      AuthId: fee.AuthId,
-      Operation: fee.Operation,
-      PaymentSystem: fee.PaymentSystem,
-      Gate: fee.Gate,
-      Channel: fee.Channel,
-      Currency: fee.Currency,
-      Country: fee.Country,
-      RateData: fee.RateData
-    };
+  addFeeRate = (feeGroup: FeeGroup) => {
     const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
-      width: '40%',
+      width: '60%',
       panelClass: 'dialog',
-      data: data
+      data: {feeRate: null, feeGroup, action: 'ADD'}
     });
 
     dialogRef.afterClosed().subscribe(_ => {
-      this.getFees();
+      this.getFeeRates(feeGroup);
     });
   }
 
-  expiredFee(fee: CommonFee): boolean {
-    let endDate = new Date(fee.EndDate);
-    let now = new Date();
-
-    return endDate.getTime() < now.getTime() ||
-      this.fees.some(x =>
-        x.BeginDate > fee.BeginDate &&
-        x.Name == fee.Name &&
-        x.Operation == fee.Operation &&
-        x.PaymentSystem == fee.PaymentSystem &&
-        x.Gate == fee.Gate &&
-        x.Channel == fee.Channel &&
-        x.Currency == fee.Currency &&
-        x.Country == fee.Country
-      );
+  deleteFee(_: CommonFee): void {
+    this.app.say('primary', `Обратитесь к разработчику с причиной необходимости удаления`, 100, null, null, 'OK');
   }
 
-  expandFee(fee: CommonFee | null) {
-    this.expandedFee = fee;
+  updateFee(feeGroup: FeeGroup, feeRate: FeeRate): void {
+
+    const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
+      width: '60%',
+      panelClass: 'dialog',
+      data: {feeRate, feeGroup, action: 'UPDATE'}
+    });
+
+    dialogRef.afterClosed().subscribe(_ => {
+      this.getFeeRates(feeGroup);
+    });
+  }
+
+  expandFee(feeGroup: FeeGroup | null) {
+    this.feeRates = [];
+    this.getFeeRates(feeGroup);
+    this.expandedFeeGroup = feeGroup;
   }
 
   setPageSize() {
@@ -157,6 +147,82 @@ export class FeesComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
     if (this.dataSource.paginator) {
       this.dataSource.paginator.firstPage();
+    }
+  }
+
+  getRateView = (feeRate: FeeRate) => {
+    const {Rate, Min, Max, Fix} = feeRate;
+
+    let result = `${Rate}%; `;
+
+    if (Min) {
+      result += `min ${Min}; `
+    }
+    if (Max) {
+      result += `max ${Max}; `
+    }
+    if (Fix) {
+      result += `fix ${Fix}; `
+    }
+
+    return result;
+  }
+
+  getRounding = (feeRate: FeeRate) => {
+    const {RoundingMode, RoundingDigit} = feeRate;
+
+    return `${RoundingMode}:${RoundingDigit}`;
+  }
+
+  getEndDate = (feeRate: FeeRate) => {
+    const endDate = feeRate.Conditions.find(x => x.PropName === 'EndDate');
+
+    return endDate ? new Date(endDate.Value).toLocaleDateString() : null
+  }
+
+  getAmount = (feeRate: FeeRate) => {
+    const {Conditions} = feeRate;
+
+    const leftCondition = Conditions.find(x => x.PropName == 'Amount' && x.Operator.includes('more'));
+    const rightCondition = Conditions.find(x => x.PropName == 'Amount' && x.Operator.includes('less'));
+    let left = '';
+    let right = '';
+
+    if (leftCondition) {
+      left = `${leftCondition.Value}${leftCondition.Operator == 'more' ? '<' : '<='}`
+    }
+
+    if (rightCondition) {
+      right = `${rightCondition.Operator == 'less' ? '<' : '<='}${rightCondition.Value}`
+    }
+
+    let result = '';
+
+    if (left || right) {
+      result += `${left} X ${right}; `
+    }
+
+    return result;
+  }
+
+  getCondition = (feeRate: FeeRate, propName: string) => {
+    const {Conditions} = feeRate;
+    const condition = Conditions.find(x => x.PropName == propName);
+
+    if (condition?.Value) {
+      return `${condition.Operator} \r\n [ ${condition.Value.join(' , ')} ]`
+    }
+
+    return null;
+  }
+
+  dropFeeRate = (event: CdkDragDrop<FeeRate[]>) => {
+    const prevIndex = this.feeRates.findIndex((d) => d === event.item.data);
+    if (prevIndex != event.currentIndex) {
+      moveItemInArray(this.feeRates, prevIndex, event.currentIndex);
+      this.table.renderRows();
+
+      this.changeOrder(event.item.data, this.expandedFeeGroup, event.currentIndex + 1);
     }
   }
 
