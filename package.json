@@ -5,7 +5,7 @@
     "ng": "ng",
     "startHost": "ng serve --open --port 4050 --host 192.168.31.117",
     "startLocal": "ng serve --open --port 4050",
-    "build": "ng build --aot --configuration=production --base-href=/ --output-hashing=all --sourceMap=false --named-chunks=false --build-optimizer=true",
+    "build": "ng build --base-href=/--sourceMap=true",
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
