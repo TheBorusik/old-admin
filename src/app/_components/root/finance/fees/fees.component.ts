@@ -6,8 +6,8 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatDialog} from '@angular/material/dialog';
 import {AddUpdateDialogComponent} from './add-update-dialog/add-update-dialog.component';
 import {animate, state, style, transition, trigger} from '@angular/animations';
-import {AddFeeGroupDialogComponent} from "./add-feegroup-dialog/add-fee-group-dialog.component";
-import {CdkDragDrop, moveItemInArray} from "@angular/cdk/drag-drop";
+import {AddFeeGroupDialogComponent} from './add-feegroup-dialog/add-fee-group-dialog.component';
+import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-fees',
@@ -112,7 +112,7 @@ export class FeesComponent implements OnInit {
     dialogRef.afterClosed().subscribe(_ => {
       this.getFeeRates(feeGroup);
     });
-  }
+  };
 
   deleteFee(_: CommonFee): void {
     this.app.say('primary', `Обратитесь к разработчику с причиной необходимости удаления`, 100, null, null, 'OK');
@@ -156,29 +156,29 @@ export class FeesComponent implements OnInit {
     let result = `${Rate}%; `;
 
     if (Min) {
-      result += `min ${Min}; `
+      result += `min ${Min}; `;
     }
     if (Max) {
-      result += `max ${Max}; `
+      result += `max ${Max}; `;
     }
     if (Fix) {
-      result += `fix ${Fix}; `
+      result += `fix ${Fix}; `;
     }
 
     return result;
-  }
+  };
 
   getRounding = (feeRate: FeeRate) => {
     const {RoundingMode, RoundingDigit} = feeRate;
 
     return `${RoundingMode}:${RoundingDigit}`;
-  }
+  };
 
   getEndDate = (feeRate: FeeRate) => {
     const endDate = feeRate.Conditions.find(x => x.PropName === 'EndDate');
 
-    return endDate ? new Date(endDate.Value).toLocaleDateString() : null
-  }
+    return endDate ? new Date(endDate.Value).toLocaleDateString() : null;
+  };
 
   getAmount = (feeRate: FeeRate) => {
     const {Conditions} = feeRate;
@@ -189,32 +189,32 @@ export class FeesComponent implements OnInit {
     let right = '';
 
     if (leftCondition) {
-      left = `${leftCondition.Value}${leftCondition.Operator == 'more' ? '<' : '<='}`
+      left = `${leftCondition.Value}${leftCondition.Operator == 'more' ? '<' : '<='}`;
     }
 
     if (rightCondition) {
-      right = `${rightCondition.Operator == 'less' ? '<' : '<='}${rightCondition.Value}`
+      right = `${rightCondition.Operator == 'less' ? '<' : '<='}${rightCondition.Value}`;
     }
 
     let result = '';
 
     if (left || right) {
-      result += `${left} X ${right}; `
+      result += `${left} X ${right}; `;
     }
 
     return result;
-  }
+  };
 
   getCondition = (feeRate: FeeRate, propName: string) => {
     const {Conditions} = feeRate;
     const condition = Conditions.find(x => x.PropName == propName);
 
     if (condition?.Value) {
-      return `${condition.Operator} \r\n [ ${condition.Value.join(' , ')} ]`
+      return `${condition.Operator} \r\n [ ${condition.Value.join(' , ')} ]`;
     }
 
     return null;
-  }
+  };
 
   dropFeeRate = (event: CdkDragDrop<FeeRate[]>) => {
     const prevIndex = this.feeRates.findIndex((d) => d === event.item.data);
@@ -224,6 +224,6 @@ export class FeesComponent implements OnInit {
 
       this.changeOrder(event.item.data, this.expandedFeeGroup, event.currentIndex + 1);
     }
-  }
+  };
 
 }

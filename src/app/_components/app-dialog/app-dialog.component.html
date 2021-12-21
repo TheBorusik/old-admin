@@ -3701,9 +3701,9 @@
   </div>
 
   <div class="form-action">
-    <mat-checkbox *ngIf="additional['AskAgain']" class="checkbox"
-                  [(ngModel)]="DontAskAgain"
-                  [ngModelOptions]="{standalone: true}">
+    <mat-checkbox *ngIf="additional['AskAgain']" [(ngModel)]="DontAskAgain"
+                  [ngModelOptions]="{standalone: true}"
+                  class="checkbox">
       Don't ask again
     </mat-checkbox>
     <span class="delimiter"></span>

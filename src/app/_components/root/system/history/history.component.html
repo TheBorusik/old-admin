@@ -250,7 +250,7 @@
                     <div class="value" style="display: flex; align-items: center">
                       {{element['ProcessId']}}
                       <span class="delimiter"></span>
-                      <button mat-flat-button color="primary" (click)="getProcessDetail(element['ProcessId'])">
+                      <button (click)="getProcessDetail(element['ProcessId'])" color="primary" mat-flat-button>
                         <mat-icon>account_tree</mat-icon>
                         View Process
                       </button>

@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { AddFeeGroupDialogComponent } from './add-fee-group-dialog.component';
+import {AddFeeGroupDialogComponent} from './add-fee-group-dialog.component';
 
 describe('AddFeegroupDialogComponent', () => {
   let component: AddFeeGroupDialogComponent;
@@ -8,9 +8,9 @@ describe('AddFeegroupDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddFeeGroupDialogComponent ]
+      declarations: [AddFeeGroupDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

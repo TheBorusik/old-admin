@@ -3,11 +3,7 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../_services/crud/crud.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {
-  AdminAreaService,
-  FeeCondition, FeeGroup,
-  FeeRate,
-} from '../../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, FeeCondition, FeeGroup, FeeRate,} from '../../../../../_services/admin-area/admin-area.service';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
 
@@ -77,7 +73,7 @@ export class AddUpdateDialogComponent implements OnInit {
 
     this.Form.valueChanges.subscribe(value => {
       console.log(value);
-    })
+    });
   }
 
   ngOnInit(): void {
@@ -142,19 +138,19 @@ export class AddUpdateDialogComponent implements OnInit {
       let conditions: FeeCondition[] = [];
 
       if (EndDate) {
-        conditions.push({PropName: 'EndDate', Operator: 'earlier', Value: EndDate})
+        conditions.push({PropName: 'EndDate', Operator: 'earlier', Value: EndDate});
       }
       if (LeftAmount) {
-        conditions.push({PropName: 'Amount', Operator: LeftOperator == "<" ? 'more' : 'moreEqual', Value: LeftAmount})
+        conditions.push({PropName: 'Amount', Operator: LeftOperator == '<' ? 'more' : 'moreEqual', Value: LeftAmount});
       }
       if (RightAmount) {
-        conditions.push({PropName: 'Amount', Operator: RightOperator == "<" ? 'less' : 'lessEqual', Value: RightAmount})
+        conditions.push({PropName: 'Amount', Operator: RightOperator == '<' ? 'less' : 'lessEqual', Value: RightAmount});
       }
       if (CardBrand?.length > 0) {
-        conditions.push({PropName: 'CardBrand', Operator: CardBrandOperator, Value: CardBrand.map(x => x.Name)})
+        conditions.push({PropName: 'CardBrand', Operator: CardBrandOperator, Value: CardBrand.map(x => x.Name)});
       }
       if (CardCountry?.length > 0) {
-        conditions.push({PropName: 'CardCountry', Operator: CardCountryOperator, Value: CardCountry.map(x => x.Alpha3)})
+        conditions.push({PropName: 'CardCountry', Operator: CardCountryOperator, Value: CardCountry.map(x => x.Alpha3)});
       }
 
       if (this.data.action == 'ADD') {
@@ -202,7 +198,7 @@ export class AddUpdateDialogComponent implements OnInit {
   hasValue = (control: string) => {
     const value = this.Form.get(control).value;
     return value == null || value.length == 0;
-  }
+  };
 
   private removeFirst = <T>(array: T[], toRemove: T): void => {
     const index = array.indexOf(toRemove);
