@@ -104,11 +104,11 @@
       <td *matCellDef="let feeGroup" [attr.colspan]="feeGroupColumns.length" mat-cell>
         <div [@detailExpand]="feeGroup === expandedFeeGroup ? 'expanded' : 'collapsed'" class="element-detail form"
              style="margin:0">
-          <table  #table [dataSource]="feeRates"
-                 mat-table
-                 cdkDropList
+          <table #table (cdkDropListDropped)="dropFeeRate($event)"
                  [cdkDropListData]="feeRates"
-                 (cdkDropListDropped)="dropFeeRate($event)" style="margin-left: 20px">
+                 [dataSource]="feeRates"
+                 cdkDropList
+                 mat-table style="margin-left: 20px">
 
 
             <!-- Rate -->
@@ -209,12 +209,12 @@
               </td>
             </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="feeRateColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: feeRateColumns;"
+            <tr *matHeaderRowDef="feeRateColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: feeRateColumns;" [cdkDragData]=row
                 cdkDrag
-                [cdkDragData]=row></tr>
+                mat-row></tr>
 
-            <tr class="mat-row" *matNoDataRow>
+            <tr *matNoDataRow class="mat-row">
               <td class="mat-cell" colspan="11">No fee rates</td>
             </tr>
           </table>

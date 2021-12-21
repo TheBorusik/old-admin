@@ -59,9 +59,9 @@
 
   <div style="display: grid; grid-auto-flow: column; grid-column-gap: 10px;">
 
-    <mat-form-field class="field" color="accent" >
+    <mat-form-field class="field" color="accent">
       <mat-label>Rate</mat-label>
-      <input [formControlName]="'Rate'" matInput type="number" >
+      <input [formControlName]="'Rate'" matInput type="number">
     </mat-form-field>
 
     <mat-form-field class="field" color="accent">
@@ -112,13 +112,13 @@
     <!-- EndDate Column -->
     <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 200px;margin-right: 20px">
       <mat-label>End Date</mat-label>
-      <input [matDatepicker]="EndDate" [formControlName]="'EndDate'" matInput>
+      <input [formControlName]="'EndDate'" [matDatepicker]="EndDate" matInput>
       <mat-datepicker-toggle [for]="EndDate" matSuffix></mat-datepicker-toggle>
       <mat-datepicker #EndDate></mat-datepicker>
     </mat-form-field>
     <!-- LeftAmount Column -->
     <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;text-align: center">
-      <input autocapitalize="off" [formControlName]="'LeftAmount'" matInput type="number">
+      <input [formControlName]="'LeftAmount'" autocapitalize="off" matInput type="number">
     </mat-form-field>
     <!--LeftOperator Column -->
     <button (click)="Form.get('LeftOperator').setValue(Form.get('LeftOperator').value === '<' ? '<=' : '<')"
@@ -142,7 +142,7 @@
     </button>
     <!--RightAmount Column -->
     <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;text-align: center">
-      <input autocapitalize="off" [formControlName]="'RightAmount'" matInput placeholder="&#8734;" type="number">
+      <input [formControlName]="'RightAmount'" autocapitalize="off" matInput placeholder="&#8734;" type="number">
       <mat-error *ngIf="Form.get('RightAmount').hasError('invalid')">
         {{Form.get('RightAmount').errors['invalid']}}
       </mat-error>

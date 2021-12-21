@@ -1,11 +1,11 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {AppService} from "../../../../../_services/app/app.service";
-import {CrudService} from "../../../../../_services/crud/crud.service";
-import {AdminAreaService} from "../../../../../_services/admin-area/admin-area.service";
-import {MatSelect} from "@angular/material/select";
-import {MatOption} from "@angular/material/core";
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {AppService} from '../../../../../_services/app/app.service';
+import {CrudService} from '../../../../../_services/crud/crud.service';
+import {AdminAreaService} from '../../../../../_services/admin-area/admin-area.service';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/core';
 
 interface RelatedData {
   Terminals: Array<{ Id: string, Gate: string, Currency: string }>,
@@ -92,7 +92,7 @@ export class AddFeeGroupDialogComponent implements OnInit {
 
   sortTerminals = (terminals: any[]) => {
     return terminals ? terminals.sort((a, b) => a.Gate > b.Gate ? 1 : -1) : terminals;
-  }
+  };
 
 
 }

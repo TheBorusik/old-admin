@@ -8,7 +8,7 @@
 
   <ng-template #multipleSelect let-control='control' let-float='float' let-label='label' let-options='options'
                let-prop='prop'>
-    <mat-form-field class="field" color="accent" floatLabel="{{ float ?  float :'always'}}">
+    <mat-form-field class="field" color="accent" floatLabel="{{ float ? float : 'always'}}">
       <mat-label>{{label}}</mat-label>
       <mat-select #matSelect formControlName="{{control}}" placeholder="any">
         <mat-option *ngFor="let option of options" [value]="option">{{getOptionValue(option, prop)}}</mat-option>
@@ -43,5 +43,5 @@
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>
-    <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
+  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
 </form>
