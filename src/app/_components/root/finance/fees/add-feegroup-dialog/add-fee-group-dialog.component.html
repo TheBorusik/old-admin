@@ -17,7 +17,7 @@
   </ng-template>
 
   <ng-container
-    [ngTemplateOutletContext]="{label:'Terminal',control:'Terminal', prop:['Id','Gate','Currency'],options:sortTerminals(RelatedData?.Terminals)}"
+    [ngTemplateOutletContext]="{label:'Terminal',control:'Terminal', prop:['Id','Gate','Currency'],options:RelatedData?.Terminals}"
     [ngTemplateOutlet]="multipleSelect">
   </ng-container>
 
