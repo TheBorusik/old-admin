@@ -192,6 +192,32 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     });
   }
 
+  setRoutPriority(route: PaymentRoute, direction: 'Up' | 'Down') {
+    const priority = route.Priority;
+    route.Conflict = false;
+    switch (direction) {
+      case 'Up': {
+        route.Priority++;
+        break;
+      }
+      case 'Down': {
+        route.Priority--;
+        break;
+      }
+    }
+    this.admin.setPriorityPaymentRoutes(route).then(result => {
+      route.Priority = result.Priority;
+      this.PaymentRoutes.forEach(item => {
+        if (item.Id !== result.Id) {
+          item.Conflict = false;
+        }
+      });
+      this.updateView();
+    }).catch(() => {
+      route.Priority = priority;
+    });
+  }
+
   applyFilter(event?: Event) {
     const filterValue = event ? (event.target as HTMLInputElement).value.toLowerCase() : '';
     this.dataSource.filter = filterValue.trim().toLowerCase();

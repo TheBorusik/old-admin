@@ -210,10 +210,10 @@ export class ReferencesService {
   }
 
   // Получить список платежных систем
-  getPaymentSystemType(): Promise<Type[]> {
+  getPaymentSystemType(quiet?: boolean): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
       this.ws.Command(Command.GetPaymentSystemType,
-        {}).then(result => {
+        {}, quiet).then(result => {
         resolve(result.Views);
       }).catch(error => {
         reject(error);
@@ -235,9 +235,9 @@ export class ReferencesService {
   }
 
   // Получить список доступных валют
-  getCurrencies(): Promise<Currency[]> {
+  getCurrencies(quiet?: boolean): Promise<Currency[]> {
     return new Promise<Currency[]>((resolve, reject) => {
-      this.ws.Command(Command.GetCurrencies, {})
+      this.ws.Command(Command.GetCurrencies, {}, quiet)
         .then(result => {
           resolve(result.Views);
         })

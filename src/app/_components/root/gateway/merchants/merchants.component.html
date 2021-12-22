@@ -1639,7 +1639,6 @@
                       {{PaymentRoutesFilter.get('Website').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-
                   <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Currency</mat-label>
                     <mat-select formControlName="Currency">
@@ -1682,7 +1681,6 @@
                       {{PaymentRoutesFilter.get('Country').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-
                   <button (click)="getRouteList(expandedMerchant)"
                           [disabled]="PaymentRoutesFilter.invalid"
                           color="accent" mat-flat-button
@@ -1825,15 +1823,18 @@
                                 matTooltipPosition="after"
                                 style="cursor: help;">layers
                       </mat-icon>
-                      <!--      <button (click)="setRoutPriority(Route, 'Up')" *ngIf="app.UserRoles['Payment Routes'] === 'Full access'"-->
-                      <!--              [disabled]="Route.Priority >= 100" mat-icon-button>-->
-                      <!--        <mat-icon>keyboard_arrow_up</mat-icon>-->
-                      <!--      </button>-->
-                      <span style="margin-left: 15px">{{Route.Priority}}</span>
-                      <!--      <button (click)="setRoutPriority(Route, 'Down')" *ngIf="app.UserRoles['Payment Routes'] === 'Full access'"-->
-                      <!--              [disabled]="Route.Priority <= 1" mat-icon-button>-->
-                      <!--        <mat-icon>keyboard_arrow_down</mat-icon>-->
-                      <!--      </button>-->
+                      <button (click)="setRoutPriority(expandedMerchant, Route, 'Up')"
+                              *ngIf="app.Permissions.includes(677)"
+                              [disabled]="Route.Priority >= 100" mat-icon-button>
+                        <mat-icon>keyboard_arrow_up</mat-icon>
+                      </button>
+                      <span
+                        [style]="app.Permissions.includes(677)? null : 'margin-left: 15px'">{{Route.Priority}}</span>
+                      <button (click)="setRoutPriority(expandedMerchant, Route, 'Down')"
+                              *ngIf="app.Permissions.includes(677)"
+                              [disabled]="Route.Priority <= 1" mat-icon-button>
+                        <mat-icon>keyboard_arrow_down</mat-icon>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1859,7 +1860,28 @@
                     <ng-container matColumnDef="Priority">
                       <th *matHeaderCellDef mat-header-cell>Priority</th>
                       <td *matCellDef="let route" [style]="route['Conflict']? 'color: #de0000': ''"
-                          mat-cell>{{route['Priority'] ? route['Priority'] : '-'}}</td>
+                          mat-cell>
+                        <div [style]="route['Conflict']? 'color: #de0000': ''"
+                             style="display: flex; justify-content: flex-start; align-items: center;">
+                          <mat-icon matTooltip="Priority: {{route.Priority}}"
+                                    matTooltipClass="full-content-tooltip primary-tooltip"
+                                    matTooltipPosition="after"
+                                    style="cursor: help;">layers
+                          </mat-icon>
+                          <button (click)="$event.stopPropagation(); setRoutPriority(expandedMerchant, route, 'Up')"
+                                  *ngIf="app.Permissions.includes(677)"
+                                  [disabled]="route.Priority >= 100" mat-icon-button>
+                            <mat-icon>keyboard_arrow_up</mat-icon>
+                          </button>
+                          <span
+                            [style]="app.Permissions.includes(677)? null : 'margin-left: 15px'">{{route.Priority}}</span>
+                          <button (click)="$event.stopPropagation(); setRoutPriority(expandedMerchant, route, 'Down')"
+                                  *ngIf="app.Permissions.includes(677)"
+                                  [disabled]="route.Priority <= 1" mat-icon-button>
+                            <mat-icon>keyboard_arrow_down</mat-icon>
+                          </button>
+                        </div>
+                      </td>
                     </ng-container>
                     <!-- Name Column -->
                     <ng-container matColumnDef="Name">
@@ -1898,8 +1920,7 @@
                     <!-- Action Column -->
                     <ng-container matColumnDef="Action">
                       <th *matHeaderCellDef mat-header-cell></th>
-                      <td *matCellDef="let route" mat-cell
-                          style="padding-right: 15px; height: 48px; justify-content: flex-end">
+                      <td *matCellDef="let route" mat-cell>
                         <div style="display: flex; justify-content: center; align-items: center; margin-right: 10px">
                           <div *ngIf="route['Conflict']"
                                class="chips"
@@ -1915,7 +1936,7 @@
                         </div>
                         <button
                           (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(route), 'Route ID ' + route['Id'], 'All Data')"
-                          class="border-button" mat-button style="height: 36px;">
+                          class="border-button" mat-button style="margin: 0 5px; height: 36px;">
                           ...All Data
                         </button>
                         <button

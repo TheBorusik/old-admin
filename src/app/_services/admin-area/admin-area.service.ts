@@ -2276,6 +2276,17 @@ export class AdminAreaService {
     });
   }
 
+  // Установить приоритет роута
+  setPriorityPaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, Priority: number }> {
+    return new Promise<{ Id: number, Priority: number }>((resolve, reject) => {
+      this.ws.Command(Command.ChangePriorityPaymentRoutes, {Id: Route.Id, Priority: Route.Priority}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // endregion
 
   // region History
@@ -2311,9 +2322,9 @@ export class AdminAreaService {
 
   // region Other
   // Получить справочники стран
-  getCountries(): Promise<Country[]> {
+  getCountries(quiet?: boolean): Promise<Country[]> {
     return new Promise<Country[]>((resolve, reject) =>
-      this.ws.Command(Command.GetCountries, {})
+      this.ws.Command(Command.GetCountries, {}, quiet)
         .then(result => resolve(result.Countries))
         .catch(error => reject(error))
     );

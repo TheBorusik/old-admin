@@ -445,6 +445,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       merchant.LimitsSource = new MatTableDataSource<Indicator>(result.Children[2].Children);
       merchant.TransactionSource = new MatTableDataSource<Transaction>([]);
       merchant.ProviderSource = new MatTableDataSource<Provider>([]);
+      merchant.RouteSource = new MatTableDataSource<PaymentRoute>([]);
       delete result.Children;
       delete result.Entity;
     });
@@ -1858,13 +1859,13 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   getRouteList(merchant: Merchant) {
     const filter = this.PaymentRoutesFilter.value;
     filter.MercIdList = [merchant.Id];
-    this.references.getCurrencies()
+    this.references.getCurrencies(true)
       .then(result => {
         this.Currencies = result;
-        this.references.getPaymentSystemType()
+        this.references.getPaymentSystemType(true)
           .then(result => {
             this.PaymentSystems = result;
-            this.admin.getCountries()
+            this.admin.getCountries(true)
               .then(result => {
                 this.Countries = result;
                 this.admin.getPaymentRoutes(filter).then(result => {
@@ -1943,6 +1944,32 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       terminal.Rules.forEach(rule => {
         rule.Amount = (rule.Amount / Math.pow(10, route.MinorUnits)).toFixed(2);
       });
+    });
+  }
+
+  setRoutPriority(merchant: Merchant, route: PaymentRoute, direction: 'Up' | 'Down') {
+    const priority = route.Priority;
+    route.Conflict = false;
+    switch (direction) {
+      case 'Up': {
+        route.Priority++;
+        break;
+      }
+      case 'Down': {
+        route.Priority--;
+        break;
+      }
+    }
+    this.admin.setPriorityPaymentRoutes(route).then(result => {
+      route.Priority = result.Priority;
+      merchant.RouteSource.data.forEach(item => {
+        if (item.Id !== result.Id) {
+          item.Conflict = false;
+        }
+      });
+      this.updateRoutesView(merchant);
+    }).catch(() => {
+      route.Priority = priority;
     });
   }
 
