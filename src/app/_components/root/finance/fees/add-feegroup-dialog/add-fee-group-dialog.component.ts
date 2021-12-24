@@ -94,5 +94,12 @@ export class AddFeeGroupDialogComponent implements OnInit {
     return terminals ? terminals.sort((a, b) => a.Gate > b.Gate ? 1 : -1) : terminals;
   };
 
+  filterOptions = (options, props, filter) => {
+    if (!filter)
+      return options;
+    return options?.filter(x => props.some(p => x[p].toString().toLowerCase().includes(filter.toLowerCase()))
+    )
+  }
+
 
 }

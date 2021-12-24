@@ -8,53 +8,6 @@
     : {{data.feeGroup.Gate}} : {{data.feeGroup.Currency}}
   </h2>
 
-  <ng-template #multipleSelect let-control='control' let-float='float' let-label='label' let-options='options'
-               let-prop='prop' let-propValue='propValue'>
-    <div style="display: grid;grid-auto-flow: column;align-items: center;grid-template-columns: max-content 1fr">
-      <button
-        (click)="Form.get(control+'Operator').setValue(Form.get(control+'Operator').value === 'any' ? 'not' : 'any')"
-        [disabled]="hasValue(control)"
-        mat-icon-button
-        style="width: 40px; text-align: center;"
-        type="button">
-        {{ Form.get(control + 'Operator').value }}
-      </button>
-      <mat-form-field class="field" color="accent" floatLabel="true">
-        <mat-label>{{label}}</mat-label>
-        <mat-select #matSelect formControlName="{{control}}" multiple>
-          <mat-select-trigger>
-            <mat-chip-list>
-              <mat-chip (removed)="onChipRemove(value,control)"
-                        *ngFor="let value of Form.controls[control].value" [removable]="true">
-                {{ value[propValue] }}
-                <mat-icon matChipRemove>cancel</mat-icon>
-              </mat-chip>
-            </mat-chip-list>
-          </mat-select-trigger>
-          <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
-            <button (click)="toggleAllSelection(matSelect, false)"
-                    *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length"
-                    mat-flat-button
-                    style="flex: 1;">
-              <mat-icon style="margin: 0 5px;">done_all</mat-icon>
-              Select All
-            </button>
-            <button (click)="toggleAllSelection(matSelect, true)"
-                    *ngIf="matSelect.selected.length > 0"
-                    mat-flat-button
-                    style="flex: 1;">
-              <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
-              Deselect All
-            </button>
-          </div>
-          <mat-option *ngFor="let option of options" [value]="option">{{getOptionValue(option, prop)}}</mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
-
-  </ng-template>
-
-
   <h2>Параметры тарифа</h2>
 
   <div style="display: grid; grid-auto-flow: column; grid-column-gap: 10px;">
@@ -62,21 +15,60 @@
     <mat-form-field class="field" color="accent">
       <mat-label>Rate</mat-label>
       <input [formControlName]="'Rate'" matInput type="number">
+      <button
+        (click)="$event.stopPropagation();Form.get('RateMode').setValue(Form.get('RateMode').value === '%' ? 'N' : '%')"
+        mat-icon-button
+        matSuffix
+        style="width: 40px; text-align: center;"
+        type="button">
+        {{ Form.get('RateMode').value }}
+      </button>
+<!--      <div *ngIf="Form.errors?.custom" class="cross-validation-error-message alert alert-danger">-->
+<!--        Cant be greater than 100%-->
+<!--      </div>-->
+      <mat-error>
+        Cant be greater than 100%
+      </mat-error>
+
     </mat-form-field>
 
     <mat-form-field class="field" color="accent">
       <mat-label>Min</mat-label>
       <input [formControlName]="'Min'" matInput type="number">
+      <button
+        (click)="$event.stopPropagation();Form.get('MinMode').setValue(Form.get('MinMode').value === '%' ? 'N' : '%')"
+        mat-icon-button
+        matSuffix
+        style="width: 40px; text-align: center;"
+        type="button">
+        {{ Form.get('MinMode').value }}
+      </button>
     </mat-form-field>
 
     <mat-form-field class="field" color="accent">
       <mat-label>Max</mat-label>
       <input [formControlName]="'Max'" matInput type="number">
+      <button
+        (click)="$event.stopPropagation();Form.get('MaxMode').setValue(Form.get('MaxMode').value === '%' ? 'N' : '%')"
+        mat-icon-button
+        matSuffix
+        style="width: 40px; text-align: center;"
+        type="button">
+        {{ Form.get('MaxMode').value }}
+      </button>
     </mat-form-field>
 
     <mat-form-field class="field" color="accent">
       <mat-label>Fix</mat-label>
       <input [formControlName]="'Fix'" matInput type="number">
+      <button
+        (click)="$event.stopPropagation();Form.get('FixMode').setValue(Form.get('FixMode').value === '%' ? 'N' : '%')"
+        mat-icon-button
+        matSuffix
+        style="width: 40px; text-align: center;"
+        type="button">
+        {{ Form.get('FixMode').value }}
+      </button>
     </mat-form-field>
 
     <mat-form-field class="field" color="accent">
@@ -106,7 +98,6 @@
 
 
   <h2>Правила применения</h2>
-
 
   <div style="display: flex; flex-wrap: wrap;">
     <!-- EndDate Column -->
@@ -150,30 +141,84 @@
   </div>
 
 
-  <ng-container
-    [ngTemplateOutletContext]="{label:'CardBrand',control:'CardBrand', prop:['Name'],propValue:'Name',options:RelatedData?.CardBrands}"
-    [ngTemplateOutlet]="multipleSelect">
-  </ng-container>
-  <ng-container
-    [ngTemplateOutletContext]="{label:'CardType',control:'CardType', prop:['Name'],propValue:'Name',options:RelatedData?.CardTypes}"
-    [ngTemplateOutlet]="multipleSelect">
-  </ng-container>
-  <ng-container
-    [ngTemplateOutletContext]="{label:'CardCategory',control:'CardCategory', prop:['Name'],propValue:'Name',options:RelatedData?.CardCategories}"
-    [ngTemplateOutlet]="multipleSelect">
-  </ng-container>
-  <ng-container
-    [ngTemplateOutletContext]="{label:'CardCountry',control:'CardCountry', prop:['Alpha3','Name'],propValue:'Alpha3',options:RelatedData?.CardCountries}"
-    [ngTemplateOutlet]="multipleSelect">
-  </ng-container>
-  <ng-container
-    [ngTemplateOutletContext]="{label:'CardBank',control:'CardBank', prop:['Name'],propValue:'Name',options:RelatedData?.CardBanks}"
-    [ngTemplateOutlet]="multipleSelect">
-  </ng-container>
-  <ng-container
-    [ngTemplateOutletContext]="{label:'CardBin',control:'CardBin', prop:['Name'],propValue:'Name',options:RelatedData?.CardBins}"
-    [ngTemplateOutlet]="multipleSelect">
-  </ng-container>
+  <ng-template #expansion_panel
+               let-control='control'
+               let-options='options'
+               let-propName='propName'
+               let-optionPropName='optionPropName'
+               let-canAdd='canAdd'
+  >
+    <mat-expansion-panel [expanded]="expanded==control" (opened)="expanded=control" >
+      <mat-expansion-panel-header collapsedHeight="auto" expandedHeight="auto" style="max-height: 200px">
+        <mat-panel-title
+          style="display: grid;grid-auto-flow: column; grid-template-columns: max-content max-content 1fr; align-items: center">
+          <span style="min-width: 100px">{{control}}</span>
+          <button
+            (click)="$event.stopPropagation();Form.get(control+'Operator').setValue(Form.get(control+'Operator').value === 'any' ? 'not' : 'any')"
+            [disabled]="hasValue(control)"
+            mat-icon-button
+            style="width: 40px; text-align: center;"
+            type="button">
+            {{  !hasValue(control) ? Form.get(control + 'Operator').value : 'all'}}
+          </button>
+          <mat-chip-list [multiple]="true" [selectable]="true">
+            <mat-chip (removed)="onChipRemove(chip,control)"
+                      *ngFor="let chip of Form.get(control).value" [removable]="true">
+              {{ chip }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </mat-chip-list>
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      <mat-form-field class="field" color="accent" appearance="standard"
+                      style="padding: 0 10px;width:300px;">
+        <input #search matInput type="text" placeholder="input value..." autocomplete="off">
+        <button *ngIf="search.value && canAdd" matSuffix mat-icon-button aria-label="Clear"
+                (click)="newChipOption(options,search.value,propName);search.value=''">
+          <mat-icon>add</mat-icon>
+        </button>
+        <button *ngIf="search.value" matSuffix mat-icon-button aria-label="Clear" (click)="search.value=''">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <mat-chip-list [multiple]="true" [selectable]="true">
+        <mat-chip *ngFor="let chip of  sortOptions( filterOptions(options,optionPropName,search.value),propName)"
+                  [selectable]="true"
+                  (click)="selectChip(chip,control,propName)"
+                  [selected]="isChipSelected(chip,control,propName)">{{getOptionValue(chip, optionPropName)}}</mat-chip>
+      </mat-chip-list>
+
+    </mat-expansion-panel>
+  </ng-template>
+
+  <mat-accordion [multi]="true">
+    <ng-container
+      [ngTemplateOutletContext]="{control:'CardBin',propName:'Name',optionPropName:['Name'],options:RelatedData?.CardBins,canAdd:true}"
+      [ngTemplateOutlet]="expansion_panel">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{control:'CardBrand',propName:'Name',optionPropName:['Name'],options:RelatedData?.CardBrands,canAdd:true}"
+      [ngTemplateOutlet]="expansion_panel">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{control:'CardCountry',propName:'Alpha3',optionPropName:['Alpha3','Name'],options:RelatedData?.CardCountries,canAdd:false}"
+      [ngTemplateOutlet]="expansion_panel">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{control:'CardBank',propName:'Name',optionPropName:['Name'],options:RelatedData?.CardBanks,canAdd:true}"
+      [ngTemplateOutlet]="expansion_panel">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{control:'CardType',propName:'Name',optionPropName:['Name'],options:RelatedData?.CardTypes,canAdd:true}"
+      [ngTemplateOutlet]="expansion_panel">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{control:'CardCategory',propName:'Name',optionPropName:['Name'],options:RelatedData?.CardCategories,canAdd:true}"
+      [ngTemplateOutlet]="expansion_panel">
+    </ng-container>
+  </mat-accordion>
+
 
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
