@@ -86,7 +86,7 @@ export class AddUpdateDialogComponent implements OnInit {
       if (this.Form.get('RateMode').value == '%' && control.value > 100) {
         return {custom: true}
       }
-      return {}
+      return null
     }
     this.Form.get('RateMode').validator = control => {
       if (control.value == 'N') {
@@ -94,7 +94,7 @@ export class AddUpdateDialogComponent implements OnInit {
       } else if (this.Form.get('Rate').value > 100) {
         this.Form.get('Rate').setErrors({custom: true})
       }
-      return {}
+      return null
     }
 
 
