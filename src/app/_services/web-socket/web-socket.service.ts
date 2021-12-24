@@ -213,6 +213,7 @@ export enum Command {
   ProvidersChangeConnectionStatus = 'AdminArea.Providers.ChangeConnectionStatus',
 
   GetPaymentRoutes = 'AdminArea.PaymentRoutes.GetList',
+  ChangePriorityPaymentRoutes = 'PersonalArea.PaymentRoutes.ChangePriority',
 
   // endregion
 
