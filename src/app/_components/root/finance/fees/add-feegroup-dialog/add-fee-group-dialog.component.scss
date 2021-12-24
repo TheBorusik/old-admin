@@ -5,3 +5,7 @@
   left: 47%;
   bottom: 47%;
 }
+
+::ng-deep .mat-select-panel {
+  max-height: 400px !important;
+}

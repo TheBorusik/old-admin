@@ -3,7 +3,12 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../_services/crud/crud.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {AdminAreaService, FeeCondition, FeeGroup, FeeRate,} from '../../../../../_services/admin-area/admin-area.service';
+import {
+  AdminAreaService,
+  FeeCondition,
+  FeeGroup,
+  FeeRate,
+} from '../../../../../_services/admin-area/admin-area.service';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
 
@@ -33,6 +38,7 @@ export class AddUpdateDialogComponent implements OnInit {
   multiple: boolean = true;
   RelatedData: RelatedData;
   pending: boolean;
+  expanded: string;
 
   constructor(public dialogRef: MatDialogRef<AddUpdateDialogComponent>,
               public app: AppService,
@@ -44,41 +50,61 @@ export class AddUpdateDialogComponent implements OnInit {
 
     this.Form = this.formBuilder.group({
       Rate: [data.feeRate?.Rate, Validators.required],
+      RateMode: [data.feeRate?.RateMode ?? '%'],
       Min: [data.feeRate?.Min],
+      MinMode: [data.feeRate?.MinMode ?? 'N'],
       Max: [data.feeRate?.Max],
+      MaxMode: [data.feeRate?.MaxMode ?? 'N'],
       Fix: [data.feeRate?.Fix],
+      FixMode: [data.feeRate?.FixMode ?? 'N'],
       RoundingMode: [data.feeRate?.RoundingMode ?? 'Round', Validators.required],
       RoundingDigit: [data.feeRate?.RoundingDigit ?? 2, Validators.required],
-      Comment: [],
+      Comment: [data.feeRate?.Comment],
       EndDate: [data.feeRate?.Conditions.find(x => x.PropName == 'EndDate')?.Value],
       LeftAmount: [],
       LeftOperator: ['<='],
       RightAmount: [],
       RightOperator: ['<='],
-      CardBrand: [],
+      CardBrand: [[]],
       CardBrandOperator: ['any'],
-      CardType: [],
+      CardType: [[]],
       CardTypeOperator: ['any'],
-      CardCategory: [],
+      CardCategory: [[]],
       CardCategoryOperator: ['any'],
-      CardCountry: [],
+      CardCountry: [[]],
       CardCountryOperator: ['any'],
-      CardBank: [],
+      CardBank: [[]],
       CardBankOperator: ['any'],
-      CardBin: [],
+      CardBin: [[]],
       CardBinOperator: ['any'],
     });
 
     this.pending = true;
 
-    this.Form.valueChanges.subscribe(value => {
-      console.log(value);
-    });
+
+    this.Form.get('Rate').validator = control => {
+      if (this.Form.get('RateMode').value == '%' && control.value > 100) {
+        return {custom: true}
+      }
+      return {}
+    }
+    this.Form.get('RateMode').validator = control => {
+      if (control.value == 'N') {
+        this.Form.get('Rate').setErrors(null);
+      } else if (this.Form.get('Rate').value > 100) {
+        this.Form.get('Rate').setErrors({custom: true})
+      }
+      return {}
+    }
+
+
   }
+
 
   ngOnInit(): void {
     this.admin.getFeeRatesRelatedData().then((relatedData: RelatedData) => {
       this.RelatedData = relatedData;
+
 
       if (this.data.feeRate && this.data.feeRate.Conditions) {
         let conditions = this.data.feeRate.Conditions;
@@ -88,24 +114,26 @@ export class AddUpdateDialogComponent implements OnInit {
         const cardCountry = conditions.find(x => x.PropName == 'CardCountry');
         const cardBank = conditions.find(x => x.PropName == 'CardBank');
         const cardBin = conditions.find(x => x.PropName == 'CardBin');
-        this.Form.patchValue({
+
+        const patch = {
           LeftAmount: conditions.find(x => x.PropName == 'Amount' && x.Operator.includes('more'))?.Value,
           LeftOperator: conditions.find(x => x.PropName == 'Amount' && x.Operator.includes('more'))?.Operator ?? '<=',
           RightAmount: conditions.find(x => x.PropName == 'Amount' && x.Operator.includes('less'))?.Value,
           RightOperator: conditions.find(x => x.PropName == 'Amount' && x.Operator.includes('less'))?.Operator ?? '<=',
-          CardBrand: relatedData.CardBrands.filter(x => cardBrand?.Value.some(y => y == x.Name)),
+          CardBrand: cardBrand?.Value ?? [],
           CardBrandOperator: cardBrand?.Operator ?? 'any',
-          CardType: relatedData.CardBrands.filter(x => cardType?.Value.some(y => y == x.Name)),
+          CardType: cardType?.Value ?? [],
           CardTypeOperator: cardType?.Operator ?? 'any',
-          CardCategory: relatedData.CardBrands.filter(x => cardCategory?.Value.some(y => y == x.Name)),
+          CardCategory: cardCategory?.Value ?? [],
           CardCategoryOperator: cardCategory?.Operator ?? 'any',
-          CardCountry: relatedData.CardCountries.filter(x => cardCountry?.Value.some(y => y == x.Alpha3)),
+          CardCountry: cardCountry?.Value ?? [],
           CardCountryOperator: cardCountry?.Operator ?? 'any',
-          CardBank: relatedData.CardBrands.filter(x => cardBank?.Value.some(y => y == x.Name)),
+          CardBank: cardBank?.Value ?? [],
           CardBankOperator: cardBank?.Operator ?? 'any',
-          CardBin: relatedData.CardBrands.filter(x => cardBin?.Value.some(y => y == x.Name)),
+          CardBin: cardBin?.Value ?? [],
           CardBinOperator: cardBin?.Operator ?? 'any',
-        });
+        }
+        this.Form.patchValue(patch);
       }
 
     }).finally(() => {
@@ -113,26 +141,25 @@ export class AddUpdateDialogComponent implements OnInit {
     });
   }
 
-
   onSubmit(): void {
     if (this.Form.valid) {
       this.pending = true;
       const {
-        Rate,
-        Min,
-        Max,
-        Fix,
-        RoundingMode,
+        Rate, RateMode,
+        Min, MinMode,
+        Max, MaxMode,
+        Fix, FixMode,
+        RoundingMode, RoundingDigit,
         EndDate,
-        RoundingDigit,
-        LeftAmount,
-        LeftOperator,
-        RightAmount,
-        RightOperator,
-        CardBrand,
-        CardBrandOperator,
-        CardCountry,
-        CardCountryOperator,
+        LeftAmount, LeftOperator,
+        RightAmount, RightOperator,
+        CardBrand, CardBrandOperator,
+        CardType, CardTypeOperator,
+        CardCategory, CardCategoryOperator,
+        CardCountry, CardCountryOperator,
+        CardBank, CardBankOperator,
+        CardBin, CardBinOperator,
+        Comment
       } = this.Form.value;
 
       let conditions: FeeCondition[] = [];
@@ -144,19 +171,39 @@ export class AddUpdateDialogComponent implements OnInit {
         conditions.push({PropName: 'Amount', Operator: LeftOperator == '<' ? 'more' : 'moreEqual', Value: LeftAmount});
       }
       if (RightAmount) {
-        conditions.push({PropName: 'Amount', Operator: RightOperator == '<' ? 'less' : 'lessEqual', Value: RightAmount});
+        conditions.push({
+          PropName: 'Amount',
+          Operator: RightOperator == '<' ? 'less' : 'lessEqual',
+          Value: RightAmount
+        });
       }
       if (CardBrand?.length > 0) {
-        conditions.push({PropName: 'CardBrand', Operator: CardBrandOperator, Value: CardBrand.map(x => x.Name)});
+        conditions.push({PropName: 'CardBrand', Operator: CardBrandOperator, Value: CardBrand});
       }
       if (CardCountry?.length > 0) {
-        conditions.push({PropName: 'CardCountry', Operator: CardCountryOperator, Value: CardCountry.map(x => x.Alpha3)});
+        conditions.push({PropName: 'CardCountry', Operator: CardCountryOperator, Value: CardCountry});
+      }
+      if (CardType?.length > 0) {
+        conditions.push({PropName: 'CardType', Operator: CardTypeOperator, Value: CardType});
+      }
+      if (CardBin?.length > 0) {
+        conditions.push({PropName: 'CardBin', Operator: CardBinOperator, Value: CardBin});
+      }
+      if (CardType?.length > 0) {
+        conditions.push({PropName: 'CardType', Operator: CardTypeOperator, Value: CardType});
+      }
+      if (CardCategory?.length > 0) {
+        conditions.push({PropName: 'CardCategory', Operator: CardCategoryOperator, Value: CardCategory});
+      }
+      if (CardBank?.length > 0) {
+        conditions.push({PropName: 'CardBank', Operator: CardBankOperator, Value: CardBank});
       }
 
       if (this.data.action == 'ADD') {
         this.admin.createFeeRate({
           FeeGroupId: this.data.feeGroup.Id,
-          Rate, Min, Max, Fix, RoundingDigit, RoundingMode,
+          Rate, RateMode, Min, MinMode, Max, MaxMode, Fix, FixMode,
+          RoundingMode, RoundingDigit, Comment,
           Conditions: conditions
         })
           .then(result => this.dialogRef.close(result.FeeRate))
@@ -168,7 +215,8 @@ export class AddUpdateDialogComponent implements OnInit {
         this.admin.updateFeeRate({
           FeeGroupId: this.data.feeGroup.Id,
           FeeRateId: this.data.feeRate.Id,
-          Rate, Min, Max, Fix, RoundingDigit, RoundingMode,
+          Rate, RateMode, Min, MinMode, Max, MaxMode, Fix, FixMode,
+          RoundingMode, RoundingDigit, Comment,
           Conditions: conditions
         })
           .then(result => this.dialogRef.close(result.FeeRate))
@@ -207,4 +255,33 @@ export class AddUpdateDialogComponent implements OnInit {
     }
   };
 
+  newChipOption(options: any, value: string, propName: string) {
+    if (!options.some(x => x[propName] == value)) {
+      options.push({[propName]: value});
+    }
+  }
+
+  selectChip(chip: any, control: string, prop: string) {
+    if (!this.isChipSelected(chip, control, prop)) {
+      this.Form.controls[control].setValue([chip[prop], ...this.Form.controls[control].value]);
+    } else {
+      let index = this.Form.controls[control].value?.indexOf(chip[prop]);
+      this.Form.controls[control].value?.splice(index, 1);
+    }
+  }
+
+  isChipSelected(chip: any, control: string, prop: string) {
+    return this.Form.controls[control].value?.some((x) => x == chip[prop]);
+  }
+
+
+  filterOptions = (options, props, filter) => {
+    if (!filter)
+      return options;
+    return [...options].filter(x => props.some(p => x[p].toLowerCase().includes(filter.toLowerCase())))
+  }
+
+  sortOptions(options: any[], propName: string) {
+    return options?.sort((a, b) => a[propName] > b[propName] ? 1 : -1)
+  }
 }

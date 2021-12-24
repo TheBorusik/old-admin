@@ -27,7 +27,7 @@ export class FeesComponent implements OnInit {
   feeRates: FeeRate[] = [];
   dataSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
   feeGroupColumns = ['Id', 'Operation', 'FeeType', 'TerminalId', 'Gate', 'Currency', 'Status', 'Action'];
-  feeRateColumns = ['Rate', 'Rounding', 'EndDate', 'Amount', 'CardBrand', 'CardType', 'CardCategory', 'CardCountry', 'CardBank', 'CardBin', 'Action'];
+  feeRateColumns = ['Rate', 'Rounding', 'EndDate', 'Amount', 'CardBin', 'CardBrand', 'CardCountry', 'CardBank', 'CardType', 'CardCategory', 'Action'];
   expandedFeeGroup: FeeGroup | null;
   message: string;
   paginator: MatPaginator;
@@ -151,18 +151,18 @@ export class FeesComponent implements OnInit {
   }
 
   getRateView = (feeRate: FeeRate) => {
-    const {Rate, Min, Max, Fix} = feeRate;
+    const {Rate, RateMode, Min, MinMode, Max, MaxMode, Fix, FixMode} = feeRate;
 
-    let result = `${Rate}%; `;
+    let result = `${Rate}${RateMode == '%' ? RateMode : ''}; `;
 
     if (Min) {
-      result += `min ${Min}; `;
+      result += `min ${Min}${MinMode == '%' ? MinMode : ''}; `;
     }
     if (Max) {
-      result += `max ${Max}; `;
+      result += `max ${Max}${MaxMode == '%' ? MaxMode : ''}; `;
     }
     if (Fix) {
-      result += `fix ${Fix}; `;
+      result += `fix ${Fix}${FixMode == '%' ? FixMode : ''}; `;
     }
 
     return result;

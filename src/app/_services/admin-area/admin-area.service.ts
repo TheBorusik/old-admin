@@ -167,11 +167,16 @@ export interface FeeRate {
   FeeGroupId: number,
   Order: number,
   Rate: number,
+  RateMode?: string,
   Min?: number,
+  MinMode?: string,
   Max?: number,
+  MaxMode?: string,
   Fix?: number
+  FixMode?: string
   RoundingMode: string,
   RoundingDigit: number,
+  Comment: string,
   Conditions?: FeeCondition[]
 }
 
