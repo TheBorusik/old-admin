@@ -1,6 +1,6 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, CommonFee, FeeGroup, FeeRate} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, FeeGroup, FeeRate} from '../../../../_services/admin-area/admin-area.service';
 import {MatTable, MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatDialog} from '@angular/material/dialog';
@@ -8,6 +8,7 @@ import {AddUpdateDialogComponent} from './add-update-dialog/add-update-dialog.co
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {AddFeeGroupDialogComponent} from './add-feegroup-dialog/add-fee-group-dialog.component';
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
+import {CloneFeeDialogComponent} from "./clone-fee-dialog/clone-fee-dialog.component";
 
 @Component({
   selector: 'app-fees',
@@ -87,10 +88,24 @@ export class FeesComponent implements OnInit {
       .finally(() => this.message = null);
   }
 
+  cloneFeeTerminal() {
+    const dialogRef = this.dialog.open(CloneFeeDialogComponent, {
+      width: '70%',
+      panelClass: 'dialog',
+      data: {}
+    });
+
+    dialogRef.afterClosed().subscribe(success => {
+      if (success) {
+        this.getFees();
+      }
+    });
+  }
+
   addFeeGroup(): void {
     const dialogRef = this.dialog.open(AddFeeGroupDialogComponent, {
-      width: '40%',
-      minHeight: '400',
+      width: '60%',
+      height: '90%',
       panelClass: 'dialog',
       data: {}
     });
@@ -105,6 +120,7 @@ export class FeesComponent implements OnInit {
   addFeeRate = (feeGroup: FeeGroup) => {
     const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
       width: '60%',
+      height: '90%',
       panelClass: 'dialog',
       data: {feeRate: null, feeGroup, action: 'ADD'}
     });
@@ -114,7 +130,7 @@ export class FeesComponent implements OnInit {
     });
   };
 
-  deleteFee(_: CommonFee): void {
+  deleteFee(_: FeeGroup): void {
     this.app.say('primary', `Обратитесь к разработчику с причиной необходимости удаления`, 100, null, null, 'OK');
   }
 
@@ -122,6 +138,7 @@ export class FeesComponent implements OnInit {
 
     const dialogRef = this.dialog.open(AddUpdateDialogComponent, {
       width: '60%',
+      height: '90%',
       panelClass: 'dialog',
       data: {feeRate, feeGroup, action: 'UPDATE'}
     });
@@ -168,19 +185,20 @@ export class FeesComponent implements OnInit {
     return result;
   };
 
-  getRounding = (feeRate: FeeRate) => {
+  getRoundingView = (feeRate: FeeRate) => {
     const {RoundingMode, RoundingDigit} = feeRate;
 
     return `${RoundingMode}:${RoundingDigit}`;
   };
 
-  getEndDate = (feeRate: FeeRate) => {
+  getEndDateView = (feeRate: FeeRate) => {
     const endDate = feeRate.Conditions.find(x => x.PropName === 'EndDate');
 
-    return endDate ? new Date(endDate.Value).toLocaleDateString() : null;
+    // return endDate ? new Date(endDate.Value).toLocaleDateString() : null;
+    return endDate ? endDate.Value : null;
   };
 
-  getAmount = (feeRate: FeeRate) => {
+  getAmountView = (feeRate: FeeRate) => {
     const {Conditions} = feeRate;
 
     const leftCondition = Conditions.find(x => x.PropName == 'Amount' && x.Operator.includes('more'));
@@ -205,7 +223,7 @@ export class FeesComponent implements OnInit {
     return result;
   };
 
-  getCondition = (feeRate: FeeRate, propName: string) => {
+  getConditionView = (feeRate: FeeRate, propName: string) => {
     const {Conditions} = feeRate;
     const condition = Conditions.find(x => x.PropName == propName);
 

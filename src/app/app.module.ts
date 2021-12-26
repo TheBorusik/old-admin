@@ -106,6 +106,7 @@ import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/
 import {HistoryComponent} from './_components/root/system/history/history.component';
 import {AddFeeGroupDialogComponent} from './_components/root/finance/fees/add-feegroup-dialog/add-fee-group-dialog.component';
 import {MatListModule} from '@angular/material/list';
+import { CloneFeeDialogComponent } from './_components/root/finance/fees/clone-fee-dialog/clone-fee-dialog.component';
 
 @NgModule({
   declarations: [
@@ -171,7 +172,8 @@ import {MatListModule} from '@angular/material/list';
     DocumentsComponent,
     PaymentRoutesComponent,
     HistoryComponent,
-    AddFeeGroupDialogComponent
+    AddFeeGroupDialogComponent,
+    CloneFeeDialogComponent
   ],
   imports: [
     BrowserModule,

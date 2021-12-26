@@ -2,12 +2,9 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../_services/crud/crud.service';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {
-  AdminAreaService,
-  FeeCondition,
-  FeeGroup,
-  FeeRate,
+  AdminAreaService, FeeCondition, FeeGroup, FeeRate,
 } from '../../../../../_services/admin-area/admin-area.service';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
@@ -18,7 +15,7 @@ interface RelatedData {
   CardCategories: Array<{ Name: string }>,
   CardCountries: Array<{ Alpha3: string, Name: string }>,
   CardBanks: Array<{ Name: string }>,
-  CardBins: Array<{ Name: string }>
+  CardBins: Array<{ Bin: string }>
 }
 
 interface AddUpdateFeeDialogData {
@@ -48,6 +45,8 @@ export class AddUpdateDialogComponent implements OnInit {
               @Inject(MAT_DIALOG_DATA)
               public data: AddUpdateFeeDialogData) {
 
+    let endDate = data.feeRate?.Conditions.find(x => x.PropName == 'EndDate')?.Value;
+
     this.Form = this.formBuilder.group({
       Rate: [data.feeRate?.Rate, Validators.required],
       RateMode: [data.feeRate?.RateMode ?? '%'],
@@ -61,6 +60,7 @@ export class AddUpdateDialogComponent implements OnInit {
       RoundingDigit: [data.feeRate?.RoundingDigit ?? 2, Validators.required],
       Comment: [data.feeRate?.Comment],
       EndDate: [data.feeRate?.Conditions.find(x => x.PropName == 'EndDate')?.Value],
+      EndTime: [this.getTimespan(endDate)],
       LeftAmount: [],
       LeftOperator: ['<='],
       RightAmount: [],
@@ -80,23 +80,26 @@ export class AddUpdateDialogComponent implements OnInit {
     });
 
     this.pending = true;
+    let rate = this.Form.get('Rate');
+    let rateMode = this.Form.get('RateMode');
+    let min = this.Form.get('Min');
+    let minMode = this.Form.get('MinMode');
+    let max = this.Form.get('Max');
+    let maxMode = this.Form.get('MaxMode');
+    let fix = this.Form.get('Fix');
+    let fixMode = this.Form.get('FixMode');
 
+    rate.valueChanges.subscribe(value => rate.setErrors(value > 100 && rateMode.value == '%' ? {greater: true} : null))
+    rateMode.valueChanges.subscribe(value => rate.setErrors(rate.value > 100 && value == '%' ? {greater: true} : null))
 
-    this.Form.get('Rate').validator = control => {
-      if (this.Form.get('RateMode').value == '%' && control.value > 100) {
-        return {custom: true}
-      }
-      return null
-    }
-    this.Form.get('RateMode').validator = control => {
-      if (control.value == 'N') {
-        this.Form.get('Rate').setErrors(null);
-      } else if (this.Form.get('Rate').value > 100) {
-        this.Form.get('Rate').setErrors({custom: true})
-      }
-      return null
-    }
+    min.valueChanges.subscribe(value => min.setErrors(value > 100 && minMode.value == '%' ? {greater: true} : null))
+    minMode.valueChanges.subscribe(value => min.setErrors(min.value > 100 && value == '%' ? {greater: true} : null))
 
+    max.valueChanges.subscribe(value => max.setErrors(value > 100 && maxMode.value == '%' ? {greater: true} : null))
+    maxMode.valueChanges.subscribe(value => max.setErrors(max.value > 100 && value == '%' ? {greater: true} : null))
+
+    fix.valueChanges.subscribe(value => fix.setErrors(value > 100 && fixMode.value == '%' ? {greater: true} : null))
+    fixMode.valueChanges.subscribe(value => fix.setErrors(fix.value > 100 && value == '%' ? {greater: true} : null))
 
   }
 
@@ -142,6 +145,7 @@ export class AddUpdateDialogComponent implements OnInit {
   }
 
   onSubmit(): void {
+
     if (this.Form.valid) {
       this.pending = true;
       const {
@@ -150,7 +154,7 @@ export class AddUpdateDialogComponent implements OnInit {
         Max, MaxMode,
         Fix, FixMode,
         RoundingMode, RoundingDigit,
-        EndDate,
+        EndDate, EndTime,
         LeftAmount, LeftOperator,
         RightAmount, RightOperator,
         CardBrand, CardBrandOperator,
@@ -161,11 +165,14 @@ export class AddUpdateDialogComponent implements OnInit {
         CardBin, CardBinOperator,
         Comment
       } = this.Form.value;
-
       let conditions: FeeCondition[] = [];
 
       if (EndDate) {
-        conditions.push({PropName: 'EndDate', Operator: 'earlier', Value: EndDate});
+        conditions.push({
+          PropName: 'EndDate',
+          Operator: 'earlier',
+          Value: this.combineDate(EndDate, EndTime)
+        });
       }
       if (LeftAmount) {
         conditions.push({PropName: 'Amount', Operator: LeftOperator == '<' ? 'more' : 'moreEqual', Value: LeftAmount});
@@ -275,13 +282,48 @@ export class AddUpdateDialogComponent implements OnInit {
   }
 
 
-  filterOptions = (options, props, filter) => {
+  filterOptions = (options = [], props, filter) => {
     if (!filter)
       return options;
     return [...options].filter(x => props.some(p => x[p].toLowerCase().includes(filter.toLowerCase())))
   }
 
-  sortOptions(options: any[], propName: string) {
+  sortOptions(options: any[] = [], propName: string) {
     return options?.sort((a, b) => a[propName] > b[propName] ? 1 : -1)
+  }
+
+  setConditionOperator = (control: string) => {
+    let ctrl = this.Form.get(control + 'Operator');
+    ctrl.setValue(ctrl.value == 'any' ? 'not' : ctrl.value == 'not' ? 'match' : 'any');
+  }
+
+  searchBins = (value: string) => {
+    let searchBins = value.split(',')
+    this.admin.searchCardBinds(searchBins).then((bins: Array<{ Bin: string }>) => {
+      this.RelatedData.CardBins = bins;
+      let wrongBins = searchBins.filter(x => !bins.some(y => y.Bin == x))
+      if (wrongBins.length > 0) {
+        this.sayError(`Wrong bins : ${wrongBins.join(' , ')}`)
+      }
+    });
+  }
+
+  searchBanks = (value: string) => {
+    this.admin.searchBanks([value]).then((banks: any) => {
+      this.RelatedData.CardBanks = banks;
+    });
+  }
+
+  combineDate(endDate: string, endTime: string) {
+    let times = endTime.split(':').map(x => Number.parseInt(x));
+    let date = new Date(endDate);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), times[0], times[1], times[2]);
+  }
+
+  getTimespan = (value: string) => {
+    if (!value)
+      return '00:00:00'
+    let date = new Date(value);
+    return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}`;
   }
 }

@@ -1,5 +1,5 @@
 <div class="route-component">
-  <h1 class="component-title">Finance - Common Fees</h1>
+  <h1 class="component-title">Finance - Terminal Fees</h1>
   <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search</mat-label>
@@ -32,6 +32,12 @@
             matTooltip="Add New Common Fee"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <button (click)="$event.stopPropagation(); cloneFeeTerminal()"
+            mat-button
+            matTooltip="Clone Fee Groups"
+            style="margin: 0 5px">
+      <mat-icon style="padding-right: 5px">content_copy</mat-icon>
     </button>
     <span class="delimiter"></span>
   </div>
@@ -114,25 +120,25 @@
             <!-- Rate -->
             <ng-container matColumnDef="Rate">
               <th *matHeaderCellDef mat-header-cell> Rate</th>
-              <td *matCellDef="let feeRate" mat-cell> {{getRateView(feeRate)}} </td>
+              <td *matCellDef="let feeRate" mat-cell> {{ getRateView(feeRate)}} </td>
             </ng-container>
 
             <!-- Rounding -->
             <ng-container matColumnDef="Rounding">
               <th *matHeaderCellDef mat-header-cell> Rounding</th>
-              <td *matCellDef="let feeRate" mat-cell> {{getRounding(feeRate)}} </td>
+              <td *matCellDef="let feeRate" mat-cell> {{getRoundingView(feeRate)}} </td>
             </ng-container>
 
             <!-- EndDate -->
             <ng-container matColumnDef="EndDate">
               <th *matHeaderCellDef mat-header-cell> EndDate</th>
-              <td *matCellDef="let feeRate" mat-cell> {{getEndDate(feeRate)}} </td>
+              <td *matCellDef="let feeRate" mat-cell> {{getEndDateView(feeRate)}} </td>
             </ng-container>
 
             <!-- EndDate -->
             <ng-container matColumnDef="Amount">
               <th *matHeaderCellDef mat-header-cell> Amount</th>
-              <td *matCellDef="let feeRate" mat-cell> {{getAmount(feeRate)}} </td>
+              <td *matCellDef="let feeRate" mat-cell> {{getAmountView(feeRate)}} </td>
             </ng-container>
 
             <!-- CardBrand -->
@@ -140,7 +146,7 @@
               <th *matHeaderCellDef mat-header-cell> CardBrand</th>
               <td *matCellDef="let feeRate" mat-cell>
                 <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getCondition(feeRate, 'CardBrand')}}
+                  {{getConditionView(feeRate,'CardBrand')}}
                 </pre>
               </td>
             </ng-container>
@@ -150,7 +156,7 @@
               <th *matHeaderCellDef mat-header-cell> CardType</th>
               <td *matCellDef="let feeRate" mat-cell>
                   <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getCondition(feeRate, 'CardType')}}
+                  {{getConditionView(feeRate,'CardType')}}
                 </pre>
               </td>
             </ng-container>
@@ -160,7 +166,7 @@
               <th *matHeaderCellDef mat-header-cell> CardCategory</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getCondition(feeRate, 'CardCategory')}}
+                  {{getConditionView(feeRate,'CardCategory')}}
                 </pre>
               </td>
             </ng-container>
@@ -170,7 +176,7 @@
               <th *matHeaderCellDef mat-header-cell> CardCountry</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getCondition(feeRate, 'CardCountry')}}
+                  {{getConditionView(feeRate,'CardCountry')}}
                 </pre>
               </td>
             </ng-container>
@@ -180,7 +186,7 @@
               <th *matHeaderCellDef mat-header-cell> CardBank</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getCondition(feeRate, 'CardBank')}}
+                  {{getConditionView(feeRate, 'CardBank')}}
                 </pre>
               </td>
             </ng-container>
@@ -190,7 +196,7 @@
               <th *matHeaderCellDef mat-header-cell> CardBin</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getCondition(feeRate, 'CardBin')}}
+                  {{getConditionView(feeRate, 'CardBin')}}
                 </pre>
               </td>
             </ng-container>
@@ -222,7 +228,6 @@
         </div>
       </td>
     </ng-container>
-    -
 
     <tr *matHeaderRowDef="feeGroupColumns" mat-header-row></tr>
     <tr (click)="expandFee(expandedFeeGroup === fee ? null : fee)"
