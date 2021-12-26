@@ -595,6 +595,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       });
     dialog.componentInstance.FormGroup = Form;
     dialog.componentInstance.FormFields = [Fields];
+    console.log(this.SelectTableMeta);
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const tableData = dialog.componentInstance.FormGroup.value;
@@ -602,7 +603,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
           if (item.FieldType.toLowerCase() === 'object') {
             tableData[item.FieldName] = JSON.parse(tableData[item.FieldName]);
           }
-          if (item.IsPrimaryKey) {
+          if (item.IsPrimaryKey && data) {
             tableData[item.FieldName] = data[item.FieldName];
           }
         });
@@ -613,7 +614,6 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
             this.getTableData(this.SelectedTable);
           }
         });
-        console.log();
       }
     });
   }
