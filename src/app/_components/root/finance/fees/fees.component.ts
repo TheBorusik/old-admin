@@ -1,7 +1,7 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, FeeGroup, FeeRate} from '../../../../_services/admin-area/admin-area.service';
-import {MatTable, MatTableDataSource} from '@angular/material/table';
+import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatDialog} from '@angular/material/dialog';
 import {AddUpdateDialogComponent} from './add-update-dialog/add-update-dialog.component';
@@ -24,11 +24,12 @@ import {CloneFeeDialogComponent} from "./clone-fee-dialog/clone-fee-dialog.compo
 })
 export class FeesComponent implements OnInit {
   feeGroups: FeeGroup[] = [];
-  @ViewChild('table') table: MatTable<FeeRate>;
   feeRates: FeeRate[] = [];
   dataSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
   feeGroupColumns = ['Id', 'Operation', 'FeeType', 'TerminalId', 'Gate', 'Currency', 'Status', 'Action'];
-  feeRateColumns = ['Rate', 'Rounding', 'EndDate', 'Amount', 'CardBin', 'CardBrand', 'CardCountry', 'CardBank', 'CardType', 'CardCategory', 'Action'];
+  feeRateColumns = ['DragHandle', 'Rate', 'Rounding', 'EndDate', 'Amount', 'CardBin', 'CardBrand', 'CardCountry',
+    'CardBank', 'CardType', 'CardCategory', 'Action'
+  ];
   expandedFeeGroup: FeeGroup | null;
   message: string;
   paginator: MatPaginator;
@@ -105,7 +106,6 @@ export class FeesComponent implements OnInit {
   addFeeGroup(): void {
     const dialogRef = this.dialog.open(AddFeeGroupDialogComponent, {
       width: '60%',
-      height: '90%',
       panelClass: 'dialog',
       data: {}
     });
@@ -234,12 +234,10 @@ export class FeesComponent implements OnInit {
     return null;
   };
 
-  dropFeeRate = (event: CdkDragDrop<FeeRate[]>) => {
-    const prevIndex = this.feeRates.findIndex((d) => d === event.item.data);
-    if (prevIndex != event.currentIndex) {
-      moveItemInArray(this.feeRates, prevIndex, event.currentIndex);
-      this.table.renderRows();
-
+  dropFeeRate = (event: CdkDragDrop<FeeRate[]>, table) => {
+    if (event.previousIndex != event.currentIndex) {
+      moveItemInArray(this.feeRates, event.previousIndex, event.currentIndex);
+      table.renderRows();
       this.changeOrder(event.item.data, this.expandedFeeGroup, event.currentIndex + 1);
     }
   };

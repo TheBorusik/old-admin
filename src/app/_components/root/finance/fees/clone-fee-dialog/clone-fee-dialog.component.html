@@ -11,7 +11,8 @@
                  let-prop='prop' let-selectChanged='selectChanged'>
       <mat-form-field class="field" color="accent" floatLabel="{{ float ? float : 'always'}}">
         <mat-label>{{label}}</mat-label>
-        <mat-select #matSelect formControlName="{{control}}" placeholder="any" (closed)="search.value=''" (opened)="search.focus()" (selectionChange)="selectChanged($event.value)">
+        <mat-select #matSelect formControlName="{{control}}" placeholder="any" (closed)="search.value=''"
+                    (opened)="search.focus()" (selectionChange)="selectChanged($event.value)">
           <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
             <mat-form-field class="field" color="accent" appearance="none"
                             style="padding: 0 10px;width:100%;">
@@ -21,7 +22,8 @@
               </button>
             </mat-form-field>
           </div>
-          <mat-option *ngFor="let option of filterOptions(options,prop,search.value)" [value]="option"> {{ option.Id + ' : ' + option.Gate + ' : ' + option.Currency }}</mat-option>
+          <mat-option *ngFor="let option of filterOptions(options,prop,search.value)"
+                      [value]="option"> {{ option.Id + ' : ' + option.Gate + ' : ' + option.Currency }}</mat-option>
         </mat-select>
       </mat-form-field>
     </ng-template>
@@ -73,7 +75,7 @@
     </mat-checkbox>
   </div>
 
-  <table [dataSource]="feeGroups" mat-table multiTemplateDataRows style="width: 100%" >
+  <table [dataSource]="feeGroups" mat-table multiTemplateDataRows style="width: 100%">
     <ng-container matColumnDef="Select">
       <th *matHeaderCellDef mat-header-cell>
         <mat-checkbox (change)="$event ? toggleFeeGroups() : null"
@@ -98,8 +100,8 @@
       <td *matCellDef="let feeGroup" mat-cell> {{feeGroup['FeeType'] }} </td>
     </ng-container>
     <ng-container matColumnDef="Status">
-      <th *matHeaderCellDef mat-header-cell >Status</th>
-      <td *matCellDef="let feeGroup" mat-cell > {{feeGroup['Status'] }} </td>
+      <th *matHeaderCellDef mat-header-cell>Status</th>
+      <td *matCellDef="let feeGroup" mat-cell> {{feeGroup['Status'] }} </td>
     </ng-container>
 
     <!-- Action Column -->
@@ -116,8 +118,9 @@
     <ng-container matColumnDef="expandedDetail">
       <td *matCellDef="let feeGroup" [attr.colspan]="feeGroupColumns.length" mat-cell>
         <div [@detailExpand]="expandedFeeGroup(feeGroup) ? 'expanded' : 'collapsed'" class="element-detail">
-          <table *ngIf="feeGroup['FeeRates'].length > 0"
-                 [dataSource]="getFeeRates(feeGroup)" mat-table style="width: 100%" >
+          <table #table
+                 *ngIf="feeGroup['FeeRates'].length > 0"
+                 [dataSource]="getFeeRates(feeGroup)" mat-table style="width: 100%">
             <ng-container matColumnDef="Select">
               <th *matHeaderCellDef mat-header-cell style="width: 100px">
                 <mat-checkbox (change)="$event ? toggleFeeRates(feeGroup) : null"
@@ -162,7 +165,7 @@
               <th *matHeaderCellDef mat-header-cell> CardBrand</th>
               <td *matCellDef="let feeRate" mat-cell>
                 <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getConditionView(feeRate,'CardBrand')}}
+                  {{getConditionView(feeRate, 'CardBrand')}}
                 </pre>
               </td>
             </ng-container>
@@ -172,7 +175,7 @@
               <th *matHeaderCellDef mat-header-cell> CardType</th>
               <td *matCellDef="let feeRate" mat-cell>
                   <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getConditionView(feeRate,'CardType')}}
+                  {{getConditionView(feeRate, 'CardType')}}
                 </pre>
               </td>
             </ng-container>
@@ -182,7 +185,7 @@
               <th *matHeaderCellDef mat-header-cell> CardCategory</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getConditionView(feeRate,'CardCategory')}}
+                  {{getConditionView(feeRate, 'CardCategory')}}
                 </pre>
               </td>
             </ng-container>
@@ -192,7 +195,7 @@
               <th *matHeaderCellDef mat-header-cell> CardCountry</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getConditionView(feeRate,'CardCountry')}}
+                  {{getConditionView(feeRate, 'CardCountry')}}
                 </pre>
               </td>
             </ng-container>
@@ -216,31 +219,6 @@
                 </pre>
               </td>
             </ng-container>
-
-<!--            <ng-container matColumnDef="Rate">-->
-<!--              <th *matHeaderCellDef mat-header-cell style="width: 150px">Rate</th>-->
-<!--              <td *matCellDef="let fee" mat-cell style="width: 150px"> {{fee['Rate'] }} </td>-->
-<!--            </ng-container>-->
-<!--            <ng-container matColumnDef="Min">-->
-<!--              <th *matHeaderCellDef mat-header-cell>Min</th>-->
-<!--              <td *matCellDef="let fee" mat-cell> {{fee['Min'] }} </td>-->
-<!--            </ng-container>-->
-<!--            <ng-container matColumnDef="Max">-->
-<!--              <th *matHeaderCellDef mat-header-cell>Max</th>-->
-<!--              <td *matCellDef="let fee" mat-cell> {{fee['Max'] }} </td>-->
-<!--            </ng-container>-->
-<!--            <ng-container matColumnDef="Fix">-->
-<!--              <th *matHeaderCellDef mat-header-cell>Fix</th>-->
-<!--              <td *matCellDef="let fee" mat-cell> {{fee['Fix'] }} </td>-->
-<!--            </ng-container>-->
-<!--            <ng-container matColumnDef="RoundingMode">-->
-<!--              <th *matHeaderCellDef mat-header-cell>RoundingMode</th>-->
-<!--              <td *matCellDef="let fee" mat-cell> {{fee['RoundingMode'] }} </td>-->
-<!--            </ng-container>-->
-<!--            <ng-container matColumnDef="RoundingDigit">-->
-<!--              <th *matHeaderCellDef mat-header-cell>RoundingDigit</th>-->
-<!--              <td *matCellDef="let fee" mat-cell> {{fee['RoundingDigit'] }} </td>-->
-<!--            </ng-container>-->
 
             <tr *matHeaderRowDef="feeRateColumns" mat-header-row></tr>
             <tr *matRowDef="let fee; columns: feeRateColumns;" mat-row></tr>

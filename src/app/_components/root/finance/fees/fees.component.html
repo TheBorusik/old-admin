@@ -110,11 +110,27 @@
       <td *matCellDef="let feeGroup" [attr.colspan]="feeGroupColumns.length" mat-cell>
         <div [@detailExpand]="feeGroup === expandedFeeGroup ? 'expanded' : 'collapsed'" class="element-detail form"
              style="margin:0">
-          <table #table (cdkDropListDropped)="dropFeeRate($event)"
+          <table #table
+                 (cdkDropListDropped)="dropFeeRate($event,table)"
                  [cdkDropListData]="feeRates"
                  [dataSource]="feeRates"
+                 class="boundary"
                  cdkDropList
                  mat-table style="margin-left: 20px">
+
+            <!-- Drag handle Column -->
+            <ng-container matColumnDef="DragHandle">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td mat-cell *matCellDef="let element">
+                <div class="example-handle" style="pointer-events: all;" cdkDragHandle>
+                  <svg width="24px" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                      d="M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5 5 5v-3h3v-4zm14 2l-5-5v3h-3v4h3v3l5-5zm-9 3h-4v3H7l5 5 5-5h-3v-3z"></path>
+                    <path d="M0 0h24v24H0z" fill="none"></path>
+                  </svg>
+                </div>
+              </td>
+            </ng-container>
 
 
             <!-- Rate -->
@@ -146,7 +162,7 @@
               <th *matHeaderCellDef mat-header-cell> CardBrand</th>
               <td *matCellDef="let feeRate" mat-cell>
                 <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getConditionView(feeRate,'CardBrand')}}
+                  {{getConditionView(feeRate, 'CardBrand')}}
                 </pre>
               </td>
             </ng-container>
@@ -156,7 +172,7 @@
               <th *matHeaderCellDef mat-header-cell> CardType</th>
               <td *matCellDef="let feeRate" mat-cell>
                   <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getConditionView(feeRate,'CardType')}}
+                  {{getConditionView(feeRate, 'CardType')}}
                 </pre>
               </td>
             </ng-container>
@@ -166,7 +182,7 @@
               <th *matHeaderCellDef mat-header-cell> CardCategory</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getConditionView(feeRate,'CardCategory')}}
+                  {{getConditionView(feeRate, 'CardCategory')}}
                 </pre>
               </td>
             </ng-container>
@@ -176,7 +192,7 @@
               <th *matHeaderCellDef mat-header-cell> CardCountry</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
-                  {{getConditionView(feeRate,'CardCountry')}}
+                  {{getConditionView(feeRate, 'CardCountry')}}
                 </pre>
               </td>
             </ng-container>
@@ -209,16 +225,25 @@
                         color="primary"
                         mat-icon-button
                         matTooltip="Edit"
-                        matTooltipClass="full-content-tooltip primary-tooltip">
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        style="pointer-events: all;">
                   <mat-icon>border_color</mat-icon>
                 </button>
               </td>
             </ng-container>
 
+
             <tr *matHeaderRowDef="feeRateColumns" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: feeRateColumns;" [cdkDragData]=row
+            <tr *matRowDef="let row; columns: feeRateColumns;"
+                style="pointer-events: none;"
+                cdkDragBoundary=".2boundary"
+
+                [cdkDragData]="row"
                 cdkDrag
-                mat-row></tr>
+                mat-row>
+            </tr>
+
+<!--            <tr *cdkDragPlaceholder class="cdk-drag-placeholder"></tr>-->
 
             <tr *matNoDataRow class="mat-row">
               <td class="mat-cell" colspan="11">No fee rates</td>
