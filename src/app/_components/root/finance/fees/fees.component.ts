@@ -193,8 +193,6 @@ export class FeesComponent implements OnInit {
 
   getEndDateView = (feeRate: FeeRate) => {
     const endDate = feeRate.Conditions.find(x => x.PropName === 'EndDate');
-
-    // return endDate ? new Date(endDate.Value).toLocaleDateString() : null;
     return endDate ? endDate.Value : null;
   };
 

@@ -81,7 +81,7 @@
     <mat-form-field class="field" color="accent">
       <mat-label>Rounding Mode</mat-label>
       <mat-select [formControlName]="'RoundingMode'">
-        <mat-option *ngFor="let option of ['Round','RoundUp','RoundDown','ToEvent']" [value]="option">
+        <mat-option *ngFor="let option of ['Round','RoundUp','RoundDown','ToEven']" [value]="option">
           {{option}}
         </mat-option>
       </mat-select>
