@@ -3,9 +3,7 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../_services/crud/crud.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {
-  AdminAreaService, FeeCondition, FeeGroup, FeeRate,
-} from '../../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, FeeCondition, FeeGroup, FeeRate,} from '../../../../../_services/admin-area/admin-area.service';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
 
@@ -89,17 +87,17 @@ export class AddUpdateDialogComponent implements OnInit {
     let fix = this.Form.get('Fix');
     let fixMode = this.Form.get('FixMode');
 
-    rate.valueChanges.subscribe(value => rate.setErrors(value > 100 && rateMode.value == '%' ? {greater: true} : null))
-    rateMode.valueChanges.subscribe(value => rate.setErrors(rate.value > 100 && value == '%' ? {greater: true} : null))
+    rate.valueChanges.subscribe(value => rate.setErrors(value > 100 && rateMode.value == '%' ? {greater: true} : null));
+    rateMode.valueChanges.subscribe(value => rate.setErrors(rate.value > 100 && value == '%' ? {greater: true} : null));
 
-    min.valueChanges.subscribe(value => min.setErrors(value > 100 && minMode.value == '%' ? {greater: true} : null))
-    minMode.valueChanges.subscribe(value => min.setErrors(min.value > 100 && value == '%' ? {greater: true} : null))
+    min.valueChanges.subscribe(value => min.setErrors(value > 100 && minMode.value == '%' ? {greater: true} : null));
+    minMode.valueChanges.subscribe(value => min.setErrors(min.value > 100 && value == '%' ? {greater: true} : null));
 
-    max.valueChanges.subscribe(value => max.setErrors(value > 100 && maxMode.value == '%' ? {greater: true} : null))
-    maxMode.valueChanges.subscribe(value => max.setErrors(max.value > 100 && value == '%' ? {greater: true} : null))
+    max.valueChanges.subscribe(value => max.setErrors(value > 100 && maxMode.value == '%' ? {greater: true} : null));
+    maxMode.valueChanges.subscribe(value => max.setErrors(max.value > 100 && value == '%' ? {greater: true} : null));
 
-    fix.valueChanges.subscribe(value => fix.setErrors(value > 100 && fixMode.value == '%' ? {greater: true} : null))
-    fixMode.valueChanges.subscribe(value => fix.setErrors(fix.value > 100 && value == '%' ? {greater: true} : null))
+    fix.valueChanges.subscribe(value => fix.setErrors(value > 100 && fixMode.value == '%' ? {greater: true} : null));
+    fixMode.valueChanges.subscribe(value => fix.setErrors(fix.value > 100 && value == '%' ? {greater: true} : null));
 
   }
 
@@ -135,7 +133,7 @@ export class AddUpdateDialogComponent implements OnInit {
           CardBankOperator: cardBank?.Operator ?? 'any',
           CardBin: cardBin?.Value ?? [],
           CardBinOperator: cardBin?.Operator ?? 'any',
-        }
+        };
         this.Form.patchValue(patch);
       }
 
@@ -255,13 +253,6 @@ export class AddUpdateDialogComponent implements OnInit {
     return value == null || value.length == 0;
   };
 
-  private removeFirst = <T>(array: T[], toRemove: T): void => {
-    const index = array.indexOf(toRemove);
-    if (index !== -1) {
-      array.splice(index, 1);
-    }
-  };
-
   newChipOption(options: any, value: string, propName: string) {
     if (!options.some(x => x[propName] == value)) {
       options.push({[propName]: value});
@@ -281,38 +272,38 @@ export class AddUpdateDialogComponent implements OnInit {
     return this.Form.controls[control].value?.some((x) => x == chip[prop]);
   }
 
-
   filterOptions = (options = [], props, filter) => {
-    if (!filter)
+    if (!filter) {
       return options;
-    return [...options].filter(x => props.some(p => x[p].toLowerCase().includes(filter.toLowerCase())))
-  }
+    }
+    return [...options].filter(x => props.some(p => x[p].toLowerCase().includes(filter.toLowerCase())));
+  };
 
   sortOptions(options: any[] = [], propName: string) {
-    return options?.sort((a, b) => a[propName] > b[propName] ? 1 : -1)
+    return options?.sort((a, b) => a[propName] > b[propName] ? 1 : -1);
   }
 
   setConditionOperator = (control: string) => {
     let ctrl = this.Form.get(control + 'Operator');
     ctrl.setValue(ctrl.value == 'any' ? 'not' : ctrl.value == 'not' ? 'match' : 'any');
-  }
+  };
 
   searchBins = (value: string) => {
-    let searchBins = value.split(',')
+    let searchBins = value.split(',');
     this.admin.searchCardBinds(searchBins).then((bins: Array<{ Bin: string }>) => {
       this.RelatedData.CardBins = bins;
-      let wrongBins = searchBins.filter(x => !bins.some(y => y.Bin == x))
+      let wrongBins = searchBins.filter(x => !bins.some(y => y.Bin == x));
       if (wrongBins.length > 0) {
-        this.sayError(`Wrong bins : ${wrongBins.join(' , ')}`)
+        this.sayError(`Wrong bins : ${wrongBins.join(' , ')}`);
       }
     });
-  }
+  };
 
   searchBanks = (value: string) => {
     this.admin.searchBanks([value]).then((banks: any) => {
       this.RelatedData.CardBanks = banks;
     });
-  }
+  };
 
   combineDate(endDate: string, endTime: string) {
     let times = endTime.split(':').map(x => Number.parseInt(x));
@@ -321,9 +312,17 @@ export class AddUpdateDialogComponent implements OnInit {
   }
 
   getTimespan = (value: string) => {
-    if (!value)
-      return '00:00:00'
+    if (!value) {
+      return '00:00:00';
+    }
     let date = new Date(value);
     return `${date.getUTCHours().toString().padStart(2, '0')}:${date.getUTCMinutes().toString().padStart(2, '0')}:${date.getUTCSeconds().toString().padStart(2, '0')}`;
   }
+
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
+    const index = array.indexOf(toRemove);
+    if (index !== -1) {
+      array.splice(index, 1);
+    }
+  };
 }

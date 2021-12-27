@@ -1,4 +1,4 @@
-import {FeeCondition, FeeRate} from "../../../../../_services/admin-area/admin-area.service";
+import {FeeCondition, FeeRate} from '../../../../../_services/admin-area/admin-area.service';
 
 
 export class FeeRateRow implements FeeRate {
@@ -16,7 +16,7 @@ export class FeeRateRow implements FeeRate {
   RoundingMode: string;
   RoundingDigit: number;
   Comment: string;
-  Conditions?: FeeCondition[]
+  Conditions?: FeeCondition[];
 
   Selected: boolean;
 

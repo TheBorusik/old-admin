@@ -177,7 +177,7 @@ export interface FeeRate {
   RoundingMode: string;
   RoundingDigit: number;
   Comment: string;
-  Conditions?: FeeCondition[]
+  Conditions?: FeeCondition[];
 }
 
 

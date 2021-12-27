@@ -10,17 +10,19 @@
                let-prop='prop'>
     <mat-form-field class="field" color="accent" floatLabel="{{ float ? float : 'always'}}">
       <mat-label>{{label}}</mat-label>
-      <mat-select #matSelect formControlName="{{control}}" placeholder="any" (closed)="search.value=''" (opened)="search.focus()">
+      <mat-select #matSelect (closed)="search.value=''" (opened)="search.focus()" formControlName="{{control}}"
+                  placeholder="any">
         <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
-          <mat-form-field class="field" color="accent" appearance="none"
+          <mat-form-field appearance="none" class="field" color="accent"
                           style="padding: 0 10px;width:100%;">
-            <input #search matInput type="text" placeholder="Input for search..." autocomplete="off">
-            <button *ngIf="search.value" matSuffix mat-icon-button aria-label="Clear" (click)="search.value=''">
+            <input #search autocomplete="off" matInput placeholder="Input for search..." type="text">
+            <button (click)="search.value=''" *ngIf="search.value" aria-label="Clear" mat-icon-button matSuffix>
               <mat-icon>close</mat-icon>
             </button>
           </mat-form-field>
         </div>
-        <mat-option *ngFor="let option of filterOptions(options,prop,search.value)" [value]="option">{{getOptionValue(option, prop)}}</mat-option>
+        <mat-option *ngFor="let option of filterOptions(options,prop,search.value)"
+                    [value]="option">{{getOptionValue(option, prop)}}</mat-option>
       </mat-select>
     </mat-form-field>
   </ng-template>

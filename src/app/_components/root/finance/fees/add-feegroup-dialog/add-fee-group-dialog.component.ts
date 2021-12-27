@@ -95,8 +95,9 @@ export class AddFeeGroupDialogComponent implements OnInit {
   };
 
   filterOptions = (options, props, filter) => {
-    if (!filter)
+    if (!filter) {
       return options;
+    }
     return options?.filter(x => props.some(p => x[p].toString().toLowerCase().includes(filter.toLowerCase()))
     )
   }

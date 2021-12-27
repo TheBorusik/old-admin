@@ -15,7 +15,7 @@
 
     <mat-form-field class="field" color="accent">
       <mat-label>Rate</mat-label>
-      <input [formControlName]="'Rate'" matInput type="number" required>
+      <input [formControlName]="'Rate'" matInput required type="number">
       <button
         (click)="$event.stopPropagation();Form.get('RateMode').setValue(Form.get('RateMode').value === '%' ? 'N' : '%')"
         mat-icon-button
@@ -115,7 +115,8 @@
     </mat-form-field>
     <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;margin-right: 20px">
       <mat-label>End Time</mat-label>
-      <input [formControlName]="'EndTime'" matInput placeholder="00:00:00" pattern="^([0-1]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$">
+      <input [formControlName]="'EndTime'" matInput pattern="^([0-1]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$"
+             placeholder="00:00:00">
       <mat-error>
         wrong time value
       </mat-error>
@@ -155,17 +156,17 @@
   </div>
 
   <ng-template #expansion_panel
-               let-control='control'
-               let-options='options'
-               let-propName='propName'
-               let-optionPropName='optionPropName'
                let-canAdd='canAdd'
                let-canFilter='canFilter'
                let-canSearch='canSearch'
+               let-control='control'
+               let-optionPropName='optionPropName'
+               let-options='options'
+               let-propName='propName'
                let-searchFn='searchFn'
                let-searchHint='searchHint'
   >
-    <mat-expansion-panel [expanded]="expanded==control" (opened)="expanded=control">
+    <mat-expansion-panel (opened)="expanded=control" [expanded]="expanded==control">
       <mat-expansion-panel-header collapsedHeight="auto" expandedHeight="auto" style="max-height: 200px">
         <mat-panel-title
           style="display: grid;grid-auto-flow: column; grid-template-columns: max-content max-content 1fr; align-items: center">
@@ -189,38 +190,38 @@
       </mat-expansion-panel-header>
 
       <div *ngIf="canFilter==true">
-        <mat-form-field class="field" color="accent" appearance="standard"
+        <mat-form-field appearance="standard" class="field" color="accent"
                         style="padding-bottom: 10px;width:300px;">
-          <input #search matInput type="text" placeholder="input value..." autocomplete="off">
+          <input #search autocomplete="off" matInput placeholder="input value..." type="text">
           <mat-hint *ngIf="canSearch">{{searchHint}}</mat-hint>
-          <button *ngIf="search.value && canAdd" matSuffix mat-icon-button aria-label="Clear"
-                  (click)="newChipOption(options,search.value,propName);search.value=''">
+          <button (click)="newChipOption(options,search.value,propName);search.value=''" *ngIf="search.value && canAdd" aria-label="Clear" mat-icon-button
+                  matSuffix>
             <mat-icon>add</mat-icon>
           </button>
-          <button *ngIf="search.value" matSuffix mat-icon-button aria-label="Clear" (click)="search.value=''">
+          <button (click)="search.value=''" *ngIf="search.value" aria-label="Clear" mat-icon-button matSuffix>
             <mat-icon>close</mat-icon>
           </button>
 
-          <button *ngIf="canSearch" [disabled]="search.value?.length<3" matSuffix mat-icon-button aria-label="Clear"
-                  type="button" (click)="searchFn(search.value);search.value=''">
+          <button (click)="searchFn(search.value);search.value=''" *ngIf="canSearch" [disabled]="search.value?.length<3" aria-label="Clear" mat-icon-button
+                  matSuffix type="button">
             <mat-icon>search</mat-icon>
           </button>
 
         </mat-form-field>
 
         <mat-chip-list [multiple]="true" [selectable]="true">
-          <mat-chip *ngFor="let chip of  sortOptions( filterOptions(options,optionPropName,search.value ),propName)"
+          <mat-chip (click)="selectChip(chip,control,propName)"
+                    *ngFor="let chip of  sortOptions( filterOptions(options,optionPropName,search.value ),propName)"
                     [selectable]="true"
-                    (click)="selectChip(chip,control,propName)"
                     [selected]="isChipSelected(chip,control,propName)">{{getOptionValue(chip, optionPropName)}}</mat-chip>
         </mat-chip-list>
       </div>
 
       <div *ngIf="canFilter==false">
         <mat-chip-list [multiple]="true" [selectable]="true">
-          <mat-chip *ngFor="let chip of  sortOptions( options ,propName)"
+          <mat-chip (click)="selectChip(chip,control,propName)"
+                    *ngFor="let chip of  sortOptions( options ,propName)"
                     [selectable]="true"
-                    (click)="selectChip(chip,control,propName)"
                     [selected]="isChipSelected(chip,control,propName)">{{getOptionValue(chip, optionPropName)}}</mat-chip>
         </mat-chip-list>
       </div>

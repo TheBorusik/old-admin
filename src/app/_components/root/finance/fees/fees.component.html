@@ -84,7 +84,6 @@
       <th *matHeaderCellDef mat-header-cell> Status</th>
       <td *matCellDef="let fee" mat-cell> {{fee['Status']}} </td>
     </ng-container>
-
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
@@ -114,104 +113,88 @@
                  (cdkDropListDropped)="dropFeeRate($event,table)"
                  [cdkDropListData]="feeRates"
                  [dataSource]="feeRates"
-                 class="boundary"
                  cdkDropList
+                 class="boundary"
                  mat-table style="margin-left: 20px">
-
-            <!-- Drag handle Column -->
-            <ng-container matColumnDef="DragHandle">
-              <th *matHeaderCellDef mat-header-cell></th>
-              <td mat-cell *matCellDef="let element">
-                <img class="example-handle" style="pointer-events: all;" cdkDragHandle
-                     src="assets/icons/grab.svg" alt="grab"/>
-              </td>
-            </ng-container>
-
-
             <!-- Rate -->
             <ng-container matColumnDef="Rate">
-              <th *matHeaderCellDef mat-header-cell> Rate</th>
-              <td *matCellDef="let feeRate" mat-cell> {{ getRateView(feeRate)}} </td>
+              <th *matHeaderCellDef mat-header-cell>Rate</th>
+              <td *matCellDef="let feeRate" mat-cell>
+                <div style="display: flex; user-select: text">
+                  <mat-icon cdkDragHandle style="cursor: grab; pointer-events: all; margin-right: 10px">open_with</mat-icon>
+                  {{getRateView(feeRate)}}
+                </div>
+              </td>
             </ng-container>
-
             <!-- Rounding -->
             <ng-container matColumnDef="Rounding">
-              <th *matHeaderCellDef mat-header-cell> Rounding</th>
+              <th *matHeaderCellDef mat-header-cell>Rounding</th>
               <td *matCellDef="let feeRate" mat-cell> {{getRoundingView(feeRate)}} </td>
             </ng-container>
-
             <!-- EndDate -->
             <ng-container matColumnDef="EndDate">
-              <th *matHeaderCellDef mat-header-cell> EndDate</th>
+              <th *matHeaderCellDef mat-header-cell>EndDate</th>
               <td *matCellDef="let feeRate" mat-cell> {{getEndDateView(feeRate)}} </td>
             </ng-container>
-
             <!-- EndDate -->
             <ng-container matColumnDef="Amount">
-              <th *matHeaderCellDef mat-header-cell> Amount</th>
+              <th *matHeaderCellDef mat-header-cell>Amount</th>
               <td *matCellDef="let feeRate" mat-cell> {{getAmountView(feeRate)}} </td>
             </ng-container>
-
             <!-- CardBrand -->
             <ng-container matColumnDef="CardBrand">
-              <th *matHeaderCellDef mat-header-cell> CardBrand</th>
+              <th *matHeaderCellDef mat-header-cell>CardBrand</th>
               <td *matCellDef="let feeRate" mat-cell>
                 <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
                   {{getConditionView(feeRate, 'CardBrand')}}
                 </pre>
               </td>
             </ng-container>
-
             <!-- CardType -->
             <ng-container matColumnDef="CardType">
-              <th *matHeaderCellDef mat-header-cell> CardType</th>
+              <th *matHeaderCellDef mat-header-cell>CardType</th>
               <td *matCellDef="let feeRate" mat-cell>
                   <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
                   {{getConditionView(feeRate, 'CardType')}}
                 </pre>
               </td>
             </ng-container>
-
             <!-- CardCategory -->
             <ng-container matColumnDef="CardCategory">
-              <th *matHeaderCellDef mat-header-cell> CardCategory</th>
+              <th *matHeaderCellDef mat-header-cell>CardCategory</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
                   {{getConditionView(feeRate, 'CardCategory')}}
                 </pre>
               </td>
             </ng-container>
-
             <!-- CardCountry -->
             <ng-container matColumnDef="CardCountry">
-              <th *matHeaderCellDef mat-header-cell> CardCountry</th>
+              <th *matHeaderCellDef mat-header-cell>CardCountry</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
                   {{getConditionView(feeRate, 'CardCountry')}}
                 </pre>
               </td>
             </ng-container>
-
             <!-- CardBank -->
             <ng-container matColumnDef="CardBank">
-              <th *matHeaderCellDef mat-header-cell> CardBank</th>
+              <th *matHeaderCellDef mat-header-cell>CardBank</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
                   {{getConditionView(feeRate, 'CardBank')}}
                 </pre>
               </td>
             </ng-container>
-
             <!-- CardBin -->
             <ng-container matColumnDef="CardBin">
-              <th *matHeaderCellDef mat-header-cell> CardBin</th>
+              <th *matHeaderCellDef mat-header-cell>CardBin</th>
               <td *matCellDef="let feeRate" mat-cell>    <pre
                 style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
                   {{getConditionView(feeRate, 'CardBin')}}
                 </pre>
               </td>
             </ng-container>
-
             <!-- Action Column -->
             <ng-container matColumnDef="Action">
               <th *matHeaderCellDef mat-header-cell></th>
@@ -226,23 +209,17 @@
                 </button>
               </td>
             </ng-container>
-
-
             <tr *matHeaderRowDef="feeRateColumns" mat-header-row></tr>
             <tr *matRowDef="let row; columns: feeRateColumns;"
-                style="pointer-events: none;"
                 [cdkDragData]="row"
                 cdkDrag
-                mat-row>
+                mat-row
+                style="pointer-events: none;">
             </tr>
-
-            <!--            <tr *cdkDragPlaceholder class="cdk-drag-placeholder"></tr>-->
-
             <tr *matNoDataRow class="mat-row">
               <td class="mat-cell" colspan="11">No fee rates</td>
             </tr>
           </table>
-
         </div>
       </td>
     </ng-container>

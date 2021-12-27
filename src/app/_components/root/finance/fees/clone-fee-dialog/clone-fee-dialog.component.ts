@@ -1,12 +1,12 @@
 import {Component, Inject, OnInit, ViewChild} from '@angular/core';
-import {MatTableDataSource} from "@angular/material/table";
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {AppService} from "../../../../../_services/app/app.service";
-import {AdminAreaService, FeeRate} from "../../../../../_services/admin-area/admin-area.service";
-import {MatPaginator} from "@angular/material/paginator";
-import {FeeGroupRow} from "./feeGroup.row";
-import {animate, state, style, transition, trigger} from "@angular/animations";
+import {MatTableDataSource} from '@angular/material/table';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {AppService} from '../../../../../_services/app/app.service';
+import {AdminAreaService, FeeRate} from '../../../../../_services/admin-area/admin-area.service';
+import {MatPaginator} from '@angular/material/paginator';
+import {FeeGroupRow} from './feeGroup.row';
+import {animate, state, style, transition, trigger} from '@angular/animations';
 
 interface CloneFeeDialogComponentData {
 }
@@ -103,29 +103,31 @@ export class CloneFeeDialogComponent implements OnInit {
 
   getFeeRates = (feeGroup: FeeGroupRow) => {
     return this.showOnlySelected ? feeGroup.FeeRates.filter(x => x.Selected) : feeGroup.FeeRates;
-  }
+  };
 
   getFromTerminal(toTerminal: Terminal) {
-    if (!toTerminal)
-      return null
+    if (!toTerminal) {
+      return null;
+    }
     return this.fromTerminals.filter(x => x.Currency == toTerminal.Currency);
   }
 
   toTerminalChanged = (_: Terminal) => {
     this.Form.get('FromTerminal').setValue(null);
     this.feeGroups = new MatTableDataSource<FeeGroupRow>();
-  }
+  };
 
   fromTerminalChanged = (fromTerminal: Terminal) => {
     this.getFeeGroups(fromTerminal);
-  }
+  };
 
   filterOptions = (options, props, filter) => {
-    if (!filter)
+    if (!filter) {
       return options;
+    }
     return options?.filter(x => props.some(p => x[p].toString().toLowerCase().includes(filter.toLowerCase()))
-    )
-  }
+    );
+  };
 
   allFeeGroupsSelected = () => this.feeGroups.filteredData.every(x => x.Selected);
 
@@ -158,7 +160,7 @@ export class CloneFeeDialogComponent implements OnInit {
 
   expandedFeeGroup = (feeGroup: FeeGroupRow) => {
     return this.expandedFeeGroups.some(x => x.Id == feeGroup.Id);
-  }
+  };
 
   expandAll = () => this.expandedFeeGroups = this.feeGroups.data;
 
@@ -170,7 +172,7 @@ export class CloneFeeDialogComponent implements OnInit {
       const feeGroups = this.feeGroups.data.filter(x => x.Selected).reduce((result, curr) => {
         result.push({FeeGroupId: curr.Id, FeeRateIds: curr.FeeRates.filter(x => x.Selected).map(x => x.Id)});
         return result;
-      }, [])
+      }, []);
 
       this.pending = true;
       this.admin.cloneFeeGroups(toTerminal.Id, feeGroups)
@@ -214,7 +216,7 @@ export class CloneFeeDialogComponent implements OnInit {
 
       const matchFilter = [];
       const filterArray = filters.split('+');
-      const columns = (<any>Object).values(data);
+      const columns = (<any> Object).values(data);
 
       filterArray.forEach(filter => {
         const customFilter = [];

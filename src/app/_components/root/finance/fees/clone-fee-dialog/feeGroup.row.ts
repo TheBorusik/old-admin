@@ -1,5 +1,5 @@
-import {FeeGroup} from "../../../../../_services/admin-area/admin-area.service";
-import {FeeRateRow} from "./feeRate.row";
+import {FeeGroup} from '../../../../../_services/admin-area/admin-area.service';
+import {FeeRateRow} from './feeRate.row';
 
 export class FeeGroupRow implements FeeGroup {
   Id: number;

@@ -8,7 +8,7 @@ import {AddUpdateDialogComponent} from './add-update-dialog/add-update-dialog.co
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {AddFeeGroupDialogComponent} from './add-feegroup-dialog/add-fee-group-dialog.component';
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
-import {CloneFeeDialogComponent} from "./clone-fee-dialog/clone-fee-dialog.component";
+import {CloneFeeDialogComponent} from './clone-fee-dialog/clone-fee-dialog.component';
 
 @Component({
   selector: 'app-fees',
@@ -27,7 +27,7 @@ export class FeesComponent implements OnInit {
   feeRates: FeeRate[] = [];
   dataSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
   feeGroupColumns = ['Id', 'Operation', 'FeeType', 'TerminalId', 'Gate', 'Currency', 'Status', 'Action'];
-  feeRateColumns = ['DragHandle', 'Rate', 'Rounding', 'EndDate', 'Amount', 'CardBin', 'CardBrand', 'CardCountry',
+  feeRateColumns = ['Rate', 'Rounding', 'EndDate', 'Amount', 'CardBin', 'CardBrand', 'CardCountry',
     'CardBank', 'CardType', 'CardCategory', 'Action'
   ];
   expandedFeeGroup: FeeGroup | null;

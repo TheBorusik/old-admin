@@ -267,13 +267,15 @@
                       matTooltipPosition="after"
                       style="cursor: help;">layers
             </mat-icon>
-            <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Up')" *ngIf="app.Permissions.includes(677)"
+            <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Up')"
+                    *ngIf="app.Permissions.includes(677)"
                     [disabled]="route.Priority >= 100" mat-icon-button>
               <mat-icon>keyboard_arrow_up</mat-icon>
             </button>
             <span
               [style]="app.Permissions.includes(677)? null : 'margin-left: 15px'">{{route.Priority}}</span>
-            <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Down')" *ngIf="app.Permissions.includes(677)"
+            <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Down')"
+                    *ngIf="app.Permissions.includes(677)"
                     [disabled]="route.Priority <= 1" mat-icon-button>
               <mat-icon>keyboard_arrow_down</mat-icon>
             </button>

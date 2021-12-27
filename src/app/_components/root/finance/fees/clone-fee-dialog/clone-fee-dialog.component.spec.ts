@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { CloneFeeDialogComponent } from './clone-fee-dialog.component';
+import {CloneFeeDialogComponent} from './clone-fee-dialog.component';
 
 describe('CloneFeeDialogComponent', () => {
   let component: CloneFeeDialogComponent;
@@ -8,9 +8,9 @@ describe('CloneFeeDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ CloneFeeDialogComponent ]
+      declarations: [CloneFeeDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
