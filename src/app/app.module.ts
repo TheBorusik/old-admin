@@ -174,7 +174,7 @@ import { CloneFeeDialogComponent } from './_components/root/finance/fees/clone-f
     PaymentRoutesComponent,
     HistoryComponent,
     AddFeeGroupDialogComponent,
-    PaymentRoutesDetailComponent
+    PaymentRoutesDetailComponent,
     AddFeeGroupDialogComponent,
     CloneFeeDialogComponent
   ],
