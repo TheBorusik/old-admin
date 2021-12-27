@@ -1,0 +1,149 @@
+<!--<div *ngIf="Route" class="route-component">-->
+<!--  <button (click)="goBack()" class="opacity-button go-back-button" mat-flat-button style="margin-left: 34px;">-->
+<!--    <mat-icon>arrow_back_ios</mat-icon>-->
+<!--    Payment Routes-->
+<!--  </button>-->
+<!--  <div class="component-action">-->
+<!--    <h1 class="component-title">-->
+<!--      <span>{{Route.Id}} - {{Route.Name}}</span>-->
+<!--      <br>-->
+<!--      <span style="font-weight: bold; font-size: 40px; line-height: 55px; opacity: 0.3">-->
+<!--          {{Route.Website.Name}}-->
+<!--        </span>-->
+<!--      <span *ngIf="Route.State !== 'NotConfigured'"-->
+<!--            [style]="Route.State === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"-->
+<!--            class="chips">-->
+<!--          {{Route.State}}-->
+<!--        </span>-->
+<!--      <span *ngIf="Route.State === 'NotConfigured'"-->
+<!--            class="chips"-->
+<!--            style="margin: 5px; background: #000000">-->
+<!--          Not configured-->
+<!--        </span>-->
+<!--      <span *ngIf="Route['Conflict']"-->
+<!--            class="chips"-->
+<!--            style="margin: 5px; background: #de0000">-->
+<!--          Conflict of priority-->
+<!--        </span>-->
+<!--    </h1>-->
+<!--    <span class="delimiter"></span>-->
+<!--    <div *ngIf="!paymentRoutes.editedRoute" style="display: flex;">-->
+<!--      <button (click)="Route.State = 'Active'; paymentRoutes.setRoutState(Route)"-->
+<!--              *ngIf="Route.State === 'Blocked' || Route.State === 'NotConfigured'"-->
+<!--              class="border-button" mat-button-->
+<!--              style="margin: 20px 55px 20px 20px;">-->
+<!--        Activate-->
+<!--      </button>-->
+<!--      <button (click)="Route.State = 'Blocked'; paymentRoutes.setRoutState(Route)"-->
+<!--              *ngIf="Route.State === 'Active'" mat-button-->
+<!--              style="margin: 20px 55px 20px 20px;">-->
+<!--        Block-->
+<!--      </button>-->
+<!--    </div>-->
+<!--    <div *ngIf="paymentRoutes.editedRoute" style="display: flex;">-->
+<!--      <button (click)="AcceptChanges()"-->
+<!--              class="border-button" mat-button-->
+<!--              style="margin: 20px;">-->
+<!--        Accept all changes-->
+<!--      </button>-->
+<!--      <button (click)="ngOnInit()"-->
+<!--              mat-button-->
+<!--              style="margin: 20px 55px 20px 20px;">-->
+<!--        Reject all changes-->
+<!--      </button>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--  <div style="margin: 0 50px; display: flex; flex-direction: column">-->
+<!--    <div class="component-action">-->
+<!--      <h1 style="font-weight: bold; font-size: 18px; line-height: 25px; margin-bottom: 10px">Cascading</h1>-->
+<!--      <button (click)="addProvider()" mat-button style="color: rgba(0,0,0,1); background: rgba(0,0,0,0)">-->
+<!--        <mat-icon>add</mat-icon>-->
+<!--        Add provider-->
+<!--      </button>-->
+<!--    </div>-->
+<!--    <mat-table [dataSource]="dataSource" multiTemplateDataRows style="padding: 0">-->
+<!--      &lt;!&ndash; Priority Column &ndash;&gt;-->
+<!--      <ng-container matColumnDef="Priority">-->
+<!--        <mat-header-cell *matHeaderCellDef>Priority</mat-header-cell>-->
+<!--        <mat-cell *matCellDef="let element" [style]="element['Conflict']? 'color: #de0000': null"-->
+<!--                  style="font-weight: 500; font-size: 14px; line-height: 19px;">-->
+<!--          <span style="width: 30px; margin-left: 10px;">{{element['Priority'] ? element['Priority'] : '-'}}</span>-->
+<!--          <button (click)="setProviderPriority(element, 'Up')" [disabled]="element['Priority'] >= 100"-->
+<!--                  mat-icon-button>-->
+<!--            <mat-icon>keyboard_arrow_up</mat-icon>-->
+<!--          </button>-->
+<!--          <button (click)="setProviderPriority(element, 'Down')" [disabled]="element['Priority'] <= 1"-->
+<!--                  mat-icon-button>-->
+<!--            <mat-icon>keyboard_arrow_down</mat-icon>-->
+<!--          </button>-->
+<!--        </mat-cell>-->
+<!--      </ng-container>-->
+<!--      &lt;!&ndash; Name Column &ndash;&gt;-->
+<!--      <ng-container matColumnDef="Name">-->
+<!--        <mat-header-cell *matHeaderCellDef>Provider</mat-header-cell>-->
+<!--        <mat-cell *matCellDef="let element" [style]="element['Conflict']? 'color: #de0000': null"-->
+<!--                  style="font-weight: 500; font-size: 14px; line-height: 19px;">-->
+<!--          {{element['ProviderName'] ? element['ProviderName'] : '-'}}-->
+<!--        </mat-cell>-->
+<!--      </ng-container>-->
+<!--      &lt;!&ndash; TerminalAccessId Column &ndash;&gt;-->
+<!--      <ng-container matColumnDef="TerminalAccessId">-->
+<!--        <mat-header-cell *matHeaderCellDef>Terminal</mat-header-cell>-->
+<!--        <mat-cell *matCellDef="let element" [style]="element['Conflict']? 'color: #de0000': null"-->
+<!--                  style="font-weight: 500; font-size: 14px; line-height: 19px;">-->
+<!--          {{element['TerminalAccessId'] ? element['TerminalAccessId'] : '-'}}-->
+<!--          - {{element['Name'] ? element['Name'] : '-'}}-->
+<!--        </mat-cell>-->
+<!--      </ng-container>-->
+<!--      &lt;!&ndash; Rules Column &ndash;&gt;-->
+<!--      <ng-container matColumnDef="Rules">-->
+<!--        <mat-header-cell *matHeaderCellDef style="flex: 4;">Rules</mat-header-cell>-->
+<!--        <mat-cell *matCellDef="let element" style="flex: 4; font-weight: 500; font-size: 14px; line-height: 19px;">-->
+<!--          <mat-chip-list style="margin: 10px; z-index: 9">-->
+<!--            <mat-chip (click)="editRule(element, Rule)" (removed)="removeRule(element, Rule)"-->
+<!--                      *ngFor="let Rule of element['Rules']" style="cursor: pointer; background: #00D797">-->
+<!--              {{Rule['Type']}} {{Rule['Period'] ? ' · ' + Rule['Period'] : ''}}-->
+<!--              · {{Rule['Type']?.includes('BIN') ? Rule['BinList'] : Rule['Amount']}}-->
+<!--              {{Rule['Type']?.includes('BIN') ? '' : Route['Currency']}}-->
+<!--              <mat-icon matChipRemove>clear</mat-icon>-->
+<!--            </mat-chip>-->
+<!--            <mat-chip (click)="addRule(element)"-->
+<!--                      style="cursor: pointer; color: rgba(0,0,0,0.3); background: rgba(0,0,0,0)">-->
+<!--              <mat-icon>add</mat-icon>-->
+<!--              Add Rule-->
+<!--            </mat-chip>-->
+<!--          </mat-chip-list>-->
+<!--          <span class="delimiter"></span>-->
+<!--          <button (click)="removeProvider(element)" mat-icon-button-->
+<!--                  style="align-self: flex-start; margin: -5px -10px;">-->
+<!--            <mat-icon>clear</mat-icon>-->
+<!--          </button>-->
+<!--        </mat-cell>-->
+<!--      </ng-container>-->
+<!--      &lt;!&ndash; Expanded Content Column &ndash;&gt;-->
+<!--      <ng-container matColumnDef="expandedDetail">-->
+<!--        <mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length"></mat-cell>-->
+<!--      </ng-container>-->
+<!--      <mat-header-row *matHeaderRowDef="displayedColumns;"></mat-header-row>-->
+<!--      <mat-row *matRowDef="let element; columns: displayedColumns;"-->
+<!--               class="element-row"></mat-row>-->
+<!--      <mat-row *matRowDef="let element; columns: ['expandedDetail']" class="detail-row"></mat-row>-->
+<!--    </mat-table>-->
+<!--    <div class="tab-content-action"></div>-->
+<!--  </div>-->
+<!--  <div style="margin: 0 50px; display: flex; flex-direction: column">-->
+<!--    <h1 style="font-weight: bold; font-size: 18px; line-height: 25px; margin-bottom: 10px">Countries</h1>-->
+<!--    <mat-chip-list>-->
+<!--      <mat-chip (removed)="removeCountry(Country)" *ngFor="let Country of Route.Countries"-->
+<!--                style="background: #00D797">{{Country}}-->
+<!--        <mat-icon matChipRemove>clear</mat-icon>-->
+<!--      </mat-chip>-->
+<!--      <mat-chip (click)="addCountry()"-->
+<!--                style="cursor: pointer; color: rgba(0,0,0,0.3); background: rgba(0,0,0,0)">-->
+<!--        <mat-icon>add</mat-icon>-->
+<!--        Add country-->
+<!--      </mat-chip>-->
+<!--    </mat-chip-list>-->
+<!--  </div>-->
+<!--</div>-->
+
