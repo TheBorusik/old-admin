@@ -1,0 +1,254 @@
+<form (ngSubmit)="onSubmit()"
+      [formGroup]="Form"
+      [ngClass]="{'form':true,'block': pending }" class="form">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
+    <mat-icon class="icon">manage_accounts</mat-icon>
+    Clone Fee Groups
+  </h2>
+  <div class="field-container">
+
+    <ng-template #multipleSelect let-control='control' let-float='float' let-label='label' let-options='options'
+                 let-prop='prop' let-selectChanged='selectChanged'>
+      <mat-form-field class="field" color="accent" floatLabel="{{ float ? float : 'always'}}">
+        <mat-label>{{label}}</mat-label>
+        <mat-select #matSelect formControlName="{{control}}" placeholder="any" (closed)="search.value=''"
+                    (opened)="search.focus()" (selectionChange)="selectChanged($event.value)">
+          <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+            <mat-form-field class="field" color="accent" appearance="none"
+                            style="padding: 0 10px;width:100%;">
+              <input #search matInput type="text" placeholder="Input for search..." autocomplete="off">
+              <button *ngIf="search.value" matSuffix mat-icon-button aria-label="Clear" (click)="search.value=''">
+                <mat-icon>close</mat-icon>
+              </button>
+            </mat-form-field>
+          </div>
+          <mat-option *ngFor="let option of filterOptions(options,prop,search.value)"
+                      [value]="option"> {{ option.Id + ' : ' + option.Gate + ' : ' + option.Currency }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </ng-template>
+
+    <ng-container
+      [ngTemplateOutletContext]="{label:'To Terminal',control:'ToTerminal', prop:['Id','Gate','Currency'],
+                                   options:toTerminals,selectChanged:toTerminalChanged}"
+      [ngTemplateOutlet]="multipleSelect">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'From Terminal',control:'FromTerminal', prop:['Id','Gate','Currency'],
+                                   options:getFromTerminal(Form.get('ToTerminal').value),selectChanged:fromTerminalChanged}"
+      [ngTemplateOutlet]="multipleSelect">
+    </ng-container>
+  </div>
+
+  <div class="tab-action" style="width: 100%">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Filter Settings</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input #searchSetting
+             (keyup)="applyDataSourceFilter($event.target['value'], feeGroups); showOnlySelected=false"
+             autocapitalize="off"
+             autocomplete="searchSetting"
+             matInput>
+      <button
+        (click)="searchSetting.value = '';showOnlySelected=false; applyDataSourceFilter(null, feeGroups)"
+        *ngIf="searchSetting.value" aria-label="Clear"
+        mat-icon-button
+        matSuffix>
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+
+  <div>
+    <button (click)="$event.stopPropagation(); expandAll()" mat-icon-button style="width: auto" type="button">
+      <mat-icon>expand_more</mat-icon>
+      ExpandAll
+    </button>
+    <button (click)="$event.stopPropagation(); collapseAll()" mat-icon-button style="width: auto" type="button">
+      <mat-icon>expand_less</mat-icon>
+      CollapseAll
+    </button>
+    <mat-checkbox
+      (change)="showSelected();searchSetting.value = ''"
+      [checked]="showOnlySelected"
+      style="margin-left: 10px">Show only selected
+    </mat-checkbox>
+  </div>
+
+  <table [dataSource]="feeGroups" mat-table multiTemplateDataRows style="width: 100%">
+    <ng-container matColumnDef="Select">
+      <th *matHeaderCellDef mat-header-cell>
+        <mat-checkbox (change)="$event ? toggleFeeGroups() : null"
+                      [checked]="allFeeGroupsSelected()"
+                      [indeterminate]="!allFeeGroupsSelected">
+        </mat-checkbox>
+      </th>
+      <td *matCellDef="let feeGroup;" mat-cell>
+        <mat-checkbox (change)="$event ? feeGroup.toggle(): null "
+                      (click)="$event.stopPropagation()"
+                      [checked]="feeGroup['Selected']">
+        </mat-checkbox>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="Operation">
+      <th *matHeaderCellDef mat-header-cell>Operation</th>
+      <td *matCellDef="let feeGroup" mat-cell> {{feeGroup['Operation'] }} </td>
+    </ng-container>
+    <ng-container matColumnDef="FeeType">
+      <th *matHeaderCellDef mat-header-cell>FeeType</th>
+      <td *matCellDef="let feeGroup" mat-cell> {{feeGroup['FeeType'] }} </td>
+    </ng-container>
+    <ng-container matColumnDef="Status">
+      <th *matHeaderCellDef mat-header-cell>Status</th>
+      <td *matCellDef="let feeGroup" mat-cell> {{feeGroup['Status'] }} </td>
+    </ng-container>
+
+    <!-- Action Column -->
+    <ng-container matColumnDef="Action">
+      <th *matHeaderCellDef mat-header-cell></th>
+      <td *matCellDef="let feeGroup" mat-cell style="text-align: end">
+        <button (click)="$event.stopPropagation(); expandFeeGroup(feeGroup)" mat-icon-button type="button">
+          <mat-icon>{{expandedFeeGroup(feeGroup) ? 'expand_less' : 'expand_more'}}</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <!-- Expanded Content Column -->
+    <ng-container matColumnDef="expandedDetail">
+      <td *matCellDef="let feeGroup" [attr.colspan]="feeGroupColumns.length" mat-cell>
+        <div [@detailExpand]="expandedFeeGroup(feeGroup) ? 'expanded' : 'collapsed'" class="element-detail">
+          <table #table
+                 *ngIf="feeGroup['FeeRates'].length > 0"
+                 [dataSource]="getFeeRates(feeGroup)" mat-table style="width: 100%">
+            <ng-container matColumnDef="Select">
+              <th *matHeaderCellDef mat-header-cell style="width: 100px">
+                <mat-checkbox (change)="$event ? toggleFeeRates(feeGroup) : null"
+                              [checked]="allFeeRatesSelected(feeGroup)">
+                </mat-checkbox>
+              </th>
+              <td *matCellDef="let fee" mat-cell style="width: 100px">
+                <mat-checkbox
+                  (change)="$event ? feeGroup.toggleFee(fee) : null"
+                  (click)="$event.stopPropagation()"
+                  [checked]="fee['Selected']">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <!-- Rate -->
+            <ng-container matColumnDef="Rate">
+              <th *matHeaderCellDef mat-header-cell> Rate</th>
+              <td *matCellDef="let feeRate" mat-cell> {{ getRateView(feeRate)}} </td>
+            </ng-container>
+
+            <!-- Rounding -->
+            <ng-container matColumnDef="Rounding">
+              <th *matHeaderCellDef mat-header-cell> Rounding</th>
+              <td *matCellDef="let feeRate" mat-cell> {{getRoundingView(feeRate)}} </td>
+            </ng-container>
+
+            <!-- EndDate -->
+            <ng-container matColumnDef="EndDate">
+              <th *matHeaderCellDef mat-header-cell> EndDate</th>
+              <td *matCellDef="let feeRate" mat-cell> {{getEndDateView(feeRate)}} </td>
+            </ng-container>
+
+            <!-- EndDate -->
+            <ng-container matColumnDef="Amount">
+              <th *matHeaderCellDef mat-header-cell> Amount</th>
+              <td *matCellDef="let feeRate" mat-cell> {{getAmountView(feeRate)}} </td>
+            </ng-container>
+
+            <!-- CardBrand -->
+            <ng-container matColumnDef="CardBrand">
+              <th *matHeaderCellDef mat-header-cell> CardBrand</th>
+              <td *matCellDef="let feeRate" mat-cell>
+                <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getConditionView(feeRate, 'CardBrand')}}
+                </pre>
+              </td>
+            </ng-container>
+
+            <!-- CardType -->
+            <ng-container matColumnDef="CardType">
+              <th *matHeaderCellDef mat-header-cell> CardType</th>
+              <td *matCellDef="let feeRate" mat-cell>
+                  <pre style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getConditionView(feeRate, 'CardType')}}
+                </pre>
+              </td>
+            </ng-container>
+
+            <!-- CardCategory -->
+            <ng-container matColumnDef="CardCategory">
+              <th *matHeaderCellDef mat-header-cell> CardCategory</th>
+              <td *matCellDef="let feeRate" mat-cell>    <pre
+                style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getConditionView(feeRate, 'CardCategory')}}
+                </pre>
+              </td>
+            </ng-container>
+
+            <!-- CardCountry -->
+            <ng-container matColumnDef="CardCountry">
+              <th *matHeaderCellDef mat-header-cell> CardCountry</th>
+              <td *matCellDef="let feeRate" mat-cell>    <pre
+                style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getConditionView(feeRate, 'CardCountry')}}
+                </pre>
+              </td>
+            </ng-container>
+
+            <!-- CardBank -->
+            <ng-container matColumnDef="CardBank">
+              <th *matHeaderCellDef mat-header-cell> CardBank</th>
+              <td *matCellDef="let feeRate" mat-cell>    <pre
+                style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getConditionView(feeRate, 'CardBank')}}
+                </pre>
+              </td>
+            </ng-container>
+
+            <!-- CardBin -->
+            <ng-container matColumnDef="CardBin">
+              <th *matHeaderCellDef mat-header-cell> CardBin</th>
+              <td *matCellDef="let feeRate" mat-cell>    <pre
+                style="  word-wrap: break-word;    word-break: break-word;    white-space: normal;">
+                  {{getConditionView(feeRate, 'CardBin')}}
+                </pre>
+              </td>
+            </ng-container>
+
+            <tr *matHeaderRowDef="feeRateColumns" mat-header-row></tr>
+            <tr *matRowDef="let fee; columns: feeRateColumns;" mat-row></tr>
+
+          </table>
+          <h3 *ngIf="feeGroup['FeeRates'].length <= 0"> No Fee Rates</h3>
+        </div>
+      </td>
+    </ng-container>
+    <!--      -->
+    <tr *matHeaderRowDef="feeGroupColumns" mat-header-row></tr>
+    <tr
+      (click)="expandFeeGroup(feeGroup)"
+      *matRowDef="let feeGroup; columns: feeGroupColumns;"
+      [class.expand-element]="expandedFeeGroup(feeGroup)"
+      class="element"
+      mat-row></tr>
+    <tr *matRowDef="let feeGroup; columns: ['expandedDetail']"
+        [class.expand-element]="expandedFeeGroup(feeGroup)"
+        class="detail-row" mat-row style="height: 0"></tr>
+  </table>
+  <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <span class="delimiter"></span>
+    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button [disabled]="getSelected().length==0" mat-button type="submit">Clone {{getSelectedCount()}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
+</form>

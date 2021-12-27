@@ -163,28 +163,30 @@ export interface FeeGroup {
 }
 
 export interface FeeRate {
-  Id: number,
-  FeeGroupId: number,
-  Order: number,
-  Rate: number,
-  RateMode?: string,
-  Min?: number,
-  MinMode?: string,
-  Max?: number,
-  MaxMode?: string,
-  Fix?: number
-  FixMode?: string
-  RoundingMode: string,
-  RoundingDigit: number,
-  Comment: string,
+  Id: number;
+  FeeGroupId: number;
+  Order: number;
+  Rate: number;
+  RateMode?: string;
+  Min?: number;
+  MinMode?: string;
+  Max?: number;
+  MaxMode?: string;
+  Fix?: number;
+  FixMode?: string;
+  RoundingMode: string;
+  RoundingDigit: number;
+  Comment: string;
   Conditions?: FeeCondition[]
 }
+
 
 export interface FeeCondition {
   PropName: string,
   Operator: string;
   Value: any;
 }
+
 
 export interface CommonFee {
   Id: number;
@@ -1236,6 +1238,26 @@ export class AdminAreaService {
     });
   }
 
+  getFeeGroupsByTerminal(terminalId): Promise<FeeGroup[]> {
+    return new Promise<FeeGroup[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeGroupGetByTerminal, {TerminalId: terminalId})
+        .then(result => resolve(result.FeeGroups))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Клонирования настроек с комиссиями
+  cloneFeeGroups(terminalId, feeGroups): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.FeeGroupsCloneList, {
+        TerminalId: terminalId,
+        FeeGroups: feeGroups,
+      })
+        .then(_ => resolve(true))
+        .catch(error => reject(error))
+    );
+  }
+
   // Получить справочники для групп коммисий
   getFeeGroupsRelatedData(): Promise<any> {
     return new Promise<any>((resolve, reject) =>
@@ -1244,6 +1266,16 @@ export class AdminAreaService {
         .catch(error => reject(error))
     );
   }
+
+  // Получить справочники для клонирования настроек с комиссиями
+  getFeeGroupsCloneRelatedData(data): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.FeeGroupsCloneRelatedData, data)
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
+  }
+
 
   createFeeGroup = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.FeeGroupAdd, data)
@@ -1283,6 +1315,32 @@ export class AdminAreaService {
     return new Promise<any>((resolve, reject) =>
       this.ws.Command(Command.FeeGroupFeeRatesRelatedData, {})
         .then(result => resolve(result.RelatedData))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Получить справочники для коммисий
+  searchCardBinds(data): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.CardsReferencesBin, {
+        Filters: [
+          {Values: data, ColumnName: 'bin', ComparisonOperator: 'In'}
+        ]
+      })
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Получить справочники для коммисий
+  searchBanks(data): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.CardsReferencesBank, {
+        Filters: [
+          {Values: data, ColumnName: 'name', ComparisonOperator: 'Regex'}
+        ]
+      })
+        .then(result => resolve(result.Models))
         .catch(error => reject(error))
     );
   }

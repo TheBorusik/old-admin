@@ -189,14 +189,21 @@ export enum Command {
   FeeCommonRelatedData = 'AdminArea.Fee.Common.GetRelatedData',
 
   FeeGroupGetAll = 'AdminArea.FeeGroup.GetAll',
+  FeeGroupGetByTerminal = 'AdminArea.FeeGroup.GetByTerminal',
   FeeGroupAdd = 'AdminArea.FeeGroup.Add',
+  FeeGroupsCloneList = 'AdminArea.FeeGroup.CloneList',
   FeeGroupsRelatedData = 'AdminArea.FeeGroup.GetRelatedData',
+  FeeGroupsCloneRelatedData = 'AdminArea.FeeGroup.Clone.GetRelatedData',
+
 
   FeeGroupFeeRateGetAll = 'AdminArea.FeeGroup.FeeRate.GetAll',
   FeeGroupFeeRateAdd = 'AdminArea.FeeGroup.FeeRate.Add',
   FeeGroupFeeRateUpdate = 'AdminArea.FeeGroup.FeeRate.Update',
   FeeGroupFeeRateChangeOrder = 'AdminArea.FeeGroup.FeeRate.ChangeOrder',
   FeeGroupFeeRatesRelatedData = 'AdminArea.FeeGroup.FeeRate.GetRelatedData',
+
+  CardsReferencesBin = 'AdminArea.Cards.References.Bin',
+  CardsReferencesBank = 'AdminArea.Cards.References.Bank',
 
   CloneRelatedData = 'AdminArea.Auths.Clone.GetRelatedData',
   CloneSettings = 'AdminArea.Auths.Clone',
