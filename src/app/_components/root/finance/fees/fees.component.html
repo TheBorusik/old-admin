@@ -231,8 +231,6 @@
             <tr *matHeaderRowDef="feeRateColumns" mat-header-row></tr>
             <tr *matRowDef="let row; columns: feeRateColumns;"
                 style="pointer-events: none;"
-                cdkDragBoundary=".2boundary"
-
                 [cdkDragData]="row"
                 cdkDrag
                 mat-row>

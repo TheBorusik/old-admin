@@ -2,7 +2,7 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../_services/crud/crud.service';
-import { FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {
   AdminAreaService, FeeCondition, FeeGroup, FeeRate,
 } from '../../../../../_services/admin-area/admin-area.service';
@@ -317,13 +317,13 @@ export class AddUpdateDialogComponent implements OnInit {
   combineDate(endDate: string, endTime: string) {
     let times = endTime.split(':').map(x => Number.parseInt(x));
     let date = new Date(endDate);
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), times[0], times[1], times[2]);
+    return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), times[0], times[1], times[2]));
   }
 
   getTimespan = (value: string) => {
     if (!value)
       return '00:00:00'
     let date = new Date(value);
-    return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}`;
+    return `${date.getUTCHours().toString().padStart(2, '0')}:${date.getUTCMinutes().toString().padStart(2, '0')}:${date.getUTCSeconds().toString().padStart(2, '0')}`;
   }
 }
