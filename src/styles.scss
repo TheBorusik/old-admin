@@ -90,6 +90,20 @@ $BroAdmin-dark: mat.define-dark-theme((
 @mixin Global($theme, $background, $card, $text, $primary, $secondary, $accent, $warn, $info) {
   $is-dark-theme: map-get($theme, is-dark);
 
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-text-fill-color: $text;
+    -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
   .primary-color {
     color: $primary;
   }
@@ -2299,7 +2313,6 @@ h1 {
 .icon {
   margin: 0 14px;
 }
-
 
 .cdk-drag-preview {
   box-sizing: border-box;

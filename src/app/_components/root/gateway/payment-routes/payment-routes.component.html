@@ -204,18 +204,33 @@
             <span *ngIf="Route.Countries.length <= 0" style="opacity: 0.4;">Worldwide</span>
           </div>
         </div>
-        <!--      <div (click)="routeMenu(Route);" *ngIf="app.UserRoles['Payment Routes'] === 'Full access'"-->
-        <!--           [class.active]="Route['MenuTrigger']" class="round-menu-trigger">-->
-        <!--        <img alt="menu" src="assets/SVG/Menu.svg" width="20">-->
-        <!--        <div *ngIf="Route['MenuTrigger']" class="popover-menu">-->
-        <!--          <div class="focus-element"></div>-->
-        <!--          <div class="popover-menu-items">-->
-        <!--            <button (click)="getRoutDetail(Route)" class="popover-menu-item" mat-button>Edit</button>-->
-        <!--            <button (click)="copyRoute(Route)" class="popover-menu-item" mat-button>Copy</button>-->
-        <!--            <button (click)="deleteRoute(Route)" class="popover-menu-item" color="warn" mat-button>Delete</button>-->
+        <!--        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu">-->
+        <!--          <mat-icon>more_vert</mat-icon>-->
+        <!--        </button>-->
+        <!--        <mat-menu #menu="matMenu">-->
+        <!--          <button mat-menu-item (click)="getRoutDetail(Route)">-->
+        <!--            <span>Edit</span>-->
+        <!--          </button>-->
+        <!--          <button mat-menu-item (click)="copyRoute(Route)">-->
+        <!--            <span>Copy</span>-->
+        <!--          </button>-->
+        <!--          <button mat-menu-item class="warn-color" (click)="deleteRoute(Route)">-->
+        <!--            <span>Delete</span>-->
+        <!--          </button>-->
+        <!--        </mat-menu>-->
+
+        <!--        <button mat-icon-button (click)="routeMenu(Route);"-->
+        <!--             [class.active]="Route['MenuTrigger']" class="round-menu-trigger">-->
+        <!--          <mat-icon>more_vert</mat-icon>-->
+        <!--          <div *ngIf="Route['MenuTrigger']" class="popover-menu">-->
+        <!--            <div class="focus-element"></div>-->
+        <!--            <div class="popover-menu-items">-->
+        <!--              <button (click)="getRoutDetail(Route)" class="popover-menu-item" mat-button>Edit</button>-->
+        <!--              <button (click)="copyRoute(Route)" class="popover-menu-item" mat-button>Copy</button>-->
+        <!--              <button (click)="deleteRoute(Route)" class="popover-menu-item" color="warn" mat-button>Delete</button>-->
+        <!--            </div>-->
         <!--          </div>-->
-        <!--        </div>-->
-        <!--      </div>-->
+        <!--        </button>-->
       </div>
       <div [style]="Route['Conflict']? 'color: #de0000': ''"
            style="display: flex; justify-content: flex-start; align-items: center; margin-top: 10px;">

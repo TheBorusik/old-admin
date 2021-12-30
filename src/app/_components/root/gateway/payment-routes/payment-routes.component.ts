@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Auth, Country, Merchant, PaymentRoute} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Auth, BinInfo, Country, Merchant, PaymentRoute} from '../../../../_services/admin-area/admin-area.service';
 import {Currency, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {FormBuilder, FormGroup} from '@angular/forms';
 import {MatTableDataSource} from '@angular/material/table';
@@ -20,10 +20,12 @@ import {MatPaginator} from '@angular/material/paginator';
   ],
 })
 export class PaymentRoutesComponent implements OnInit, AfterViewInit {
+  ClickListen;
   PaymentRoutes: PaymentRoute[] = [];
   dataSource = new MatTableDataSource<PaymentRoute>(this.PaymentRoutes);
   displayedColumns: string[] = ['Id', 'Priority', 'Name', 'MercId', 'Website', 'Currency', 'PaymentSystem', 'Action'];
   expandedRoute: PaymentRoute | null;
+  SelectRoute: PaymentRoute;
 
   PaymentRoutesFilter: FormGroup = this.formBuilder.group({
     MercIdList: [[]],
@@ -39,7 +41,37 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   Websites: Auth[] = [];
   Countries: Country[] = [];
 
+  RouteForm: FormGroup;
+  ProviderForm: FormGroup;
+  RuleForm: FormGroup;
+  BinInfo: BinInfo;
+  CountryForm: FormGroup;
+  AvailableCountries: { Id: string; Name: string; }[];
+  RuleTypes: {
+    Id: number;
+    Name: string;
+    Description: string;
+    Disable: boolean;
+  }[];
+  RulePeriod: string[] = ['Day', 'Week', 'Month'];
+  Providers: {
+    Provider: {
+      Id: number;
+      Name: string;
+    };
+    Terminals: {
+      ProviderName: string;
+      TerminalAccessId: number;
+      Currency: string;
+      MinorUnits: number;
+      Name: string;
+    }[];
+  }[];
+
   RoutesCard: boolean;
+  editedRoute: boolean;
+
+  DetailRoute: PaymentRoute;
 
   paginator: MatPaginator;
   settingPaginator: MatPaginator;
@@ -47,6 +79,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   settingPaginatorPageIndex: number = 0;
   pageSize: number;
   settingPageSize: number;
+
 
   constructor(private formBuilder: FormBuilder, public app: AppService, private admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'gateway';
@@ -57,6 +90,16 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     this.app.getStorage('RoutesCardView').then(result => {
       this.RoutesCard = result === 'true';
     });
+    this.ClickListen = (e) => {
+      e.preventDefault();
+      if (this.SelectRoute?.MenuTrigger) {
+        this.SelectRoute.MenuTrigger = false;
+        this.SelectRoute = null;
+        document.removeEventListener('click', this.ClickListen);
+      } else {
+        document.removeEventListener('click', this.ClickListen);
+      }
+    };
   }
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
@@ -218,6 +261,118 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     });
   }
 
+  setRoutState(route: PaymentRoute) {
+    this.admin.setStatePaymentRoutes(route).then(result => {
+      route.State = result.State;
+      this.DetailRoute.State = result.State;
+      this.PaymentRoutes.forEach(item => {
+        if (item.Id === result.Id) {
+          Object.assign(item, result);
+        }
+      });
+      this.updateView();
+    }).catch(() => {
+    });
+  }
+
+  getRoutDetail(route: PaymentRoute) {
+    this.admin.getPaymentRoute(route)
+      .then(result => {
+        this.admin.getTerminalList(result.Website.Id, result.PaymentSystem, result.Currency, result.Countries)
+          .then(providers => {
+            providers.forEach(item => {
+              item.Provider.Name = item.Provider.Name === '' ? 'Other' : item.Provider.Name;
+            });
+            this.Providers = providers;
+            this.updateRouteView(result);
+            this.DetailRoute = result;
+            this.app.navigate('/home/gateway/routes/detail/' + result.Id);
+          })
+          .catch(() => {
+          });
+      })
+      .catch(() => {
+      });
+  }
+
+  updateRoute(route: PaymentRoute) {
+    const UpdatedRoute = JSON.parse(JSON.stringify(route));
+    UpdatedRoute.Countries = [];
+    route.Countries.forEach(item => {
+      this.Countries.forEach(country => {
+        if (item === country.Name) {
+          UpdatedRoute.Countries.push(country.Id);
+        }
+      });
+    });
+    UpdatedRoute.Terminals.forEach(terminal => {
+      terminal.Rules.forEach(rule => {
+        rule.Amount = Number(rule.Amount * Math.pow(10, route.MinorUnits));
+      });
+      if (terminal.New) {
+        delete terminal.Id;
+        delete terminal.New;
+      }
+      delete terminal.Conflict;
+    });
+    delete UpdatedRoute.Conflict;
+    delete UpdatedRoute.MenuTrigger;
+    this.admin.updatePaymentRoutes(UpdatedRoute).then(result => {
+      Object.assign(route, result);
+      this.DetailRoute = result;
+      this.PaymentRoutes.forEach(item => {
+        if (item.Id === result.Id) {
+          Object.assign(item, result);
+        }
+      });
+      this.updateRouteView(route);
+      this.editedRoute = false;
+      this.app.say('accent', `Route "${UpdatedRoute.Id} - ${UpdatedRoute.Name}" updated.`);
+    });
+  }
+
+  copyRoute(route: PaymentRoute) {
+    const nowDate = new Date().toLocaleDateString('RU');
+    let DayCount = 1;
+    this.PaymentRoutes.forEach(item => {
+      if (item.Name.includes(nowDate)) {
+        DayCount++;
+      }
+    });
+    const Name = route.PaymentSystem + ' ' + route.Currency + ' ' + nowDate + '-' + DayCount;
+    this.admin.copyPaymentRoutes(route.Id, Name)
+      .then(result => {
+        this.updateRouteView(result);
+        this.PaymentRoutes.push(result);
+        this.updateView();
+        this.app.say('accent', `Route copied with "${result.Id} - ${Name}".`, 5);
+      })
+      .catch(() => {
+      });
+  }
+
+  deleteRoute(route: PaymentRoute) {
+    const dialog = this.app.dialogue('SubmitWarn', null,
+      `Confirm deletion`, `Do you want to delete a route "${route.Id} - ${route.Name}" ?`, null, {Submit: 'Yes, delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.deletePaymentRoutes(route)
+          .then(result => {
+            this.PaymentRoutes.forEach((item, i) => {
+              item.Conflict = false;
+              if (item.Id === result.Id) {
+                this.PaymentRoutes.splice(i, 1);
+              }
+            });
+            this.updateView();
+            this.app.say('accent', `Route "${route.Id} - ${route.Name}" deleted.`);
+          })
+          .catch(() => {
+          });
+      }
+    });
+  }
+
   applyFilter(event?: Event) {
     const filterValue = event ? (event.target as HTMLInputElement).value.toLowerCase() : '';
     this.dataSource.filter = filterValue.trim().toLowerCase();
@@ -233,5 +388,27 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   RoutesCardView(select) {
     this.RoutesCard = select.value;
     this.app.setStorage('RoutesCardView', select.value);
+  }
+
+  routeMenu(route: PaymentRoute) {
+    if (this.SelectRoute && route.Id === this.SelectRoute.Id) {
+      document.removeEventListener('click', this.ClickListen);
+      this.SelectRoute['MenuTrigger'] = false;
+      this.SelectRoute = null;
+    } else if (this.SelectRoute && route.Id !== this.SelectRoute.Id) {
+      document.removeEventListener('click', this.ClickListen);
+      this.SelectRoute['MenuTrigger'] = false;
+      route['MenuTrigger'] = true;
+      this.SelectRoute = route;
+      setTimeout(() => {
+        document.addEventListener('click', this.ClickListen);
+      }, 100);
+    } else {
+      route['MenuTrigger'] = true;
+      this.SelectRoute = route;
+      setTimeout(() => {
+        document.addEventListener('click', this.ClickListen);
+      }, 100);
+    }
   }
 }

@@ -11,7 +11,8 @@
                  let-prop='prop' let-selectChanged='selectChanged'>
       <mat-form-field class="field" color="accent" floatLabel="{{ float ? float : 'always'}}">
         <mat-label>{{label}}</mat-label>
-        <mat-select #matSelect (closed)="search.value=''" (opened)="search.focus()" (selectionChange)="selectChanged($event.value)"
+        <mat-select #matSelect (closed)="search.value=''" (opened)="search.focus()"
+                    (selectionChange)="selectChanged($event.value)"
                     formControlName="{{control}}" placeholder="any">
           <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
             <mat-form-field appearance="none" class="field" color="accent"

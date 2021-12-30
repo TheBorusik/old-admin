@@ -195,7 +195,6 @@ export enum Command {
   FeeGroupsRelatedData = 'AdminArea.FeeGroup.GetRelatedData',
   FeeGroupsCloneRelatedData = 'AdminArea.FeeGroup.Clone.GetRelatedData',
 
-
   FeeGroupFeeRateGetAll = 'AdminArea.FeeGroup.FeeRate.GetAll',
   FeeGroupFeeRateAdd = 'AdminArea.FeeGroup.FeeRate.Add',
   FeeGroupFeeRateUpdate = 'AdminArea.FeeGroup.FeeRate.Update',
@@ -219,8 +218,19 @@ export enum Command {
   ProvidersChangeVisibility = 'AdminArea.Providers.ChangeVisibility',
   ProvidersChangeConnectionStatus = 'AdminArea.Providers.ChangeConnectionStatus',
 
+  // region PaymentRoutes
   GetPaymentRoutes = 'AdminArea.PaymentRoutes.GetList',
+  TerminalsList = 'PersonalArea.Terminals.List',
+  GetPaymentRoute = 'PersonalArea.PaymentRoutes.Get',
+  GetAllPaymentRoutes = 'PersonalArea.PaymentRoutes.GetAll',
+  AddPaymentRoutes = 'PersonalArea.PaymentRoutes.Add',
+  UpdatePaymentRoutes = 'PersonalArea.PaymentRoutes.Update',
   ChangePriorityPaymentRoutes = 'PersonalArea.PaymentRoutes.ChangePriority',
+  ChangeStatePaymentRoutes = 'PersonalArea.PaymentRoutes.ChangeState',
+  DeletePaymentRoutes = 'PersonalArea.PaymentRoutes.Delete',
+  CopyPaymentRoutes = 'PersonalArea.PaymentRoutes.Copy',
+  GetRuleTypes = 'References.PaymentRoutesRuleTypes.GetAll',
+  // endregion
 
   // endregion
 

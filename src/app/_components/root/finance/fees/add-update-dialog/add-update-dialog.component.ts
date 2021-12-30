@@ -317,7 +317,7 @@ export class AddUpdateDialogComponent implements OnInit {
     }
     let date = new Date(value);
     return `${date.getUTCHours().toString().padStart(2, '0')}:${date.getUTCMinutes().toString().padStart(2, '0')}:${date.getUTCSeconds().toString().padStart(2, '0')}`;
-  }
+  };
 
   private removeFirst = <T>(array: T[], toRemove: T): void => {
     const index = array.indexOf(toRemove);

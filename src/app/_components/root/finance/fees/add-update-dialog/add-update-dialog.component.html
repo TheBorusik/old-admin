@@ -194,7 +194,8 @@
                         style="padding-bottom: 10px;width:300px;">
           <input #search autocomplete="off" matInput placeholder="input value..." type="text">
           <mat-hint *ngIf="canSearch">{{searchHint}}</mat-hint>
-          <button (click)="newChipOption(options,search.value,propName);search.value=''" *ngIf="search.value && canAdd" aria-label="Clear" mat-icon-button
+          <button (click)="newChipOption(options,search.value,propName);search.value=''" *ngIf="search.value && canAdd"
+                  aria-label="Clear" mat-icon-button
                   matSuffix>
             <mat-icon>add</mat-icon>
           </button>
@@ -202,7 +203,8 @@
             <mat-icon>close</mat-icon>
           </button>
 
-          <button (click)="searchFn(search.value);search.value=''" *ngIf="canSearch" [disabled]="search.value?.length<3" aria-label="Clear" mat-icon-button
+          <button (click)="searchFn(search.value);search.value=''" *ngIf="canSearch" [disabled]="search.value?.length<3"
+                  aria-label="Clear" mat-icon-button
                   matSuffix type="button">
             <mat-icon>search</mat-icon>
           </button>

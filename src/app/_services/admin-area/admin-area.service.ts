@@ -180,13 +180,11 @@ export interface FeeRate {
   Conditions?: FeeCondition[];
 }
 
-
 export interface FeeCondition {
   PropName: string,
   Operator: string;
   Value: any;
 }
-
 
 export interface CommonFee {
   Id: number;
@@ -759,6 +757,17 @@ export interface HistoryData {
     Data: any;
     Diff: any;
   };
+}
+
+export interface BinInfo {
+  Bin: string;
+  Brand: string;
+  CardLevel: string;
+  CardType: string;
+  CountryIso2: string;
+  CountryIso3: number;
+  CountryName: string;
+  IssuingBank: string;
 }
 
 @Injectable({
@@ -2339,6 +2348,28 @@ export class AdminAreaService {
     });
   }
 
+  // Получить детали роута
+  getPaymentRoute(Route: PaymentRoute): Promise<PaymentRoute> {
+    return new Promise<PaymentRoute>((resolve, reject) => {
+      this.ws.Command(Command.GetPaymentRoute, {Id: Route.Id}).then(result => {
+        resolve(result.PaymentRoute);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // получить список терминалов по фильтру
+  getTerminalList(Website: number, PaymentSystem: string, Currency: string, Countries?: string[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TerminalsList, {Filter: {Website, PaymentSystem, Currency, Countries}}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // Установить приоритет роута
   setPriorityPaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, Priority: number }> {
     return new Promise<{ Id: number, Priority: number }>((resolve, reject) => {
@@ -2349,6 +2380,137 @@ export class AdminAreaService {
       });
     });
   }
+
+  // Установить статус роута
+  setStatePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }> {
+    return new Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }>((resolve, reject) => {
+      this.ws.Command(Command.ChangeStatePaymentRoutes, {Id: Route.Id, State: Route.State}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Обновить роут
+  updatePaymentRoutes(PaymentRoute: PaymentRoute): Promise<PaymentRoute> {
+    return new Promise<PaymentRoute>((resolve, reject) => {
+      this.ws.Command(Command.UpdatePaymentRoutes, {PaymentRoute}).then(result => {
+        resolve(result.PaymentRoute);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Удалить роут
+  deletePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number }> {
+    return new Promise<{ Id: number }>((resolve, reject) => {
+      this.ws.Command(Command.DeletePaymentRoutes, {Id: Route.Id}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Копировать роут
+  copyPaymentRoutes(Id, Name): Promise<PaymentRoute> {
+    return new Promise<PaymentRoute>((resolve, reject) => {
+      this.ws.Command(Command.CopyPaymentRoutes, {Id, Name}).then(result => {
+        resolve(result.PaymentRoute);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+
+  //
+  // // Создать новый роут
+  // addPaymentRoutes(Route: {
+  //   Name: string;
+  //   State: string;
+  //   Website: number;
+  //   Currency: string;
+  //   Priority: number;
+  //   PaymentSystem: string;
+  //   Countries: string[];
+  // }): Promise<PaymentRoute> {
+  //   return new Promise<PaymentRoute>((resolve, reject) => {
+  //     this.ws.Command(Command.AddPaymentRoutes, Route).then(result => {
+  //       resolve(result.PaymentRoute);
+  //     }).catch(error => {
+  //       reject(error);
+  //     });
+  //   });
+  // }
+  //
+  // // Установить статус роута
+  // setStatePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }> {
+  //   return new Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }>((resolve, reject) => {
+  //     this.ws.Command(Command.ChangeStatePaymentRoutes, {Id: Route.Id, State: Route.State}).then(result => {
+  //       resolve(result);
+  //     }).catch(error => {
+  //       reject(error);
+  //     });
+  //   });
+  // }
+  //
+  // // Обновить роут
+  // updatePaymentRoutes(PaymentRoute: PaymentRoute): Promise<PaymentRoute> {
+  //   return new Promise<PaymentRoute>((resolve, reject) => {
+  //     this.ws.Command(Command.UpdatePaymentRoutes, {PaymentRoute}).then(result => {
+  //       resolve(result.PaymentRoute);
+  //     }).catch(error => {
+  //       reject(error);
+  //     });
+  //   });
+  // }
+  //
+  // // Удалить роут
+  // deletePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number }> {
+  //   return new Promise<{ Id: number }>((resolve, reject) => {
+  //     this.ws.Command(Command.DeletePaymentRoutes, {Id: Route.Id}).then(result => {
+  //       resolve(result);
+  //     }).catch(error => {
+  //       reject(error);
+  //     });
+  //   });
+  // }
+  //
+  // // Копировать роут
+  // copyPaymentRoutes(Id, Name): Promise<PaymentRoute> {
+  //   return new Promise<PaymentRoute>((resolve, reject) => {
+  //     this.ws.Command(Command.CopyPaymentRoutes, {Id, Name}).then(result => {
+  //       resolve(result.PaymentRoute);
+  //     }).catch(error => {
+  //       reject(error);
+  //     });
+  //   });
+  // }
+  //
+  // //
+  // getRuleTypes(): Promise<{
+  //   Id: number;
+  //   Name: string;
+  //   Description: string;
+  //   Disable: boolean;
+  // }[]> {
+  //   return new Promise<{
+  //     Id: number;
+  //     Name: string;
+  //     Description: string;
+  //     Disable: boolean;
+  //   }[]>((resolve, reject) => {
+  //     this.ws.Command(Command.GetRuleTypes, {}).then(result => {
+  //       resolve(result.Views);
+  //     }).catch(error => {
+  //       reject(error);
+  //     });
+  //   });
+  // }
+
 
   // endregion
 
