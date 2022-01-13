@@ -1168,6 +1168,20 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     });
   }
 
+  operatorDisableTowFactor(operator: Operator) {
+    const dialog = this.app.dialogue('SubmitWarn', 'no_encryption',
+      'Disable two-factor authentication for ' + operator.AuthId + ' (' + operator.Name + (operator.Surname ? ' ' + operator.Surname : '') + ') ?', null, null, {Submit: 'Disable'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.disableOperator2FA(operator.AuthId).then(result => {
+          this.app.say('accent', 'Two-factor authentication disable ' + result);
+        }).catch(reject => {
+          this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+        });
+      }
+    });
+  }
+
   deleteLimit(merchant: Merchant, indicator: Indicator) {
     // TODO: Alert Request dialog
     this.admin.deleteLimit(indicator.MercId, indicator.Id)

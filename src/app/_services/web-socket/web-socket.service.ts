@@ -137,6 +137,7 @@ export enum Command {
   OperatorsUpdate = 'Operators.Update',
   OperatorsChangeActivity = 'Operators.ChangeActivity',
   OperatorsResetPassword = 'Operators.ResetPasssword',
+  Disable2FA = 'AdminArea.User.Disable2FA',
   // endregion
 
   // region System Operators

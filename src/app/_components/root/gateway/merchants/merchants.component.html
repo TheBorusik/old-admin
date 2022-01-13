@@ -978,6 +978,14 @@
                           password
                         </mat-icon>
                       </button>
+                      <button (click)="$event.stopPropagation(); operatorDisableTowFactor(operator)"
+                              mat-icon-button
+                              matTooltip="Disable two-factor authentication" matTooltipClass="full-content-tooltip primary-tooltip"
+                              style="color: #dc3545!important">
+                        <mat-icon>
+                          no_encryption
+                        </mat-icon>
+                      </button>
                       <section style="margin: 10px;">
                         <mat-slide-toggle (click)="$event.stopPropagation();"
                                           (toggleChange)="operatorChangeActivity(operator)"

@@ -1444,6 +1444,14 @@ export class AdminAreaService {
         .catch(error => reject(error))
     );
   }
+  // Отключить двуфаторку оператора
+  disableOperator2FA(AuthId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.Disable2FA, {AuthId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error))
+    );
+  }
 
   // endregion
 
