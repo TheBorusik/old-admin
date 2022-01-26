@@ -42,7 +42,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     this.wrapper = wrapper;
     if (this.wrapper) {
       this.wrapper.nativeElement.addEventListener('scroll', () => {
-        this.wfm.linesUpdate();
+        this.wfm.linesPositionUpdate();
       });
     }
   }

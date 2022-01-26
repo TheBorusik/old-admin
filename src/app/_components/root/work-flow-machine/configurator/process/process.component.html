@@ -135,7 +135,7 @@
         <!--          </div>-->
         <!--        </div>-->
         <div (cdkDragEnded)="wfm.setStagePosition(stage, wfm.ProcessConfigure)"
-             (cdkDragMoved)="wfm.linesUpdate(); wfm.ProcessConfigure['Saved'] = false;"
+             (cdkDragMoved)="wfm.linesPositionUpdate(); wfm.ProcessConfigure['Saved'] = false;"
              *ngFor="let stage of objectKeys(wfm.ProcessConfigure.ProcessConfig.Stages)"
              [cdkDragFreeDragPosition]="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['WebData']['Position']"
              [class.stage-maxi]="wfm.ProcessConfigure.ProcessConfig.WebData.StageSize === 'maxi'"

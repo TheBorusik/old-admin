@@ -950,7 +950,7 @@ export class WfmService {
       elmWrapper.appendChild(item.Element);
     });
     const updateInterval = setInterval(() => {
-      this.linesUpdate();
+      this.linesPositionUpdate();
     });
     setTimeout(() => {
       clearInterval(updateInterval);
@@ -958,7 +958,7 @@ export class WfmService {
   }
 
   // Обновить позиции всех линий
-  linesUpdate() {
+  linesPositionUpdate() {
     const elmWrapper = document.getElementById('line-wrapper');
     const rectWrapper = elmWrapper?.getBoundingClientRect();
     this.Lines.forEach(item => {
@@ -970,6 +970,77 @@ export class WfmService {
       item.Line.position();
     });
   }
+  //
+  // linesDataUpdate() {
+  //   Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
+  //     if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {
+  //       this.ProcessConfigure.ProcessConfig.Stages[key].Return.forEach(end => {
+  //         if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
+  //           const showLabels = this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels;
+  //           const startColor = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color;
+  //           const endColor = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color;
+  //           const lineOut = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineOut;
+  //           const lineIn = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineIn;
+  //           const lineType = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineType;
+  //           const lineSize = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineSize;
+  //           const plugSize = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].PlugSize;
+  //           const dash = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].Dash;
+  //           const linePlug = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LinePlug;
+  //           const startObj = document.getElementById(key);
+  //           const endObj = document.getElementById(end);
+  //           let startPlug;
+  //           let endPlug;
+  //           if (linePlug === 'Excretion') {
+  //             startPlug = 'square';
+  //             endPlug = 'arrow2';
+  //           } else if (linePlug === 'Specify') {
+  //             startPlug = 'behind';
+  //             endPlug = 'hand';
+  //           }
+  //           if (startObj && endObj) {
+  //             this.Lines.forEach(item => {
+  //               item.Line.hide = !this.ProcessConfigure.ProcessConfig.WebData.ShowLines;
+  //               item.Line.startPlugColor = startColor;
+  //               item.Line.endPlugColor = endColor;
+  //               item.Line.gradient = true;
+  //               item.Line.startPlug = startPlug ? startPlug : 'disc';
+  //               item.Line.startPlugSize = plugSize ? plugSize : 0.8;
+  //               item.Line.endPlug = endPlug ? endPlug : 'arrow1';
+  //               item.Line.endPlugSize = plugSize ? plugSize : 0.8;
+  //               item.Line.path = lineType ? lineType : this.ProcessConfigure.ProcessConfig.WebData.LineType;
+  //               item.Line.size = lineSize ? lineSize : this.ProcessConfigure.ProcessConfig.WebData.LineSize;
+  //               item.Line.startSocket = lineOut ? lineOut : 'auto';
+  //               item.Line.endSocket = lineIn ? lineIn : 'auto';
+  //               item.Line.dash = dash ? {animation: true} : false;
+  //               item.Line.positionByWindowResize = false;
+  //               item.Line.startLabel = showLabels ? LeaderLine.pathLabel(
+  //                 {
+  //                   text: this.ProcessConfigure.ProcessConfig.Stages[key].Type,
+  //                   color: startColor,
+  //                   outlineColor: '#ffffff00',
+  //                   fontSize: '12px'
+  //                 }) : null;
+  //               item.Line.middleLabel = showLabels ? LeaderLine.pathLabel(
+  //                 {
+  //                   text: end,
+  //                   color: endColor,
+  //                   outlineColor: '#ffffff00',
+  //                   fontSize: '12px'
+  //                 }) : null;
+  //               item.Line.endLabel = showLabels ? LeaderLine.pathLabel(
+  //                 {
+  //                   text: this.ProcessConfigure.ProcessConfig.Stages[end].Type,
+  //                   color: endColor,
+  //                   outlineColor: '#ffffff00',
+  //                   fontSize: '12px'
+  //                 }) : null;
+  //             });
+  //           }
+  //         }
+  //       });
+  //     }
+  //   });
+  // }
 
   // Показать/Скрыть линии
   lineHideShow() {

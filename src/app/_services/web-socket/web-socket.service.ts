@@ -390,6 +390,7 @@ export class WebSocketService {
         }
         this.app.getSettings().then(result => {
           if (result) {
+            this.stop(false);
             this.start();
           }
         });
@@ -573,7 +574,7 @@ export class WebSocketService {
   }
 
   timeOfSession(type: string) {
-    if (type !== MessageTypes.Pong && type !== MessageTypes.ReAuth && type !== MessageTypes.Logout && this.sessionTTL) {
+    if (type !== MessageTypes.Pong && type !== MessageTypes.Ping && type !== MessageTypes.ReAuth && type !== MessageTypes.Logout && this.sessionTTL) {
       clearTimeout(this.app.sessionTimeOut);
       clearTimeout(this.SessionValidateInterval);
       this.app.SessionExpire = new Date(new Date().getTime() + this.sessionTTL).toJSON();
@@ -1098,6 +1099,31 @@ export class WebSocketService {
     }, 100);
   }
 
+  private reconnect(): void {
+    this.reconnection = interval(this.reconnectInterval)
+      .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
+    this.reconnection.subscribe({
+      next: () => {
+        if (this.sessionTTL > 0) {
+          this.stop(false);
+          this.start();
+        } else {
+          this.logOut();
+          this.stop(false);
+        }
+      },
+      complete: () => {
+        this.reconnection = null;
+        if (!this.websocket) {
+          this.stop(false);
+          // this.messages.complete();
+          // this.connection.next(false);
+          this.app.log('warn', 'reconnecting failure');
+        }
+      }
+    });
+  }
+
   public stop(disconnect?: boolean): void {
     if (disconnect) {
       this.reconnectInterval = 0;
@@ -1110,29 +1136,6 @@ export class WebSocketService {
       this.websocket = null;
       this.connection.next(false);
     }
-  }
-
-  private reconnect(): void {
-    this.reconnection = interval(this.reconnectInterval)
-      .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
-    this.reconnection.subscribe({
-      next: () => {
-        if (this.sessionTTL > 0) {
-          this.start();
-        } else {
-          this.logOut();
-          this.stop(false);
-        }
-      },
-      complete: () => {
-        this.reconnection = null;
-        if (!this.websocket) {
-          this.messages.complete();
-          this.connection.next(false);
-          this.app.log('warn', 'reconnecting failure');
-        }
-      }
-    });
   }
 
   // endregion

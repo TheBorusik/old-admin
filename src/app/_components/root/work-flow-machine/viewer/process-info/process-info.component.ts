@@ -22,7 +22,7 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
   constructor(@Inject(ViewerComponent) public viewer: ViewerComponent, public app: AppService, public wfm: WfmService) {
     if (this.app.wrapper) {
       this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
-        this.wfm.linesUpdate();
+        this.wfm.linesPositionUpdate();
       });
     }
   }
