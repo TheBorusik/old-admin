@@ -1032,6 +1032,9 @@ export class WebSocketService {
       },
       error: (error: Event) => this.messages.error(error)
     });
+    setInterval(() => {
+      this.ping();
+    }, 50000);
   }
 
   public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
