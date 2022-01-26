@@ -1105,7 +1105,7 @@ export class WebSocketService {
     this.reconnection.subscribe({
       next: () => {
         if (this.sessionTTL > 0) {
-          this.stop(false);
+          // this.stop(false);
           this.start();
         } else {
           this.logOut();
