@@ -457,7 +457,6 @@ export class WebSocketService {
       if (currentTime > (lastWakeTime + 5000 * 2)) {
         this.app.clearAppData();
         this.stop(true);
-        console.warn('wakeup', new Date(lastWakeTime));
       }
       lastWakeTime = currentTime;
     }, 5000);
