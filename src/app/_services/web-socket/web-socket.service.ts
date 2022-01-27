@@ -397,7 +397,6 @@ export class WebSocketService {
         }
         this.app.getSettings().then(result => {
           if (result) {
-            this.stop(false);
             this.start();
           }
         });
@@ -1055,9 +1054,9 @@ export class WebSocketService {
       },
       error: (error: Event) => this.messages.error(error)
     });
-    setInterval(() => {
-      this.ping();
-    }, 50000);
+    // setInterval(() => {
+    //   this.ping();
+    // }, 50000);
   }
 
   public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
@@ -1137,7 +1136,7 @@ export class WebSocketService {
       complete: () => {
         this.reconnection = null;
         if (!this.websocket) {
-          this.stop(false);
+          this.stop(true);
           // this.messages.complete();
           // this.connection.next(false);
           this.app.log('warn', 'reconnecting failure');
