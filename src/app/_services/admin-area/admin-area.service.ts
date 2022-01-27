@@ -2183,6 +2183,14 @@ export class AdminAreaService {
     });
   }
 
+
+  //
+  // GetAllBprTemplate = 'AdminArea.BprTemplate.GetAll',
+  // GetBprTemplate = 'AdminArea.BprTemplate.Get',
+  // AddBprTemplate = 'AdminArea.BprTemplate.Add',
+  // UpdateBprTemplate = 'AdminArea.BprTemplate.Update',
+
+
   // endregion
 
   // region Reports

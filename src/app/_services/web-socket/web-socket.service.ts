@@ -219,6 +219,12 @@ export enum Command {
   ProvidersChangeVisibility = 'AdminArea.Providers.ChangeVisibility',
   ProvidersChangeConnectionStatus = 'AdminArea.Providers.ChangeConnectionStatus',
 
+  GetAllBprTemplate = 'AdminArea.BprTemplate.GetAll',
+  GetBprTemplate = 'AdminArea.BprTemplate.Get',
+  AddBprTemplate = 'AdminArea.BprTemplate.Add',
+  UpdateBprTemplate = 'AdminArea.BprTemplate.Update',
+
+
   // region PaymentRoutes
   GetPaymentRoutes = 'AdminArea.PaymentRoutes.GetList',
   TerminalsList = 'PersonalArea.Terminals.List',
@@ -356,6 +362,7 @@ export class Request {
 export class WebSocketService {
   websocket: WebSocketSubject<any>;
   internetConnectionInterval;
+  aliveInterval;
   public messages: Subject<any> = new Subject<any>();
   public events: Subject<any> = new Subject<any>();
   public isConnected: boolean;
@@ -397,6 +404,7 @@ export class WebSocketService {
       });
     });
     this.checkInternetConnection();
+    this.checkWake();
   }
 
   Command(Type, Payload, noLoader?: boolean): Promise<any> {
@@ -439,6 +447,20 @@ export class WebSocketService {
           }
         }
       }
+    }, 5000);
+  }
+
+  checkWake() {
+    clearInterval(this.aliveInterval);
+    let lastWakeTime = (new Date()).getTime();
+    this.aliveInterval = setInterval(() => {
+      const currentTime = (new Date()).getTime();
+      if (currentTime > (lastWakeTime + 5000 * 2)) {
+        this.app.clearAppData();
+        this.stop(true);
+        console.warn('wakeup', new Date(lastWakeTime));
+      }
+      lastWakeTime = currentTime;
     }, 5000);
   }
 

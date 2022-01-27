@@ -155,13 +155,13 @@ export class AppService implements OnDestroy {
     });
   }
 
-  // Сохранние данных в сессии браузера
+  // Сохранение данных в сессии браузера
   setSession(key, value) {
     sessionStorage.removeItem(key);
     sessionStorage.setItem(key, value);
   }
 
-  // Сохранние данных в хранилище браузера
+  // Сохранение данных в хранилище браузера
   setStorage(key, value) {
     localStorage.removeItem(key);
     localStorage.setItem(key, value);
@@ -250,7 +250,6 @@ export class AppService implements OnDestroy {
     }
     document.body.removeChild(el);
   }
-
 
   // Логирование приложения
   log(type?: string, message?: string, object?: object) {
