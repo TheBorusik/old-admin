@@ -2,6 +2,7 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {
   AdminAreaService,
+  BprTemplate,
   LoaderProtocol,
   LoaderTransaction,
   Merchant,
@@ -45,6 +46,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
   summaryTransactionColumns: string[] = ['Gate', 'OperType', 'Amount', 'FeeAmount', 'Currency', 'RegistryDate', 'Action'];
   merchantActionColumns: string[] = ['Id', 'Working', 'DateTime', 'Status', 'Action'];
+  templatesColumns: string[] = ['Name', 'Gate', 'FileType', 'Action'];
 
   manualGateColumns: string[] = ['BprDataId', 'Method', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
@@ -59,6 +61,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   merchantTransactions: MerchantTransaction[];
   merchantProtocols: MerchantProtocol[];
   summaryTransactions: SummaryTransaction[];
+  templates: BprTemplate[];
 
   expandedGateProtocol: LoaderProtocol | null;
   expandedMerchantProtocol: MerchantProtocol | null;
@@ -415,6 +418,10 @@ export class MatchingComponent implements OnInit, AfterViewInit {
         }
         break;
       }
+      case 'Templates': {
+        this.getTemplates();
+        break;
+      }
       default : {
         break;
       }
@@ -675,6 +682,27 @@ export class MatchingComponent implements OnInit, AfterViewInit {
           .catch(error => {
             this.message = error;
           });
+      })
+      .catch(error => {
+        this.message = error;
+      });
+  }
+
+  getTemplates() {
+    this.message = 'Getting Data...';
+    this.adminArea.getAllBprTemplate()
+      .then(result => {
+        result.forEach(item => {
+          // item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+          // item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
+          // item.OrderDate = new Date(item.OrderDate).toLocaleString('RU');
+          // item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          // item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+        });
+        this.templates = result;
+        this.dataSource = new MatTableDataSource<BprTemplate>(this.templates);
+        this.dataSource.sort = this.sort;
+        this.message = this.templates.length <= 0 || this.templates.length <= 0 ? 'No Data. Please enter other values' : null;
       })
       .catch(error => {
         this.message = error;

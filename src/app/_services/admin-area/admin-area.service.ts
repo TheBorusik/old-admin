@@ -770,6 +770,18 @@ export interface BinInfo {
   IssuingBank: string;
 }
 
+export interface BprTemplate {
+  Id: number;
+  Name: string;
+  Gate: string;
+  FileType: string;
+  TerminalIds: object[];
+  Currencies: object[];
+  FileConfigure: object;
+  RegistryConfigure: object;
+  Properties: object[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -2183,7 +2195,14 @@ export class AdminAreaService {
     });
   }
 
-
+  // Получить все шаблоны реестров
+  getAllBprTemplate(): Promise<BprTemplate[]> {
+    return new Promise<BprTemplate[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAllBprTemplate, {})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
   //
   // GetAllBprTemplate = 'AdminArea.BprTemplate.GetAll',
   // GetBprTemplate = 'AdminArea.BprTemplate.Get',

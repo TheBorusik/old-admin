@@ -33,6 +33,7 @@
       <mat-select formControlName="Type">
         <mat-option value="Acquiring">Acquiring</mat-option>
         <mat-option value="Payout">Payout</mat-option>
+        <mat-option value="P2P">P2P</mat-option>
       </mat-select>
       <mat-error *ngIf="TransactionsFilter.get('Type').hasError('required')">
         Field is <strong>required</strong>
