@@ -75,18 +75,18 @@
                 <div class="detail-container">
                   <div class="detail-container"
                        style="flex-wrap: wrap; align-items: center; justify-content: flex-start">
-                    <mat-card *ngFor="let binding of bindings" class="detail-content"
-                              [style]="!binding.PaymentMethodData? 'background-color: rgba(255,0,0,0.1)' : ''"
+                    <mat-card *ngFor="let binding of bindings" [style]="!binding.PaymentMethodData? 'background-color: rgba(255,0,0,0.1)' : ''"
+                              class="detail-content"
                               style="box-shadow: none; margin: 10px; max-width: 350px; ">
                       <mat-card-header style="justify-content: space-between">
-                        <mat-card-title style="margin-left: -16px;"
-                                        matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"
+                        <mat-card-title matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"
                                         matTooltipClass="full-content-tooltip primary-tooltip"
-                                        matTooltipPosition="after">
+                                        matTooltipPosition="after"
+                                        style="margin-left: -16px;">
                           {{binding.Operation}}
                         </mat-card-title>
                         <img *ngIf="binding.PaymentMethodData?.Logo" [src]="binding.PaymentMethodData?.Logo" alt=" "
-                             width="38" style="margin: -10px;">
+                             style="height: 38px; width: 38px; margin: -10px;" width="38">
                       </mat-card-header>
                       <div class="detail-item">
                         <span class="name"> Name </span>
@@ -107,7 +107,7 @@
                           class="value"> {{binding.PaymentMethodData ? binding.PaymentMethodData.Description : 'NotFound'}} </span>
                       </div>
                       <div class="detail-action">
-                        <button color="warn" (click)="deletePaymentMethodBinding(binding)"
+                        <button (click)="deletePaymentMethodBinding(binding)" color="warn"
                                 mat-button
                                 matTooltip="Delete"
                                 matTooltipClass="full-content-tooltip warn-tooltip">
@@ -115,9 +115,9 @@
                         </button>
                       </div>
                     </mat-card>
-                    <button mat-fab (click)="addPaymentMethodBinding()" style="margin: 10px;"
-                            matTooltip="Add Binding"
-                            matTooltipClass="full-content-tooltip primary-tooltip">
+                    <button (click)="addPaymentMethodBinding()" mat-fab matTooltip="Add Binding"
+                            matTooltipClass="full-content-tooltip primary-tooltip"
+                            style="margin: 10px;">
                       <mat-icon style="padding-right: 5px">add_box</mat-icon>
                     </button>
                   </div>

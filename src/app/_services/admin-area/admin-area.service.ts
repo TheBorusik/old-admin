@@ -1458,6 +1458,7 @@ export class AdminAreaService {
         .catch(error => reject(error))
     );
   }
+
   // Отключить двуфаторку оператора
   disableOperator2FA(AuthId: number): Promise<any> {
     return new Promise<any>((resolve, reject) =>
@@ -2205,6 +2206,7 @@ export class AdminAreaService {
         .catch(error => reject(error));
     });
   }
+
   //
   // GetAllBprTemplate = 'AdminArea.BprTemplate.GetAll',
   // GetBprTemplate = 'AdminArea.BprTemplate.Get',

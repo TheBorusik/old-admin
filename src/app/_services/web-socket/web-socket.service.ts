@@ -1119,6 +1119,20 @@ export class WebSocketService {
     }, 100);
   }
 
+  public stop(disconnect?: boolean): void {
+    if (disconnect) {
+      this.reconnectInterval = 0;
+      this.reconnectAttempts = 0;
+    }
+    if (this.websocket) {
+      this.messages.complete();
+      this.events.complete();
+      this.websocket.unsubscribe();
+      this.websocket = null;
+      this.connection.next(false);
+    }
+  }
+
   private reconnect(): void {
     this.reconnection = interval(this.reconnectInterval)
       .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
@@ -1142,20 +1156,6 @@ export class WebSocketService {
         }
       }
     });
-  }
-
-  public stop(disconnect?: boolean): void {
-    if (disconnect) {
-      this.reconnectInterval = 0;
-      this.reconnectAttempts = 0;
-    }
-    if (this.websocket) {
-      this.messages.complete();
-      this.events.complete();
-      this.websocket.unsubscribe();
-      this.websocket = null;
-      this.connection.next(false);
-    }
   }
 
   // endregion

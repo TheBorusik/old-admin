@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { PaymentMethodTypesComponent } from './payment-method-types.component';
+import {PaymentMethodTypesComponent} from './payment-method-types.component';
 
 describe('PaymentMethodTypesComponent', () => {
   let component: PaymentMethodTypesComponent;
@@ -8,9 +8,9 @@ describe('PaymentMethodTypesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ PaymentMethodTypesComponent ]
+      declarations: [PaymentMethodTypesComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

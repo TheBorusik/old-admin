@@ -49,7 +49,7 @@ export class CryptoClient {
 
   geMessageCount = (): string => {
     return this.MessageKeyCount;
-  }
+  };
 
   getPublicKey = (): string => {
     return this.publicRSAKey;
