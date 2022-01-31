@@ -52,6 +52,7 @@ export interface Filed {
   options: any;
   pattern: string;
   accept: string;
+  multiple: boolean;
 }
 
 @Component({
@@ -1492,7 +1493,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   onChipRemove(value: any, control: string) {
-    const list = this.FormGroup.get(control).value;
+    const list = [...this.FormGroup.get(control).value];
     this.removeFirst(list, value);
     this.FormGroup.controls[control].setValue(list);
   }

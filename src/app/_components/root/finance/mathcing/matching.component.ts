@@ -21,7 +21,6 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 import {SelectionModel} from '@angular/cdk/collections';
 import {ErrorOperation} from '../../../../_services/observer/observer.service';
 import {MatStepper} from '@angular/material/stepper';
-import {Template} from '@angular/compiler/src/render3/r3_ast';
 
 @Component({
   selector: 'app-matching',
@@ -52,7 +51,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
   manualMerchantColumns: string[] = ['TransactionId', 'Method', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
-  templatesColumns: string[] = ['Name', 'Gate', 'FileType', 'TerminalIds', 'Action'];
+  templatesColumns: string[] = ['Name', 'Gate', 'FileType', 'TerminalIds', 'Currencies', 'Action'];
 
   dataSource = new MatTableDataSource<any>();
   selection = new SelectionModel<any>(true, []);
@@ -67,7 +66,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   expandedGateProtocol: LoaderProtocol | null;
   expandedMerchantProtocol: MerchantProtocol | null;
   expandedSummaryTransaction: SummaryTransaction | null;
-  expandedTemplate: Template | null;
+  expandedTemplate: BprTemplate | null;
 
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
@@ -146,7 +145,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     end: [new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() + 1)), Validators.required]
   });
 
-  constructor(private _formBuilder: FormBuilder, public app: AppService, public adminArea: AdminAreaService, private reference: ReferencesService, private formBuilder: FormBuilder) {
+  constructor(private _formBuilder: FormBuilder, public app: AppService, public adminArea: AdminAreaService, private references: ReferencesService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'matching';
     this.app.getStorage('MatchingPageSize')
@@ -210,11 +209,11 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   }
 
   getReferences() {
-    this.reference.getGateType()
+    this.references.getGateType()
       .then(result => {
         this.Gates = result;
       });
-    this.reference.getCurrencies()
+    this.references.getCurrencies()
       .then(result => {
         this.Currencies = result;
       });
@@ -720,7 +719,133 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   }
 
   addTemplate() {
+    this.references.getGateType()
+      .then(Gates => {
+        const dialog = this.app.dialogue('Templates', 'add_circle',
+          'Create new Matching Template', null, null, {
+            width: '40%',
+            Theme: 'accent',
+            Submit: 'Create'
+          });
+        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+          Name: ['', Validators.required],
+          Gate: ['', Validators.required],
+          FileType: ['', Validators.required],
+        });
+        dialog.componentInstance.FormFields = [
+          [
+            {
+              type: 'input',
+              label: 'Name',
+              control: 'Name'
+            },
+            {
+              type: 'select',
+              label: 'Gate',
+              control: 'Gate',
+              options: Gates,
+              prop: 'Name'
+            },
+            {
+              type: 'select',
+              label: 'File Type',
+              control: 'FileType',
+              options: ['TXT', 'XLS']
+            },
+          ]
+        ];
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const newTemplate = {
+              ...dialog.componentInstance.FormGroup.value,
+              TerminalIds: [],
+              Currencies: [],
+              FileConfigure: {},
+              RegistryConfigure: {},
+              Properties: [],
+              OperTypes: []
+            };
+            this.adminArea.addBprTemplate(newTemplate).then(() => {
+              this.getTemplates();
+            });
+          }
+        });
+      });
+  }
 
+  addTerminalTemplate(Template: BprTemplate) {
+    this.adminArea.getTerminals().then(terminals => {
+      const dialog = this.app.dialogue('Templates', Template.TerminalIds.length > 0? 'edit_note' : 'add_circle',
+        `Add or update Terminals for Template "${Template.Name}"`, null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Confirm'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        TerminalIds: [Template.TerminalIds]
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'select',
+            label: 'Terminals',
+            control: 'TerminalIds',
+            options: terminals.filter(terminal => terminal.Gate === Template.Gate),
+            multiple: true,
+            prop: 'Id',
+            propName: 'Name'
+          }
+        ]
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const updateTemplate = {
+            ...Template,
+            ...dialog.componentInstance.FormGroup.value
+          };
+          this.adminArea.updateBprTemplate(updateTemplate).then(result => {
+            this.getTemplates();
+          });
+        }
+      });
+    });
+  }
+
+  addCurrenciesTemplate(Template: BprTemplate) {
+    this.references.getCurrencies().then(currencies => {
+      const dialog = this.app.dialogue('Templates', Template.Currencies.length > 0? 'edit_note' : 'add_circle',
+        `Add or update Currencies for Template "${Template.Name}"`, null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Confirm'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Currencies: [Template.Currencies]
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'select',
+            label: 'Currencies',
+            control: 'Currencies',
+            options: currencies,
+            multiple: true,
+            prop: 'Code'
+          }
+        ]
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const updateTemplate = {
+            ...Template,
+            ...dialog.componentInstance.FormGroup.value
+          };
+          this.adminArea.updateBprTemplate(updateTemplate).then(result => {
+            this.getTemplates();
+          });
+        }
+      });
+    });
   }
 
   setFilters() {
@@ -881,7 +1006,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     this.expandedSummaryTransaction = transaction;
   }
 
-  expandTemplate(template: Template | null) {
+  expandTemplate(template: BprTemplate | null) {
     this.expandedTemplate = template;
   }
 

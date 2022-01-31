@@ -1576,41 +1576,42 @@
                 <mat-chip *ngFor="let terminal of element['Terminals']">
                   {{ terminal['Id'] }} - {{ terminal['Name'] }}
                 </mat-chip>
+                <mat-chip>
+                  <button mat-icon-button
+                          [disabled]="element['Currencies'].length > 0"
+                          (click)="addTerminalTemplate(element)"
+                          style="cursor: pointer">
+                    <mat-icon>{{element['TerminalIds'].length > 0? 'edit_note' : 'add'}}</mat-icon>
+                  </button>
+                </mat-chip>
+              </mat-chip-list>
+          </ng-container>
+          <!-- Currencies Column -->
+          <ng-container matColumnDef="Currencies">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Currencies</th>
+            <td *matCellDef="let element" mat-cell style="max-width: 100%">
+              <mat-chip-list>
+                <mat-chip *ngFor="let currency of element['Currencies']">
+                  {{ currency }}
+                </mat-chip>
+                <mat-chip>
+                  <button mat-icon-button
+                          [disabled]="element['TerminalIds'].length > 0"
+                          (click)="addCurrenciesTemplate(element)"
+                          style="cursor: pointer">
+                    <mat-icon>{{element['Currencies'].length > 0? 'edit_note' : 'add'}}</mat-icon>
+                  </button>
+                </mat-chip>
               </mat-chip-list>
           </ng-container>
           <!-- Action Column -->
           <ng-container matColumnDef="Action">
             <th *matHeaderCellDef mat-header-cell></th>
-            <td *matCellDef="let element" mat-cell
-                style="padding-right: 15px; height: 48px; justify-content: flex-end">
-              <!--              <button-->
-              <!--                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Currencies']), 'Template ' + element['Name'], 'Currencies')"-->
-              <!--                class="border-button" mat-button style="height: 36px; margin-right: 5px">-->
-              <!--                Currencies-->
-              <!--              </button>-->
-              <button
-                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['FileConfigure']), 'Template ' + element['Name'], 'FileConfigure')"
-                class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                File Configure
-              </button>
-              <button
-                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['RegistryConfigure']), 'Template ' + element['Name'], 'RegistryConfigure')"
-                class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                Registry Configure
-              </button>
-              <button
-                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Properties']), 'Template ' + element['Name'], 'Properties')"
-                class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                Properties
-              </button>
-              <button
-                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Template ID ' + element['Id'], 'All Data')"
-                class="border-button" mat-button style="height: 36px;">
-                ...All Data
-              </button>
-              <button
-                (click)="$event.stopPropagation(); expandTemplate(expandedTemplate === element ? null : element);"
-                mat-icon-button>
+            <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+
+              <button style="margin-left: 15px"
+                      (click)="$event.stopPropagation(); expandTemplate(expandedTemplate === element ? null : element);"
+                      mat-icon-button>
                 <mat-icon>{{element == expandedTemplate ? 'expand_less' : 'expand_more'}}</mat-icon>
               </button>
             </td>
@@ -1619,35 +1620,61 @@
           <ng-container matColumnDef="expandedDetail">
             <td *matCellDef="let element" [attr.colspan]="templatesColumns.length" mat-cell>
               <div
-                [@detailExpand]="element === expandedSummaryTransaction ? 'expanded' : 'collapsed'"
+                [@detailExpand]="element === expandedTemplate ? 'expanded' : 'collapsed'"
                 class="element-detail">
-                <div *ngIf="expandedSummaryTransaction === element"
+                <div *ngIf="expandedTemplate === element"
                      style="width: 100%;">
                   <div class="detail-container">
-                    <div class="detail-container" style="flex-wrap: wrap">
-                      <mat-card *ngIf="element['FileConfigure']" class="detail-content"
-                                style="box-shadow: none; margin: 10px; max-width: 100%">
-                        <mat-card-header>
-                          <mat-card-title>File Configure</mat-card-title>
-                        </mat-card-header>
-                        <div class="detail-item">
-                          <div class="code-container" style="flex: 1">
-                            <span class="code-title">
-                              <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                              Gateway Transaction
-                              <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                            </span>
-                            <div class="code-mirror" style="display: flex; height: 500px">
-                              <ngx-monaco-editor [(ngModel)]="GateTransaction"
-                                                 [options]="monacoOption"
-                                                 style="height: 100%; width: 100%">
-                              </ngx-monaco-editor>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="detail-action"></div>
-                      </mat-card>
-                    </div>
+                    <button
+                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['FileConfigure']), 'Template ' + element['Name'], 'FileConfigure')"
+                      class="border-button" mat-button style="height: 36px; margin-right: 5px">
+                      File Configure
+                    </button>
+                    <button
+                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['RegistryConfigure']), 'Template ' + element['Name'], 'RegistryConfigure')"
+                      class="border-button" mat-button style="height: 36px; margin-right: 5px">
+                      Registry Configure
+                    </button>
+                    <button
+                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Properties']), 'Template ' + element['Name'], 'Properties')"
+                      class="border-button" mat-button style="height: 36px; margin-right: 5px">
+                      Properties
+                    </button>
+                    <button
+                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['OperTypes']), 'Template ' + element['Name'], 'Operation Types')"
+                      class="border-button" mat-button style="height: 36px; margin-right: 5px">
+                      Operation Types
+                    </button>
+                    <button
+                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Template ID ' + element['Id'], 'All Data')"
+                      class="border-button" mat-button style="height: 36px;">
+                      Summary
+                    </button>
+
+<!--                    <div class="detail-container" style="flex-wrap: wrap">-->
+<!--                      <mat-card *ngIf="element['FileConfigure']" class="detail-content"-->
+<!--                                style="box-shadow: none; margin: 10px; max-width: 100%">-->
+<!--                        <mat-card-header>-->
+<!--                          <mat-card-title>File Configure</mat-card-title>-->
+<!--                        </mat-card-header>-->
+<!--                        <div class="detail-item">-->
+<!--                          <div class="code-container" style="flex: 1">-->
+<!--                            <span class="code-title">-->
+<!--                              <mat-icon class="icon">keyboard_arrow_left</mat-icon>-->
+<!--                              Gateway Transaction-->
+<!--                              <mat-icon class="icon">keyboard_arrow_right</mat-icon>-->
+<!--                            </span>-->
+<!--                            <div class="code-mirror" style="display: flex; height: 500px">-->
+<!--                              <ngx-monaco-editor [(ngModel)]="GateTransaction"-->
+<!--                                                 [options]="monacoOption"-->
+<!--                                                 style="height: 100%; width: 100%">-->
+<!--                              </ngx-monaco-editor>-->
+<!--                            </div>-->
+<!--                          </div>-->
+<!--                        </div>-->
+<!--                        <div class="detail-action"></div>-->
+<!--                      </mat-card>-->
+<!--                    </div>-->
                   </div>
                 </div>
               </div>

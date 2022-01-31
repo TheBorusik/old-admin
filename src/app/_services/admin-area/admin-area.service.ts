@@ -776,11 +776,27 @@ export interface BprTemplate {
   Gate: string;
   FileType: string;
   TerminalIds: number[];
-  Currencies: object[];
-  FileConfigure: object;
-  RegistryConfigure: object;
+  Currencies: string[];
+  FileConfigure: {
+    RegExpr: string;
+    Path: string;
+    WorksheetPosition?: number;
+    Encoding?: string;
+    Separators?: string[];
+    DateFormats?: string[];
+  };
+  RegistryConfigure: {
+    Type: string;
+    TimeZone?: string;
+    AmountUnits: 'Major' | 'Minor';
+    BreakProcessScript: string;
+    PreprocessRowSkipScript: string;
+    PostprocessRowSkipScript: string;
+  };
   Properties: object[];
+  OperTypes: object[];
 
+  // only web
   Terminals?: Terminal[];
 }
 
@@ -2207,10 +2223,26 @@ export class AdminAreaService {
     });
   }
 
-  //
-  // GetAllBprTemplate = 'AdminArea.BprTemplate.GetAll',
+  // Создать новый шаблон реестра
+  addBprTemplate(BprTemplate: BprTemplate): Promise<BprTemplate> {
+    return new Promise<BprTemplate>((resolve, reject) => {
+      this.ws.Command(Command.AddBprTemplate, BprTemplate)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Обновить шаблон реестра
+  updateBprTemplate(BprTemplate: BprTemplate): Promise<BprTemplate> {
+    return new Promise<BprTemplate>((resolve, reject) => {
+      this.ws.Command(Command.UpdateBprTemplate, BprTemplate)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
   // GetBprTemplate = 'AdminArea.BprTemplate.Get',
-  // AddBprTemplate = 'AdminArea.BprTemplate.Add',
+
   // UpdateBprTemplate = 'AdminArea.BprTemplate.Update',
 
 

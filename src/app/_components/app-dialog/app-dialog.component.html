@@ -3642,10 +3642,43 @@
   </ng-template>
 
   <ng-template #select let-control='control' let-label='label' let-options='options' let-prop='prop'
+               let-multiple='multiple'
                let-propName='propName'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <mat-select formControlName="{{control}}">
+      <mat-select *ngIf="!multiple" formControlName="{{control}}" [multiple]="multiple">
+        <mat-option *ngFor="let option of options" [value]="prop ? option[prop] : option">
+          {{prop ? option[prop] : option}}
+          {{propName ? ' - ' + option[propName] : null}}
+        </mat-option>
+      </mat-select>
+      <mat-select *ngIf="multiple" #matSelect formControlName="{{control}}" [multiple]="multiple">
+        <mat-select-trigger>
+          <mat-chip-list>
+            <mat-chip (removed)="onChipRemove(chip, control)"
+                      *ngFor="let chip of FormGroup.get(control).value" [removable]="true">
+              <span *ngFor="let option of options">
+                {{option[prop] === chip ? propName? option[prop] + ' - ' + option[propName] : option[prop] : null}}
+              </span>
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </mat-chip-list>
+        </mat-select-trigger>
+        <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+          <button (click)="toggleAllSelection(matSelect, false)"
+                  *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length"
+                  mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+            Select All
+          </button>
+          <button (click)="toggleAllSelection(matSelect, true)"
+                  *ngIf="matSelect.selected.length > 0" mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+            Deselect All
+          </button>
+        </div>
         <mat-option *ngFor="let option of options" [value]="prop ? option[prop] : option">
           {{prop ? option[prop] : option}}
           {{propName ? ' - ' + option[propName] : null}}
@@ -3703,6 +3736,7 @@
                   propName: field.propName,
                   options: field.options,
                   accept: field.accept,
+                  multiple: field.multiple,
                   pattern: field.pattern}"
                   [ngTemplateOutlet]="
                   field.type === 'input' ? input : (
