@@ -75,7 +75,8 @@
                 <div class="detail-container">
                   <div class="detail-container"
                        style="flex-wrap: wrap; align-items: center; justify-content: flex-start">
-                    <mat-card *ngFor="let binding of bindings" class="detail-content" [style]="!binding.PaymentMethodData? 'background-color: rgba(255,0,0,0.1)' : ''"
+                    <mat-card *ngFor="let binding of bindings" class="detail-content"
+                              [style]="!binding.PaymentMethodData? 'background-color: rgba(255,0,0,0.1)' : ''"
                               style="box-shadow: none; margin: 10px; max-width: 350px; ">
                       <mat-card-header style="justify-content: space-between">
                         <mat-card-title style="margin-left: -16px;"
@@ -85,11 +86,12 @@
                           {{binding.Operation}}
                         </mat-card-title>
                         <img *ngIf="binding.PaymentMethodData?.Logo" [src]="binding.PaymentMethodData?.Logo" alt=" "
-                             style="max-height: 38px; max-width: 100px">
+                             width="38" style="margin: -10px;">
                       </mat-card-header>
                       <div class="detail-item">
                         <span class="name"> Name </span>
-                        <span class="value"> {{binding.PaymentMethodData? binding.PaymentMethodData.Name: 'NotFound'}} </span>
+                        <span
+                          class="value"> {{binding.PaymentMethodData ? binding.PaymentMethodData.Name : 'NotFound'}} </span>
                       </div>
                       <div class="detail-item">
                         <span class="name"> Direction </span>
@@ -101,7 +103,8 @@
                       </div>
                       <div class="detail-item">
                         <span class="name"> Description </span>
-                        <span class="value"> {{binding.PaymentMethodData? binding.PaymentMethodData.Description: 'NotFound'}} </span>
+                        <span
+                          class="value"> {{binding.PaymentMethodData ? binding.PaymentMethodData.Description : 'NotFound'}} </span>
                       </div>
                       <div class="detail-action">
                         <button color="warn" (click)="deletePaymentMethodBinding(binding)"
