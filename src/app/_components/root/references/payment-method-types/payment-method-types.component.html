@@ -1,0 +1,106 @@
+<div class="route-component">
+  <h1 class="component-title">References - Payment Method Type</h1>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Payment Method Type</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'References-Payment-Method-Type')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Data...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getPaymentMethodType()" [disabled]="message === 'Getting Data...'"
+            mat-button
+            matTooltip="Get Payment Method Types"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addPaymentMethodType()" [disabled]="message !== null"
+            mat-button
+            matTooltip="Add New Payment Method Type"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+  </div>
+  <div>
+    <div class="table-wrapper">
+      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+        <!-- Id Column -->
+        <ng-container matColumnDef="Id">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Id']}} </td>
+        </ng-container>
+        <!-- Logo Column -->
+        <ng-container matColumnDef="Logo">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Logo</th>
+          <td *matCellDef="let element" mat-cell>
+            <img *ngIf="element['Logo']" [src]="element['Logo']" alt=" " style="max-height: 38px; max-width: 100px">
+          </td>
+        </ng-container>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Name']}} </td>
+        </ng-container>
+        <!-- Description Column -->
+        <ng-container matColumnDef="Description">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Description'] ? element['Description'] : '------'}} </td>
+        </ng-container>
+        <!-- Action Column -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell>Attributes</th>
+          <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+            <button
+              (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Attributes']), 'Payment Method ' + element['Name'], 'Attributes')"
+              class="border-button" mat-button
+              style="width: 100%; margin-right: 15px">
+              <mat-icon>settings_ethernet</mat-icon>
+            </button>
+            <span class="delimiter"></span>
+            <button color="primary" (click)="editPaymentMethodType(element)"
+                    mat-icon-button
+                    matTooltip="Edit"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>edit_note</mat-icon>
+            </button>
+            <button color="warn" (click)="deletePaymentMethodType(element)"
+                    mat-icon-button
+                    matTooltip="Delete"
+                    matTooltipClass="full-content-tooltip warn-tooltip">
+              <mat-icon>delete_forever</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+        </tr>
+      </table>
+      <mat-paginator #paginator *ngIf="dataSource.data.length > 0"
+                     [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                     [showFirstLastButtons]="true"
+                     style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+      <div class="tab-content-action">
+      </div>
+    </div>
+  </div>
+</div>

@@ -130,7 +130,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   updateUser(SystemOperator): void {
-    const dialog = this.app.dialogue('SystemOperator', 'border_color',
+    const dialog = this.app.dialogue('SystemOperator', 'edit_note',
       'Edit User', null, null, {
         edit: true,
         width: '40%',

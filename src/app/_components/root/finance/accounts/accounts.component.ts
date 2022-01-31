@@ -276,7 +276,7 @@ export class AccountsComponent implements AfterViewInit {
     this.admin.getMerchants().then(Merchants => {
       this.references.getGateType().then(Gates => {
         this.references.getCurrencies().then(Currencies => {
-          const dialog = this.app.dialogue('Account', 'border_color',
+          const dialog = this.app.dialogue('Account', 'edit_note',
             'Edit Account', null, null, {
               edit: true,
               width: '40%',

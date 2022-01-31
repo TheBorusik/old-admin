@@ -79,6 +79,14 @@ export interface ErrorMapping {
   MapMessage: boolean;
 }
 
+export interface PaymentMethod {
+  Id: number;
+  Name: string;
+  Description: string;
+  Logo: string;
+  Attributes: object;
+}
+
 enum Command {
   GetFeeTypes = 'References.FeeTypes.GetAll',
   GetOperTypes = 'References.OperTypes.GetAll',
@@ -98,6 +106,11 @@ enum Command {
   ReferencesProvidersGetAll = 'References.Providers.GetAll',
   ReferencesProvidersUpdate = 'References.Providers.Update',
   ReferencesProvidersAdd = 'References.Providers.Add',
+
+  ReferencesPaymentMethodTypesGetAll = 'References.PaymentMethodTypes.GetAll',
+  ReferencesPaymentMethodTypesAdd = 'References.PaymentMethodTypes.Add',
+  ReferencesPaymentMethodTypesUpdate = 'References.PaymentMethodTypes.Update',
+  ReferencesPaymentMethodTypesDelete = 'References.PaymentMethodTypes.Delete',
 }
 
 @Injectable({
@@ -111,6 +124,7 @@ export class ReferencesService {
   public PROVIDER_DATA: Type[] = [];
   public OPERATION_TYPE_DATA: Type[] = [];
   public PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
+  public PAYMENT_METHOD_TYPE_DATA: PaymentMethod[] = [];
   public ERROR_MAPPING_DATA: ErrorMapping[] = [];
 
   constructor(private app: AppService, private adapterInfo: AdapterInfoService, private admin: AdminAreaService, private ws: WebSocketService) {
@@ -272,6 +286,7 @@ export class ReferencesService {
     });
   }
 
+  // Получить список карт ошибок шлюза
   getGateErrorMapping(Gate: string): Promise<ErrorMapping[]> {
     return new Promise<ErrorMapping[]>((resolve, reject) => {
       this.ws.Command(Command.GetGateErrorMapping,
@@ -296,6 +311,7 @@ export class ReferencesService {
     });
   }
 
+  // Удалить карту ошибок шлюза
   deleteGateErrorMapping(Gate: string, GateCode: string): Promise<ErrorMapping> {
     return new Promise<ErrorMapping>((resolve, reject) => {
       this.ws.Command(Command.DeleteGateErrorMapping, {Gate, GateCode})
@@ -308,7 +324,7 @@ export class ReferencesService {
     });
   }
 
-  // Добавить/Изменить карту ошибок
+  // Добавить/изменить карту ошибок
   upsertErrorMapping(ErrorMapping: ErrorMapping): Promise<ErrorMapping> {
     return new Promise<ErrorMapping>((resolve, reject) => {
       this.ws.Command(Command.UpsertErrorMapping, ErrorMapping)
@@ -321,6 +337,7 @@ export class ReferencesService {
     });
   }
 
+  // Добавить/изменить карту ошибок шлюза
   upsertGateErrorMapping(ErrorMapping: ErrorMapping): Promise<ErrorMapping> {
     return new Promise<ErrorMapping>((resolve, reject) => {
       this.ws.Command(Command.UpsertGateErrorMapping, ErrorMapping)
@@ -333,7 +350,59 @@ export class ReferencesService {
     });
   }
 
-// References.Providers.Get
-// References.Providers.Add
-// References.Providers.Delete
+  // Добавить Способ оплаты
+  addPaymentMethodTypes(PaymentMethod: PaymentMethod): Promise<PaymentMethod> {
+    return new Promise<PaymentMethod>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesAdd, PaymentMethod)
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Получить список всех способов оплаты
+  getAllPaymentMethodTypes(): Promise<PaymentMethod[]> {
+    return new Promise<PaymentMethod[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesGetAll, {})
+        .then(result => {
+          resolve(result.PaymentMethodTypes);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Обновить существующий способ оплаты
+  updatePaymentMethodTypes(PaymentMethod: PaymentMethod): Promise<PaymentMethod> {
+    return new Promise<PaymentMethod>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesUpdate, {Model: PaymentMethod})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Удалить способ оплаты
+  deletePaymentMethodTypes(Id: number): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesDelete, {PaymentMethodId: Id})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // References.PaymentMethodBindings.Add
+  // References.PaymentMethodBindings.GetByGate
+  // References.PaymentMethodBindings.Delete
 }

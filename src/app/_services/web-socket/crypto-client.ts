@@ -1,3 +1,5 @@
+import {RequestPayload, WsMessage} from './socket-model';
+
 export class CryptoClient {
   private HTOPKey: any;
   private MessageKeyCount: any;
@@ -19,31 +21,24 @@ export class CryptoClient {
   setAuth = async (data: any) => {
     const encryptedKeyBuffer = await this.decryptRSA(this.base64ToArrayBuffer(data.EncryptedKey));
     this.EncryptedKey = await this.importAES(this.textDecode(new Uint8Array(encryptedKeyBuffer)));
-
     const hotPKeyBuffer = await this.decryptRSA(this.base64ToArrayBuffer(data.HOTPKey));
     this.HTOPKey = this.textDecode(new Uint8Array(hotPKeyBuffer));
-
   };
 
-  decryptMessage = async (data: any): Promise<object> => {
+  decryptMessage = async (data: any): Promise<RequestPayload<object>> => {
     if (data.Encrypted) {
       const result = await this.decryptAES(data.Payload, data.Nonce);
       return JSON.parse(result);
-
     } else {
       return JSON.parse(this.b64DecodeUnicode(data.Payload));
     }
   };
 
-  encryptMessage = async (message: any): Promise<object> => {
-
+  encryptMessage = async (message: any): Promise<WsMessage> => {
     const messageKey = await this.getMessageKey(this.HTOPKey);
-
     const nonce = window.crypto.getRandomValues(new Uint8Array(12));
     const additional = {MessageCode: messageKey};
-
     const result = await this.encryptAES(JSON.stringify(message), nonce, JSON.stringify(additional));
-
     return {
       AdditionalData: this.b64EncodeUnicode(JSON.stringify(additional)),
       Payload: this.arrayBufferToBase64(result),
@@ -52,10 +47,13 @@ export class CryptoClient {
     };
   };
 
+  geMessageCount = (): string => {
+    return this.MessageKeyCount;
+  }
+
   getPublicKey = (): string => {
     return this.publicRSAKey;
   };
-
 
   generateRSAKey = async (): Promise<JsonWebKey> => {
     const key = await window.crypto.subtle.generateKey(
@@ -81,6 +79,7 @@ export class CryptoClient {
       n: keyData.n
     };
   };
+
   decryptRSA = async (data: DataView | ArrayBuffer): Promise<ArrayBuffer> => await window.crypto.subtle.decrypt(
     {name: 'RSA-OAEP'},
     this.privateRSAKey,
@@ -95,7 +94,6 @@ export class CryptoClient {
     ['encrypt', 'decrypt']
   );
 
-
   encryptAES = async (data: string, nonce: Uint8Array, additional: string): Promise<ArrayBuffer> => await window.crypto.subtle.encrypt(
     {
       name: 'AES-GCM',
@@ -107,9 +105,7 @@ export class CryptoClient {
     this.textEncode(data)
   );
 
-
   decryptAES = async (data: any, nonce: any): Promise<string> => {
-
     const result = await window.crypto.subtle.decrypt({
         name: 'AES-GCM',
         iv: this.base64ToArrayBuffer(nonce),
@@ -117,7 +113,6 @@ export class CryptoClient {
       },
       this.EncryptedKey,
       this.base64ToArrayBuffer(data));
-
     return this.textDecode(new Uint8Array(result));
   };
 
@@ -135,18 +130,15 @@ export class CryptoClient {
     const signature = await window.crypto.subtle.sign({name: 'HMAC'} as any, key, data);
     const h = new Uint8Array(signature);
     const offset = h[19] & 0xf;
-
     let v: string;
     let a = (h[offset] & 0x7f) * 16777216;
     let b = (h[offset + 1] & 0xff) * 65536;
     let c = (h[offset + 2] & 0xff) * 256;
     let d = h[offset + 3] & 0xff;
-
     v = (a |
       b |
       c | d).toString();
     return v.substr(v.length - 6, 6);
-
   };
 
   b64EncodeUnicode = (str: string | number | boolean) => {
@@ -157,7 +149,6 @@ export class CryptoClient {
   };
 
   b64DecodeUnicode = (str: string) => decodeURIComponent(atob(str).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-
 
   arrayBufferToBase64 = (buffer: Iterable<number> | ArrayBuffer): string => {
     let binary = '';
@@ -180,8 +171,8 @@ export class CryptoClient {
   };
 
   textEncode = (data: string): Uint8Array => this.textEncoder.encode(data);
-  textDecode = (uint8Array: Uint8Array): string => this.textDecoder.decode(uint8Array);
 
+  textDecode = (uint8Array: Uint8Array): string => this.textDecoder.decode(uint8Array);
 
   intToBytes(num: number) {
     let bytes;

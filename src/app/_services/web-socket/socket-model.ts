@@ -16,7 +16,6 @@ export enum MessageType {
   Auth = 'Auth',
 }
 
-
 export interface MessageError {
   Code: string;
   Message: string;
@@ -48,10 +47,9 @@ export interface Message<T extends PayloadBase> {
 }
 
 export interface WsMessage {
-  Payload: object;
+  Payload: string;
   AdditionalData: string;
   Encrypted: boolean;
   Nonce: string;
-  AuthenticationTag: string;
 }
 

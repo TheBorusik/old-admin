@@ -289,7 +289,7 @@ export class AutoTesterComponent implements AfterViewInit {
   }
 
   editTest(test: Test) {
-    const dialog = this.app.dialogue('Templates', 'border_color',
+    const dialog = this.app.dialogue('Templates', 'edit_note',
       'Edit Test', null, null, {
         width: '40%',
         Theme: 'accent',
@@ -486,7 +486,7 @@ export class AutoTesterComponent implements AfterViewInit {
   }
 
   editCase(testCase: Case) {
-    const dialog = this.app.dialogue('Templates', 'border_color',
+    const dialog = this.app.dialogue('Templates', 'edit_note',
       'Edit Case', null, null, {
         width: '40%',
         Theme: 'accent',
@@ -787,7 +787,7 @@ export class AutoTesterComponent implements AfterViewInit {
   editCheck(testCase: Case, check: CheckValue) {
     const values = this.getValues(JSON.parse(testCase.Response.JSchema), '$');
     console.log(values);
-    const dialog = this.app.dialogue('Templates', 'border_color',
+    const dialog = this.app.dialogue('Templates', 'edit_note',
       'Edit Check', null, null, {
         width: '40%',
         Theme: 'accent',

@@ -8,7 +8,8 @@ import {
   Merchant,
   MerchantProtocol,
   MerchantTransaction,
-  SummaryTransaction
+  SummaryTransaction,
+  Terminal
 } from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
@@ -20,6 +21,7 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 import {SelectionModel} from '@angular/cdk/collections';
 import {ErrorOperation} from '../../../../_services/observer/observer.service';
 import {MatStepper} from '@angular/material/stepper';
+import {Template} from '@angular/compiler/src/render3/r3_ast';
 
 @Component({
   selector: 'app-matching',
@@ -46,12 +48,11 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
   summaryTransactionColumns: string[] = ['Gate', 'OperType', 'Amount', 'FeeAmount', 'Currency', 'RegistryDate', 'Action'];
   merchantActionColumns: string[] = ['Id', 'Working', 'DateTime', 'Status', 'Action'];
-  templatesColumns: string[] = ['Name', 'Gate', 'FileType', 'Action'];
-
   manualGateColumns: string[] = ['BprDataId', 'Method', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
   manualMerchantColumns: string[] = ['TransactionId', 'Method', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
+  templatesColumns: string[] = ['Name', 'Gate', 'FileType', 'TerminalIds', 'Action'];
 
   dataSource = new MatTableDataSource<any>();
   selection = new SelectionModel<any>(true, []);
@@ -66,6 +67,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   expandedGateProtocol: LoaderProtocol | null;
   expandedMerchantProtocol: MerchantProtocol | null;
   expandedSummaryTransaction: SummaryTransaction | null;
+  expandedTemplate: Template | null;
 
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
@@ -98,6 +100,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   Gates: GateType[];
   Currencies: Currency[];
   Merchants: Merchant[];
+  Terminals: Terminal[];
   DeepDays: number[];
 
   GateFiltrate;
@@ -690,23 +693,34 @@ export class MatchingComponent implements OnInit, AfterViewInit {
 
   getTemplates() {
     this.message = 'Getting Data...';
-    this.adminArea.getAllBprTemplate()
-      .then(result => {
-        result.forEach(item => {
-          // item.DateTime = new Date(item.DateTime).toLocaleString('RU');
-          // item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
-          // item.OrderDate = new Date(item.OrderDate).toLocaleString('RU');
-          // item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-          // item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+    this.adminArea.getTerminals().then(terminals => {
+      this.Terminals = terminals;
+      this.adminArea.getAllBprTemplate()
+        .then(result => {
+          result.forEach(item => {
+            item.FileType = item.FileType.toUpperCase();
+            item.Terminals = [];
+            item.TerminalIds.forEach(id => {
+              terminals.forEach(terminal => {
+                if (id === terminal.Id) {
+                  item.Terminals.push(terminal);
+                }
+              });
+            });
+          });
+          this.templates = result;
+          this.dataSource = new MatTableDataSource<BprTemplate>(this.templates);
+          this.dataSource.sort = this.sort;
+          this.message = this.templates.length <= 0 || this.templates.length <= 0 ? 'No Data. Please enter other values' : null;
+        })
+        .catch(error => {
+          this.message = error;
         });
-        this.templates = result;
-        this.dataSource = new MatTableDataSource<BprTemplate>(this.templates);
-        this.dataSource.sort = this.sort;
-        this.message = this.templates.length <= 0 || this.templates.length <= 0 ? 'No Data. Please enter other values' : null;
-      })
-      .catch(error => {
-        this.message = error;
-      });
+    });
+  }
+
+  addTemplate() {
+
   }
 
   setFilters() {
@@ -865,6 +879,10 @@ export class MatchingComponent implements OnInit, AfterViewInit {
 
   expandSummaryTransaction(transaction: SummaryTransaction | null) {
     this.expandedSummaryTransaction = transaction;
+  }
+
+  expandTemplate(template: Template | null) {
+    this.expandedTemplate = template;
   }
 
   applyFilter(event: Event, type?: string) {

@@ -79,7 +79,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
   }
 
   updateProvider(gate: GateType) {
-    const dialog = this.app.dialogue('Gate', 'border_color',
+    const dialog = this.app.dialogue('Gate', 'edit_note',
       'Edit ' + gate.Name, null, null, {
         width: '60%',
         edit: true,

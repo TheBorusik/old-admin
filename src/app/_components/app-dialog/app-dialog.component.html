@@ -3589,6 +3589,22 @@
     </mat-form-field>
   </ng-template>
 
+  <ng-template #fileInput let-control='control' let-label='label' let-accept='accept'>
+    <mat-form-field class="field">
+      <mat-label>{{label}}</mat-label>
+      <input hidden matInput value=" ">
+      <button (click)="file = null" *ngIf="file" aria-label="Clear"
+              mat-icon-button matSuffix>
+        <mat-icon>close</mat-icon>
+      </button>
+      <button (click)="fileInput.click()" color="primary" mat-icon-button>
+        <mat-icon svgIcon="attach_file"></mat-icon>
+      </button>
+      <input #fileInput (change)="addFile($event)" accept="{{accept}}" hidden type="file">
+      <img *ngIf="file" [src]="file" alt="Logo" style="max-height: 38px; max-width: 100px">
+    </mat-form-field>
+  </ng-template>
+
   <ng-template #autocompleteInput let-control='control' let-label='label' let-options='options' let-prop='prop'
                let-propName='propName'>
     <mat-form-field class="field" color="accent">
@@ -3686,17 +3702,19 @@
                   prop: field.prop,
                   propName: field.propName,
                   options: field.options,
+                  accept: field.accept,
                   pattern: field.pattern}"
                   [ngTemplateOutlet]="
-                  field.type === 'input' ? input :(
-                  field.type === 'string' ? input :(
-                  field.type === 'select' ? select :(
-                  field.type === 'date'? date :(
+                  field.type === 'input' ? input : (
+                  field.type === 'string' ? input : (
+                  field.type === 'select' ? select : (
+                  field.type === 'date'? date : (
                   field.type === 'period'? period: (
-                  field.type === 'number'? number :(
-                  field.type === 'long'? number :(
+                  field.type === 'number'? number : (
+                  field.type === 'long'? number : (
+                  field.type === 'file'? fileInput : (
                   field.type === 'autocomplete'? autocompleteInput :(
-                  field.type === 'monaco'? monaco : null))))))))">
+                  field.type === 'monaco'? monaco : null)))))))))">
     </ng-container>
   </div>
 

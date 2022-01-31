@@ -88,7 +88,7 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
   // }
   //
   // updateOperator(operator: Operator) {
-  //   const dialog = this.app.dialogue('Operator', 'border_color',
+  //   const dialog = this.app.dialogue('Operator', 'edit_note',
   //     'Edit Operator', null, null, {
   //       edit: false,
   //       width: '40%',

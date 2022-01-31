@@ -44,6 +44,7 @@ import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-te
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 import {HistoryComponent} from './_components/root/system/history/history.component';
+import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
 // endregion
 
 const routes: Routes = [
@@ -194,6 +195,9 @@ const routes: Routes = [
           },
           {
             path: 'payment-system-type', component: PaymentSystemTypesComponent,
+          },
+          {
+            path: 'payment-method-type', component: PaymentMethodTypesComponent,
           },
           {
             path: 'error-mapping', component: ErrorMappingComponent,

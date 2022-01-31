@@ -79,7 +79,7 @@ export class CoursesComponent implements OnInit {
   addOrUpdateCourse(Course?: CoursesModel, Update?: boolean) {
     this.references.getCurrencies().then(currencies => {
       // this.courses.GetReferencesCourses().then(references => {
-      const dialog = this.app.dialogue('Templates', Update ? 'border_color' : 'add_circle',
+      const dialog = this.app.dialogue('Templates', Update ? 'edit_note' : 'add_circle',
         (Update ? 'Edit ' : 'Create ') + ' Course', Update ? Course.Id : null, null, {
           edit: Update,
           width: '40%',
@@ -229,7 +229,7 @@ export class CoursesComponent implements OnInit {
   }
 
   addReference(reference?: ReferenceModel) {
-    const dialog = this.app.dialogue('Templates', reference ? 'border_color' : 'add_circle',
+    const dialog = this.app.dialogue('Templates', reference ? 'edit_note' : 'add_circle',
       reference ? `Edit Source` : 'Create Source', null, null, {
         width: '40%',
         Theme: 'accent',

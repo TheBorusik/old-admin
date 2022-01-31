@@ -272,6 +272,7 @@
     app.Permissions.includes(511) ||
     app.Permissions.includes(512) ||
     app.Permissions.includes(513) ||
+    app.Permissions.includes(742) ||
     app.Permissions.includes(604)"
             [class.active]="app.MenuActive === 'references'"
             color="accent"
@@ -343,6 +344,15 @@
         <span *ngIf="app.MenuActiveItem === 'payment-system-type'" class="marker"></span>
         <mat-icon>contactless</mat-icon>
         <span *ngIf="!app.collapsedMenu">Payment System Type</span>
+      </button>
+      <button (click)="navigation('/home/references/payment-method-type', 'references', 'payment-method-type')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(742)"
+              [class.active]="app.MenuActiveItem === 'payment-method-type'"
+              [disabled]="app.MenuActiveItem === 'payment-method-type'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'payment-method-type'" class="marker"></span>
+        <mat-icon>donut_small</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Payment Method Type</span>
       </button>
       <button (click)="navigation('/home/references/providers', 'references', 'providers')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(511)"

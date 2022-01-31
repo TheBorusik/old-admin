@@ -775,11 +775,13 @@ export interface BprTemplate {
   Name: string;
   Gate: string;
   FileType: string;
-  TerminalIds: object[];
+  TerminalIds: number[];
   Currencies: object[];
   FileConfigure: object;
   RegistryConfigure: object;
   Properties: object[];
+
+  Terminals?: Terminal[];
 }
 
 @Injectable({

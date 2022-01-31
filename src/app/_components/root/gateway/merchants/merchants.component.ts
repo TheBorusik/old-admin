@@ -894,7 +894,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   updateMerchant(merchant: Merchant) {
-    const dialog = this.app.dialogue('Merchant', 'border_color',
+    const dialog = this.app.dialogue('Merchant', 'edit_note',
       'Edit Merchant', null, null, {
         edit: false,
         width: '40%',
@@ -943,7 +943,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   updateWebsite(website: Auth) {
-    const dialog = this.app.dialogue('User', 'border_color',
+    const dialog = this.app.dialogue('User', 'edit_note',
       'Edit Website', null, null, {
         edit: true,
         width: '40%',
@@ -983,7 +983,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   updateSetting(merchant: Merchant, setting: AuthSetting) {
     this.admin.getSettingRelatedData(merchant.Id).then(relatedData => {
-      const dialog = this.app.dialogue('Settings', 'border_color',
+      const dialog = this.app.dialogue('Settings', 'edit_note',
         'Edit setting', null, null, {
           edit: false,
           width: '40%',
@@ -1044,7 +1044,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   updateOperator(operator: Operator) {
-    const dialog = this.app.dialogue('Operator', 'border_color',
+    const dialog = this.app.dialogue('Operator', 'edit_note',
       'Edit Operator', null, null, {
         edit: false,
         width: '40%',

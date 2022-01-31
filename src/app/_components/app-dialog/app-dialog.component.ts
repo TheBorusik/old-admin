@@ -51,6 +51,7 @@ export interface Filed {
   propName: string,
   options: any;
   pattern: string;
+  accept: string;
 }
 
 @Component({

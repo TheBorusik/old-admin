@@ -143,7 +143,7 @@ export class ErrorMappingComponent implements OnInit {
   }
 
   upsertErrorMapping(map?: ErrorMapping) {
-    const dialog = this.app.dialogue('Templates', map ? 'border_color' : 'add_circle',
+    const dialog = this.app.dialogue('Templates', map ? 'edit_note' : 'add_circle',
       map ? `Edit Auth Error Mapping` : 'Create Auth Error Mapping', null, null, {
         width: '40%',
         Theme: 'accent',
@@ -222,7 +222,7 @@ export class ErrorMappingComponent implements OnInit {
   }
 
   upsertGateErrorMapping(map?: ErrorMapping) {
-    const dialog = this.app.dialogue('Templates', map ? 'border_color' : 'add_circle',
+    const dialog = this.app.dialogue('Templates', map ? 'edit_note' : 'add_circle',
       map ? `Edit Gate Error Mapping` : 'Create Gate Error Mapping', null, null, {
         width: '40%',
         Theme: 'accent',

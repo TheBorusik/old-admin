@@ -587,7 +587,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   upsertData(data?: object) {
     const Form = this.getForm(data);
     const Fields = this.getFields();
-    const dialog = this.app.dialogue('Templates', data ? 'border_color' : 'add_circle',
+    const dialog = this.app.dialogue('Templates', data ? 'edit_note' : 'add_circle',
       (data ? 'Edit Data in ' : 'Create Data in ') + this.SelectedTable.Name, null, null, {
         width: '40%',
         Theme: 'accent',

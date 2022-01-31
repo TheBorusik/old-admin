@@ -1528,6 +1528,21 @@
                    matInput>
           </mat-form-field>
         </div>
+        <div class="expand-action-buttons">
+          <button (click)="getTemplates()" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get Templates"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="addTemplate()" [disabled]="message !== null"
+                  mat-button
+                  matTooltip="Add New Template"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon style="padding-right: 5px">add_box</mat-icon>
+          </button>
+          <span class="delimiter"></span>
+        </div>
         <table #sort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
           <!-- Name Column -->
           <ng-container matColumnDef="Name">
@@ -1553,21 +1568,26 @@
                 matTooltipPosition="left">
               {{element['FileType']}}
           </ng-container>
+          <!-- TerminalIds Column -->
+          <ng-container matColumnDef="TerminalIds">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Terminals</th>
+            <td *matCellDef="let element" mat-cell style="max-width: 100%">
+              <mat-chip-list>
+                <mat-chip *ngFor="let terminal of element['Terminals']">
+                  {{ terminal['Id'] }} - {{ terminal['Name'] }}
+                </mat-chip>
+              </mat-chip-list>
+          </ng-container>
           <!-- Action Column -->
           <ng-container matColumnDef="Action">
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
-              <button
-                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['TerminalIds']), 'Template ' + element['Name'], 'Terminal Id`s')"
-                class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                Terminal Id`s
-              </button>
-              <button
-                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Currencies']), 'Template ' + element['Name'], 'Currencies')"
-                class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                Currencies
-              </button>
+              <!--              <button-->
+              <!--                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Currencies']), 'Template ' + element['Name'], 'Currencies')"-->
+              <!--                class="border-button" mat-button style="height: 36px; margin-right: 5px">-->
+              <!--                Currencies-->
+              <!--              </button>-->
               <button
                 (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['FileConfigure']), 'Template ' + element['Name'], 'FileConfigure')"
                 class="border-button" mat-button style="height: 36px; margin-right: 5px">
@@ -1600,45 +1620,25 @@
                      style="width: 100%;">
                   <div class="detail-container">
                     <div class="detail-container" style="flex-wrap: wrap">
-                      <mat-card *ngFor="let provider of expandedSummaryTransaction.Provider" class="detail-content"
+                      <mat-card *ngIf="element['FileConfigure']" class="detail-content"
                                 style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
-                          <mat-card-title>Provider</mat-card-title>
-                          <mat-card-subtitle>
-                            <span *ngIf="provider.TerminalId"> Terminal ID: {{provider.TerminalId}} </span>
-                            <span *ngIf="provider.AccountId"> Account ID: {{provider.AccountId}} </span>
-                          </mat-card-subtitle>
+                          <mat-card-title>File Configure</mat-card-title>
                         </mat-card-header>
-                        <div *ngIf="provider.Amount" class="detail-item">
-                          <span class="name"> Amount </span>
-                          <span
-                            class="value"> {{provider.Amount}} </span>
-                        </div>
-                        <div *ngIf="provider.FeeAmount" class="detail-item">
-                          <span class="name"> Fee Amount </span>
-                          <span
-                            class="value"> {{provider.FeeAmount}} </span>
-                        </div>
-                        <div class="detail-action"></div>
-                      </mat-card>
-                      <mat-card *ngFor="let our of expandedSummaryTransaction.Our" class="detail-content"
-                                style="box-shadow: none; margin: 10px; max-width: 100%">
-                        <mat-card-header>
-                          <mat-card-title>Our</mat-card-title>
-                          <mat-card-subtitle>
-                            <span *ngIf="our.TerminalId"> Terminal ID: {{our.TerminalId}} </span>
-                            <span *ngIf="our.AccountId"> Account ID: {{our.AccountId}} </span>
-                          </mat-card-subtitle>
-                        </mat-card-header>
-                        <div *ngIf="our.Amount" class="detail-item">
-                          <span class="name"> Amount </span>
-                          <span
-                            class="value"> {{our.Amount}} </span>
-                        </div>
-                        <div *ngIf="our.FeeAmount" class="detail-item">
-                          <span class="name"> Fee Amount </span>
-                          <span
-                            class="value"> {{our.FeeAmount}} </span>
+                        <div class="detail-item">
+                          <div class="code-container" style="flex: 1">
+                            <span class="code-title">
+                              <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                              Gateway Transaction
+                              <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                            </span>
+                            <div class="code-mirror" style="display: flex; height: 500px">
+                              <ngx-monaco-editor [(ngModel)]="GateTransaction"
+                                                 [options]="monacoOption"
+                                                 style="height: 100%; width: 100%">
+                              </ngx-monaco-editor>
+                            </div>
+                          </div>
                         </div>
                         <div class="detail-action"></div>
                       </mat-card>
@@ -1651,13 +1651,13 @@
 
           <tr *matHeaderRowDef="templatesColumns" mat-header-row></tr>
           <tr
-            (click)="expandSummaryTransaction(expandedSummaryTransaction === element ? null : element)"
+            (click)="expandTemplate(expandedTemplate === element ? null : element)"
             *matRowDef="let element; columns: templatesColumns;"
-            [class.expand-element]="element === expandedSummaryTransaction"
+            [class.expand-element]="element === expandedTemplate"
             class="element"
             mat-row></tr>
           <tr *matRowDef="let element; columns: ['expandedDetail']"
-              [class.expand-element]="element === expandedSummaryTransaction"
+              [class.expand-element]="element === expandedTemplate"
               class="detail-row" mat-row style="height: 0"></tr>
         </table>
       </div>
