@@ -1608,6 +1608,11 @@
                 class="border-button" mat-button style="height: 36px;">
                 ...All Data
               </button>
+              <button
+                (click)="$event.stopPropagation(); expandTemplate(expandedTemplate === element ? null : element);"
+                mat-icon-button>
+                <mat-icon>{{element == expandedTemplate ? 'expand_less' : 'expand_more'}}</mat-icon>
+              </button>
             </td>
           </ng-container>
           <!-- Expanded Content Column -->

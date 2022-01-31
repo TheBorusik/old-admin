@@ -87,6 +87,15 @@ export interface PaymentMethod {
   Attributes: object;
 }
 
+export interface PaymentMethodBinding {
+  Id: number;
+  PaymentMethodId: number;
+  Gate: string;
+  Direction: string;
+  Operation: string;
+  PaymentMethodData?: PaymentMethod;
+}
+
 enum Command {
   GetFeeTypes = 'References.FeeTypes.GetAll',
   GetOperTypes = 'References.OperTypes.GetAll',
@@ -111,6 +120,11 @@ enum Command {
   ReferencesPaymentMethodTypesAdd = 'References.PaymentMethodTypes.Add',
   ReferencesPaymentMethodTypesUpdate = 'References.PaymentMethodTypes.Update',
   ReferencesPaymentMethodTypesDelete = 'References.PaymentMethodTypes.Delete',
+
+  ReferencesPaymentMethodBindingsAdd = 'References.PaymentMethodBindings.Add',
+  ReferencesPaymentMethodBindingsGetByGate = 'References.PaymentMethodBindings.GetByGate',
+  ReferencesPaymentMethodBindingsDelete = 'References.PaymentMethodBindings.Delete',
+
 }
 
 @Injectable({
@@ -402,7 +416,42 @@ export class ReferencesService {
     });
   }
 
-  // References.PaymentMethodBindings.Add
-  // References.PaymentMethodBindings.GetByGate
-  // References.PaymentMethodBindings.Delete
+  // Добавить связь платежного метода и шлюза
+  addPaymentMethodBinding(PaymentMethodBinding: PaymentMethodBinding): Promise<PaymentMethodBinding> {
+    return new Promise<PaymentMethodBinding>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodBindingsAdd, PaymentMethodBinding)
+        .then(result => {
+          resolve(result.PaymentMethodBinding);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Получить связи платежных систем со шлюзом
+  getPaymentMethodBindingsByGate(Gate): Promise<PaymentMethodBinding[]> {
+    return new Promise<PaymentMethodBinding[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodBindingsGetByGate, {Gate})
+        .then(result => {
+          resolve(result.PaymentMethodBindings);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Удалить связь платежной системы со шлюзом
+  deletePaymentMethodBinding(PaymentMethodBindingId): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodBindingsDelete, {PaymentMethodBindingId})
+        .then(result => {
+          resolve(result.PaymentMethodBindings);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
 }

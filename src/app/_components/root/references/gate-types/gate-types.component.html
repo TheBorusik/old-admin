@@ -11,7 +11,7 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Rate-Gate-Type')"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'References-Gate-Type')"
             [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Gate Type...'"
             class="export-button"
             mat-button>
@@ -31,10 +31,6 @@
   </div>
   <div>
     <div class="table-wrapper">
-      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
-                     [showFirstLastButtons]="true"
-                     style="height: 0; display: none;">
-      </mat-paginator>
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
         <!-- Id Column -->
         <ng-container matColumnDef="Id">
@@ -61,24 +57,88 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-            <!--            <button color="primary"-->
-            <!--                    mat-icon-button-->
-            <!--                    matTooltip="Edit"-->
-            <!--                    matTooltipClass="full-content-tooltip primary-tooltip">-->
-            <!--              <mat-icon>build</mat-icon>-->
-            <!--            </button>-->
-            <!--            <section>-->
-            <!--              <mat-slide-toggle-->
-            <!--                [(ngModel)]="element['Blocked']"-->
-            <!--                color="accent">-->
-            <!--              </mat-slide-toggle>-->
-            <!--            </section>-->
+            <button
+              (click)="$event.stopPropagation(); expandGate(expandedGate === element ? null : element);"
+              mat-icon-button>
+              <mat-icon>{{element == expandedGate ? 'expand_less' : 'expand_more'}}</mat-icon>
+            </button>
           </td>
         </ng-container>
+        <!-- Expanded Content Column -->
+        <ng-container matColumnDef="expandedDetail">
+          <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
+            <div
+              [@detailExpand]="element === expandedGate ? 'expanded' : 'collapsed'"
+              class="element-detail">
+              <div *ngIf="expandedGate === element"
+                   style="width: 100%;">
+                <div class="detail-container">
+                  <div class="detail-container"
+                       style="flex-wrap: wrap; align-items: center; justify-content: flex-start">
+                    <mat-card *ngFor="let binding of bindings" class="detail-content" [style]="!binding.PaymentMethodData? 'background-color: rgba(255,0,0,0.1)' : ''"
+                              style="box-shadow: none; margin: 10px; max-width: 350px; ">
+                      <mat-card-header style="justify-content: space-between">
+                        <mat-card-title style="margin-left: -16px;"
+                                        matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"
+                                        matTooltipClass="full-content-tooltip primary-tooltip"
+                                        matTooltipPosition="after">
+                          {{binding.Operation}}
+                        </mat-card-title>
+                        <img *ngIf="binding.PaymentMethodData?.Logo" [src]="binding.PaymentMethodData?.Logo" alt=" "
+                             style="max-height: 38px; max-width: 100px">
+                      </mat-card-header>
+                      <div class="detail-item">
+                        <span class="name"> Name </span>
+                        <span class="value"> {{binding.PaymentMethodData? binding.PaymentMethodData.Name: 'NotFound'}} </span>
+                      </div>
+                      <div class="detail-item">
+                        <span class="name"> Direction </span>
+                        <span class="value"> {{binding.Direction}} </span>
+                      </div>
+                      <div class="detail-item">
+                        <span class="name"> Id </span>
+                        <span class="value"> {{binding.PaymentMethodId}} </span>
+                      </div>
+                      <div class="detail-item">
+                        <span class="name"> Description </span>
+                        <span class="value"> {{binding.PaymentMethodData? binding.PaymentMethodData.Description: 'NotFound'}} </span>
+                      </div>
+                      <div class="detail-action">
+                        <button color="warn" (click)="deletePaymentMethodBinding(binding)"
+                                mat-button
+                                matTooltip="Delete"
+                                matTooltipClass="full-content-tooltip warn-tooltip">
+                          <mat-icon>delete_forever</mat-icon>
+                        </button>
+                      </div>
+                    </mat-card>
+                    <button mat-fab (click)="addPaymentMethodBinding()" style="margin: 10px;"
+                            matTooltip="Add Binding"
+                            matTooltipClass="full-content-tooltip primary-tooltip">
+                      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
         <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
-        </tr>
+        <tr
+          (click)="expandGate(expandedGate === element ? null : element)"
+          *matRowDef="let element; columns: displayedColumns;"
+          [class.expand-element]="element === expandedGate"
+          class="element"
+          mat-row></tr>
+        <tr *matRowDef="let element; columns: ['expandedDetail']"
+            [class.expand-element]="element === expandedGate"
+            class="detail-row" mat-row style="height: 0"></tr>
       </table>
+      <mat-paginator #paginator *ngIf="dataSource.data.length > 0"
+                     [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                     [showFirstLastButtons]="true"
+                     style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
       <div class="tab-content-action">
       </div>
     </div>

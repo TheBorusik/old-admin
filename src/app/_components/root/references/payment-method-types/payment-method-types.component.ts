@@ -26,7 +26,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   constructor(public app: AppService, public references: ReferencesService, private admin: AdminAreaService, private sanitizer: DomSanitizer) {
     this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'payment-method-type';
-    this.app.getStorage('MatchingPageSize')
+    this.app.getStorage('PaymentMethodPageSize')
       .then(result => {
         this.pageSize = result ? Number(result) : 5;
       });
@@ -279,7 +279,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   deletePaymentMethodType(PaymentMethod: PaymentMethod) {
     const dialog = this.app.dialogue('Templates', 'delete_forever',
       `Do you want to remove Payment Method "${PaymentMethod.Id} - ${PaymentMethod.Name}" ?`,
-      null,
+      '* after that, all Gate Bindings for the selected Payment Method will become incorrect!',
       null, {
         width: '40%',
         Theme: 'warn',
