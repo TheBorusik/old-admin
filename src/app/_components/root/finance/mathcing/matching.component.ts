@@ -23,6 +23,11 @@ import {ErrorOperation} from '../../../../_services/observer/observer.service';
 import {MatStepper} from '@angular/material/stepper';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
+import {filter, take} from 'rxjs/operators';
+import {rules} from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-rules';
+import CustomLanguage from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-lang';
+import {getKeyWords, getSnippets} from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-snippets';
+import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 
 @Component({
   selector: 'app-matching',
@@ -97,6 +102,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
 
 
   FileConfigureForm: FormGroup;
+  RegistryConfigureForm: FormGroup;
   encodeList = ['ascii',
     'big5',
     'big5hkscs',
@@ -141,60 +147,61 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     'cp1257',
     'cp1258',
     'cp65001',
-    'euc_jp',
-    'euc_jis_2004',
-    'euc_jisx0213',
-    'euc_kr',
+    'euc-jp',
+    'euc-jis-2004',
+    'euc-jisx0213',
+    'euc-kr',
     'gb2312',
     'gbk',
     'gb18030',
     'hz',
-    'iso2022_jp',
-    'iso2022_jp_1',
-    'iso2022_jp_2',
-    'iso2022_jp_2004',
-    'iso2022_jp_3',
-    'iso2022_jp_ext',
-    'iso2022_kr',
-    'latin_1',
-    'iso8859_2',
-    'iso8859_3',
-    'iso8859_4',
-    'iso8859_5',
-    'iso8859_6',
-    'iso8859_7',
-    'iso8859_8',
-    'iso8859_9',
-    'iso8859_10',
-    'iso8859_11',
-    'iso8859_13',
-    'iso8859_14',
-    'iso8859_15',
-    'iso8859_16',
+    'iso2022-jp',
+    'iso2022-jp-1',
+    'iso2022-jp-2',
+    'iso2022-jp-2004',
+    'iso2022-jp-3',
+    'iso2022-jp-ext',
+    'iso2022-kr',
+    'latin-1',
+    'iso8859-2',
+    'iso8859-3',
+    'iso8859-4',
+    'iso8859-5',
+    'iso8859-6',
+    'iso8859-7',
+    'iso8859-8',
+    'iso8859-9',
+    'iso8859-10',
+    'iso8859-11',
+    'iso8859-13',
+    'iso8859-14',
+    'iso8859-15',
+    'iso8859-16',
     'johab',
-    'koi8_r',
-    'koi8_t',
-    'koi8_u',
+    'koi8-r',
+    'koi8-t',
+    'koi8-u',
     'kz1048',
-    'mac_cyrillic',
-    'mac_greek',
-    'mac_iceland',
-    'mac_latin2',
-    'mac_roman',
-    'mac_turkish',
+    'mac-cyrillic',
+    'mac-greek',
+    'mac-iceland',
+    'mac-latin2',
+    'mac-roman',
+    'mac-turkish',
     'ptcp154',
-    'shift_jis',
-    'shift_jis_2004',
-    'shift_jisx0213',
-    'utf_32',
-    'utf_32_be',
-    'utf_32_le',
-    'utf_16',
-    'utf_16_be',
-    'utf_16_le',
-    'utf_7',
-    'utf_8',
-    'utf_8_sig'];
+    'shift-jis',
+    'shift-jis-2004',
+    'shift-jisx0213',
+    'utf-32',
+    'utf-32-be',
+    'utf-32-le',
+    'utf-16',
+    'utf-16-be',
+    'utf-16-le',
+    'utf-7',
+    'utf-8',
+    'utf-8-sig'
+  ];
   dateFormats = [
     'dd.MM.yyyy HH:mm:ss',
     'dd.MM.yyyy HH:mm',
@@ -254,7 +261,17 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     end: [new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() + 1)), Validators.required]
   });
 
-  constructor(private _formBuilder: FormBuilder, public app: AppService, public adminArea: AdminAreaService, private references: ReferencesService, private formBuilder: FormBuilder) {
+  getTheme = () => this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark';
+  registerCompletionItemProvider;
+  monacoOptions = {
+    theme: this.getTheme(),
+    language: 'csharp',
+    readOnly: false,
+  };
+
+  constructor(private _formBuilder: FormBuilder, public app: AppService, public adminArea: AdminAreaService,
+              private references: ReferencesService, private formBuilder: FormBuilder,
+              private monacoLoaderService: MonacoEditorLoaderService) {
     this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'matching';
     this.app.getStorage('MatchingPageSize')
@@ -304,6 +321,44 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       secondCtrl: ['', Validators.required],
     });
     this.setFilters();
+    this.monacoLoaderService.isMonacoLoaded$.pipe(filter((isLoaded: boolean) => isLoaded), take(1)).subscribe(() => {
+      monaco.editor.defineTheme(this.getTheme(),
+        {
+          base: this.getTheme(),
+          inherit: true,
+          rules,
+          colors: {}
+        });
+      setTimeout(() => {
+        this.updateMonaco('csharp');
+      }, 500);
+    });
+  }
+
+  updateMonaco(language) {
+    monaco.languages.setMonarchTokensProvider(language, CustomLanguage);
+    this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
+      provideCompletionItems: function(model, position) {
+        const word = model.getWordUntilPosition(position);
+        const range = {
+          startLineNumber: position.lineNumber,
+          endLineNumber: position.lineNumber,
+          startColumn: word.startColumn,
+          endColumn: word.endColumn
+        };
+        return {
+          suggestions: [
+            ...getSnippets(range),
+            ...getKeyWords(range)
+          ]
+        };
+      }
+    });
+    this.monacoOptions = {
+      theme: this.getTheme(),
+      language: language,
+      readOnly: false
+    };
   }
 
   ngAfterViewInit() {
@@ -799,180 +854,6 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       });
   }
 
-  getTemplates() {
-    this.message = 'Getting Data...';
-    this.adminArea.getTerminals().then(terminals => {
-      this.Terminals = terminals;
-      this.adminArea.getAllBprTemplate()
-        .then(result => {
-          result.forEach(item => {
-            item.FileType = item.FileType.toUpperCase();
-            item.Terminals = [];
-            item.TerminalIds.forEach(id => {
-              terminals.forEach(terminal => {
-                if (id === terminal.Id) {
-                  item.Terminals.push(terminal);
-                }
-              });
-            });
-          });
-          this.templates = result;
-          this.dataSource = new MatTableDataSource<BprTemplate>(this.templates);
-          this.dataSource.sort = this.sort;
-          this.message = this.templates.length <= 0 || this.templates.length <= 0 ? 'No Data. Please enter other values' : null;
-        })
-        .catch(error => {
-          this.message = error;
-        });
-    });
-  }
-
-  addTemplate() {
-    this.references.getGateType()
-      .then(Gates => {
-        const dialog = this.app.dialogue('Templates', 'add_circle',
-          'Create new Matching Template', null, null, {
-            width: '40%',
-            Theme: 'accent',
-            Submit: 'Create'
-          });
-        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-          Name: ['', Validators.required],
-          Gate: ['', Validators.required],
-          FileType: ['', Validators.required],
-        });
-        dialog.componentInstance.FormFields = [
-          [
-            {
-              type: 'input',
-              label: 'Name',
-              control: 'Name'
-            },
-            {
-              type: 'select',
-              label: 'Gate',
-              control: 'Gate',
-              options: Gates,
-              prop: 'Name'
-            },
-            {
-              type: 'select',
-              label: 'File Type',
-              control: 'FileType',
-              options: ['TXT', 'XLS']
-            },
-          ]
-        ];
-        dialog.afterClosed().subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            const newTemplate = {
-              ...dialog.componentInstance.FormGroup.value,
-              TerminalIds: [],
-              Currencies: [],
-              FileConfigure: {
-                RegExpr: '^.*$',
-                Path: '//',
-                Encoding: 'UTF_8'
-              },
-              RegistryConfigure: {},
-              Properties: [],
-              OperTypes: []
-            } as BprTemplate;
-            this.adminArea.addBprTemplate(newTemplate).then(() => {
-              this.getTemplates();
-            });
-          }
-        });
-      });
-  }
-
-  addTerminalTemplate(Template: BprTemplate) {
-    this.adminArea.getTerminals().then(terminals => {
-      const dialog = this.app.dialogue('Templates', Template.TerminalIds.length > 0 ? 'edit_note' : 'add_circle',
-        `Add or update Terminals for Template "${Template.Name}"`, null, null, {
-          width: '40%',
-          Theme: 'accent',
-          Submit: 'Confirm'
-        });
-      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-        TerminalIds: [Template.TerminalIds]
-      });
-      dialog.componentInstance.FormFields = [
-        [
-          {
-            type: 'select',
-            label: 'Terminals',
-            control: 'TerminalIds',
-            options: terminals.filter(terminal => terminal.Gate === Template.Gate),
-            multiple: true,
-            prop: 'Id',
-            propName: 'Name'
-          }
-        ]
-      ];
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const updateTemplate = {
-            ...Template,
-            ...dialog.componentInstance.FormGroup.value
-          };
-          this.adminArea.updateBprTemplate(updateTemplate).then(result => {
-            this.getTemplates();
-          });
-        }
-      });
-    });
-  }
-
-  addCurrenciesTemplate(Template: BprTemplate) {
-    this.references.getCurrencies().then(currencies => {
-      const dialog = this.app.dialogue('Templates', Template.Currencies.length > 0 ? 'edit_note' : 'add_circle',
-        `Add or update Currencies for Template "${Template.Name}"`, null, null, {
-          width: '40%',
-          Theme: 'accent',
-          Submit: 'Confirm'
-        });
-      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-        Currencies: [Template.Currencies]
-      });
-      dialog.componentInstance.FormFields = [
-        [
-          {
-            type: 'select',
-            label: 'Currencies',
-            control: 'Currencies',
-            options: currencies,
-            multiple: true,
-            prop: 'Code'
-          }
-        ]
-      ];
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const updateTemplate = {
-            ...Template,
-            ...dialog.componentInstance.FormGroup.value
-          };
-          this.adminArea.updateBprTemplate(updateTemplate).then(result => {
-            this.getTemplates();
-          });
-        }
-      });
-    });
-  }
-
-  updateTemplateFileConfigure(Template: BprTemplate) {
-    if (!this.FileConfigureForm.invalid) {
-      const updateTemplate = {
-        ...Template,
-        FileConfigure: this.FileConfigureForm.value
-      };
-      this.adminArea.updateBprTemplate(updateTemplate).then(result => {
-        this.getTemplates();
-      });
-    }
-  }
-
   setFilters() {
     //region Gate
     this.SummaryTransactionFilter.get('Gate').valueChanges.subscribe(value => {
@@ -1131,32 +1012,6 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     this.expandedSummaryTransaction = transaction;
   }
 
-  expandTemplate(template: BprTemplate | null) {
-    this.expandedTemplate = template;
-    this.FileConfigureForm = null;
-    if (this.expandedTemplate) {
-      if (this.expandedTemplate.FileType.toUpperCase() === 'TXT') {
-        this.FileConfigureForm = this.formBuilder.group({
-          RegExpr: [this.expandedTemplate.FileConfigure.RegExpr, Validators.required],
-          RegExpExample: [''],
-          Path: [this.expandedTemplate.FileConfigure.Path, Validators.required],
-          Encoding: [this.expandedTemplate.FileConfigure.Encoding, Validators.required],
-          Separators: [this.expandedTemplate.FileConfigure.Separators, Validators.required],
-          DateFormats: [this.expandedTemplate.FileConfigure.DateFormats, Validators.required],
-        });
-      } else {
-        this.FileConfigureForm = this.formBuilder.group({
-          RegExpr: [this.expandedTemplate.FileConfigure.RegExpr, Validators.required],
-          RegExpExample: [''],
-          Path: [this.expandedTemplate.FileConfigure.Path, Validators.required],
-          WorksheetPosition: [this.expandedTemplate.FileConfigure.WorksheetPosition, Validators.required],
-        });
-      }
-      console.log(this.FileConfigureForm.value);
-
-    }
-  }
-
   applyFilter(event: Event, type?: string) {
     const filterValue = (event.target as HTMLInputElement).value;
     if (type === 'actions') {
@@ -1195,7 +1050,277 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.AdapterType + 1}`;
   }
 
-  // region Templates
+  // region BprTemplates
+  getTemplates() {
+    this.message = 'Getting Data...';
+    this.adminArea.getTerminals().then(terminals => {
+      this.Terminals = terminals;
+      this.adminArea.getAllBprTemplate()
+        .then(result => {
+          result.forEach(item => {
+            item.Summary = JSON.stringify({...item}, null, 2);
+            item.FileType = item.FileType.toUpperCase();
+            item.Terminals = [];
+            item.TerminalIds.forEach(id => {
+              terminals.forEach(terminal => {
+                if (id === terminal.Id) {
+                  item.Terminals.push(terminal);
+                }
+              });
+            });
+          });
+          this.templates = result;
+          this.dataSource = new MatTableDataSource<BprTemplate>(this.templates);
+          this.dataSource.sort = this.sort;
+          this.message = this.templates.length <= 0 || this.templates.length <= 0 ? 'No Data. Please enter other values' : null;
+        })
+        .catch(error => {
+          this.message = error;
+        });
+    });
+  }
+
+  addTemplate(newTemplate?: BprTemplate) {
+    this.references.getGateType()
+      .then(Gates => {
+        const dialog = this.app.dialogue('Templates', 'add_circle',
+          'Create new Matching Template', null, null, {
+            width: '40%',
+            Theme: 'accent',
+            Submit: 'Create'
+          });
+        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+          Name: [newTemplate ? newTemplate.Name : '', Validators.required],
+          Gate: [newTemplate ? newTemplate.Gate : '', Validators.required],
+          FileType: [newTemplate ? newTemplate.FileType : '', Validators.required],
+        });
+        dialog.componentInstance.FormFields = [
+          [
+            {
+              type: 'input',
+              label: 'Name',
+              control: 'Name'
+            },
+            {
+              type: 'select',
+              label: 'Gate',
+              control: 'Gate',
+              options: Gates,
+              prop: 'Name'
+            },
+            {
+              type: 'select',
+              label: 'File Type',
+              control: 'FileType',
+              options: ['TXT', 'XLS']
+            },
+          ]
+        ];
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const newTemplate = {
+              ...dialog.componentInstance.FormGroup.value,
+              TerminalIds: [],
+              Currencies: [],
+              FileConfigure: {},
+              RegistryConfigure: {
+                Type: '',
+                AmountUnits: 'Minor',
+                TimeZone: '',
+                PreprocessRowSkipScript: '',
+                BreakProcessScript: '',
+                PostprocessRowSkipScript: ''
+              },
+              Properties: [],
+              OperTypes: []
+            } as BprTemplate;
+            if (newTemplate.FileType === 'TXT') {
+              newTemplate.FileConfigure = {
+                RegExpr: '^.*$',
+                Path: '\\',
+                Encoding: 'UTF_8',
+                Separators: [';'],
+                DateFormats: ['dd.MM.yyyy HH:mm:ss'],
+              };
+            } else if (newTemplate.FileType === 'XLS') {
+              newTemplate.FileConfigure = {
+                RegExpr: '^.*$',
+                Path: '\\',
+                WorksheetPosition: 0
+              };
+            }
+            this.adminArea.addBprTemplate(newTemplate).then(() => {
+              this.getTemplates();
+            }).catch(() => {
+              this.addTemplate(newTemplate);
+            });
+          }
+        });
+      });
+  }
+
+  addTerminalTemplate(Template: BprTemplate) {
+    this.adminArea.getTerminals().then(terminals => {
+      const dialog = this.app.dialogue('Templates', Template.TerminalIds.length > 0 ? 'edit_note' : 'add_circle',
+        `Add or update Terminals for Template "${Template.Name}"`, null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Confirm'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        TerminalIds: [Template.TerminalIds]
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'select',
+            label: 'Terminals',
+            control: 'TerminalIds',
+            options: terminals.filter(terminal => terminal.Gate === Template.Gate),
+            multiple: true,
+            prop: 'Id',
+            propName: 'Name'
+          }
+        ]
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const updateTemplate = {
+            ...Template,
+            ...dialog.componentInstance.FormGroup.value
+          };
+          this.updateTemplate(updateTemplate);
+        }
+      });
+    });
+  }
+
+  addCurrenciesTemplate(Template: BprTemplate) {
+    this.references.getCurrencies().then(currencies => {
+      const dialog = this.app.dialogue('Templates', Template.Currencies.length > 0 ? 'edit_note' : 'add_circle',
+        `Add or update Currencies for Template "${Template.Name}"`, null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Confirm'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Currencies: [Template.Currencies]
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'select',
+            label: 'Currencies',
+            control: 'Currencies',
+            options: currencies,
+            multiple: true,
+            prop: 'Code'
+          }
+        ]
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const updateTemplate = {
+            ...Template,
+            ...dialog.componentInstance.FormGroup.value
+          };
+          this.updateTemplate(updateTemplate);
+        }
+      });
+    });
+  }
+
+  expandTemplate(template: BprTemplate | null) {
+    this.expandedTemplate = template;
+    this.FileConfigureForm = null;
+    if (this.expandedTemplate) {
+      if (this.expandedTemplate.FileType.toUpperCase() === 'TXT') {
+        this.FileConfigureForm = this.formBuilder.group({
+          RegExpr: [this.expandedTemplate.FileConfigure.RegExpr, Validators.required],
+          RegExpExample: [this.expandedTemplate.FileConfigure.RegExpExample],
+          Path: [this.expandedTemplate.FileConfigure.Path, Validators.required],
+          Encoding: [this.expandedTemplate.FileConfigure.Encoding, Validators.required],
+          Separators: [this.expandedTemplate.FileConfigure.Separators.join(), Validators.required],
+          DateFormats: [this.expandedTemplate.FileConfigure.DateFormats, Validators.required],
+        });
+      } else if (this.expandedTemplate.FileType.toUpperCase() === 'XLS') {
+        this.FileConfigureForm = this.formBuilder.group({
+          RegExpr: [this.expandedTemplate.FileConfigure.RegExpr, Validators.required],
+          RegExpExample: [''],
+          Path: [this.expandedTemplate.FileConfigure.Path, Validators.required],
+          WorksheetPosition: [this.expandedTemplate.FileConfigure.WorksheetPosition, Validators.required],
+        });
+      }
+      this.RegistryConfigureForm = this.formBuilder.group({
+        Type: [this.expandedTemplate.RegistryConfigure.Type],
+        AmountUnits: [this.expandedTemplate.RegistryConfigure.AmountUnits, Validators.required],
+        TimeZone: [this.expandedTemplate.RegistryConfigure.TimeZone],
+        PreprocessRowSkipScript: [this.expandedTemplate.RegistryConfigure.PreprocessRowSkipScript],
+        BreakProcessScript: [this.expandedTemplate.RegistryConfigure.BreakProcessScript],
+        PostprocessRowSkipScript: [this.expandedTemplate.RegistryConfigure.PostprocessRowSkipScript]
+      });
+      this.FileConfigureForm.valueChanges.subscribe(x => {
+        if (!this.FileConfigureForm.invalid) {
+          const updateTemplate = {
+            ...template,
+            FileConfigure: this.FileConfigureForm.value
+          };
+          updateTemplate.FileConfigure.Separators = [updateTemplate.FileConfigure.Separators];
+          this.updateTemplate(updateTemplate);
+        }
+      });
+      this.RegistryConfigureForm.valueChanges.subscribe(x => {
+        if (!this.FileConfigureForm.invalid) {
+          const updateTemplate = {
+            ...template,
+            RegistryConfigure: this.RegistryConfigureForm.value
+          };
+          this.updateTemplate(updateTemplate);
+        }
+      });
+
+      template.Properties.forEach(property => {
+        if (!property.IsCalculate) {
+          property.FormGroup = this.formBuilder.group({
+            Column: [property.Column, Validators.required],
+            PropName: [property.PropName, Validators.required],
+            PropType: [property.PropType, Validators.required],
+            IsCalculate: [property.IsCalculate, Validators.required],
+          });
+        } else {
+          property.FormGroup = this.formBuilder.group({
+            PropName: [property.PropName, Validators.required],
+            IsCalculate: [property.IsCalculate, Validators.required],
+            Script: [property.Script, Validators.required],
+          });
+        }
+      });
+    }
+  }
+
+  updateTemplate(Template: BprTemplate) {
+    this.adminArea.updateBprTemplate(Template).then(result => {
+      this.templates.forEach(item => {
+        if (result.Name === item.Name) {
+          result.Summary = JSON.stringify({...result}, null, 2);
+          result.FileType = result.FileType.toUpperCase();
+          result.Terminals = [];
+          result.TerminalIds.forEach(id => {
+            this.Terminals.forEach(terminal => {
+              if (id === terminal.Id) {
+                result.Terminals.push(terminal);
+              }
+            });
+          });
+          Object.assign(item, result);
+        }
+      });
+    });
+  }
+
+  // endregion
+
+  // region Chips
 
   toggleAllSelection(control: MatSelect, select: boolean) {
     control.options.forEach((item: MatOption) => select ? item.deselect() : item.select());

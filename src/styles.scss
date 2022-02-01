@@ -428,6 +428,14 @@ $BroAdmin-dark: mat.define-dark-theme((
     z-index: 1;
   }
 
+  .form-box {
+    width: calc(20% - 10px);
+    min-width: 200px;
+    height: 270px;
+    border: 1px solid;
+    margin: 5px;
+  }
+
   .form {
     min-width: 40%;
     margin: 20px;

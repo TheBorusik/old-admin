@@ -1696,19 +1696,19 @@
                                           color="accent">
                             <mat-label>Separator</mat-label>
                             <mat-select formControlName="Separators">
-                              <mat-option [value]="[';']">
+                              <mat-option [value]="';'">
                                 semicolon (;)
                               </mat-option>
-                              <mat-option [value]="[',']">
+                              <mat-option [value]="','">
                                 comma (,)
                               </mat-option>
-                              <mat-option [value]="['|']">
+                              <mat-option [value]="'|'">
                                 pipe (|)
                               </mat-option>
-                              <mat-option [value]="['\t']">
+                              <mat-option [value]="'\t'">
                                 tab (\t)
                               </mat-option>
-                              <mat-option [value]="['\s']">
+                              <mat-option [value]="'\s'">
                                 space (\s)
                               </mat-option>
                             </mat-select>
@@ -1757,46 +1757,173 @@
                           </mat-form-field>
                         </div>
                       </form>
-                      <button
-                        (click)="$event.stopPropagation(); updateTemplateFileConfigure(expandedTemplate)"
-                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                        FileConfigureForm
-                      </button>
-                      <button
-                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['FileConfigure']), 'Template ' + element['Name'], 'FileConfigure')"
-                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                        File Configure
-                      </button>
-                      <button
-                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['RegistryConfigure']), 'Template ' + element['Name'], 'RegistryConfigure')"
-                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                        Registry Configure
-                      </button>
-                      <button
-                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Properties']), 'Template ' + element['Name'], 'Properties')"
-                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                        Properties
-                      </button>
-                      <button
-                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['OperTypes']), 'Template ' + element['Name'], 'Operation Types')"
-                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                        Operation Types
-                      </button>
-                      <button
-                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Template ID ' + element['Id'], 'All Data')"
-                        class="border-button" mat-button style="height: 36px;">
-                        Summary
-                      </button>
                     </mat-tab>
                     <mat-tab label="RegistryConfigure">
                       <ng-template mat-tab-label>
                         Registry Configure
                       </ng-template>
+                      <form class="form" [formGroup]="RegistryConfigureForm">
+                        <div class="field-container">
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Type</mat-label>
+                            <input formControlName="Type" matInput>
+                            <mat-error *ngIf="RegistryConfigureForm.get('Type').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="RegistryConfigureForm.get('Type').hasError('invalid')">
+                              {{RegistryConfigureForm.get('Type').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Amount Units</mat-label>
+                            <mat-select formControlName="AmountUnits">
+                              <mat-option [value]="'Major'">
+                                Major
+                              </mat-option>
+                              <mat-option [value]="'Minor'">
+                                Minor
+                              </mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="RegistryConfigureForm.get('AmountUnits').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="RegistryConfigureForm.get('AmountUnits').hasError('invalid')">
+                              {{RegistryConfigureForm.get('AmountUnits').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Time Zone</mat-label>
+                            <input formControlName="TimeZone" matInput>
+                            <mat-error *ngIf="RegistryConfigureForm.get('TimeZone').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="RegistryConfigureForm.get('TimeZone').hasError('invalid')">
+                              {{RegistryConfigureForm.get('TimeZone').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+                        <div class="scripts">
+                          <div class="code-mirror-container">
+                            <span class="code-title">Pre Process Row Skip Script:</span>
+                            <div class="code-mirror" style="height: 100px;">
+                              <ngx-monaco-editor formControlName="PreprocessRowSkipScript"
+                                                 [options]="monacoOptions"
+                                                 style="height: 100%; width: 100%">
+                              </ngx-monaco-editor>
+                            </div>
+                          </div>
+                          <div class="code-mirror-container">
+                            <span class="code-title">Break Process Script:</span>
+                            <div class="code-mirror" style="height: 100px;">
+                              <ngx-monaco-editor formControlName="BreakProcessScript"
+                                                 [options]="monacoOptions"
+                                                 style="height: 100%; width: 100%">
+                              </ngx-monaco-editor>
+                            </div>
+                          </div>
+                          <div class="code-mirror-container">
+                            <span class="code-title">Post Process Row Skip Script:</span>
+                            <div class="code-mirror" style="height: 100px;">
+                              <ngx-monaco-editor formControlName="PostprocessRowSkipScript"
+                                                 [options]="monacoOptions"
+                                                 style="height: 100%; width: 100%">
+                              </ngx-monaco-editor>
+                            </div>
+                          </div>
+                        </div>
+                      </form>
                     </mat-tab>
                     <mat-tab label="Properties">
                       <ng-template mat-tab-label>
                         Properties
                       </ng-template>
+                      <div class="detail-container"
+                           style="flex-wrap: wrap; align-items: center; justify-content: flex-start">
+<!--                        <div class="form-box" *ngFor="let property of expandedTemplate.Properties">-->
+                          <mat-card *ngFor="let property of expandedTemplate.Properties"
+                                    class="form-box">
+<!--                            <mat-card-header style="justify-content: space-between">-->
+<!--                              <mat-card-title matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"-->
+<!--                                              matTooltipClass="full-content-tooltip primary-tooltip"-->
+<!--                                              matTooltipPosition="after"-->
+<!--                                              style="margin-left: -16px;">-->
+<!--                                {{binding.Operation}}-->
+<!--                              </mat-card-title>-->
+<!--                              <img *ngIf="binding.PaymentMethodData?.Logo" [src]="binding.PaymentMethodData?.Logo" alt=" "-->
+<!--                                   style="height: 38px; width: 38px; margin: -10px;" width="38">-->
+<!--                            </mat-card-header>-->
+                            <form class="form" style="margin: 5px" [formGroup]="property.FormGroup">
+                              <div class="field-container">
+                                <mat-form-field *ngIf="!property.IsCalculate" class="field" color="accent">
+                                  <mat-label>Column</mat-label>
+                                  <input formControlName="Column" matInput>
+                                  <mat-error *ngIf="property.FormGroup.get('Column').hasError('required')">
+                                    Field is <strong>required</strong>
+                                  </mat-error>
+                                  <mat-error *ngIf="property.FormGroup.get('Column').hasError('invalid')">
+                                    {{property.FormGroup.get('Column').errors['invalid']}}
+                                  </mat-error>
+                                </mat-form-field>
+                                <mat-form-field class="field" color="accent">
+                                  <mat-label>Property Name</mat-label>
+                                  <input formControlName="PropName" matInput>
+                                  <mat-error *ngIf="property.FormGroup.get('PropName').hasError('required')">
+                                    Field is <strong>required</strong>
+                                  </mat-error>
+                                  <mat-error *ngIf="property.FormGroup.get('PropName').hasError('invalid')">
+                                    {{property.FormGroup.get('PropName').errors['invalid']}}
+                                  </mat-error>
+                                </mat-form-field>
+                                <mat-form-field *ngIf="!property.IsCalculate" class="field" color="accent">
+                                  <mat-label>Property Type</mat-label>
+                                  <mat-select formControlName="PropType">
+                                    <mat-option [value]="'string'">
+                                      string
+                                    </mat-option>
+                                    <mat-option [value]="'datetime'">
+                                      datetime
+                                    </mat-option>
+                                    <mat-option [value]="'long'">
+                                      long
+                                    </mat-option>
+                                    <mat-option [value]="'decimal'">
+                                      decimal
+                                    </mat-option>
+                                    <mat-option [value]="'bool'">
+                                      bool
+                                    </mat-option>
+                                  </mat-select>
+                                  <mat-error *ngIf="property.FormGroup.get('PropType').hasError('required')">
+                                    Field is <strong>required</strong>
+                                  </mat-error>
+                                  <mat-error *ngIf="property.FormGroup.get('PropType').hasError('invalid')">
+                                    {{property.FormGroup.get('PropType').errors['invalid']}}
+                                  </mat-error>
+                                </mat-form-field>
+                              </div>
+                              <div class="field-container">
+                                <mat-checkbox [(ngModel)]="property.IsCalculate"
+                                              [ngModelOptions]="{standalone: true}"
+                                              class="checkbox">
+                                  Is Calculate
+                                </mat-checkbox>
+                              </div>
+                              <div class="scripts" *ngIf="property.IsCalculate">
+                                <div class="code-mirror-container">
+                                  <span class="code-title">Script:</span>
+                                  <div class="code-mirror" style="height: 100px;">
+                                    <ngx-monaco-editor formControlName="Script"
+                                                       [options]="monacoOptions"
+                                                       style="height: 100%; width: 100%">
+                                    </ngx-monaco-editor>
+                                  </div>
+                                </div>
+                              </div>
+                            </form>
+                          </mat-card>
+
+<!--                        </div>-->
+                      </div>
                     </mat-tab>
                     <mat-tab label="OperationTypes">
                       <ng-template mat-tab-label>
@@ -1807,34 +1934,14 @@
                       <ng-template mat-tab-label>
                         Summary
                       </ng-template>
+                      <div class="code-mirror" style="display: flex; height: 500px">
+                        <ngx-monaco-editor [(ngModel)]="expandedTemplate.Summary"
+                                           [options]="monacoOption"
+                                           style="height: 100%; width: 100%">
+                        </ngx-monaco-editor>
+                      </div>
                     </mat-tab>
                   </mat-tab-group>
-                  <div class="detail-container">
-                    <!--                    <div class="detail-container" style="flex-wrap: wrap">-->
-                    <!--                      <mat-card *ngIf="element['FileConfigure']" class="detail-content"-->
-                    <!--                                style="box-shadow: none; margin: 10px; max-width: 100%">-->
-                    <!--                        <mat-card-header>-->
-                    <!--                          <mat-card-title>File Configure</mat-card-title>-->
-                    <!--                        </mat-card-header>-->
-                    <!--                        <div class="detail-item">-->
-                    <!--                          <div class="code-container" style="flex: 1">-->
-                    <!--                            <span class="code-title">-->
-                    <!--                              <mat-icon class="icon">keyboard_arrow_left</mat-icon>-->
-                    <!--                              Gateway Transaction-->
-                    <!--                              <mat-icon class="icon">keyboard_arrow_right</mat-icon>-->
-                    <!--                            </span>-->
-                    <!--                            <div class="code-mirror" style="display: flex; height: 500px">-->
-                    <!--                              <ngx-monaco-editor [(ngModel)]="GateTransaction"-->
-                    <!--                                                 [options]="monacoOption"-->
-                    <!--                                                 style="height: 100%; width: 100%">-->
-                    <!--                              </ngx-monaco-editor>-->
-                    <!--                            </div>-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                        <div class="detail-action"></div>-->
-                    <!--                      </mat-card>-->
-                    <!--                    </div>-->
-                  </div>
                 </div>
               </div>
             </td>

@@ -3,6 +3,7 @@ import {Command, WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
+import {FormGroup} from '@angular/forms';
 
 export interface Merchant {
   Id: number;
@@ -779,6 +780,7 @@ export interface BprTemplate {
   Currencies: string[];
   FileConfigure: {
     RegExpr: string;
+    RegExpExample?: string;
     Path: string;
     WorksheetPosition?: number;
     Encoding?: string;
@@ -793,11 +795,37 @@ export interface BprTemplate {
     PreprocessRowSkipScript: string;
     PostprocessRowSkipScript: string;
   };
-  Properties: object[];
-  OperTypes: object[];
+  Properties: {
+    Column: number;
+    PropName: string;
+    PropType: 'string' | 'datetime' | 'long' | 'decimal' | 'bool';
+    Script: string;
+    IsCalculate: boolean;
+
+    // only web
+    FormGroup: FormGroup;
+  }[];
+  OperTypes: {
+    OrderId: number;
+    OperType: string;
+    Script: string;
+    Mapping: {
+      GateOrderId: string;
+      OrderDate: string;
+      ExecDate: string;
+      ExternalId: string;
+      CardNumber: string;
+      Mps: string;
+      Amount: string;
+      Currency: string;
+      FeeAmount: string;
+      TerminalId: string;
+    };
+  }[];
 
   // only web
   Terminals?: Terminal[];
+  Summary: string;
 }
 
 @Injectable({
@@ -2235,16 +2263,11 @@ export class AdminAreaService {
   // Обновить шаблон реестра
   updateBprTemplate(BprTemplate: BprTemplate): Promise<BprTemplate> {
     return new Promise<BprTemplate>((resolve, reject) => {
-      this.ws.Command(Command.UpdateBprTemplate, BprTemplate)
-        .then(result => resolve(result))
+      this.ws.Command(Command.UpdateBprTemplate, BprTemplate, true)
+        .then(result => resolve(result.Model))
         .catch(error => reject(error));
     });
   }
-
-  // GetBprTemplate = 'AdminArea.BprTemplate.Get',
-
-  // UpdateBprTemplate = 'AdminArea.BprTemplate.Update',
-
 
   // endregion
 

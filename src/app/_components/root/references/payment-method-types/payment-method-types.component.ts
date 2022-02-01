@@ -150,7 +150,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
                   .catch(() => {
                     this.app.say('warn', 'Error: Logo not attached',
                       100, null, null, 'OK');
-                    newPaymentMethod.Logo = null;
+                    newPaymentMethod.Logo = '/files/null';
                     this.references.addPaymentMethodTypes(newPaymentMethod)
                       .then(() => {
                         this.getPaymentMethodType();
