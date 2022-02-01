@@ -3646,7 +3646,7 @@
                let-propName='propName'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <mat-select *ngIf="!multiple" formControlName="{{control}}" [multiple]="multiple">
+      <mat-select *ngIf="!multiple" formControlName="{{control}}">
         <mat-option *ngFor="let option of options" [value]="prop ? option[prop] : option">
           {{prop ? option[prop] : option}}
           {{propName ? ' - ' + option[propName] : null}}

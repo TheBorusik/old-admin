@@ -1550,7 +1550,13 @@
             <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
-              {{element['Name']}}
+              <div style="display: flex; margin-left: 10px; user-select: text">
+                <mat-icon [style]="element === expandedTemplate? 'transform: rotate(270deg)' : ''"
+                          style="margin-right: 10px">
+                  {{element === expandedTemplate ? 'reply' : 'category'}}
+                </mat-icon>
+                {{element['Name']}}
+              </div>
           </ng-container>
           <!-- Gate Column -->
           <ng-container matColumnDef="Gate">
@@ -1581,7 +1587,7 @@
                           [disabled]="element['Currencies'].length > 0"
                           (click)="addTerminalTemplate(element)"
                           style="cursor: pointer">
-                    <mat-icon>{{element['TerminalIds'].length > 0? 'edit_note' : 'add'}}</mat-icon>
+                    <mat-icon>{{element['TerminalIds'].length > 0 ? 'edit_note' : 'add'}}</mat-icon>
                   </button>
                 </mat-chip>
               </mat-chip-list>
@@ -1599,7 +1605,7 @@
                           [disabled]="element['TerminalIds'].length > 0"
                           (click)="addCurrenciesTemplate(element)"
                           style="cursor: pointer">
-                    <mat-icon>{{element['Currencies'].length > 0? 'edit_note' : 'add'}}</mat-icon>
+                    <mat-icon>{{element['Currencies'].length > 0 ? 'edit_note' : 'add'}}</mat-icon>
                   </button>
                 </mat-chip>
               </mat-chip-list>
@@ -1608,7 +1614,6 @@
           <ng-container matColumnDef="Action">
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-
               <button style="margin-left: 15px"
                       (click)="$event.stopPropagation(); expandTemplate(expandedTemplate === element ? null : element);"
                       mat-icon-button>
@@ -1624,57 +1629,211 @@
                 class="element-detail">
                 <div *ngIf="expandedTemplate === element"
                      style="width: 100%;">
+                  <mat-tab-group #TemplateTabGroup animationDuration="500ms" color="primary">
+                    <mat-tab label="FileConfigure">
+                      <ng-template mat-tab-label>
+                        File Configure
+                      </ng-template>
+                      <form class="form" [formGroup]="FileConfigureForm">
+                        <div class="field-container">
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Regular expression for file name</mat-label>
+                            <input formControlName="RegExpr" matInput>
+                            <mat-error *ngIf="FileConfigureForm.get('RegExpr').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('RegExpr').hasError('invalid')">
+                              {{FileConfigureForm.get('RegExpr').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Example file name</mat-label>
+                            <input formControlName="RegExpExample" matInput
+                                   [pattern]="FileConfigureForm.get('RegExpr').value">
+                            <mat-error *ngIf="FileConfigureForm.get('RegExpExample').hasError('pattern')">
+                              {{FileConfigureForm.get('RegExpExample').errors['pattern']['requiredPattern']}}
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+                        <div class="field-container">
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Path</mat-label>
+                            <input formControlName="Path" matInput>
+                            <mat-error *ngIf="FileConfigureForm.get('Path').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('Path').hasError('invalid')">
+                              {{FileConfigureForm.get('Path').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field *ngIf="expandedTemplate.FileType.toUpperCase() === 'XLS'" class="field"
+                                          color="accent">
+                            <mat-label>Worksheet Position</mat-label>
+                            <input formControlName="WorksheetPosition" type="number" matInput>
+                            <mat-error *ngIf="FileConfigureForm.get('WorksheetPosition').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('WorksheetPosition').hasError('invalid')">
+                              {{FileConfigureForm.get('WorksheetPosition').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field *ngIf="expandedTemplate.FileType.toUpperCase() === 'TXT'" class="field"
+                                          color="accent">
+                            <mat-label>File encoding</mat-label>
+                            <mat-select formControlName="Encoding">
+                              <mat-option *ngFor="let option of encodeList" [value]="option.toUpperCase()">
+                                {{option.toUpperCase()}}
+                              </mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="FileConfigureForm.get('Encoding').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('Encoding').hasError('invalid')">
+                              {{FileConfigureForm.get('Encoding').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field *ngIf="expandedTemplate.FileType.toUpperCase() === 'TXT'" class="field"
+                                          color="accent">
+                            <mat-label>Separator</mat-label>
+                            <mat-select formControlName="Separators">
+                              <mat-option [value]="[';']">
+                                semicolon (;)
+                              </mat-option>
+                              <mat-option [value]="[',']">
+                                comma (,)
+                              </mat-option>
+                              <mat-option [value]="['|']">
+                                pipe (|)
+                              </mat-option>
+                              <mat-option [value]="['\t']">
+                                tab (\t)
+                              </mat-option>
+                              <mat-option [value]="['\s']">
+                                space (\s)
+                              </mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="FileConfigureForm.get('Separators').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('Separators').hasError('invalid')">
+                              {{FileConfigureForm.get('Separators').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+                        <div class="field-container">
+                          <mat-form-field *ngIf="expandedTemplate.FileType.toUpperCase() === 'TXT'" class="field"
+                                          color="accent">
+                            <mat-label>Date Format's</mat-label>
+                            <mat-select #matSelect formControlName="DateFormats" multiple style="height: auto">
+                              <mat-select-trigger>
+                                <mat-chip-list>
+                                  <mat-chip (removed)="onChipRemove(chip, FileConfigureForm, 'DateFormats')"
+                                            *ngFor="let chip of FileConfigureForm.get('DateFormats').value"
+                                            [removable]="true">
+                                    {{chip}}
+                                    <mat-icon matChipRemove>cancel</mat-icon>
+                                  </mat-chip>
+                                </mat-chip-list>
+                              </mat-select-trigger>
+                              <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+                                <button (click)="toggleAllSelection(matSelect, false)"
+                                        *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length"
+                                        mat-flat-button
+                                        style="flex: 1;">
+                                  <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+                                  Select All
+                                </button>
+                                <button (click)="toggleAllSelection(matSelect, true)"
+                                        *ngIf="matSelect.selected.length > 0" mat-flat-button
+                                        style="flex: 1;">
+                                  <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+                                  Deselect All
+                                </button>
+                              </div>
+                              <mat-option *ngFor="let option of dateFormats" [value]="option">
+                                {{option}}
+                              </mat-option>
+                            </mat-select>
+                          </mat-form-field>
+                        </div>
+                      </form>
+                      <button
+                        (click)="$event.stopPropagation(); updateTemplateFileConfigure(expandedTemplate)"
+                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
+                        FileConfigureForm
+                      </button>
+                      <button
+                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['FileConfigure']), 'Template ' + element['Name'], 'FileConfigure')"
+                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
+                        File Configure
+                      </button>
+                      <button
+                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['RegistryConfigure']), 'Template ' + element['Name'], 'RegistryConfigure')"
+                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
+                        Registry Configure
+                      </button>
+                      <button
+                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Properties']), 'Template ' + element['Name'], 'Properties')"
+                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
+                        Properties
+                      </button>
+                      <button
+                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['OperTypes']), 'Template ' + element['Name'], 'Operation Types')"
+                        class="border-button" mat-button style="height: 36px; margin-right: 5px">
+                        Operation Types
+                      </button>
+                      <button
+                        (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Template ID ' + element['Id'], 'All Data')"
+                        class="border-button" mat-button style="height: 36px;">
+                        Summary
+                      </button>
+                    </mat-tab>
+                    <mat-tab label="RegistryConfigure">
+                      <ng-template mat-tab-label>
+                        Registry Configure
+                      </ng-template>
+                    </mat-tab>
+                    <mat-tab label="Properties">
+                      <ng-template mat-tab-label>
+                        Properties
+                      </ng-template>
+                    </mat-tab>
+                    <mat-tab label="OperationTypes">
+                      <ng-template mat-tab-label>
+                        Operation Types
+                      </ng-template>
+                    </mat-tab>
+                    <mat-tab label="Summary">
+                      <ng-template mat-tab-label>
+                        Summary
+                      </ng-template>
+                    </mat-tab>
+                  </mat-tab-group>
                   <div class="detail-container">
-                    <button
-                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['FileConfigure']), 'Template ' + element['Name'], 'FileConfigure')"
-                      class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                      File Configure
-                    </button>
-                    <button
-                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['RegistryConfigure']), 'Template ' + element['Name'], 'RegistryConfigure')"
-                      class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                      Registry Configure
-                    </button>
-                    <button
-                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Properties']), 'Template ' + element['Name'], 'Properties')"
-                      class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                      Properties
-                    </button>
-                    <button
-                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['OperTypes']), 'Template ' + element['Name'], 'Operation Types')"
-                      class="border-button" mat-button style="height: 36px; margin-right: 5px">
-                      Operation Types
-                    </button>
-                    <button
-                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Template ID ' + element['Id'], 'All Data')"
-                      class="border-button" mat-button style="height: 36px;">
-                      Summary
-                    </button>
-
-<!--                    <div class="detail-container" style="flex-wrap: wrap">-->
-<!--                      <mat-card *ngIf="element['FileConfigure']" class="detail-content"-->
-<!--                                style="box-shadow: none; margin: 10px; max-width: 100%">-->
-<!--                        <mat-card-header>-->
-<!--                          <mat-card-title>File Configure</mat-card-title>-->
-<!--                        </mat-card-header>-->
-<!--                        <div class="detail-item">-->
-<!--                          <div class="code-container" style="flex: 1">-->
-<!--                            <span class="code-title">-->
-<!--                              <mat-icon class="icon">keyboard_arrow_left</mat-icon>-->
-<!--                              Gateway Transaction-->
-<!--                              <mat-icon class="icon">keyboard_arrow_right</mat-icon>-->
-<!--                            </span>-->
-<!--                            <div class="code-mirror" style="display: flex; height: 500px">-->
-<!--                              <ngx-monaco-editor [(ngModel)]="GateTransaction"-->
-<!--                                                 [options]="monacoOption"-->
-<!--                                                 style="height: 100%; width: 100%">-->
-<!--                              </ngx-monaco-editor>-->
-<!--                            </div>-->
-<!--                          </div>-->
-<!--                        </div>-->
-<!--                        <div class="detail-action"></div>-->
-<!--                      </mat-card>-->
-<!--                    </div>-->
+                    <!--                    <div class="detail-container" style="flex-wrap: wrap">-->
+                    <!--                      <mat-card *ngIf="element['FileConfigure']" class="detail-content"-->
+                    <!--                                style="box-shadow: none; margin: 10px; max-width: 100%">-->
+                    <!--                        <mat-card-header>-->
+                    <!--                          <mat-card-title>File Configure</mat-card-title>-->
+                    <!--                        </mat-card-header>-->
+                    <!--                        <div class="detail-item">-->
+                    <!--                          <div class="code-container" style="flex: 1">-->
+                    <!--                            <span class="code-title">-->
+                    <!--                              <mat-icon class="icon">keyboard_arrow_left</mat-icon>-->
+                    <!--                              Gateway Transaction-->
+                    <!--                              <mat-icon class="icon">keyboard_arrow_right</mat-icon>-->
+                    <!--                            </span>-->
+                    <!--                            <div class="code-mirror" style="display: flex; height: 500px">-->
+                    <!--                              <ngx-monaco-editor [(ngModel)]="GateTransaction"-->
+                    <!--                                                 [options]="monacoOption"-->
+                    <!--                                                 style="height: 100%; width: 100%">-->
+                    <!--                              </ngx-monaco-editor>-->
+                    <!--                            </div>-->
+                    <!--                          </div>-->
+                    <!--                        </div>-->
+                    <!--                        <div class="detail-action"></div>-->
+                    <!--                      </mat-card>-->
+                    <!--                    </div>-->
                   </div>
                 </div>
               </div>

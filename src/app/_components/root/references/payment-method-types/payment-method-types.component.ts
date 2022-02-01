@@ -150,7 +150,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
                   .catch(() => {
                     this.app.say('warn', 'Error: Logo not attached',
                       100, null, null, 'OK');
-                    newPaymentMethod.Logo = '/files/null';
+                    newPaymentMethod.Logo = null;
                     this.references.addPaymentMethodTypes(newPaymentMethod)
                       .then(() => {
                         this.getPaymentMethodType();
@@ -184,7 +184,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [PaymentMethod.Name, Validators.required],
       Description: [PaymentMethod.Description],
-      Logo: [''],
+      Logo: [PaymentMethod.Logo],
       Attributes: [JSON.stringify(PaymentMethod.Attributes, null, 2)],
     });
     dialog.componentInstance.file = PaymentMethod.Logo;
@@ -263,7 +263,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
                   });
               });
           } else {
-            editedPaymentMethod.Logo = '/files/null';
+            editedPaymentMethod.Logo = PaymentMethod.Logo;
             this.references.updatePaymentMethodTypes(editedPaymentMethod)
               .then(() => {
                 this.getPaymentMethodType();
