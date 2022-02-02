@@ -93,7 +93,7 @@ export interface PaymentMethodBinding {
   Gate: string;
   Direction: string;
   Operation: string;
-  PaymentMethodData?: PaymentMethod;
+  PaymentMethod: PaymentMethod;
 }
 
 enum Command {
@@ -434,7 +434,7 @@ export class ReferencesService {
     return new Promise<PaymentMethodBinding[]>((resolve, reject) => {
       this.ws.Command(Command.ReferencesPaymentMethodBindingsGetByGate, {Gate})
         .then(result => {
-          resolve(result.PaymentMethodBindings);
+          resolve(result.PaymentMethodViews);
         })
         .catch(error => {
           reject(error);

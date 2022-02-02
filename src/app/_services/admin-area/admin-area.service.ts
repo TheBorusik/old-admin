@@ -801,9 +801,6 @@ export interface BprTemplate {
     PropType: 'string' | 'datetime' | 'long' | 'decimal' | 'bool';
     Script: string;
     IsCalculate: boolean;
-
-    // only web
-    FormGroup: FormGroup;
   }[];
   OperTypes: {
     OrderId: number;
@@ -824,7 +821,9 @@ export interface BprTemplate {
   }[];
 
   // only web
-  Terminals?: Terminal[];
+  Terminals: Terminal[];
+  PropertiesFormGroups: FormGroup[];
+  OperationsFormGroups: FormGroup[];
   Summary: string;
 }
 

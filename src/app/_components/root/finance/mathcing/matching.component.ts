@@ -16,7 +16,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
-import {Currency, GateType, ReferencesService} from '../../../../_services/references/references.service';
+import {Currency, GateType, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {SelectionModel} from '@angular/cdk/collections';
 import {ErrorOperation} from '../../../../_services/observer/observer.service';
@@ -216,6 +216,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   Currencies: Currency[];
   Merchants: Merchant[];
   Terminals: Terminal[];
+  Operations: Type[];
   DeepDays: number[];
 
   GateFiltrate;
@@ -267,6 +268,16 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     theme: this.getTheme(),
     language: 'csharp',
     readOnly: false,
+    minimap: {
+      enabled: false
+    },
+    overviewRulerLanes: 0,
+    hideCursorInOverviewRuler: true,
+    scrollbar: {
+      vertical: 'hidden'
+    },
+    overviewRulerBorder: false,
+    wordWrap: 'on'
   };
 
   constructor(private _formBuilder: FormBuilder, public app: AppService, public adminArea: AdminAreaService,
@@ -357,7 +368,17 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     this.monacoOptions = {
       theme: this.getTheme(),
       language: language,
-      readOnly: false
+      readOnly: false,
+      minimap: {
+        enabled: false
+      },
+      overviewRulerLanes: 0,
+      hideCursorInOverviewRuler: true,
+      scrollbar: {
+        vertical: 'hidden'
+      },
+      overviewRulerBorder: false,
+      wordWrap: 'on'
     };
   }
 
@@ -1054,29 +1075,32 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   getTemplates() {
     this.message = 'Getting Data...';
     this.adminArea.getTerminals().then(terminals => {
-      this.Terminals = terminals;
-      this.adminArea.getAllBprTemplate()
-        .then(result => {
-          result.forEach(item => {
-            item.Summary = JSON.stringify({...item}, null, 2);
-            item.FileType = item.FileType.toUpperCase();
-            item.Terminals = [];
-            item.TerminalIds.forEach(id => {
-              terminals.forEach(terminal => {
-                if (id === terminal.Id) {
-                  item.Terminals.push(terminal);
-                }
+      this.references.getOperationType().then(operations => {
+        this.Terminals = terminals;
+        this.Operations = operations;
+        this.adminArea.getAllBprTemplate()
+          .then(result => {
+            result.forEach(item => {
+              item.Summary = JSON.stringify({...item}, null, 2);
+              item.FileType = item.FileType.toUpperCase();
+              item.Terminals = [];
+              item.TerminalIds.forEach(id => {
+                terminals.forEach(terminal => {
+                  if (id === terminal.Id) {
+                    item.Terminals.push(terminal);
+                  }
+                });
               });
             });
+            this.templates = result;
+            this.dataSource = new MatTableDataSource<BprTemplate>(this.templates);
+            this.dataSource.sort = this.sort;
+            this.message = this.templates.length <= 0 || this.templates.length <= 0 ? 'No Data. Please enter other values' : null;
+          })
+          .catch(error => {
+            this.message = error;
           });
-          this.templates = result;
-          this.dataSource = new MatTableDataSource<BprTemplate>(this.templates);
-          this.dataSource.sort = this.sort;
-          this.message = this.templates.length <= 0 || this.templates.length <= 0 ? 'No Data. Please enter other values' : null;
-        })
-        .catch(error => {
-          this.message = error;
-        });
+      });
     });
   }
 
@@ -1137,7 +1161,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
             if (newTemplate.FileType === 'TXT') {
               newTemplate.FileConfigure = {
                 RegExpr: '^.*$',
-                Path: '\\',
+                Path: '\\provider\\',
                 Encoding: 'UTF_8',
                 Separators: [';'],
                 DateFormats: ['dd.MM.yyyy HH:mm:ss'],
@@ -1145,7 +1169,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
             } else if (newTemplate.FileType === 'XLS') {
               newTemplate.FileConfigure = {
                 RegExpr: '^.*$',
-                Path: '\\',
+                Path: '\\provider\\',
                 WorksheetPosition: 0
               };
             }
@@ -1230,8 +1254,92 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     });
   }
 
-  expandTemplate(template: BprTemplate | null) {
-    this.expandedTemplate = template;
+  addTemplateProperty(Template: BprTemplate) {
+    const propertyForm = this.formBuilder.group({
+      PropName: [null, Validators.required],
+      IsCalculate: [false, Validators.required],
+      Column: [null],
+      PropType: [null],
+      Script: [null],
+    });
+    propertyForm.valueChanges.subscribe(x => {
+      if (!propertyForm.invalid) {
+        this.updateTemplateProperty(Template);
+      }
+    });
+    Template.PropertiesFormGroups.push(propertyForm);
+  }
+
+  addTemplateOperation(Template: BprTemplate) {
+    const operationForm = this.formBuilder.group({
+      OperType: [null, Validators.required],
+      OrderId: [null, Validators.required],
+      Script: [null],
+      Mapping: this.formBuilder.group({
+        GateOrderId: [null, Validators.required],
+        OrderDate: [null, Validators.required],
+        ExecDate: [null, Validators.required],
+        ExternalId: [null, Validators.required],
+        CardNumber: [null, Validators.required],
+        Mps: [null, Validators.required],
+        Amount: [null, Validators.required],
+        Currency: [null, Validators.required],
+        FeeAmount: [null, Validators.required],
+        TerminalId: [null, Validators.required],
+      }),
+    });
+    operationForm.valueChanges.subscribe(x => {
+      if (!operationForm.invalid) {
+        this.updateTemplateOperation(Template);
+      }
+    });
+    Template.OperationsFormGroups.push(operationForm);
+  }
+
+  removeTemplateProperty(Template: BprTemplate, propertyForm: FormGroup) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Property ${propertyForm.value.PropName} ?`,
+      '* after that, all mapping for the selected Property will become incorrect!',
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        Template.PropertiesFormGroups.forEach((property, i) => {
+          if (property === propertyForm) {
+            Template.PropertiesFormGroups.splice(i, 1);
+            this.updateTemplateProperty(Template);
+          }
+        });
+      }
+    });
+  }
+
+  removeTemplateOperation(Template: BprTemplate, operationForm: FormGroup) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Operation Type ${operationForm.value.OperType} ?`,
+      null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        Template.OperationsFormGroups.forEach((operation, i) => {
+          if (operation === operationForm) {
+            Template.OperationsFormGroups.splice(i, 1);
+            this.updateTemplateOperation(Template);
+          }
+        });
+      }
+    });
+  }
+
+  expandTemplate(Template: BprTemplate | null) {
+    this.expandedTemplate = Template;
     this.FileConfigureForm = null;
     if (this.expandedTemplate) {
       if (this.expandedTemplate.FileType.toUpperCase() === 'TXT') {
@@ -1262,7 +1370,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       this.FileConfigureForm.valueChanges.subscribe(x => {
         if (!this.FileConfigureForm.invalid) {
           const updateTemplate = {
-            ...template,
+            ...Template,
             FileConfigure: this.FileConfigureForm.value
           };
           updateTemplate.FileConfigure.Separators = [updateTemplate.FileConfigure.Separators];
@@ -1272,33 +1380,62 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       this.RegistryConfigureForm.valueChanges.subscribe(x => {
         if (!this.FileConfigureForm.invalid) {
           const updateTemplate = {
-            ...template,
+            ...Template,
             RegistryConfigure: this.RegistryConfigureForm.value
           };
           this.updateTemplate(updateTemplate);
         }
       });
-
-      template.Properties.forEach(property => {
-        if (!property.IsCalculate) {
-          property.FormGroup = this.formBuilder.group({
-            Column: [property.Column, Validators.required],
-            PropName: [property.PropName, Validators.required],
-            PropType: [property.PropType, Validators.required],
-            IsCalculate: [property.IsCalculate, Validators.required],
-          });
-        } else {
-          property.FormGroup = this.formBuilder.group({
-            PropName: [property.PropName, Validators.required],
-            IsCalculate: [property.IsCalculate, Validators.required],
-            Script: [property.Script, Validators.required],
-          });
-        }
+      Template.PropertiesFormGroups = [];
+      Template.Properties.forEach(property => {
+        const propertyForm = this.formBuilder.group({
+          PropName: [property.PropName, Validators.required],
+          IsCalculate: [property.IsCalculate, Validators.required],
+          Column: [property.Column],
+          PropType: [property.PropType],
+          Script: [property.Script],
+        });
+        propertyForm.valueChanges.subscribe(x => {
+          if (!propertyForm.invalid) {
+            this.updateTemplateProperty(Template);
+          }
+        });
+        Template.PropertiesFormGroups.push(propertyForm);
+      });
+      Template.OperationsFormGroups = [];
+      Template.OperTypes.forEach(operation => {
+        const operationForm = this.formBuilder.group({
+          OperType: [operation.OperType, Validators.required],
+          OrderId: [operation.OrderId, Validators.required],
+          Script: [operation.Script],
+          Mapping: this.formBuilder.group({
+            GateOrderId: [operation.Mapping.GateOrderId, Validators.required],
+            OrderDate: [operation.Mapping.OrderDate, Validators.required],
+            ExecDate: [operation.Mapping.ExecDate, Validators.required],
+            ExternalId: [operation.Mapping.ExternalId, Validators.required],
+            CardNumber: [operation.Mapping.CardNumber, Validators.required],
+            Mps: [operation.Mapping.Mps, Validators.required],
+            Amount: [operation.Mapping.Amount, Validators.required],
+            Currency: [operation.Mapping.Currency, Validators.required],
+            FeeAmount: [operation.Mapping.FeeAmount, Validators.required],
+            TerminalId: [operation.Mapping.TerminalId, Validators.required],
+          }),
+        });
+        operationForm.valueChanges.subscribe(x => {
+          if (!operationForm.invalid) {
+            this.updateTemplateOperation(Template);
+          }
+        });
+        Template.OperationsFormGroups.push(operationForm);
       });
     }
   }
 
   updateTemplate(Template: BprTemplate) {
+    delete Template.Terminals;
+    delete Template.PropertiesFormGroups;
+    delete Template.OperationsFormGroups;
+    delete Template.Summary;
     this.adminArea.updateBprTemplate(Template).then(result => {
       this.templates.forEach(item => {
         if (result.Name === item.Name) {
@@ -1316,6 +1453,35 @@ export class MatchingComponent implements OnInit, AfterViewInit {
         }
       });
     });
+  }
+
+  updateTemplateProperty(Template: BprTemplate) {
+    const Properties = [];
+    Template.PropertiesFormGroups.forEach(propertyForm => {
+      if (!propertyForm.value.IsCalculate) {
+        delete propertyForm.value.Script;
+      } else {
+        delete propertyForm.value.Column;
+      }
+      Properties.push(propertyForm.value);
+    });
+    Template.Properties = Properties;
+    const updateTemplate = {
+      ...Template,
+    };
+    this.updateTemplate(updateTemplate);
+  }
+
+  updateTemplateOperation(Template: BprTemplate) {
+    const Operations = [];
+    Template.OperationsFormGroups.forEach(operationForm => {
+      Operations.push(operationForm.value);
+    });
+    Template.OperTypes = Operations;
+    const updateTemplate = {
+      ...Template,
+    };
+    this.updateTemplate(updateTemplate);
   }
 
   // endregion

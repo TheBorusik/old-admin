@@ -73,57 +73,52 @@
               <div *ngIf="expandedGate === element"
                    style="width: 100%;">
                 <h3 style="margin: 15px 15px 0;">Payment Method Bindings:</h3>
-                <div class="detail-container">
-                  <div class="detail-container"
-                       style="flex-wrap: wrap; align-items: center; justify-content: flex-start">
-                    <mat-card *ngFor="let binding of bindings" [style]="!binding.PaymentMethodData? 'background-color: rgba(255,0,0,0.1)' : ''"
-                              class="detail-content"
-                              style="box-shadow: none; margin: 10px; max-width: 350px; ">
-                      <mat-card-header style="justify-content: space-between">
-                        <mat-card-title matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"
-                                        matTooltipClass="full-content-tooltip primary-tooltip"
-                                        matTooltipPosition="after"
-                                        style="margin-left: -16px;">
-                          {{binding.Operation}}
-                        </mat-card-title>
-                        <img *ngIf="binding.PaymentMethodData?.Logo" [src]="binding.PaymentMethodData?.Logo" alt=" "
-                             style="height: 38px; width: 38px; margin: -10px;" width="38">
-                      </mat-card-header>
-                      <div class="detail-item">
-                        <span class="name"> Name </span>
-                        <span
-                          class="value"> {{binding.PaymentMethodData ? binding.PaymentMethodData.Name : 'NotFound'}} </span>
-                      </div>
-                      <div class="detail-item">
-                        <span class="name"> Direction </span>
-                        <span class="value"> {{binding.Direction}} </span>
-                      </div>
-                      <div class="detail-item">
-                        <span class="name"> Id </span>
-                        <span class="value"> {{binding.PaymentMethodId}} </span>
-                      </div>
-                      <div class="detail-item">
-                        <span class="name"> Description </span>
-                        <span
-                          class="value"> {{binding.PaymentMethodData ? binding.PaymentMethodData.Description : 'NotFound'}} </span>
-                      </div>
-                      <div class="detail-action">
-                        <button (click)="deletePaymentMethodBinding(binding)" color="warn"
-                                mat-button
-                                matTooltip="Delete"
-                                matTooltipClass="full-content-tooltip warn-tooltip">
-                          <mat-icon>delete_forever</mat-icon>
-                        </button>
-                      </div>
-                    </mat-card>
+                <div class="detail-container"
+                     style="flex-wrap: wrap; align-items: center; justify-content: flex-start">
+                  <mat-card *ngFor="let binding of bindings"
+                            class="detail-content form-box" style="width: calc(20% - 10px);">
+                    <mat-card-header style="justify-content: space-between">
+                      <mat-card-title matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"
+                                      matTooltipClass="full-content-tooltip primary-tooltip"
+                                      matTooltipPosition="after"
+                                      style="margin-left: -16px;">
+                        {{binding.Operation}}
+                      </mat-card-title>
+                      <img *ngIf="binding.PaymentMethod?.Logo" [src]="binding.PaymentMethod?.Logo" alt=" "
+                           style="height: 38px; width: 38px; margin: -10px;" width="38">
+                    </mat-card-header>
+                    <div class="detail-item">
+                      <span class="name"> Name </span>
+                      <span
+                        class="value"> {{binding.PaymentMethod ? binding.PaymentMethod.Name : 'NotFound'}} </span>
+                    </div>
+                    <div class="detail-item">
+                      <span class="name"> Direction </span>
+                      <span class="value"> {{binding.Direction}} </span>
+                    </div>
+                    <div class="detail-item">
+                      <span class="name"> Description </span>
+                      <span
+                        class="value"> {{binding.PaymentMethod ? binding.PaymentMethod.Description : 'NotFound'}} </span>
+                    </div>
+                    <div class="detail-action">
+                      <button (click)="deletePaymentMethodBinding(binding)" color="warn"
+                              mat-button
+                              matTooltip="Delete"
+                              matTooltipClass="full-content-tooltip warn-tooltip">
+                        <mat-icon>delete_forever</mat-icon>
+                      </button>
+                    </div>
+                  </mat-card>
+                  <mat-card class="detail-content form-box" style="width: calc(20% - 10px); display: flex; justify-content: center; align-items: center;">
                     <button (click)="addPaymentMethodBinding()" mat-fab matTooltip="Add Binding"
                             matTooltipClass="full-content-tooltip primary-tooltip"
                             style="margin: 10px;">
                       <mat-icon style="padding-right: 5px">add_box</mat-icon>
                     </button>
-                  </div>
+                  </mat-card>
                 </div>
-              </div>
+                </div>
             </div>
           </td>
         </ng-container>

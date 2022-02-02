@@ -76,10 +76,6 @@ export class GateTypesComponent implements AfterViewInit {
 
   getGateType() {
     this.message = 'Getting Gate Type...';
-    this.references.getAllPaymentMethodTypes()
-      .then(result => {
-        this.allPaymentMethodType = result;
-      });
     this.references.getGateType()
       .then(resolve => {
         this.references.GATE_TYPE_DATA = resolve;
@@ -102,13 +98,13 @@ export class GateTypesComponent implements AfterViewInit {
     this.expandedGate = gate;
     if (this.expandedGate) {
       this.references.getPaymentMethodBindingsByGate(gate.Name).then(result => {
-        result.forEach(Binding => {
-          this.allPaymentMethodType.forEach(PaymentMethod => {
-            if (Binding.PaymentMethodId === PaymentMethod.Id) {
-              Binding.PaymentMethodData = PaymentMethod;
-            }
-          });
-        });
+        // result.forEach(Binding => {
+        //   this.allPaymentMethodType.forEach(PaymentMethod => {
+        //     if (Binding.PaymentMethodId === PaymentMethod.Id) {
+        //       Binding.PaymentMethod = PaymentMethod;
+        //     }
+        //   });
+        // });
         this.bindings = result;
       });
     }
@@ -117,7 +113,6 @@ export class GateTypesComponent implements AfterViewInit {
   addPaymentMethodBinding() {
     this.references.getAllPaymentMethodTypes()
       .then(PaymentMethods => {
-        this.allPaymentMethodType = PaymentMethods;
         this.references.getOperationType().then(Operations => {
           const dialog = this.app.dialogue('Templates', 'add_circle',
             'Create new Payment Method Binding', null, null, {
@@ -163,12 +158,7 @@ export class GateTypesComponent implements AfterViewInit {
                 Gate: this.expandedGate.Name
               };
               this.references.addPaymentMethodBinding(newBinding).then(result => {
-                this.allPaymentMethodType.forEach(PaymentMethod => {
-                  if (result.PaymentMethodId === PaymentMethod.Id) {
-                    result.PaymentMethodData = PaymentMethod;
-                    this.bindings.push(result);
-                  }
-                });
+                this.bindings.push(result);
               });
             }
           });

@@ -18,7 +18,7 @@
   </div>
   <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.replaceAll(' ', ''))"
                  animationDuration="500ms" color="primary">
-    <mat-tab label="Summary Transaction">
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Summary Transaction">
       <ng-template mat-tab-label>
         <!--        <mat-icon style="margin-right: 5px">summarize</mat-icon>-->
         Summary Transaction
@@ -219,7 +219,7 @@
       </div>
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
-    <mat-tab label="Gate Protocol">
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Gate Protocol">
       <ng-template mat-tab-label>
         <!--        <mat-icon style="margin-right: 5px">inventory</mat-icon>-->
         Gate Protocol
@@ -433,7 +433,7 @@
       </div>
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
-    <mat-tab label="Gate Transaction">
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Gate Transaction">
       <ng-template mat-tab-label>
         <!--        <mat-icon style="margin-right: 5px">receipt_long</mat-icon>-->
         Gate Transaction
@@ -652,7 +652,7 @@
       </div>
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
-    <mat-tab label="Merchant Protocol">
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Merchant Protocol">
       <ng-template mat-tab-label>
         <!--        <mat-icon style="margin-right: 5px">inventory</mat-icon>-->
         Merchant Protocol
@@ -926,7 +926,7 @@
       </div>
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
-    <mat-tab label="Merchant Transaction">
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Merchant Transaction">
       <ng-template mat-tab-label>
         <!--        <mat-icon style="margin-right: 5px">receipt_long</mat-icon>-->
         Merchant Transaction
@@ -1145,7 +1145,7 @@
       </div>
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
-    <mat-tab label="Manual Matching">
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Manual Matching">
       <ng-template mat-tab-label>
         <!--        <mat-icon style="margin-right: 5px">front_hand</mat-icon>-->
         Manual Matching
@@ -1513,7 +1513,7 @@
       </div>
       <h1 *ngIf="message">{{message}}</h1>
     </mat-tab>
-    <mat-tab label="Templates">
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Templates">
       <ng-template mat-tab-label>
         Templates
       </ng-template>
@@ -1838,97 +1838,287 @@
                         Properties
                       </ng-template>
                       <div class="detail-container"
-                           style="flex-wrap: wrap; align-items: center; justify-content: flex-start">
-<!--                        <div class="form-box" *ngFor="let property of expandedTemplate.Properties">-->
-                          <mat-card *ngFor="let property of expandedTemplate.Properties"
-                                    class="form-box">
-<!--                            <mat-card-header style="justify-content: space-between">-->
-<!--                              <mat-card-title matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"-->
-<!--                                              matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                                              matTooltipPosition="after"-->
-<!--                                              style="margin-left: -16px;">-->
-<!--                                {{binding.Operation}}-->
-<!--                              </mat-card-title>-->
-<!--                              <img *ngIf="binding.PaymentMethodData?.Logo" [src]="binding.PaymentMethodData?.Logo" alt=" "-->
-<!--                                   style="height: 38px; width: 38px; margin: -10px;" width="38">-->
-<!--                            </mat-card-header>-->
-                            <form class="form" style="margin: 5px" [formGroup]="property.FormGroup">
-                              <div class="field-container">
-                                <mat-form-field *ngIf="!property.IsCalculate" class="field" color="accent">
-                                  <mat-label>Column</mat-label>
-                                  <input formControlName="Column" matInput>
-                                  <mat-error *ngIf="property.FormGroup.get('Column').hasError('required')">
-                                    Field is <strong>required</strong>
-                                  </mat-error>
-                                  <mat-error *ngIf="property.FormGroup.get('Column').hasError('invalid')">
-                                    {{property.FormGroup.get('Column').errors['invalid']}}
-                                  </mat-error>
-                                </mat-form-field>
-                                <mat-form-field class="field" color="accent">
-                                  <mat-label>Property Name</mat-label>
-                                  <input formControlName="PropName" matInput>
-                                  <mat-error *ngIf="property.FormGroup.get('PropName').hasError('required')">
-                                    Field is <strong>required</strong>
-                                  </mat-error>
-                                  <mat-error *ngIf="property.FormGroup.get('PropName').hasError('invalid')">
-                                    {{property.FormGroup.get('PropName').errors['invalid']}}
-                                  </mat-error>
-                                </mat-form-field>
-                                <mat-form-field *ngIf="!property.IsCalculate" class="field" color="accent">
-                                  <mat-label>Property Type</mat-label>
-                                  <mat-select formControlName="PropType">
-                                    <mat-option [value]="'string'">
-                                      string
-                                    </mat-option>
-                                    <mat-option [value]="'datetime'">
-                                      datetime
-                                    </mat-option>
-                                    <mat-option [value]="'long'">
-                                      long
-                                    </mat-option>
-                                    <mat-option [value]="'decimal'">
-                                      decimal
-                                    </mat-option>
-                                    <mat-option [value]="'bool'">
-                                      bool
-                                    </mat-option>
-                                  </mat-select>
-                                  <mat-error *ngIf="property.FormGroup.get('PropType').hasError('required')">
-                                    Field is <strong>required</strong>
-                                  </mat-error>
-                                  <mat-error *ngIf="property.FormGroup.get('PropType').hasError('invalid')">
-                                    {{property.FormGroup.get('PropType').errors['invalid']}}
-                                  </mat-error>
-                                </mat-form-field>
-                              </div>
-                              <div class="field-container">
-                                <mat-checkbox [(ngModel)]="property.IsCalculate"
-                                              [ngModelOptions]="{standalone: true}"
-                                              class="checkbox">
-                                  Is Calculate
-                                </mat-checkbox>
-                              </div>
-                              <div class="scripts" *ngIf="property.IsCalculate">
-                                <div class="code-mirror-container">
-                                  <span class="code-title">Script:</span>
-                                  <div class="code-mirror" style="height: 100px;">
-                                    <ngx-monaco-editor formControlName="Script"
-                                                       [options]="monacoOptions"
-                                                       style="height: 100%; width: 100%">
-                                    </ngx-monaco-editor>
-                                  </div>
+                           style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
+                        <mat-card *ngFor="let propertyForm of expandedTemplate.PropertiesFormGroups"
+                                  class="form-box">
+                          <form class="form" style="margin: 5px" [formGroup]="propertyForm">
+                            <div class="field-container">
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Property Name</mat-label>
+                                <input formControlName="PropName" matInput>
+                                <mat-error *ngIf="propertyForm.get('PropName').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="propertyForm.get('PropName').hasError('invalid')">
+                                  {{propertyForm.get('PropName').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field"
+                                              color="accent">
+                                <mat-label>Property Type</mat-label>
+                                <mat-select formControlName="PropType">
+                                  <mat-option [value]="'string'">
+                                    string
+                                  </mat-option>
+                                  <mat-option [value]="'datetime'">
+                                    datetime
+                                  </mat-option>
+                                  <mat-option [value]="'long'">
+                                    long
+                                  </mat-option>
+                                  <mat-option [value]="'decimal'">
+                                    decimal
+                                  </mat-option>
+                                  <mat-option [value]="'bool'">
+                                    bool
+                                  </mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="propertyForm.get('PropType').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="propertyForm.get('PropType').hasError('invalid')">
+                                  {{propertyForm.get('PropType').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field *ngIf="!propertyForm.get('IsCalculate').value" class="field"
+                                              color="accent">
+                                <mat-label>Column</mat-label>
+                                <input formControlName="Column" matInput>
+                                <mat-error *ngIf="propertyForm.get('Column').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="propertyForm.get('Column').hasError('invalid')">
+                                  {{propertyForm.get('Column').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                            </div>
+                            <div class="field-container">
+                              <mat-checkbox formControlName="IsCalculate"
+                                            class="checkbox">
+                                Is Calculate
+                              </mat-checkbox>
+                            </div>
+                            <div class="scripts" *ngIf="propertyForm.get('IsCalculate').value">
+                              <div class="code-mirror-container">
+                                <span class="code-title">Script:</span>
+                                <div class="code-mirror" style="height: 100px;">
+                                  <ngx-monaco-editor formControlName="Script"
+                                                     [options]="monacoOptions"
+                                                     style="height: 100%; width: 100%">
+                                  </ngx-monaco-editor>
                                 </div>
                               </div>
-                            </form>
-                          </mat-card>
-
-<!--                        </div>-->
+                            </div>
+                          </form>
+                          <button (click)="removeTemplateProperty(expandedTemplate, propertyForm)" color="warn"
+                                  mat-icon-button style="position: absolute; top: 0; right: 0;"
+                                  matTooltip="Delete"
+                                  matTooltipClass="full-content-tooltip warn-tooltip">
+                            <mat-icon>delete_forever</mat-icon>
+                          </button>
+                        </mat-card>
+                        <mat-card class="form-box" style="display: flex; justify-content: center; align-items: center;">
+                          <button (click)="addTemplateProperty(expandedTemplate)" mat-fab matTooltip="Add Property"
+                                  matTooltipClass="full-content-tooltip primary-tooltip"
+                                  style="margin: 10px;">
+                            <mat-icon style="padding-right: 5px">add_box</mat-icon>
+                          </button>
+                        </mat-card>
                       </div>
                     </mat-tab>
                     <mat-tab label="OperationTypes">
                       <ng-template mat-tab-label>
                         Operation Types
                       </ng-template>
+                      <div class="detail-container"
+                           style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
+                        <mat-card *ngFor="let operationForm of expandedTemplate.OperationsFormGroups"
+                                  class="form-box" style="width: calc(32% - 10px)">
+                          <form class="form" style="margin: 5px" [formGroup]="operationForm">
+                            <div class="field-container">
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Operation Type</mat-label>
+                                <mat-select formControlName="OperType">
+                                  <mat-option *ngFor="let operation of Operations"
+                                              [value]="operation.Name">{{operation.Name}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('OperType').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('OperType').hasError('invalid')">
+                                  {{operationForm.get('OperType').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Order Id</mat-label>
+                                <input formControlName="OrderId" type="number" matInput>
+                                <mat-error *ngIf="operationForm.get('OrderId').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('OrderId').hasError('invalid')">
+                                  {{operationForm.get('OrderId').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                            </div>
+                            <div class="field-container" [formGroup]="operationForm.get('Mapping')">
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Gate Order Id</mat-label>
+                                <mat-select formControlName="GateOrderId">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('GateOrderId').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('GateOrderId').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('GateOrderId').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Order Date</mat-label>
+                                <mat-select formControlName="OrderDate">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('OrderDate').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('OrderDate').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('OrderDate').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Exec Date</mat-label>
+                                <mat-select formControlName="ExecDate">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('ExecDate').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('ExecDate').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('ExecDate').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>External Id</mat-label>
+                                <mat-select formControlName="ExternalId">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('ExternalId').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('ExternalId').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('ExternalId').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Card Number</mat-label>
+                                <mat-select formControlName="CardNumber">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('CardNumber').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('CardNumber').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('CardNumber').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Mps</mat-label>
+                                <mat-select formControlName="Mps">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Mps').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Mps').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('Mps').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Amount</mat-label>
+                                <mat-select formControlName="Amount">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Amount').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Amount').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('Amount').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Currency</mat-label>
+                                <mat-select formControlName="Currency">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Currency').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Currency').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('Currency').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Fee Amount</mat-label>
+                                <mat-select formControlName="FeeAmount">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('FeeAmount').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('FeeAmount').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('FeeAmount').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Terminal Id</mat-label>
+                                <mat-select formControlName="TerminalId">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('TerminalId').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('TerminalId').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('TerminalId').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                            </div>
+                            <div class="scripts">
+                              <div class="code-mirror-container">
+                                <span class="code-title">Script:</span>
+                                <div class="code-mirror" style="height: 100px;">
+                                  <ngx-monaco-editor formControlName="Script"
+                                                     [options]="monacoOptions"
+                                                     style="height: 100%; width: 100%">
+                                  </ngx-monaco-editor>
+                                </div>
+                              </div>
+                            </div>
+                          </form>
+                          <button (click)="removeTemplateOperation(expandedTemplate, operationForm)" color="warn"
+                                  mat-icon-button style="position: absolute; top: 0; right: 0;"
+                                  matTooltip="Delete"
+                                  matTooltipClass="full-content-tooltip warn-tooltip">
+                            <mat-icon>delete_forever</mat-icon>
+                          </button>
+                        </mat-card>
+                        <mat-card class="form-box" style="width: calc(32% - 10px); display: flex; justify-content: center; align-items: center;">
+                          <button (click)="addTemplateOperation(expandedTemplate)" mat-fab matTooltip="Add Operation Type"
+                                  matTooltipClass="full-content-tooltip primary-tooltip"
+                                  style="margin: 10px;">
+                            <mat-icon style="padding-right: 5px">add_box</mat-icon>
+                          </button>
+                        </mat-card>
+                      </div>
                     </mat-tab>
                     <mat-tab label="Summary">
                       <ng-template mat-tab-label>

@@ -279,7 +279,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   deletePaymentMethodType(PaymentMethod: PaymentMethod) {
     const dialog = this.app.dialogue('Templates', 'delete_forever',
       `Do you want to remove Payment Method "${PaymentMethod.Id} - ${PaymentMethod.Name}" ?`,
-      '* after that, all Gate Bindings for the selected Payment Method will become incorrect!',
+      '* after that, all Gate Bindings for the selected Payment Method will become deleted!',
       null, {
         width: '40%',
         Theme: 'warn',
