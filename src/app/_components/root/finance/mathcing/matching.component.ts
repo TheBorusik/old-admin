@@ -1162,7 +1162,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
               newTemplate.FileConfigure = {
                 RegExpr: '^.*$',
                 Path: '\\provider\\',
-                Encoding: 'UTF_8',
+                Encoding: 'UTF-8',
                 Separators: [';'],
                 DateFormats: ['dd.MM.yyyy HH:mm:ss'],
               };

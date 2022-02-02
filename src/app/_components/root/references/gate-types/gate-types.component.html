@@ -74,9 +74,9 @@
                    style="width: 100%;">
                 <h3 style="margin: 15px 15px 0;">Payment Method Bindings:</h3>
                 <div class="detail-container"
-                     style="flex-wrap: wrap; align-items: center; justify-content: flex-start">
+                     style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
                   <mat-card *ngFor="let binding of bindings"
-                            class="detail-content form-box" style="width: calc(20% - 10px);">
+                            class="detail-content form-box" style="margin: 5px; width: calc(20% - 10px);">
                     <mat-card-header style="justify-content: space-between">
                       <mat-card-title matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"
                                       matTooltipClass="full-content-tooltip primary-tooltip"
@@ -110,7 +110,7 @@
                       </button>
                     </div>
                   </mat-card>
-                  <mat-card class="detail-content form-box" style="width: calc(20% - 10px); display: flex; justify-content: center; align-items: center;">
+                  <mat-card class="detail-content form-box" style="margin: 5px; width: calc(20% - 10px); display: flex; justify-content: center; align-items: center;">
                     <button (click)="addPaymentMethodBinding()" mat-fab matTooltip="Add Binding"
                             matTooltipClass="full-content-tooltip primary-tooltip"
                             style="margin: 10px;">
