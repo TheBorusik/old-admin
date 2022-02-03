@@ -19,7 +19,7 @@ export interface GateType {
 export interface ProviderType {
   Id: number;
   Name: string;
-  FullName: string;
+  Gate: string;
   Description: string;
 
   AcquiringSystems?: string;
@@ -251,8 +251,8 @@ export class ReferencesService {
   // Изменить параметры провайдера
   updateProvider(Provider: ProviderType): Promise<ProviderType> {
     return new Promise<ProviderType>((resolve, reject) => {
-      this.ws.Command(Command.ReferencesProviderUpdate, Provider).then(result => {
-        resolve(result.View);
+      this.ws.Command(Command.ReferencesProviderUpdate, {Model: Provider}).then(result => {
+        resolve(result.Provider);
       }).catch(error => {
         reject(error);
       });

@@ -77,232 +77,90 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
       });
   }
 
-  updateProvider(gate: ProviderType) {
-    const dialog = this.app.dialogue('Gate', 'edit_note',
-      'Edit ' + gate.Name, null, null, {
-        width: '60%',
-        edit: true,
-        Submit: 'Save'
+  updateProvider(Provider: ProviderType) {
+    this.references.getProviderRelatedData().then(RelatedData => {
+      const dialog = this.app.dialogue('Gate', 'edit_note',
+        'Edit Provider ' + Provider.Name, null, null, {
+          width: '60%',
+          edit: true,
+          Submit: 'Save'
+        });
+      dialog.afterOpened().subscribe(() => {
+        dialog.componentInstance.GateTypes = RelatedData.GateTypes;
+        dialog.componentInstance.ProviderForm.get('Name').setValue(Provider.Name);
+        dialog.componentInstance.ProviderForm.get('Gate').setValue(Provider.Gate);
+        dialog.componentInstance.ProviderForm.get('Description').setValue(Provider.Description);
+        dialog.componentInstance.ProviderForm.get('Documentation').setValue(Provider.AdditionalData ? Provider.AdditionalData.Documentation : '');
+        dialog.componentInstance.ProviderForm.get('AcquiringSystems').setValue(Provider.AcquiringSystems);
+        dialog.componentInstance.ProviderForm.get('PayoutSystems').setValue(Provider.PayoutSystems);
+        dialog.componentInstance.ProviderForm.get('TargetJurisdictions').setValue(Provider.TargetJurisdictions);
+        dialog.componentInstance.ProviderForm.get('TargetIndustries').setValue(Provider.TargetIndustries);
+        dialog.componentInstance.ProviderForm.get('ProhibitedJurisdictions').setValue(Provider.ProhibitedJurisdictions);
+        dialog.componentInstance.ProviderForm.get('ProhibitedIndustries').setValue(Provider.ProhibitedIndustries);
+        dialog.componentInstance.ProviderForm.get('AcquiringRatio').setValue(Provider.AcquiringRatio);
+        dialog.componentInstance.ProviderForm.get('PayoutRatio').setValue(Provider.PayoutRatio);
+        dialog.componentInstance.ProviderPayouts = Provider.AdditionalData.Available.Payouts;
+        dialog.componentInstance.ProviderAcquiring = Provider.AdditionalData.Available.Acquiring;
+        dialog.componentInstance.file = Provider.Logo;
       });
-    dialog.afterOpened().subscribe(() => {
-      dialog.componentInstance.GateType.get('FullName').setValue(gate.FullName);
-      dialog.componentInstance.GateType.get('Description').setValue(gate.Description);
-      dialog.componentInstance.GateType.get('Documentation').setValue(gate.AdditionalData ? gate.AdditionalData.Documentation : '');
-      dialog.componentInstance.GateType.get('AcquiringSystems').setValue(gate.AcquiringSystems);
-      dialog.componentInstance.GateType.get('PayoutSystems').setValue(gate.PayoutSystems);
-      dialog.componentInstance.GateType.get('TargetJurisdictions').setValue(gate.TargetJurisdictions);
-      dialog.componentInstance.GateType.get('TargetIndustries').setValue(gate.TargetIndustries);
-      dialog.componentInstance.GateType.get('ProhibitedJurisdictions').setValue(gate.ProhibitedJurisdictions);
-      dialog.componentInstance.GateType.get('ProhibitedIndustries').setValue(gate.ProhibitedIndustries);
-      dialog.componentInstance.GateType.get('AcquiringRatio').setValue(gate.AcquiringRatio);
-      dialog.componentInstance.GateType.get('PayoutRatio').setValue(gate.PayoutRatio);
-      dialog.componentInstance.ProviderPayouts = gate.AdditionalData.Available.Payouts;
-      dialog.componentInstance.ProviderAcquiring = gate.AdditionalData.Available.Acquiring;
-      dialog.componentInstance.file = gate.Logo;
-    });
-    dialog.afterClosed().subscribe(() => {
-      const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
-      if (dialog.componentInstance.Submit) {
-        const GateType = dialog.componentInstance.GateType;
-        const ProviderPayouts = dialog.componentInstance.ProviderPayouts;
-        const ProviderAcquiring = dialog.componentInstance.ProviderAcquiring;
-        const File = dialog.componentInstance.file;
-        if (files.length > 0) {
-          this.admin.registerUploadFile(files[0].name).then(fileId => {
-            this.admin.sendFile(fileId, files).then(() => {
-              const updateGate = {
-                Id: gate.Id,
-                Name: GateType.get('FullName').value,
-                FullName: GateType.get('FullName').value,
-                Description: GateType.get('Description').value,
-                AcquiringSystems: GateType.get('AcquiringSystems').value,
-                PayoutSystems: GateType.get('PayoutSystems').value,
-
-                TargetJurisdictions: GateType.get('TargetJurisdictions').value,
-                TargetIndustries: GateType.get('TargetIndustries').value,
-                ProhibitedJurisdictions: GateType.get('ProhibitedJurisdictions').value,
-                ProhibitedIndustries: GateType.get('ProhibitedIndustries').value,
-
-                AcquiringRatio: Number(GateType.get('AcquiringRatio').value),
-                PayoutRatio: Number(GateType.get('PayoutRatio').value),
-                Logo: '/files/' + fileId,
-
-                AdditionalData: {
-                  Available: {
-                    Payouts: [],
-                    Acquiring: []
-                  },
-                  Documentation: ''
-                }
-              } as ProviderType;
-              updateGate.AdditionalData.Documentation = GateType.get('Documentation').value;
-              updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
-              updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
-              this.updateReference(updateGate);
-            }).catch(error => {
-              this.app.say('warn', 'Error: ' + error.message,
-                100, null, null, 'OK');
+      dialog.afterClosed().subscribe(() => {
+        const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
+        if (dialog.componentInstance.Submit) {
+          const ProviderForm = dialog.componentInstance.ProviderForm;
+          const ProviderPayouts = dialog.componentInstance.ProviderPayouts;
+          const ProviderAcquiring = dialog.componentInstance.ProviderAcquiring;
+          const File = dialog.componentInstance.file;
+          if (files.length > 0) {
+            this.admin.registerUploadFile(files[0].name).then(fileId => {
+              this.admin.sendFile(fileId, files).then(() => {
+                const updateGate = {
+                  Id: Provider.Id,
+                  ...ProviderForm.value,
+                  Logo: '/files/' + fileId,
+                  AdditionalData: {
+                    Available: {
+                      Payouts: [],
+                      Acquiring: []
+                    },
+                    Documentation: null
+                  }
+                } as ProviderType;
+                updateGate.AdditionalData.Documentation = ProviderForm.get('Documentation').value;
+                updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
+                updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
+                this.updateReference(updateGate);
+              }).catch(error => {
+                this.app.say('warn', 'Error: ' + error.message,
+                  100, null, null, 'OK');
+              });
             });
-          });
-        } else {
-          const updateGate = {
-            Id: gate.Id,
-            Name: GateType.get('FullName').value,
-            FullName: GateType.get('FullName').value,
-            Description: GateType.get('Description').value,
-            AcquiringSystems: GateType.get('AcquiringSystems').value,
-            PayoutSystems: GateType.get('PayoutSystems').value,
-
-            TargetJurisdictions: GateType.get('TargetJurisdictions').value,
-            TargetIndustries: GateType.get('TargetIndustries').value,
-            ProhibitedJurisdictions: GateType.get('ProhibitedJurisdictions').value,
-            ProhibitedIndustries: GateType.get('ProhibitedIndustries').value,
-
-            AcquiringRatio: Number(GateType.get('AcquiringRatio').value),
-            PayoutRatio: Number(GateType.get('PayoutRatio').value),
-
-            AdditionalData: {
-              Available: {
-                Payouts: [],
-                Acquiring: []
-              },
-              Documentation: ''
+          } else {
+            const updateGate = {
+              Id: Provider.Id,
+              ...ProviderForm.value,
+              AdditionalData: {
+                Available: {
+                  Payouts: [],
+                  Acquiring: []
+                },
+                Documentation: null
+              }
+            } as ProviderType;
+            updateGate.AdditionalData.Documentation = ProviderForm.get('Documentation').value;
+            updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
+            updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
+            if (!File) {
+              updateGate.Logo = null;
             }
-          } as ProviderType;
-          updateGate.AdditionalData.Documentation = GateType.get('Documentation').value;
-          updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
-          updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
-          if (!File) {
-            updateGate.Logo = null;
+            this.updateReference(updateGate);
           }
-          this.updateReference(updateGate);
         }
-      }
+      });
     });
   }
 
   createProvider() {
     this.references.getProviderRelatedData().then(RelatedData => {
-      // const dialog = this.app.dialogue('Templates', 'add_circle',
-      //   'Create new Provider', null, null, {
-      //     width: '40%',
-      //     Theme: 'accent',
-      //     Submit: 'Create'
-      //   });
-      // dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      //   Name: ['', Validators.required],
-      //   Gate: ['', Validators.required],
-      //   Description: ['', Validators.required],
-      //   Documentation: [''],
-      //   AcquiringSystems: [''],
-      //   PayoutSystems: [''],
-      //   TargetJurisdictions: [''],
-      //   TargetIndustries: [''],
-      //   ProhibitedJurisdictions: [''],
-      //   ProhibitedIndustries: [''],
-      //   AcquiringRatio: [''],
-      //   PayoutRatio: [''],
-      //   Logo: [''],
-      // });
-      // // ProviderPayouts: [{
-      // //   Id: number;
-      // //   PaymentSystem: string;
-      // //   Currencies: string;
-      // //   SuccessRatio: number;
-      // //   Fee: string;
-      // // }?] = [];
-      // // ProviderAcquiring: [{
-      // //   Id: number;
-      // //   PaymentSystem: string;
-      // //   Currencies: string;
-      // //   SuccessRatio: number;
-      // //   Fee: string;
-      // // }?] = [];
-      // // dialog.componentInstance.FormFields = [
-      // //   [
-      // //     {
-      // //       type: 'input',
-      // //       label: 'Name',
-      // //       control: 'Name'
-      // //     },
-      // //     {
-      // //       type: 'input',
-      // //       label: 'Description',
-      // //       control: 'Description'
-      // //     }
-      // //   ],
-      // //   [
-      // //     {
-      // //       type: 'file',
-      // //       label: 'Logo',
-      // //       control: 'Logo',
-      // //       accept: 'image/*'
-      // //     }
-      // //   ],
-      // //   [
-      // //     {
-      // //       type: 'monaco',
-      // //       label: 'Attributes:',
-      // //       control: 'Attributes'
-      // //     }
-      // //   ]
-      // // ];
-      // // if (files) {
-      // //   dialog.componentInstance.files = files;
-      // //   const file = files[0];
-      // //   const reader = new FileReader();
-      // //   reader.readAsDataURL(file);
-      // //   reader.onload = () => {
-      // //     dialog.componentInstance.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
-      // //   };
-      // // }
-      // // dialog.afterClosed()
-      // //   .subscribe(() => {
-      // //     const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
-      // //     if (dialog.componentInstance.Submit) {
-      // //       const newPaymentMethod = {
-      // //         ...dialog.componentInstance.FormGroup.value
-      // //       };
-      // //       newPaymentMethod.Attributes = JSON.parse(newPaymentMethod.Attributes);
-      // //       if (files.length > 0) {
-      // //         this.admin.registerUploadFile(files[0].name)
-      // //           .then(fileId => {
-      // //             this.admin.sendFile(fileId, files)
-      // //               .then(() => {
-      // //                 newPaymentMethod.Logo = '/files/' + fileId;
-      // //                 this.references.addPaymentMethodTypes(newPaymentMethod)
-      // //                   .then(() => {
-      // //                     this.getPaymentMethodType();
-      // //                   })
-      // //                   .catch(() => {
-      // //                     this.addPaymentMethodType(newPaymentMethod, files);
-      // //                   });
-      // //               })
-      // //               .catch(() => {
-      // //                 this.app.say('warn', 'Error: Logo not attached',
-      // //                   100, null, null, 'OK');
-      // //                 newPaymentMethod.Logo = '/files/null';
-      // //                 this.references.addPaymentMethodTypes(newPaymentMethod)
-      // //                   .then(() => {
-      // //                     this.getPaymentMethodType();
-      // //                   })
-      // //                   .catch(() => {
-      // //                     this.addPaymentMethodType(newPaymentMethod, files);
-      // //                   });
-      // //               });
-      // //           });
-      // //       } else {
-      // //         newPaymentMethod.Logo = '/files/null';
-      // //         this.references.addPaymentMethodTypes(newPaymentMethod)
-      // //           .then(() => {
-      // //             this.getPaymentMethodType();
-      // //           })
-      // //           .catch(() => {
-      // //             this.addPaymentMethodType(newPaymentMethod, files);
-      // //           });
-      // //       }
-      // //     }
-      // //   });
       const dialog = this.app.dialogue('Gate', 'add_circle',
         'Create Provider', null, null, {
           width: '60%',
