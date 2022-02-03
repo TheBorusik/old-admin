@@ -419,7 +419,6 @@ export class WebSocketService {
             resolve(result.Payload);
           } else {
             const {Payload: {Code, Message}} = result;
-            this.app.say('warn', 'Error: ' + Code + (Message ? ' ' + Message : ''));
             reject(Code + (Message ? ' ' + Message : ''));
           }
           sub.unsubscribe();

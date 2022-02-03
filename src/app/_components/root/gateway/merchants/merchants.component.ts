@@ -472,9 +472,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   getTerminalAccess(merchant: Merchant) {
-    this.references.getCurrencies().then(Currencies => {
       this.references.getGateType().then(allGate => {
-        this.admin.getMerchantProviders(merchant.Id).then(providers => {
           this.admin.getTerminals().then(allTerminals => {
             allTerminals.sort((a, b) => {
               if (a.Gate > b.Gate) {
@@ -535,16 +533,14 @@ export class MerchantsComponent implements OnInit, OnDestroy {
                     dialog.componentInstance.AccountsAccess = accountAccess;
                     dialog.componentInstance.Frauds = frauds;
                     dialog.componentInstance.GateTypes = allGate;
-                    dialog.componentInstance.Providers = providers;
-                    dialog.componentInstance.Currencies = Currencies;
+                    // dialog.componentInstance.Providers = providers;
+                    // dialog.componentInstance.Currencies = Currencies;
                   });
                 });
               });
             });
           });
         });
-      });
-    });
   }
 
   getRoles(auth: Auth | AuthSetting) {

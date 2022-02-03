@@ -92,7 +92,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Settings: FormGroup;
   Rate: FormGroup;
   FeeRate: FormGroup;
-  GateType: FormGroup;
+  ProviderForm: FormGroup;
   User: FormGroup;
   Operator: FormGroup;
   SystemOperator: FormGroup;
@@ -383,19 +383,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Gate': {
-        this.GateType = this.formBuilder.group({
-          FullName: ['', Validators.required],
-          Description: ['', Validators.required],
-          Documentation: [''],
-          AcquiringSystems: [''],
-          PayoutSystems: [''],
-          TargetJurisdictions: [''],
-          TargetIndustries: [''],
-          ProhibitedJurisdictions: [''],
-          ProhibitedIndustries: [''],
-          AcquiringRatio: [''],
-          PayoutRatio: [''],
-          Logo: ['']
+        this.ProviderForm = this.formBuilder.group({
+          Name: [null, Validators.required],
+          Gate: [null, Validators.required],
+          Description: [null, Validators.required],
+          Documentation: [null],
+          AcquiringSystems: [null],
+          PayoutSystems: [null],
+          TargetJurisdictions: [null],
+          TargetIndustries: [null],
+          ProhibitedJurisdictions: [null],
+          ProhibitedIndustries: [null],
+          AcquiringRatio: [null],
+          PayoutRatio: [null],
+          Logo: [null]
         });
         break;
       }
@@ -688,7 +689,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         break;
       }
       case 'Gate': {
-        if (!this.GateType.invalid) {
+        if (!this.ProviderForm.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

@@ -1629,7 +1629,7 @@
                 class="element-detail">
                 <div *ngIf="expandedTemplate === element"
                      style="width: 100%;">
-                  <mat-tab-group #TemplateTabGroup animationDuration="500ms" color="primary">
+                  <mat-tab-group animationDuration="500ms" color="primary">
                     <mat-tab label="FileConfigure">
                       <ng-template mat-tab-label>
                         File Configure
@@ -1840,7 +1840,7 @@
                       <div class="detail-container"
                            style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
                         <mat-card *ngFor="let propertyForm of expandedTemplate.PropertiesFormGroups"
-                                  class="form-box">
+                                  class="form-box" >
                           <form class="form" style="margin: 5px" [formGroup]="propertyForm">
                             <div class="field-container">
                               <mat-form-field class="field" color="accent">
@@ -1933,7 +1933,7 @@
                       <div class="detail-container"
                            style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
                         <mat-card *ngFor="let operationForm of expandedTemplate.OperationsFormGroups"
-                                  class="form-box" style="width: calc(32% - 10px)">
+                                  class="form-box" style="flex: 1; min-width: 550px; height: 560px;">
                           <form class="form" style="margin: 5px" [formGroup]="operationForm">
                             <div class="field-container">
                               <mat-form-field class="field" color="accent">
@@ -2111,7 +2111,7 @@
                             <mat-icon>delete_forever</mat-icon>
                           </button>
                         </mat-card>
-                        <mat-card class="form-box" style="width: calc(32% - 10px); display: flex; justify-content: center; align-items: center;">
+                        <mat-card class="form-box" style="flex: 1; min-width: 550px; height: 560px; display: flex; justify-content: center; align-items: center;">
                           <button (click)="addTemplateOperation(expandedTemplate)" mat-fab matTooltip="Add Operation Type"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
                                   style="margin: 10px;">

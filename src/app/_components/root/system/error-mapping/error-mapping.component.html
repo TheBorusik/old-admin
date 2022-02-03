@@ -1,5 +1,5 @@
 <div class="route-component">
-  <h1 class="component-title">References - Error Mapping</h1>
+  <h1 class="component-title">System - Error Mapping</h1>
   <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.replaceAll(' ', ''))"
                  animationDuration="500ms" color="primary">
     <mat-tab label="Auth Errors">
@@ -16,7 +16,7 @@
                 [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Auth Error Mapping...'"
                 class="export-button"
                 mat-button>
-          <img alt="" src="assets/icons/export.svg">
+          <img alt="" src="../../../../../assets/icons/export.svg">
           Export data
         </button>
       </div>
@@ -135,7 +135,7 @@
                 [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Gate Error Mapping...'"
                 class="export-button"
                 mat-button>
-          <img alt="" src="assets/icons/export.svg">
+          <img alt="" src="../../../../../assets/icons/export.svg">
           Export data
         </button>
       </div>

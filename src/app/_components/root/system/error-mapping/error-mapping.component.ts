@@ -25,7 +25,7 @@ export class ErrorMappingComponent implements OnInit {
   Gates: GateType[];
 
   constructor(public app: AppService, public references: ReferencesService, private formBuilder: FormBuilder) {
-    this.app.MenuActive = 'references';
+    this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'error-mapping';
   }
 
@@ -33,7 +33,7 @@ export class ErrorMappingComponent implements OnInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/references/error-mapping');
+    this.app.navigate('home/system/error-mapping');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getAuthErrorMapping();

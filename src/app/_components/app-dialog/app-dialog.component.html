@@ -748,7 +748,7 @@
           Clear
         </mat-option>
         <mat-option *ngFor="let gate of filterGate(GateTypes)" [value]="gate.Name"
-                    matTooltip="{{gate.FullName}}"
+                    matTooltip="{{gate.Name}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="right">
           {{gate.Name}}
@@ -941,7 +941,7 @@
         (selectionChange)="Account.get('Name').setValue(Account.get('MercId').value + '_' + Account.get('Gate').value)"
         formControlName="Gate">
         <mat-option *ngFor="let gate of GateTypes" [value]="gate.Name"
-                    matTooltip="{{gate.FullName}}"
+                    matTooltip="{{gate.Name}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="right">{{gate.Name}}</mat-option>
       </mat-select>
@@ -1988,7 +1988,7 @@
   </div>
 </form>
 
-<form *ngIf="type === 'Gate'" [formGroup]="GateType" class="form" style="height: calc(100% - 20px);">
+<form *ngIf="type === 'Gate'" [formGroup]="ProviderForm" class="form" style="height: calc(100% - 20px);">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">{{icon}}</mat-icon>
     {{title}}
@@ -2000,17 +2000,33 @@
       <div class="field-container">
         <mat-form-field (click)="validation()" appearance="standard" class="field"
                         color="accent">
-          <mat-label>Full Name</mat-label>
+          <mat-label>Name</mat-label>
           <input (keyup)="validation()"
                  (paste)="validation()"
                  autocapitalize="off"
-                 formControlName="FullName"
+                 formControlName="Name"
                  matInput>
-          <mat-error *ngIf="GateType.get('FullName').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('Name').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('FullName').hasError('invalid')">
-            {{GateType.get('FullName').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('Name').hasError('invalid')">
+            {{ProviderForm.get('Name').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field (click)="validation()" appearance="standard" class="field"
+                        color="accent">
+          <mat-label>Gate</mat-label>
+          <mat-select formControlName="Gate">
+            <mat-option *ngFor="let gate of GateTypes" [value]="gate.Name"
+                        matTooltip="{{gate.Name}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        matTooltipPosition="right">{{gate.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="ProviderForm.get('Gate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="ProviderForm.get('Gate').hasError('invalid')">
+            {{ProviderForm.get('Gate').errors['invalid']}}
           </mat-error>
         </mat-form-field>
         <mat-form-field (click)="validation()" appearance="standard" class="field"
@@ -2021,11 +2037,11 @@
                  autocapitalize="off"
                  formControlName="Documentation"
                  matInput>
-          <mat-error *ngIf="GateType.get('Documentation').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('Documentation').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('Documentation').hasError('invalid')">
-            {{GateType.get('Documentation').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('Documentation').hasError('invalid')">
+            {{ProviderForm.get('Documentation').errors['invalid']}}
           </mat-error>
         </mat-form-field>
       </div>
@@ -2038,11 +2054,11 @@
                     autocapitalize="off"
                     formControlName="Description"
                     matInput></textarea>
-          <mat-error *ngIf="GateType.get('Description').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('Description').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('Description').hasError('invalid')">
-            {{GateType.get('Description').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('Description').hasError('invalid')">
+            {{ProviderForm.get('Description').errors['invalid']}}
           </mat-error>
         </mat-form-field>
       </div>
@@ -2055,11 +2071,11 @@
                  autocapitalize="off"
                  formControlName="AcquiringSystems"
                  matInput>
-          <mat-error *ngIf="GateType.get('AcquiringSystems').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('AcquiringSystems').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('AcquiringSystems').hasError('invalid')">
-            {{GateType.get('AcquiringSystems').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('AcquiringSystems').hasError('invalid')">
+            {{ProviderForm.get('AcquiringSystems').errors['invalid']}}
           </mat-error>
         </mat-form-field>
         <mat-form-field (click)="validation()" appearance="standard" class="field"
@@ -2070,11 +2086,11 @@
                  autocapitalize="off"
                  formControlName="PayoutSystems"
                  matInput>
-          <mat-error *ngIf="GateType.get('PayoutSystems').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('PayoutSystems').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('PayoutSystems').hasError('invalid')">
-            {{GateType.get('PayoutSystems').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('PayoutSystems').hasError('invalid')">
+            {{ProviderForm.get('PayoutSystems').errors['invalid']}}
           </mat-error>
         </mat-form-field>
       </div>
@@ -2087,11 +2103,11 @@
                  autocapitalize="off"
                  formControlName="TargetJurisdictions"
                  matInput>
-          <mat-error *ngIf="GateType.get('TargetJurisdictions').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('TargetJurisdictions').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('TargetJurisdictions').hasError('invalid')">
-            {{GateType.get('TargetJurisdictions').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('TargetJurisdictions').hasError('invalid')">
+            {{ProviderForm.get('TargetJurisdictions').errors['invalid']}}
           </mat-error>
         </mat-form-field>
         <mat-form-field (click)="validation()" appearance="standard" class="field"
@@ -2102,11 +2118,11 @@
                  autocapitalize="off"
                  formControlName="TargetIndustries"
                  matInput>
-          <mat-error *ngIf="GateType.get('TargetIndustries').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('TargetIndustries').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('TargetIndustries').hasError('invalid')">
-            {{GateType.get('TargetIndustries').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('TargetIndustries').hasError('invalid')">
+            {{ProviderForm.get('TargetIndustries').errors['invalid']}}
           </mat-error>
         </mat-form-field>
       </div>
@@ -2119,11 +2135,11 @@
                  autocapitalize="off"
                  formControlName="ProhibitedJurisdictions"
                  matInput>
-          <mat-error *ngIf="GateType.get('ProhibitedJurisdictions').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('ProhibitedJurisdictions').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('ProhibitedJurisdictions').hasError('invalid')">
-            {{GateType.get('ProhibitedJurisdictions').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('ProhibitedJurisdictions').hasError('invalid')">
+            {{ProviderForm.get('ProhibitedJurisdictions').errors['invalid']}}
           </mat-error>
         </mat-form-field>
         <mat-form-field (click)="validation()" appearance="standard" class="field"
@@ -2134,11 +2150,11 @@
                  autocapitalize="off"
                  formControlName="ProhibitedIndustries"
                  matInput>
-          <mat-error *ngIf="GateType.get('ProhibitedIndustries').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('ProhibitedIndustries').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('ProhibitedIndustries').hasError('invalid')">
-            {{GateType.get('ProhibitedIndustries').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('ProhibitedIndustries').hasError('invalid')">
+            {{ProviderForm.get('ProhibitedIndustries').errors['invalid']}}
           </mat-error>
         </mat-form-field>
       </div>
@@ -2150,12 +2166,13 @@
                  (paste)="validation()"
                  autocapitalize="off"
                  formControlName="AcquiringRatio"
+                 type="number"
                  matInput>
-          <mat-error *ngIf="GateType.get('AcquiringRatio').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('AcquiringRatio').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('AcquiringRatio').hasError('invalid')">
-            {{GateType.get('AcquiringRatio').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('AcquiringRatio').hasError('invalid')">
+            {{ProviderForm.get('AcquiringRatio').errors['invalid']}}
           </mat-error>
         </mat-form-field>
         <mat-form-field (click)="validation()" appearance="standard" class="field"
@@ -2165,12 +2182,13 @@
                  (paste)="validation()"
                  autocapitalize="off"
                  formControlName="PayoutRatio"
+                 type="number"
                  matInput>
-          <mat-error *ngIf="GateType.get('PayoutRatio').hasError('required')">
+          <mat-error *ngIf="ProviderForm.get('PayoutRatio').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="GateType.get('PayoutRatio').hasError('invalid')">
-            {{GateType.get('PayoutRatio').errors['invalid']}}
+          <mat-error *ngIf="ProviderForm.get('PayoutRatio').hasError('invalid')">
+            {{ProviderForm.get('PayoutRatio').errors['invalid']}}
           </mat-error>
         </mat-form-field>
       </div>
@@ -2721,9 +2739,9 @@
           <mat-option [value]="null">All</mat-option>
           <mat-option *ngFor="let gate of GateTypes"
                       [value]="gate.Name"
-                      matTooltip="{{gate.FullName}}"
+                      matTooltip="{{gate.Name}}"
                       matTooltipClass="full-content-tooltip primary-tooltip">
-            {{gate.Id}}: {{gate.FullName ? gate.FullName : gate.Name}}
+            {{gate.Id}}: {{gate.Name}}
           </mat-option>
         </mat-select>
       </mat-form-field>
@@ -2752,9 +2770,9 @@
           <mat-option [value]="null">All</mat-option>
           <mat-option *ngFor="let gate of GateTypes"
                       [value]="gate.Name"
-                      matTooltip="{{gate.FullName}}"
+                      matTooltip="{{gate.Name}}"
                       matTooltipClass="full-content-tooltip primary-tooltip">
-            {{gate.Id}}: {{gate.FullName ? gate.FullName : gate.Name}}
+            {{gate.Id}}: {{gate.Name}}
           </mat-option>
         </mat-select>
       </mat-form-field>
@@ -2887,20 +2905,20 @@
               </mat-select>
             </mat-form-field>
           </form>
-          <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">
-            <mat-form-field appearance="outline" class="field"
-                            color="accent">
-              <mat-label>Provider</mat-label>
-              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['ProviderId']"
-                          [ngModelOptions]="{standalone: true}">
-                <mat-option *ngFor="let provider of Providers" [value]="provider.ProviderId"
-                            matTooltip="{{provider.Description}}"
-                            matTooltipClass="full-content-tooltip primary-tooltip">
-                  {{provider.ProviderId}}: {{provider.Name}}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-          </form>
+<!--          <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">-->
+<!--            <mat-form-field appearance="outline" class="field"-->
+<!--                            color="accent">-->
+<!--              <mat-label>Provider</mat-label>-->
+<!--              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['ProviderId']"-->
+<!--                          [ngModelOptions]="{standalone: true}">-->
+<!--                <mat-option *ngFor="let provider of Providers" [value]="provider.ProviderId"-->
+<!--                            matTooltip="{{provider.Description}}"-->
+<!--                            matTooltipClass="full-content-tooltip primary-tooltip">-->
+<!--                  {{provider.ProviderId}}: {{provider.Name}}-->
+<!--                </mat-option>-->
+<!--              </mat-select>-->
+<!--            </mat-form-field>-->
+<!--          </form>-->
         </div>
       </div>
     </div>

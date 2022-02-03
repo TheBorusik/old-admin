@@ -10,6 +10,7 @@
     app.Permissions.includes(489) ||
     app.Permissions.includes(490) ||
     app.Permissions.includes(491)||
+    app.Permissions.includes(604)||
     app.Permissions.includes(704)" [class.active]="app.MenuActive === 'system'"
             color="accent"
             mat-flat-button>
@@ -58,6 +59,15 @@
         <mat-icon>history_toggle_off</mat-icon>
         <span *ngIf="!app.collapsedMenu">History</span>
       </button>
+      <button (click)="navigation('/home/system/error-mapping', 'system', 'error-mapping')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(604)"
+              [class.active]="app.MenuActiveItem === 'error-mapping'"
+              [disabled]="app.MenuActiveItem === 'error-mapping'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'error-mapping'" class="marker"></span>
+        <mat-icon>menu_book</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Error Mapping</span>
+      </button>
       <button (click)="navigation('/home/system/permissions', 'system', 'permissions')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(489)"
               [class.active]="app.MenuActiveItem === 'permissions'" color="accent"
@@ -91,6 +101,7 @@
     app.Permissions.includes(497) ||
     app.Permissions.includes(498) ||
     app.Permissions.includes(499) ||
+    app.Permissions.includes(511) ||
     app.Permissions.includes(528) ||
     app.Permissions.includes(534) ||
     app.Permissions.includes(559) ||
@@ -142,6 +153,15 @@
         <span *ngIf="app.MenuActiveItem === 'terminals'" class="marker"></span>
         <mat-icon>engineering</mat-icon>
         <span *ngIf="!app.collapsedMenu">Terminals</span>
+      </button>
+      <button (click)="navigation('/home/gateway/providers', 'gateway', 'providers')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(511)"
+              [class.active]="app.MenuActiveItem === 'providers'"
+              [disabled]="app.MenuActiveItem === 'providers'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'providers'" class="marker"></span>
+        <mat-icon>multiple_stop</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Providers</span>
       </button>
       <button (click)="navigation('/home/gateway/support', 'gateway', 'support')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(499)"
@@ -266,10 +286,8 @@
     <!--  endregion  -->
     <!-- region References  -->
     <button (click)="app.MenuActive = 'references'" *ngIf="this.app.AuthId === 1 || app.Permissions.includes(506) ||
-    app.Permissions.includes(508) ||
     app.Permissions.includes(509) ||
     app.Permissions.includes(510) ||
-    app.Permissions.includes(511) ||
     app.Permissions.includes(512) ||
     app.Permissions.includes(513) ||
     app.Permissions.includes(742) ||
@@ -290,15 +308,6 @@
         <span *ngIf="app.MenuActiveItem === 'courses'" class="marker"></span>
         <mat-icon>golf_course</mat-icon>
         <span *ngIf="!app.collapsedMenu">Courses</span>
-      </button>
-      <button (click)="navigation('/home/references/processors', 'references', 'processors')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(508)"
-              [class.active]="app.MenuActiveItem === 'processors'"
-              [disabled]="app.MenuActiveItem === 'processors'"
-              mat-flat-button>
-        <span *ngIf="app.MenuActiveItem === 'processors'" class="marker"></span>
-        <mat-icon>memory</mat-icon>
-        <span *ngIf="!app.collapsedMenu">Processor</span>
       </button>
       <button (click)="navigation('/home/references/fee-type', 'references', 'fee-type')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(509)"
@@ -353,24 +362,6 @@
         <span *ngIf="app.MenuActiveItem === 'payment-method-type'" class="marker"></span>
         <mat-icon>donut_small</mat-icon>
         <span *ngIf="!app.collapsedMenu">Payment Method Type</span>
-      </button>
-      <button (click)="navigation('/home/references/providers', 'references', 'providers')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(511)"
-              [class.active]="app.MenuActiveItem === 'providers'"
-              [disabled]="app.MenuActiveItem === 'providers'"
-              mat-flat-button>
-        <span *ngIf="app.MenuActiveItem === 'providers'" class="marker"></span>
-        <mat-icon>multiple_stop</mat-icon>
-        <span *ngIf="!app.collapsedMenu">Providers</span>
-      </button>
-      <button (click)="navigation('/home/references/error-mapping', 'references', 'error-mapping')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(604)"
-              [class.active]="app.MenuActiveItem === 'error-mapping'"
-              [disabled]="app.MenuActiveItem === 'error-mapping'"
-              mat-flat-button>
-        <span *ngIf="app.MenuActiveItem === 'error-mapping'" class="marker"></span>
-        <mat-icon>menu_book</mat-icon>
-        <span *ngIf="!app.collapsedMenu">Error Mapping</span>
       </button>
     </div>
     <!--  endregion  -->

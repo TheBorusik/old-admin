@@ -1,5 +1,5 @@
 <div class="route-component">
-  <h1 class="component-title">References - Providers</h1>
+  <h1 class="component-title">Payment Gateway - Providers</h1>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search Provider</mat-label>
@@ -15,7 +15,7 @@
             [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Providers...'"
             class="export-button"
             mat-button>
-      <img alt="" src="assets/icons/export.svg">
+      <img alt="" src="../../../../../assets/icons/export.svg">
       Export data
     </button>
   </div>
@@ -63,12 +63,12 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Name']}} </td>
         </ng-container>
-        <!-- FullName Column -->
-        <ng-container matColumnDef="FullName">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Full Name</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['FullName']}}"
+        <!-- Gate Column -->
+        <ng-container matColumnDef="Gate">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['FullName']}} </td>
+              matTooltipPosition="left"> {{element['Gate']}} </td>
         </ng-container>
         <!-- Description Column -->
         <ng-container matColumnDef="Description">

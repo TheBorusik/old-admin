@@ -1463,7 +1463,9 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       } else {
         delete propertyForm.value.Column;
       }
-      Properties.push(propertyForm.value);
+      if (!propertyForm.invalid) {
+        Properties.push(propertyForm.value);
+      }
     });
     Template.Properties = Properties;
     const updateTemplate = {
@@ -1475,7 +1477,9 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   updateTemplateOperation(Template: BprTemplate) {
     const Operations = [];
     Template.OperationsFormGroups.forEach(operationForm => {
-      Operations.push(operationForm.value);
+      if (!operationForm.get('OperType').invalid) {
+        Operations.push(operationForm.value);
+      }
     });
     Template.OperTypes = Operations;
     const updateTemplate = {

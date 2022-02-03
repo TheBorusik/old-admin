@@ -37,9 +37,9 @@ import {ShortMessageComponent} from './_components/root/gateway/short-message/sh
 import {FeesComponent} from './_components/root/finance/fees/fees.component';
 import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
-import {ErrorMappingComponent} from './_components/root/references/error-mapping/error-mapping.component';
+import {ErrorMappingComponent} from './_components/root/system/error-mapping/error-mapping.component';
 import {ReportsComponent} from './_components/root/finance/reports/reports.component';
-import {ProvidersComponent} from './_components/root/references/providers/providers.component';
+import {ProvidersComponent} from './_components/root/gateway/providers/providers.component';
 import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
@@ -76,6 +76,9 @@ const routes: Routes = [
             path: 'history', component: HistoryComponent,
           },
           {
+            path: 'error-mapping', component: ErrorMappingComponent,
+          },
+          {
             path: 'users', component: UsersComponent,
           },
           {
@@ -103,6 +106,9 @@ const routes: Routes = [
           },
           {
             path: 'terminals', component: TerminalsComponent,
+          },
+          {
+            path: 'providers', component: ProvidersComponent,
           },
           {
             path: 'support', component: SupportComponent,
@@ -185,9 +191,6 @@ const routes: Routes = [
             path: 'channel-type', component: ChannelTypesComponent,
           },
           {
-            path: 'providers', component: ProvidersComponent,
-          },
-          {
             path: 'gate-type', component: GateTypesComponent,
           },
           {
@@ -198,9 +201,6 @@ const routes: Routes = [
           },
           {
             path: 'payment-method-type', component: PaymentMethodTypesComponent,
-          },
-          {
-            path: 'error-mapping', component: ErrorMappingComponent,
           }
         ]
       },

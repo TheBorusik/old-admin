@@ -13,6 +13,12 @@ export interface Type {
 export interface GateType {
   Id: number;
   Name: string;
+  Description: string;
+}
+
+export interface ProviderType {
+  Id: number;
+  Name: string;
   FullName: string;
   Description: string;
 
@@ -112,9 +118,13 @@ enum Command {
   DeleteGateErrorMapping = 'GateProcessing.ErrorMapping.Delete',
   UpsertErrorMapping = 'Auth.ErrorMapping.Upsert',
   UpsertGateErrorMapping = 'GateProcessing.ErrorMapping.Upsert',
-  ReferencesProvidersGetAll = 'References.Providers.GetAll',
-  ReferencesProvidersUpdate = 'References.Providers.Update',
-  ReferencesProvidersAdd = 'References.Providers.Add',
+
+  // region Providers
+  ReferencesProviderGetAll = 'References.Provider.GetAll',
+  ReferencesProviderGetRelatedData = 'References.Provider.Add.GetRelatedData',
+  ReferencesProviderAdd = 'References.Provider.Add',
+  ReferencesProviderUpdate = 'References.Provider.Update',
+  // endregion
 
   ReferencesPaymentMethodTypesGetAll = 'References.PaymentMethodTypes.GetAll',
   ReferencesPaymentMethodTypesAdd = 'References.PaymentMethodTypes.Add',
@@ -204,22 +214,23 @@ export class ReferencesService {
   }
 
   // Получить список провайдеров
-  getProviders(): Promise<GateType[]> {
-    return new Promise<GateType[]>((resolve, reject) => {
-      this.ws.Command(Command.ReferencesProvidersGetAll,
-        {}).then(result => {
-        resolve(result.Views);
-      }).catch(error => {
-        reject(error);
-      });
+  getProviders(): Promise<ProviderType[]> {
+    return new Promise<ProviderType[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProviderGetAll, {})
+        .then(result => {
+          resolve(result.Providers);
+        })
+        .catch(error => {
+          reject(error);
+        });
     });
   }
 
-  // Изменить параметры провайдера
-  updateProvider(Gate: GateType): Promise<GateType> {
-    return new Promise<GateType>((resolve, reject) => {
-      this.ws.Command(Command.ReferencesProvidersUpdate, Gate).then(result => {
-        resolve(result.View);
+  // Создать провайдера
+  getProviderRelatedData(): Promise<{ GateTypes: string[] }> {
+    return new Promise<{ GateTypes: string[] }>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProviderGetRelatedData, {}).then(result => {
+        resolve(result);
       }).catch(error => {
         reject(error);
       });
@@ -229,13 +240,25 @@ export class ReferencesService {
   // Создать провайдера
   addProvider(provider): Promise<{ ProviderId: number }> {
     return new Promise<{ ProviderId: number }>((resolve, reject) => {
-      this.ws.Command(Command.ReferencesProvidersAdd, provider).then(result => {
+      this.ws.Command(Command.ReferencesProviderAdd, provider).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
       });
     });
   }
+
+  // Изменить параметры провайдера
+  updateProvider(Provider: ProviderType): Promise<ProviderType> {
+    return new Promise<ProviderType>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProviderUpdate, Provider).then(result => {
+        resolve(result.View);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
 
   // Получить список платежных систем
   getPaymentSystemType(quiet?: boolean): Promise<Type[]> {
