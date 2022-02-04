@@ -472,75 +472,75 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   getTerminalAccess(merchant: Merchant) {
-      this.references.getGateType().then(allGate => {
-          this.admin.getTerminals().then(allTerminals => {
-            allTerminals.sort((a, b) => {
-              if (a.Gate > b.Gate) {
+    this.references.getGateType().then(allGate => {
+      this.admin.getTerminals().then(allTerminals => {
+        allTerminals.sort((a, b) => {
+          if (a.Gate > b.Gate) {
+            return 1;
+          }
+          if (a.Gate < b.Gate) {
+            return -1;
+          }
+        });
+        this.admin.getTerminalAccesses(merchant.Id).then(terminalAccess => {
+          terminalAccess.sort((a, b) => {
+            if (a.TerminalAccessId > b.TerminalAccessId) {
+              return 1;
+            }
+            if (a.TerminalAccessId < b.TerminalAccessId) {
+              return -1;
+            }
+          });
+          this.admin.getAccountByOwner(merchant.Id, false).then(accountAccess => {
+            accountAccess.sort((a, b) => {
+              if (a.AccountId > b.AccountId) {
                 return 1;
               }
-              if (a.Gate < b.Gate) {
+              if (a.AccountId < b.AccountId) {
                 return -1;
               }
             });
-            this.admin.getTerminalAccesses(merchant.Id).then(terminalAccess => {
-              terminalAccess.sort((a, b) => {
-                if (a.TerminalAccessId > b.TerminalAccessId) {
-                  return 1;
-                }
-                if (a.TerminalAccessId < b.TerminalAccessId) {
-                  return -1;
-                }
-              });
-              this.admin.getAccountByOwner(merchant.Id, false).then(accountAccess => {
-                accountAccess.sort((a, b) => {
-                  if (a.AccountId > b.AccountId) {
-                    return 1;
-                  }
-                  if (a.AccountId < b.AccountId) {
-                    return -1;
-                  }
+            this.admin.getScanFraudGetByMerchant(merchant.Id).then(frauds => {
+              const dialog = this.app.dialogue('TerminalAccess', 'engineering',
+                'Terminals', 'Merchant ID: ' + merchant.Id, null, {
+                  edit: false,
+                  width: '60%',
+                  disableClose: false,
+                  Submit: 'Close',
+                  MerchantId: merchant.Id
                 });
-                this.admin.getScanFraudGetByMerchant(merchant.Id).then(frauds => {
-                  const dialog = this.app.dialogue('TerminalAccess', 'engineering',
-                    'Terminal Access', 'Merchant ID: ' + merchant.Id, null, {
-                      edit: false,
-                      width: '60%',
-                      disableClose: false,
-                      Submit: 'Close',
-                      MerchantId: merchant.Id
-                    });
-                  dialog.afterOpened().subscribe(() => {
-                    let availableTerminals: Terminal[] = [];
-                    Object.assign(availableTerminals, allTerminals);
-                    // availableTerminals.forEach(terminal => {
-                    //   allGate.forEach((gate, i) => {
-                    //     if (gate.Name === terminal.Gate) {
-                    //       allGate.splice(i, 1);
-                    //     }
-                    //   });
-                    // });
-                    terminalAccess.forEach(access => {
-                      availableTerminals.forEach((terminal, i) => {
-                        if (terminal.Id === access.TerminalId) {
-                          access['OriginalEnabled'] = terminal.Enabled;
-                          availableTerminals.splice(i, 1);
-                        }
-                      });
-                    });
-                    dialog.componentInstance.AllTerminals = allTerminals;
-                    dialog.componentInstance.AvailableTerminals = availableTerminals;
-                    dialog.componentInstance.TerminalsAccess = terminalAccess;
-                    dialog.componentInstance.AccountsAccess = accountAccess;
-                    dialog.componentInstance.Frauds = frauds;
-                    dialog.componentInstance.GateTypes = allGate;
-                    // dialog.componentInstance.Providers = providers;
-                    // dialog.componentInstance.Currencies = Currencies;
+              dialog.afterOpened().subscribe(() => {
+                let availableTerminals: Terminal[] = [];
+                Object.assign(availableTerminals, allTerminals);
+                // availableTerminals.forEach(terminal => {
+                //   allGate.forEach((gate, i) => {
+                //     if (gate.Name === terminal.Gate) {
+                //       allGate.splice(i, 1);
+                //     }
+                //   });
+                // });
+                terminalAccess.forEach(access => {
+                  availableTerminals.forEach((terminal, i) => {
+                    if (terminal.Id === access.TerminalId) {
+                      access['OriginalEnabled'] = terminal.Enabled;
+                      availableTerminals.splice(i, 1);
+                    }
                   });
                 });
+                dialog.componentInstance.AllTerminals = allTerminals;
+                dialog.componentInstance.AvailableTerminals = availableTerminals;
+                dialog.componentInstance.TerminalsAccess = terminalAccess;
+                dialog.componentInstance.AccountsAccess = accountAccess;
+                dialog.componentInstance.Frauds = frauds;
+                dialog.componentInstance.GateTypes = allGate;
+                // dialog.componentInstance.Providers = providers;
+                // dialog.componentInstance.Currencies = Currencies;
               });
             });
           });
         });
+      });
+    });
   }
 
   getRoles(auth: Auth | AuthSetting) {
@@ -2007,26 +2007,38 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   // region Providers
 
-  getMerchantProviders(merchant: Merchant) {
-    this.admin.getMerchantProviders(merchant.Id).then(result => {
-      merchant.ProviderSource = new MatTableDataSource<Provider>(result);
-    });
-  }
-
-  providerChangeStatus(merchant: Merchant, provider: Provider) {
-    this.admin.providersChangeConnectionStatus(merchant.Id, provider.ProviderId, provider.ConnectionStatus).then(result => {
-      provider.ConnectionStatus = result.ConnectionStatus;
-    }).catch(() => {
-    });
-  }
-
-  providerChangeVisible(merchant: Merchant, provider: Provider) {
-    const visible = provider.Visible;
-    provider.Visible = !provider.Visible;
-    this.admin.providersChangeVisibility(merchant.Id, provider.ProviderId, provider.Visible).then(result => {
-      provider.Visible = result.Visibility;
-    }).catch(() => {
-      provider.Visible = visible;
+  getProviderAccess(merchant: Merchant) {
+    this.references.getRelatedProviderAccess(merchant.Id).then(result => {
+      console.log(result);
+      const dialog = this.app.dialogue('ProviderAccess', 'multiple_stop',
+        'Providers', 'Merchant ID: ' + merchant.Id, null, {
+          edit: false,
+          width: '60%',
+          disableClose: false,
+          Submit: 'Close',
+          MerchantId: merchant.Id
+        });
+      dialog.afterOpened().subscribe(() => {
+        let availableProviders: Provider[] = [];
+        result.Providers.forEach(provider => {
+          result.ProviderAccesses.forEach(access => {
+            if (provider.Gate === access.Gate) {
+              provider['Disabled'] = true;
+            }
+          });
+        });
+        Object.assign(availableProviders, result.Providers);
+        result.ProviderAccesses.forEach(access => {
+          availableProviders.forEach((provider, i) => {
+            if (provider.Id === access.ProviderId) {
+              availableProviders.splice(i, 1);
+            }
+          });
+        });
+        dialog.componentInstance.AvailableProviders = availableProviders;
+        dialog.componentInstance.ProvidersAccess = result.ProviderAccesses;
+        dialog.componentInstance.GateTypes = result.GateTypes;
+      });
     });
   }
 

@@ -2929,6 +2929,84 @@
   </div>
 </div>
 
+<div *ngIf="type === 'ProviderAccess'" cdkDropListGroup class="form" style="height: calc(100% - 40px);">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
+    <mat-icon class="icon">{{icon}}</mat-icon>
+    {{title}}
+    <span class="delimiter"></span>
+    <span style="padding: 0 14px;">{{subtitle}}</span>
+  </h2>
+  <div class="drag-drop-container" style="overflow: scroll; height: 600px">
+    <h2 class="drag-drop-container-title">Available Provider</h2>
+    <div *ngIf="GateTypes.length > 0" class="drag-drop-container-title"
+         style="top: 32px; width: 100%; margin-top: 10px">
+      <mat-form-field appearance="outline" class="field"
+                      color="accent">
+        <mat-label>Gate</mat-label>
+        <mat-select [(ngModel)]="FilterGates"
+                    [ngModelOptions]="{standalone: true}">
+          <mat-option [value]="null">All</mat-option>
+          <mat-option *ngFor="let gate of GateTypes"
+                      [value]="gate"
+                      matTooltip="{{gate}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+            {{gate}}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div (cdkDropListDropped)="removeProvider($event)" [cdkDropListData]="AvailableProviders" cdkDropList class="list">
+      <div *ngFor="let item of filterGateProviders()" [cdkDragDisabled]="item.Disabled" cdkDrag
+           [style]="item['Disabled']? 'opacity: 0.3' : ''" class="box"
+           id="Terminal_{{item.Id}}">
+        <span>{{item.Id}} - {{item.Name}}</span>
+        <button (click)="addProvider(null, item)" [disabled]="item.Disabled" color="accent" mat-icon-button>
+          <mat-icon>double_arrow</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="drag-drop-container" style="overflow: scroll; height: 600px">
+    <h2 class="drag-drop-container-title">Provider Access</h2>
+    <div *ngIf="GateTypes.length > 0" class="drag-drop-container-title"
+         style="top: 32px; width: 100%; margin-top: 10px">
+      <mat-form-field appearance="outline" class="field"
+                      color="accent">
+        <mat-label>Gate</mat-label>
+        <mat-select [(ngModel)]="FilterGatesAccess"
+                    [ngModelOptions]="{standalone: true}">
+          <mat-option [value]="null">All</mat-option>
+          <mat-option *ngFor="let gate of GateTypes"
+                      [value]="gate"
+                      matTooltip="{{gate}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+            {{gate}}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div (cdkDropListDropped)="addProvider($event)" [cdkDropListData]="ProvidersAccess" cdkDropList class="list">
+      <div *ngFor="let item of filterGateProvidersAccess()"
+           cdkDrag
+           class="box"
+           id="Access_{{item.Id}}">
+        <button (click)="removeProvider(null, item)" disabled color="warn" mat-icon-button>
+          <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
+        </button>
+        <span matTooltip="{{item.Id}} - {{item.Name}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          {{item.Id}} - {{item.Name}}
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button
+            style="flex: 1; margin: 0">{{additional['Submit']}}</button>
+  </div>
+</div>
+
 <div *ngIf="type === 'Chargebacks'" class="form chargebacks">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>

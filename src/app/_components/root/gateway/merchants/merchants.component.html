@@ -115,6 +115,11 @@
             <mat-icon style="margin: 0 5px;">engineering</mat-icon>
             Terminals
           </button>
+          <button (click)="$event.stopPropagation(); getProviderAccess(merchant)" color="accent" mat-flat-button
+                  style="margin: 0 5px; background: rgba(31,165,85,0.6)!important">
+            <mat-icon style="margin: 0 5px;">multiple_stop</mat-icon>
+            Providers
+          </button>
           <button
             (click)="$event.stopPropagation(); expandMerchant(expandedMerchant === merchant ? null : merchant);"
             mat-icon-button>
@@ -2026,88 +2031,6 @@
                                  [showFirstLastButtons]="true"
                                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
                 </div>
-              </mat-expansion-panel>
-              <!-- endregion -->
-              <!-- region providers-->
-              <mat-expansion-panel #providers (expandedChange)="$event === true? getMerchantProviders(merchant) : null"
-                                   [class.collapsed]="!providers.expanded"
-                                   [expanded]="false">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <mat-icon
-                      [style]="providers.expanded? 'transform: rotate(270deg)' : ''">{{providers.expanded ? 'reply' : 'multiple_stop'}}</mat-icon>
-                    <span>
-                      Providers
-                    </span>
-                  </mat-panel-title>
-                  <mat-panel-description>
-                    Access Providers
-                  </mat-panel-description>
-                </mat-expansion-panel-header>
-                <table *ngIf="providers.expanded && merchant['ProviderSource'].data.length > 0"
-                       [dataSource]="merchant['ProviderSource']" mat-table
-                       style="border-top: 1px solid">
-                  <!-- ProviderId Column -->
-                  <ng-container matColumnDef="ProviderId">
-                    <th *matHeaderCellDef mat-header-cell>ID</th>
-                    <td *matCellDef="let provider" mat-cell>
-                      <div style="display: flex; margin-left: 10px; user-select: text">
-                        <mat-icon style="margin-right: 10px">
-                          assistant_direction
-                        </mat-icon>
-                        {{provider['ProviderId']}}
-                        <img *ngIf="provider['Logo']" [src]="provider['Logo']" alt="Logo"
-                             style="margin-left: 10px; max-height: 38px; max-width: 100px">
-                      </div>
-                    </td>
-                  </ng-container>
-                  <!-- Name Column -->
-                  <ng-container matColumnDef="Name">
-                    <th *matHeaderCellDef mat-header-cell>Name</th>
-                    <td *matCellDef="let provider" mat-cell> {{provider['Name']}} </td>
-                  </ng-container>
-                  <!-- FullName Column -->
-                  <ng-container matColumnDef="FullName">
-                    <th *matHeaderCellDef mat-header-cell>Full Name</th>
-                    <td *matCellDef="let provider" mat-cell> {{provider['FullName']}} </td>
-                  </ng-container>
-                  <!-- Description Column -->
-                  <ng-container matColumnDef="Description">
-                    <th *matHeaderCellDef mat-header-cell>Description</th>
-                    <td *matCellDef="let provider" mat-cell> {{provider['Description']}} </td>
-                  </ng-container>
-                  <!-- Action Column -->
-                  <ng-container matColumnDef="Action">
-                    <th *matHeaderCellDef mat-header-cell style="width: 350px">Connection Status</th>
-                    <td *matCellDef="let provider" mat-cell style="width: 350px">
-                      <section>
-                        <mat-button-toggle-group (change)="providerChangeStatus(merchant, provider)"
-                                                 [(ngModel)]="provider['ConnectionStatus']">
-                          <mat-button-toggle value="None">None</mat-button-toggle>
-                          <mat-button-toggle value="Requested">Requested</mat-button-toggle>
-                          <mat-button-toggle value="Connected">Connected</mat-button-toggle>
-                        </mat-button-toggle-group>
-                      </section>
-                      <span class="delimiter"></span>
-                      <button (click)="$event.stopPropagation(); providerChangeVisible(merchant, provider)"
-                              [color]="provider['Visible']? 'accent' : 'primary'"
-                              [matTooltip]="provider['Visible']? 'Visible' : 'Invisible'"
-                              mat-icon-button
-                              matTooltipClass="full-content-tooltip primary-tooltip"
-                              style="margin-left: 10px">
-                        <mat-icon>
-                          {{provider['Visible'] ? 'visibility' : 'visibility_off'}}
-                        </mat-icon>
-                      </button>
-                    </td>
-                  </ng-container>
-
-                  <tr *matHeaderRowDef="providerColumns" mat-header-row></tr>
-                  <tr *matRowDef="let provider; columns: providerColumns;"
-                      [style]="!provider['Visible']? 'opacity: 0.5':'opacity: 1'"
-                      mat-row></tr>
-                </table>
-                <h3 *ngIf="providers.expanded && merchant['ProviderSource'].data.length <= 0">No Providers</h3>
               </mat-expansion-panel>
               <!-- endregion -->
             </mat-accordion>

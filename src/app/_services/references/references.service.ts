@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {AdapterInfoService} from '../adapter-info/adapter-info.service';
 import {WebSocketService} from '../web-socket/web-socket.service';
-import {AdminAreaService, File} from '../admin-area/admin-area.service';
+import {AdminAreaService, File, Provider} from '../admin-area/admin-area.service';
 import {AppService} from '../app/app.service';
 
 export interface Type {
@@ -124,6 +124,11 @@ enum Command {
   ReferencesProviderGetRelatedData = 'References.Provider.Add.GetRelatedData',
   ReferencesProviderAdd = 'References.Provider.Add',
   ReferencesProviderUpdate = 'References.Provider.Update',
+  // endregion
+
+  // region ProviderAccess
+  ProviderAccessAdd = 'Merchants.ProviderAccess.Add',
+  ProviderAccessGetRelatedData = 'Merchants.ProviderAccess.Add.GetRelatedData',
   // endregion
 
   ReferencesPaymentMethodTypesGetAll = 'References.PaymentMethodTypes.GetAll',
@@ -259,6 +264,37 @@ export class ReferencesService {
     });
   }
 
+  getProviderAccess() {
+
+  }
+
+  addProviderAccess(MercId: number, ProviderId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ProviderAccessAdd, {MercId, ProviderId}).then(result => {
+        resolve(result.ProviderAccess);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getRelatedProviderAccess(MercId: number): Promise<{
+    GateTypes: GateType[]
+    ProviderAccesses: Provider[]
+    Providers: ProviderType[]
+  }> {
+    return new Promise<{
+      GateTypes: []
+      ProviderAccesses: []
+      Providers: []
+    }>((resolve, reject) => {
+      this.ws.Command(Command.ProviderAccessGetRelatedData, {MercId}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 
   // Получить список платежных систем
   getPaymentSystemType(quiet?: boolean): Promise<Type[]> {

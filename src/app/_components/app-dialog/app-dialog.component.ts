@@ -2,7 +2,7 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Currency, GateType, Type} from '../../_services/references/references.service';
+import {Currency, GateType, ReferencesService, Type} from '../../_services/references/references.service';
 import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
@@ -153,8 +153,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Frauds: Fraud[] = [];
   Websites: Auth[] = [];
   NewGateAccess: string;
+
   FilterGates: string;
   FilterGatesAccess: string;
+
+  AvailableProviders: Provider[] = [];
+  ProvidersAccess: Provider[] = [];
 
   monacoOption = {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -200,7 +204,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   SelectItems: any[];
   SelectedItem: any;
 
-  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
+  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer) {
   }
 
@@ -1481,6 +1485,63 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       return result;
     } else {
       return this.TerminalsAccess;
+    }
+  }
+
+  addProvider(event?: CdkDragDrop<Provider[]>, Provider?: Provider) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(9));
+      }
+    } else if (Provider) {
+      id = Provider.Id;
+    }
+    this.AvailableProviders.forEach((item, i) => {
+      if (item.Id === id) {
+        this.references.addProviderAccess(this.additional['MerchantId'], item.Id).then(result => {
+          this.ProvidersAccess.push(result);
+          this.AvailableProviders.splice(i, 1);
+          this.AvailableProviders.forEach(item => {
+            if (result.Gate === item.Gate) {
+              item.Disabled = true;
+            }
+          });
+        });
+      }
+    });
+  }
+
+  removeProvider() {
+
+  }
+
+
+  filterGateProviders() {
+    if (this.FilterGates) {
+      let result: Provider[] = [];
+      this.AvailableProviders.forEach(ProviderAccess => {
+        if (this.FilterGates === ProviderAccess.Gate) {
+          result = result.concat(this.AvailableProviders.filter(Provider => Provider.Id === ProviderAccess.Id));
+        }
+      });
+      return result;
+    } else {
+      return this.AvailableProviders;
+    }
+  }
+
+  filterGateProvidersAccess() {
+    if (this.FilterGatesAccess) {
+      let result: Provider[] = [];
+      this.ProvidersAccess.forEach(ProviderAccess => {
+        if (this.FilterGatesAccess === ProviderAccess.Gate) {
+          result = result.concat(this.ProvidersAccess.filter(Provider => Provider.Id === ProviderAccess.Id));
+        }
+      });
+      return result;
+    } else {
+      return this.ProvidersAccess;
     }
   }
 

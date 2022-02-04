@@ -616,13 +616,14 @@ export interface PaymentRout {
 }
 
 export interface Provider {
-  ProviderId: number;
+  Id: number;
   Name: string;
-  FullName: string;
-  Description: string;
-  Logo: string;
-  Visible: boolean;
-  ConnectionStatus: string;
+  Gate: string;
+  MercId: number;
+  ProviderId: number;
+  Status: string;
+
+  Disabled?: boolean;
 }
 
 export interface Test {
