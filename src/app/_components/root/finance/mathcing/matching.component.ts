@@ -1345,7 +1345,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       if (this.expandedTemplate.FileType.toUpperCase() === 'TXT') {
         this.FileConfigureForm = this.formBuilder.group({
           RegExpr: [this.expandedTemplate.FileConfigure.RegExpr, Validators.required],
-          RegExpExample: [this.expandedTemplate.FileConfigure.RegExpExample],
+          RegExpExample: [this.expandedTemplate.FileConfigure.RegExpExample, Validators.required],
           Path: [this.expandedTemplate.FileConfigure.Path, Validators.required],
           Encoding: [this.expandedTemplate.FileConfigure.Encoding, Validators.required],
           Separators: [this.expandedTemplate.FileConfigure.Separators.join(), Validators.required],
@@ -1354,7 +1354,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       } else if (this.expandedTemplate.FileType.toUpperCase() === 'XLS') {
         this.FileConfigureForm = this.formBuilder.group({
           RegExpr: [this.expandedTemplate.FileConfigure.RegExpr, Validators.required],
-          RegExpExample: [''],
+          RegExpExample: [this.expandedTemplate.FileConfigure.RegExpr, Validators.required],
           Path: [this.expandedTemplate.FileConfigure.Path, Validators.required],
           WorksheetPosition: [this.expandedTemplate.FileConfigure.WorksheetPosition, Validators.required],
         });
@@ -1367,25 +1367,32 @@ export class MatchingComponent implements OnInit, AfterViewInit {
         BreakProcessScript: [this.expandedTemplate.RegistryConfigure.BreakProcessScript],
         PostprocessRowSkipScript: [this.expandedTemplate.RegistryConfigure.PostprocessRowSkipScript]
       });
-      this.FileConfigureForm.valueChanges.subscribe(x => {
-        if (!this.FileConfigureForm.invalid) {
-          const updateTemplate = {
-            ...Template,
-            FileConfigure: this.FileConfigureForm.value
-          };
-          updateTemplate.FileConfigure.Separators = [updateTemplate.FileConfigure.Separators];
-          this.updateTemplate(updateTemplate);
-        }
-      });
-      this.RegistryConfigureForm.valueChanges.subscribe(x => {
-        if (!this.FileConfigureForm.invalid) {
-          const updateTemplate = {
-            ...Template,
-            RegistryConfigure: this.RegistryConfigureForm.value
-          };
-          this.updateTemplate(updateTemplate);
-        }
-      });
+      if (Template.Configured) {
+        this.FileConfigureForm.disable();
+        this.RegistryConfigureForm.disable();
+        this.monacoOptions.readOnly = true;
+      } else {
+        this.FileConfigureForm.valueChanges.subscribe(x => {
+          if (!this.FileConfigureForm.invalid) {
+            const updateTemplate = {
+              ...Template,
+              FileConfigure: this.FileConfigureForm.value
+            };
+            updateTemplate.FileConfigure.Separators = [updateTemplate.FileConfigure.Separators];
+            this.updateTemplate(updateTemplate);
+          }
+        });
+        this.RegistryConfigureForm.valueChanges.subscribe(x => {
+          if (!this.FileConfigureForm.invalid) {
+            const updateTemplate = {
+              ...Template,
+              RegistryConfigure: this.RegistryConfigureForm.value
+            };
+            this.updateTemplate(updateTemplate);
+          }
+        });
+        this.monacoOptions.readOnly = false;
+      }
       Template.PropertiesFormGroups = [];
       Template.Properties.forEach(property => {
         const propertyForm = this.formBuilder.group({
@@ -1395,11 +1402,15 @@ export class MatchingComponent implements OnInit, AfterViewInit {
           PropType: [property.PropType],
           Script: [property.Script],
         });
-        propertyForm.valueChanges.subscribe(x => {
-          if (!propertyForm.invalid) {
-            this.updateTemplateProperty(Template);
-          }
-        });
+        if (Template.Configured) {
+          propertyForm.disable();
+        } else {
+          propertyForm.valueChanges.subscribe(x => {
+            if (!propertyForm.invalid) {
+              this.updateTemplateProperty(Template);
+            }
+          });
+        }
         Template.PropertiesFormGroups.push(propertyForm);
       });
       Template.OperationsFormGroups = [];
@@ -1421,38 +1432,18 @@ export class MatchingComponent implements OnInit, AfterViewInit {
             TerminalId: [operation.Mapping.TerminalId, Validators.required],
           }),
         });
-        operationForm.valueChanges.subscribe(x => {
-          if (!operationForm.invalid) {
-            this.updateTemplateOperation(Template);
-          }
-        });
+        if (Template.Configured) {
+          operationForm.disable();
+        } else {
+          operationForm.valueChanges.subscribe(x => {
+            if (!operationForm.invalid) {
+              this.updateTemplateOperation(Template);
+            }
+          });
+        }
         Template.OperationsFormGroups.push(operationForm);
       });
     }
-  }
-
-  updateTemplate(Template: BprTemplate) {
-    delete Template.Terminals;
-    delete Template.PropertiesFormGroups;
-    delete Template.OperationsFormGroups;
-    delete Template.Summary;
-    this.adminArea.updateBprTemplate(Template).then(result => {
-      this.templates.forEach(item => {
-        if (result.Name === item.Name) {
-          result.Summary = JSON.stringify({...result}, null, 2);
-          result.FileType = result.FileType.toUpperCase();
-          result.Terminals = [];
-          result.TerminalIds.forEach(id => {
-            this.Terminals.forEach(terminal => {
-              if (id === terminal.Id) {
-                result.Terminals.push(terminal);
-              }
-            });
-          });
-          Object.assign(item, result);
-        }
-      });
-    });
   }
 
   updateTemplateProperty(Template: BprTemplate) {
@@ -1486,6 +1477,67 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       ...Template,
     };
     this.updateTemplate(updateTemplate);
+  }
+
+  updateTemplate(Template: BprTemplate) {
+    delete Template.Terminals;
+    delete Template.PropertiesFormGroups;
+    delete Template.OperationsFormGroups;
+    delete Template.Summary;
+    this.adminArea.updateBprTemplate(Template).then(result => {
+      this.templates.forEach(item => {
+        if (result.Name === item.Name) {
+          result.Summary = JSON.stringify({...result}, null, 2);
+          result.FileType = result.FileType.toUpperCase();
+          result.Terminals = [];
+          result.TerminalIds.forEach(id => {
+            this.Terminals.forEach(terminal => {
+              if (id === terminal.Id) {
+                result.Terminals.push(terminal);
+              }
+            });
+          });
+          Object.assign(item, result);
+        }
+      });
+    });
+  }
+
+  validateTemplate(Template: BprTemplate) {
+    this.adminArea.validateBprTemplate(Template.Name)
+      .then(result => {
+        if (result.length > 0) {
+          this.app.say('warn', result[0].Code + ': ' + result[0].Description, 100, null, null, 'OK');
+          Template.Configured = false;
+        } else {
+          this.app.say('accent', 'Validate Success');
+        }
+      })
+      .catch(error => {
+        this.message = error;
+      });
+  }
+
+  activateTemplate(Template: BprTemplate) {
+    const enabled = Template.Configured;
+    const lastExpanded = this.expandedTemplate;
+    if (lastExpanded?.Name === Template.Name) {
+      this.expandTemplate(null);
+    }
+    this.adminArea.changeActivityBprTemplate(Template.Name)
+      .then(result => {
+        Template.Configured = result.Configured;
+        if (lastExpanded?.Name === Template.Name) {
+          this.expandTemplate(Template);
+        }
+      })
+      .catch(() => {
+        Template.Configured = enabled;
+        this.validateTemplate(Template);
+        if (lastExpanded?.Name === Template.Name) {
+          this.expandTemplate(Template);
+        }
+      });
   }
 
   // endregion

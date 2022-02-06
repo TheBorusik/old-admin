@@ -773,7 +773,6 @@ export interface BinInfo {
 }
 
 export interface BprTemplate {
-  Id: number;
   Name: string;
   Gate: string;
   FileType: string;
@@ -820,7 +819,7 @@ export interface BprTemplate {
       TerminalId: string;
     };
   }[];
-
+  Configured: boolean;
   // only web
   Terminals: Terminal[];
   PropertiesFormGroups: FormGroup[];
@@ -2256,6 +2255,32 @@ export class AdminAreaService {
     return new Promise<BprTemplate>((resolve, reject) => {
       this.ws.Command(Command.AddBprTemplate, BprTemplate)
         .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  validateBprTemplate(Name: string): Promise<{
+    Code: string,
+    Description: string,
+    Properties: any[]
+  }[]> {
+    return new Promise<{
+      Code: string,
+      Description: string,
+      Properties: any[]
+    }[]>((resolve, reject) => {
+      this.ws.Command(Command.ValidateBprTemplate, {Name})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  changeActivityBprTemplate(Name: string): Promise<BprTemplate> {
+    return new Promise<BprTemplate>((resolve, reject) => {
+      this.ws.Command(Command.ChangeActivityBprTemplate, {Name})
+        .then(result => resolve(result.Model))
         .catch(error => reject(error));
     });
   }

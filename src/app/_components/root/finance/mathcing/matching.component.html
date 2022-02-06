@@ -1614,6 +1614,22 @@
           <ng-container matColumnDef="Action">
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+              <button (click)="$event.stopPropagation(); validateTemplate(element)" color="primary"
+                      matTooltip="Validate"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="before"
+                      mat-icon-button>
+                <mat-icon style="margin: 0 5px;">published_with_changes</mat-icon>
+              </button>
+              <button (click)="$event.stopPropagation(); activateTemplate(element)" [color]="element['Configured']? 'accent' : 'warn'"
+                      [matTooltip]="element['Configured']? 'Configured' : 'Not Configured'"
+
+                      matTooltipPosition="before"
+                      [matTooltipClass]="element['Configured']? 'full-content-tooltip accent-tooltip' : 'full-content-tooltip warn-tooltip'"
+                      mat-icon-button>
+                <mat-icon style="margin: 0 5px;">{{element['Configured']? 'flash_on': 'flash_off'}}</mat-icon>
+              </button>
+
               <button style="margin-left: 15px"
                       (click)="$event.stopPropagation(); expandTemplate(expandedTemplate === element ? null : element);"
                       mat-icon-button>
@@ -1634,7 +1650,7 @@
                       <ng-template mat-tab-label>
                         File Configure
                       </ng-template>
-                      <form class="form" [formGroup]="FileConfigureForm">
+                      <form class="form" [formGroup]="FileConfigureForm" (ngSubmit)="updateTemplate(expandedTemplate)">
                         <div class="field-container">
                           <mat-form-field class="field" color="accent">
                             <mat-label>Regular expression for file name</mat-label>
@@ -1840,7 +1856,7 @@
                       <div class="detail-container"
                            style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
                         <mat-card *ngFor="let propertyForm of expandedTemplate.PropertiesFormGroups"
-                                  class="form-box" >
+                                  class="form-box">
                           <form class="form" style="margin: 5px" [formGroup]="propertyForm">
                             <div class="field-container">
                               <mat-form-field class="field" color="accent">
@@ -1910,7 +1926,8 @@
                               </div>
                             </div>
                           </form>
-                          <button (click)="removeTemplateProperty(expandedTemplate, propertyForm)" color="warn"
+                          <button (click)="removeTemplateProperty(expandedTemplate, propertyForm)"
+                                  [disabled]="expandedTemplate.Configured" color="warn"
                                   mat-icon-button style="position: absolute; top: 0; right: 0;"
                                   matTooltip="Delete"
                                   matTooltipClass="full-content-tooltip warn-tooltip">
@@ -1920,6 +1937,7 @@
                         <mat-card class="form-box" style="display: flex; justify-content: center; align-items: center;">
                           <button (click)="addTemplateProperty(expandedTemplate)" mat-fab matTooltip="Add Property"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
+                                  [disabled]="expandedTemplate.Configured"
                                   style="margin: 10px;">
                             <mat-icon style="padding-right: 5px">add_box</mat-icon>
                           </button>
@@ -2106,13 +2124,15 @@
                           </form>
                           <button (click)="removeTemplateOperation(expandedTemplate, operationForm)" color="warn"
                                   mat-icon-button style="position: absolute; top: 0; right: 0;"
-                                  matTooltip="Delete"
+                                  matTooltip="Delete" [disabled]="expandedTemplate.Configured"
                                   matTooltipClass="full-content-tooltip warn-tooltip">
                             <mat-icon>delete_forever</mat-icon>
                           </button>
                         </mat-card>
-                        <mat-card class="form-box" style="flex: 1; min-width: 550px; height: 560px; display: flex; justify-content: center; align-items: center;">
-                          <button (click)="addTemplateOperation(expandedTemplate)" mat-fab matTooltip="Add Operation Type"
+                        <mat-card class="form-box"
+                                  style="flex: 1; min-width: 550px; height: 560px; display: flex; justify-content: center; align-items: center;">
+                          <button (click)="addTemplateOperation(expandedTemplate)" mat-fab
+                                  matTooltip="Add Operation Type" [disabled]="expandedTemplate.Configured"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
                                   style="margin: 10px;">
                             <mat-icon style="padding-right: 5px">add_box</mat-icon>

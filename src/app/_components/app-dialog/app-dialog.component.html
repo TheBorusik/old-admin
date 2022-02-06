@@ -2986,7 +2986,7 @@
       </mat-form-field>
     </div>
     <div (cdkDropListDropped)="addProvider($event)" [cdkDropListData]="ProvidersAccess" cdkDropList class="list">
-      <div *ngFor="let item of filterGateProvidersAccess()"
+      <div *ngFor="let item of filterGateProvidersAccess()" cdkDragDisabled
            cdkDrag
            class="box"
            id="Access_{{item.Id}}">
