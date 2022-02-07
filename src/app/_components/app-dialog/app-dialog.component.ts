@@ -128,6 +128,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   FeeTypes: string[] = [];
   Gate: string[];
   Currency: string[];
+  DaysReserve: number[];
   GateTypes: GateType[] = [];
   Providers: Provider[] = [];
   Currencies: Currency[] = [];

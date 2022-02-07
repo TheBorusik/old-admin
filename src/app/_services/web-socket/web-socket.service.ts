@@ -154,6 +154,7 @@ export enum Command {
 
   // region Terminals
   TerminalsGetAll = 'Terminals.GetAll',
+  TerminalAccessGetRelatedData = 'Merchants.TerminalAccess.Add.GetRelatedData',
   // endregion
 
   // region AdminArea
@@ -238,30 +239,23 @@ export enum Command {
   ChangeStatePaymentRoutes = 'PersonalArea.PaymentRoutes.ChangeState',
   DeletePaymentRoutes = 'PersonalArea.PaymentRoutes.Delete',
   CopyPaymentRoutes = 'PersonalArea.PaymentRoutes.Copy',
-  GetRuleTypes = 'References.PaymentRoutesRuleTypes.GetAll',
   // endregion
 
   // endregion
 
   // region Matching
-
   MatchingLoadersFiles = 'Matching.Loaders.ProcessFiles',
   MatchingLoadersCheckResource = 'Matching.Loaders.CheckResource',
-
   MatchingLoadersProtocolByDate = 'Matching.Loaders.ProtocolByDate',
   MatchingLoadersProtocolByRegistryDate = 'Matching.Loaders.ProtocolByRegistryDate',
-
   MatchingMerchantsRegistryProtocol = 'Matching.Merchants.RegistryProtocol',
-
   MatchingLoadersAllData = 'Matching.Loaders.AllData',
   MatchingLoadersSetMatched = 'Matching.Loaders.SetMatched',
   MatchingLoadersUnmatched = 'Matching.Loaders.Unmatched',
   MatchingLoadersClearMatched = 'Matching.Loaders.ClearMatched',
-
   MatchingMerchantsAllData = 'Matching.Merchants.AllData',
   MatchingMerchantsUnmatched = 'Matching.Merchants.Unmatched',
   MatchingMerchantsClearMatched = 'Matching.Merchants.ClearMatched',
-
   MatchingSummaryTransactions = 'Matching.Summary.Transactions',
   // endregion
 

@@ -1354,7 +1354,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       } else if (this.expandedTemplate.FileType.toUpperCase() === 'XLS') {
         this.FileConfigureForm = this.formBuilder.group({
           RegExpr: [this.expandedTemplate.FileConfigure.RegExpr, Validators.required],
-          RegExpExample: [this.expandedTemplate.FileConfigure.RegExpr, Validators.required],
+          RegExpExample: [this.expandedTemplate.FileConfigure.RegExpExample, Validators.required],
           Path: [this.expandedTemplate.FileConfigure.Path, Validators.required],
           WorksheetPosition: [this.expandedTemplate.FileConfigure.WorksheetPosition, Validators.required],
         });

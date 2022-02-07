@@ -1560,6 +1560,31 @@ export class AdminAreaService {
     });
   }
 
+  // Получить связанные данные для терминал аксессов
+  getTerminalAccessRelatedData(MercId: number): Promise<{
+    GateTypes: string[],
+    Terminals: Terminal[],
+    TerminalAccesses: Terminal[],
+    AccountsAccess: Account[],
+    ScanFrauds: Fraud[],
+    DaysReserve: number[],
+  }> {
+    return new Promise<{
+      GateTypes: string[],
+      Terminals: Terminal[],
+      TerminalAccesses: Terminal[],
+      AccountsAccess: Account[],
+      ScanFrauds: Fraud[],
+      DaysReserve: number[],
+    }>((resolve, reject) => {
+      this.ws.Command(Command.TerminalAccessGetRelatedData, {MercId}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // Получить список доступных мерчанту терминалов
   addTerminalAccesses(MercId: number, TerminalId: number, Name: string): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {

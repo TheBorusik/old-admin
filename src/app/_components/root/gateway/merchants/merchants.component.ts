@@ -187,139 +187,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     }, 100);
   }
 
-  // getMerchants() {
-  //   this.message = 'Getting Merchants...';
-  //   this.admin.MerchantDetail = null;
-  //   this.admin.UserDetail = null;
-  //   this.admin.getMerchantTree()
-  //     .then(merchants => {
-  //       merchants.forEach(merchant => {
-  //         merchant.Created = new Date(merchant.Created).toLocaleString('RU');
-  //         merchant.Updated = new Date(merchant.Updated).toLocaleString('RU');
-  //         merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
-  //         merchant.UnreadMessage = 0;
-  //         merchant.TicketSource = new MatTableDataSource<Ticket>([]);
-  //         merchant.Children[0].Children.forEach(website => {
-  //           website.Created = new Date(website.Created).toLocaleString('RU');
-  //           website.Updated = new Date(website.Updated).toLocaleString('RU');
-  //           website.Children.forEach(setting => {
-  //             setting.Created = new Date(setting.Created).toLocaleString('RU');
-  //             setting.Updated = new Date(setting.Updated).toLocaleString('RU');
-  //             setting.RateSource = new MatTableDataSource<Rate>([]);
-  //           });
-  //           website.Children.sort((a, b) => {
-  //             if (a.Id > b.Id) {
-  //               return -1;
-  //             }
-  //             if (a.Id < b.Id) {
-  //               return 1;
-  //             }
-  //           });
-  //           website.SettingSource = new MatTableDataSource<AuthSetting>(website.Children);
-  //           website.SettingSource.paginator = this.settingPaginator;
-  //           delete website.Children;
-  //           delete website.Entity;
-  //         });
-  //         merchant.Children[0].Children.sort((a, b) => {
-  //           if (a.AuthId > b.AuthId) {
-  //             return -1;
-  //           }
-  //           if (a.AuthId < b.AuthId) {
-  //             return 1;
-  //           }
-  //         });
-  //         merchant.WebsiteSource = new MatTableDataSource<Auth>(merchant.Children[0].Children);
-  //         merchant.Children[1].Children.forEach(operator => {
-  //           operator.Created = new Date(operator.Created).toLocaleString('RU');
-  //           operator.Updated = new Date(operator.Updated).toLocaleString('RU');
-  //         });
-  //         merchant.Children[1].Children.sort((a, b) => {
-  //           if (a.AuthId > b.AuthId) {
-  //             return -1;
-  //           }
-  //           if (a.AuthId < b.AuthId) {
-  //             return 1;
-  //           }
-  //         });
-  //         merchant.OperatorSource = new MatTableDataSource<Operator>(merchant.Children[1].Children);
-  //         merchant.TransactionSource = new MatTableDataSource<Transaction>([]);
-  //         merchant.LimitsSource = new MatTableDataSource<Indicator>([]);
-  //         merchant.ProviderSource = new MatTableDataSource<Provider>([]);
-  //         delete merchant.Children;
-  //         delete merchant.Entity;
-  //       });
-  //       this.MERCHANTS = merchants;
-  //       this.MERCHANTS.sort((a, b) => {
-  //         if (a.Id > b.Id) {
-  //           return -1;
-  //         }
-  //         if (a.Id < b.Id) {
-  //           return 1;
-  //         }
-  //       });
-  //       this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
-  //       this.message = 'Getting Tickets...';
-  //       this.admin.getAllTickets()
-  //         .then(tickets => {
-  //           merchants.forEach(merchant => {
-  //             const merchantTickets: Ticket[] = [];
-  //             tickets.forEach(ticket => {
-  //               if (ticket.MercId === merchant.Id) {
-  //                 merchant.UnreadMessage += ticket.UnreadedCount;
-  //                 merchantTickets.push(ticket);
-  //               }
-  //             });
-  //             merchantTickets.sort((a, b) => {
-  //               if (a.Id > b.Id) {
-  //                 return -1;
-  //               } else {
-  //                 return 1;
-  //               }
-  //             });
-  //             merchant.TicketSource = new MatTableDataSource<Ticket>(merchantTickets);
-  //           });
-  //           this.dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
-  //           this.message = 'Getting Limits...';
-  //           this.admin.getAllLimits()
-  //             .then(indicators => {
-  //               merchants.forEach(merchant => {
-  //                 const merchantLimits: Indicator[] = [];
-  //                 indicators.forEach(indicator => {
-  //                   if (indicator.MercId === merchant.Id) {
-  //                     indicator.Limit.InitDate = new Date(indicator.Limit.InitDate).toLocaleString('RU');
-  //                     indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString('RU');
-  //                     indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString('RU');
-  //                     indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount);
-  //                     indicator.Limit.LimitAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.LimitAmount);
-  //                     indicator.Limit.MaxAmount = indicator.Limit.MaxAmount ? this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount) : null;
-  //                     indicator.Limit.MinAmount = indicator.Limit.MinAmount ? this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MinAmount) : null;
-  //                     merchantLimits.push(indicator);
-  //                   }
-  //                 });
-  //                 merchantLimits.sort((a, b) => {
-  //                   if (a.Id > b.Id) {
-  //                     return -1;
-  //                   } else {
-  //                     return 1;
-  //                   }
-  //                 });
-  //                 merchant.LimitsSource = new MatTableDataSource<Indicator>(merchantLimits);
-  //               });
-  //               this.message = null;
-  //             })
-  //             .catch(reject => {
-  //               this.message = reject;
-  //             });
-  //         })
-  //         .catch(reject => {
-  //           this.message = reject;
-  //         });
-  //     })
-  //     .catch(reject => {
-  //       this.message = reject;
-  //     });
-  // }
-
   getMerchants() {
     this.message = 'Getting Merchants...';
     this.admin.MerchantDetail = null;
@@ -472,73 +339,34 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   getTerminalAccess(merchant: Merchant) {
-    this.references.getGateType().then(allGate => {
-      this.admin.getTerminals().then(allTerminals => {
-        allTerminals.sort((a, b) => {
-          if (a.Gate > b.Gate) {
-            return 1;
-          }
-          if (a.Gate < b.Gate) {
-            return -1;
-          }
+    this.admin.getTerminalAccessRelatedData(merchant.Id).then(data => {
+      const dialog = this.app.dialogue('TerminalAccess', 'engineering',
+        'Terminals', 'Merchant ID: ' + merchant.Id, null, {
+          edit: false,
+          width: '60%',
+          disableClose: false,
+          Submit: 'Close',
+          MerchantId: merchant.Id
         });
-        this.admin.getTerminalAccesses(merchant.Id).then(terminalAccess => {
-          terminalAccess.sort((a, b) => {
-            if (a.TerminalAccessId > b.TerminalAccessId) {
-              return 1;
-            }
-            if (a.TerminalAccessId < b.TerminalAccessId) {
-              return -1;
+      dialog.afterOpened().subscribe(() => {
+        let availableTerminals: Terminal[] = [];
+        Object.assign(availableTerminals, data.Terminals);
+        data.TerminalAccesses.forEach(access => {
+          availableTerminals.forEach((terminal, i) => {
+            if (terminal.Id === access.TerminalId) {
+              access['Gate'] = terminal.Gate;
+              access['Currency'] = terminal.Currency;
+              availableTerminals.splice(i, 1);
             }
           });
-          this.admin.getAccountByOwner(merchant.Id, false).then(accountAccess => {
-            accountAccess.sort((a, b) => {
-              if (a.AccountId > b.AccountId) {
-                return 1;
-              }
-              if (a.AccountId < b.AccountId) {
-                return -1;
-              }
-            });
-            this.admin.getScanFraudGetByMerchant(merchant.Id).then(frauds => {
-              const dialog = this.app.dialogue('TerminalAccess', 'engineering',
-                'Terminals', 'Merchant ID: ' + merchant.Id, null, {
-                  edit: false,
-                  width: '60%',
-                  disableClose: false,
-                  Submit: 'Close',
-                  MerchantId: merchant.Id
-                });
-              dialog.afterOpened().subscribe(() => {
-                let availableTerminals: Terminal[] = [];
-                Object.assign(availableTerminals, allTerminals);
-                // availableTerminals.forEach(terminal => {
-                //   allGate.forEach((gate, i) => {
-                //     if (gate.Name === terminal.Gate) {
-                //       allGate.splice(i, 1);
-                //     }
-                //   });
-                // });
-                terminalAccess.forEach(access => {
-                  availableTerminals.forEach((terminal, i) => {
-                    if (terminal.Id === access.TerminalId) {
-                      access['OriginalEnabled'] = terminal.Enabled;
-                      availableTerminals.splice(i, 1);
-                    }
-                  });
-                });
-                dialog.componentInstance.AllTerminals = allTerminals;
-                dialog.componentInstance.AvailableTerminals = availableTerminals;
-                dialog.componentInstance.TerminalsAccess = terminalAccess;
-                dialog.componentInstance.AccountsAccess = accountAccess;
-                dialog.componentInstance.Frauds = frauds;
-                dialog.componentInstance.GateTypes = allGate;
-                // dialog.componentInstance.Providers = providers;
-                // dialog.componentInstance.Currencies = Currencies;
-              });
-            });
-          });
         });
+        dialog.componentInstance.AllTerminals = data.Terminals;
+        dialog.componentInstance.AvailableTerminals = availableTerminals;
+        dialog.componentInstance.TerminalsAccess = data.TerminalAccesses;
+        dialog.componentInstance.AccountsAccess = data.AccountsAccess;
+        dialog.componentInstance.Frauds = data.ScanFrauds;
+        dialog.componentInstance.GateTypes = data.GateTypes;
+        dialog.componentInstance.DaysReserve = data.DaysReserve;
       });
     });
   }
@@ -1236,9 +1064,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.expandedMerchant.expandedTransaction = transactions;
   }
 
-  expandRate(rate: Rate | null) {
-    this.expandedMerchant.expandedRate = rate;
-  }
 
   // region Rates
 
@@ -1323,6 +1148,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         }
       }
     });
+  }
+
+  expandRate(rate: Rate | null) {
+    this.expandedMerchant.expandedRate = rate;
   }
 
   deleteRate(rate: Rate) {

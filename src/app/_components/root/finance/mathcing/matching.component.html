@@ -1772,13 +1772,14 @@
                             </mat-select>
                           </mat-form-field>
                         </div>
+                        <button mat-flat-button type="submit" color="primary" style="margin-top: 5px; width: 100%;">Save</button>
                       </form>
                     </mat-tab>
                     <mat-tab label="RegistryConfigure">
                       <ng-template mat-tab-label>
                         Registry Configure
                       </ng-template>
-                      <form class="form" [formGroup]="RegistryConfigureForm">
+                      <form class="form" [formGroup]="RegistryConfigureForm" (ngSubmit)="updateTemplate(expandedTemplate)">
                         <div class="field-container">
                           <mat-form-field class="field" color="accent">
                             <mat-label>Type</mat-label>
@@ -1847,6 +1848,7 @@
                             </div>
                           </div>
                         </div>
+                        <button mat-flat-button type="submit" color="primary" style="margin-top: 5px; width: 100%;">Save</button>
                       </form>
                     </mat-tab>
                     <mat-tab label="Properties">
@@ -1943,6 +1945,7 @@
                           </button>
                         </mat-card>
                       </div>
+                      <button (click)="updateTemplateProperty(expandedTemplate)" mat-flat-button type="submit" color="primary" style="margin-top: 5px; width: 100%;">Save</button>
                     </mat-tab>
                     <mat-tab label="OperationTypes">
                       <ng-template mat-tab-label>
@@ -2139,6 +2142,7 @@
                           </button>
                         </mat-card>
                       </div>
+                      <button (click)="updateTemplateOperation(expandedTemplate)" mat-flat-button type="submit" color="primary" style="margin-top: 5px; width: 100%;">Save</button>
                     </mat-tab>
                     <mat-tab label="Summary">
                       <ng-template mat-tab-label>
