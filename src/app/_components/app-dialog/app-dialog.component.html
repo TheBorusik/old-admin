@@ -2166,8 +2166,8 @@
                  (paste)="validation()"
                  autocapitalize="off"
                  formControlName="AcquiringRatio"
-                 type="number"
-                 matInput>
+                 matInput
+                 type="number">
           <mat-error *ngIf="ProviderForm.get('AcquiringRatio').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
@@ -2182,8 +2182,8 @@
                  (paste)="validation()"
                  autocapitalize="off"
                  formControlName="PayoutRatio"
-                 type="number"
-                 matInput>
+                 matInput
+                 type="number">
           <mat-error *ngIf="ProviderForm.get('PayoutRatio').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
@@ -2779,11 +2779,11 @@
     </div>
     <div (cdkDropListDropped)="addTerminal($event)" [cdkDropListData]="TerminalsAccess" cdkDropList class="list">
       <div *ngFor="let item of filterGateTerminalsAccess()"
-           matTooltipClass="full-content-tooltip primary-tooltip"
            [matTooltip]="'Original Terminal ID: ' + item['TerminalId']"
            cdkDrag
            class="box"
            id="Access_{{item.Id}}"
+           matTooltipClass="full-content-tooltip primary-tooltip"
            matTooltipPosition="after">
         <button (click)="removeTerminal(null, item)" color="warn" mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
@@ -2893,7 +2893,7 @@
               <mat-label>Days Reserve</mat-label>
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['DaysReserve']"
                           [ngModelOptions]="{standalone: true}">
-                <mat-option  *ngFor="let day of DaysReserve" [value]="day">{{day}}</mat-option>
+                <mat-option *ngFor="let day of DaysReserve" [value]="day">{{day}}</mat-option>
               </mat-select>
             </mat-form-field>
           </form>
@@ -2934,8 +2934,8 @@
       </mat-form-field>
     </div>
     <div (cdkDropListDropped)="removeProvider($event)" [cdkDropListData]="AvailableProviders" cdkDropList class="list">
-      <div *ngFor="let item of filterGateProviders()" [cdkDragDisabled]="item.Disabled" cdkDrag
-           [style]="item['Disabled']? 'opacity: 0.3' : ''" class="box"
+      <div *ngFor="let item of filterGateProviders()" [cdkDragDisabled]="item.Disabled" [style]="item['Disabled']? 'opacity: 0.3' : ''"
+           cdkDrag class="box"
            id="Terminal_{{item.Id}}">
         <span>{{item.Id}} - {{item.Name}}</span>
         <button (click)="addProvider(null, item)" [disabled]="item.Disabled" color="accent" mat-icon-button>
@@ -2964,11 +2964,11 @@
       </mat-form-field>
     </div>
     <div (cdkDropListDropped)="addProvider($event)" [cdkDropListData]="ProvidersAccess" cdkDropList class="list">
-      <div *ngFor="let item of filterGateProvidersAccess()" cdkDragDisabled
-           cdkDrag
+      <div *ngFor="let item of filterGateProvidersAccess()" cdkDrag
+           cdkDragDisabled
            class="box"
            id="Access_{{item.Id}}">
-        <button (click)="removeProvider(null, item)" disabled color="warn" mat-icon-button>
+        <button (click)="removeProvider(null, item)" color="warn" disabled mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
         </button>
         <span matTooltip="{{item.Id}} - {{item.Name}}"
@@ -3715,8 +3715,8 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #select let-control='control' let-label='label' let-options='options' let-prop='prop'
-               let-multiple='multiple'
+  <ng-template #select let-control='control' let-label='label' let-multiple='multiple' let-options='options'
+               let-prop='prop'
                let-propName='propName'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
@@ -3726,13 +3726,13 @@
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>
-      <mat-select *ngIf="multiple" #matSelect formControlName="{{control}}" [multiple]="multiple">
+      <mat-select #matSelect *ngIf="multiple" [multiple]="multiple" formControlName="{{control}}">
         <mat-select-trigger>
           <mat-chip-list>
             <mat-chip (removed)="onChipRemove(chip, control)"
                       *ngFor="let chip of FormGroup.get(control).value" [removable]="true">
               <span *ngFor="let option of options">
-                {{option[prop] === chip ? propName? option[prop] + ' - ' + option[propName] : option[prop] : null}}
+                {{option[prop] === chip ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
               </span>
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>

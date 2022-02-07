@@ -261,24 +261,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     start: [new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() - 1)), Validators.required],
     end: [new Date(this.RegistryDateFiltrate.getFullYear(), this.RegistryDateFiltrate.getMonth(), (this.RegistryDateFiltrate.getDate() + 1)), Validators.required]
   });
-
-  getTheme = () => this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark';
   registerCompletionItemProvider;
-  monacoOptions = {
-    theme: this.getTheme(),
-    language: 'csharp',
-    readOnly: false,
-    minimap: {
-      enabled: false
-    },
-    overviewRulerLanes: 0,
-    hideCursorInOverviewRuler: true,
-    scrollbar: {
-      vertical: 'hidden'
-    },
-    overviewRulerBorder: false,
-    wordWrap: 'on'
-  };
 
   constructor(private _formBuilder: FormBuilder, public app: AppService, public adminArea: AdminAreaService,
               private references: ReferencesService, private formBuilder: FormBuilder,
@@ -323,6 +306,24 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       this.manualMerchantSource.sort = this.merchantSort;
     }
   }
+
+  getTheme = () => this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark';
+
+  monacoOptions = {
+    theme: this.getTheme(),
+    language: 'csharp',
+    readOnly: false,
+    minimap: {
+      enabled: false
+    },
+    overviewRulerLanes: 0,
+    hideCursorInOverviewRuler: true,
+    scrollbar: {
+      vertical: 'hidden'
+    },
+    overviewRulerBorder: false,
+    wordWrap: 'on'
+  };
 
   ngOnInit() {
     this.firstFormGroup = this._formBuilder.group({
@@ -533,13 +534,6 @@ export class MatchingComponent implements OnInit, AfterViewInit {
           });
       }
     });
-  }
-
-  getSource(Source: string) {
-    const link = document.createElement('a');
-    link.href = '/files/' + Source;
-    link.target = '_blank';
-    link.click();
   }
 
   selectTab(type: string) {

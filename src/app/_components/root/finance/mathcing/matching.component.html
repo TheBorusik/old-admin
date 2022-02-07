@@ -321,7 +321,7 @@
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Source</th>
             <td *matCellDef="let element" mat-cell matTooltip="{{element['Source']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left" (click)="getSource(element['Source'])"> {{element['Source']}}
+                matTooltipPosition="left"> {{element['Source']}}
             </td>
           </ng-container>
           <!-- FileName Column -->
@@ -1591,9 +1591,9 @@
                   {{ terminal['Id'] }} - {{ terminal['Name'] }}
                 </mat-chip>
                 <mat-chip>
-                  <button mat-icon-button
+                  <button (click)="addTerminalTemplate(element)"
                           [disabled]="element['Currencies'].length > 0"
-                          (click)="addTerminalTemplate(element)"
+                          mat-icon-button
                           style="cursor: pointer">
                     <mat-icon>{{element['TerminalIds'].length > 0 ? 'edit_note' : 'add'}}</mat-icon>
                   </button>
@@ -1609,9 +1609,9 @@
                   {{ currency }}
                 </mat-chip>
                 <mat-chip>
-                  <button mat-icon-button
+                  <button (click)="addCurrenciesTemplate(element)"
                           [disabled]="element['TerminalIds'].length > 0"
-                          (click)="addCurrenciesTemplate(element)"
+                          mat-icon-button
                           style="cursor: pointer">
                     <mat-icon>{{element['Currencies'].length > 0 ? 'edit_note' : 'add'}}</mat-icon>
                   </button>
@@ -1623,24 +1623,25 @@
             <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
               <button (click)="$event.stopPropagation(); validateTemplate(element)" color="primary"
+                      mat-icon-button
                       matTooltip="Validate"
                       matTooltipClass="full-content-tooltip primary-tooltip"
-                      matTooltipPosition="before"
-                      mat-icon-button>
+                      matTooltipPosition="before">
                 <mat-icon style="margin: 0 5px;">published_with_changes</mat-icon>
               </button>
-              <button (click)="$event.stopPropagation(); activateTemplate(element)" [color]="element['Configured']? 'accent' : 'warn'"
-                      [matTooltip]="element['Configured']? 'Configured' : 'Not Configured'"
-
-                      matTooltipPosition="before"
+              <button (click)="$event.stopPropagation(); activateTemplate(element)"
+                      [color]="element['Configured']? 'accent' : 'warn'"
                       [matTooltipClass]="element['Configured']? 'full-content-tooltip accent-tooltip' : 'full-content-tooltip warn-tooltip'"
-                      mat-icon-button>
-                <mat-icon style="margin: 0 5px;">{{element['Configured']? 'flash_on': 'flash_off'}}</mat-icon>
+
+                      [matTooltip]="element['Configured']? 'Configured' : 'Not Configured'"
+                      mat-icon-button
+                      matTooltipPosition="before">
+                <mat-icon style="margin: 0 5px;">{{element['Configured'] ? 'flash_on' : 'flash_off'}}</mat-icon>
               </button>
 
-              <button style="margin-left: 15px"
-                      (click)="$event.stopPropagation(); expandTemplate(expandedTemplate === element ? null : element);"
-                      mat-icon-button>
+              <button (click)="$event.stopPropagation(); expandTemplate(expandedTemplate === element ? null : element);"
+                      mat-icon-button
+                      style="margin-left: 15px">
                 <mat-icon>{{element == expandedTemplate ? 'expand_less' : 'expand_more'}}</mat-icon>
               </button>
             </td>
@@ -1658,7 +1659,7 @@
                       <ng-template mat-tab-label>
                         File Configure
                       </ng-template>
-                      <form class="form" [formGroup]="FileConfigureForm" (ngSubmit)="updateTemplate(expandedTemplate)">
+                      <form (ngSubmit)="updateTemplate(expandedTemplate)" [formGroup]="FileConfigureForm" class="form">
                         <div class="field-container">
                           <mat-form-field class="field" color="accent">
                             <mat-label>Regular expression for file name</mat-label>
@@ -1672,8 +1673,8 @@
                           </mat-form-field>
                           <mat-form-field class="field" color="accent">
                             <mat-label>Example file name</mat-label>
-                            <input formControlName="RegExpExample" matInput
-                                   [pattern]="FileConfigureForm.get('RegExpr').value">
+                            <input [pattern]="FileConfigureForm.get('RegExpr').value" formControlName="RegExpExample"
+                                   matInput>
                             <mat-error *ngIf="FileConfigureForm.get('RegExpExample').hasError('pattern')">
                               {{FileConfigureForm.get('RegExpExample').errors['pattern']['requiredPattern']}}
                             </mat-error>
@@ -1693,7 +1694,7 @@
                           <mat-form-field *ngIf="expandedTemplate.FileType.toUpperCase() === 'XLS'" class="field"
                                           color="accent">
                             <mat-label>Worksheet Position</mat-label>
-                            <input formControlName="WorksheetPosition" type="number" matInput>
+                            <input formControlName="WorksheetPosition" matInput type="number">
                             <mat-error *ngIf="FileConfigureForm.get('WorksheetPosition').hasError('required')">
                               Field is <strong>required</strong>
                             </mat-error>
@@ -1780,14 +1781,17 @@
                             </mat-select>
                           </mat-form-field>
                         </div>
-                        <button mat-flat-button type="submit" color="primary" style="margin-top: 5px; width: 100%;">Save</button>
+                        <button *ngIf="!element['Configured']" color="primary" mat-flat-button style="margin-top: 5px; width: 100%;"
+                                type="submit">Save
+                        </button>
                       </form>
                     </mat-tab>
                     <mat-tab label="RegistryConfigure">
                       <ng-template mat-tab-label>
                         Registry Configure
                       </ng-template>
-                      <form class="form" [formGroup]="RegistryConfigureForm" (ngSubmit)="updateTemplate(expandedTemplate)">
+                      <form (ngSubmit)="updateTemplate(expandedTemplate)" [formGroup]="RegistryConfigureForm"
+                            class="form">
                         <div class="field-container">
                           <mat-form-field class="field" color="accent">
                             <mat-label>Type</mat-label>
@@ -1831,8 +1835,8 @@
                           <div class="code-mirror-container">
                             <span class="code-title">Pre Process Row Skip Script:</span>
                             <div class="code-mirror" style="height: 100px;">
-                              <ngx-monaco-editor formControlName="PreprocessRowSkipScript"
-                                                 [options]="monacoOptions"
+                              <ngx-monaco-editor [options]="monacoOptions"
+                                                 formControlName="PreprocessRowSkipScript"
                                                  style="height: 100%; width: 100%">
                               </ngx-monaco-editor>
                             </div>
@@ -1840,8 +1844,8 @@
                           <div class="code-mirror-container">
                             <span class="code-title">Break Process Script:</span>
                             <div class="code-mirror" style="height: 100px;">
-                              <ngx-monaco-editor formControlName="BreakProcessScript"
-                                                 [options]="monacoOptions"
+                              <ngx-monaco-editor [options]="monacoOptions"
+                                                 formControlName="BreakProcessScript"
                                                  style="height: 100%; width: 100%">
                               </ngx-monaco-editor>
                             </div>
@@ -1849,14 +1853,16 @@
                           <div class="code-mirror-container">
                             <span class="code-title">Post Process Row Skip Script:</span>
                             <div class="code-mirror" style="height: 100px;">
-                              <ngx-monaco-editor formControlName="PostprocessRowSkipScript"
-                                                 [options]="monacoOptions"
+                              <ngx-monaco-editor [options]="monacoOptions"
+                                                 formControlName="PostprocessRowSkipScript"
                                                  style="height: 100%; width: 100%">
                               </ngx-monaco-editor>
                             </div>
                           </div>
                         </div>
-                        <button mat-flat-button type="submit" color="primary" style="margin-top: 5px; width: 100%;">Save</button>
+                        <button *ngIf="!element['Configured']" color="primary" mat-flat-button style="margin-top: 5px; width: 100%;"
+                                type="submit">Save
+                        </button>
                       </form>
                     </mat-tab>
                     <mat-tab label="Properties">
@@ -1867,7 +1873,7 @@
                            style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
                         <mat-card *ngFor="let propertyForm of expandedTemplate.PropertiesFormGroups"
                                   class="form-box">
-                          <form class="form" style="margin: 5px" [formGroup]="propertyForm">
+                          <form [formGroup]="propertyForm" class="form" style="margin: 5px">
                             <div class="field-container">
                               <mat-form-field class="field" color="accent">
                                 <mat-label>Property Name</mat-label>
@@ -1919,17 +1925,17 @@
                               </mat-form-field>
                             </div>
                             <div class="field-container">
-                              <mat-checkbox formControlName="IsCalculate"
-                                            class="checkbox">
+                              <mat-checkbox class="checkbox"
+                                            formControlName="IsCalculate">
                                 Is Calculate
                               </mat-checkbox>
                             </div>
-                            <div class="scripts" *ngIf="propertyForm.get('IsCalculate').value">
+                            <div *ngIf="propertyForm.get('IsCalculate').value" class="scripts">
                               <div class="code-mirror-container">
                                 <span class="code-title">Script:</span>
                                 <div class="code-mirror" style="height: 100px;">
-                                  <ngx-monaco-editor formControlName="Script"
-                                                     [options]="monacoOptions"
+                                  <ngx-monaco-editor [options]="monacoOptions"
+                                                     formControlName="Script"
                                                      style="height: 100%; width: 100%">
                                   </ngx-monaco-editor>
                                 </div>
@@ -1938,22 +1944,24 @@
                           </form>
                           <button (click)="removeTemplateProperty(expandedTemplate, propertyForm)"
                                   [disabled]="expandedTemplate.Configured" color="warn"
-                                  mat-icon-button style="position: absolute; top: 0; right: 0;"
-                                  matTooltip="Delete"
-                                  matTooltipClass="full-content-tooltip warn-tooltip">
+                                  mat-icon-button matTooltip="Delete"
+                                  matTooltipClass="full-content-tooltip warn-tooltip"
+                                  style="position: absolute; top: 0; right: 0;">
                             <mat-icon>delete_forever</mat-icon>
                           </button>
                         </mat-card>
                         <mat-card class="form-box" style="display: flex; justify-content: center; align-items: center;">
-                          <button (click)="addTemplateProperty(expandedTemplate)" mat-fab matTooltip="Add Property"
+                          <button (click)="addTemplateProperty(expandedTemplate)" [disabled]="expandedTemplate.Configured" mat-fab
+                                  matTooltip="Add Property"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
-                                  [disabled]="expandedTemplate.Configured"
                                   style="margin: 10px;">
                             <mat-icon style="padding-right: 5px">add_box</mat-icon>
                           </button>
                         </mat-card>
                       </div>
-                      <button (click)="updateTemplateProperty(expandedTemplate)" mat-flat-button type="submit" color="primary" style="margin-top: 5px; width: 100%;">Save</button>
+                      <button (click)="updateTemplateProperty(expandedTemplate)" *ngIf="!element['Configured']"
+                              color="primary" mat-flat-button style="margin-top: 5px; width: 100%;" type="submit">Save
+                      </button>
                     </mat-tab>
                     <mat-tab label="OperationTypes">
                       <ng-template mat-tab-label>
@@ -1963,7 +1971,7 @@
                            style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
                         <mat-card *ngFor="let operationForm of expandedTemplate.OperationsFormGroups"
                                   class="form-box" style="flex: 1; min-width: 550px; height: 560px;">
-                          <form class="form" style="margin: 5px" [formGroup]="operationForm">
+                          <form [formGroup]="operationForm" class="form" style="margin: 5px">
                             <div class="field-container">
                               <mat-form-field class="field" color="accent">
                                 <mat-label>Operation Type</mat-label>
@@ -1980,7 +1988,7 @@
                               </mat-form-field>
                               <mat-form-field class="field" color="accent">
                                 <mat-label>Order Id</mat-label>
-                                <input formControlName="OrderId" type="number" matInput>
+                                <input formControlName="OrderId" matInput type="number">
                                 <mat-error *ngIf="operationForm.get('OrderId').hasError('required')">
                                   Field is <strong>required</strong>
                                 </mat-error>
@@ -1989,7 +1997,7 @@
                                 </mat-error>
                               </mat-form-field>
                             </div>
-                            <div class="field-container" [formGroup]="operationForm.get('Mapping')">
+                            <div [formGroup]="operationForm.get('Mapping')" class="field-container">
                               <mat-form-field class="field" color="accent">
                                 <mat-label>Gate Order Id</mat-label>
                                 <mat-select formControlName="GateOrderId">
@@ -2125,32 +2133,34 @@
                               <div class="code-mirror-container">
                                 <span class="code-title">Script:</span>
                                 <div class="code-mirror" style="height: 100px;">
-                                  <ngx-monaco-editor formControlName="Script"
-                                                     [options]="monacoOptions"
+                                  <ngx-monaco-editor [options]="monacoOptions"
+                                                     formControlName="Script"
                                                      style="height: 100%; width: 100%">
                                   </ngx-monaco-editor>
                                 </div>
                               </div>
                             </div>
                           </form>
-                          <button (click)="removeTemplateOperation(expandedTemplate, operationForm)" color="warn"
-                                  mat-icon-button style="position: absolute; top: 0; right: 0;"
-                                  matTooltip="Delete" [disabled]="expandedTemplate.Configured"
-                                  matTooltipClass="full-content-tooltip warn-tooltip">
+                          <button (click)="removeTemplateOperation(expandedTemplate, operationForm)" [disabled]="expandedTemplate.Configured"
+                                  color="warn" mat-icon-button
+                                  matTooltip="Delete" matTooltipClass="full-content-tooltip warn-tooltip"
+                                  style="position: absolute; top: 0; right: 0;">
                             <mat-icon>delete_forever</mat-icon>
                           </button>
                         </mat-card>
                         <mat-card class="form-box"
                                   style="flex: 1; min-width: 550px; height: 560px; display: flex; justify-content: center; align-items: center;">
-                          <button (click)="addTemplateOperation(expandedTemplate)" mat-fab
-                                  matTooltip="Add Operation Type" [disabled]="expandedTemplate.Configured"
+                          <button (click)="addTemplateOperation(expandedTemplate)" [disabled]="expandedTemplate.Configured"
+                                  mat-fab matTooltip="Add Operation Type"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
                                   style="margin: 10px;">
                             <mat-icon style="padding-right: 5px">add_box</mat-icon>
                           </button>
                         </mat-card>
                       </div>
-                      <button (click)="updateTemplateOperation(expandedTemplate)" mat-flat-button type="submit" color="primary" style="margin-top: 5px; width: 100%;">Save</button>
+                      <button (click)="updateTemplateOperation(expandedTemplate)" *ngIf="!element['Configured']"
+                              color="primary" mat-flat-button style="margin-top: 5px; width: 100%;" type="submit">Save
+                      </button>
                     </mat-tab>
                     <mat-tab label="Summary">
                       <ng-template mat-tab-label>
