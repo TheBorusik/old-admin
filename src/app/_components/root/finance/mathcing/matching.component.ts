@@ -44,7 +44,7 @@ import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 
 export class MatchingComponent implements OnInit, AfterViewInit {
   SelectedTab: string;
-  gateProtocolColumns: string[] = ['Id', 'Gate', 'Source', 'DateTime', 'Status', 'Action'];
+  gateProtocolColumns: string[] = ['Id', 'Gate', 'Source', 'FileName', 'DateTime', 'Status', 'Action'];
   gateTransactionColumns: string[] = [
     'Select', 'BprDataId', 'Method', 'DateTime', 'OrderDate', 'GateOrderId',
     'TransactionId', 'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'
@@ -533,6 +533,13 @@ export class MatchingComponent implements OnInit, AfterViewInit {
           });
       }
     });
+  }
+
+  getSource(Source: string) {
+    const link = document.createElement('a');
+    link.href = '/files/' + Source;
+    link.target = '_blank';
+    link.click();
   }
 
   selectTab(type: string) {

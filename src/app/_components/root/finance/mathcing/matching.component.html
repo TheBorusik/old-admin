@@ -321,7 +321,15 @@
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Source</th>
             <td *matCellDef="let element" mat-cell matTooltip="{{element['Source']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Source']}}
+                matTooltipPosition="left" (click)="getSource(element['Source'])"> {{element['Source']}}
+            </td>
+          </ng-container>
+          <!-- FileName Column -->
+          <ng-container matColumnDef="FileName">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>File Name</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['FileName']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['FileName']}}
             </td>
           </ng-container>
           <!-- DateTime Column -->
