@@ -480,7 +480,7 @@ export class ReferencesService {
     return new Promise<PaymentMethodBinding>((resolve, reject) => {
       this.ws.Command(Command.ReferencesPaymentMethodBindingsAdd, PaymentMethodBinding)
         .then(result => {
-          resolve(result.PaymentMethodBinding);
+          resolve(result.PaymentMethodView);
         })
         .catch(error => {
           reject(error);
