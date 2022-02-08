@@ -927,8 +927,8 @@ export class WebSocketService {
           }
         }
         if (data.Type === MessageTypes.Ping) {
-          this.pong(data.CorrelationId);
-          this.pingTime = data.Payload.Timestamp;
+          // this.pong(data.CorrelationId);
+          // this.pingTime = data.Payload.Timestamp;
         }
         if (data.Type === MessageTypes.Pong) {
           // public DateTime Timestamp { get; set; }
