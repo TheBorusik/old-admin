@@ -399,7 +399,7 @@ export class WebSocketService {
       });
     });
     this.checkInternetConnection();
-    this.checkWake();
+    // this.checkWake();
   }
 
   Command(Type, Payload, noLoader?: boolean): Promise<any> {
@@ -440,22 +440,23 @@ export class WebSocketService {
             this.app.clearAppData();
           }
         }
+        this.ping();
       }
-    }, 5000);
+    }, 60000);
   }
 
-  checkWake() {
-    clearInterval(this.aliveInterval);
-    let lastWakeTime = (new Date()).getTime();
-    this.aliveInterval = setInterval(() => {
-      const currentTime = (new Date()).getTime();
-      if (currentTime > (lastWakeTime + 5000 * 2)) {
-        this.app.clearAppData();
-        this.stop(true);
-      }
-      lastWakeTime = currentTime;
-    }, 5000);
-  }
+  // checkWake() {
+  //   clearInterval(this.aliveInterval);
+  //   let lastWakeTime = (new Date()).getTime();
+  //   this.aliveInterval = setInterval(() => {
+  //     const currentTime = (new Date()).getTime();
+  //     if (currentTime > (lastWakeTime + 5000 * 2)) {
+  //       this.app.clearAppData();
+  //       this.stop(true);
+  //     }
+  //     lastWakeTime = currentTime;
+  //   }, 5000);
+  // }
 
   // region Auth
   login(login: string, password: string) {
