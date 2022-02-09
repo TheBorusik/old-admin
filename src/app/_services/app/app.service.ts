@@ -360,24 +360,13 @@ export class AppService implements OnDestroy {
   navigate(destination: string, param?: any, outlet?: object) {
     this.ngZone.run(() => {
       if (param) {
-        this.router.navigate([destination, param]).then(value => {
-          if (value === true) {
-            this.log('bold', 'Navigate to ' + destination + '/' + param + ' is done');
-          } else {
-            this.log('error', 'Navigate is error!');
-          }
+        this.router.navigate([destination, param]).then(() => {
         });
       } else if (outlet) {
-        this.router.navigate([destination, {outlets: outlet}]).then(value => {
-          if (value === true) {
-            this.log('bold', 'Navigate to secondRouter ' + JSON.stringify(outlet) + ' is done');
-          } else {
-            this.log('error', 'Navigate is error!');
-          }
+        this.router.navigate([destination, {outlets: outlet}]).then(() => {
         });
       } else {
-        this.router.navigate([destination]).then(value => {
-          this.log('bold', 'Navigate to ' + destination + ' is ' + value);
+        this.router.navigate([destination]).then(() => {
         });
       }
     });

@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {WebSocketSubject, WebSocketSubjectConfig} from 'rxjs/webSocket';
-import {distinctUntilChanged, share, takeWhile} from 'rxjs/operators';
-import {interval, Observable, Observer, Subject, SubscriptionLike} from 'rxjs';
+import {distinctUntilChanged, share} from 'rxjs/operators';
+import {Observable, Observer, Subject, SubscriptionLike} from 'rxjs';
 import {Router} from '@angular/router';
 import {AppService} from '../app/app.service';
 
@@ -376,7 +376,7 @@ export class WebSocketService {
   private messagesSub: SubscriptionLike;
   private eventsSub: SubscriptionLike;
   private statusSub: SubscriptionLike;
-  private reconnection: Observable<number>;
+  // private reconnection: Observable<number>;
   private connection: Observer<boolean>;
 
   constructor(private app: AppService, private router: Router) {
@@ -399,7 +399,6 @@ export class WebSocketService {
       });
     });
     this.checkInternetConnection();
-    // this.checkWake();
   }
 
   Command(Type, Payload, noLoader?: boolean): Promise<any> {
@@ -440,23 +439,9 @@ export class WebSocketService {
             this.app.clearAppData();
           }
         }
-        this.ping();
       }
     }, 60000);
   }
-
-  // checkWake() {
-  //   clearInterval(this.aliveInterval);
-  //   let lastWakeTime = (new Date()).getTime();
-  //   this.aliveInterval = setInterval(() => {
-  //     const currentTime = (new Date()).getTime();
-  //     if (currentTime > (lastWakeTime + 5000 * 2)) {
-  //       this.app.clearAppData();
-  //       this.stop(true);
-  //     }
-  //     lastWakeTime = currentTime;
-  //   }, 5000);
-  // }
 
   // region Auth
   login(login: string, password: string) {
@@ -594,7 +579,7 @@ export class WebSocketService {
       clearTimeout(this.app.sessionTimeOut);
       clearTimeout(this.SessionValidateInterval);
       this.app.SessionExpire = new Date(new Date().getTime() + this.sessionTTL).toJSON();
-      this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
+      // this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
       this.app.sessionTimeOut = setTimeout(() => {
         clearTimeout(this.app.sessionTimeOut);
         const dialog = this.app.dialogue('TimeOut', 'schedule',
@@ -829,14 +814,19 @@ export class WebSocketService {
     this.statusSub = this.status.subscribe((isConnected) => {
       this.isConnected = isConnected;
       this.app.log('h3', 'WebSocket connected: ' + isConnected);
-      if (!this.reconnection && !isConnected && this.app.SessionExpire > new Date().toJSON()) {
-        this.reconnect();
-        this.app.log('bold', 'reconnect...');
-      } else if (this.app.SessionExpire < new Date().toJSON()) {
-        this.app.clearSession();
-      }
-      if (isConnected === true && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
-        this.reAuth();
+      // if (!this.reconnection && !isConnected && this.app.SessionExpire > new Date().toJSON()) {
+      //   this.reconnect();
+      //   this.app.log('bold', 'reconnect...');
+      // } else if (this.app.SessionExpire < new Date().toJSON()) {
+      //   this.app.clearSession();
+      // }
+      if (isConnected) {
+        setInterval(() => {
+          this.ping();
+        }, 60000);
+        if (this.app.HOTPKey && this.app.Login && this.app.TokenId) {
+          this.reAuth();
+        }
       }
     });
     this.messagesSub = this.messages.subscribe({
@@ -916,6 +906,11 @@ export class WebSocketService {
             }
             case '2faConfirmationCodeIsInvalid': {
               this.app.say('warn', 'Two Factor Authentication: Confirmation Code Is Invalid',
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case 'MethodNotResponding': {
+              this.app.say('warn', `Method ${data.CorrelationId.slice(0, -17)} Not Responding`,
                 10, undefined, undefined, 'OK');
               break;
             }
@@ -1049,9 +1044,6 @@ export class WebSocketService {
       },
       error: (error: Event) => this.messages.error(error)
     });
-    // setInterval(() => {
-    //   this.ping();
-    // }, 50000);
   }
 
   public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
@@ -1129,30 +1121,30 @@ export class WebSocketService {
     }
   }
 
-  private reconnect(): void {
-    this.reconnection = interval(this.reconnectInterval)
-      .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
-    this.reconnection.subscribe({
-      next: () => {
-        if (this.sessionTTL > 0) {
-          // this.stop(false);
-          this.start();
-        } else {
-          this.logOut();
-          this.stop(false);
-        }
-      },
-      complete: () => {
-        this.reconnection = null;
-        if (!this.websocket) {
-          this.stop(true);
-          // this.messages.complete();
-          // this.connection.next(false);
-          this.app.log('warn', 'reconnecting failure');
-        }
-      }
-    });
-  }
+  // private reconnect(): void {
+  //   this.reconnection = interval(this.reconnectInterval)
+  //     .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
+  //   this.reconnection.subscribe({
+  //     next: () => {
+  //       if (this.sessionTTL > 0) {
+  //         // this.stop(false);
+  //         this.start();
+  //       } else {
+  //         this.logOut();
+  //         this.stop(false);
+  //       }
+  //     },
+  //     complete: () => {
+  //       this.reconnection = null;
+  //       if (!this.websocket) {
+  //         this.stop(true);
+  //         // this.messages.complete();
+  //         // this.connection.next(false);
+  //         this.app.log('warn', 'reconnecting failure');
+  //       }
+  //     }
+  //   });
+  // }
 
   // endregion
 
