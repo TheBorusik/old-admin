@@ -1093,6 +1093,9 @@ export class WebSocketService {
               this.timeOfSession(data.Type);
               this.websocket.next(sendMessage);
               this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+              if (!noLoader) {
+                this.app.isLoaded = true;
+              }
             });
           }
         } else {
