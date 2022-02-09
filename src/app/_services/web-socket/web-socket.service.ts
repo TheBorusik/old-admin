@@ -825,6 +825,9 @@ export class WebSocketService {
       // } else if (this.app.SessionExpire < new Date().toJSON()) {
       //   this.app.clearSession();
       // }
+      if (!isConnected) {
+        clearInterval(this.app.pingInterval);
+      }
       if (isConnected && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
         this.reAuth();
       }

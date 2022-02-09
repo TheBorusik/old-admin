@@ -2796,7 +2796,7 @@
         <section style="margin: 5px;">
           <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="terminalAccessChangeActivity(item)"
                             [(ngModel)]="item['Enabled']" [disabled]="!item['Account'] || !item['RollingReserveAccount']
-                            || !item['ChargebackAccount'] || !item['FraudSettingId']"
+                            || !item['ChargebackAccount'] || !item['FraudSettingId'] || !item['Gate']"
                             [matTooltip]="item['Enabled']? 'Enabled' : 'Disabled'"
                             color="accent"
                             matTooltipClass="full-content-tooltip primary-tooltip">
