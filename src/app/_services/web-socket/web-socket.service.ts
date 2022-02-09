@@ -358,11 +358,9 @@ export class Request {
 export class WebSocketService {
   websocket: WebSocketSubject<any>;
   internetConnectionInterval;
-  aliveInterval;
   public messages: Subject<any> = new Subject<any>();
   public events: Subject<any> = new Subject<any>();
   public isConnected: boolean;
-  private pingInterval;
 
   public status: Observable<boolean>;
   public reconnectInterval: number;
@@ -482,6 +480,9 @@ export class WebSocketService {
             }
           });
           this.sendMessage(authMessage, false);
+          this.app.pingInterval = setInterval(() => {
+            this.ping();
+          }, 60000);
         });
       }
     }, 100);
@@ -519,6 +520,9 @@ export class WebSocketService {
             }
           });
           this.sendMessage(reAuthMessage, false);
+          this.app.pingInterval = setInterval(() => {
+            this.ping();
+          }, 60000);
         });
       }
     }, 100);
@@ -821,15 +825,6 @@ export class WebSocketService {
       // } else if (this.app.SessionExpire < new Date().toJSON()) {
       //   this.app.clearSession();
       // }
-      if (isConnected) {
-        // if (this.app.Authorized) {
-          this.pingInterval = setInterval(() => {
-            this.ping();
-          }, 60000);
-        // } else {
-        //   clearInterval(this.pingInterval);
-        // }
-      }
       if (isConnected && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
         this.reAuth();
       }

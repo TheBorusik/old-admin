@@ -55,6 +55,7 @@ export class AppService implements OnDestroy {
   MessageKeyCount: number;
   SessionExpire: string;
   sessionTimeOut: any;
+  pingInterval: any;
   AuthId: number;
   Permissions: number[] = [];
   Roles: number[] = [];
@@ -198,6 +199,7 @@ export class AppService implements OnDestroy {
     sessionStorage.clear();
     this.getDeviceId().then(result => this.DeviceId = result);
     clearTimeout(this.sessionTimeOut);
+    clearInterval(this.pingInterval);
     this.clearAppData();
   }
 
