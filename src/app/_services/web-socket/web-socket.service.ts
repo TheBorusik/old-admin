@@ -822,13 +822,13 @@ export class WebSocketService {
       //   this.app.clearSession();
       // }
       if (isConnected) {
-        if (this.app.Authorized) {
+        // if (this.app.Authorized) {
           this.pingInterval = setInterval(() => {
             this.ping();
           }, 60000);
-        } else {
-          clearInterval(this.pingInterval);
-        }
+        // } else {
+        //   clearInterval(this.pingInterval);
+        // }
       }
       if (isConnected && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
         this.reAuth();
