@@ -463,6 +463,8 @@ export interface Protocol {
     Gate?: string;
     Elapsed?: string;
     Message?: string;
+    Errors?: object[];
+    Properties?: object;
   };
   Status?: string;
   GateLoaderId?: number;

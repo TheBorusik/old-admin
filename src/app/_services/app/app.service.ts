@@ -345,11 +345,11 @@ export class AppService implements OnDestroy {
     }
   }
 
-  // Окрыть окно редактора кода
+  // Открыть окно редактора кода
   showContext(context: string, title?: string, subtitle?: string): void {
     this.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
-        CodeMirror: context,
+        CodeMirror: typeof context === 'string'? context : JSON.stringify(context, null, 2),
         width: '70%',
         height: '70%',
         disableClose: false

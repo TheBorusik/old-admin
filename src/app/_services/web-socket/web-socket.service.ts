@@ -362,6 +362,7 @@ export class WebSocketService {
   public messages: Subject<any> = new Subject<any>();
   public events: Subject<any> = new Subject<any>();
   public isConnected: boolean;
+  private pingInterval;
 
   public status: Observable<boolean>;
   public reconnectInterval: number;
@@ -821,12 +822,16 @@ export class WebSocketService {
       //   this.app.clearSession();
       // }
       if (isConnected) {
-        setInterval(() => {
-          this.ping();
-        }, 60000);
-        if (this.app.HOTPKey && this.app.Login && this.app.TokenId) {
-          this.reAuth();
+        if (this.app.Authorized) {
+          this.pingInterval = setInterval(() => {
+            this.ping();
+          }, 60000);
+        } else {
+          clearInterval(this.pingInterval);
         }
+      }
+      if (isConnected && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
+        this.reAuth();
       }
     });
     this.messagesSub = this.messages.subscribe({
@@ -909,8 +914,13 @@ export class WebSocketService {
                 10, undefined, undefined, 'OK');
               break;
             }
+            case 'MethodNotAvailable': {
+              this.app.say('warn', `Method ${data.CorrelationId.slice(0, data.CorrelationId.indexOf('_'))} Not Available`,
+                10, undefined, undefined, 'OK');
+              break;
+            }
             case 'MethodNotResponding': {
-              this.app.say('warn', `Method ${data.CorrelationId.slice(0, -17)} Not Responding`,
+              this.app.say('warn', `Method ${data.CorrelationId.slice(0, data.CorrelationId.indexOf('_'))} Not Responding`,
                 10, undefined, undefined, 'OK');
               break;
             }
