@@ -27,10 +27,11 @@ import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatMenuTrigger} from '@angular/material/menu';
 import {SubscriptionLike} from 'rxjs';
-import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
+import {WebSocketService} from '../../../../_services/web-socket/web-socket.service';
 import {Currency, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {CloneSettingsFeesDialogComponent} from './clone-settings-fees-dialog/clone-settings-fees-dialog.component';
 import {MatSort} from '@angular/material/sort';
+import {EventTypes} from '../../../../_services/web-socket/socket-model';
 
 @Component({
   selector: 'app-merchants',

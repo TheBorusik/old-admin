@@ -5,7 +5,8 @@ import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, Ticket, TicketMessage} from '../../../../_services/admin-area/admin-area.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {SubscriptionLike} from 'rxjs';
-import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
+import {WebSocketService} from '../../../../_services/web-socket/web-socket.service';
+import {EventTypes} from '../../../../_services/web-socket/socket-model';
 
 @Component({
   selector: 'app-support',

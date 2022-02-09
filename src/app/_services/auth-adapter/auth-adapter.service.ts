@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
-import {Command, WebSocketService} from '../web-socket/web-socket.service';
+import {WebSocketService} from '../web-socket/web-socket.service';
+import {Command} from '../web-socket/socket-model';
 
 export interface PermissionTree {
   Type: string;
