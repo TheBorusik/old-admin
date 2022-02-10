@@ -194,10 +194,11 @@ export class GateTypesComponent implements AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const newField = {
+          Id: this.Fields.length,
           ...dialog.componentInstance.FormGroup.value
         };
         this.references.updateGateProtocolFields(this.expandedGate.Name, [...this.Fields, newField]).then(() => {
-          this.Fields.push({Id: Fields.length, ...newField});
+          this.Fields.push({...newField});
         });
       }
     });
