@@ -1980,6 +1980,7 @@ export class AdminAreaService {
     return new Promise<Ticket[]>((resolve, reject) => {
       this.ws.Command('AdminArea.Supports.Tickets.GetAll', {}).then(result => {
         result.Tickets.forEach(item => {
+          item.Website = item.Website?.split(',').length > 1 ? item.Website?.split(',')[0] + ' ... & other site' : item.Website;
           item.Created = new Date(item.Created).toLocaleString('RU');
           item.Updated = item.Updated ? new Date(item.Updated).toLocaleString('RU') : null;
           item.AdditionalData = item.AdditionalData ? JSON.stringify(item.AdditionalData, null, 2) : null;
