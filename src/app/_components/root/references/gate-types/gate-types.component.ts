@@ -103,16 +103,6 @@ export class GateTypesComponent implements AfterViewInit {
         this.ProtocolFieldStructure = RelatedData.ProtocolFieldStructure;
         this.references.getGateProtocolFields(gate.Name).then(GateProtocolFields => {
           GateProtocolFields.forEach((GateFiled, index) => {
-            // const Fields = [];
-            // const Form = this.formBuilder.group({});
-            // this.ProtocolFieldStructure.forEach(FieldStructure => {
-            //   Form.registerControl(FieldStructure.Name, new FormControl(GateFiled[FieldStructure.Name], Validators.required));
-            //   Fields.push({
-            //     Type: FieldStructure.Type,
-            //     Control: FieldStructure.Name,
-            //     Options: FieldStructure.Options
-            //   });
-            // });
             this.Fields.push({Id: index, ...GateFiled});
           });
         });
@@ -262,19 +252,10 @@ export class GateTypesComponent implements AfterViewInit {
         this.Fields.forEach((item, i) => {
           if (item.Id === Filed.Id) {
             this.Fields.splice(i, 1);
-            this.updateProtocolFields();
+            this.references.updateGateProtocolFields(this.expandedGate.Name, this.Fields).then(() => {});
           }
         });
       }
-    });
-
-
-  }
-
-  updateProtocolFields() {
-    console.log(this.Fields);
-    this.references.updateGateProtocolFields(this.expandedGate.Name, this.Fields).then(result => {
-      console.log(result);
     });
   }
 
