@@ -1,11 +1,11 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
-import {GateType, PaymentMethod, PaymentMethodBinding, ReferencesService, Type} from '../../../../_services/references/references.service';
+import {GateType, PaymentMethodBinding, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatPaginator} from '@angular/material/paginator';
-import {Validators} from '@angular/forms';
+import {FormBuilder, FormControl, Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-gate-types',
@@ -24,8 +24,9 @@ export class GateTypesComponent implements AfterViewInit {
   dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
-  allPaymentMethodType: PaymentMethod[] = [];
-  bindings: PaymentMethodBinding[] = [];
+  ProtocolFieldStructure: { Name: string; Type: string; Options: string[] }[];
+  Bindings: PaymentMethodBinding[] = [];
+  Fields: any[];// { Id: number, Fields: { Type: string, Control: string, Options: string }[], Form: FormGroup }[] = [];
   expandedGate: GateType;
 
   paginator: MatPaginator;
@@ -40,7 +41,7 @@ export class GateTypesComponent implements AfterViewInit {
     readOnly: true
   };
 
-  constructor(public app: AppService, public references: ReferencesService) {
+  constructor(public app: AppService, public references: ReferencesService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'gate-type';
     this.app.getStorage('GatePageSize')
@@ -94,18 +95,30 @@ export class GateTypesComponent implements AfterViewInit {
   }
 
   expandGate(gate: GateType | null) {
-    this.bindings = [];
+    this.Fields = [];
+    this.Bindings = [];
     this.expandedGate = gate;
     if (this.expandedGate) {
-      this.references.getPaymentMethodBindingsByGate(gate.Name).then(result => {
-        // result.forEach(Binding => {
-        //   this.allPaymentMethodType.forEach(PaymentMethod => {
-        //     if (Binding.PaymentMethodId === PaymentMethod.Id) {
-        //       Binding.PaymentMethod = PaymentMethod;
-        //     }
-        //   });
-        // });
-        this.bindings = result;
+      this.references.getRelatedDataGateProtocolFields(gate.Name).then(RelatedData => {
+        this.ProtocolFieldStructure = RelatedData.ProtocolFieldStructure;
+        this.references.getGateProtocolFields(gate.Name).then(GateProtocolFields => {
+          GateProtocolFields.forEach((GateFiled, index) => {
+            // const Fields = [];
+            // const Form = this.formBuilder.group({});
+            // this.ProtocolFieldStructure.forEach(FieldStructure => {
+            //   Form.registerControl(FieldStructure.Name, new FormControl(GateFiled[FieldStructure.Name], Validators.required));
+            //   Fields.push({
+            //     Type: FieldStructure.Type,
+            //     Control: FieldStructure.Name,
+            //     Options: FieldStructure.Options
+            //   });
+            // });
+            this.Fields.push({Id: index, ...GateFiled});
+          });
+        });
+      });
+      this.references.getPaymentMethodBindingsByGate(gate.Name).then(PaymentMethodBindings => {
+        this.Bindings = PaymentMethodBindings;
       });
     }
   }
@@ -158,12 +171,111 @@ export class GateTypesComponent implements AfterViewInit {
                 Gate: this.expandedGate.Name
               };
               this.references.addPaymentMethodBinding(newBinding).then(result => {
-                this.bindings.push(result);
+                this.Bindings.push(result);
               });
             }
           });
         });
       });
+  }
+
+  addFiled() {
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      'Create new Protocol Field', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Create'
+      });
+    const Fields = [];
+    const Form = this.formBuilder.group({});
+    this.ProtocolFieldStructure.forEach(FieldStructure => {
+      Form.registerControl(FieldStructure.Name, new FormControl(FieldStructure.Type === 'boolean' ? false : null, Validators.required));
+      Fields.push({
+        type: FieldStructure.Type,
+        label: FieldStructure.Name,
+        control: FieldStructure.Name,
+        options: FieldStructure.Options
+      });
+    });
+    dialog.componentInstance.FormGroup = Form;
+    dialog.componentInstance.FormFields = [Fields.sort(a => {
+      return a.type === 'boolean' ? -1 : 0;
+    })];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const newField = {
+          ...dialog.componentInstance.FormGroup.value
+        };
+        this.references.updateGateProtocolFields(this.expandedGate.Name, [...this.Fields, newField]).then(() => {
+          this.Fields.push({Id: Fields.length, ...newField});
+        });
+      }
+    });
+  }
+
+  editField(Filed) {
+    const dialog = this.app.dialogue('Templates', 'edit_note',
+      'Edit new Protocol Field', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Save'
+      });
+    const Fields = [];
+    const Form = this.formBuilder.group({});
+    this.ProtocolFieldStructure.forEach(FieldStructure => {
+      Form.registerControl(FieldStructure.Name, new FormControl(Filed[FieldStructure.Name], Validators.required));
+      Fields.push({
+        type: FieldStructure.Type,
+        label: FieldStructure.Name,
+        control: FieldStructure.Name,
+        options: FieldStructure.Options
+      });
+    });
+    dialog.componentInstance.FormGroup = Form;
+    dialog.componentInstance.FormFields = [Fields.sort(a => {
+      return a.type === 'boolean' ? -1 : 0;
+    })];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.Fields.map(item => {
+          if (item.Id === Filed.Id) {
+            Object.assign(item, {...dialog.componentInstance.FormGroup.value});
+          }
+        })
+        this.references.updateGateProtocolFields(this.expandedGate.Name, this.Fields).then(() => {
+          // this.Fields.push({Id: Fields.length, ...newField});
+        });
+      }
+    });
+  }
+
+  removeFiled(Filed) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Protocol Field "${Filed.Name}" ?`, null, null,
+      {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.Fields.forEach((item, i) => {
+          if (item.Id === Filed.Id) {
+            this.Fields.splice(i, 1);
+            this.updateProtocolFields();
+          }
+        });
+      }
+    });
+
+
+  }
+
+  updateProtocolFields() {
+    console.log(this.Fields);
+    this.references.updateGateProtocolFields(this.expandedGate.Name, this.Fields).then(result => {
+      console.log(result);
+    });
   }
 
   deletePaymentMethodBinding(PaymentMethodBinding: PaymentMethodBinding) {
@@ -178,9 +290,9 @@ export class GateTypesComponent implements AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.references.deletePaymentMethodBinding(PaymentMethodBinding.Id).then(() => {
-          this.bindings.forEach((item, i) => {
+          this.Bindings.forEach((item, i) => {
             if (item.Id === PaymentMethodBinding.Id) {
-              this.bindings.splice(i, 1);
+              this.Bindings.splice(i, 1);
             }
           });
         });

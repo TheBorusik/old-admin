@@ -72,53 +72,188 @@
               class="element-detail">
               <div *ngIf="expandedGate === element"
                    style="width: 100%;">
-                <h3 style="margin: 15px 15px 0;">Payment Method Bindings:</h3>
-                <div class="detail-container"
-                     style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
-                  <mat-card *ngFor="let binding of bindings"
-                            class="detail-content form-box" style="margin: 5px; width: calc(20% - 10px);">
-                    <mat-card-header style="justify-content: space-between">
-                      <mat-card-title matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"
-                                      matTooltipClass="full-content-tooltip primary-tooltip"
-                                      matTooltipPosition="after"
-                                      style="margin-left: -16px;">
-                        {{binding.Operation}}
-                      </mat-card-title>
-                      <img *ngIf="binding.PaymentMethod?.Logo" [src]="binding.PaymentMethod?.Logo" alt=" "
-                           style="height: 38px; width: 38px; margin: -10px;" width="38">
-                    </mat-card-header>
-                    <div class="detail-item">
-                      <span class="name"> Name </span>
-                      <span
-                        class="value"> {{binding.PaymentMethod ? binding.PaymentMethod.Name : 'NotFound'}} </span>
+
+                <mat-tab-group animationDuration="500ms" color="primary">
+                  <mat-tab label="ProtocolFields">
+                    <ng-template mat-tab-label>
+                      Protocol Fields
+                    </ng-template>
+                    <div class="detail-container"
+                         style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
+<!--                      <mat-card *ngFor="let filed of Fields"-->
+<!--                                class="form-box" style="height: auto">-->
+<!--                        <form [formGroup]="filed.Form" class="form" style="margin: 5px">-->
+<!--                          <ng-template #input let-control='control' let-label='label'>-->
+<!--                            <mat-form-field class="field" color="accent">-->
+<!--                              <mat-label>{{label}}</mat-label>-->
+<!--                              <input formControlName="{{control}}" matInput>-->
+<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('required')">-->
+<!--                                Field is <strong>required</strong>-->
+<!--                              </mat-error>-->
+<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('invalid')">-->
+<!--                                {{filed.Form.get(control).errors['invalid']}}-->
+<!--                              </mat-error>-->
+<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('pattern')">-->
+<!--                                {{filed.Form.get(control).errors['pattern']['requiredPattern']}}-->
+<!--                              </mat-error>-->
+<!--                            </mat-form-field>-->
+<!--                          </ng-template>-->
+<!--                          <ng-template #number let-control='control' let-label='label'>-->
+<!--                            <mat-form-field class="field" color="accent">-->
+<!--                              <mat-label>{{label}}</mat-label>-->
+<!--                              <input formControlName="{{control}}" matInput type="number">-->
+<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('required')">-->
+<!--                                Field is <strong>required</strong>-->
+<!--                              </mat-error>-->
+<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('invalid')">-->
+<!--                                {{filed.Form.get(control).errors['invalid']}}-->
+<!--                              </mat-error>-->
+<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('pattern')">-->
+<!--                                {{filed.Form.get(control).errors['pattern']['requiredPattern']}}-->
+<!--                              </mat-error>-->
+<!--                            </mat-form-field>-->
+<!--                          </ng-template>-->
+<!--                          <ng-template #select let-control='control' let-label='label' let-options='options'>-->
+<!--                            <mat-form-field class="field" color="accent">-->
+<!--                              <mat-label>{{label}}</mat-label>-->
+<!--                              <mat-select formControlName="{{control}}">-->
+<!--                                <mat-option *ngFor="let option of options" [value]="option">-->
+<!--                                  {{option}}-->
+<!--                                </mat-option>-->
+<!--                              </mat-select>-->
+<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('required')">-->
+<!--                                Field is <strong>required</strong>-->
+<!--                              </mat-error>-->
+<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('invalid')">-->
+<!--                                {{filed.Form.get(control).errors['invalid']}}-->
+<!--                              </mat-error>-->
+<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('pattern')">-->
+<!--                                {{filed.Form.get(control).errors['pattern']['requiredPattern']}}-->
+<!--                              </mat-error>-->
+<!--                            </mat-form-field>-->
+<!--                          </ng-template>-->
+<!--                          <div class="field-container">-->
+<!--                            <ng-container *ngFor="let property of filed.Fields"-->
+<!--                                          [ngTemplateOutletContext]="{-->
+<!--                                          label: property.Control,-->
+<!--                                          control: property.Control,-->
+<!--                                          options: property.Options-->
+<!--                                          }"-->
+<!--                                          [ngTemplateOutlet]="-->
+<!--                                          property.Type === 'string' ? input : (-->
+<!--                                          property.Type === 'select' ? select : (-->
+<!--                                          property.Type === 'number'? number : null))">-->
+<!--                            </ng-container>-->
+<!--                          </div>-->
+<!--                        </form>-->
+<!--                        <button (click)="removeFiled(filed.Id)"-->
+<!--                                color="warn"-->
+<!--                                mat-icon-button matTooltip="Delete"-->
+<!--                                matTooltipClass="full-content-tooltip warn-tooltip"-->
+<!--                                style="position: absolute; top: 0; right: 0;">-->
+<!--                          <mat-icon>delete_forever</mat-icon>-->
+<!--                        </button>-->
+<!--                      </mat-card>-->
+                      <mat-card *ngFor="let filed of Fields"
+                                class="detail-content form-box"
+                                style="height: auto; margin: 5px; width: calc(20% - 10px);">
+                        <mat-card-header style="justify-content: space-between">
+                          <mat-card-title matTooltip="ID - {{filed.Id}}"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="after"
+                                          style="margin-left: -16px;">
+                            {{filed.Name}}
+                          </mat-card-title>
+                          <img *ngIf="filed.PaymentMethod?.Logo" [src]="filed.PaymentMethod?.Logo" alt=" "
+                               style="height: 38px; width: 38px; margin: -10px;" width="38">
+                        </mat-card-header>
+                        <div class="detail-item" *ngFor="let key of ProtocolFieldStructure">
+                          <span class="name"> {{key.Name}} </span>
+                          <span matTooltip="{{filed[key.Name]}}"
+                                matTooltipClass="full-content-tooltip primary-tooltip" class="value"
+                                style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{filed[key.Name]}}
+                          </span>
+                        </div>
+                        <div class="detail-action">
+                          <button (click)="removeFiled(filed)"
+                                  color="warn"
+                                  mat-icon-button matTooltip="Delete"
+                                  matTooltipClass="full-content-tooltip warn-tooltip"
+                                  style="position: absolute; top: 0; right: 0;">
+                            <mat-icon>delete_forever</mat-icon>
+                          </button>
+                          <button (click)="editField(filed)" color="accent"
+                                  mat-button
+                                  matTooltip="Edit"
+                                  matTooltipClass="full-content-tooltip accent-tooltip">
+                            <mat-icon>edit_note</mat-icon>
+                          </button>
+                        </div>
+                      </mat-card>
+                      <mat-card class="form-box" style="display: flex; justify-content: center; align-items: center;">
+                        <button (click)="addFiled()" mat-fab
+                                matTooltip="Add Filed"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                style="margin: 10px;">
+                          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+                        </button>
+                      </mat-card>
                     </div>
-                    <div class="detail-item">
-                      <span class="name"> Direction </span>
-                      <span class="value"> {{binding.Direction}} </span>
+                  </mat-tab>
+                  <mat-tab label="PaymentMethodBindings">
+                    <ng-template mat-tab-label>
+                      Payment Method Bindings
+                    </ng-template>
+                    <div class="detail-container"
+                         style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
+                      <mat-card *ngFor="let binding of Bindings"
+                                class="detail-content form-box"
+                                style="max-height: 260px; margin: 5px; width: calc(20% - 10px);">
+                        <mat-card-header style="justify-content: space-between">
+                          <mat-card-title matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="after"
+                                          style="margin-left: -16px;">
+                            {{binding.Operation}}
+                          </mat-card-title>
+                          <img *ngIf="binding.PaymentMethod?.Logo" [src]="binding.PaymentMethod?.Logo" alt=" "
+                               style="height: 38px; width: 38px; margin: -10px;" width="38">
+                        </mat-card-header>
+                        <div class="detail-item">
+                          <span class="name"> Name </span>
+                          <span
+                            class="value"> {{binding.PaymentMethod ? binding.PaymentMethod.Name : 'NotFound'}} </span>
+                        </div>
+                        <div class="detail-item">
+                          <span class="name"> Direction </span>
+                          <span class="value"> {{binding.Direction}} </span>
+                        </div>
+                        <div class="detail-item">
+                          <span class="name"> Description </span>
+                          <span
+                            class="value"> {{binding.PaymentMethod ? binding.PaymentMethod.Description : 'NotFound'}} </span>
+                        </div>
+                        <div class="detail-action">
+                          <button (click)="deletePaymentMethodBinding(binding)" color="warn"
+                                  mat-button
+                                  matTooltip="Delete"
+                                  matTooltipClass="full-content-tooltip warn-tooltip">
+                            <mat-icon>delete_forever</mat-icon>
+                          </button>
+                        </div>
+                      </mat-card>
+                      <mat-card class="detail-content form-box"
+                                style="max-height: 260px; margin: 5px; width: calc(20% - 10px); display: flex; justify-content: center; align-items: center;">
+                        <button (click)="addPaymentMethodBinding()" mat-fab matTooltip="Add Binding"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                style="margin: 10px;">
+                          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+                        </button>
+                      </mat-card>
                     </div>
-                    <div class="detail-item">
-                      <span class="name"> Description </span>
-                      <span
-                        class="value"> {{binding.PaymentMethod ? binding.PaymentMethod.Description : 'NotFound'}} </span>
-                    </div>
-                    <div class="detail-action">
-                      <button (click)="deletePaymentMethodBinding(binding)" color="warn"
-                              mat-button
-                              matTooltip="Delete"
-                              matTooltipClass="full-content-tooltip warn-tooltip">
-                        <mat-icon>delete_forever</mat-icon>
-                      </button>
-                    </div>
-                  </mat-card>
-                  <mat-card class="detail-content form-box"
-                            style="margin: 5px; width: calc(20% - 10px); display: flex; justify-content: center; align-items: center;">
-                    <button (click)="addPaymentMethodBinding()" mat-fab matTooltip="Add Binding"
-                            matTooltipClass="full-content-tooltip primary-tooltip"
-                            style="margin: 10px;">
-                      <mat-icon style="padding-right: 5px">add_box</mat-icon>
-                    </button>
-                  </mat-card>
-                </div>
+                  </mat-tab>
+                </mat-tab-group>
               </div>
             </div>
           </td>

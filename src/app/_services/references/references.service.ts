@@ -140,6 +140,10 @@ enum Command {
   ReferencesPaymentMethodBindingsGetByGate = 'References.PaymentMethodBindings.GetByGate',
   ReferencesPaymentMethodBindingsDelete = 'References.PaymentMethodBindings.Delete',
 
+  ReferencesGateProtocolFieldsGetRelatedData = 'References.Gate.ProtocolFields.GetRelatedData',
+  ReferencesGateProtocolFieldsGet = 'References.Gate.ProtocolFields.Get',
+  ReferencesGateProtocolFieldsUpdate = 'References.Gate.ProtocolFields.Update',
+
 }
 
 @Injectable({
@@ -262,10 +266,6 @@ export class ReferencesService {
         reject(error);
       });
     });
-  }
-
-  getProviderAccess() {
-
   }
 
   addProviderAccess(MercId: number, ProviderId: number): Promise<any> {
@@ -494,6 +494,45 @@ export class ReferencesService {
       this.ws.Command(Command.ReferencesPaymentMethodBindingsGetByGate, {Gate})
         .then(result => {
           resolve(result.PaymentMethodViews);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // ReferencesGateProtocolFieldsGetRelatedData = 'References.Gate.ProtocolFields.GetRelatedData',
+  getRelatedDataGateProtocolFields(Gate): Promise<{ ProtocolFieldStructure: { Name: string; Type: string; Options: string[] }[] }> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateProtocolFieldsGetRelatedData, {Gate})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // ReferencesGateProtocolFieldsGet = 'References.Gate.ProtocolFields.Get',
+  getGateProtocolFields(Gate): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateProtocolFieldsGet, {Gate})
+        .then(result => {
+          resolve(result.ProtocolFields);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // ReferencesGateProtocolFieldsUpdate = 'References.Gate.ProtocolFields.Update',
+  updateGateProtocolFields(Gate: string, ProtocolFields: any[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateProtocolFieldsUpdate, {Gate, ProtocolFields})
+        .then(result => {
+          resolve(result);
         })
         .catch(error => {
           reject(error);

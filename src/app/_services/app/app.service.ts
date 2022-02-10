@@ -193,6 +193,7 @@ export class AppService implements OnDestroy {
     this.Authorized = false;
     this.dialog.closeAll();
     this.navigate('/');
+    console.log('app clear');
   }
 
   clearSession() {
@@ -201,6 +202,7 @@ export class AppService implements OnDestroy {
     clearTimeout(this.sessionTimeOut);
     clearInterval(this.pingInterval);
     this.clearAppData();
+    console.log('session clear');
   }
 
   // Валидация JSON объекта

@@ -2934,7 +2934,8 @@
       </mat-form-field>
     </div>
     <div (cdkDropListDropped)="removeProvider($event)" [cdkDropListData]="AvailableProviders" cdkDropList class="list">
-      <div *ngFor="let item of filterGateProviders()" [cdkDragDisabled]="item.Disabled" [style]="item['Disabled']? 'opacity: 0.3' : ''"
+      <div *ngFor="let item of filterGateProviders()" [cdkDragDisabled]="item.Disabled"
+           [style]="item['Disabled']? 'opacity: 0.3' : ''"
            cdkDrag class="box"
            id="Terminal_{{item.Id}}">
         <span>{{item.Id}} - {{item.Name}}</span>
@@ -3801,6 +3802,10 @@
     </div>
   </ng-template>
 
+  <ng-template #boolean let-control='control' let-label='label' let-pattern='pattern'>
+    <mat-checkbox style="width: 100%" class="checkbox" formControlName="{{control}}">{{label}}</mat-checkbox>
+  </ng-template>
+
   <div *ngFor="let fieldGroup of FormFields" class="field-container">
     <ng-container *ngFor="let field of fieldGroup"
                   [ngTemplateOutletContext]="{
@@ -3815,6 +3820,7 @@
                   [ngTemplateOutlet]="
                   field.type === 'input' ? input : (
                   field.type === 'string' ? input : (
+                  field.type === 'boolean' ? boolean : (
                   field.type === 'select' ? select : (
                   field.type === 'date'? date : (
                   field.type === 'period'? period: (
@@ -3822,7 +3828,7 @@
                   field.type === 'long'? number : (
                   field.type === 'file'? fileInput : (
                   field.type === 'autocomplete'? autocompleteInput :(
-                  field.type === 'monaco'? monaco : null)))))))))">
+                  field.type === 'monaco'? monaco : null))))))))))">
     </ng-container>
   </div>
 

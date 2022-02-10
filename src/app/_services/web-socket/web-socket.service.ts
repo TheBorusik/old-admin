@@ -13,7 +13,6 @@ import {EventTypes, MessageTypes, Payload, Request} from './socket-model';
 })
 export class WebSocketService {
   websocket: WebSocketSubject<any>;
-  internetConnectionInterval;
   public status: Observable<boolean>;
   public messages: Subject<any> = new Subject<any>();
   public events: Subject<any> = new Subject<any>();
@@ -49,7 +48,6 @@ export class WebSocketService {
         });
       });
     });
-    // this.checkInternetConnection();
   }
 
   Command(Type, Payload, noLoader?: boolean): Promise<any> {
@@ -72,27 +70,6 @@ export class WebSocketService {
       });
     });
   }
-
-  // checkInternetConnection() {
-  //   clearInterval(this.internetConnectionInterval);
-  //   this.internetConnectionInterval = setInterval(() => {
-  //     if (window.navigator.onLine === false) {
-  //       if (this.app.Authorized) {
-  //         this.app.say('warn', 'No Internet Connection', 10000, null, null, 'OK');
-  //         this.app.Authorized = false;
-  //       }
-  //     } else {
-  //       if (!this.app.Authorized && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
-  //         this.app.say('accent', 'Reconnecting, trying to authorize ...');
-  //         this.start();
-  //       } else if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
-  //         if (this.app.Authorized) {
-  //           this.app.clearAppData();
-  //         }
-  //       }
-  //     }
-  //   }, 60000);
-  // }
 
   // region Auth
   login(login: string, password: string) {
@@ -705,9 +682,6 @@ export class WebSocketService {
 
   public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
     const interval = setInterval(() => {
-      // if (!this.isConnected) {
-      //   this.start();
-      // }
       if (this.isConnected && this.app.DeviceId) {
         clearInterval(interval);
         let sendMessage;
@@ -776,7 +750,5 @@ export class WebSocketService {
       this.connection.next(false);
     }
   }
-
   // endregion
-
 }
