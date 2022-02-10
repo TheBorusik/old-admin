@@ -102,7 +102,7 @@ export class GateTypesComponent implements AfterViewInit {
       this.references.getRelatedDataGateProtocolFields(gate.Name).then(RelatedData => {
         this.ProtocolFieldStructure = RelatedData.ProtocolFieldStructure;
         this.references.getGateProtocolFields(gate.Name).then(GateProtocolFields => {
-          GateProtocolFields.forEach((GateFiled, index) => {
+          GateProtocolFields?.forEach((GateFiled, index) => {
             this.Fields.push({Id: index, ...GateFiled});
           });
         });
