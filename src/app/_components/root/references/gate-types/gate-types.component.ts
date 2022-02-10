@@ -24,7 +24,7 @@ export class GateTypesComponent implements AfterViewInit {
   dataSource = new MatTableDataSource<Type>(this.references.GATE_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
-  ProtocolFieldStructure: { Name: string; Type: string; Options: string[] }[];
+  ProtocolFieldStructure: { Name: string; Type: string; Required: boolean; Options?: string[] }[];
   Bindings: PaymentMethodBinding[] = [];
   Fields: any[];// { Id: number, Fields: { Type: string, Control: string, Options: string }[], Form: FormGroup }[] = [];
   expandedGate: GateType;
@@ -179,7 +179,7 @@ export class GateTypesComponent implements AfterViewInit {
     const Fields = [];
     const Form = this.formBuilder.group({});
     this.ProtocolFieldStructure.forEach(FieldStructure => {
-      Form.registerControl(FieldStructure.Name, new FormControl(FieldStructure.Type === 'boolean' ? false : null, Validators.required));
+      Form.registerControl(FieldStructure.Name, new FormControl(FieldStructure.Type === 'boolean' ? false : null, FieldStructure.Required? Validators.required: null));
       Fields.push({
         type: FieldStructure.Type,
         label: FieldStructure.Name,
@@ -214,7 +214,7 @@ export class GateTypesComponent implements AfterViewInit {
     const Fields = [];
     const Form = this.formBuilder.group({});
     this.ProtocolFieldStructure.forEach(FieldStructure => {
-      Form.registerControl(FieldStructure.Name, new FormControl(Filed[FieldStructure.Name], Validators.required));
+      Form.registerControl(FieldStructure.Name, new FormControl(Filed[FieldStructure.Name], FieldStructure.Required? Validators.required: null));
       Fields.push({
         type: FieldStructure.Type,
         label: FieldStructure.Name,

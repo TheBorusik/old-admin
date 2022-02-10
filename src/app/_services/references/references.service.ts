@@ -502,7 +502,7 @@ export class ReferencesService {
   }
 
   // ReferencesGateProtocolFieldsGetRelatedData = 'References.Gate.ProtocolFields.GetRelatedData',
-  getRelatedDataGateProtocolFields(Gate): Promise<{ ProtocolFieldStructure: { Name: string; Type: string; Options: string[] }[] }> {
+  getRelatedDataGateProtocolFields(Gate): Promise<{ ProtocolFieldStructure: { Name: string; Type: string; Required: boolean; Options?: string[] }[] }> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.ReferencesGateProtocolFieldsGetRelatedData, {Gate})
         .then(result => {
