@@ -80,80 +80,80 @@
                     </ng-template>
                     <div class="detail-container"
                          style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
-<!--                      <mat-card *ngFor="let filed of Fields"-->
-<!--                                class="form-box" style="height: auto">-->
-<!--                        <form [formGroup]="filed.Form" class="form" style="margin: 5px">-->
-<!--                          <ng-template #input let-control='control' let-label='label'>-->
-<!--                            <mat-form-field class="field" color="accent">-->
-<!--                              <mat-label>{{label}}</mat-label>-->
-<!--                              <input formControlName="{{control}}" matInput>-->
-<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('required')">-->
-<!--                                Field is <strong>required</strong>-->
-<!--                              </mat-error>-->
-<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('invalid')">-->
-<!--                                {{filed.Form.get(control).errors['invalid']}}-->
-<!--                              </mat-error>-->
-<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('pattern')">-->
-<!--                                {{filed.Form.get(control).errors['pattern']['requiredPattern']}}-->
-<!--                              </mat-error>-->
-<!--                            </mat-form-field>-->
-<!--                          </ng-template>-->
-<!--                          <ng-template #number let-control='control' let-label='label'>-->
-<!--                            <mat-form-field class="field" color="accent">-->
-<!--                              <mat-label>{{label}}</mat-label>-->
-<!--                              <input formControlName="{{control}}" matInput type="number">-->
-<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('required')">-->
-<!--                                Field is <strong>required</strong>-->
-<!--                              </mat-error>-->
-<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('invalid')">-->
-<!--                                {{filed.Form.get(control).errors['invalid']}}-->
-<!--                              </mat-error>-->
-<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('pattern')">-->
-<!--                                {{filed.Form.get(control).errors['pattern']['requiredPattern']}}-->
-<!--                              </mat-error>-->
-<!--                            </mat-form-field>-->
-<!--                          </ng-template>-->
-<!--                          <ng-template #select let-control='control' let-label='label' let-options='options'>-->
-<!--                            <mat-form-field class="field" color="accent">-->
-<!--                              <mat-label>{{label}}</mat-label>-->
-<!--                              <mat-select formControlName="{{control}}">-->
-<!--                                <mat-option *ngFor="let option of options" [value]="option">-->
-<!--                                  {{option}}-->
-<!--                                </mat-option>-->
-<!--                              </mat-select>-->
-<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('required')">-->
-<!--                                Field is <strong>required</strong>-->
-<!--                              </mat-error>-->
-<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('invalid')">-->
-<!--                                {{filed.Form.get(control).errors['invalid']}}-->
-<!--                              </mat-error>-->
-<!--                              <mat-error *ngIf="filed.Form.get(control).hasError('pattern')">-->
-<!--                                {{filed.Form.get(control).errors['pattern']['requiredPattern']}}-->
-<!--                              </mat-error>-->
-<!--                            </mat-form-field>-->
-<!--                          </ng-template>-->
-<!--                          <div class="field-container">-->
-<!--                            <ng-container *ngFor="let property of filed.Fields"-->
-<!--                                          [ngTemplateOutletContext]="{-->
-<!--                                          label: property.Control,-->
-<!--                                          control: property.Control,-->
-<!--                                          options: property.Options-->
-<!--                                          }"-->
-<!--                                          [ngTemplateOutlet]="-->
-<!--                                          property.Type === 'string' ? input : (-->
-<!--                                          property.Type === 'select' ? select : (-->
-<!--                                          property.Type === 'number'? number : null))">-->
-<!--                            </ng-container>-->
-<!--                          </div>-->
-<!--                        </form>-->
-<!--                        <button (click)="removeFiled(filed.Id)"-->
-<!--                                color="warn"-->
-<!--                                mat-icon-button matTooltip="Delete"-->
-<!--                                matTooltipClass="full-content-tooltip warn-tooltip"-->
-<!--                                style="position: absolute; top: 0; right: 0;">-->
-<!--                          <mat-icon>delete_forever</mat-icon>-->
-<!--                        </button>-->
-<!--                      </mat-card>-->
+                      <!--                      <mat-card *ngFor="let filed of Fields"-->
+                      <!--                                class="form-box" style="height: auto">-->
+                      <!--                        <form [formGroup]="filed.Form" class="form" style="margin: 5px">-->
+                      <!--                          <ng-template #input let-control='control' let-label='label'>-->
+                      <!--                            <mat-form-field class="field" color="accent">-->
+                      <!--                              <mat-label>{{label}}</mat-label>-->
+                      <!--                              <input formControlName="{{control}}" matInput>-->
+                      <!--                              <mat-error *ngIf="filed.Form.get(control).hasError('required')">-->
+                      <!--                                Field is <strong>required</strong>-->
+                      <!--                              </mat-error>-->
+                      <!--                              <mat-error *ngIf="filed.Form.get(control).hasError('invalid')">-->
+                      <!--                                {{filed.Form.get(control).errors['invalid']}}-->
+                      <!--                              </mat-error>-->
+                      <!--                              <mat-error *ngIf="filed.Form.get(control).hasError('pattern')">-->
+                      <!--                                {{filed.Form.get(control).errors['pattern']['requiredPattern']}}-->
+                      <!--                              </mat-error>-->
+                      <!--                            </mat-form-field>-->
+                      <!--                          </ng-template>-->
+                      <!--                          <ng-template #number let-control='control' let-label='label'>-->
+                      <!--                            <mat-form-field class="field" color="accent">-->
+                      <!--                              <mat-label>{{label}}</mat-label>-->
+                      <!--                              <input formControlName="{{control}}" matInput type="number">-->
+                      <!--                              <mat-error *ngIf="filed.Form.get(control).hasError('required')">-->
+                      <!--                                Field is <strong>required</strong>-->
+                      <!--                              </mat-error>-->
+                      <!--                              <mat-error *ngIf="filed.Form.get(control).hasError('invalid')">-->
+                      <!--                                {{filed.Form.get(control).errors['invalid']}}-->
+                      <!--                              </mat-error>-->
+                      <!--                              <mat-error *ngIf="filed.Form.get(control).hasError('pattern')">-->
+                      <!--                                {{filed.Form.get(control).errors['pattern']['requiredPattern']}}-->
+                      <!--                              </mat-error>-->
+                      <!--                            </mat-form-field>-->
+                      <!--                          </ng-template>-->
+                      <!--                          <ng-template #select let-control='control' let-label='label' let-options='options'>-->
+                      <!--                            <mat-form-field class="field" color="accent">-->
+                      <!--                              <mat-label>{{label}}</mat-label>-->
+                      <!--                              <mat-select formControlName="{{control}}">-->
+                      <!--                                <mat-option *ngFor="let option of options" [value]="option">-->
+                      <!--                                  {{option}}-->
+                      <!--                                </mat-option>-->
+                      <!--                              </mat-select>-->
+                      <!--                              <mat-error *ngIf="filed.Form.get(control).hasError('required')">-->
+                      <!--                                Field is <strong>required</strong>-->
+                      <!--                              </mat-error>-->
+                      <!--                              <mat-error *ngIf="filed.Form.get(control).hasError('invalid')">-->
+                      <!--                                {{filed.Form.get(control).errors['invalid']}}-->
+                      <!--                              </mat-error>-->
+                      <!--                              <mat-error *ngIf="filed.Form.get(control).hasError('pattern')">-->
+                      <!--                                {{filed.Form.get(control).errors['pattern']['requiredPattern']}}-->
+                      <!--                              </mat-error>-->
+                      <!--                            </mat-form-field>-->
+                      <!--                          </ng-template>-->
+                      <!--                          <div class="field-container">-->
+                      <!--                            <ng-container *ngFor="let property of filed.Fields"-->
+                      <!--                                          [ngTemplateOutletContext]="{-->
+                      <!--                                          label: property.Control,-->
+                      <!--                                          control: property.Control,-->
+                      <!--                                          options: property.Options-->
+                      <!--                                          }"-->
+                      <!--                                          [ngTemplateOutlet]="-->
+                      <!--                                          property.Type === 'string' ? input : (-->
+                      <!--                                          property.Type === 'select' ? select : (-->
+                      <!--                                          property.Type === 'number'? number : null))">-->
+                      <!--                            </ng-container>-->
+                      <!--                          </div>-->
+                      <!--                        </form>-->
+                      <!--                        <button (click)="removeFiled(filed.Id)"-->
+                      <!--                                color="warn"-->
+                      <!--                                mat-icon-button matTooltip="Delete"-->
+                      <!--                                matTooltipClass="full-content-tooltip warn-tooltip"-->
+                      <!--                                style="position: absolute; top: 0; right: 0;">-->
+                      <!--                          <mat-icon>delete_forever</mat-icon>-->
+                      <!--                        </button>-->
+                      <!--                      </mat-card>-->
                       <mat-card *ngFor="let filed of Fields"
                                 class="detail-content form-box"
                                 style="height: auto; margin: 5px; width: calc(20% - 10px);">
@@ -167,10 +167,10 @@
                           <img *ngIf="filed.PaymentMethod?.Logo" [src]="filed.PaymentMethod?.Logo" alt=" "
                                style="height: 38px; width: 38px; margin: -10px;" width="38">
                         </mat-card-header>
-                        <div class="detail-item" *ngFor="let key of ProtocolFieldStructure">
+                        <div *ngFor="let key of ProtocolFieldStructure" class="detail-item">
                           <span class="name"> {{key.Name}} </span>
-                          <span matTooltip="{{filed[key.Name]}}"
-                                matTooltipClass="full-content-tooltip primary-tooltip" class="value"
+                          <span class="value"
+                                matTooltip="{{filed[key.Name]}}" matTooltipClass="full-content-tooltip primary-tooltip"
                                 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             {{filed[key.Name]}}
                           </span>

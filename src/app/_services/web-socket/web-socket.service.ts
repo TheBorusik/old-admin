@@ -193,19 +193,19 @@ export class WebSocketService {
     logOutMessage.Type = MessageTypes.Logout;
     logOutMessage.Payload = {};
     this.sendMessage(logOutMessage, this.app.settings.encrypted);
-    const timeout = setTimeout(() => {
-      if (this.app.Authorized) {
-        this.app.clearSession();
-        sub.unsubscribe();
-      }
-    }, 1000);
-    const sub = this.messages.subscribe(result => {
-      if (result.Type === MessageTypes.LogoutResult) {
-        clearTimeout(timeout);
-        this.app.clearSession();
-      }
-      sub.unsubscribe();
-    });
+    // const timeout = setTimeout(() => {
+    //   if (this.app.Authorized) {
+    //     this.app.clearSession();
+    //     sub.unsubscribe();
+    //   }
+    // }, 1000);
+    // const sub = this.messages.subscribe(result => {
+    //   if (result.Type === MessageTypes.LogoutResult) {
+    //     clearTimeout(timeout);
+    //     this.app.clearSession();
+    //   }
+    //   sub.unsubscribe();
+    // });
   }
 
   timeOfSession(type: string) {
@@ -238,7 +238,7 @@ export class WebSocketService {
             this.logOut();
           } else {
             this.app.log('warn', 'Time out session');
-            this.app.clearSession();
+            this.websocket.complete();
           }
         });
       }, this.sessionTTL);
@@ -449,11 +449,11 @@ export class WebSocketService {
       // } else if (this.app.SessionExpire < new Date().toJSON()) {
       //   this.app.clearSession();
       // }
-      if (!isConnected) {
-        clearInterval(this.app.pingInterval);
-        this.stop();
-        this.app.clearSession();
-      }
+      // if (!isConnected) {
+      //   clearInterval(this.app.pingInterval);
+      //   this.stop();
+      //   this.app.clearSession();
+      // }
       if (isConnected && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
         this.reAuth();
       }
@@ -676,7 +676,16 @@ export class WebSocketService {
           }
         }
       },
-      error: (error: Event) => this.messages.error(error)
+      complete: () => {
+        clearInterval(this.app.pingInterval);
+        this.app.clearSession();
+      },
+      error: (error: Event) => {
+        clearInterval(this.app.pingInterval);
+        this.messages.error(error);
+        this.app.clearSession();
+        this.stop();
+      }
     });
   }
 
@@ -750,5 +759,6 @@ export class WebSocketService {
       this.connection.next(false);
     }
   }
+
   // endregion
 }

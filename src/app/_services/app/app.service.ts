@@ -201,8 +201,8 @@ export class AppService implements OnDestroy {
     this.getDeviceId().then(result => this.DeviceId = result);
     clearTimeout(this.sessionTimeOut);
     clearInterval(this.pingInterval);
-    this.clearAppData();
     console.log('session clear');
+    this.clearAppData();
   }
 
   // Валидация JSON объекта
@@ -353,7 +353,7 @@ export class AppService implements OnDestroy {
   showContext(context: string, title?: string, subtitle?: string): void {
     this.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
-        CodeMirror: typeof context === 'string'? context : JSON.stringify(context, null, 2),
+        CodeMirror: typeof context === 'string' ? context : JSON.stringify(context, null, 2),
         width: '70%',
         height: '70%',
         disableClose: false

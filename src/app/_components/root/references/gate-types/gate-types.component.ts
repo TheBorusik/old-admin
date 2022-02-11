@@ -179,7 +179,7 @@ export class GateTypesComponent implements AfterViewInit {
     const Fields = [];
     const Form = this.formBuilder.group({});
     this.ProtocolFieldStructure.forEach(FieldStructure => {
-      Form.registerControl(FieldStructure.Name, new FormControl(FieldStructure.Type === 'boolean' ? false : null, FieldStructure.Required? Validators.required: null));
+      Form.registerControl(FieldStructure.Name, new FormControl(FieldStructure.Type === 'boolean' ? false : null, FieldStructure.Required ? Validators.required : null));
       Fields.push({
         type: FieldStructure.Type,
         label: FieldStructure.Name,
@@ -214,7 +214,7 @@ export class GateTypesComponent implements AfterViewInit {
     const Fields = [];
     const Form = this.formBuilder.group({});
     this.ProtocolFieldStructure.forEach(FieldStructure => {
-      Form.registerControl(FieldStructure.Name, new FormControl(Filed[FieldStructure.Name], FieldStructure.Required? Validators.required: null));
+      Form.registerControl(FieldStructure.Name, new FormControl(Filed[FieldStructure.Name], FieldStructure.Required ? Validators.required : null));
       Fields.push({
         type: FieldStructure.Type,
         label: FieldStructure.Name,
@@ -232,7 +232,7 @@ export class GateTypesComponent implements AfterViewInit {
           if (item.Id === Filed.Id) {
             Object.assign(item, {...dialog.componentInstance.FormGroup.value});
           }
-        })
+        });
         this.references.updateGateProtocolFields(this.expandedGate.Name, this.Fields).then(() => {
           // this.Fields.push({Id: Fields.length, ...newField});
         });
@@ -253,7 +253,8 @@ export class GateTypesComponent implements AfterViewInit {
         this.Fields.forEach((item, i) => {
           if (item.Id === Filed.Id) {
             this.Fields.splice(i, 1);
-            this.references.updateGateProtocolFields(this.expandedGate.Name, this.Fields).then(() => {});
+            this.references.updateGateProtocolFields(this.expandedGate.Name, this.Fields).then(() => {
+            });
           }
         });
       }

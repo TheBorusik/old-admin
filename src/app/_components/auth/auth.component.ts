@@ -33,14 +33,9 @@ export class AuthComponent implements OnInit {
     if (this.app.Authorized) {
       this.app.navigate('/home');
     } else {
-      this.app.clearSession();
+      // this.app.clearSession();
       document.getElementById('login').focus();
     }
-  }
-
-
-  validation() {
-    // TODO: Create method for validators
   }
 
   login() {
