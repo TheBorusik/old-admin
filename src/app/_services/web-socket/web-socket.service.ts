@@ -702,8 +702,8 @@ export class WebSocketService {
               const additional = {
                 MessageCode: messageCount.Key,
                 MessageKeyCount: messageCount.Count,
-                StartHOTP: this.app.HOTPKey.slice(0, 4),
-                EndHOTP: this.app.HOTPKey.slice(this.app.HOTPKey.length - 4)
+                StartHOTP: this.app.HOTPKey?.slice(0, 4),
+                EndHOTP: this.app.HOTPKey?.slice(this.app.HOTPKey.length - 4)
               };
               this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
                 sendMessage = {

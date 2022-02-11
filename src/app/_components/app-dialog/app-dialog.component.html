@@ -2795,8 +2795,8 @@
         </span>
         <section style="margin: 5px;">
           <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="terminalAccessChangeActivity(item)"
-                            [(ngModel)]="item['Enabled']" [disabled]="!item['Account'] || !item['RollingReserveAccount']
-                            || !item['ChargebackAccount'] || !item['FraudSettingId'] || !item['Gate']"
+                            [(ngModel)]="item['Enabled']" [disabled]="!item['AccountId'] || !item['RollingReserveAccountId']
+                            || !item['ChargebackAccountId'] || !item['FraudSettingId'] || !item['Gate']"
                             [matTooltip]="item['Enabled']? 'Enabled' : 'Disabled'"
                             color="accent"
                             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -2807,11 +2807,11 @@
             <mat-form-field appearance="outline" class="field"
                             color="accent">
               <mat-label>Processing Account</mat-label>
-              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['Account']"
+              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['AccountId']"
                           [ngModelOptions]="{standalone: true}">
                 <mat-option *ngFor="let account of AccountsAccess | callback : filterProcessingAccount"
                             [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
-                            [value]="account.AccountId.toString()"
+                            [value]="account.AccountId"
                             matTooltip="{{account.Name}}"
                             matTooltipClass="full-content-tooltip primary-tooltip">
                   {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
@@ -2831,11 +2831,11 @@
             <mat-form-field appearance="outline" class="field"
                             color="accent">
               <mat-label>Rolling Reserve Account</mat-label>
-              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['RollingReserveAccount']"
+              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['RollingReserveAccountId']"
                           [ngModelOptions]="{standalone: true}">
                 <mat-option *ngFor="let account of AccountsAccess | callback : filterRollingAccount"
                             [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
-                            [value]="account.AccountId.toString()"
+                            [value]="account.AccountId"
                             matTooltip="{{account.Name}}"
                             matTooltipClass="full-content-tooltip primary-tooltip">
                   {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
@@ -2854,11 +2854,11 @@
             <mat-form-field appearance="outline" class="field"
                             color="accent">
               <mat-label>Chargeback Account</mat-label>
-              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['ChargebackAccount']"
+              <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['ChargebackAccountId']"
                           [ngModelOptions]="{standalone: true}">
                 <mat-option *ngFor="let account of AccountsAccess  | callback : filterChargeAccount"
                             [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
-                            [value]="account.AccountId.toString()"
+                            [value]="account.AccountId"
                             matTooltip="{{account.Name}}"
                             matTooltipClass="full-content-tooltip primary-tooltip">
                   {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})

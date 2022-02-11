@@ -111,10 +111,10 @@ export interface Terminal {
   Currency: string;
   PrivateSettings: string;
   PublicSettings: string;
-  Account: string;
-  RollingReserveAccount: string;
+  AccountId: number;
+  ChargebackAccountId: number;
+  RollingReserveAccountId: number;
   DaysReserve: number;
-  ChargebackAccount: string;
   FraudSettingId: number;
   Enabled: boolean;
 }

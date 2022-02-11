@@ -1039,17 +1039,17 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             if (account.Attribute['MercId'] === result.MercId &&
               account.Attribute['Gate'] === result.Gate &&
               account.Currency === result.Currency && account.AccountingType === 'processing') {
-              result.Account = account.AccountId.toString();
+              result.AccountId = account.AccountId;
             }
             if (account.Attribute['MercId'] === result.MercId &&
               account.Attribute['Gate'] === result.Gate &&
               account.Currency === result.Currency && account.AccountingType === 'rr') {
-              result.RollingReserveAccount = account.AccountId.toString();
+              result.RollingReserveAccountId = account.AccountId;
             }
             if (account.Attribute['MercId'] === result.MercId &&
               account.Attribute['Gate'] === result.Gate &&
               account.Currency === result.Currency && account.AccountingType === 'chb') {
-              result.ChargebackAccount = account.AccountId.toString();
+              result.ChargebackAccountId = account.AccountId;
             }
           });
           this.Frauds.forEach(fraud => {
@@ -1057,7 +1057,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
               result.FraudSettingId = fraud.Id;
             }
           });
-          if (result.Account && result.FraudSettingId) {
+          if (result.AccountId && result.FraudSettingId) {
             this.terminalAccessChangeActivity(result);
           }
           this.updateTerminal(result);
@@ -1133,15 +1133,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       this.AccountsAccess.push(result);
       switch (AccountingType) {
         case 'processing': {
-          terminal.Account = result.AccountId.toString();
+          terminal.AccountId = result.AccountId;
           break;
         }
         case 'rr': {
-          terminal.RollingReserveAccount = result.AccountId.toString();
+          terminal.RollingReserveAccountId = result.AccountId;
           break;
         }
         case 'chb': {
-          terminal.ChargebackAccount = result.AccountId.toString();
+          terminal.ChargebackAccountId = result.AccountId;
           break;
         }
       }
