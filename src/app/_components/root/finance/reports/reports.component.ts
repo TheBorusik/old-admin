@@ -158,7 +158,7 @@ export class ReportsComponent implements AfterViewInit {
             type: 'select',
             label: 'Report Type',
             control: 'ReportType',
-            options: ['Financial Transaction List', 'Transaction List']
+            options: ['Financial Transaction List', 'Transaction List', 'P2P']
           },
           {
             type: 'period',
