@@ -2810,6 +2810,7 @@
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['AccountId']"
                           [ngModelOptions]="{standalone: true}">
                 <mat-option *ngFor="let account of AccountsAccess | callback : filterProcessingAccount"
+                            [style]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency? 'display: none': ''"
                             [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
                             [value]="account.AccountId"
                             matTooltip="{{account.Name}}"
@@ -2834,6 +2835,7 @@
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['RollingReserveAccountId']"
                           [ngModelOptions]="{standalone: true}">
                 <mat-option *ngFor="let account of AccountsAccess | callback : filterRollingAccount"
+                            [style]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency? 'display: none': ''"
                             [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
                             [value]="account.AccountId"
                             matTooltip="{{account.Name}}"
@@ -2857,6 +2859,7 @@
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['ChargebackAccountId']"
                           [ngModelOptions]="{standalone: true}">
                 <mat-option *ngFor="let account of AccountsAccess  | callback : filterChargeAccount"
+                            [style]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency? 'display: none': ''"
                             [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
                             [value]="account.AccountId"
                             matTooltip="{{account.Name}}"
