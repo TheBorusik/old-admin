@@ -44,10 +44,10 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   @ViewChild('corruptedSort', {static: false}) corruptedSort: MatSort;
   @ViewChild('completedSort', {static: false}) completedSort: MatSort;
 
-  pageSize: number;
-  pageIndex: number = 0;
-
   paginator: MatPaginator;
+  pageIndex: number = 0;
+  paginatorLength: number;
+  pageSize: number;
 
   message = null;
 
@@ -180,16 +180,16 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     }
     this.message = 'Getting Data...';
     this.wfm.GetViewProcesses(Type, StartProcessId, Count, this.wfm.ProcessFilters.length > 0).then(result => {
-      if (More && result.length <= 0) {
+      if (More && result.Processes.length <= 0) {
         this.app.say('accent', 'No more entries');
         this.message = null;
       } else {
         switch (Type) {
           case 'Completed': {
             if (More) {
-              this.wfm.COMPLETED_PROCESS_DATA = this.wfm.COMPLETED_PROCESS_DATA.concat(result);
+              this.wfm.COMPLETED_PROCESS_DATA = this.wfm.COMPLETED_PROCESS_DATA.concat(result.Processes);
             } else {
-              this.wfm.COMPLETED_PROCESS_DATA = result;
+              this.wfm.COMPLETED_PROCESS_DATA = result.Processes;
               this.paginator.firstPage();
             }
             this.updateTable();
@@ -198,9 +198,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           }
           case 'Manual': {
             if (More) {
-              this.wfm.MANUAL_PROCESS_DATA = this.wfm.MANUAL_PROCESS_DATA.concat(result);
+              this.wfm.MANUAL_PROCESS_DATA = this.wfm.MANUAL_PROCESS_DATA.concat(result.Processes);
             } else {
-              this.wfm.MANUAL_PROCESS_DATA = result;
+              this.wfm.MANUAL_PROCESS_DATA = result.Processes;
               this.paginator.firstPage();
             }
             this.updateTable();
@@ -209,9 +209,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           }
           case 'Idle': {
             if (More) {
-              this.wfm.IDLE_PROCESS_DATA = this.wfm.IDLE_PROCESS_DATA.concat(result);
+              this.wfm.IDLE_PROCESS_DATA = this.wfm.IDLE_PROCESS_DATA.concat(result.Processes);
             } else {
-              this.wfm.IDLE_PROCESS_DATA = result;
+              this.wfm.IDLE_PROCESS_DATA = result.Processes;
               this.paginator.firstPage();
             }
             this.updateTable();
@@ -220,9 +220,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           }
           case 'Corrupted': {
             if (More) {
-              this.wfm.CORRUPTED_PROCESS_DATA = this.wfm.CORRUPTED_PROCESS_DATA.concat(result);
+              this.wfm.CORRUPTED_PROCESS_DATA = this.wfm.CORRUPTED_PROCESS_DATA.concat(result.Processes);
             } else {
-              this.wfm.CORRUPTED_PROCESS_DATA = result;
+              this.wfm.CORRUPTED_PROCESS_DATA = result.Processes;
               this.paginator.firstPage();
             }
             this.updateTable();
@@ -274,7 +274,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     this.wfm.GetCompletedProcessFilters().then(result => {
       this.fields = result;
       this.showFilters = !this.showFilters;
-      this.processFilterFormGroup.get('Count').setValue(100);
+      // this.processFilterFormGroup.get('Count').setValue(100);
     });
   }
 

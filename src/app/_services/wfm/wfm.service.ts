@@ -1064,8 +1064,8 @@ export class WfmService {
   // region WFM Viewer
 
   // Получить список мануальных процессов WFM
-  GetViewProcesses(Type: string, StartProcessId?: any, Count?: number, Filtered?: boolean): Promise<ViewProcess[]> {
-    return new Promise<ViewProcess[]>((resolve, reject) => {
+  GetViewProcesses(Type: string, StartProcessId?: any, Count?: number, Filtered?: boolean): Promise<{ Processes: ViewProcess[], TotalCount: number }> {
+    return new Promise<{ Processes: ViewProcess[], TotalCount: number }>((resolve, reject) => {
       const Payload = {
         Count: Count,
         Filters: Filtered ? this.ProcessFilters : null
@@ -1155,7 +1155,7 @@ export class WfmService {
               }
             }
           });
-          resolve(result.Processes);
+          resolve(result);
         })
         .catch(error => reject(error));
     });
