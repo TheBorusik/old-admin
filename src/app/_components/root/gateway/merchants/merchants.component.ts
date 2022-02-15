@@ -355,6 +355,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         data.TerminalAccesses.forEach(access => {
           availableTerminals.forEach((terminal, i) => {
             if (terminal.Id === access.TerminalId) {
+              access['OriginalEnabled'] = terminal.Enabled;
               access['Gate'] = terminal.Gate;
               access['Currency'] = terminal.Currency;
               availableTerminals.splice(i, 1);

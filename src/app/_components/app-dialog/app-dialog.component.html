@@ -2747,12 +2747,12 @@
       </mat-form-field>
     </div>
     <div (cdkDropListDropped)="removeTerminal($event)" [cdkDropListData]="AvailableTerminals" cdkDropList class="list">
-      <div *ngFor="let item of filterGateTerminals()"
-           cdkDrag
+      <div *ngFor="let item of filterGateTerminals()" [cdkDragDisabled]="!item['Enabled']"
+           [style]="!item['Enabled']? 'opacity: 0.3' : ''" cdkDrag
            class="box"
            id="Terminal_{{item.Id}}">
         <span>{{item.Id}} - {{item.Name}}</span>
-        <button (click)="addTerminal(null, item)" color="accent" mat-icon-button>
+        <button (click)="addTerminal(null, item)" [disabled]="!item['Enabled']" color="accent" mat-icon-button>
           <mat-icon>double_arrow</mat-icon>
         </button>
       </div>
@@ -2779,7 +2779,9 @@
     </div>
     <div (cdkDropListDropped)="addTerminal($event)" [cdkDropListData]="TerminalsAccess" cdkDropList class="list">
       <div *ngFor="let item of filterGateTerminalsAccess()"
-           [matTooltip]="'Original Terminal ID: ' + item['TerminalId']"
+           [matTooltipClass]="item['OriginalEnabled']?  'full-content-tooltip primary-tooltip' : 'full-content-tooltip warn-tooltip'"
+           [matTooltip]="item['OriginalEnabled']? 'Original Terminal ID: ' + item['TerminalId'] : 'Original Terminal ID: ' + item['TerminalId'] + ' DISABLED'"
+           [style]="!item['OriginalEnabled']? 'color: red':''"
            cdkDrag
            class="box"
            id="Access_{{item.Id}}"
@@ -2809,14 +2811,14 @@
               <mat-label>Processing Account</mat-label>
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['AccountId']"
                           [ngModelOptions]="{standalone: true}">
-                <mat-option *ngFor="let account of AccountsAccess | callback : filterProcessingAccount"
-                            [style]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency? 'display: none': ''"
-                            [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
-                            [value]="account.AccountId"
-                            matTooltip="{{account.Name}}"
-                            matTooltipClass="full-content-tooltip primary-tooltip">
-                  {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
-                </mat-option>
+                <div *ngFor="let account of AccountsAccess | callback : filterProcessingAccount">
+                  <mat-option *ngIf="account.Attribute['Gate'] === item.Gate && account.Currency === item.Currency"
+                              [value]="account.AccountId"
+                              matTooltip="{{account.Name}}"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                    {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
+                  </mat-option>
+                </div>
               </mat-select>
             </mat-form-field>
             <button (click)="addAccount(item, 'processing')" *ngIf="getAccount(item, 'processing')" color="warn"
@@ -2834,14 +2836,14 @@
               <mat-label>Rolling Reserve Account</mat-label>
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['RollingReserveAccountId']"
                           [ngModelOptions]="{standalone: true}">
-                <mat-option *ngFor="let account of AccountsAccess | callback : filterRollingAccount"
-                            [style]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency? 'display: none': ''"
-                            [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
-                            [value]="account.AccountId"
-                            matTooltip="{{account.Name}}"
-                            matTooltipClass="full-content-tooltip primary-tooltip">
-                  {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
-                </mat-option>
+                <div *ngFor="let account of AccountsAccess | callback : filterRollingAccount">
+                  <mat-option *ngIf="account.Attribute['Gate'] === item.Gate && account.Currency === item.Currency"
+                              [value]="account.AccountId"
+                              matTooltip="{{account.Name}}"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                    {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
+                  </mat-option>
+                </div>
               </mat-select>
             </mat-form-field>
             <button (click)="addAccount(item, 'rr')" *ngIf="getAccount(item, 'rr')" color="warn" mat-flat-button
@@ -2858,14 +2860,14 @@
               <mat-label>Chargeback Account</mat-label>
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['ChargebackAccountId']"
                           [ngModelOptions]="{standalone: true}">
-                <mat-option *ngFor="let account of AccountsAccess  | callback : filterChargeAccount"
-                            [style]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency? 'display: none': ''"
-                            [disabled]="account.Attribute['Gate'] !== item.Gate || account.Currency !== item.Currency"
-                            [value]="account.AccountId"
-                            matTooltip="{{account.Name}}"
-                            matTooltipClass="full-content-tooltip primary-tooltip">
-                  {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
-                </mat-option>
+                <div *ngFor="let account of AccountsAccess | callback : filterChargeAccount">
+                  <mat-option *ngIf="account.Attribute['Gate'] === item.Gate && account.Currency === item.Currency"
+                              [value]="account.AccountId"
+                              matTooltip="{{account.Name}}"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                    {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
+                  </mat-option>
+                </div>
               </mat-select>
             </mat-form-field>
             <button (click)="addAccount(item, 'chb')" *ngIf="getAccount(item, 'chb')" color="warn" mat-flat-button

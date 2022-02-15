@@ -1150,7 +1150,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   getAccount(terminal: Terminal, AccountingType: string): boolean {
-    const account = this.AccountsAccess.find(element => element.Attribute['MercId'] === terminal.MercId &&
+    const account = this.AccountsAccess.find(element =>
       element.Attribute['Gate'] === terminal.Gate && element.Currency === terminal.Currency && element.AccountingType === AccountingType);
     return !account;
   }
