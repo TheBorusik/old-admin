@@ -1117,7 +1117,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       ExecutiveAmount: 0,
       Enabled: true,
       Attribute: {
-        MercId: terminal.MercId,
+        MercId: this.additional.MerchantId,
         Gate: terminal.Gate,
         Acquiring: true,
         Payouts: true,
