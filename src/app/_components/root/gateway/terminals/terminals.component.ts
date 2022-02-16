@@ -99,58 +99,52 @@ export class TerminalsComponent implements AfterViewInit {
           .then(Gates => {
             this.admin.getMerchants()
               .then(Merchants => {
-                this.admin.getAllGateAccesses()
-                  .then(GateAccesses => {
-                    const dialog = this.app.dialogue('Terminal', 'add_circle',
-                      'Create Terminal', null, null, {
-                        edit: false,
-                        width: '40%',
-                        Submit: 'Create'
-                      });
-                    dialog.afterOpened().subscribe(() => {
-                      dialog.componentInstance.GateTypes = Gates;
-                      dialog.componentInstance.Currencies = Currencies;
-                      dialog.componentInstance.Merchants = Merchants;
-                      dialog.componentInstance.GateAccesses = GateAccesses;
-                    });
-                    dialog.afterClosed().subscribe(() => {
-                      if (dialog.componentInstance.Submit) {
-                        const MercId = dialog.componentInstance.Terminal.get('MercId').value;
-                        const NewTerminal = {
-                          Name: dialog.componentInstance.Terminal.get('Name').value,
-                          Gate: dialog.componentInstance.Terminal.get('Gate').value,
-                          Currency: dialog.componentInstance.Terminal.get('Currency').value,
-                          MercId: MercId ? MercId : null,
-                          PrivateSettings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
-                          PublicSettings: JSON.parse(dialog.componentInstance.PublicSettings ? dialog.componentInstance.PublicSettings : '{}'),
-                        } as Terminal;
-                        this.admin.createTerminal(NewTerminal)
-                          .then(resolve => {
-                            resolve.PrivateSettings = JSON.stringify(resolve.PrivateSettings ? resolve.PrivateSettings : '{}', null, 2);
-                            resolve.PublicSettings = JSON.stringify(resolve.PublicSettings ? resolve.PublicSettings : '{}', null, 2);
-                            resolve.Created = new Date(resolve.Created).toLocaleString('RU');
-                            resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
-                            this.Terminals.push(resolve);
-                            this.dataSource = new MatTableDataSource<Terminal>(this.Terminals);
-                            this.app.getStorage('TerminalPageSize').then(result => {
-                              this.pageSize = result ? Number(result) : 5;
-                            });
-                            setTimeout(() => {
-                              if (this.paginator) {
-                                this.dataSource.paginator = this.paginator;
-                              }
-                            });
-                            this.dataSource.sort = this.sort;
-                            this.message = null;
-                          })
-                          .catch(reject => {
-                            this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-                          });
-                      }
-                    });
-                  })
-                  .catch(() => {
+                const dialog = this.app.dialogue('Terminal', 'add_circle',
+                  'Create Terminal', null, null, {
+                    edit: false,
+                    width: '40%',
+                    Submit: 'Create'
                   });
+                dialog.afterOpened().subscribe(() => {
+                  dialog.componentInstance.GateTypes = Gates;
+                  dialog.componentInstance.Currencies = Currencies;
+                  dialog.componentInstance.Merchants = Merchants;
+                });
+                dialog.afterClosed().subscribe(() => {
+                  if (dialog.componentInstance.Submit) {
+                    const MercId = dialog.componentInstance.Terminal.get('MercId').value;
+                    const NewTerminal = {
+                      Name: dialog.componentInstance.Terminal.get('Name').value,
+                      Gate: dialog.componentInstance.Terminal.get('Gate').value,
+                      Currency: dialog.componentInstance.Terminal.get('Currency').value,
+                      MercId: MercId ? MercId : null,
+                      PrivateSettings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}'),
+                      PublicSettings: JSON.parse(dialog.componentInstance.PublicSettings ? dialog.componentInstance.PublicSettings : '{}'),
+                    } as Terminal;
+                    this.admin.createTerminal(NewTerminal)
+                      .then(resolve => {
+                        resolve.PrivateSettings = JSON.stringify(resolve.PrivateSettings ? resolve.PrivateSettings : '{}', null, 2);
+                        resolve.PublicSettings = JSON.stringify(resolve.PublicSettings ? resolve.PublicSettings : '{}', null, 2);
+                        resolve.Created = new Date(resolve.Created).toLocaleString('RU');
+                        resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
+                        this.Terminals.push(resolve);
+                        this.dataSource = new MatTableDataSource<Terminal>(this.Terminals);
+                        this.app.getStorage('TerminalPageSize').then(result => {
+                          this.pageSize = result ? Number(result) : 5;
+                        });
+                        setTimeout(() => {
+                          if (this.paginator) {
+                            this.dataSource.paginator = this.paginator;
+                          }
+                        });
+                        this.dataSource.sort = this.sort;
+                        this.message = null;
+                      })
+                      .catch(reject => {
+                        this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+                      });
+                  }
+                });
               })
               .catch(() => {
               });
@@ -176,6 +170,7 @@ export class TerminalsComponent implements AfterViewInit {
                     Submit: 'Save'
                   });
                 dialog.afterOpened().subscribe(() => {
+                  console.log(terminal);
                   dialog.componentInstance.GateTypes = Gate;
                   dialog.componentInstance.Currencies = Currencies;
                   dialog.componentInstance.Merchants = Merchants;

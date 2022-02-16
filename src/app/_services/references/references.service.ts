@@ -129,6 +129,7 @@ enum Command {
   // region ProviderAccess
   ProviderAccessAdd = 'Merchants.ProviderAccess.Add',
   ProviderAccessGetRelatedData = 'Merchants.ProviderAccess.Add.GetRelatedData',
+  ProviderChangeStatus = 'Merchants.ProviderAccess.ChangeStatus',
   // endregion
 
   ReferencesPaymentMethodTypesGetAll = 'References.PaymentMethodTypes.GetAll',
@@ -271,6 +272,16 @@ export class ReferencesService {
   addProviderAccess(MercId: number, ProviderId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.ProviderAccessAdd, {MercId, ProviderId}).then(result => {
+        resolve(result.ProviderAccess);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  changeStatusProvider(MercId: number, ProviderAccessId: number): Promise<Provider> {
+    return new Promise<Provider>((resolve, reject) => {
+      this.ws.Command(Command.ProviderChangeStatus, {MercId, ProviderAccessId}).then(result => {
         resolve(result.ProviderAccess);
       }).catch(error => {
         reject(error);

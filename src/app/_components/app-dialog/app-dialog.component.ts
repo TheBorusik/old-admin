@@ -1419,36 +1419,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  filterMerchant(Merchants: Merchant[]): Merchant[] {
-    const Gate = this.Terminal.get('Gate').value;
-    if (Gate) {
-      let result: Merchant[] = [];
-      this.GateAccesses.forEach(GateAccess => {
-        if (Gate === GateAccess.Gate) {
-          result = result.concat(Merchants.filter(merchant => merchant.Id === GateAccess.MercId));
-        }
-      });
-      return result;
-    } else {
-      return Merchants;
-    }
-  }
-
-  filterGate(Gates: GateType[]): GateType[] {
-    const MercId = this.Terminal.get('MercId').value;
-    if (MercId) {
-      let result: GateType[] = [];
-      this.GateAccesses.forEach(GateAccess => {
-        if (MercId === GateAccess.MercId) {
-          result = result.concat(Gates.filter(gate => gate.Name === GateAccess.Name));
-        }
-      });
-      return result;
-    } else {
-      return Gates;
-    }
-  }
-
   filterProcessingAccount(account: Account) {
     return account.AccountingType === 'processing';
   }
@@ -1517,6 +1487,16 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   }
 
+  changeStatusProvider(Provider: Provider) {
+    const status = Provider.Status;
+    this.references.changeStatusProvider(this.additional['MerchantId'], Provider.Id)
+      .then(result => {
+        Provider.Status = result.Status;
+      })
+      .catch(() => {
+        Provider.Status = status;
+      });
+  }
 
   filterGateProviders() {
     if (this.FilterGates) {

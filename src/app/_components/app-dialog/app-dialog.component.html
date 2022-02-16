@@ -722,7 +722,7 @@
         <mat-option [value]="null">
           Clear
         </mat-option>
-        <mat-option *ngFor="let Merchant of filterMerchant(Merchants)" [value]="Merchant.Id">
+        <mat-option *ngFor="let Merchant of Merchants" [value]="Merchant.Id">
           {{Merchant.Id}} - {{Merchant.Name}}
         </mat-option>
       </mat-select>
@@ -747,7 +747,7 @@
         <mat-option [value]="null">
           Clear
         </mat-option>
-        <mat-option *ngFor="let gate of filterGate(GateTypes)" [value]="gate.Name"
+        <mat-option *ngFor="let gate of GateTypes" [value]="gate.Name"
                     matTooltip="{{gate.Name}}"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="right">
@@ -2982,6 +2982,11 @@
               style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
           {{item.Id}} - {{item.Name}}
         </span>
+        <mat-button-toggle-group [(ngModel)]="item.Status" (ngModelChange)="changeStatusProvider(item)">
+          <mat-button-toggle value="New" [disabled]="item.Status !== 'New'">New</mat-button-toggle>
+          <mat-button-toggle value="Requested">Requested</mat-button-toggle>
+          <mat-button-toggle value="Connected" [disabled]="item.Status === 'New'">Connected</mat-button-toggle>
+        </mat-button-toggle-group>
       </div>
     </div>
   </div>
