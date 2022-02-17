@@ -71,7 +71,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   message?: string;
   additional?: any;
 
-  TimeOut: number;
+  TimeOut: number = 59;
   TimeOutInterval: any;
 
   file: SafeResourceUrl;

@@ -238,7 +238,7 @@ export class WebSocketService {
             this.logOut();
           } else {
             this.app.log('warn', 'Time out session');
-            this.websocket.complete();
+            this.websocket?.complete();
           }
         });
       }, this.sessionTTL);
