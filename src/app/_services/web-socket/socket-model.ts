@@ -124,6 +124,7 @@ export enum Command {
   MerchantsTerminalAccessChangeActivity = 'Merchants.TerminalAccess.ChangeActivity',
   MerchantsTerminalAccessGetRelatedData = 'Merchants.TerminalAccess.ChangeAttributes.GetRelatedData',
   MerchantsTerminalAccessChangeAttributes = 'Merchants.TerminalAccess.ChangeAttributes',
+  MerchantsProviderAccessChangeName = 'Merchants.ProviderAccess.ChangeName',
 
   // endregion
 

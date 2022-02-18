@@ -206,6 +206,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   SelectItems: any[];
   SelectedItem: any;
 
+
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer) {
   }
@@ -1547,6 +1548,16 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   removeProvider() {
 
+  }
+
+  providerAccessChangeName(Provider: Provider) {
+    if (Provider.Name.match(RegExp(/^.{3,}$/))) {
+      Provider['inlineChange'] = false;
+      this.admin.providerAccessChangeName(Provider.Name, Provider.Id).then(() => {
+      });
+    } else {
+      this.app.say('primary', 'Minimum three symbols');
+    }
   }
 
   changeStatusProvider(Provider: Provider) {

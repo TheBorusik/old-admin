@@ -2988,11 +2988,18 @@
         <button (click)="removeProvider(null, item)" color="warn" disabled mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
         </button>
-        <span matTooltip="{{item.Id}} - {{item.Name}}"
+        <span  *ngIf="!item['inlineChange']" matTooltip="{{item.Id}} - {{item.Name}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
           {{item.Id}} - {{item.Name}}
         </span>
+        <mat-form-field *ngIf="item['inlineChange']" class="field" color="accent" style="height: 50px">
+          <mat-label>Provider Access {{item.Id}} Name</mat-label>
+          <input matInput required [(ngModel)]="item.Name">
+        </mat-form-field>
+        <button mat-icon-button (click)="!item['inlineChange'] ? item['inlineChange'] = true : providerAccessChangeName(item)">
+          <mat-icon>{{!item['inlineChange']? 'edit_note' : 'task_alt'}}</mat-icon>
+        </button>
         <mat-button-toggle-group [(ngModel)]="item.Status" (ngModelChange)="changeStatusProvider(item)">
           <mat-button-toggle value="New" [disabled]="item.Status !== 'New'">New</mat-button-toggle>
           <mat-button-toggle value="Requested">Requested</mat-button-toggle>

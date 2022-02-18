@@ -1659,6 +1659,17 @@ export class AdminAreaService {
     });
   }
 
+  //
+  providerAccessChangeName(Name: string, ProviderAccessId: number): Promise<Terminal> {
+    return new Promise<Terminal>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsProviderAccessChangeName, {Name, ProviderAccessId})
+        .then(result => {
+          resolve(result.TerminalAccess);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
   // Merchants.ProviderAccess.ChangeName
 
   // Удалить доступный мерчанту терминал
