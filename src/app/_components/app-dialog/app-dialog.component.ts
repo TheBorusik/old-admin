@@ -1191,7 +1191,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           propName: 'Name'
         }]);
         if (result.PayingPaymentMethods.length > 0) {
-          Form.registerControl('PayinPaymentMethods', new FormControl(null, Validators.required));
+          Form.registerControl('PayinPaymentMethods', new FormControl(null));
           Fields.push([{
             type: 'select',
             label: 'Payment methods for Payins',
@@ -1204,7 +1204,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           }]);
         }
         if (result.PayoutPaymentMethods.length > 0) {
-          Form.registerControl('PayoutPaymentMethods', new FormControl(null, Validators.required));
+          Form.registerControl('PayoutPaymentMethods', new FormControl(null));
           Fields.push([{
             type: 'select',
             label: 'Payment methods for Payout',
