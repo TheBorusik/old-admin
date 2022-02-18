@@ -120,6 +120,11 @@ export enum Command {
   MerchantsAdd = 'Merchants.Add',
   MerchantsUpdate = 'Merchants.Update',
   MerchantsChangeActivity = 'Merchants.ChangeActivity',
+
+  MerchantsTerminalAccessChangeActivity = 'Merchants.TerminalAccess.ChangeActivity',
+  MerchantsTerminalAccessGetRelatedData = 'Merchants.TerminalAccess.ChangeAttributes.GetRelatedData',
+  MerchantsTerminalAccessChangeAttributes = 'Merchants.TerminalAccess.ChangeAttributes',
+
   // endregion
 
   // region Operators

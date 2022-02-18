@@ -358,6 +358,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
               access['OriginalEnabled'] = terminal.Enabled;
               access['Gate'] = terminal.Gate;
               access['Currency'] = terminal.Currency;
+              access.Attributes = JSON.stringify(access.Attributes, null, 2);
               availableTerminals.splice(i, 1);
             }
           });

@@ -2902,6 +2902,17 @@
               </mat-select>
             </mat-form-field>
           </form>
+          <button *ngIf="!item.Attributes" (click)="terminalAccessGetRelatedData(item)" color="accent" mat-flat-button
+                  style="width: calc(100% - 10px); margin: 0 5px;">
+            <mat-icon style="margin: 0 5px;">add_circle</mat-icon>
+            Add Attributes
+          </button>
+          <button *ngIf="item.Attributes" (click)="app.showContext(item.Attributes, 'Terminal Access ID: ' + item.Id, 'Attributes')"
+                  color="primary" mat-flat-button
+                  style="width: calc(100% - 10px); margin: 0 5px;">
+            <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+            Show Attributes
+          </button>
         </div>
       </div>
     </div>
@@ -3727,6 +3738,7 @@
   </ng-template>
 
   <ng-template #select let-control='control' let-label='label' let-multiple='multiple' let-options='options'
+               let-fullValue='fullValue'
                let-prop='prop'
                let-propName='propName'>
     <mat-form-field class="field" color="accent">
@@ -3743,7 +3755,7 @@
             <mat-chip (removed)="onChipRemove(chip, control)"
                       *ngFor="let chip of FormGroup.get(control).value" [removable]="true">
               <span *ngFor="let option of options">
-                {{option[prop] === chip ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
+                {{(fullValue ? option : option[prop]) === chip ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
               </span>
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
@@ -3764,7 +3776,7 @@
             Deselect All
           </button>
         </div>
-        <mat-option *ngFor="let option of options" [value]="prop ? option[prop] : option">
+        <mat-option *ngFor="let option of options" [value]="fullValue ? option : (prop ? option[prop] : option)">
           {{prop ? option[prop] : option}}
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
@@ -3821,6 +3833,7 @@
                   [ngTemplateOutletContext]="{
                   label: field.label,
                   control: field.control,
+                  fullValue: field.fullValue,
                   prop: field.prop,
                   propName: field.propName,
                   options: field.options,

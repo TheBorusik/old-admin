@@ -117,6 +117,7 @@ export interface Terminal {
   DaysReserve: number;
   FraudSettingId: number;
   Enabled: boolean;
+  Attributes: any;
 }
 
 export interface AuthSetting {
@@ -1600,15 +1601,65 @@ export class AdminAreaService {
   }
 
   // Установить признак блокировки доступного терминала
-  terminalAccessChangeActivity(TerminalAccessId): Promise<Terminal> {
+  terminalAccessChangeActivity(TerminalAccessId: number): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
-      this.ws.Command('TerminalAccesses.ChangeActivity', {TerminalAccessId})
+      this.ws.Command(Command.MerchantsTerminalAccessChangeActivity, {TerminalAccessId})
+        .then(result => {
+          resolve(result.TerminalAccess);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  terminalAccessGetRelatedData(TerminalAccessId: number): Promise<{
+    Auths: {
+      AuthId: number;
+      Name: string;
+    }[],
+    PayingPaymentMethods: {
+      Id: number;
+      Name: string;
+    }[],
+    PayoutPaymentMethods: {
+      Id: number;
+      Name: string;
+    }[]
+  }> {
+    return new Promise<{
+      Auths: {
+        AuthId: number;
+        Name: string;
+      }[],
+      PayingPaymentMethods: {
+        Id: number;
+        Name: string;
+      }[],
+      PayoutPaymentMethods: {
+        Id: number;
+        Name: string;
+      }[]
+    }>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsTerminalAccessGetRelatedData, {TerminalAccessId})
         .then(result => {
           resolve(result);
         })
         .catch(error => reject(error));
     });
   }
+
+  //
+  terminalAccessChangeAttributes(Attributes): Promise<Terminal> {
+    return new Promise<Terminal>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsTerminalAccessChangeAttributes, Attributes)
+        .then(result => {
+          resolve(result.TerminalAccess);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  // Merchants.ProviderAccess.ChangeName
 
   // Удалить доступный мерчанту терминал
   deleteTerminalAccesses(MercId: number, TerminalAccessId: number): Promise<string> {

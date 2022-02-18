@@ -47,6 +47,7 @@ export interface Filed {
   type: string;
   label: string,
   control: string,
+  fullValue: boolean,
   prop: string,
   propName: string,
   options: any;
@@ -1162,6 +1163,67 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }).catch(() => {
       Terminal.Enabled = enabled;
     });
+  }
+
+  terminalAccessGetRelatedData(Terminal: Terminal) {
+    this.admin.terminalAccessGetRelatedData(Terminal.Id)
+      .then(result => {
+        const dialog = this.app.dialogue('Templates', 'add_circle',
+          `Add Terminal Access Attributes`, `${Terminal.Id} - ${Terminal.Name}`, null, {
+            width: '40%',
+            Theme: 'accent',
+            Submit: 'Submit'
+          });
+        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+          Websites: [null, Validators.required],
+          PayinPaymentMethods: [null, Validators.required],
+          PayoutPaymentMethods: [null, Validators.required],
+        });
+        dialog.componentInstance.FormFields = [
+          [{
+            type: 'select',
+            label: 'Websites',
+            control: 'Websites',
+            options: result.Auths,
+            multiple: true,
+            fullValue: true,
+            prop: 'AuthId',
+            propName: 'Name'
+          }],
+          [{
+            type: 'select',
+            label: 'Payment methods for Payins',
+            control: 'PayinPaymentMethods',
+            options: result.PayingPaymentMethods,
+            multiple: true,
+            fullValue: true,
+            prop: 'Id',
+            propName: 'Name'
+          }],
+          [{
+            type: 'select',
+            label: 'Payment methods for Payout',
+            control: 'PayoutPaymentMethods',
+            options: result.PayoutPaymentMethods,
+            multiple: true,
+            fullValue: true,
+            prop: 'Id',
+            propName: 'Name'
+          }]
+        ];
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const terminalAttributes = {
+              TerminalAccessId: Terminal.Id,
+              ...dialog.componentInstance.FormGroup.value
+            };
+            this.admin.terminalAccessChangeAttributes(terminalAttributes)
+              .then(result => {
+                Terminal.Attributes = JSON.stringify(result.Attributes, null, 2);
+              });
+          }
+        });
+      });
   }
 
   updateTerminal(terminal: Terminal) {
