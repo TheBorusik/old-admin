@@ -2902,12 +2902,13 @@
               </mat-select>
             </mat-form-field>
           </form>
-          <button *ngIf="!item.Attributes" (click)="terminalAccessGetRelatedData(item)" color="accent" mat-flat-button
+          <button (click)="terminalAccessGetRelatedData(item)" *ngIf="!item.Attributes" color="accent" mat-flat-button
                   style="width: calc(100% - 10px); margin: 0 5px;">
             <mat-icon style="margin: 0 5px;">add_circle</mat-icon>
             Add Attributes
           </button>
-          <button *ngIf="item.Attributes" (click)="app.showContext(item.Attributes, 'Terminal Access ID: ' + item.Id, 'Attributes')"
+          <button (click)="app.showContext(item.Attributes, 'Terminal Access ID: ' + item.Id, 'Attributes')"
+                  *ngIf="item.Attributes"
                   color="primary" mat-flat-button
                   style="width: calc(100% - 10px); margin: 0 5px;">
             <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
@@ -2988,22 +2989,26 @@
         <button (click)="removeProvider(null, item)" color="warn" disabled mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
         </button>
-        <span  *ngIf="!item['inlineChange']" matTooltip="{{item.Id}} - {{item.Name}}"
+        <span *ngIf="!item['inlineChange']" matTooltip="{{item.Id}} - {{item.Name}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
           {{item.Id}} - {{item.Name}}
         </span>
         <mat-form-field *ngIf="item['inlineChange']" class="field" color="accent" style="height: 50px">
           <mat-label>Provider Access {{item.Id}} Name</mat-label>
-          <input matInput required [(ngModel)]="item.Name">
+          <input #providerName [(ngModel)]="item.Name" matInput pattern="/^.{3,}$/" required>
+          <mat-error *ngIf="providerName.validationMessage" style="margin-top: -4px;">
+            {{providerName.validationMessage}}
+          </mat-error>
         </mat-form-field>
-        <button mat-icon-button (click)="!item['inlineChange'] ? item['inlineChange'] = true : providerAccessChangeName(item)">
-          <mat-icon>{{!item['inlineChange']? 'edit_note' : 'task_alt'}}</mat-icon>
+        <button (click)="!item['inlineChange'] ? item['inlineChange'] = true : providerAccessChangeName(item)"
+                mat-icon-button>
+          <mat-icon>{{!item['inlineChange'] ? 'edit_note' : 'task_alt'}}</mat-icon>
         </button>
-        <mat-button-toggle-group [(ngModel)]="item.Status" (ngModelChange)="changeStatusProvider(item)">
-          <mat-button-toggle value="New" [disabled]="item.Status !== 'New'">New</mat-button-toggle>
+        <mat-button-toggle-group (ngModelChange)="changeStatusProvider(item)" [(ngModel)]="item.Status">
+          <mat-button-toggle [disabled]="item.Status !== 'New'" value="New">New</mat-button-toggle>
           <mat-button-toggle value="Requested">Requested</mat-button-toggle>
-          <mat-button-toggle value="Connected" [disabled]="item.Status === 'New'">Connected</mat-button-toggle>
+          <mat-button-toggle [disabled]="item.Status === 'New'" value="Connected">Connected</mat-button-toggle>
         </mat-button-toggle-group>
       </div>
     </div>
@@ -3744,8 +3749,8 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #select let-control='control' let-label='label' let-multiple='multiple' let-options='options'
-               let-fullValue='fullValue'
+  <ng-template #select let-control='control' let-fullValue='fullValue' let-label='label' let-multiple='multiple'
+               let-options='options'
                let-prop='prop'
                let-propName='propName'>
     <mat-form-field class="field" color="accent">

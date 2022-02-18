@@ -103,7 +103,7 @@ const snippets = [
       '};\n',
     doc: 'switch'
   },
-   {
+  {
     name: 're',
     text: 'Command.ReturnProperties = JArray.FromObject(new [] {\n' +
       '\t"${1:value}"\n' +

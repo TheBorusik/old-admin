@@ -1175,23 +1175,24 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             Theme: 'accent',
             Submit: 'Submit'
           });
-        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-          Websites: [null, Validators.required],
-          PayinPaymentMethods: [null, Validators.required],
-          PayoutPaymentMethods: [null, Validators.required],
+
+        const Fields = [];
+        const Form = this.formBuilder.group({
+          Websites: [null, Validators.required]
         });
-        dialog.componentInstance.FormFields = [
-          [{
-            type: 'select',
-            label: 'Websites',
-            control: 'Websites',
-            options: result.Auths,
-            multiple: true,
-            fullValue: true,
-            prop: 'AuthId',
-            propName: 'Name'
-          }],
-          [{
+        Fields.push([{
+          type: 'select',
+          label: 'Websites',
+          control: 'Websites',
+          options: result.Auths,
+          multiple: true,
+          fullValue: true,
+          prop: 'AuthId',
+          propName: 'Name'
+        }]);
+        if (result.PayingPaymentMethods.length > 0) {
+          Form.registerControl('PayinPaymentMethods', new FormControl(null, Validators.required));
+          Fields.push([{
             type: 'select',
             label: 'Payment methods for Payins',
             control: 'PayinPaymentMethods',
@@ -1200,8 +1201,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             fullValue: true,
             prop: 'Id',
             propName: 'Name'
-          }],
-          [{
+          }]);
+        }
+        if (result.PayoutPaymentMethods.length > 0) {
+          Form.registerControl('PayoutPaymentMethods', new FormControl(null, Validators.required));
+          Fields.push([{
             type: 'select',
             label: 'Payment methods for Payout',
             control: 'PayoutPaymentMethods',
@@ -1210,8 +1214,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             fullValue: true,
             prop: 'Id',
             propName: 'Name'
-          }]
-        ];
+          }]);
+        }
+        dialog.componentInstance.FormGroup = Form;
+        dialog.componentInstance.FormFields = Fields;
         dialog.afterClosed().subscribe(() => {
           if (dialog.componentInstance.Submit) {
             const terminalAttributes = {
@@ -1231,6 +1237,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (!terminal.DaysReserve) {
       terminal.DaysReserve = 180;
     }
+    delete terminal.Attributes;
     this.admin.updateTerminalAccess(terminal).then(result => {
       terminal = result;
     });
