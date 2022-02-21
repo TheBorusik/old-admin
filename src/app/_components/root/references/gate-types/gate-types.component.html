@@ -57,6 +57,16 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell></th>
           <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+            <button (click)="link.click()"
+                    *ngIf="element['AdditionalData'] && element['AdditionalData']['Documentation']"
+                    class="border-button"
+                    mat-button
+                    matTooltip="{{element['AdditionalData']['Documentation']}}"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="left">
+              <mat-icon>assignment</mat-icon>
+              <a #link href="{{element['AdditionalData']['Documentation']}}" target="_blank"></a>
+            </button>
             <button
               (click)="$event.stopPropagation(); expandGate(expandedGate === element ? null : element);"
               mat-icon-button>
