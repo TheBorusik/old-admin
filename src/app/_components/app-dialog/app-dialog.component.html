@@ -2823,7 +2823,7 @@
             </mat-form-field>
             <button (click)="addAccount(item, 'processing')" *ngIf="getAccount(item, 'processing')" color="warn"
                     mat-flat-button
-                    matTooltip="Add Processing Account {{item.MercId}}_{{item.Gate}}_{{item.Currency}}"
+                    matTooltip="Add Processing Account {{additional['MerchantId']}}_{{item.Gate}}_{{item.Currency}}"
                     matTooltipClass="full-content-tooltip warn-tooltip"
                     matTooltipPosition="left"
                     style="width: 40px; border-radius: 25px; margin: 3px; min-width: 40px; padding: 0;">
@@ -2847,7 +2847,7 @@
               </mat-select>
             </mat-form-field>
             <button (click)="addAccount(item, 'rr')" *ngIf="getAccount(item, 'rr')" color="warn" mat-flat-button
-                    matTooltip="Add Rolling Reserve Account {{item.MercId}}_{{item.Gate}}_{{item.Currency}}"
+                    matTooltip="Add Rolling Reserve Account {{additional['MerchantId']}}_{{item.Gate}}_{{item.Currency}}"
                     matTooltipClass="full-content-tooltip warn-tooltip"
                     matTooltipPosition="left"
                     style="width: 40px; border-radius: 25px; margin: 3px; min-width: 40px; padding: 0;">
@@ -2871,7 +2871,7 @@
               </mat-select>
             </mat-form-field>
             <button (click)="addAccount(item, 'chb')" *ngIf="getAccount(item, 'chb')" color="warn" mat-flat-button
-                    matTooltip="Add Chargeback Account {{item.MercId}}_{{item.Gate}}_{{item.Currency}}"
+                    matTooltip="Add Chargeback Account {{additional['MerchantId']}}_{{item.Gate}}_{{item.Currency}}"
                     matTooltipClass="full-content-tooltip warn-tooltip"
                     matTooltipPosition="left"
                     style="width: 40px; border-radius: 25px; margin: 3px; min-width: 40px; padding: 0;">
@@ -2985,7 +2985,10 @@
       <div *ngFor="let item of filterGateProvidersAccess()" cdkDrag
            cdkDragDisabled
            class="box"
-           id="Access_{{item.Id}}">
+           id="Access_{{item.Id}}"
+           matTooltipClass="full-content-tooltip primary-tooltip"
+           matTooltip="Gate: {{item.Gate}}; Original Provider: {{getOriginalProvider(item.ProviderId).Name}}"
+           matTooltipPosition="after">
         <button (click)="removeProvider(null, item)" color="warn" disabled mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
         </button>

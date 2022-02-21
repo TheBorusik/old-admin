@@ -1867,6 +1867,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
             }
           });
         });
+        dialog.componentInstance.AllProviders = result.Providers;
         dialog.componentInstance.AvailableProviders = availableProviders;
         dialog.componentInstance.ProvidersAccess = result.ProviderAccesses;
         dialog.componentInstance.GateTypes = result.GateTypes;

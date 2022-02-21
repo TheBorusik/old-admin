@@ -159,6 +159,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   FilterGates: string;
   FilterGatesAccess: string;
 
+  AllProviders: Provider[] = [];
   AvailableProviders: Provider[] = [];
   ProvidersAccess: Provider[] = [];
 
@@ -1112,7 +1113,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   addAccount(terminal: Terminal, AccountingType: string) {
     const Account = {
       AccountingType,
-      Name: `${terminal.MercId}_${terminal.Gate}_${terminal.Currency}`,
+      Name: `${this.additional.MerchantId}_${terminal.Gate}_${terminal.Currency}`,
       AccountType: 'P',
       Currency: terminal.Currency,
       RestAmount: 0,
@@ -1604,6 +1605,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     } else {
       return this.ProvidersAccess;
     }
+  }
+
+  getOriginalProvider(ProviderId: number): Provider {
+    return this.AllProviders.find(item => item.Id === ProviderId);
   }
 
   // region Templates

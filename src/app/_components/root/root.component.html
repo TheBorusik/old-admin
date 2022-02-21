@@ -6,7 +6,7 @@
     <button (click)="app.MenuActive = 'system'"
             *ngIf="this.app.AuthId === 1 || app.Permissions.includes(487) ||
     app.Permissions.includes(488) ||
-    app.Permissions.includes(488) ||
+    app.Permissions.includes(572) ||
     app.Permissions.includes(489) ||
     app.Permissions.includes(490) ||
     app.Permissions.includes(491)||
@@ -44,7 +44,7 @@
         <span *ngIf="!app.collapsedMenu">Auto Tester</span>
       </button>
       <button (click)="navigation('/home/system/scheduler', 'system', 'scheduler')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(488)"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(572)"
               [class.active]="app.MenuActiveItem === 'scheduler'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'scheduler'" class="marker"></span>
@@ -184,11 +184,11 @@
     <!-- region Finance  -->
     <button (click)="app.MenuActive = 'finance'" *ngIf="this.app.AuthId === 1 ||
     app.Permissions.includes(496) ||
-    app.Permissions.includes(498) ||
-    app.Permissions.includes(528) ||
-    app.Permissions.includes(598) ||
-    app.Permissions.includes(599) ||
     app.Permissions.includes(693) ||
+    app.Permissions.includes(528) ||
+    app.Permissions.includes(712) ||
+    app.Permissions.includes(498) ||
+    app.Permissions.includes(499) ||
     app.Permissions.includes(610)" [class.active]="app.MenuActive === 'finance'"
             color="accent"
             mat-flat-button>
@@ -222,7 +222,7 @@
         <span *ngIf="!app.collapsedMenu">Limits</span>
       </button>
       <button (click)="navigation('/home/finance/fees', 'finance', 'fees')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(598)"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(712)"
               [class.active]="app.MenuActiveItem === 'fees'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'fees'" class="marker"></span>
