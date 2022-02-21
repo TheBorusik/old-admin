@@ -1205,6 +1205,8 @@
                     <input autocapitalize="off"
                            formControlName="Count"
                            matInput
+                           max="500"
+                           placeholder="Max 500"
                            type="number">
                     <mat-error *ngIf="TransactionsFilter.get('Count').hasError('required')">
                       Field is <strong>required</strong>

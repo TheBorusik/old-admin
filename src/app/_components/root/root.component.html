@@ -189,7 +189,7 @@
     app.Permissions.includes(712) ||
     app.Permissions.includes(498) ||
     app.Permissions.includes(499) ||
-    app.Permissions.includes(610)" [class.active]="app.MenuActive === 'finance'"
+    app.Permissions.includes(613)" [class.active]="app.MenuActive === 'finance'"
             color="accent"
             mat-flat-button>
       <mat-icon>savings</mat-icon>
@@ -246,7 +246,7 @@
         <span *ngIf="!app.collapsedMenu">Matching</span>
       </button>
       <button (click)="navigation('/home/finance/reports', 'finance', 'reports')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(610)"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(613)"
               [class.active]="app.MenuActiveItem === 'reports'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'reports'" class="marker"></span>
