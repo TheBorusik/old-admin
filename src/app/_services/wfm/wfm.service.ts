@@ -1048,14 +1048,14 @@ export class WfmService {
   }
 
   resetWfmCommandCache(): void {
-    this.ws.Command('WFM.ResetCommandCache', {}).then().catch();
+    this.ws.Command('WFM.ResetCommandCache', {}).then(() => {
+      this.app.say('accent', 'WFM Command Cache Cleared');
+    }).catch();
   }
 
   resetWfmCache(): void {
     this.ws.Command('WFM.ResetCache', {}).then(() => {
-      setTimeout(() => {
         this.app.say('accent', 'WFM Cache Cleared');
-      }, 500);
     }).catch();
   }
 

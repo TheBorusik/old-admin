@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {WebSocketService} from '../web-socket/web-socket.service';
 import {Command} from '../web-socket/socket-model';
+import {AppService} from '../app/app.service';
 
 export interface PermissionTree {
   Type: string;
@@ -58,12 +59,14 @@ export class AuthAdapterService {
   PermissionTree: PermissionTree[];
   Roles: Role[];
 
-  constructor(private ws: WebSocketService) {
+  constructor(private ws: WebSocketService, private app: AppService) {
   }
 
   // Сброс кэша сервера
   resetCache(AuthId?: number): void {
-    this.ws.Command(Command.AuthsResetCache, {AuthId}).then().catch();
+    this.ws.Command(Command.AuthsResetCache, {AuthId}).then(() => {
+      this.app.say('accent', 'Auths Cache Cleared');
+    }).catch();
   }
 
   // Получение следующего доступного идентификатора для права

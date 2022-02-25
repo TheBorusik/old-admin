@@ -39,8 +39,7 @@ export class WebSocketService {
           this.app.TokenId = session.TokenId;
           this.app.HOTPKey = session.HOTP;
         } else {
-          console.log('constructor');
-          this.app.clearSession();
+          this.app.clearSession('constructor');
         }
         this.app.getSettings().then(result => {
           if (result) {
@@ -108,7 +107,7 @@ export class WebSocketService {
               }
               this.app.pingInterval = setInterval(() => {
                 this.ping();
-              }, 60000);
+              }, 50000);
               auth.unsubscribe();
             }
           });
@@ -148,7 +147,7 @@ export class WebSocketService {
               }
               this.app.pingInterval = setInterval(() => {
                 this.ping();
-              }, 60000);
+              }, 50000);
               reAuth.unsubscribe();
             }
           });
@@ -461,20 +460,17 @@ export class WebSocketService {
               break;
             }
             case 'InvalidMessageCode': {
-              console.log('InvalidMessageCode');
-              this.app.clearSession();
+              this.app.clearSession('InvalidMessageCode');
               this.stop();
               break;
             }
             case 'TokenInvalidTokenId': {
-              console.log('TokenInvalidTokenId');
-              this.app.clearSession();
+              this.app.clearSession('TokenInvalidTokenId');
               this.stop();
               break;
             }
             case 'TokenNotFound': {
-              console.log('TokenNotFound');
-              this.app.clearSession();
+              this.app.clearSession('TokenNotFound');
               this.stop();
               break;
             }
@@ -652,13 +648,11 @@ export class WebSocketService {
         }
       },
       complete: () => {
-        console.log('complete');
-        this.app.clearSession();
+        this.app.clearSession('complete');
       },
       error: (error: Event) => {
         this.messages.error(error);
-        console.log('error', error);
-        this.app.clearSession();
+        this.app.clearSession('error');
         this.stop();
       }
     });
@@ -726,7 +720,6 @@ export class WebSocketService {
   }
 
   public stop(): void {
-    console.log(this.websocket);
     if (this.websocket) {
       this.messages.complete();
       this.events.complete();
@@ -736,7 +729,6 @@ export class WebSocketService {
       this.websocket = null;
       this.connection.next(false);
     }
-    console.log(this.websocket);
   }
 
   // endregion

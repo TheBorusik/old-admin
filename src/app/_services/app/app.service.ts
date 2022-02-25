@@ -185,7 +185,7 @@ export class AppService implements OnDestroy {
   }
 
   // Очистка данных сессии браузера
-  clearAppData() {
+  clearAppData(why?: string) {
     this.Login = null;
     this.TokenId = null;
     this.HOTPKey = null;
@@ -193,16 +193,15 @@ export class AppService implements OnDestroy {
     this.Authorized = false;
     this.dialog.closeAll();
     this.navigate('/');
-    console.log('app clear');
+    console.log(why, '- session & app cleared');
   }
 
-  clearSession() {
+  clearSession(why?: string) {
     sessionStorage.clear();
     this.getDeviceId().then(result => this.DeviceId = result);
     clearTimeout(this.sessionTimeOut);
     clearInterval(this.pingInterval);
-    console.log('session clear');
-    this.clearAppData();
+    this.clearAppData(why);
   }
 
   // Валидация JSON объекта
