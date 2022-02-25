@@ -39,6 +39,7 @@ export class WebSocketService {
           this.app.TokenId = session.TokenId;
           this.app.HOTPKey = session.HOTP;
         } else {
+          console.log('constructor');
           this.app.clearSession();
         }
         this.app.getSettings().then(result => {
@@ -105,13 +106,13 @@ export class WebSocketService {
                   }, 100);
                 }
               }
+              this.app.pingInterval = setInterval(() => {
+                this.ping();
+              }, 60000);
               auth.unsubscribe();
             }
           });
           this.sendMessage(authMessage, false);
-          this.app.pingInterval = setInterval(() => {
-            this.ping();
-          }, 60000);
         });
       }
     }, 100);
@@ -145,13 +146,13 @@ export class WebSocketService {
                   this.app.navigate('/home');
                 }
               }
+              this.app.pingInterval = setInterval(() => {
+                this.ping();
+              }, 60000);
               reAuth.unsubscribe();
             }
           });
           this.sendMessage(reAuthMessage, false);
-          this.app.pingInterval = setInterval(() => {
-            this.ping();
-          }, 60000);
         });
       }
     }, 100);
@@ -193,19 +194,6 @@ export class WebSocketService {
     logOutMessage.Type = MessageTypes.Logout;
     logOutMessage.Payload = {};
     this.sendMessage(logOutMessage, this.app.settings.encrypted);
-    // const timeout = setTimeout(() => {
-    //   if (this.app.Authorized) {
-    //     this.app.clearSession();
-    //     sub.unsubscribe();
-    //   }
-    // }, 1000);
-    // const sub = this.messages.subscribe(result => {
-    //   if (result.Type === MessageTypes.LogoutResult) {
-    //     clearTimeout(timeout);
-    //     this.app.clearSession();
-    //   }
-    //   sub.unsubscribe();
-    // });
   }
 
   timeOfSession(type: string) {
@@ -265,11 +253,6 @@ export class WebSocketService {
             arr.push(role);
             return arr;
           }, []))];
-          // if (!this.app.Permissions.includes(527)) {
-          //   this.app.say('warn', 'No Access', 100, null, null, 'OK');
-          //   this.app.clearSession();
-          //   this.logOut();
-          // }
           sub.unsubscribe();
         }
       }
@@ -443,17 +426,6 @@ export class WebSocketService {
     this.statusSub = this.status.subscribe((isConnected) => {
       this.isConnected = isConnected;
       this.app.log('h3', 'WebSocket connected: ' + isConnected);
-      // if (!this.reconnection && !isConnected && this.app.SessionExpire > new Date().toJSON()) {
-      //   this.reconnect();
-      //   this.app.log('bold', 'reconnect...');
-      // } else if (this.app.SessionExpire < new Date().toJSON()) {
-      //   this.app.clearSession();
-      // }
-      // if (!isConnected) {
-      //   clearInterval(this.app.pingInterval);
-      //   this.stop();
-      //   this.app.clearSession();
-      // }
       if (isConnected && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
         this.reAuth();
       }
@@ -489,16 +461,19 @@ export class WebSocketService {
               break;
             }
             case 'InvalidMessageCode': {
+              console.log('InvalidMessageCode');
               this.app.clearSession();
               this.stop();
               break;
             }
             case 'TokenInvalidTokenId': {
+              console.log('TokenInvalidTokenId');
               this.app.clearSession();
               this.stop();
               break;
             }
             case 'TokenNotFound': {
+              console.log('TokenNotFound');
               this.app.clearSession();
               this.stop();
               break;
@@ -677,12 +652,12 @@ export class WebSocketService {
         }
       },
       complete: () => {
-        clearInterval(this.app.pingInterval);
+        console.log('complete');
         this.app.clearSession();
       },
       error: (error: Event) => {
-        clearInterval(this.app.pingInterval);
         this.messages.error(error);
+        console.log('error', error);
         this.app.clearSession();
         this.stop();
       }
@@ -751,13 +726,17 @@ export class WebSocketService {
   }
 
   public stop(): void {
+    console.log(this.websocket);
     if (this.websocket) {
       this.messages.complete();
       this.events.complete();
       this.websocket.unsubscribe();
+      this.messagesSub.unsubscribe();
+      this.eventsSub.unsubscribe();
       this.websocket = null;
       this.connection.next(false);
     }
+    console.log(this.websocket);
   }
 
   // endregion
