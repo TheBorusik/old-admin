@@ -12,7 +12,7 @@ import {EventTypes, MessageTypes, Payload, Request} from './socket-model';
   providedIn: 'root'
 })
 export class WebSocketService {
-  websocket: WebSocketSubject<any>;
+  private websocket: WebSocketSubject<any>;
   public status: Observable<boolean>;
   public messages: Subject<any> = new Subject<any>();
   public events: Subject<any> = new Subject<any>();
@@ -24,6 +24,7 @@ export class WebSocketService {
   private SessionValidateInterval: any;
 
   private config: WebSocketSubjectConfig<any>;
+  private websocketSub: SubscriptionLike;
   private messagesSub: SubscriptionLike;
   private eventsSub: SubscriptionLike;
   private statusSub: SubscriptionLike;
@@ -107,7 +108,7 @@ export class WebSocketService {
               }
               this.app.pingInterval = setInterval(() => {
                 this.ping();
-              }, 50000);
+              }, 5000);
               auth.unsubscribe();
             }
           });
@@ -147,7 +148,7 @@ export class WebSocketService {
               }
               this.app.pingInterval = setInterval(() => {
                 this.ping();
-              }, 50000);
+              }, 5000);
               reAuth.unsubscribe();
             }
           });
@@ -307,7 +308,9 @@ export class WebSocketService {
     PingMessage.Payload = {
       TimeStamp: new Date().toJSON(),
     };
-    this.sendMessage(PingMessage, this.app.Authorized, true);
+    if (this.app.Authorized) {
+      this.sendMessage(PingMessage, true, true);
+    }
   }
 
   pong(CorrelationId) {
@@ -406,7 +409,7 @@ export class WebSocketService {
       url: this.app.settings.ws_config.url,
       closeObserver: {
         next: () => {
-          this.websocket = null;
+          // this.websocket = null;
           this.connection.next(false);
         }
       },
@@ -545,13 +548,6 @@ export class WebSocketService {
           this.app.isLoaded = false;
         }
       },
-      error: (error: ErrorEvent) => {
-        if (this.websocket) {
-          // this.reconnect();
-          this.app.log('error', 'WebSocket_ERROR!', error);
-          this.app.say('warn', 'Connection error, retry later...', 10000, null, null, 'OK');
-        }
-      },
       complete: () => {
         this.messagesSub.unsubscribe();
         this.app.log('warn', 'Messages_COMPLETE!');
@@ -627,7 +623,7 @@ export class WebSocketService {
         this.app.log('warn', 'Events_COMPLETE!');
       }
     });
-    this.websocket.subscribe({
+    this.websocketSub = this.websocket.subscribe({
       next: (data: any) => {
         if (data.Encrypted) {
           this.app.decryptAES(data.Payload, data.Nonce).then(result => {
@@ -649,10 +645,11 @@ export class WebSocketService {
       },
       complete: () => {
         this.app.clearSession('complete');
+        this.stop();
       },
-      error: (error: Event) => {
-        this.messages.error(error);
+      error: (error) => {
         this.app.clearSession('error');
+        this.app.log('error', 'WebSocket_ERROR!', error);
         this.stop();
       }
     });
@@ -721,14 +718,18 @@ export class WebSocketService {
 
   public stop(): void {
     if (this.websocket) {
-      this.messages.complete();
-      this.events.complete();
-      this.websocket.unsubscribe();
-      this.messagesSub.unsubscribe();
-      this.eventsSub.unsubscribe();
-      this.websocket = null;
-      this.connection.next(false);
+      this.websocket.complete();
+      this.websocketSub.unsubscribe();
     }
+    if (this.messages) {
+      this.messages.complete();
+      this.messagesSub.unsubscribe();
+    }
+    if (this.events) {
+      this.events.complete();
+      this.eventsSub.unsubscribe();
+    }
+    this.connection.next(false);
   }
 
   // endregion
