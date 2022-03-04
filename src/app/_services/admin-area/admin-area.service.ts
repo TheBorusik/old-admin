@@ -1688,7 +1688,7 @@ export class AdminAreaService {
     return new Promise<Terminal>((resolve, reject) => {
       this.ws.Command('TerminalAccesses.Update', {TerminalAccess})
         .then(result => {
-          resolve(result);
+          resolve(result.TerminalAccess);
         })
         .catch(error => reject(error));
     });

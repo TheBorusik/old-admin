@@ -1238,9 +1238,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (!terminal.DaysReserve) {
       terminal.DaysReserve = 180;
     }
-    delete terminal.Attributes;
+    terminal.Attributes = JSON.parse(terminal.Attributes);
     this.admin.updateTerminalAccess(terminal).then(result => {
-      terminal = result;
+      result.Attributes = JSON.stringify(result.Attributes, null, 2);
+      Object.assign(terminal, result);
     });
   }
 
