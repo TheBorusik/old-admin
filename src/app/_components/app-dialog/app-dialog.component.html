@@ -2986,8 +2986,8 @@
            cdkDragDisabled
            class="box"
            id="Access_{{item.Id}}"
-           matTooltipClass="full-content-tooltip primary-tooltip"
            matTooltip="Gate: {{item.Gate}}; Original Provider: {{getOriginalProvider(item.ProviderId).Name}}"
+           matTooltipClass="full-content-tooltip primary-tooltip"
            matTooltipPosition="after">
         <button (click)="removeProvider(null, item)" color="warn" disabled mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>

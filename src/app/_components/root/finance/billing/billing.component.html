@@ -45,7 +45,7 @@
           <mat-datepicker-toggle [for]="PeriodDatePicker" matSuffix></mat-datepicker-toggle>
           <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
         </mat-form-field>
-        <button (click)="getInvoices(true, paginator.pageSize + 1)"
+        <button (click)="getInvoices(false, paginator.pageSize + 1)"
                 [disabled]="PeriodDate.invalid || MerchantFilter.invalid" color="accent" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
@@ -64,6 +64,11 @@
           </mat-form-field>
         </div>
         <table #sort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+          <!-- Id Column -->
+          <ng-container matColumnDef="Id">
+            <th *matHeaderCellDef mat-sort-header>Invoice ID</th>
+            <td *matCellDef="let element" mat-cell> {{element['Id'] ? element['Id'] : '-'}} </td>
+          </ng-container>
           <!-- DateTime Column -->
           <ng-container matColumnDef="DateTime">
             <th *matHeaderCellDef mat-sort-header>Date of Creation</th>
@@ -74,11 +79,6 @@
             <th *matHeaderCellDef mat-sort-header>To Be Paid Until</th>
             <td *matCellDef="let element" mat-cell> {{element['TTL'] ? element['TTL'] : '-'}} </td>
           </ng-container>
-          <!-- Status Column -->
-          <ng-container matColumnDef="Status">
-            <th *matHeaderCellDef mat-sort-header>Status</th>
-            <td *matCellDef="let element" mat-cell> {{element['Status'] ? element['Status'] : '-'}} </td>
-          </ng-container>
           <!-- Amount Column -->
           <ng-container matColumnDef="Amount">
             <th *matHeaderCellDef mat-sort-header>Amount</th>
@@ -88,6 +88,30 @@
           <ng-container matColumnDef="Currency">
             <th *matHeaderCellDef mat-sort-header>Currency</th>
             <td *matCellDef="let element" mat-cell> {{element['Currency'] ? element['Currency'] : '-'}} </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th *matHeaderCellDef mat-sort-header>Status</th>
+            <td *matCellDef="let element" mat-cell>
+              {{element['Status'] ? element['Status'] : '-'}}
+              <mat-button-toggle-group *ngIf="element['Status'] === 'New'"
+                                       (change)="setStatus(element, $event.value)"
+                                       [(ngModel)]="element['Status']"
+                                       style="height: 40px; align-items: center; margin-left: 15px">
+                <mat-button-toggle value="Paid" [disabled]="element['Status'] === 'Paid'">
+                  <mat-icon color="accent">paid</mat-icon>
+                  Paid
+                </mat-button-toggle>
+                <mat-button-toggle value="Late" [disabled]="element['Status'] === 'Late'">
+                  <mat-icon color="primary">watch_later</mat-icon>
+                  Late
+                </mat-button-toggle>
+                <mat-button-toggle value="Cancel" [disabled]="element['Status'] === 'Cancel'">
+                  <mat-icon color="warn">cancel</mat-icon>
+                  Cancel
+                </mat-button-toggle>
+              </mat-button-toggle-group>
+            </td>
           </ng-container>
           <!-- Action Column -->
           <ng-container matColumnDef="Action">

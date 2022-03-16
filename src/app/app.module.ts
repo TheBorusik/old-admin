@@ -111,7 +111,7 @@ import {
 } from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
 import {CloneFeeDialogComponent} from './_components/root/finance/fees/clone-fee-dialog/clone-fee-dialog.component';
 import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
-import { BillingComponent } from './_components/root/finance/billing/billing.component';
+import {BillingComponent} from './_components/root/finance/billing/billing.component';
 
 @NgModule({
   declarations: [

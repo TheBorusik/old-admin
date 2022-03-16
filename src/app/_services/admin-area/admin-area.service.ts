@@ -2708,7 +2708,14 @@ export class AdminAreaService {
     });
   }
 
-  updateBillingInvoice(Id: number) {
+  updateBillingInvoice(Id: number, Status: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.UpdateBillingInvoices, {Id, Status}).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
 
   }
 

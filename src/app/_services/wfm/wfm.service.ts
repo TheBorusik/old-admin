@@ -1055,7 +1055,7 @@ export class WfmService {
 
   resetWfmCache(): void {
     this.ws.Command('WFM.ResetCache', {}).then(() => {
-        this.app.say('accent', 'WFM Cache Cleared');
+      this.app.say('accent', 'WFM Cache Cleared');
     }).catch();
   }
 

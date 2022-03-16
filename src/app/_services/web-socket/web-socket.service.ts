@@ -12,15 +12,14 @@ import {EventTypes, MessageTypes, Payload, Request} from './socket-model';
   providedIn: 'root'
 })
 export class WebSocketService {
-  private websocket: WebSocketSubject<any>;
   public status: Observable<boolean>;
   public messages: Subject<any> = new Subject<any>();
   public events: Subject<any> = new Subject<any>();
-
   public isConnected: boolean;
   public serverTime: string;
   public pingTime: string;
   public sessionTTL: number;
+  private websocket: WebSocketSubject<any>;
   private SessionValidateInterval: any;
 
   private config: WebSocketSubjectConfig<any>;

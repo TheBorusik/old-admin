@@ -22,7 +22,7 @@ export class BillingComponent implements AfterViewInit {
   Merchants: Merchant[];
 
   Invoices: any[] = [];
-  displayedColumns: string[] = ['DateTime', 'ExpiryDate', 'Status', 'Amount', 'Currency', 'Action'];
+  displayedColumns: string[] = ['Id', 'DateTime', 'ExpiryDate', 'Amount', 'Currency', 'Status', 'Action'];
   dataSource = new MatTableDataSource<any>();
   selection = new SelectionModel<any>(true, []);
 
@@ -268,12 +268,27 @@ export class BillingComponent implements AfterViewInit {
     });
   }
 
-  setStatus(Invoice: BillingInvoice) {
-    // {
-    //   "Id": 0,
-    //   "Status": "string",
-    //   "StatusDescription": "string"
-    // }
+  setStatus(Invoice: BillingInvoice, Status: string) {
+    const icon = Status === 'Paid'? 'paid' : Status === 'Late'? 'watch_later' : 'cancel';
+    Invoice.Status = 'In Process';
+    const dialog = this.app.dialogue('Templates', icon,
+      `Set status "${Status}" for Invoice ${Invoice.Id}?`, null, null,
+      {
+        width: '40%',
+        Theme: Status === 'Paid'? 'accent' : Status === 'Late'? 'primary' : 'warn',
+        Submit: 'Yes'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.adminArea.updateBillingInvoice(Invoice.Id, Status).then(result => {
+          result.DateTime = new Date(result.DateTime).toLocaleString('RU');
+          result.TTL = new Date(result.TTL).toLocaleString('RU');
+          Object.assign(Invoice, result);
+        });
+      } else {
+        Invoice.Status = 'New';
+      }
+    });
   }
 
   applyFilter(event: Event) {
