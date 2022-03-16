@@ -263,7 +263,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   });
   registerCompletionItemProvider;
 
-  constructor(private _formBuilder: FormBuilder, public app: AppService, public adminArea: AdminAreaService,
+  constructor(public app: AppService, public adminArea: AdminAreaService,
               private references: ReferencesService, private formBuilder: FormBuilder,
               private monacoLoaderService: MonacoEditorLoaderService) {
     this.app.MenuActive = 'finance';
@@ -326,10 +326,10 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   };
 
   ngOnInit() {
-    this.firstFormGroup = this._formBuilder.group({
+    this.firstFormGroup = this.formBuilder.group({
       firstCtrl: ['', Validators.required],
     });
-    this.secondFormGroup = this._formBuilder.group({
+    this.secondFormGroup = this.formBuilder.group({
       secondCtrl: ['', Validators.required],
     });
     this.setFilters();

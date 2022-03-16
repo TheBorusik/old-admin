@@ -45,6 +45,7 @@ import {DocumentsComponent} from './_components/root/finance/documents/documents
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 import {HistoryComponent} from './_components/root/system/history/history.component';
 import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {BillingComponent} from './_components/root/finance/billing/billing.component';
 // endregion
 
 const routes: Routes = [
@@ -143,6 +144,9 @@ const routes: Routes = [
           },
           {
             path: 'matching', component: MatchingComponent,
+          },
+          {
+            path: 'billing', component: BillingComponent,
           },
           {
             path: 'reports', component: ReportsComponent,

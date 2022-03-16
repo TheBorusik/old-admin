@@ -1,0 +1,119 @@
+<div class="route-component">
+  <div class="component-action">
+    <h1 class="component-title">Finance - Billing</h1>
+    <span class="delimiter"></span>
+    <form name="form">
+      <button (click)="addInvoice()" color="accent"
+              mat-flat-button style="margin: 0 5px;">
+        <mat-icon>receipt</mat-icon>
+        Create Invoice
+      </button>
+    </form>
+  </div>
+  <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.replaceAll(' ', ''))"
+                 animationDuration="500ms" color="primary">
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Merchant Protocol">
+      <ng-template mat-tab-label>
+        Invoices
+      </ng-template>
+      <form *ngIf="SelectedTab === 'Invoices'" [formGroup]="MerchantFilter" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Merchant</mat-label>
+          <mat-select formControlName="MercId">
+            <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
+              - {{merchant.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="MerchantFilter.get('MercId').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="MerchantFilter.get('MercId').hasError('invalid')">
+            {{MerchantFilter.get('MercId').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field"
+                        color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Date</mat-label>
+          <mat-date-range-input
+            [comparisonEnd]="PeriodDate.value.end"
+            [comparisonStart]="PeriodDate.value.start"
+            [formGroup]="PeriodDate"
+            [rangePicker]="PeriodDatePicker">
+            <input formControlName="start" matStartDate placeholder="Start date">
+            <input formControlName="end" matEndDate placeholder="End date">
+          </mat-date-range-input>
+          <mat-datepicker-toggle [for]="PeriodDatePicker" matSuffix></mat-datepicker-toggle>
+          <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
+        </mat-form-field>
+        <button (click)="getInvoices()"
+                [disabled]="PeriodDate.invalid || MerchantFilter.invalid" color="accent" mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div *ngIf="SelectedTab === 'Invoices' && dataSource.data.length > 0">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <table #sort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+          <!-- DateTime Column -->
+          <ng-container matColumnDef="DateTime">
+            <th *matHeaderCellDef mat-sort-header>Date of Creation</th>
+            <td *matCellDef="let element" mat-cell> {{element['DateTime'] ? element['DateTime'] : '-'}} </td>
+          </ng-container>
+          <!-- ExpiryDate Column -->
+          <ng-container matColumnDef="ExpiryDate">
+            <th *matHeaderCellDef mat-sort-header>To Be Paid Until</th>
+            <td *matCellDef="let element" mat-cell> {{element['TTL'] ? element['TTL'] : '-'}} </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th *matHeaderCellDef mat-sort-header>Status</th>
+            <td *matCellDef="let element" mat-cell> {{element['Status'] ? element['Status'] : '-'}} </td>
+          </ng-container>
+          <!-- Amount Column -->
+          <ng-container matColumnDef="Amount">
+            <th *matHeaderCellDef mat-sort-header>Amount</th>
+            <td *matCellDef="let element" mat-cell> {{element['Amount'] ? element['Amount'] : '-'}} </td>
+          </ng-container>
+          <!-- Currency Column -->
+          <ng-container matColumnDef="Currency">
+            <th *matHeaderCellDef mat-sort-header>Currency</th>
+            <td *matCellDef="let element" mat-cell> {{element['Currency'] ? element['Currency'] : '-'}} </td>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef></th>
+            <td *matCellDef="let element" mat-cell
+                style="padding-right: 15px; height: 48px; justify-content: flex-end">
+              <span class="delimiter"></span>
+              <button (click)="getInvoiceFile(element)" mat-icon-button>
+                <mat-icon matTooltip="Download"
+                          matTooltipClass="full-content-tooltip primary-tooltip">download</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr *matHeaderRowDef="displayedColumns;" mat-header-row></tr>
+          <tr *matRowDef="let row; columns: displayedColumns;" class="element-row" mat-row></tr>
+        </table>
+      </div>
+      <h1 *ngIf="message">{{message}}</h1>
+    </mat-tab>
+  </mat-tab-group>
+  <mat-paginator #paginator
+                 (page)="!paginator.hasNextPage()? getInvoices(true, paginator.pageSize + 1): null"
+                 [length]="paginatorLength" [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 [style]="Invoices.length <= 0 ? 'visibility: hidden' : ''"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+</div>

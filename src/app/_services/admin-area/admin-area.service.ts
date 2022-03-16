@@ -831,6 +831,20 @@ export interface BprTemplate {
   Summary: string;
 }
 
+export interface BillingInvoice {
+  Id: number;
+  MercId: number;
+  Status: string;
+  DateTime: string;
+  Ttl: string;
+  Amount: number;
+  Currency: string;
+
+  Description: string;
+  StatusDescription: string;
+}
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -2635,93 +2649,6 @@ export class AdminAreaService {
     });
   }
 
-
-  //
-  // // Создать новый роут
-  // addPaymentRoutes(Route: {
-  //   Name: string;
-  //   State: string;
-  //   Website: number;
-  //   Currency: string;
-  //   Priority: number;
-  //   PaymentSystem: string;
-  //   Countries: string[];
-  // }): Promise<PaymentRoute> {
-  //   return new Promise<PaymentRoute>((resolve, reject) => {
-  //     this.ws.Command(Command.AddPaymentRoutes, Route).then(result => {
-  //       resolve(result.PaymentRoute);
-  //     }).catch(error => {
-  //       reject(error);
-  //     });
-  //   });
-  // }
-  //
-  // // Установить статус роута
-  // setStatePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }> {
-  //   return new Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }>((resolve, reject) => {
-  //     this.ws.Command(Command.ChangeStatePaymentRoutes, {Id: Route.Id, State: Route.State}).then(result => {
-  //       resolve(result);
-  //     }).catch(error => {
-  //       reject(error);
-  //     });
-  //   });
-  // }
-  //
-  // // Обновить роут
-  // updatePaymentRoutes(PaymentRoute: PaymentRoute): Promise<PaymentRoute> {
-  //   return new Promise<PaymentRoute>((resolve, reject) => {
-  //     this.ws.Command(Command.UpdatePaymentRoutes, {PaymentRoute}).then(result => {
-  //       resolve(result.PaymentRoute);
-  //     }).catch(error => {
-  //       reject(error);
-  //     });
-  //   });
-  // }
-  //
-  // // Удалить роут
-  // deletePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number }> {
-  //   return new Promise<{ Id: number }>((resolve, reject) => {
-  //     this.ws.Command(Command.DeletePaymentRoutes, {Id: Route.Id}).then(result => {
-  //       resolve(result);
-  //     }).catch(error => {
-  //       reject(error);
-  //     });
-  //   });
-  // }
-  //
-  // // Копировать роут
-  // copyPaymentRoutes(Id, Name): Promise<PaymentRoute> {
-  //   return new Promise<PaymentRoute>((resolve, reject) => {
-  //     this.ws.Command(Command.CopyPaymentRoutes, {Id, Name}).then(result => {
-  //       resolve(result.PaymentRoute);
-  //     }).catch(error => {
-  //       reject(error);
-  //     });
-  //   });
-  // }
-  //
-  // //
-  // getRuleTypes(): Promise<{
-  //   Id: number;
-  //   Name: string;
-  //   Description: string;
-  //   Disable: boolean;
-  // }[]> {
-  //   return new Promise<{
-  //     Id: number;
-  //     Name: string;
-  //     Description: string;
-  //     Disable: boolean;
-  //   }[]>((resolve, reject) => {
-  //     this.ws.Command(Command.GetRuleTypes, {}).then(result => {
-  //       resolve(result.Views);
-  //     }).catch(error => {
-  //       reject(error);
-  //     });
-  //   });
-  // }
-
-
   // endregion
 
   // region History
@@ -2751,6 +2678,42 @@ export class AdminAreaService {
       });
     });
 
+  }
+
+  // endregion
+
+  // region Billing
+
+  getBillingInvoice(MercId: number, DateFrom: string, DateTo: string, Count?: number, Id?: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetBillingInvoices, {
+        MercId,
+        DateFrom,
+        DateTo,
+        Count: Count ? Count : 10,
+        Id
+      }).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  addBillingInvoice(Invoice: BillingInvoice): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.CreateBillingInvoices, Invoice)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  updateBillingInvoice(Id: number) {
+
+  }
+
+  getFileBillingInvoice(Id: number) {
+    // AdminArea.BillingInvoice.GetFile
   }
 
   // endregion

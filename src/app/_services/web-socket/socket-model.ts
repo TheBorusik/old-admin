@@ -322,6 +322,13 @@ export enum Command {
 
   // endregion
 
+  // region Billing
+  GetBillingInvoices = 'AdminArea.BillingInvoice.GetList',
+  GetFileBillingInvoices = 'AdminArea.BillingInvoice.GetFile',
+  CreateBillingInvoices = 'AdminArea.BillingInvoice.New',
+  UpdateBillingInvoices = 'AdminArea.BillingInvoice.Update',
+  // endregion
+
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
   // endregion
