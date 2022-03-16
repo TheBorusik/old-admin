@@ -2712,8 +2712,14 @@ export class AdminAreaService {
 
   }
 
-  getFileBillingInvoice(Id: number) {
-    // AdminArea.BillingInvoice.GetFile
+  getBillingInvoiceFile(Id: number): Promise<{ FileLink: string }> {
+    return new Promise<{ FileLink: string }>((resolve, reject) => {
+      this.ws.Command(Command.GetFileBillingInvoices, {Id}).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
   }
 
   // endregion

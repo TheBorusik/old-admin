@@ -45,7 +45,7 @@
           <mat-datepicker-toggle [for]="PeriodDatePicker" matSuffix></mat-datepicker-toggle>
           <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
         </mat-form-field>
-        <button (click)="getInvoices()"
+        <button (click)="getInvoices(true, paginator.pageSize + 1)"
                 [disabled]="PeriodDate.invalid || MerchantFilter.invalid" color="accent" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
@@ -97,7 +97,8 @@
               <span class="delimiter"></span>
               <button (click)="getInvoiceFile(element)" mat-icon-button>
                 <mat-icon matTooltip="Download"
-                          matTooltipClass="full-content-tooltip primary-tooltip">download</mat-icon>
+                          matTooltipClass="full-content-tooltip primary-tooltip">download
+                </mat-icon>
               </button>
             </td>
           </ng-container>
@@ -111,7 +112,7 @@
   </mat-tab-group>
   <mat-paginator #paginator
                  (page)="!paginator.hasNextPage()? getInvoices(true, paginator.pageSize + 1): null"
-                 [length]="paginatorLength" [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
                  [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  [style]="Invoices.length <= 0 ? 'visibility: hidden' : ''"

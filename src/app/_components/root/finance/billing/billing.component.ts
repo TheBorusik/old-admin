@@ -144,6 +144,8 @@ export class BillingComponent implements AfterViewInit {
             this.Invoices = result;
           }
           this.dataSource = new MatTableDataSource<any>(this.Invoices);
+          this.dataSource.sort = this.sort;
+          this.dataSource.paginator = this.paginator;
         }
       })
       .catch(error => {
@@ -223,7 +225,7 @@ export class BillingComponent implements AfterViewInit {
         const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
         if (dialog.componentInstance.Submit) {
           const newBillingInvoice = {
-            ...dialog.componentInstance.FormGroup.value
+            ...dialog.componentInstance.FormGroup.value,
           };
           if (files.length > 0) {
             this.adminArea.registerUploadFile(files[0].name)
@@ -237,7 +239,10 @@ export class BillingComponent implements AfterViewInit {
                     }];
                     this.adminArea.addBillingInvoice(newBillingInvoice)
                       .then(() => {
-                        this.getInvoices(false, this.paginator.pageSize + 1);
+                        this.app.say('primary', 'Invoice successfully created');
+                        if (!this.MerchantFilter.invalid) {
+                          this.getInvoices(false, this.paginator.pageSize + 1);
+                        }
                       })
                       .catch(() => {
                         this.addInvoice(newBillingInvoice, files);
@@ -255,6 +260,12 @@ export class BillingComponent implements AfterViewInit {
           }
         }
       });
+  }
+
+  getInvoiceFile(Invoice: BillingInvoice) {
+    this.adminArea.getBillingInvoiceFile(Invoice.Id).then(result => {
+      this.adminArea.getFile(result.FileLink);
+    });
   }
 
   setStatus(Invoice: BillingInvoice) {
