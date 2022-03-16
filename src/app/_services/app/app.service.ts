@@ -112,6 +112,13 @@ export class AppService implements OnDestroy {
       const sub = this.http.get(config).subscribe((data: AppSettings) => {
         this.settings = data;
         this.log('warn', 'App setting: ', this.settings);
+        const icon = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
+        if (this.settings.ws_config.url.includes('s3')) {
+          icon.href = 'assets/logo.ico'
+        }
+        if (this.settings.ws_config.url.includes('preprod') || this.settings.ws_config.url.includes('test')) {
+          icon.href = 'assets/logo-yellow.ico'
+        }
         if (!this.settings.console_log) {
           console.clear();
           this.log('warn', 'ATTENTION!');
