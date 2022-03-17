@@ -839,6 +839,7 @@ export interface BillingInvoice {
   Ttl: string;
   Amount: number;
   Currency: string;
+  MinorUnits: number;
 
   Description: string;
   StatusDescription: string;

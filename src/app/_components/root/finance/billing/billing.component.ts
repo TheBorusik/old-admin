@@ -133,6 +133,8 @@ export class BillingComponent implements AfterViewInit {
         result.forEach(item => {
           item.DateTime = new Date(item.DateTime).toLocaleString('RU');
           item.TTL = new Date(item.TTL).toLocaleString('RU');
+          item.Amount = this.app.AmountFormatter(item.Currency)
+            .format(item.Amount / Math.pow(10, item.MinorUnits));
         });
         if (More && result.length <= 0) {
           this.app.say('accent', 'No more entries');
@@ -162,11 +164,10 @@ export class BillingComponent implements AfterViewInit {
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       MercId: [Invoice ? Invoice.MercId : '', Validators.required],
-      Amount: [Invoice ? Invoice.Amount : '', Validators.required],
+      Amount: [Invoice ? (Invoice.Amount / Math.pow(10, Invoice.MinorUnits)).toFixed(2) : '', Validators.required],
       Currency: [Invoice ? Invoice.Currency : '', Validators.required],
       Ttl: [Invoice ? Invoice.Ttl : '', Validators.required],
-      Description: [Invoice ? Invoice.Description : ''],
-
+      Description: [Invoice ? Invoice.Description : '']
     });
     dialog.componentInstance.FormFields = [
       [
@@ -227,6 +228,12 @@ export class BillingComponent implements AfterViewInit {
           const newBillingInvoice = {
             ...dialog.componentInstance.FormGroup.value,
           };
+          this.Currencies.forEach(currency => {
+            if (currency.Code === newBillingInvoice.Currency) {
+              newBillingInvoice.MinorUnits = currency.MinorUnits;
+            }
+          });
+          newBillingInvoice.Amount = newBillingInvoice.Amount * Math.pow(10, newBillingInvoice.MinorUnits);
           if (files.length > 0) {
             this.adminArea.registerUploadFile(files[0].name)
               .then(fileId => {
@@ -269,13 +276,13 @@ export class BillingComponent implements AfterViewInit {
   }
 
   setStatus(Invoice: BillingInvoice, Status: string) {
-    const icon = Status === 'Paid'? 'paid' : Status === 'Late'? 'watch_later' : 'cancel';
+    const icon = Status === 'Paid' ? 'paid' : Status === 'Late' ? 'watch_later' : 'cancel';
     Invoice.Status = 'In Process';
     const dialog = this.app.dialogue('Templates', icon,
       `Set status "${Status}" for Invoice ${Invoice.Id}?`, null, null,
       {
         width: '40%',
-        Theme: Status === 'Paid'? 'accent' : Status === 'Late'? 'primary' : 'warn',
+        Theme: Status === 'Paid' ? 'accent' : Status === 'Late' ? 'primary' : 'warn',
         Submit: 'Yes'
       });
     dialog.afterClosed().subscribe(() => {
