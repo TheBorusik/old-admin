@@ -276,13 +276,13 @@ export class BillingComponent implements AfterViewInit {
   }
 
   setStatus(Invoice: BillingInvoice, Status: string) {
-    const icon = Status === 'Paid' ? 'paid' : Status === 'Late' ? 'watch_later' : 'cancel';
+    const icon = Status === 'Paid' ? 'paid' : Status === 'Overdue' ? 'watch_later' : 'cancel';
     Invoice.Status = 'In Process';
     const dialog = this.app.dialogue('Templates', icon,
       `Set status "${Status}" for Invoice ${Invoice.Id}?`, null, null,
       {
         width: '40%',
-        Theme: Status === 'Paid' ? 'accent' : Status === 'Late' ? 'primary' : 'warn',
+        Theme: Status === 'Paid' ? 'accent' : Status === 'Overdue' ? 'primary' : 'warn',
         Submit: 'Yes'
       });
     dialog.afterClosed().subscribe(() => {
@@ -290,6 +290,8 @@ export class BillingComponent implements AfterViewInit {
         this.adminArea.updateBillingInvoice(Invoice.Id, Status).then(result => {
           result.DateTime = new Date(result.DateTime).toLocaleString('RU');
           result.TTL = new Date(result.TTL).toLocaleString('RU');
+          result.Amount = this.app.AmountFormatter(result.Currency)
+            .format(result.Amount / Math.pow(10, result.MinorUnits));
           Object.assign(Invoice, result);
         });
       } else {
