@@ -564,6 +564,15 @@ export class MerchantsComponent implements OnInit, OnDestroy {
             };
             this.admin.addAuthMethod(AuthMethods).then(result => {
               if (this.expandedMerchant.expandedWebsite) {
+                result = result.concat(this.expandedMerchant.expandedWebsite.MethodSource.data);
+                result.sort((a, b) => {
+                  if (a.Id > b.Id) {
+                    return -1;
+                  }
+                  if (a.Id < b.Id) {
+                    return 1;
+                  }
+                });
                 this.expandedMerchant.expandedWebsite.MethodSource = new MatTableDataSource<AuthMethod>(result);
                 setTimeout(() => {
                   if (this.methodPaginator) {
@@ -935,6 +944,14 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.expandedMerchant.expandedWebsite = website;
     if (website) {
       this.admin.getAuthMethods(website.AuthId).then(result => {
+        result.sort((a, b) => {
+          if (a.Id > b.Id) {
+            return -1;
+          }
+          if (a.Id < b.Id) {
+            return 1;
+          }
+        });
         this.expandedMerchant.expandedWebsite.MethodSource = new MatTableDataSource<AuthMethod>(result);
         setTimeout(() => {
           if (this.methodPaginator) {
