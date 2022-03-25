@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatTableDataSource} from '@angular/material/table';
-import {AdminAreaService, AuthSetting, Merchant, Transaction} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, AuthMethod, Merchant, Transaction} from '../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {Currency, ReferencesService} from '../../../../_services/references/references.service';
@@ -141,7 +141,7 @@ export class TransactionsComponent implements OnInit {
 
   applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
     dataSource.filterPredicate =
-      (data: AuthSetting, filters: string) => {
+      (data: AuthMethod, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
         const columns = (<any> Object).values(data);

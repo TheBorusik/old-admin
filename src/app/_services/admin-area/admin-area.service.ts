@@ -39,11 +39,9 @@ export interface Merchant {
   ProviderSource?: MatTableDataSource<Provider>;
 
   expandedWebsite?: Auth;
-  expandedSetting?: AuthSetting;
   expandedTicket?: Ticket;
   expandedTransaction?: Transaction;
   expandedRoute?: PaymentRoute;
-  expandedRate?: Rate;
 }
 
 export interface Auth {
@@ -60,7 +58,7 @@ export interface Auth {
   AdditionalData: string;
   Created: string;
   Updated: string;
-  SettingSource?: MatTableDataSource<AuthSetting>;
+  MethodSource?: MatTableDataSource<AuthMethod>;
 }
 
 export interface Operator {
@@ -118,30 +116,6 @@ export interface Terminal {
   FraudSettingId: number;
   Enabled: boolean;
   Attributes: any;
-}
-
-export interface AuthSetting {
-  Id: number;
-  MercId: number;
-  Name: string;
-  AuthId: number;
-  TerminalId: number;
-  TerminalAccessId: number;
-  Gate: string;
-  Mps: string;
-  Channel: string;
-  OperType: string;
-  Currency: string;
-  Country: string;
-  Account: string;
-  OnlineEcomEnabled: boolean;
-  OnlineP2PEnabled: boolean;
-  OnlineDirectEnabled: boolean;
-  AdditionalData: string;
-  Enabled: boolean;
-  Created: string;
-  Updated: string;
-  RateSource?: MatTableDataSource<Rate>;
 }
 
 export interface GateAccess {
@@ -845,6 +819,16 @@ export interface BillingInvoice {
   StatusDescription: string;
 }
 
+export interface AuthMethod {
+  Id: number;
+  FrontProcessHandlerId: number;
+  Method: string;
+  ApiUrl: string;
+  Operation: string;
+  NoPermission: boolean;
+  Enabled: boolean;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -897,14 +881,6 @@ export class AdminAreaService {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.MerchantsGetDetails, {MercId})
         .then(result => {
-            // result.Merchants.sort((a, b) => {
-            //   if (a.MercId > b.MercId) {
-            //     return 1;
-            //   }
-            //   if (a.MercId < b.MercId) {
-            //     return -1;
-            //   }
-            // });
             resolve(result.Merchant);
           }
         )
@@ -1140,33 +1116,6 @@ export class AdminAreaService {
 
   // region Settings
 
-// Получить справочники для коммисий
-  getCommonFeeRelatedData(): Promise<any> {
-    return new Promise<any>((resolve, reject) =>
-      this.ws.Command(Command.FeeCommonRelatedData, {})
-        .then(result => resolve(result))
-        .catch(error => reject(error))
-    );
-  }
-
-  // Получить справочники для клонирования настроек с комиссиями
-  getCloneRelatedData(data): Promise<any> {
-    return new Promise<any>((resolve, reject) =>
-      this.ws.Command(Command.CloneRelatedData, data)
-        .then(result => resolve(result))
-        .catch(error => reject(error))
-    );
-  }
-
-  // Клонирования настроек с комиссиями
-  cloneSettings(data): Promise<any> {
-    return new Promise<any>((resolve, reject) =>
-      this.ws.Command(Command.CloneSettings, data)
-        .then(result => resolve(result))
-        .catch(error => reject(error))
-    );
-  }
-
   // Получить справочники для настроек
   getSettingRelatedData(MercId: number): Promise<any> {
     return new Promise<any>((resolve, reject) =>
@@ -1176,125 +1125,14 @@ export class AdminAreaService {
     );
   }
 
-  createSettings(data: any): Promise<any> {
-    return new Promise<any>((resolve, reject) =>
-      this.ws.Command(Command.SettingsAddList, data)
-        .then(result => resolve(result))
-        .catch(error => reject(error))
-    );
-  }
-
-  // Обновить существующую настройку
-  updateSetting(UserSetting: { Id: number; AuthId: any; Mps: any; Channel: any; OperType: any; Currency: any; Gate: any; TerminalAccessId: any; }): Promise<AuthSetting> {
-    return new Promise<any>((resolve, reject) =>
-      this.ws.Command(Command.SettingsUpdate, {
-        Setting: UserSetting,
-        CreateHistory: true
-      })
-        .then(result => resolve(result.Setting))
-        .catch(error => reject(error))
-    );
-  }
-
-  // Установить признак блокировки настройки
-  settingChangeActivity(SettingId: number): Promise<AuthSetting> {
-    return new Promise<any>((resolve, reject) =>
-      this.ws.Command(Command.SettingsChangeActivity, {SettingId})
-        .then(result => resolve(result))
-        .catch(error => reject(error))
-    );
-  }
-
   // endregion
 
   // region Rates
-
-  // Получить список индивидуальных комиссий
-  getIndividualRates(setting: AuthSetting, mercId: number): Promise<Rate[]> {
-    return new Promise<Rate[]>((resolve, reject) => {
-      this.ws.Command(Command.FeeSettingGetAll, {
-        MercId: mercId,
-        Name: setting.Name,
-        AuthId: setting.AuthId,
-        Gate: setting.Gate,
-        PaymentSystem: setting.Mps,
-        Channel: setting.Channel,
-        Operation: setting.OperType,
-        Currency: setting.Currency,
-        Country: setting.Country
-      })
-        .then(result => resolve(result.Fees))
-        .catch(error => reject(error));
-    });
-  }
 
   // Создать новую общую комиссию
   addCommonFee(data: any): Promise<CommonFee> {
     return new Promise<CommonFee>((resolve, reject) => {
       this.ws.Command(Command.FeeCommonAdd, {...data})
-        .then(result => resolve(result.Fees))
-        .catch(error => reject(error));
-    });
-  }
-
-  // Получить список индивидуальных комиссий
-  getAllRates(UserSettingId: number): Promise<Rate[]> {
-    return new Promise<Rate[]>((resolve, reject) => {
-      this.ws.Command(Command.UserRatesGetBySetting, {UserSettingId})
-        .then(result => resolve(result.Rates))
-        .catch(error => reject(error));
-    });
-  }
-
-  // Получить список всех комиссий
-  getRateWorkingConfigures(FeeName: string): Promise<Rate[]> {
-    return new Promise<Rate[]>((resolve, reject) => {
-      this.ws.Command(Command.FeeRatesWorkingConfigures, {FeeName})
-        .then(result => resolve(result.Rates))
-        .catch(error => reject(error));
-    });
-  }
-
-  // Удалить комиссию
-  deleteRate(RateId): Promise<string> {
-    return new Promise<string>((resolve, reject) => {
-      this.ws.Command(Command.RatesDelete, {RateId})
-        .then(() => resolve('Success'))
-        .catch(error => reject(error));
-    });
-  }
-
-  // Создать новую комиссию
-  createIndividualRate(Rate, setting: AuthSetting, mercId: number): Promise<Rate> {
-    return new Promise<Rate>((resolve, reject) => {
-      this.ws.Command(Command.FeeSettingAdd, {
-        Rate,
-        SettingId: setting.Id,
-        MercId: mercId,
-        AuthId: setting.AuthId,
-        Operation: setting.OperType,
-        PaymentSystem: setting.Mps,
-        Gate: setting.Gate,
-        Channel: setting.Channel,
-        Currency: setting.Currency,
-        Country: setting.Country
-      })
-        .then(result => resolve(result.Fee))
-        .catch(error => reject(error));
-    });
-  }
-
-
-  createIndividualRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.Command(Command.FeeSettingAddList, data)
-      .then(result => resolve(result))
-      .catch(error => reject(error))
-  );
-
-  // Получить список общих комиссий
-  getCommonRates(IncludeExpired: boolean): Promise<CommonFee[]> {
-    return new Promise<CommonFee[]>((resolve, reject) => {
-      this.ws.Command(Command.FeeCommonGetAll, {IncludeExpired})
         .then(result => resolve(result.Fees))
         .catch(error => reject(error));
     });
@@ -1311,8 +1149,6 @@ export class AdminAreaService {
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
-
-  //NEW FEES
 
   // Получить список групп комиссий
   getFeeGroups(): Promise<FeeGroup[]> {
@@ -1361,7 +1197,6 @@ export class AdminAreaService {
     );
   }
 
-
   createFeeGroup = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command(Command.FeeGroupAdd, data)
       .then(result => resolve(result))
@@ -1394,8 +1229,7 @@ export class AdminAreaService {
       .catch(error => reject(error))
   );
 
-
-  // Получить справочники для коммисий
+  // Получить справочники для комиссий
   getFeeRatesRelatedData(): Promise<any> {
     return new Promise<any>((resolve, reject) =>
       this.ws.Command(Command.FeeGroupFeeRatesRelatedData, {})
@@ -1404,7 +1238,7 @@ export class AdminAreaService {
     );
   }
 
-  // Получить справочники для коммисий
+  // Получить справочники для комиссий
   searchCardBinds(data): Promise<any> {
     return new Promise<any>((resolve, reject) =>
       this.ws.Command(Command.CardsReferencesBin, {
@@ -1417,7 +1251,7 @@ export class AdminAreaService {
     );
   }
 
-  // Получить справочники для коммисий
+  // Получить справочники для комиссий
   searchBanks(data): Promise<any> {
     return new Promise<any>((resolve, reject) =>
       this.ws.Command(Command.CardsReferencesBank, {
@@ -1428,6 +1262,56 @@ export class AdminAreaService {
         .then(result => resolve(result.Models))
         .catch(error => reject(error))
     );
+  }
+
+  // endregion
+
+  // region AuthMethods
+
+  // Получить доступные методы
+  getAuthMethods(AuthId: number): Promise<AuthMethod[]> {
+    return new Promise<AuthMethod[]>((resolve, reject) =>
+      this.ws.Command(Command.MerchantsAuthMethodsGetAll, {AuthId})
+        .then(result => resolve(result.AuthMethods))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Получить связанные параметры
+  getAuthMethodRelatedData(AuthId: number): Promise<{
+    ApiUrl: string;
+    Id: number;
+    Method: string;
+    Operation: string
+  }[]> {
+    return new Promise<{
+      ApiUrl: string;
+      Id: number;
+      Method: string;
+      Operation: string
+    }[]>((resolve, reject) =>
+      this.ws.Command(Command.MerchantsAuthMethodsGetRelatedData, {AuthId})
+        .then(result => resolve(result.FrontProcessHandlers))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Добавить метод апи пользователю
+  addAuthMethod(AuthMethods: { AuthId: number, FrontProcessHandlerIds: number[] }): Promise<AuthMethod[]> {
+    return new Promise<AuthMethod[]>((resolve, reject) =>
+      this.ws.Command(Command.MerchantsAuthMethodsAddList, AuthMethods)
+        .then(result => resolve(result.AuthMethods))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Вкл/Выкл метод для апи пользователя
+  methodChangeActivity(AuthMethodId: number): Promise<AuthMethod> {
+    return new Promise<AuthMethod>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsAuthMethodsChangeActivity, {AuthMethodId})
+        .then(result => resolve(result.AuthMethod))
+        .catch(error => reject(error));
+    });
   }
 
 

@@ -453,7 +453,7 @@
               <!-- endregion -->
               <!-- region websites -->
               <mat-expansion-panel #websites
-                                   (afterCollapse)="expandedMerchant.expandedWebsite = null; expandedMerchant.expandedSetting = null;"
+                                   (afterCollapse)="expandedMerchant.expandedWebsite = null;"
                                    [class.collapsed]="!websites.expanded"
                                    [expanded]="false">
                 <mat-expansion-panel-header>
@@ -517,22 +517,22 @@
                               matTooltipClass="full-content-tooltip primary-tooltip">
                         <mat-icon>edit_note</mat-icon>
                       </button>
-                      <button (click)="$event.stopPropagation(); getRoles(website)"
-                              mat-icon-button
-                              matTooltip="Roles" matTooltipClass="full-content-tooltip primary-tooltip"
-                              style="color: #ffc107!important">
-                        <mat-icon>
-                          rule_folder
-                        </mat-icon>
-                      </button>
-                      <button (click)="$event.stopPropagation(); getPermissions(website)"
-                              mat-icon-button
-                              matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"
-                              style="color: #fd8e00!important">
-                        <mat-icon>
-                          admin_panel_settings
-                        </mat-icon>
-                      </button>
+                      <!--                      <button (click)="$event.stopPropagation(); getRoles(website)"-->
+                      <!--                              mat-icon-button-->
+                      <!--                              matTooltip="Roles" matTooltipClass="full-content-tooltip primary-tooltip"-->
+                      <!--                              style="color: #ffc107!important">-->
+                      <!--                        <mat-icon>-->
+                      <!--                          rule_folder-->
+                      <!--                        </mat-icon>-->
+                      <!--                      </button>-->
+                      <!--                      <button (click)="$event.stopPropagation(); getPermissions(website)"-->
+                      <!--                              mat-icon-button-->
+                      <!--                              matTooltip="Permissions" matTooltipClass="full-content-tooltip primary-tooltip"-->
+                      <!--                              style="color: #fd8e00!important">-->
+                      <!--                        <mat-icon>-->
+                      <!--                          admin_panel_settings-->
+                      <!--                        </mat-icon>-->
+                      <!--                      </button>-->
                       <section style="margin: 10px;">
                         <mat-slide-toggle (click)="$event.stopPropagation();"
                                           (toggleChange)="websiteChangeActivity(website)"
@@ -542,24 +542,10 @@
                                           matTooltipClass="full-content-tooltip primary-tooltip">
                         </mat-slide-toggle>
                       </section>
-                      <button (click)="$event.stopPropagation(); addSetting(website)" color="accent" mat-flat-button
+                      <button (click)="$event.stopPropagation(); addMethod(website)" color="accent" mat-flat-button
                               style="margin: 0 5px; background: #15a9c0!important;">
                         <mat-icon style="margin: 0 5px;">manage_accounts</mat-icon>
                         New
-                      </button>
-                      <button (click)="$event.stopPropagation(); addRates(merchant, website)"
-                              *ngIf="website['SettingSource'].data.length > 0" color="accent"
-                              mat-flat-button
-                              style="margin: 0 5px; background: #28a745!important">
-                        <mat-icon style="margin: 0 5px;">auto_graph</mat-icon>
-                        New
-                      </button>
-                      <button (click)="$event.stopPropagation(); cloneWebsite(merchant, website)"
-                              *ngIf="website['SettingSource'].data.length > 0" color="accent"
-                              mat-flat-button
-                              style="margin: 0 5px">
-                        <mat-icon style="margin: 0 5px;">content_copy</mat-icon>
-                        Clone
                       </button>
                       <button
                         (click)="$event.stopPropagation(); expandWebsite(expandedMerchant.expandedWebsite === website ? null : website)"
@@ -570,21 +556,21 @@
                   </ng-container>
                   <!-- Expanded Content Column -->
                   <ng-container matColumnDef="expandedDetail">
-                    <td *matCellDef="let website" [attr.colspan]="settingColumns.length" mat-cell>
+                    <td *matCellDef="let website" [attr.colspan]="methodColumns.length" mat-cell>
                       <div [@detailExpand]="website === expandedMerchant.expandedWebsite ? 'expanded' : 'collapsed'"
                            class="element-detail">
                         <div class="tab-action" style="width: 100%">
                           <mat-form-field appearance="fill" class="field" color="accent">
-                            <mat-label>Search Setting</mat-label>
+                            <mat-label>Search Method</mat-label>
                             <mat-icon matPrefix>search</mat-icon>
                             <input #searchSetting
-                                   (keyup)="applyDataSourceFilter($event.target['value'], website['SettingSource'])"
-                                   [(ngModel)]="website['SettingSearchValue']"
+                                   (keyup)="applyDataSourceFilter($event.target['value'], website['MethodSource'])"
+                                   [(ngModel)]="website['MethodSearchValue']"
                                    autocapitalize="off"
                                    autocomplete="searchSetting"
                                    matInput>
                             <button
-                              (click)="searchSetting.value = ''; applyDataSourceFilter(null, website['SettingSource'])"
+                              (click)="searchSetting.value = ''; applyDataSourceFilter(null, website['MethodSource'])"
                               *ngIf="searchSetting.value" aria-label="Clear"
                               mat-icon-button
                               matSuffix>
@@ -593,292 +579,101 @@
                           </mat-form-field>
                         </div>
                         <table
-                          *ngIf="website === expandedMerchant.expandedWebsite && website['SettingSource'].data.length > 0"
-                          [dataSource]="website['SettingSource']"
-                          mat-table multiTemplateDataRows>
+                          *ngIf="website === expandedMerchant.expandedWebsite && website['MethodSource'].data.length > 0"
+                          [dataSource]="website['MethodSource']" mat-table
+                          style="border-top: 1px solid">
                           <!-- Id Column -->
                           <ng-container matColumnDef="Id">
-                            <th *matHeaderCellDef mat-header-cell> ID</th>
-                            <td *matCellDef="let setting" mat-cell>
+                            <th *matHeaderCellDef mat-header-cell>ID</th>
+                            <td *matCellDef="let method" mat-cell>
                               <div style="display: flex; margin-left: 10px; user-select: text">
-                                <mat-icon
-                                  [style]="setting === expandedMerchant.expandedSetting? 'transform: rotate(270deg)' : ''"
-                                  style="margin-right: 10px">
-                                  {{setting === expandedMerchant.expandedSetting ? 'reply' : 'manage_accounts'}}
+                                <mat-icon style="margin-right: 10px">
+                                  manage_accounts
                                 </mat-icon>
-                                {{setting['Id']}}
+                                {{method['Id']}}
                               </div>
                             </td>
                           </ng-container>
-                          <!-- Gate Column -->
-                          <ng-container matColumnDef="Gate">
-                            <th *matHeaderCellDef mat-header-cell> Gate</th>
-                            <td *matCellDef="let setting" mat-cell>{{setting['Gate']}}</td>
+                          <!-- FrontProcessHandlerId Column -->
+                          <ng-container matColumnDef="FrontProcessHandlerId">
+                            <th *matHeaderCellDef mat-header-cell>Handler ID</th>
+                            <td *matCellDef="let method" mat-cell>{{method['FrontProcessHandlerId']}}</td>
                           </ng-container>
-                          <!-- OperType Column -->
-                          <ng-container matColumnDef="OperType">
-                            <th *matHeaderCellDef mat-header-cell> OperType</th>
-                            <td *matCellDef="let setting" mat-cell>{{setting['OperType']}}</td>
+                          <!-- Method Column -->
+                          <ng-container matColumnDef="Method">
+                            <th *matHeaderCellDef mat-header-cell>Method</th>
+                            <td *matCellDef="let method" mat-cell>{{method['Method']}}</td>
                           </ng-container>
-                          <!-- Mps Column -->
-                          <ng-container matColumnDef="Mps">
-                            <th *matHeaderCellDef mat-header-cell> Mps</th>
-                            <td *matCellDef="let setting" mat-cell>{{setting['Mps']}}</td>
+                          <!-- ApiUrl Column -->
+                          <ng-container matColumnDef="ApiUrl">
+                            <th *matHeaderCellDef mat-header-cell>ApiUrl</th>
+                            <td *matCellDef="let method" mat-cell>{{method['ApiUrl']}}</td>
                           </ng-container>
-                          <!-- Channel Column -->
-                          <ng-container matColumnDef="Channel">
-                            <th *matHeaderCellDef mat-header-cell> Channel</th>
-                            <td *matCellDef="let setting" mat-cell>{{setting['Channel']}}</td>
-                          </ng-container>
-                          <!-- Currency Column -->
-                          <ng-container matColumnDef="Currency">
-                            <th *matHeaderCellDef mat-header-cell> Currency</th>
-                            <td *matCellDef="let setting" mat-cell>{{setting['Currency']}}</td>
-                          </ng-container>
-                          <!-- Country Column -->
-                          <ng-container matColumnDef="Country">
-                            <th *matHeaderCellDef mat-header-cell> Country</th>
-                            <td *matCellDef="let setting" mat-cell>{{setting['Country']}}</td>
+                          <!-- Operation Column -->
+                          <ng-container matColumnDef="Operation">
+                            <th *matHeaderCellDef mat-header-cell>Operation</th>
+                            <td *matCellDef="let method" mat-cell>{{method['Operation']}}</td>
                           </ng-container>
                           <!-- Action Column -->
                           <ng-container matColumnDef="Action">
                             <th *matHeaderCellDef mat-header-cell style="display: flex">
                               <span class="delimiter"></span>
                               <span
-                                style="display: flex; align-items: center; margin: 5px">All Count: {{website['SettingSource']['data'].length}}</span>
+                                style="display: flex; align-items: center; margin: 5px">All Count: {{website['MethodSource']['data'].length}}</span>
                               <span
-                                style="display: flex; align-items: center; margin: 5px">Filtered Count: {{website['SettingSource']['filteredData'].length}}</span>
+                                style="display: flex; align-items: center; margin: 5px">Filtered Count: {{website['MethodSource']['filteredData'].length}}</span>
                               <button (click)="$event.stopPropagation();
-                              settingMassChangeActivity(website['SettingSource']['filteredData'], true)"
+                              methodMassChangeActivity(website['MethodSource']['filteredData'], true)"
                                       color="primary"
                                       mat-stroked-button
                                       style="margin: 10px;">
                                 <mat-icon>flash_off</mat-icon>
-                                {{website['SettingSource']['filteredData'].length !==
-                              website['SettingSource']['data'].length ?
-                                website['SettingSource']['filteredData'].length : 'All'}} Off
+                                {{website['MethodSource']['filteredData'].length !==
+                              website['MethodSource']['data'].length ?
+                                website['MethodSource']['filteredData'].length : 'All'}} Off
                               </button>
                               <button (click)="$event.stopPropagation();
-                              settingMassChangeActivity(website['SettingSource']['filteredData'], false)"
+                              methodMassChangeActivity(website['MethodSource']['filteredData'], false)"
                                       mat-stroked-button
                                       style="margin: 10px; color: #ff5722!important;">
                                 <mat-icon>flash_on</mat-icon>
-                                {{website['SettingSource']['filteredData'].length !==
-                              website['SettingSource']['data'].length ?
-                                website['SettingSource']['filteredData'].length : 'All'}} On
+                                {{website['MethodSource']['filteredData'].length !==
+                              website['MethodSource']['data'].length ?
+                                website['MethodSource']['filteredData'].length : 'All'}} On
                               </button>
                             </th>
-                            <td *matCellDef="let setting" mat-cell>
-                              Updated: {{setting['Updated']}}
-                              <button (click)="$event.stopPropagation(); updateSetting(merchant, setting)"
-                                      color="primary"
-                                      mat-icon-button
-                                      matTooltip="Edit"
-                                      matTooltipClass="full-content-tooltip primary-tooltip">
-                                <mat-icon>edit_note</mat-icon>
-                              </button>
+                            <td *matCellDef="let method" mat-cell>
                               <section style="margin: 10px;">
                                 <mat-slide-toggle (click)="$event.stopPropagation();"
-                                                  (toggleChange)="settingChangeActivity(setting)"
-                                                  [(ngModel)]="setting['Enabled']"
-                                                  [matTooltip]="setting['Enabled']? 'Enabled' : 'Disabled'"
+                                                  (toggleChange)="methodChangeActivity(method)"
+                                                  [(ngModel)]="method['Enabled']"
+                                                  [matTooltip]="method['Enabled']? 'Enabled' : 'Disabled'"
                                                   color="accent"
                                                   matTooltipClass="full-content-tooltip primary-tooltip">
                                 </mat-slide-toggle>
                               </section>
-                              <button (click)="$event.stopPropagation(); addRate(merchant, setting)" color="accent"
-                                      mat-flat-button style="margin: 0 5px; background: #28a745!important">
-                                <mat-icon style="margin: 0 5px;">show_chart</mat-icon>
-                                New
-                              </button>
-                              <button
-                                (click)="$event.stopPropagation(); getRates(expandedMerchant.expandedSetting === setting ? null : setting,expandedMerchant.Id)"
-                                mat-icon-button>
-                                <mat-icon>{{setting === expandedMerchant.expandedSetting ? 'expand_less' : 'expand_more'}}</mat-icon>
-                              </button>
                             </td>
                           </ng-container>
                           <!-- Expanded Content Column -->
                           <ng-container matColumnDef="expandedDetail">
-                            <td *matCellDef="let setting" [attr.colspan]="settingColumns.length" mat-cell>
-                              <div
-                                [@detailExpand]="setting === expandedMerchant.expandedSetting ? 'expanded' : 'collapsed'"
-                                class="element-detail">
-                                <table
-                                  *ngIf="setting === expandedMerchant.expandedSetting && setting['RateSource'].data.length > 0"
-                                  [dataSource]="setting['RateSource']" mat-table multiTemplateDataRows
-                                  style="border-top: 1px solid">
-                                  <!-- Id Column -->
-                                  <ng-container matColumnDef="Id">
-                                    <th *matHeaderCellDef mat-header-cell>Id</th>
-                                    <td *matCellDef="let rate" mat-cell>
-                                      <div style="display: flex; margin-left: 10px; user-select: text">
-                                        <mat-icon style="margin-right: 10px">
-                                          show_chart
-                                        </mat-icon>
-                                        {{rate['Id']}}
-                                      </div>
-                                    </td>
-                                  </ng-container>
-                                  <!-- Name Column -->
-                                  <ng-container matColumnDef="Name">
-                                    <th *matHeaderCellDef mat-header-cell>Name</th>
-                                    <td *matCellDef="let rate" mat-cell>{{rate['Name']}}</td>
-                                  </ng-container>
-                                  <!-- FeeType Column -->
-                                  <ng-container matColumnDef="FeeType">
-                                    <th *matHeaderCellDef mat-header-cell>Type</th>
-                                    <td *matCellDef="let rate" mat-cell
-                                        style="{{rate['MercId'] ? 'color:green':'color:red'}}">
-                                      {{ rate['MercId'] ? 'INDIVIDUAL' : 'COMMON'}}
-                                    </td>
-                                  </ng-container>
-                                  <!-- Formula Column -->
-                                  <ng-container matColumnDef="Formula">
-                                    <th *matHeaderCellDef mat-header-cell> Formula</th>
-                                    <td *matCellDef="let rate" mat-cell
-                                        style="max-width: 100%"> {{rate['Formula']}} </td>
-                                  </ng-container>
-                                  <!-- BeginDate Column -->
-                                  <ng-container matColumnDef="BeginDate">
-                                    <th *matHeaderCellDef mat-header-cell> Begin Date</th>
-                                    <td *matCellDef="let rate" mat-cell> {{rate['BeginDate']}} </td>
-                                  </ng-container>
-                                  <!-- EndDate Column -->
-                                  <ng-container matColumnDef="EndDate">
-                                    <th *matHeaderCellDef mat-header-cell> End Date</th>
-                                    <td *matCellDef="let rate"
-                                        mat-cell> {{rate['EndDate']}} </td>
-                                  </ng-container>
-                                  <!-- Action Column -->
-                                  <ng-container matColumnDef="Action">
-                                    <th *matHeaderCellDef mat-header-cell></th>
-                                    <td *matCellDef="let rate" mat-cell>
-                                      <button (click)="$event.stopPropagation(); deleteRate(rate)" color="warn"
-                                              disabled
-                                              mat-icon-button
-                                              matTooltip="Delete Rate"
-                                              matTooltipClass="full-content-tooltip warn-tooltip"
-                                              matTooltipPosition="before">
-                                        <mat-icon>delete_forever</mat-icon>
-                                      </button>
-                                    </td>
-                                  </ng-container>
-
-                                  <!-- Expanded Content Column -->
-                                  <ng-container matColumnDef="expandedDetail">
-                                    <td *matCellDef="let rate" [attr.colspan]="rateColumns.length" mat-cell>
-                                      <div
-                                        [@detailExpand]="rate === expandedMerchant.expandedRate ? 'expanded' : 'collapsed'"
-                                        class="element-detail form" style="margin: 0;">
-                                        <div *ngFor="let data of rate['RateData']" class="field-container"
-                                             style="position: relative; width: 100%; border: 1px dashed #78909c; border-radius: 5px; margin: 10px; padding: 5px; justify-content: space-around;">
-
-                                          <!-- Rate Column -->
-                                          <mat-form-field appearance="standard" class="field" color="accent"
-                                                          style="max-width: 100px;">
-                                            <mat-label>Rate</mat-label>
-                                            <input [value]="data['Rate']" autocapitalize="off" matInput readonly>
-                                          </mat-form-field>
-
-                                          <!-- Min Column -->
-                                          <mat-form-field appearance="standard" class="field" color="accent"
-                                                          style="max-width: 100px;">
-                                            <mat-label>Min</mat-label>
-                                            <input [value]="data['Min']" autocapitalize="off" matInput readonly>
-                                          </mat-form-field>
-
-                                          <!-- Max Column -->
-                                          <mat-form-field appearance="standard" class="field" color="accent"
-                                                          style="max-width: 100px;">
-                                            <mat-label>Max</mat-label>
-                                            <input [value]="data['Max']" autocapitalize="off" matInput readonly>
-                                          </mat-form-field>
-
-                                          <!-- Fix Column -->
-                                          <mat-form-field appearance="standard" class="field" color="accent"
-                                                          style="max-width: 100px;">
-                                            <mat-label>Fix</mat-label>
-                                            <input [value]="data['Fix']" autocapitalize="off" matInput readonly>
-                                          </mat-form-field>
-
-                                          <div style="display: flex; flex-wrap: wrap;">
-                                            <!-- LeftAmount Column -->
-                                            <mat-form-field appearance="standard" class="field" color="accent"
-                                                            style="max-width: 100px;text-align: center">
-                                              <input [value]="data['LeftAmount']? data['LeftAmount'] : 0"
-                                                     autocapitalize="off" matInput
-                                                     readonly>
-                                            </mat-form-field>
-
-                                            <!-- LeftOperator Column -->
-                                            <div style="display: flex; height: 60px; align-items: flex-end;">
-                                              <mat-icon
-                                                [svgIcon]="data['LeftOperator'] === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
-                                            </div>
-
-                                            <!-- X Column -->
-                                            <div style="display: flex; height: 60px; align-items: flex-end;">
-                                              <mat-icon>clear</mat-icon>
-                                            </div>
-
-                                            <!--RightOperator Column -->
-                                            <div style="display: flex; height: 60px; align-items: flex-end;">
-                                              <mat-icon
-                                                [svgIcon]="data['RightOperator'] === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
-                                            </div>
-
-                                            <!--RightAmount Column -->
-                                            <mat-form-field appearance="standard" class="field" color="accent"
-                                                            style="max-width: 100px;text-align: center">
-                                              <input [value]="data['RightAmount']? data['RightAmount'] : null"
-                                                     autocapitalize="off" matInput placeholder="&#8734;"
-                                                     readonly>
-                                            </mat-form-field>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </td>
-                                  </ng-container>
-
-                                  <tr *matHeaderRowDef="rateColumns" mat-header-row></tr>
-                                  <tr (click)="expandRate(expandedMerchant.expandedRate === rate ? null : rate)"
-                                      *matRowDef="let rate; columns: rateColumns;"
-                                      [class.expand-element]="rate === expandedMerchant.expandedRate"
-                                      [style]="activeRate(rate) ? 'opacity: 0.5':'opacity: 1'" class="element"
-                                      mat-row></tr>
-                                  <tr *matRowDef="let rate; columns: ['expandedDetail']"
-                                      [class.expand-element]="rate === expandedMerchant.expandedRate"
-                                      [style]="activeRate(rate) ? 'opacity: 0.5':'opacity: 1'" class="detail-row"
-                                      mat-row style="height: 0"></tr>
-                                </table>
-                                <h3
-                                  *ngIf="setting === expandedMerchant.expandedSetting && setting['RateSource'].data.length <= 0">
-                                  No Rates</h3>
-                              </div>
+                            <td *matCellDef="let method" [attr.colspan]="methodColumns.length" mat-cell>
                             </td>
                           </ng-container>
 
-                          <tr *matHeaderRowDef="settingColumns" mat-header-row></tr>
-                          <tr
-                            (click)="getRates(expandedMerchant.expandedSetting === setting ? null : setting,expandedMerchant.Id)"
-                            *matRowDef="let setting; columns: settingColumns;"
-                            [class.expand-element]="setting === expandedMerchant.expandedSetting"
-                            [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'"
-                            class="element"
-                            mat-row></tr>
-                          <tr *matRowDef="let setting; columns: ['expandedDetail']"
-                              [class.expand-element]="setting === expandedMerchant.expandedSetting"
-                              [style]="!setting['Enabled']? 'opacity: 0.5':'opacity: 1'" class="detail-row"
-                              mat-row style="height: 0"></tr>
+                          <tr *matHeaderRowDef="methodColumns" mat-header-row></tr>
+                          <tr *matRowDef="let method; columns: methodColumns;"
+                              [matTooltip]="method['NoPermission']? 'No Permission' : ''"
+                              matTooltipClass="full-content-tooltip warn-tooltip"
+                              [style]="method['NoPermission']? 'background-color: #ff000073; opacity: 0.5' : !method['Enabled']? 'opacity: 0.5' :'opacity: 1'"
+                              mat-row></tr>
                         </table>
-                        <mat-paginator #settingPaginator
-                                       *ngIf="website === expandedMerchant.expandedWebsite && website['SettingSource'].data.length > 0"
-                                       [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="settingPageSize"
+                        <mat-paginator #methodPaginator
+                                       *ngIf="website === expandedMerchant.expandedWebsite && website['MethodSource'].data.length > 0"
+                                       [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="methodPageSize"
                                        [showFirstLastButtons]="true"
                                        style="width: 100%; background: #ffffff00; position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
-                        <h3 *ngIf="expandedMerchant.expandedWebsite && website['SettingSource'].data.length <=0">No
-                          Settings</h3>
+                        <h3 *ngIf="expandedMerchant.expandedWebsite && website['MethodSource'].data.length <=0">No
+                          Methods</h3>
                       </div>
                     </td>
                   </ng-container>

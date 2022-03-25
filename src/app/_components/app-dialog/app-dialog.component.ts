@@ -50,6 +50,7 @@ export interface Filed {
   fullValue: boolean,
   prop: string,
   propName: string,
+  tooltip: string,
   options: any;
   pattern: string;
   accept: string;
@@ -342,51 +343,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           IgnoreGrantOptions: [false],
           IgnoreOwner: [false],
           RoleId: [458]
-        });
-        break;
-      }
-      case 'Settings': {
-        this.Settings = this.formBuilder.group({
-          AuthId: ['', Validators.required],
-          TerminalAccessId: ['', Validators.required],
-          Mps: ['', Validators.required],
-          Channel: ['', Validators.required],
-          Gate: ['', Validators.required],
-          OperType: ['', Validators.required],
-          Currency: ['', Validators.required],
-          FeeName: ['', this.additional.SettingRate ? Validators.required : ''],
-          Rate: ['', this.additional.SettingRate ? Validators.required : ''],
-          FixRate: [''],
-          FixSum: [''],
-          MaxSum: [''],
-          MinSum: ['']
-        });
-        break;
-      }
-      case 'Rate': {
-        this.Rate = this.formBuilder.group({
-          FeeName: ['', Validators.required],
-          Rate: ['', Validators.required],
-          BeginDate: [new Date()],
-          EndDate: [null],
-          FixRate: [''],
-          FixSum: [''],
-          MaxSum: [''],
-          MinSum: [''],
-          AmountFrom: [''],
-          AmountTo: ['']
-        });
-        break;
-      }
-      case 'FeeRate': {
-        this.FeeRate = this.formBuilder.group({
-          Name: ['', Validators.required],
-          Rate: this.formBuilder.group({
-            BeginDate: [new Date()],
-            EndDate: [null],
-            Currency: [null]
-          }),
-          RateData: this.formBuilder.array([], Validators.required)
         });
         break;
       }

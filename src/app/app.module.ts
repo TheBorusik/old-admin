@@ -82,20 +82,14 @@ import {
   AddUpdateDeleteDialogComponent
 } from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 import {MatDividerModule} from '@angular/material/divider';
-import {AddSettingsDialogComponent} from './_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component';
-import {AddRatesDialogComponent} from './_components/root/gateway/merchants/add-rates-dialog/add-rates-dialog.component';
 import {MatStepperModule} from '@angular/material/stepper';
 import {LimitsComponent} from './_components/root/finance/limits/limits.component';
 import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
 import {CallbackPipe} from './pipes/CallBack';
 import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
 import {FeesComponent} from './_components/root/finance/fees/fees.component';
-import {RateDataComponent} from './_components/root/gateway/merchants/add-rates-dialog/rate-form/rate-data.component';
 import {AddUpdateDialogComponent} from './_components/root/finance/fees/add-update-dialog/add-update-dialog.component';
 import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
-import {
-  CloneSettingsFeesDialogComponent
-} from './_components/root/gateway/merchants/clone-settings-fees-dialog/clone-settings-fees-dialog.component';
 import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
 import {ErrorMappingComponent} from './_components/root/system/error-mapping/error-mapping.component';
 import {ReportsComponent} from './_components/root/finance/reports/reports.component';
@@ -158,17 +152,13 @@ import {BillingComponent} from './_components/root/finance/billing/billing.compo
     CrudComponent,
     JsonEditorDialogComponent,
     AddUpdateDeleteDialogComponent,
-    AddSettingsDialogComponent,
-    AddRatesDialogComponent,
     LimitsComponent,
     TransactionsComponent,
     CallbackPipe,
     ShortMessageComponent,
     FeesComponent,
-    RateDataComponent,
     AddUpdateDialogComponent,
     SchedulerComponent,
-    CloneSettingsFeesDialogComponent,
     MatchingComponent,
     ErrorMappingComponent,
     ReportsComponent,
