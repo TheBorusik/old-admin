@@ -407,7 +407,7 @@ export class AutoTesterComponent implements AfterViewInit {
         };
         if (testCase) {
           StartTest.Payload = {
-            TestId: testCase.Id,
+            TestId: testCase.TestId,
             CaseId: testCase.Id
           };
         }
@@ -421,10 +421,13 @@ export class AutoTesterComponent implements AfterViewInit {
               },
               error: error => {
                 console.log(error);
-                this.app.say('warn', error.name + ': ' + error.message, 100, null, null, 'OK');
+                if (error.status !== 0) {
+                  this.app.say('warn', JSON.stringify(error.error, null, 2), 100, null, null, 'OK');
+                } else {
+                  this.app.say('warn', error.name + ': ' + error.message, 100, null, null, 'OK');
+                }
               }
             });
-            console.log(result);
           })
           .catch(() => {
           });
