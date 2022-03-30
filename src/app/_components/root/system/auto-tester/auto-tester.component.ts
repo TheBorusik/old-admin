@@ -158,7 +158,7 @@ export class AutoTesterComponent implements AfterViewInit {
       Name: [setting ? setting.Name : null, Validators.required],
       Description: [setting ? setting.Description : null, Validators.required],
       Type: [setting ? setting.Type : 'wss', Validators.required],
-      Context: [JSON.stringify(Context, null, 2)],
+      Context: [setting ? null : JSON.stringify(Context, null, 2)],
     });
     dialog.componentInstance.FormFields = [
       [
