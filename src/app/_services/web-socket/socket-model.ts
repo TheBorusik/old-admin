@@ -317,6 +317,9 @@ export enum Command {
   GetTests = 'AdminArea.AutoTester.Tests.GetAll',
   GetTestCases = 'AdminArea.AutoTester.TestCases.ByTest',
   UpsertTestCase = 'AdminArea.AutoTester.Cases.Upsert',
+  GetAllAutoTesterSettings = 'AdminArea.AutoTester.Settings.GetAll',
+  UpsertAutoTesterSettings = 'AdminArea.AutoTester.Settings.Upsert',
+  PrepareAutoTesterPayload = 'AdminArea.AutoTester.PreparePayload',
 
   // endregion
 

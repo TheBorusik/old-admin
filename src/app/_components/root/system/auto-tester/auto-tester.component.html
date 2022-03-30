@@ -110,6 +110,14 @@
             <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
             <td *matCellDef="let test" mat-cell>
               <button
+                (click)="$event.stopPropagation(); startTest(test)"
+                color="accent"
+                mat-icon-button
+                matTooltip="Start Test"
+                matTooltipClass="full-content-tooltip accent-tooltip" matTooltipPosition="left">
+                <mat-icon>not_started</mat-icon>
+              </button>
+              <button
                 (click)="$event.stopPropagation(); editTest(test)"
                 color="primary"
                 mat-icon-button
@@ -243,6 +251,14 @@
                     <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
                     <td *matCellDef="let testCase" mat-cell>
                       <button
+                        (click)="$event.stopPropagation(); startTest(test, testCase)"
+                        color="accent"
+                        mat-icon-button
+                        matTooltip="Start Test"
+                        matTooltipClass="full-content-tooltip accent-tooltip" matTooltipPosition="left">
+                        <mat-icon>not_started</mat-icon>
+                      </button>
+                      <button
                         (click)="$event.stopPropagation(); editCase(testCase)"
                         color="primary"
                         mat-icon-button
@@ -250,7 +266,6 @@
                         matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="left">
                         <mat-icon>edit_note</mat-icon>
                       </button>
-
                       <section style="margin: 10px">
                         <mat-slide-toggle (click)="$event.stopPropagation()"
                                           (toggleChange)="changeActivityCase(testCase)"
@@ -593,6 +608,90 @@
           <tr *matRowDef="let command; columns: ['expandedDetail']"
               [class.expand-element]="command === expandedCommand"
               class="detail-row" mat-row style="height: 0"></tr>
+        </table>
+      </div>
+    </mat-tab>
+    <mat-tab label="Settings">
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Setting</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event, settingSource)" matInput>
+        </mat-form-field>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="getSettings()" [disabled]="message === 'Getting Settings...'"
+                mat-button
+                matTooltip="Get Settings"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <button (click)="upsertSetting()" [disabled]="message === 'Getting Settings...'"
+                mat-button
+                matTooltip="Add Settings"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <span class="delimiter"></span>
+      </div>
+      <div class="table-wrapper">
+        <table [dataSource]="settingSource"
+               mat-table matSort>
+          <!-- Id Column -->
+          <ng-container matColumnDef="Id">
+            <th *matHeaderCellDef mat-header-cell>Setting ID</th>
+            <td *matCellDef="let setting" mat-cell>
+              <div style="display: flex; margin-left: 10px; user-select: text">
+                <mat-icon style="margin-right: 10px">tune</mat-icon>
+                {{setting['Id']}}
+              </div>
+            </td>
+          </ng-container>
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th *matHeaderCellDef mat-header-cell>Name</th>
+            <td *matCellDef="let setting" mat-cell>
+                {{setting['Name']}}
+            </td>
+          </ng-container>
+          <!-- Type Column -->
+          <ng-container matColumnDef="Type">
+            <th *matHeaderCellDef mat-header-cell>Type</th>
+            <td *matCellDef="let setting" mat-cell>
+                {{setting['Type']}}
+            </td>
+          </ng-container>
+          <!-- Description Column -->
+          <ng-container matColumnDef="Description">
+            <th *matHeaderCellDef mat-header-cell>Description</th>
+            <td *matCellDef="let setting" mat-cell>
+                {{setting['Description']}}
+            </td>
+          </ng-container>
+          <!-- Action -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+            <td *matCellDef="let setting" mat-cell>
+              <button (click)="app.showContext(setting.Context, 'Se Access ID: ' + setting.Id, 'Context')"
+                      *ngIf="setting.Context"
+                      color="primary" mat-flat-button
+                      style="width: calc(100% - 10px); margin: 0 5px;">
+                <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+                Show Context
+              </button>
+              <button
+                (click)="$event.stopPropagation(); upsertSetting(setting)"
+                color="primary"
+                mat-icon-button
+                matTooltip="Edit"
+                matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="left">
+                <mat-icon>edit_note</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="settingColumns" mat-header-row></tr>
+          <tr *matRowDef="let command; columns: settingColumns;" mat-row></tr>
         </table>
       </div>
     </mat-tab>

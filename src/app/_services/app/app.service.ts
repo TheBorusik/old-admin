@@ -356,7 +356,7 @@ export class AppService implements OnDestroy {
   }
 
   // Открыть окно редактора кода
-  showContext(context: string, title?: string, subtitle?: string): void {
+  showContext(context: any, title?: string, subtitle?: string): void {
     this.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
         CodeMirror: typeof context === 'string' ? context : JSON.stringify(context, null, 2),
@@ -380,6 +380,26 @@ export class AppService implements OnDestroy {
         });
       }
     });
+  }
+
+  redirect(params: { Url: string, Method: string, PostData: any }) {
+    params.Method = params.Method || 'post';
+    const form = document.createElement('form');
+    form.setAttribute('method', params.Method);
+    form.setAttribute('action', params.Url);
+    if (params.PostData) {
+      for (const key in params.PostData) {
+        if (params.PostData.hasOwnProperty(key)) {
+          const hiddenField = document.createElement('input');
+          hiddenField.setAttribute('type', 'hidden');
+          hiddenField.setAttribute('name', key);
+          hiddenField.setAttribute('value', params.PostData[key]);
+          form.appendChild(hiddenField);
+        }
+      }
+    }
+    document.body.appendChild(form);
+    form.submit();
   }
 
   // Перемещение к элементу

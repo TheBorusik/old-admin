@@ -829,6 +829,13 @@ export interface AuthMethod {
   Enabled: boolean;
 }
 
+export interface AutoTesterSetting {
+  Id: number;
+  Type: string;
+  Name: string;
+  Description: string;
+  Context: object;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -2430,6 +2437,36 @@ export class AdminAreaService {
     return new Promise<Case>((resolve, reject) => {
       this.ws.Command(Command.UpsertTestCase, Case).then(result => {
         resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getTesterSettings(): Promise<AutoTesterSetting[]> {
+    return new Promise<AutoTesterSetting[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAllAutoTesterSettings, {}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  upsertTestSetting(Setting: AutoTesterSetting): Promise<AutoTesterSetting> {
+    return new Promise<AutoTesterSetting>((resolve, reject) => {
+      this.ws.Command(Command.UpsertAutoTesterSettings, Setting).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  prepareAutoTesterPayload(Payload: { SettingId: number, Payload: { TestId: number, CaseId?: number } }): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.PrepareAutoTesterPayload, Payload).then(result => {
+        resolve(result);
       }).catch(error => {
         reject(error);
       });

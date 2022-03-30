@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
-import {AdminAreaService, Case, CheckValue, Test} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, AutoTesterSetting, Case, CheckValue, Test} from '../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
@@ -9,6 +9,7 @@ import {CommandInfo, ObserverService} from '../../../../_services/observer/obser
 import {MatTabGroup} from '@angular/material/tabs';
 import {Validators} from '@angular/forms';
 import {map, startWith} from 'rxjs/operators';
+import {HttpClient} from '@angular/common/http';
 
 @Component({
   selector: 'app-auto-tester',
@@ -27,6 +28,7 @@ export class AutoTesterComponent implements AfterViewInit {
 
   Tests: Test[] = [];
   Commands: CommandInfo[] = [];
+  Settings: AutoTesterSetting[] = [];
 
   testsColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
   casesColumns: string[] = ['Id', 'Method', 'Name', 'Description', 'CaseType', 'OrderId', 'Action'];
@@ -39,6 +41,9 @@ export class AutoTesterComponent implements AfterViewInit {
   commandsColumns: string[] = ['Name', 'Action'];
   methodSource = new MatTableDataSource<CommandInfo>(this.Commands);
   expandedCommand: CommandInfo | null;
+
+  settingColumns: string[] = ['Id', 'Name', 'Type', 'Description', 'Action'];
+  settingSource = new MatTableDataSource<AutoTesterSetting>(this.Settings);
 
   paginator: MatPaginator;
   methodPaginator: MatPaginator;
@@ -64,7 +69,7 @@ export class AutoTesterComponent implements AfterViewInit {
     readOnly: false
   };
 
-  constructor(public app: AppService, private admin: AdminAreaService, private observer: ObserverService) {
+  constructor(public app: AppService, private admin: AdminAreaService, private observer: ObserverService, private http: HttpClient) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'tester';
     this.app.getStorage('TesterPageSize').then(result => {
@@ -104,6 +109,7 @@ export class AutoTesterComponent implements AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getCommands();
+        this.getSettings();
         this.getTests();
         clearInterval(interval);
       }
@@ -121,6 +127,86 @@ export class AutoTesterComponent implements AfterViewInit {
         item.ResultSchema = JSON.stringify(item.ResultSchema, null, 2);
       });
     });
+  }
+
+  expandCommand(command: CommandInfo | null) {
+    this.expandedCommand = command;
+  }
+
+  getSettings() {
+    this.admin.getTesterSettings().then(result => {
+      this.Settings = result;
+      this.settingSource = new MatTableDataSource<AutoTesterSetting>(this.Settings);
+    });
+  }
+
+  upsertSetting(setting?: AutoTesterSetting) {
+    const dialog = this.app.dialogue('Templates', setting ? 'edit_note' : 'add_circle',
+      (setting ? 'Edit ' : 'Create ') + ' Setting', null, null, {
+        edit: setting,
+        width: '40%',
+        Submit: setting ? 'Save' : 'Create'
+      });
+    const BaseUrl = window.location.host;
+    const Context = {
+      Uri: `wss://${BaseUrl.includes('localhost') ? 's3.di2p.ru' : BaseUrl}/ws`,
+      Login: 'xxx',
+      Password: 'xxx'
+    };
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Id: [setting ? setting.Id : null],
+      Name: [setting ? setting.Name : null, Validators.required],
+      Description: [setting ? setting.Description : null, Validators.required],
+      Type: [setting ? setting.Type : 'wss', Validators.required],
+      Context: [JSON.stringify(Context, null, 2)],
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'Description',
+          control: 'Description'
+        },
+        {
+          type: 'select',
+          label: 'Type',
+          control: 'Type',
+          options: ['wss']
+        },
+      ],
+      [
+        {
+          type: 'monaco',
+          label: 'Context:',
+          control: 'Context'
+        }
+      ]
+    ];
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const AutoTesterSetting = {
+            ...dialog.componentInstance.FormGroup.value,
+            Context: JSON.parse(dialog.componentInstance.FormGroup.value.Context)
+          };
+          if (!setting) {
+            delete AutoTesterSetting.Id;
+          }
+          this.admin.upsertTestSetting(AutoTesterSetting).then(result => {
+            if (setting) {
+              Object.assign(setting, result);
+            } else {
+              this.Settings.push(result);
+              this.settingSource = new MatTableDataSource<AutoTesterSetting>(this.Settings);
+            }
+          });
+        }
+      });
   }
 
   walkObject(Schema) {
@@ -225,6 +311,7 @@ export class AutoTesterComponent implements AfterViewInit {
     }
   };
 
+
   getTests() {
     this.message = 'Getting Test Configuration...';
     this.admin.getTests(this.IncludeDisabledTest)
@@ -281,6 +368,64 @@ export class AutoTesterComponent implements AfterViewInit {
           .then(result => {
             this.Tests.push(result);
             this.dataSource = new MatTableDataSource<Test>(this.Tests);
+          })
+          .catch(() => {
+          });
+      }
+    });
+  }
+
+  startTest(test: Test, testCase?: Case) {
+    const dialog = this.app.dialogue('Templates', 'not_started',
+      'Start Test', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Start'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      SettingId: [null, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Setting',
+          control: 'SettingId',
+          options: this.Settings,
+          prop: 'Id',
+          propName: 'Name'
+        },
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const StartTest = {
+          ...dialog.componentInstance.FormGroup.value,
+          Payload: {
+            TestId: test.Id,
+          }
+        };
+        if (testCase) {
+          StartTest.Payload = {
+            TestId: testCase.Id,
+            CaseId: testCase.Id
+          };
+        }
+        this.admin.prepareAutoTesterPayload(StartTest)
+          .then(result => {
+            // const formData = new FormData();
+            // formData.append('Payload', result.Payload);
+            const sub = this.http.post('https://s3.di2p.ru/xyz/ws/execute', {Payload: result.Payload}).subscribe({
+              next: data => {
+                console.log(data);
+                this.app.say('accent', JSON.stringify(data, null, 2), 100, null, null, 'OK');
+                sub.unsubscribe();
+              },
+              error: error => {
+                this.app.say('warn', error.name + ': ' + error.message, 100, null, null, 'OK');
+              }
+            });
+            console.log(result);
           })
           .catch(() => {
           });
@@ -380,6 +525,7 @@ export class AutoTesterComponent implements AfterViewInit {
         test.Enabled = !enabled;
       });
   }
+
 
   addCase(test: Test) {
     const dialog = this.app.dialogue('Templates', 'add_circle',
@@ -697,6 +843,7 @@ export class AutoTesterComponent implements AfterViewInit {
       });
   }
 
+
   addCheck(testCase: Case) {
     const values = this.getValues(JSON.parse(testCase.Response.JSchema), '$');
     console.log(values);
@@ -904,9 +1051,6 @@ export class AutoTesterComponent implements AfterViewInit {
       });
   }
 
-  expandCommand(command: CommandInfo | null) {
-    this.expandedCommand = command;
-  }
 
   applyFilter(event: Event, source) {
     const filterValue = (event.target as HTMLInputElement).value;
