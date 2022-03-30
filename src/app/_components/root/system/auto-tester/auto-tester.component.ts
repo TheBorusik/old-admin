@@ -377,7 +377,7 @@ export class AutoTesterComponent implements AfterViewInit {
 
   startTest(test: Test, testCase?: Case) {
     const dialog = this.app.dialogue('Templates', 'not_started',
-      'Start Test', null, null, {
+      'Start ' + (testCase ? 'Case' : 'Test'), null, null, {
         width: '40%',
         Theme: 'accent',
         Submit: 'Start'
@@ -413,8 +413,6 @@ export class AutoTesterComponent implements AfterViewInit {
         }
         this.admin.prepareAutoTesterPayload(StartTest)
           .then(result => {
-            // const formData = new FormData();
-            // formData.append('Payload', result.Payload);
             const sub = this.http.post('https://s3.di2p.ru/xyz/ws/execute', {Payload: result.Payload}).subscribe({
               next: data => {
                 console.log(data);
@@ -422,6 +420,7 @@ export class AutoTesterComponent implements AfterViewInit {
                 sub.unsubscribe();
               },
               error: error => {
+                console.log(error);
                 this.app.say('warn', error.name + ': ' + error.message, 100, null, null, 'OK');
               }
             });
