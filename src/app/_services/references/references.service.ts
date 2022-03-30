@@ -91,6 +91,8 @@ export interface PaymentMethod {
   Description: string;
   Logo: string;
   Attributes: object;
+
+  Templates?: CheckoutPageTemplate;
 }
 
 export interface PaymentMethodBinding {
@@ -100,6 +102,24 @@ export interface PaymentMethodBinding {
   Direction: string;
   Operation: string;
   PaymentMethod: PaymentMethod;
+}
+
+export interface CheckoutPageTemplate {
+  Pages: CheckoutPage[];
+}
+
+export interface CheckoutPage {
+  Order: number,
+  Type: 'form' | 'status',
+  Fields: [CheckoutPageField[]];
+}
+
+export interface CheckoutPageField {
+  Name: string;
+  Type: 'string' | 'number';
+  Order: number;
+  Pattern: RegExp;
+  Required: boolean;
 }
 
 enum Command {
@@ -136,6 +156,9 @@ enum Command {
   ReferencesPaymentMethodTypesAdd = 'References.PaymentMethodTypes.Add',
   ReferencesPaymentMethodTypesUpdate = 'References.PaymentMethodTypes.Update',
   ReferencesPaymentMethodTypesDelete = 'References.PaymentMethodTypes.Delete',
+
+  ReferencesCheckoutPageTemplatesGet = 'References.CheckoutPageTemplates.Get',
+  ReferencesCheckoutPageTemplatesUpsert = 'References.CheckoutPageTemplates.Upsert',
 
   ReferencesPaymentMethodBindingsAdd = 'References.PaymentMethodBindings.Add',
   ReferencesPaymentMethodBindingsGetByGate = 'References.PaymentMethodBindings.GetByGate',
@@ -563,4 +586,31 @@ export class ReferencesService {
         });
     });
   }
+
+  // Получить шаблоны платежного метода
+  getCheckoutPageTemplates(PaymentMethodId: number): Promise<CheckoutPageTemplate> {
+    return new Promise<CheckoutPageTemplate>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesCheckoutPageTemplatesGet, {PaymentMethodId})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Обновить или создать шаблон платежного метода
+  upsertCheckoutPageTemplates(PaymentMethodId: number, TemplateData: CheckoutPageTemplate): Promise<CheckoutPageTemplate> {
+    return new Promise<CheckoutPageTemplate>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesCheckoutPageTemplatesUpsert, {PaymentMethodId, TemplateData})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
 }

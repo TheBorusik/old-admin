@@ -73,10 +73,10 @@ export class WebSocketService {
 
   // region Auth
   login(login: string, password: string) {
+    if (!this.isConnected) {
+      this.start();
+    }
     const interval = setInterval(() => {
-      if (!this.isConnected) {
-        this.start();
-      }
       if (this.isConnected && this.app.DeviceId) {
         clearInterval(interval);
         this.app.generateRSAKey().then(key => {
@@ -118,10 +118,10 @@ export class WebSocketService {
   }
 
   reAuth() {
+    if (!this.isConnected) {
+      this.start();
+    }
     const interval = setInterval(() => {
-      if (!this.isConnected) {
-        this.start();
-      }
       if (this.isConnected && this.app.DeviceId) {
         clearInterval(interval);
         this.app.generateRSAKey().then(key => {

@@ -1,17 +1,26 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
+import {CheckoutPage, CheckoutPageTemplate, PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {Validators} from '@angular/forms';
 import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 import {DomSanitizer} from '@angular/platform-browser';
+import {animate, state, style, transition, trigger} from '@angular/animations';
+import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-payment-method-types',
   templateUrl: './payment-method-types.component.html',
-  styleUrls: ['./payment-method-types.component.scss']
+  styleUrls: ['./payment-method-types.component.scss'],
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ]
 })
 export class PaymentMethodTypesComponent implements AfterViewInit {
   displayedColumns: string[] = ['Id', 'Logo', 'Name', 'Description', 'Action'];
@@ -20,8 +29,39 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   paginatorPageIndex: number = 0;
   pageSize: number;
 
+  expandedPaymentMethod: PaymentMethod;
+
   @ViewChild(MatSort, {static: true}) sort: MatSort;
   message: string;
+  step = 0;
+
+  setStep(index: number) {
+    this.step = index;
+  }
+
+  nextStep() {
+    this.step++;
+  }
+
+  prevStep() {
+    this.step--;
+  }
+
+  drop(event: CdkDragDrop<CheckoutPage[]>) {
+    moveItemInArray(this.expandedPaymentMethod.Templates.Pages, event.previousIndex, event.currentIndex);
+    if (this.step === event.previousIndex) {
+      this.setStep(event.currentIndex);
+    } else if (this.step === event.currentIndex) {
+      if (event.previousIndex > this.step) {
+        this.nextStep();
+      } else {
+        this.prevStep();
+      }
+    }
+    this.expandedPaymentMethod.Templates.Pages.forEach((item, i) => {
+      item.Order = i;
+    });
+  }
 
   constructor(public app: AppService, public references: ReferencesService, private admin: AdminAreaService, private sanitizer: DomSanitizer) {
     this.app.MenuActive = 'references';
@@ -292,6 +332,60 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         });
       }
     });
+  }
+
+  expandPaymentMethod(PaymentMethod: PaymentMethod | null) {
+    this.expandedPaymentMethod = PaymentMethod;
+    if (this.expandedPaymentMethod) {
+      this.references.getCheckoutPageTemplates(PaymentMethod.Id).then(result => {
+        PaymentMethod.Templates = result;
+        console.log(result);
+      });
+    }
+  }
+
+  appTemplatePage(PaymentMethod: PaymentMethod) {
+    const page = {
+      Order: PaymentMethod.Templates.Pages.length,
+      Type: 'status',
+      Fields: [[]]
+    } as CheckoutPage;
+    PaymentMethod.Templates.Pages.push(page);
+    this.setStep(page.Order);
+  }
+
+  removeTemplatePage(PaymentMethod: PaymentMethod, Page: CheckoutPage) {
+    PaymentMethod.Templates.Pages.splice(Page.Order, 1);
+    this.expandedPaymentMethod.Templates.Pages.forEach((item, i) => {
+      item.Order = i;
+    });
+  }
+
+  upsertTemplate(PaymentMethod: PaymentMethod) {
+    const newTemplate = {
+      Pages: [
+        {
+          Order: 0,
+          Type: 'form',
+          Fields: [[
+            {
+              Type: 'string',
+              Name: 'bla',
+              Order: 0,
+              Pattern: new RegExp('^.*$'),
+              Required: true
+            }
+          ]]
+        }
+      ]
+    } as CheckoutPageTemplate;
+    this.references.getCheckoutPageTemplates(PaymentMethod.Id).then(result => {
+      PaymentMethod.Templates = result;
+      console.log(result);
+    });
+    // this.references.upsertCheckoutPageTemplates(PaymentMethod.Id, newTemplate).then(result => {
+    //   console.log(result);
+    // });
   }
 
   applyFilter(event: Event) {
