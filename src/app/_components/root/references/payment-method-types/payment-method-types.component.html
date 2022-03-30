@@ -70,10 +70,6 @@
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell>Attributes</th>
           <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-            <button (click)="$event.stopPropagation(); upsertTemplate(element)"
-                    class="border-button" mat-button>
-              template
-            </button>
             <button
               (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Attributes']), 'Payment Method ' + element['Name'], 'Attributes')"
               class="border-button" mat-button

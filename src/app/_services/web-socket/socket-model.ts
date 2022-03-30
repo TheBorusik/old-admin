@@ -313,10 +313,10 @@ export enum Command {
 
   // region AutoTester
 
-  UpsertTest = 'Front.TesterTests.Upsert',
-  GetTests = 'Front.TesterTests.GetAll',
-  GetTestCases = 'Front.TesterCases.ByTest',
-  UpsertTestCase = 'Front.TesterCases.Upsert',
+  UpsertTest = 'AdminArea.AutoTester.Tests.Upsert',
+  GetTests = 'AdminArea.AutoTester.Tests.GetAll',
+  GetTestCases = 'AdminArea.AutoTester.TestCases.ByTest',
+  UpsertTestCase = 'AdminArea.AutoTester.Cases.Upsert',
 
   // endregion
 
