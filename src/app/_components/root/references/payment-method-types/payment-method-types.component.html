@@ -109,19 +109,20 @@
                     <mat-expansion-panel-header>
                       <mat-panel-title>
                         <mat-icon cdkDragHandle style="margin-right: 5px;">open_with</mat-icon>
-                        Order: {{Page.Order}}
+                        {{Page.Name}}
                       </mat-panel-title>
                       <mat-panel-description style="justify-content: space-between; align-items: center;">
-                        Type: {{Page.Type.toUpperCase()}}
+                        {{Page.Type.toUpperCase()}}
                         <mat-icon *ngIf="Page.Type === 'form'">note_alt</mat-icon>
-                        <mat-icon *ngIf="Page.Type === 'barcode' || Page.Type === 'qrcode'">integration_instructions
-                        </mat-icon>
+                        <mat-icon *ngIf="Page.Type === 'barcode' || Page.Type === 'qrcode'">integration_instructions</mat-icon>
                         <mat-icon *ngIf="Page.Type === 'status'">assignment_turned_in</mat-icon>
                       </mat-panel-description>
                     </mat-expansion-panel-header>
 
                     <mat-action-row style="padding: 8px">
-                      <button mat-button color="warn" style="margin-left: 0" (click)="removeTemplatePage(expandedPaymentMethod, Page)">Remove Page</button>
+                      <button mat-button color="warn" style="margin-left: 0"
+                              (click)="removeTemplatePage(expandedPaymentMethod, Page)">Remove Page
+                      </button>
                       <span class="delimiter"></span>
                       <button mat-button color="primary" (click)="prevStep()" *ngIf="Page.Order > 0">Back</button>
                       <button mat-button color="accent" (click)="nextStep()"

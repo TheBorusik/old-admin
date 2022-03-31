@@ -345,7 +345,10 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   }
 
   appTemplatePage(PaymentMethod: PaymentMethod) {
+
+
     const page = {
+      Name: 'Test',
       Order: PaymentMethod.Templates.Pages.length,
       Type: 'status',
       Fields: [[]]

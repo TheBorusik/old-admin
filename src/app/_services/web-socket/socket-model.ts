@@ -320,6 +320,7 @@ export enum Command {
   GetAllAutoTesterSettings = 'AdminArea.AutoTester.Settings.GetAll',
   UpsertAutoTesterSettings = 'AdminArea.AutoTester.Settings.Upsert',
   PrepareAutoTesterPayload = 'AdminArea.AutoTester.PreparePayload',
+  GetAutoTesterResults = 'AdminArea.AutoTester.Results.GetFiltered',
 
   // endregion
 

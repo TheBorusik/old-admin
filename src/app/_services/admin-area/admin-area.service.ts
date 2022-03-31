@@ -629,6 +629,7 @@ export interface Case {
     Values: any | CheckValue[];
     ValuesSource?: MatTableDataSource<CheckValue>;
   };
+  LastResult: any;
   Enabled: boolean;
 }
 
@@ -835,6 +836,20 @@ export interface AutoTesterSetting {
   Name: string;
   Description: string;
   Context: object;
+}
+
+export interface AutoTesterResult {
+  Id: number;
+  TestId: number;
+  CaseId: number;
+  CaseName: string;
+  Contour: string;
+  Data: string;
+  DateTime: string;
+  GroupDateTime: string;
+  GroupId: string;
+  Result: string;
+  TestName: string;
 }
 
 @Injectable({
@@ -2467,6 +2482,18 @@ export class AdminAreaService {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.PrepareAutoTesterPayload, Payload).then(result => {
         resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getAutoTesterResults(filter: {
+    TestId?: number, CaseId?: number, DateFrom?: string, DateTo?: string, Count?: number, Id?: number
+  }): Promise<AutoTesterResult[]> {
+    return new Promise<AutoTesterResult[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAutoTesterResults, filter).then(result => {
+        resolve(result.Models);
       }).catch(error => {
         reject(error);
       });

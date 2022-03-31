@@ -1,5 +1,12 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
-import {AdminAreaService, AutoTesterSetting, Case, CheckValue, Test} from '../../../../_services/admin-area/admin-area.service';
+import {
+  AdminAreaService,
+  AutoTesterResult,
+  AutoTesterSetting,
+  Case,
+  CheckValue,
+  Test
+} from '../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
@@ -7,7 +14,7 @@ import {MatSort} from '@angular/material/sort';
 import {MatPaginator} from '@angular/material/paginator';
 import {CommandInfo, ObserverService} from '../../../../_services/observer/observer.service';
 import {MatTabGroup} from '@angular/material/tabs';
-import {Validators} from '@angular/forms';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {map, startWith} from 'rxjs/operators';
 import {HttpClient} from '@angular/common/http';
 
@@ -27,8 +34,10 @@ export class AutoTesterComponent implements AfterViewInit {
   IncludeDisabledTest: boolean = true;
 
   Tests: Test[] = [];
+  Cases: Case[] = [];
   Commands: CommandInfo[] = [];
   Settings: AutoTesterSetting[] = [];
+  Results: AutoTesterResult[] = [];
 
   testsColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
   casesColumns: string[] = ['Id', 'Method', 'Name', 'Description', 'CaseType', 'OrderId', 'Action'];
@@ -38,15 +47,31 @@ export class AutoTesterComponent implements AfterViewInit {
   expandedTest: Test | null;
   expandedCase: Case | null;
 
-  commandsColumns: string[] = ['Name', 'Action'];
-  methodSource = new MatTableDataSource<CommandInfo>(this.Commands);
-  expandedCommand: CommandInfo | null;
+  methodsColumns: string[] = ['Name', 'Action'];
+  methodsSource = new MatTableDataSource<CommandInfo>(this.Commands);
+  expandedMethod: CommandInfo | null;
 
-  settingColumns: string[] = ['Id', 'Name', 'Type', 'Description', 'Action'];
-  settingSource = new MatTableDataSource<AutoTesterSetting>(this.Settings);
+  settingsColumns: string[] = ['Id', 'Name', 'Type', 'Description', 'Action'];
+  settingsSource = new MatTableDataSource<AutoTesterSetting>(this.Settings);
+
+  ResultsDate: FormGroup = this.formBuilder.group({
+    start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
+    end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
+  });
+
+  ResultsFilter: FormGroup = this.formBuilder.group({
+    TestId: [null],
+    CaseId: [null],
+  });
+
+  resultsColumns: string[] = ['Id', 'TestId', 'CaseId', 'Contour', 'DateTime', 'Result', 'Action'];
+  resultsSource = new MatTableDataSource<AutoTesterResult>(this.Results);
+  expandedResult: AutoTesterResult | null;
 
   paginator: MatPaginator;
-  methodPaginator: MatPaginator;
+  methodsPaginator: MatPaginator;
+  settingsPaginator: MatPaginator;
+  resultsPaginator: MatPaginator;
   paginatorPageIndex: number = 0;
   pageSize: number;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
@@ -69,7 +94,7 @@ export class AutoTesterComponent implements AfterViewInit {
     readOnly: false
   };
 
-  constructor(public app: AppService, private admin: AdminAreaService, private observer: ObserverService, private http: HttpClient) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, private admin: AdminAreaService, private observer: ObserverService, private http: HttpClient) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'tester';
     this.app.getStorage('TesterPageSize').then(result => {
@@ -93,14 +118,38 @@ export class AutoTesterComponent implements AfterViewInit {
   }
 
   @ViewChild('methodPaginator', {static: false}) set MethodPaginator(paginator: MatPaginator) {
-    this.methodPaginator = paginator;
-    if (this.methodPaginator) {
-      this.pageSize = this.methodPaginator.pageSize;
-      this.app.setStorage('TesterPageSize', this.methodPaginator.pageSize);
-      if (this.methodPaginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.methodPaginator.pageIndex;
+    this.methodsPaginator = paginator;
+    if (this.methodsPaginator) {
+      this.pageSize = this.methodsPaginator.pageSize;
+      this.app.setStorage('TesterPageSize', this.methodsPaginator.pageSize);
+      if (this.methodsPaginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.methodsPaginator.pageIndex;
       }
-      this.methodSource.paginator = this.methodPaginator;
+      this.methodsSource.paginator = this.methodsPaginator;
+    }
+  }
+
+  @ViewChild('settingPaginator', {static: false}) set SettingPaginator(paginator: MatPaginator) {
+    this.settingsPaginator = paginator;
+    if (this.settingsPaginator) {
+      this.pageSize = this.settingsPaginator.pageSize;
+      this.app.setStorage('TesterPageSize', this.settingsPaginator.pageSize);
+      if (this.settingsPaginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.settingsPaginator.pageIndex;
+      }
+      this.settingsSource.paginator = this.settingsPaginator;
+    }
+  }
+
+  @ViewChild('resultPaginator', {static: false}) set ResultsPaginator(paginator: MatPaginator) {
+    this.resultsPaginator = paginator;
+    if (this.resultsPaginator) {
+      this.pageSize = this.resultsPaginator.pageSize;
+      this.app.setStorage('TesterPageSize', this.resultsPaginator.pageSize);
+      if (this.resultsPaginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.resultsPaginator.pageIndex;
+      }
+      this.resultsSource.paginator = this.resultsPaginator;
     }
   }
 
@@ -108,9 +157,10 @@ export class AutoTesterComponent implements AfterViewInit {
     this.app.navigate('home/system/tester');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
+        this.getTests();
         this.getCommands();
         this.getSettings();
-        this.getTests();
+        this.getResults(false);
         clearInterval(interval);
       }
     }, 100);
@@ -119,7 +169,7 @@ export class AutoTesterComponent implements AfterViewInit {
   getCommands() {
     this.observer.getCommands(true).then(result => {
       this.Commands = result;
-      this.methodSource = new MatTableDataSource<CommandInfo>(this.Commands);
+      this.methodsSource = new MatTableDataSource<CommandInfo>(this.Commands);
       result.forEach(item => {
         item.Request = JSON.stringify(this.walkObject(item.CommandSchema), null, 2);
         item.CommandSchema = JSON.stringify(item.CommandSchema, null, 2);
@@ -130,13 +180,13 @@ export class AutoTesterComponent implements AfterViewInit {
   }
 
   expandCommand(command: CommandInfo | null) {
-    this.expandedCommand = command;
+    this.expandedMethod = command;
   }
 
   getSettings() {
     this.admin.getTesterSettings().then(result => {
       this.Settings = result;
-      this.settingSource = new MatTableDataSource<AutoTesterSetting>(this.Settings);
+      this.settingsSource = new MatTableDataSource<AutoTesterSetting>(this.Settings);
     });
   }
 
@@ -202,7 +252,7 @@ export class AutoTesterComponent implements AfterViewInit {
               Object.assign(setting, result);
             } else {
               this.Settings.push(result);
-              this.settingSource = new MatTableDataSource<AutoTesterSetting>(this.Settings);
+              this.settingsSource = new MatTableDataSource<AutoTesterSetting>(this.Settings);
             }
           });
         }
@@ -417,6 +467,11 @@ export class AutoTesterComponent implements AfterViewInit {
               next: data => {
                 console.log(data);
                 this.app.say('accent', JSON.stringify(data, null, 2), 100, null, null, 'OK');
+                if (this.expandedCase) {
+                  setTimeout(() => {
+                    this.getLastResult(this.expandedCase);
+                  }, 500);
+                }
                 sub.unsubscribe();
               },
               error: error => {
@@ -425,7 +480,13 @@ export class AutoTesterComponent implements AfterViewInit {
                   this.app.say('warn', JSON.stringify(error.error, null, 2), 100, null, null, 'OK');
                 } else {
                   this.app.say('warn', error.name + ': ' + error.message, 100, null, null, 'OK');
+                  if (this.expandedCase) {
+                    setTimeout(() => {
+                      this.getLastResult(this.expandedCase);
+                    }, 500);
+                  }
                 }
+                sub.unsubscribe();
               }
             });
           })
@@ -528,6 +589,16 @@ export class AutoTesterComponent implements AfterViewInit {
       });
   }
 
+
+  getCases() {
+    const TestId = this.ResultsFilter.get('TestId').value;
+    this.admin.getTestCases(TestId, this.IncludeDisabledTest)
+      .then(result => {
+        this.Cases = result;
+      })
+      .catch(() => {
+      });
+  }
 
   addCase(test: Test) {
     const dialog = this.app.dialogue('Templates', 'add_circle',
@@ -778,6 +849,7 @@ export class AutoTesterComponent implements AfterViewInit {
   expandCase(testCase: Case | null) {
     this.expandedCase = testCase;
     if (this.expandedCase) {
+      this.getLastResult(this.expandedCase);
       this.expandedCase.Response.ValuesSource = new MatTableDataSource<CheckValue>(testCase.Response.Values);
     }
   }
@@ -1051,6 +1123,53 @@ export class AutoTesterComponent implements AfterViewInit {
       })
       .catch(() => {
       });
+  }
+
+
+  getLastResult(testCase: Case) {
+    this.admin.getAutoTesterResults({
+      TestId: testCase.TestId,
+      CaseId: testCase.Id,
+      DateFrom: null,
+      DateTo: null,
+      Count: 1,
+      Id: null
+    }).then(result => {
+      result[0].Data = JSON.stringify(result[0].Data, null, 2);
+      testCase.LastResult = result[0];
+    });
+  }
+
+  getResults(More: boolean) {
+    const timeZone = -this.ResultsDate.get('start').value.getTimezoneOffset() / 60;
+    const DateFrom = new Date(this.ResultsDate.get('start').value.getFullYear(), this.ResultsDate.get('start').value.getMonth(), this.ResultsDate.get('start').value.getDate(), timeZone).toJSON();
+    const DateTo = new Date(this.ResultsDate.get('end').value.getFullYear(), this.ResultsDate.get('end').value.getMonth(), this.ResultsDate.get('end').value.getDate(), timeZone).toJSON();
+    let Id = null;
+    if (More) {
+      if (this.Results.length > 0) {
+        Id = this.Results[this.Results.length - 1].Id;
+      }
+    } else {
+      this.paginatorPageIndex = 0;
+    }
+    const filter = {
+      ...this.ResultsFilter.value,
+      DateFrom: DateFrom,
+      DateTo: DateTo,
+      Count: this.pageSize + 1,
+      Id: Id
+    };
+    this.admin.getAutoTesterResults(filter).then(result => {
+      result.forEach(item => {
+        item.Data = JSON.stringify(item.Data, null, 2);
+      });
+      this.Results = result;
+      this.resultsSource = new MatTableDataSource<AutoTesterResult>(this.Results);
+    });
+  }
+
+  expandResult(result: any | null) {
+    this.expandedResult = result;
   }
 
 

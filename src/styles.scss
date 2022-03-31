@@ -626,6 +626,7 @@ $BroAdmin-dark: mat.define-dark-theme((
       background: if($is-dark-theme, #1e1e1e, #fffffe);
       width: 100%;
       color: $text;
+      user-select: text;
     }
 
     .code-block {

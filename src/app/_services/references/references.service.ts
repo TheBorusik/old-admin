@@ -110,6 +110,7 @@ export interface CheckoutPageTemplate {
 
 export interface CheckoutPage {
   Order: number,
+  Name: string;
   Type: 'form' | 'status',
   Fields: [CheckoutPageField[]];
 }
