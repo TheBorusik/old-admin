@@ -1137,8 +1137,14 @@ export class AutoTesterComponent implements AfterViewInit {
       Count: 1,
       Id: null
     }).then(result => {
-      result[0].Data = JSON.stringify(result[0].Data, null, 2);
-      testCase.LastResult = result[0];
+      if (result.length > 0) {
+        result[0].Data = JSON.stringify(result[0].Data, null, 2);
+        result[0].DateTime = new Date(result[0].DateTime).toLocaleString('RU');
+        result[0].GroupDateTime = new Date(result[0].GroupDateTime).toLocaleString('RU');
+        testCase.LastResult = result[0];
+      } else {
+        testCase.LastResult = null;
+      }
     });
   }
 
@@ -1163,6 +1169,8 @@ export class AutoTesterComponent implements AfterViewInit {
     };
     this.admin.getAutoTesterResults(filter).then(result => {
       result.forEach(item => {
+        item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+        item.GroupDateTime = new Date(item.GroupDateTime).toLocaleString('RU');
         item.Data = JSON.stringify(item.Data, null, 2);
       });
       this.Results = result;

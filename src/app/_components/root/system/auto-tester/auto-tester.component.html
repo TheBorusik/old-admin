@@ -470,7 +470,9 @@
                               <div *ngIf="expandedCase.LastResult" class="code-container" style="flex: 1">
                                 <div class="code-title">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  {{testCase.LastResult.Result}}
+                                  {{expandedCase.LastResult.Result}} -
+                                  {{expandedCase.LastResult.Contour}} -
+                                  {{expandedCase.LastResult.DateTime}}
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                                 </div>
                                 <div class="code-mirror" style="display: flex; height: 500px">

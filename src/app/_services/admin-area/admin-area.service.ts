@@ -629,7 +629,7 @@ export interface Case {
     Values: any | CheckValue[];
     ValuesSource?: MatTableDataSource<CheckValue>;
   };
-  LastResult: any;
+  LastResult: AutoTesterResult;
   Enabled: boolean;
 }
 
