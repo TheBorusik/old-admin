@@ -250,7 +250,7 @@
                   <ng-container matColumnDef="Action">
                     <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
                     <td *matCellDef="let testCase" mat-cell>
-                      <button [disabled]="!test['Enabled'] && !testCase['Enabled']"
+                      <button [disabled]="!test['Enabled'] || !testCase['Enabled']"
                               (click)="$event.stopPropagation(); startTest(test, testCase)"
                               color="accent"
                               mat-icon-button

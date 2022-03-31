@@ -578,8 +578,10 @@ export class AutoTesterComponent implements AfterViewInit {
   changeActivityTest(test: Test) {
     const enabled = !test.Enabled;
     const UpsertTest = {...test, Enabled: enabled};
+    delete UpsertTest.Cases;
     delete UpsertTest.CasesSource;
     delete UpsertTest.Edited;
+    console.log(UpsertTest);
     this.admin.upsertTest(UpsertTest)
       .then(result => {
         Object.assign(test, result);
