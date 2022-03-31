@@ -1151,7 +1151,7 @@ export class AutoTesterComponent implements AfterViewInit {
   getResults(More: boolean) {
     const timeZone = -this.ResultsDate.get('start').value.getTimezoneOffset() / 60;
     const DateFrom = new Date(this.ResultsDate.get('start').value.getFullYear(), this.ResultsDate.get('start').value.getMonth(), this.ResultsDate.get('start').value.getDate(), timeZone).toJSON();
-    const DateTo = new Date(this.ResultsDate.get('end').value.getFullYear(), this.ResultsDate.get('end').value.getMonth(), this.ResultsDate.get('end').value.getDate(), timeZone).toJSON();
+    const DateTo = new Date(this.ResultsDate.get('end').value.getFullYear(), this.ResultsDate.get('end').value.getMonth(), this.ResultsDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
     let Id = null;
     if (More) {
       if (this.Results.length > 0) {
@@ -1173,7 +1173,16 @@ export class AutoTesterComponent implements AfterViewInit {
         item.GroupDateTime = new Date(item.GroupDateTime).toLocaleString('RU');
         item.Data = JSON.stringify(item.Data, null, 2);
       });
-      this.Results = result;
+      if (More && result.length <= 0) {
+        this.app.say('accent', 'No more entries');
+        this.message = null;
+      } else {
+        if (More) {
+          this.Results = this.Results.concat(result);
+        } else {
+          this.Results = result;
+        }
+      }
       this.resultsSource = new MatTableDataSource<AutoTesterResult>(this.Results);
     });
   }

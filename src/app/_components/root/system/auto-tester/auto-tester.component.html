@@ -921,7 +921,7 @@
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
   <mat-paginator #resultPaginator *ngIf="TabGroup.selectedIndex === 3"
-                 (page)="!paginator.hasNextPage()? getResults(true): null"
+                 (page)="!resultPaginator.hasNextPage()? getResults(true): null"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
