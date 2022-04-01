@@ -345,6 +345,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     }
   }
 
+
   appTemplatePage(PaymentMethod: PaymentMethod) {
     const dialog = this.app.dialogue('Templates', 'add_circle',
       'Add new Page to the Template', null, null, {
@@ -390,7 +391,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           const page = {
             ...dialog.componentInstance.FormGroup.value,
             Order: PaymentMethod.Templates.Pages.length,
-            Fields: [[]]
+            FieldGroups: [[]]
           } as CheckoutPage;
           PaymentMethod.Templates.Pages.push(page);
           this.upsertTemplate(PaymentMethod);
@@ -411,6 +412,19 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     this.references.upsertCheckoutPageTemplates(PaymentMethod.Id, PaymentMethod.Templates).then(result => {
       console.log(result);
     });
+  }
+
+  addTemplatePageFiled(Page: CheckoutPage) {
+    Page.FieldGroups = [[]];
+    Page.FieldGroups.forEach(group => {
+      group.push({
+        Name: 'Test',
+        Type: 'string',
+        Pattern: new RegExp(''),
+        Order: 0,
+        Required: false
+      })
+    })
   }
 
   applyFilter(event: Event) {

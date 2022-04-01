@@ -112,7 +112,7 @@ export interface CheckoutPage {
   Order: number,
   Name: string;
   Type: 'Form' | 'Barcode' | 'Qrcode' | 'Status';
-  Fields: [CheckoutPageField[]];
+  FieldGroups: [CheckoutPageField[]];
 }
 
 export interface CheckoutPageField {

@@ -95,9 +95,7 @@
         <!-- Expanded Content Column -->
         <ng-container matColumnDef="expandedDetail">
           <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
-            <div
-              [@detailExpand]="element === expandedPaymentMethod ? 'expanded' : 'collapsed'"
-              class="element-detail">
+            <div [@detailExpand]="element === expandedPaymentMethod ? 'expanded' : 'collapsed'" class="element-detail">
               <div *ngIf="expandedPaymentMethod === element && expandedPaymentMethod.Templates"
                    style="width: 100%;">
                 <mat-accordion cdkDropList (cdkDropListDropped)="drop($event)"
@@ -121,46 +119,62 @@
                         <mat-icon *ngIf="Page.Type.toLowerCase()  === 'status'">assignment_turned_in</mat-icon>
                       </mat-panel-description>
                     </mat-expansion-panel-header>
-
-                    <mat-card *ngFor="let filed of Fields"
-                              class="detail-content form-box"
-                              style="height: auto; margin: 5px; width: calc(20% - 10px);">
-                      <mat-card-header style="justify-content: space-between">
-                        <mat-card-title matTooltip="ID - {{filed.Id}}"
-                                        matTooltipClass="full-content-tooltip primary-tooltip"
-                                        matTooltipPosition="after"
-                                        style="margin-left: -16px;">
-                          {{filed.Name}}
-                        </mat-card-title>
-                        <img *ngIf="filed.PaymentMethod?.Logo" [src]="filed.PaymentMethod?.Logo" alt=" "
-                             style="height: 38px; width: 38px; margin: -10px;" width="38">
-                      </mat-card-header>
-                      <div *ngFor="let key of ProtocolFieldStructure" class="detail-item">
-                        <span class="name"> {{key.Name}} </span>
-                        <span class="value"
-                              matTooltip="{{filed[key.Name]}}" matTooltipClass="full-content-tooltip primary-tooltip"
-                              style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            {{filed[key.Name]}}
+                    <div *ngFor="let filedGroup of Page.FieldGroups" class="detail-container"
+                         style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
+                      <mat-card *ngFor="let filed of filedGroup"
+                                class="detail-content form-box"
+                                style="height: auto; margin: 5px; width: calc(20% - 10px);">
+                        <mat-card-header style="justify-content: space-between">
+                          <mat-card-title matTooltip="Order - {{filed.Order}}"
+                                          matTooltipClass="full-content-tooltip primary-tooltip"
+                                          matTooltipPosition="after"
+                                          style="margin-left: -16px;">
+                            {{filed.Name}}
+                          </mat-card-title>
+                        </mat-card-header>
+                        <div class="detail-item">
+                          <span class="name">Type</span>
+                          <span class="value"
+                                matTooltip="{{filed.Type}}" matTooltipClass="full-content-tooltip primary-tooltip"
+                                style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{filed.Type}}
                           </span>
-                      </div>
-                      <div class="detail-action">
-                        <button (click)="removeFiled(filed)"
-                                color="warn"
-                                mat-icon-button matTooltip="Delete"
-                                matTooltipClass="full-content-tooltip warn-tooltip"
-                                style="position: absolute; top: 0; right: 0;">
-                          <mat-icon>delete_forever</mat-icon>
-                        </button>
-                        <button (click)="editField(filed)" color="accent"
-                                mat-button
-                                matTooltip="Edit"
-                                matTooltipClass="full-content-tooltip accent-tooltip">
-                          <mat-icon>edit_note</mat-icon>
-                        </button>
-                      </div>
-                    </mat-card>
+                        </div>
+                        <div class="detail-item">
+                          <span class="name">Pattern</span>
+                          <span class="value"
+                                matTooltip="{{filed.Pattern}}" matTooltipClass="full-content-tooltip primary-tooltip"
+                                style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{filed.Pattern}}
+                          </span>
+                        </div>
+                        <div class="detail-item">
+                          <span class="name">Required</span>
+                          <span class="value"
+                                matTooltip="{{filed.Required}}" matTooltipClass="full-content-tooltip primary-tooltip"
+                                style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{filed.Required}}
+                          </span>
+                        </div>
+                        <div class="detail-action">
+                          <button (click)="removeFiled(filed)"
+                                  color="warn"
+                                  mat-icon-button matTooltip="Delete"
+                                  matTooltipClass="full-content-tooltip warn-tooltip"
+                                  style="position: absolute; top: 0; right: 0;">
+                            <mat-icon>delete_forever</mat-icon>
+                          </button>
+                          <button (click)="editField(filed)" color="accent"
+                                  mat-button
+                                  matTooltip="Edit"
+                                  matTooltipClass="full-content-tooltip accent-tooltip">
+                            <mat-icon>edit_note</mat-icon>
+                          </button>
+                        </div>
+                      </mat-card>
+                    </div>
                     <mat-card class="form-box" style="display: flex; justify-content: center; align-items: center;">
-                      <button (click)="addFiled()" mat-fab
+                      <button (click)="addTemplatePageFiled(Page)" mat-fab
                               matTooltip="Add Filed"
                               matTooltipClass="full-content-tooltip primary-tooltip"
                               style="margin: 10px;">
@@ -179,7 +193,6 @@
                       </button>
                     </mat-action-row>
                   </mat-expansion-panel>
-
                 </mat-accordion>
                 <button (click)="appTemplatePage(expandedPaymentMethod)"
                         mat-flat-button class="mat-elevation-z2" color="accent"
@@ -192,7 +205,6 @@
             </div>
           </td>
         </ng-container>
-
         <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
         <tr
           (click)="expandPaymentMethod(expandedPaymentMethod === element ? null : element)"
