@@ -817,46 +817,46 @@
           <!-- TestId Column -->
           <ng-container matColumnDef="TestId">
             <th *matHeaderCellDef mat-header-cell>Test</th>
-            <td *matCellDef="let test" mat-cell matTooltip="{{test['TestId']}} - {{test['TestName']}}"
+            <td *matCellDef="let result" mat-cell matTooltip="{{result['TestId']}} - {{result['TestName']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
-              {{test['TestId']}} - {{test['TestName']}}
+              {{result['TestId']}} - {{result['TestName']}}
             </td>
           </ng-container>
           <!-- CaseId Column -->
           <ng-container matColumnDef="CaseId">
             <th *matHeaderCellDef mat-header-cell>Case</th>
-            <td *matCellDef="let test" mat-cell matTooltip="{{test['CaseId']}} - {{test['CaseName']}}"
+            <td *matCellDef="let result" mat-cell matTooltip="{{result['CaseId']}} - {{result['CaseName']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
-              {{test['CaseId']}} - {{test['CaseName']}}
+              {{result['CaseId']}} - {{result['CaseName']}}
             </td>
           </ng-container>
           <!-- Contour Column -->
           <ng-container matColumnDef="Contour">
             <th *matHeaderCellDef mat-header-cell>Contour</th>
-            <td *matCellDef="let test" mat-cell matTooltip="{{test['Contour']}}"
+            <td *matCellDef="let result" mat-cell matTooltip="{{result['Contour']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
-              {{test['Contour']}}
+              {{result['Contour']}}
             </td>
           </ng-container>
           <!-- DateTime Column -->
           <ng-container matColumnDef="DateTime">
             <th *matHeaderCellDef mat-header-cell>Date Time</th>
-            <td *matCellDef="let test" mat-cell matTooltip="{{test['DateTime']}}"
+            <td *matCellDef="let result" mat-cell matTooltip="{{result['DateTime']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
-              {{test['DateTime']}}
+              {{result['DateTime']}}
             </td>
           </ng-container>
           <!-- Result Column -->
           <ng-container matColumnDef="Result">
             <th *matHeaderCellDef mat-header-cell>Result</th>
-            <td *matCellDef="let test" mat-cell matTooltip="{{test['Result']}}"
+            <td *matCellDef="let result" mat-cell matTooltip="{{result['Result']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
-              {{test['Result']}}
+              {{result['Result']}}
             </td>
           </ng-container>
           <!-- Action -->
@@ -899,7 +899,7 @@
           <tr (click)="expandResult(expandedResult === result ? null : result)"
               *matRowDef="let result; columns: resultsColumns;"
               [class.expand-element]="result === expandedResult"
-              class="element"
+              class="element" [style.background]="result['Result'] !== 'Success'? '#ff000040': '#00ffb040'"
               mat-row></tr>
           <tr *matRowDef="let result; columns: ['expandedDetail']"
               [class.expand-element]="result === expandedResult"
