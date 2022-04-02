@@ -198,17 +198,22 @@ export class AutoTesterComponent implements AfterViewInit {
         Submit: setting ? 'Save' : 'Create'
       });
     const BaseUrl = window.location.host;
-    const Context = {
+    const context = setting ? JSON.stringify({
+      _comment: "If you want to update the configuration, you need to change ALL asterisk *** options below",
+      Uri: `wss://***/ws`,
+      Login: '***',
+      Password: '***'
+    }, null, 2) : JSON.stringify({
       Uri: `wss://${BaseUrl.includes('localhost') ? 's3.di2p.ru' : BaseUrl}/ws`,
-      Login: 'xxx',
-      Password: 'xxx'
-    };
+      Login: 'login',
+      Password: 'pwd'
+    }, null, 2);
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Id: [setting ? setting.Id : null],
       Name: [setting ? setting.Name : null, Validators.required],
       Description: [setting ? setting.Description : null, Validators.required],
       Type: [setting ? setting.Type : 'wss', Validators.required],
-      Context: [setting ? null : JSON.stringify(Context, null, 2)],
+      Context: [context, Validators.required],
     });
     dialog.componentInstance.FormFields = [
       [
@@ -242,8 +247,12 @@ export class AutoTesterComponent implements AfterViewInit {
         if (dialog.componentInstance.Submit) {
           const AutoTesterSetting = {
             ...dialog.componentInstance.FormGroup.value,
-            Context: JSON.parse(dialog.componentInstance.FormGroup.value.Context)
           };
+          if (setting && context !== dialog.componentInstance.FormGroup.value.Context) {
+            AutoTesterSetting.Context = JSON.parse(dialog.componentInstance.FormGroup.value.Context);
+          } else {
+            delete AutoTesterSetting.Context;
+          }
           if (!setting) {
             delete AutoTesterSetting.Id;
           }
