@@ -663,9 +663,9 @@
                           <tr *matHeaderRowDef="methodColumns" mat-header-row></tr>
                           <tr *matRowDef="let method; columns: methodColumns;"
                               [matTooltip]="method['NoPermission']? 'No Permission' : ''"
-                              matTooltipClass="full-content-tooltip warn-tooltip"
                               [style]="method['NoPermission']? 'background-color: #ff000073; opacity: 0.5' : !method['Enabled']? 'opacity: 0.5' :'opacity: 1'"
-                              mat-row></tr>
+                              mat-row
+                              matTooltipClass="full-content-tooltip warn-tooltip"></tr>
                         </table>
                         <mat-paginator #methodPaginator
                                        *ngIf="website === expandedMerchant.expandedWebsite && website['MethodSource'].data.length > 0"

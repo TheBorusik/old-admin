@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {CheckoutPage, CheckoutPageTemplate, PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
+import {CheckoutPage, CheckoutPageField, PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
@@ -9,6 +9,7 @@ import {AdminAreaService} from '../../../../_services/admin-area/admin-area.serv
 import {DomSanitizer} from '@angular/platform-browser';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
+import {map, startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'app-payment-method-types',
@@ -31,9 +32,32 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
 
   expandedPaymentMethod: PaymentMethod;
 
+  fieldNames: string[] = ['CardNumber', 'Month', 'Year', 'CVC', 'CardHolder'];
+
   @ViewChild(MatSort, {static: true}) sort: MatSort;
   message: string;
   step: number;
+
+  constructor(public app: AppService, public references: ReferencesService, private admin: AdminAreaService, private sanitizer: DomSanitizer) {
+    this.app.MenuActive = 'references';
+    this.app.MenuActiveItem = 'payment-method-type';
+    this.app.getStorage('PaymentMethodPageSize')
+      .then(result => {
+        this.pageSize = result ? Number(result) : 5;
+      });
+  }
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('PaymentMethodPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      this.dataSource.paginator = this.paginator;
+    }
+  }
 
   setStep(index: number) {
     this.step = index;
@@ -62,27 +86,6 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       item.Order = i;
     });
     this.upsertTemplate(this.expandedPaymentMethod);
-  }
-
-  constructor(public app: AppService, public references: ReferencesService, private admin: AdminAreaService, private sanitizer: DomSanitizer) {
-    this.app.MenuActive = 'references';
-    this.app.MenuActiveItem = 'payment-method-type';
-    this.app.getStorage('PaymentMethodPageSize')
-      .then(result => {
-        this.pageSize = result ? Number(result) : 5;
-      });
-  }
-
-  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
-    this.paginator = paginator;
-    if (this.paginator) {
-      this.pageSize = this.paginator.pageSize;
-      this.app.setStorage('PaymentMethodPageSize', this.paginator.pageSize);
-      if (this.paginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
-      }
-      this.dataSource.paginator = this.paginator;
-    }
   }
 
   ngAfterViewInit() {
@@ -181,7 +184,8 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
                   .then(() => {
                     newPaymentMethod.Logo = '/files/' + fileId;
                     this.references.addPaymentMethodTypes(newPaymentMethod)
-                      .then(() => {
+                      .then(result => {
+                        this.upsertTemplate(result);
                         this.getPaymentMethodType();
                       })
                       .catch(() => {
@@ -193,7 +197,8 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
                       100, null, null, 'OK');
                     newPaymentMethod.Logo = '/files/null';
                     this.references.addPaymentMethodTypes(newPaymentMethod)
-                      .then(() => {
+                      .then(result => {
+                        this.upsertTemplate(result);
                         this.getPaymentMethodType();
                       })
                       .catch(() => {
@@ -204,7 +209,8 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           } else {
             newPaymentMethod.Logo = '/files/null';
             this.references.addPaymentMethodTypes(newPaymentMethod)
-              .then(() => {
+              .then(result => {
+                this.upsertTemplate(result);
                 this.getPaymentMethodType();
               })
               .catch(() => {
@@ -345,7 +351,6 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     }
   }
 
-
   appTemplatePage(PaymentMethod: PaymentMethod) {
     const dialog = this.app.dialogue('Templates', 'add_circle',
       'Add new Page to the Template', null, null, {
@@ -358,17 +363,16 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       Type: [null, Validators.required],
     });
     const options = ['Form'];
-
-    if (!PaymentMethod.Templates.Pages.find(item => item.Type === 'Barcode')) {
+    if (!PaymentMethod.Templates.Pages.find(item => item.Type === 'Barcode') && !PaymentMethod.Templates.Pages.find(item => item.Type === 'Qrcode')) {
       options.push('Barcode');
-    }
-    if (!PaymentMethod.Templates.Pages.find(item => item.Type === 'Qrcode')) {
       options.push('Qrcode');
     }
-    if (!PaymentMethod.Templates.Pages.find(item => item.Type === 'Status')) {
-      options.push('Status');
-    }
-
+    // if (!PaymentMethod.Templates.Pages.find(item => item.Type === 'Qrcode')) {
+    //   options.push('Qrcode');
+    // }
+    // if (!PaymentMethod.Templates.Pages.find(item => item.Type === 'Status')) {
+    //   options.push('Status');
+    // }
     dialog.componentInstance.FormFields = [
       [
         {
@@ -384,47 +388,275 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         }
       ],
     ];
-
     dialog.afterClosed()
       .subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const page = {
             ...dialog.componentInstance.FormGroup.value,
             Order: PaymentMethod.Templates.Pages.length,
-            FieldGroups: [[]]
+            FieldGroups: []
           } as CheckoutPage;
           PaymentMethod.Templates.Pages.push(page);
           this.upsertTemplate(PaymentMethod);
-          // this.setStep(page.Order);
+        }
+      });
+  }
+
+  cloneTemplatePage(Page: CheckoutPage) {
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      `Clone Page "${Page.Name}" to...`, null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Clone'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      PaymentMethodId: [null, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Payment Method',
+          control: 'PaymentMethodId',
+          options: this.references.PAYMENT_METHOD_TYPE_DATA,
+          prop: 'Id',
+          propName: 'Name'
+        },
+      ],
+    ];
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          Page.FieldGroups = Page.FieldGroups ? Page.FieldGroups : [];
+          const PaymentMethodId = dialog.componentInstance.FormGroup.get('PaymentMethodId').value;
+          this.references.getCheckoutPageTemplates(PaymentMethodId).then(result => {
+            Page.Order = result.Pages.length;
+            result.Pages.push(Page);
+            this.upsertTemplate({
+              Id: PaymentMethodId,
+              Templates: result
+            });
+            console.log(result);
+          });
         }
       });
   }
 
   removeTemplatePage(PaymentMethod: PaymentMethod, Page: CheckoutPage) {
-    PaymentMethod.Templates.Pages.splice(Page.Order, 1);
-    this.expandedPaymentMethod.Templates.Pages.forEach((item, i) => {
-      item.Order = i;
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Page "${Page.Name}" ?`,
+      null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        PaymentMethod.Templates.Pages.splice(Page.Order, 1);
+        this.expandedPaymentMethod.Templates.Pages.forEach((item, i) => {
+          item.Order = i;
+        });
+        this.upsertTemplate(PaymentMethod);
+      }
     });
-    this.upsertTemplate(PaymentMethod);
+  }
+
+  addTemplatePageFiledGroup(Page: CheckoutPage) {
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      'Add Filed', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Add'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [null, Validators.required],
+      Type: [null, Validators.required],
+      Pattern: [new RegExp(''), Validators.required],
+      InputMode: [null],
+      Minlength: [null],
+      Maxlength: [null],
+      Placeholder: [null],
+      Required: [true, Validators.required],
+    });
+    const filteredNames = dialog.componentInstance.FormGroup.get('Name').valueChanges
+      .pipe(
+        startWith(''),
+        map(Name => Name ? this._fieldNames(Name) : this.fieldNames.slice())
+      );
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'autocomplete',
+          label: 'Name',
+          control: 'Name',
+          options: filteredNames
+        },
+        {
+          type: 'select',
+          label: 'Type',
+          control: 'Type',
+          options: ['string', 'number', 'password']
+        },
+        {
+          type: 'select',
+          label: 'Input Mode',
+          control: 'InputMode',
+          options: ['text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url']
+        },
+        {
+          type: 'number',
+          label: 'Min length',
+          control: 'Minlength'
+        },
+        {
+          type: 'number',
+          label: 'Max length',
+          control: 'Maxlength'
+        },
+        {
+          type: 'input',
+          label: 'Placeholder',
+          control: 'Placeholder'
+        },
+        {
+          type: 'input',
+          label: 'Pattern',
+          control: 'Pattern'
+        },
+        {
+          type: 'select',
+          label: 'Required',
+          control: 'Required',
+          options: [true, false]
+        }
+      ],
+    ];
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          Page.FieldGroups = Page.FieldGroups ? Page.FieldGroups : [];
+          const field = {
+            ...dialog.componentInstance.FormGroup.value,
+          };
+          Page.FieldGroups.push([field]);
+          console.log(Page.FieldGroups);
+          this.upsertTemplate(this.expandedPaymentMethod);
+        }
+      });
+  }
+
+  upsertTemplatePageFiled(FieldGroup: CheckoutPageField[], Field?: CheckoutPageField) {
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      'Add Filed', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Add'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [Field ? Field.Name : null, Validators.required],
+      Type: [Field ? Field.Type : null, Validators.required],
+      Pattern: [Field ? Field.Pattern : new RegExp(''), Validators.required],
+      InputMode: [Field ? Field.InputMode : null],
+      Minlength: [Field ? Field.Minlength : null],
+      Maxlength: [Field ? Field.Maxlength : null],
+      Placeholder: [Field ? Field.Placeholder : null],
+      Required: [Field ? Field.Required : true, Validators.required],
+    });
+    const filteredNames = dialog.componentInstance.FormGroup.get('Name').valueChanges
+      .pipe(
+        startWith(''),
+        map(Name => Name ? this._fieldNames(Name) : this.fieldNames.slice())
+      );
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'autocomplete',
+          label: 'Name',
+          control: 'Name',
+          options: filteredNames
+        },
+        {
+          type: 'select',
+          label: 'Type',
+          control: 'Type',
+          options: ['string', 'number', 'password']
+        },
+        {
+          type: 'select',
+          label: 'Input Mode',
+          control: 'InputMode',
+          options: ['text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url']
+        },
+        {
+          type: 'number',
+          label: 'Min length',
+          control: 'Minlength'
+        },
+        {
+          type: 'number',
+          label: 'Max length',
+          control: 'Maxlength'
+        },
+        {
+          type: 'input',
+          label: 'Placeholder',
+          control: 'Placeholder'
+        },
+        {
+          type: 'input',
+          label: 'Pattern',
+          control: 'Pattern'
+        },
+        {
+          type: 'select',
+          label: 'Required',
+          control: 'Required',
+          options: [true, false]
+        }
+      ],
+    ];
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const field = {
+            ...dialog.componentInstance.FormGroup.value,
+          };
+          if (Field) {
+            Object.assign(Field, field);
+          } else {
+            FieldGroup.push(field);
+          }
+          console.log(FieldGroup);
+          this.upsertTemplate(this.expandedPaymentMethod);
+        }
+      });
+  }
+
+  removeTemplatePageFiled(Page: CheckoutPage, FieldGroupIndex: number, FieldIndex: number) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Filed "${Page.FieldGroups[FieldGroupIndex][FieldIndex].Name}" ?`,
+      null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        Page.FieldGroups[FieldGroupIndex].splice(FieldIndex, 1);
+        if (Page.FieldGroups[FieldGroupIndex].length <= 0) {
+          Page.FieldGroups.splice(FieldGroupIndex, 1);
+        }
+        this.upsertTemplate(this.expandedPaymentMethod);
+      }
+    });
   }
 
   upsertTemplate(PaymentMethod: PaymentMethod) {
-    this.references.upsertCheckoutPageTemplates(PaymentMethod.Id, PaymentMethod.Templates).then(result => {
+    this.references.upsertCheckoutPageTemplates(PaymentMethod.Id, PaymentMethod.Templates ? PaymentMethod.Templates : {Pages: []}).then(result => {
       console.log(result);
     });
-  }
-
-  addTemplatePageFiled(Page: CheckoutPage) {
-    Page.FieldGroups = [[]];
-    Page.FieldGroups.forEach(group => {
-      group.push({
-        Name: 'Test',
-        Type: 'string',
-        Pattern: new RegExp(''),
-        Order: 0,
-        Required: false
-      })
-    })
   }
 
   applyFilter(event: Event) {
@@ -435,4 +667,8 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     }
   }
 
+  private _fieldNames(name): string[] {
+    const filterValue = name.toLowerCase();
+    return this.fieldNames.filter(Name => Name.toLowerCase().includes(filterValue));
+  }
 }

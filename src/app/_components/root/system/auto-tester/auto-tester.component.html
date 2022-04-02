@@ -109,8 +109,8 @@
           <ng-container matColumnDef="Action">
             <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
             <td *matCellDef="let test" mat-cell>
-              <button [disabled]="!test['Enabled']"
-                      (click)="$event.stopPropagation(); startTest(test)"
+              <button (click)="$event.stopPropagation(); startTest(test)"
+                      [disabled]="!test['Enabled']"
                       color="accent"
                       mat-icon-button
                       matTooltip="Start Test"
@@ -250,8 +250,8 @@
                   <ng-container matColumnDef="Action">
                     <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
                     <td *matCellDef="let testCase" mat-cell>
-                      <button [disabled]="!test['Enabled'] || !testCase['Enabled']"
-                              (click)="$event.stopPropagation(); startTest(test, testCase)"
+                      <button (click)="$event.stopPropagation(); startTest(test, testCase)"
+                              [disabled]="!test['Enabled'] || !testCase['Enabled']"
                               color="accent"
                               mat-icon-button
                               matTooltip="Start Case"
@@ -461,7 +461,7 @@
                             </div>
                           </mat-tab>
 
-                          <mat-tab label="Last Result" [disabled]="!expandedCase.LastResult">
+                          <mat-tab [disabled]="!expandedCase.LastResult" label="Last Result">
                             <ng-template matTabLabel>
                               <mat-icon style="margin-right: 10px">emoji_events</mat-icon>
                               Last Result
@@ -738,7 +738,7 @@
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Test</mat-label>
-          <mat-select (selectionChange)="getCases()"  formControlName="TestId">
+          <mat-select (selectionChange)="getCases()" formControlName="TestId">
             <mat-option *ngFor="let test of Tests" [value]="test.Id">
               {{test.Id}} - {{test.Name}}
             </mat-option>
@@ -752,7 +752,7 @@
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Case</mat-label>
-          <mat-select  formControlName="CaseId">
+          <mat-select formControlName="CaseId">
             <mat-option *ngFor="let case of Cases" [value]="case.Id">
               {{case.Id}} - {{case.Name}}
             </mat-option>
@@ -899,7 +899,7 @@
           <tr (click)="expandResult(expandedResult === result ? null : result)"
               *matRowDef="let result; columns: resultsColumns;"
               [class.expand-element]="result === expandedResult"
-              class="element" [style.background]="result['Result'] !== 'Success'? '#ff000040': '#00ffb040'"
+              [style.background]="result['Result'] !== 'Success'? '#ff000040': '#00ffb040'" class="element"
               mat-row></tr>
           <tr *matRowDef="let result; columns: ['expandedDetail']"
               [class.expand-element]="result === expandedResult"
@@ -920,8 +920,8 @@
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
-  <mat-paginator #resultPaginator *ngIf="TabGroup.selectedIndex === 3"
-                 (page)="!resultPaginator.hasNextPage()? getResults(true): null"
+  <mat-paginator #resultPaginator (page)="!resultPaginator.hasNextPage()? getResults(true): null"
+                 *ngIf="TabGroup.selectedIndex === 3"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>

@@ -94,15 +94,15 @@
             <th *matHeaderCellDef mat-sort-header>Status</th>
             <td *matCellDef="let element" mat-cell>
               <span style="width: 150px">{{element['Status'] ? element['Status'] : '-'}}</span>
-              <mat-button-toggle-group *ngIf="element['Status'] === 'New' || element['Status'] === 'Overdue'"
-                                       (change)="setStatus(element, $event.value)"
+              <mat-button-toggle-group (change)="setStatus(element, $event.value)"
+                                       *ngIf="element['Status'] === 'New' || element['Status'] === 'Overdue'"
                                        [(ngModel)]="element['Status']"
                                        style="height: 40px; align-items: center; margin-left: 15px">
                 <mat-button-toggle value="Paid">
                   <mat-icon color="accent">paid</mat-icon>
                   Paid
                 </mat-button-toggle>
-                <mat-button-toggle value="Overdue" *ngIf="element['Status'] !== 'Overdue'">
+                <mat-button-toggle *ngIf="element['Status'] !== 'Overdue'" value="Overdue">
                   <mat-icon color="primary">watch_later</mat-icon>
                   Overdue
                 </mat-button-toggle>

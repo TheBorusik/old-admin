@@ -3345,8 +3345,8 @@
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
       <mat-select *ngIf="!multiple" formControlName="{{control}}">
-        <mat-option *ngFor="let option of options" [value]="prop ? option[prop] : option"
-                    [matTooltip]="tooltip + ': ' + option[tooltip]"
+        <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                    [value]="prop ? option[prop] : option"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
           {{prop ? option[prop] : option}}
@@ -3380,8 +3380,8 @@
             Deselect All
           </button>
         </div>
-        <mat-option *ngFor="let option of options" [value]="fullValue ? option : (prop ? option[prop] : option)"
-                    [matTooltip]="tooltip + ': ' + option[tooltip]"
+        <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                    [value]="fullValue ? option : (prop ? option[prop] : option)"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
           {{prop ? option[prop] : option}}

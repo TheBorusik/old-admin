@@ -87,10 +87,10 @@ export interface ErrorMapping {
 
 export interface PaymentMethod {
   Id: number;
-  Name: string;
-  Description: string;
-  Logo: string;
-  Attributes: object;
+  Name?: string;
+  Description?: string;
+  Logo?: string;
+  Attributes?: object;
 
   Templates?: CheckoutPageTemplate;
 }
@@ -112,14 +112,17 @@ export interface CheckoutPage {
   Order: number,
   Name: string;
   Type: 'Form' | 'Barcode' | 'Qrcode' | 'Status';
-  FieldGroups: [CheckoutPageField[]];
+  FieldGroups: CheckoutPageField[][];
 }
 
 export interface CheckoutPageField {
   Name: string;
-  Type: 'string' | 'number';
-  Order: number;
+  Type: string;
   Pattern: RegExp;
+  InputMode: string;
+  Minlength: string;
+  Maxlength: string;
+  Placeholder: string;
   Required: boolean;
 }
 
@@ -463,7 +466,7 @@ export class ReferencesService {
     return new Promise<PaymentMethod>((resolve, reject) => {
       this.ws.Command(Command.ReferencesPaymentMethodTypesAdd, PaymentMethod)
         .then(result => {
-          resolve(result);
+          resolve(result.PaymentMethodType);
         })
         .catch(error => {
           reject(error);
