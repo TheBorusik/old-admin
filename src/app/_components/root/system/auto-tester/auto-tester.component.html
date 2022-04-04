@@ -468,7 +468,8 @@
                             </ng-template>
                             <div style="display: flex; width: 100%;">
                               <div *ngIf="expandedCase.LastResult" class="code-container" style="flex: 1">
-                                <div class="code-title" [style.color]="expandedCase.LastResult.Result !== 'Success'? '#ff0000': '#00ffb0'">
+                                <div [style.color]="expandedCase.LastResult.Result !== 'Success'? '#ff0000': '#00ffb0'"
+                                     class="code-title">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                                   {{expandedCase.LastResult.Result}} -
                                   {{expandedCase.LastResult.Contour}} -

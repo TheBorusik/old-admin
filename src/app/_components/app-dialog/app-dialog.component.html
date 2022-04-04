@@ -3422,7 +3422,7 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #monaco let-control='control' let-options='options' let-label='label'>
+  <ng-template #monaco let-control='control' let-label='label' let-options='options'>
     <span class="code-title" style="width: 100%">{{label}}</span>
     <div class="code-mirror" style="width: 100%; height: 250px">
       <ngx-monaco-editor [options]="options? options: monacoOption"

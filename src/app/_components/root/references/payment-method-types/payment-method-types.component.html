@@ -189,12 +189,12 @@
                           <span>{{Page.Submit.Name}}</span>
                           <p style="margin: 0; opacity: 0.3; font-size: 10px;">{{Page.Submit.Command}}</p>
                         </div>
-                        <button style="position:absolute; right: 0"
-                                (click)="upsertTemplatePageSubmit(Page)"
-                                color="primary" mat-icon-button
-                                matSuffix
+                        <button (click)="upsertTemplatePageSubmit(Page)"
+                                color="primary"
+                                mat-icon-button matSuffix
                                 matTooltip="Edit Submit Command"
-                                matTooltipClass="full-content-tooltip primary-tooltip">
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                style="position:absolute; right: 0">
                           <mat-icon>edit_note</mat-icon>
                         </button>
                       </div>
@@ -221,7 +221,8 @@
                          style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
                       <h4 style="align-self: flex-start">
                         This step queries and displays the status of the operation.
-                        <p> All displayed parameters are returned in the response to the command "{{Page.StatusCommand}}"
+                        <p> All displayed parameters are returned in the response to the command "{{Page.StatusCommand}}
+                          "
                           <button (click)="upsertTemplatePageStatusCommand(Page)"
                                   color="primary" mat-icon-button
                                   matSuffix

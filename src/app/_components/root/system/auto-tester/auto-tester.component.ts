@@ -199,7 +199,7 @@ export class AutoTesterComponent implements AfterViewInit {
       });
     const BaseUrl = window.location.host;
     const context = setting ? JSON.stringify({
-      _comment: "If you want to update the configuration, you need to change ALL asterisk *** options below",
+      _comment: 'If you want to update the configuration, you need to change ALL asterisk *** options below',
       Uri: `wss://***/ws`,
       Login: '***',
       Password: '***'

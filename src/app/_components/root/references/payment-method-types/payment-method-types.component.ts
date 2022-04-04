@@ -357,9 +357,9 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
             item.Submit = {
               Name: 'NULL',
               Command: 'NULL'
-            }
+            };
           }
-        })
+        });
         this.expandedPaymentMethod.Templates = result;
       });
     }
