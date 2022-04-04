@@ -79,7 +79,7 @@
             <span class="delimiter"></span>
             <button (click)="$event.stopPropagation(); editPaymentMethodType(element)" color="primary"
                     mat-icon-button
-                    matTooltip="Edit"
+                    matTooltip="Edit Payment Method"
                     matTooltipClass="full-content-tooltip primary-tooltip">
               <mat-icon>edit_note</mat-icon>
             </button>
@@ -113,23 +113,32 @@
                       </mat-panel-title>
                       <mat-panel-description style="flex: 2; justify-content: flex-end; align-items: center;">
                         <span style="margin-right: 10px">{{Page.Type.toUpperCase()}}</span>
-                        <mat-icon *ngIf="Page.Type.toLowerCase() === 'form'">note_alt</mat-icon>
+                        <mat-icon *ngIf="Page.Type === 'Form'">note_alt</mat-icon>
                         <mat-icon
-                          *ngIf="Page.Type.toLowerCase()  === 'barcode' || Page.Type.toLowerCase()  === 'qrcode'">
+                          *ngIf="Page.Type  === 'Barcode' || Page.Type.toLowerCase()  === 'Qrcode'">
                           integration_instructions
                         </mat-icon>
-                        <mat-icon *ngIf="Page.Type.toLowerCase()  === 'status'">assignment_turned_in</mat-icon>
+                        <mat-icon *ngIf="Page.Type === 'Redirect'">assignment_return</mat-icon>
+                        <mat-icon *ngIf="Page.Type === 'Result'">assignment_turned_in</mat-icon>
                       </mat-panel-description>
                     </mat-expansion-panel-header>
 
                     <div *ngIf="Page.Type === 'Form'"
                          style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
+                      <h4 style="align-self: flex-start">
+                        This step requires filling out a form and pressing a submit button.
+                        <p>After pressing the "{{Page.Submit.Name}}" button, provided that the form is valid, the
+                          command "{{Page.Submit.Command}}" will go to the server</p>
+                      </h4>
                       <div
-                        style="width: 50%; display: flex; justify-content: flex-start; align-items: center; cursor: pointer; opacity: 0.5; margin-bottom: 10px">
+                        style="width: 50%; display: flex; justify-content: space-between; align-items: center; cursor: pointer; opacity: 0.5; margin-bottom: 10px">
                         <mat-icon>chevron_left</mat-icon>
-                        Pay with {{expandedPaymentMethod.Name}}
+                        <span>Pay with {{expandedPaymentMethod.Name}}</span>
+                        <span class="delimiter"></span>
+                        <span>Step {{Page.Order + 1}}</span>
                       </div>
-                      <form class=" mat-elevation-z2 " style="width: 50%; padding: 10px">
+                      <form class="mat-elevation-z2"
+                            style="display: flex; flex-direction: column; width: 50%; padding: 10px">
                         <div *ngFor="let filedGroup of Page.FieldGroups; let filedGroupIndex = index"
                              class="fields-container"
                              style="width: 100%; display: flex; flex-wrap: nowrap">
@@ -144,7 +153,7 @@
                                    readonly>
                             <button (click)="upsertTemplatePageFiled(filedGroup, filed)" color="primary" mat-icon-button
                                     matSuffix
-                                    matTooltip="Edit"
+                                    matTooltip="Edit Field"
                                     matTooltipClass="full-content-tooltip primary-tooltip">
                               <mat-icon>edit_note</mat-icon>
                             </button>
@@ -173,6 +182,55 @@
                           <mat-icon style="padding-right: 5px">playlist_add</mat-icon>
                         </button>
                       </form>
+                      <div
+                        style="border: 1px solid; width: calc(50% - 4px); height: 48px; margin-top: 10px; position: relative; display: flex; justify-content: center; align-items: center;">
+                        <div
+                          style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                          <span>{{Page.Submit.Name}}</span>
+                          <p style="margin: 0; opacity: 0.3; font-size: 10px;">{{Page.Submit.Command}}</p>
+                        </div>
+                        <button style="position:absolute; right: 0"
+                                (click)="upsertTemplatePageSubmit(Page)"
+                                color="primary" mat-icon-button
+                                matSuffix
+                                matTooltip="Edit Submit Command"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
+                          <mat-icon>edit_note</mat-icon>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div *ngIf="Page.Type === 'Qrcode' || Page.Type === 'Barcode'"
+                         style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
+                      <h4 style="align-self: flex-start">
+                        This step displays the {{Page.Type}}.
+                        <p>All displayed parameters are returned in the response to the form submit command</p>
+                      </h4>
+
+                    </div>
+
+                    <div *ngIf="Page.Type === 'Redirect'"
+                         style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
+                      <h4 style="align-self: flex-start">
+                        This step redirects to the payment confirmation page.
+                        <p>The redirect parameters are passed in the response to the form submit command</p>
+                      </h4>
+                    </div>
+
+                    <div *ngIf="Page.Type === 'Result'"
+                         style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
+                      <h4 style="align-self: flex-start">
+                        This step queries and displays the status of the operation.
+                        <p> All displayed parameters are returned in the response to the command "{{Page.StatusCommand}}"
+                          <button (click)="upsertTemplatePageStatusCommand(Page)"
+                                  color="primary" mat-icon-button
+                                  matSuffix
+                                  matTooltip="Edit Status Command"
+                                  matTooltipClass="full-content-tooltip primary-tooltip">
+                            <mat-icon>edit_note</mat-icon>
+                          </button>
+                        </p>
+                      </h4>
                     </div>
 
                     <mat-action-row style="padding: 8px">

@@ -111,8 +111,13 @@ export interface CheckoutPageTemplate {
 export interface CheckoutPage {
   Order: number,
   Name: string;
-  Type: 'Form' | 'Barcode' | 'Qrcode' | 'Status';
+  Type: 'Form' | 'Redirect' | 'Barcode' | 'Qrcode' | 'Result';
   FieldGroups: CheckoutPageField[][];
+  StatusCommand?: string;
+  Submit?: {
+    Name: string;
+    Command: string;
+  }
 }
 
 export interface CheckoutPageField {
