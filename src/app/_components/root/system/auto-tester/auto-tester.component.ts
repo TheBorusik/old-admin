@@ -945,7 +945,7 @@ export class AutoTesterComponent implements AfterViewInit {
       Path: [null, Validators.required],
       Type: [null, Validators.required],
       Compare: [null, Validators.required],
-      Value: [null, Validators.required]
+      Value: [null]
     });
     dialog.componentInstance.FormFields = [
       [
@@ -1032,7 +1032,7 @@ export class AutoTesterComponent implements AfterViewInit {
       Path: [check.Path, Validators.required],
       Type: [check.Type, Validators.required],
       Compare: [check.Compare, Validators.required],
-      Value: [check.Value, Validators.required]
+      Value: [check.Value]
     });
     dialog.componentInstance.FormFields = [
       [
