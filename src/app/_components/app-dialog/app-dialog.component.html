@@ -971,7 +971,7 @@
     </mat-form-field>
   </div>
   <section class="checkbox-container">
-    <mat-checkbox class="checkbox" formControlName="Acquiring">Acquiring</mat-checkbox>
+    <mat-checkbox class="checkbox" formControlName="Acquiring">Payins</mat-checkbox>
     <mat-checkbox class="checkbox" formControlName="Payouts">Payouts</mat-checkbox>
     <mat-checkbox class="checkbox" formControlName="WireTransfers">Wire Transfers</mat-checkbox>
   </section>
@@ -1584,7 +1584,7 @@
       <div class="field-container">
         <mat-form-field (click)="validation()" appearance="standard" class="field"
                         color="accent">
-          <mat-label>Acquiring MPS</mat-label>
+          <mat-label>Payins MPS</mat-label>
           <input (keyup)="validation()"
                  (paste)="validation()"
                  autocapitalize="off"
@@ -1680,7 +1680,7 @@
       <div class="field-container" style="padding: 0">
         <mat-form-field (click)="validation()" appearance="standard" class="field"
                         color="accent">
-          <mat-label>Acquiring Ratio</mat-label>
+          <mat-label>Payins Ratio</mat-label>
           <input (keyup)="validation()"
                  (paste)="validation()"
                  autocapitalize="off"
@@ -1726,62 +1726,16 @@
       </mat-form-field>
     </mat-step>
     <mat-step>
-      <ng-template matStepLabel>Payout Available Data</ng-template>
-      <div *ngFor="let payout of ProviderPayouts" class="field-container">
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Payment System</mat-label>
-          <input [(ngModel)]="payout.PaymentSystem" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
-        </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Currencies</mat-label>
-          <input [(ngModel)]="payout.Currencies" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
-        </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Success Ratio</mat-label>
-          <input [(ngModel)]="payout.SuccessRatio" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput
-                 type="number">
-        </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Fee</mat-label>
-          <input [(ngModel)]="payout.Fee" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
-        </mat-form-field>
-        <button (click)="removeTableItem(ProviderPayouts, payout)" color="warn" mat-icon-button
-                style="align-self: center;">
-          <mat-icon>delete_forever</mat-icon>
-        </button>
-      </div>
-      <button (click)="ProviderPayouts.push({
-                Id: ProviderPayouts.length + 1,
-                PaymentSystem: '',
-                Currencies:'',
-                Fee: '',
-                SuccessRatio: 0})" color="accent" mat-flat-button
-              style="width: 100%">
-        <mat-icon style="padding-right: 5px">addchart</mat-icon>
-        Add Payout Available
-      </button>
-    </mat-step>
-    <mat-step>
-      <ng-template matStepLabel>Acquiring Available Data</ng-template>
+      <ng-template matStepLabel>Payins Available Data</ng-template>
       <div *ngFor="let acquiring of ProviderAcquiring" class="field-container">
         <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Payment System</mat-label>
+          <mat-label>Payment Method</mat-label>
           <input [(ngModel)]="acquiring.PaymentSystem" [ngModelOptions]="{standalone: true}" autocapitalize="off"
                  matInput>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Currencies</mat-label>
           <input [(ngModel)]="acquiring.Currencies" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
-        </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Success Ratio</mat-label>
-          <input [(ngModel)]="acquiring.SuccessRatio" [ngModelOptions]="{standalone: true}" autocapitalize="off"
-                 matInput
-                 type="number">
-        </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent">
-          <mat-label>Fee</mat-label>
-          <input [(ngModel)]="acquiring.Fee" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
         </mat-form-field>
         <button (click)="removeTableItem(ProviderAcquiring, acquiring)" color="warn" mat-icon-button
                 style="align-self: center;">
@@ -1791,12 +1745,35 @@
       <button (click)="ProviderAcquiring.push({
                 Id: ProviderAcquiring.length + 1,
                 PaymentSystem: '',
-                Currencies:'',
-                Fee: '',
-                SuccessRatio: 0})" color="accent" mat-flat-button
+                Currencies:''})" color="accent" mat-flat-button
               style="width: 100%">
         <mat-icon style="padding-right: 5px">addchart</mat-icon>
-        Add Acquiring Available
+        Add Payins Available
+      </button>
+    </mat-step>
+    <mat-step>
+      <ng-template matStepLabel>Payout Available Data</ng-template>
+      <div *ngFor="let payout of ProviderPayouts" class="field-container">
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Payment Method</mat-label>
+          <input [(ngModel)]="payout.PaymentSystem" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent">
+          <mat-label>Currencies</mat-label>
+          <input [(ngModel)]="payout.Currencies" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
+        </mat-form-field>
+        <button (click)="removeTableItem(ProviderPayouts, payout)" color="warn" mat-icon-button
+                style="align-self: center;">
+          <mat-icon>delete_forever</mat-icon>
+        </button>
+      </div>
+      <button (click)="ProviderPayouts.push({
+                Id: ProviderPayouts.length + 1,
+                PaymentSystem: '',
+                Currencies:''})" color="accent" mat-flat-button
+              style="width: 100%">
+        <mat-icon style="padding-right: 5px">addchart</mat-icon>
+        Add Payout Available
       </button>
     </mat-step>
   </mat-stepper>
@@ -2786,7 +2763,7 @@
             </ng-container>
             <!-- AcquiringFee Column -->
             <ng-container matColumnDef="AcquiringFee">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header>Acquiring Fee</th>
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Payins Fee</th>
               <td *matCellDef="let element" mat-cell matTooltip="{{element['AcquiringFee']}}"
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="left"> {{element['AcquiringFee']}}
@@ -2794,7 +2771,7 @@
             </ng-container>
             <!-- AcquiringFeeCurrency Column -->
             <ng-container matColumnDef="AcquiringFeeCurrency">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header>Acquiring Fee Currency</th>
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Payins Fee Currency</th>
               <td *matCellDef="let element" mat-cell matTooltip="{{element['AcquiringFeeCurrency']}}"
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="left"> {{element['AcquiringFeeCurrency']}}

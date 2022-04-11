@@ -97,8 +97,6 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
         dialog.componentInstance.ProviderForm.get('TargetIndustries').setValue(Provider.TargetIndustries);
         dialog.componentInstance.ProviderForm.get('ProhibitedJurisdictions').setValue(Provider.ProhibitedJurisdictions);
         dialog.componentInstance.ProviderForm.get('ProhibitedIndustries').setValue(Provider.ProhibitedIndustries);
-        dialog.componentInstance.ProviderForm.get('AcquiringRatio').setValue(Provider.AcquiringRatio);
-        dialog.componentInstance.ProviderForm.get('PayoutRatio').setValue(Provider.PayoutRatio);
         dialog.componentInstance.ProviderPayouts = Provider.AdditionalData.Available.Payouts;
         dialog.componentInstance.ProviderAcquiring = Provider.AdditionalData.Available.Acquiring;
         dialog.componentInstance.file = Provider.Logo;
