@@ -248,13 +248,15 @@ export class AutoTesterComponent implements AfterViewInit {
           const AutoTesterSetting = {
             ...dialog.componentInstance.FormGroup.value,
           };
-          if (setting && context !== dialog.componentInstance.FormGroup.value.Context) {
-            AutoTesterSetting.Context = JSON.parse(dialog.componentInstance.FormGroup.value.Context);
+          if (setting) {
+            if (context !== dialog.componentInstance.FormGroup.value.Context) {
+              AutoTesterSetting.Context = JSON.parse(dialog.componentInstance.FormGroup.value.Context);
+            } else {
+              delete AutoTesterSetting.Context;
+            }
           } else {
-            delete AutoTesterSetting.Context;
-          }
-          if (!setting) {
             delete AutoTesterSetting.Id;
+            AutoTesterSetting.Context = JSON.parse(dialog.componentInstance.FormGroup.value.Context);
           }
           this.admin.upsertTestSetting(AutoTesterSetting).then(result => {
             if (setting) {

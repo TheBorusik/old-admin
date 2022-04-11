@@ -277,6 +277,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           DirectorSurname: [''],
           Phone: ['', Validators.required],
           Email: ['', Validators.required],
+          EmailForReporting: [''],
         });
         break;
       }

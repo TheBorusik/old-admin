@@ -248,89 +248,6 @@
   </div>
 </form>
 
-<!--Deprecated-->
-<!--<form *ngIf="type === 'Course'" [formGroup]="Course" class="form">-->
-<!--  <h2 class="form-title">-->
-<!--    <mat-icon class="icon">{{icon}}</mat-icon>-->
-<!--    {{title}}-->
-<!--  </h2>-->
-<!--  <div class="field-container">-->
-<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-<!--                    color="accent">-->
-<!--      <mat-label>Strong ISO</mat-label>-->
-<!--      <mat-select formControlName="StrongCurrency">-->
-<!--        <mat-option *ngFor="let Currency of Currencies" [value]="Currency">-->
-<!--          {{Currency.Code}}-->
-<!--        </mat-option>-->
-<!--      </mat-select>-->
-<!--    </mat-form-field>-->
-<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-<!--                    color="accent">-->
-<!--      <mat-label>Weak ISO</mat-label>-->
-<!--      <mat-select formControlName="WeakCurrency">-->
-<!--        <mat-option *ngFor="let Currency of Currencies" [value]="Currency">-->
-<!--          {{Currency.Code}}-->
-<!--        </mat-option>-->
-<!--      </mat-select>-->
-<!--    </mat-form-field>-->
-<!--  </div>-->
-<!--  <div class="field-container">-->
-<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-<!--                    color="accent">-->
-<!--      <mat-label>Multiplier</mat-label>-->
-<!--      <input (keyup)="validation()"-->
-<!--             (paste)="validation()"-->
-<!--             autocapitalize="off"-->
-<!--             formControlName="Multiplier"-->
-<!--             matInput>-->
-<!--      <mat-error *ngIf="Course.get('Multiplier').hasError('required')">-->
-<!--        Field is <strong>required</strong>-->
-<!--      </mat-error>-->
-<!--      <mat-error *ngIf="Course.get('Multiplier').hasError('invalid')">-->
-<!--        {{Course.get('Multiplier').errors['invalid']}}-->
-<!--      </mat-error>-->
-<!--    </mat-form-field>-->
-<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-<!--                    color="accent">-->
-<!--      <mat-label>Strong Currency Accuracy</mat-label>-->
-<!--      <mat-select formControlName="StrongCurrencyAccuracy">-->
-<!--        <mat-option [value]="1">1</mat-option>-->
-<!--        <mat-option [value]="10">10</mat-option>-->
-<!--        <mat-option [value]="100">100</mat-option>-->
-<!--        <mat-option [value]="1000">1000</mat-option>-->
-<!--      </mat-select>-->
-<!--    </mat-form-field>-->
-<!--  </div>-->
-
-<!--  <div class="field-container">-->
-<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-<!--                    color="accent">-->
-<!--      <mat-label>Owner</mat-label>-->
-<!--      <mat-select formControlName="CourseOwner">-->
-<!--        <mat-option *ngFor="let Reference of References" [value]="Reference.CourseType">-->
-<!--          {{Reference.CourseType}}-->
-<!--        </mat-option>-->
-<!--      </mat-select>-->
-<!--    </mat-form-field>-->
-<!--    <mat-form-field (click)="validation()" appearance="standard" class="field"-->
-<!--                    color="accent">-->
-<!--      <mat-label>Type</mat-label>-->
-<!--      <mat-select formControlName="CourseType">-->
-<!--        <mat-option value="IN">In</mat-option>-->
-<!--        <mat-option value="OUT">Out</mat-option>-->
-<!--      </mat-select>-->
-<!--    </mat-form-field>-->
-<!--  </div>-->
-<!--  <div class="form-action">-->
-<!--    <span *ngIf="subtitle" style="opacity: 0.5;">Course ID: {{subtitle}}</span>-->
-<!--    <span class="delimiter"></span>-->
-<!--    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>-->
-<!--    <button (click)="submit()" mat-button>{{additional['Submit']}}-->
-<!--      <mat-icon>arrow_forward</mat-icon>-->
-<!--    </button>-->
-<!--  </div>-->
-<!--</form>-->
-
 <form *ngIf="type === 'CourseReference'" [formGroup]="CourseReference" class="form">
   <h2 class="form-title">
     <mat-icon class="icon">{{icon}}</mat-icon>
@@ -522,6 +439,24 @@
       </mat-error>
       <mat-error *ngIf="Merchant.get('Email').hasError('invalid')">
         {{Merchant.get('Email').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field (click)="validation()" appearance="standard" class="field"
+                    color="accent">
+      <mat-label>Email For Reporting</mat-label>
+      <input (keyup)="validation()"
+             (paste)="validation()"
+             autocapitalize="off"
+             autocomplete="Email"
+             formControlName="EmailForReporting"
+             id="EmailForReporting"
+             matInput
+             pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}">
+      <mat-error *ngIf="Merchant.get('EmailForReporting').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="Merchant.get('EmailForReporting').hasError('invalid')">
+        {{Merchant.get('EmailForReporting').errors['invalid']}}
       </mat-error>
     </mat-form-field>
   </div>

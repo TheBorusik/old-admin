@@ -22,6 +22,7 @@ export interface Merchant {
   DirectorSurname: string;
   Phone: string;
   Email: string;
+  EmailForReporting: string;
   Enabled: boolean;
   AdditionalInfo: string;
   Created: string;

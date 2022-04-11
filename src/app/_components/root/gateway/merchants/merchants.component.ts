@@ -473,7 +473,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           DirectorName: dialog.componentInstance.Merchant.get('DirectorName').value,
           DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
           Phone: dialog.componentInstance.Merchant.get('Phone').value,
-          Email: dialog.componentInstance.Merchant.get('Email').value
+          Email: dialog.componentInstance.Merchant.get('Email').value,
+          EmailForReporting: dialog.componentInstance.Merchant.get('EmailForReporting').value
         } as Merchant;
         this.admin.createMerchant(NewMerchant).then(() => {
           this.message = null;
@@ -693,7 +694,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       dialog.componentInstance.Merchant.get('Company').setValue(merchant.Company);
       dialog.componentInstance.Merchant.get('CompanyEng').setValue(merchant.CompanyEng);
       dialog.componentInstance.Merchant.get('AgreementNumber').setValue(merchant.AgreementNumber);
-      dialog.componentInstance.Merchant.get('AgreementDate').setValue(merchant.AgreementDate);
+      dialog.componentInstance.Merchant.get('AgreementDate').setValue(new Date(merchant.AgreementDate));
       dialog.componentInstance.Merchant.get('INN').setValue(merchant.INN);
       dialog.componentInstance.Merchant.get('OKPP').setValue(merchant.OKPP);
       dialog.componentInstance.Merchant.get('OGRN').setValue(merchant.OGRN);
@@ -702,6 +703,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       dialog.componentInstance.Merchant.get('DirectorSurname').setValue(merchant.DirectorSurname);
       dialog.componentInstance.Merchant.get('Phone').setValue(merchant.Phone);
       dialog.componentInstance.Merchant.get('Email').setValue(merchant.Email);
+      dialog.componentInstance.Merchant.get('EmailForReporting').setValue(merchant.EmailForReporting);
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
@@ -720,7 +722,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           DirectorName: dialog.componentInstance.Merchant.get('DirectorName').value,
           DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
           Phone: dialog.componentInstance.Merchant.get('Phone').value,
-          Email: dialog.componentInstance.Merchant.get('Email').value
+          Email: dialog.componentInstance.Merchant.get('Email').value,
+          EmailForReporting: dialog.componentInstance.Merchant.get('EmailForReporting').value
         } as Merchant;
         this.admin.updateMerchant(updateMerchant).then(() => {
           Object.assign(merchant, updateMerchant);
