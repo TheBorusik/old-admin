@@ -6,14 +6,14 @@
     <mat-tab *ngFor="let AccountType of AccountTypes" label="{{AccountType.Name.toUpperCase()}}">
       <ng-template matTabLabel>
         {{AccountType.Name.toUpperCase()}}
-<!--        <button (click)="$event.stopPropagation(); blockAccountType(AccountType)"-->
-<!--                *ngIf="app.AuthId === 1 || app.Permissions.includes(358)"-->
-<!--                [color]="AccountType.Enabled?  'accent' : 'warn'"-->
-<!--                mat-icon-button matTooltip="{{AccountType.Enabled? 'Enabled' : 'Disabled'}}"-->
-<!--                matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                style="margin-left: 5px">-->
-<!--          <mat-icon>power_settings_new</mat-icon>-->
-<!--        </button>-->
+        <!--        <button (click)="$event.stopPropagation(); blockAccountType(AccountType)"-->
+        <!--                *ngIf="app.AuthId === 1 || app.Permissions.includes(358)"-->
+        <!--                [color]="AccountType.Enabled?  'accent' : 'warn'"-->
+        <!--                mat-icon-button matTooltip="{{AccountType.Enabled? 'Enabled' : 'Disabled'}}"-->
+        <!--                matTooltipClass="full-content-tooltip primary-tooltip"-->
+        <!--                style="margin-left: 5px">-->
+        <!--          <mat-icon>power_settings_new</mat-icon>-->
+        <!--        </button>-->
       </ng-template>
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
@@ -165,12 +165,12 @@
         </table>
       </div>
     </mat-tab>
-<!--    <mat-tab *ngIf="AccountTypes">-->
-<!--      <ng-template *ngIf="app.AuthId === 1 || app.Permissions.includes(357)"-->
-<!--                   matTabLabel>-->
-<!--        <mat-icon>add</mat-icon>-->
-<!--      </ng-template>-->
-<!--    </mat-tab>-->
+    <!--    <mat-tab *ngIf="AccountTypes">-->
+    <!--      <ng-template *ngIf="app.AuthId === 1 || app.Permissions.includes(357)"-->
+    <!--                   matTabLabel>-->
+    <!--        <mat-icon>add</mat-icon>-->
+    <!--      </ng-template>-->
+    <!--    </mat-tab>-->
   </mat-tab-group>
   <mat-paginator #paginator *ngIf="CurrentTab === TabGroup.selectedIndex && dataSource.data.length > 0"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"

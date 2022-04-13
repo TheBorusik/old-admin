@@ -106,6 +106,7 @@ import {
 import {CloneFeeDialogComponent} from './_components/root/finance/fees/clone-fee-dialog/clone-fee-dialog.component';
 import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
+import {GateTransactionsComponent} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
 
 @NgModule({
   declarations: [
@@ -172,7 +173,8 @@ import {BillingComponent} from './_components/root/finance/billing/billing.compo
     AddFeeGroupDialogComponent,
     CloneFeeDialogComponent,
     PaymentMethodTypesComponent,
-    BillingComponent
+    BillingComponent,
+    GateTransactionsComponent
   ],
   imports: [
     BrowserModule,

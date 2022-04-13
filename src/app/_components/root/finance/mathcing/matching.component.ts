@@ -662,8 +662,8 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     const Type = this.GateFilter.get('Type').value;
     if (Type === 'Period') {
       const timeZone = -this.PeriodDate.get('start').value.getTimezoneOffset() / 60;
-      const DateTo = new Date(this.PeriodDate.get('end').value.getFullYear(), this.PeriodDate.get('end').value.getMonth(), this.PeriodDate.get('end').value.getDate(), timeZone).toJSON();
       const DateFrom = new Date(this.PeriodDate.get('start').value.getFullYear(), this.PeriodDate.get('start').value.getMonth(), this.PeriodDate.get('start').value.getDate(), timeZone).toJSON();
+      const DateTo = new Date(this.PeriodDate.get('end').value.getFullYear(), this.PeriodDate.get('end').value.getMonth(), this.PeriodDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
       this.adminArea.getLoadersProtocolByDate(Gate, DateTo, DateFrom)
         .then(result => {
           this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
@@ -716,8 +716,8 @@ export class MatchingComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Data...';
     const MercId = this.MerchantFilter.get('MercId').value;
     const timeZone = -this.PeriodDate.get('start').value.getTimezoneOffset() / 60;
-    const DateTo = new Date(this.PeriodDate.get('end').value.getFullYear(), this.PeriodDate.get('end').value.getMonth(), this.PeriodDate.get('end').value.getDate(), timeZone).toJSON();
     const DateFrom = new Date(this.PeriodDate.get('start').value.getFullYear(), this.PeriodDate.get('start').value.getMonth(), this.PeriodDate.get('start').value.getDate(), timeZone).toJSON();
+    const DateTo = new Date(this.PeriodDate.get('end').value.getFullYear(), this.PeriodDate.get('end').value.getMonth(), this.PeriodDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
     this.adminArea.registryMerchantsProtocol(MercId, DateTo, DateFrom)
       .then(result => {
         this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;

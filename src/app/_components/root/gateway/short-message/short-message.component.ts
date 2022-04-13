@@ -75,7 +75,7 @@ export class ShortMessageComponent implements OnInit {
     this.message = 'Getting SMS...';
     const timeZone = -this.SmsDate.get('start').value.getTimezoneOffset() / 60;
     const DateFrom = new Date(this.SmsDate.get('start').value.getFullYear(), this.SmsDate.get('start').value.getMonth(), this.SmsDate.get('start').value.getDate(), timeZone).toJSON();
-    const DateTo = new Date(this.SmsDate.get('end').value.getFullYear(), this.SmsDate.get('end').value.getMonth(), this.SmsDate.get('end').value.getDate(), timeZone).toJSON();
+    const DateTo = new Date(this.SmsDate.get('end').value.getFullYear(), this.SmsDate.get('end').value.getMonth(), this.SmsDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
     const Phone = this.SmsFilter.get('Phone').value;
     this.admin.getSms(DateFrom, DateTo, Phone).then(result => {
       result.forEach(item => {

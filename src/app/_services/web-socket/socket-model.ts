@@ -244,6 +244,13 @@ export enum Command {
 
   // endregion
 
+  // region GateProcessing
+  GetGateTransaction = 'GateProcessing.GetTransaction',
+  GetGateCompletedTransaction = 'GateProcessing.GetCompletedTransaction',
+  GetGateTransactions = 'GateProcessing.GetTransactions',
+  GetGateCompletedTransactions = 'GateProcessing.GetCompletedTransactions',
+  // endregion
+
   // region Matching
   MatchingLoadersFiles = 'Matching.Loaders.ProcessFiles',
   MatchingLoadersCheckResource = 'Matching.Loaders.CheckResource',

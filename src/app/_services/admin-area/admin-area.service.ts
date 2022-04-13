@@ -861,6 +861,31 @@ export interface AutoTesterResult {
   TestName: string;
 }
 
+export interface GateTransaction {
+  OrderId: number;
+  MercId: number;
+  UId: string;
+  OperationId: string;
+  ProcessId: number;
+  MethodName: string;
+  Type: string;
+  Status: string;
+  Gate: string;
+  TerminalId: number;
+  ErrorCode: string;
+  ErrorMessage: string;
+  RegisterTimeStamp: number;
+  Ttl: string;
+  ContinueProcessId: number;
+  TimeStamp: string;
+  HandlerType: string;
+  InitData: object;
+  AdditionalData: object;
+  GateError: object;
+  UixData: object;
+  ResultData: object;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -1085,8 +1110,72 @@ export class AdminAreaService {
   // endregion
 
   // region Gate Transactions
-  // GateProcessing.GetTransactions
-  // GateProcessing.GetCompletedTransactions
+  getGateTransactions(Count: number, Filters: {
+    Name: string,
+    Value: string,
+    ComparisonOperator: 'Equal'
+  }[], StartDate?: string): Promise<{
+    TotalCount: number,
+    GateTransaction: GateTransaction[]
+  }> {
+    return new Promise<{
+      TotalCount: number,
+      GateTransaction: GateTransaction[]
+    }>((resolve, reject) => {
+      this.ws.Command(Command.GetGateTransactions,
+        {
+          Count,
+          Filters,
+          StartDate
+        })
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  getGateTransaction(Uid: string): Promise<GateTransaction> {
+    return new Promise<GateTransaction>((resolve, reject) => {
+      this.ws.Command(Command.GetGateTransaction, {Uid})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  getGateCompletedTransactions(Count: number, Filters: {
+    Name: string,
+    Value: string,
+    ComparisonOperator: 'Equal'
+  }[], StartDate?: string): Promise<{
+    TotalCount: number,
+    GateTransaction: GateTransaction[]
+  }> {
+    return new Promise<{
+      TotalCount: number,
+      GateTransaction: GateTransaction[]
+    }>((resolve, reject) => {
+      this.ws.Command(Command.GetGateCompletedTransactions,
+        {
+          Count,
+          Filters,
+          StartDate
+        })
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  getGateCompletedTransaction(Uid: string): Promise<GateTransaction> {
+    return new Promise<GateTransaction>((resolve, reject) => {
+      this.ws.Command(Command.GetGateCompletedTransaction, {Uid})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  //   GetGateTransaction = 'GateProcessing.GetTransaction',
+  //   GetGateCompletedTransaction = 'GateProcessing.GetCompletedTransaction',
+  //   GetGateTransactions = 'GateProcessing.GetTransactions',
+  //   GetGateCompletedTransactions = 'GateProcessing.GetCompletedTransactions',
 
   // endregion
 
@@ -1715,7 +1804,7 @@ export class AdminAreaService {
     return new Promise<Account>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.Add', Account)
         .then(result => {
-          resolve(result.Model);
+          resolve(result.Account);
         })
         .catch(error => reject(error));
     });
@@ -1726,7 +1815,7 @@ export class AdminAreaService {
     return new Promise<Account>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.Update', Account)
         .then(result => {
-          resolve(result.Model);
+          resolve(result.Account);
         })
         .catch(error => reject(error));
     });
@@ -1737,7 +1826,7 @@ export class AdminAreaService {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.ChangeActivity', {AccountId})
         .then(result => {
-          resolve(result.Model);
+          resolve(result);
         })
         .catch(error => reject(error));
     });

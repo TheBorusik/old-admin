@@ -155,8 +155,8 @@ export class AccountsComponent implements AfterViewInit {
     this.admin.getAccountsByType(Type, this.IncludeDisabled)
       .then(result => {
         result.forEach(item => {
-            item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
-            item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
+          item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
         });
         result.sort((a, b) => {
           if (a.AccountId > b.AccountId) {
@@ -242,8 +242,8 @@ export class AccountsComponent implements AfterViewInit {
                     });
                     if (canCreate) {
                       this.admin.addAccount(NewAccount).then(result => {
-                          result.RestAmount = this.app.AmountFormatter(result.Currency).format(result.RestAmount / Math.pow(10, result.MinorUnits ? result.MinorUnits : 0));
-                          result.ExecutiveAmount = this.app.AmountFormatter(result.Currency).format(result.ExecutiveAmount / Math.pow(10, result.MinorUnits ? result.MinorUnits : 0));
+                        result.RestAmount = this.app.AmountFormatter(result.Currency).format(result.RestAmount / Math.pow(10, result.MinorUnits ? result.MinorUnits : 0));
+                        result.ExecutiveAmount = this.app.AmountFormatter(result.Currency).format(result.ExecutiveAmount / Math.pow(10, result.MinorUnits ? result.MinorUnits : 0));
                         this.admin.GATEWAY_ACCOUNTS_DATA.push(result);
                         this.admin.GATEWAY_ACCOUNTS_DATA.sort((a, b) => {
                           if (a.AccountId > b.AccountId) {
@@ -297,7 +297,7 @@ export class AccountsComponent implements AfterViewInit {
             dialog.componentInstance.Account.get('MercId').disable();
             dialog.componentInstance.Account.get('Gate').setValue(Account.Gate);
             dialog.componentInstance.Account.get('Gate').disable();
-            dialog.componentInstance.Account.get('Acquiring').setValue(Account.Acquiring );
+            dialog.componentInstance.Account.get('Acquiring').setValue(Account.Acquiring);
             dialog.componentInstance.Account.get('Payouts').setValue(Account.Payouts);
             dialog.componentInstance.Account.get('WireTransfers').setValue(Account.WireTransfers);
           });

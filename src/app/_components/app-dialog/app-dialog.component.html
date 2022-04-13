@@ -975,15 +975,15 @@
     <mat-checkbox class="checkbox" formControlName="Payouts">Payouts</mat-checkbox>
     <mat-checkbox class="checkbox" formControlName="WireTransfers">Wire Transfers</mat-checkbox>
   </section>
-<!--  <span class="code-title">-->
-<!--        Attribute:-->
-<!--      </span>-->
-<!--  <div class="code-mirror" style="height: 150px">-->
-<!--    <ngx-monaco-editor [(ngModel)]="Setting"-->
-<!--                       [ngModelOptions]="{standalone: true}"-->
-<!--                       [options]="monacoOption" style="height: 100%; width: 100%">-->
-<!--    </ngx-monaco-editor>-->
-<!--  </div>-->
+  <!--  <span class="code-title">-->
+  <!--        Attribute:-->
+  <!--      </span>-->
+  <!--  <div class="code-mirror" style="height: 150px">-->
+  <!--    <ngx-monaco-editor [(ngModel)]="Setting"-->
+  <!--                       [ngModelOptions]="{standalone: true}"-->
+  <!--                       [options]="monacoOption" style="height: 100%; width: 100%">-->
+  <!--    </ngx-monaco-editor>-->
+  <!--  </div>-->
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
@@ -2308,11 +2308,11 @@
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['AccountId']"
                           [ngModelOptions]="{standalone: true}">
                 <div *ngFor="let account of AccountsAccess | callback : filterProcessingAccount">
-                  <mat-option *ngIf="account.Attribute['Gate'] === item.Gate && account.Currency === item.Currency"
+                  <mat-option *ngIf="account.Gate === item.Gate && account.Currency === item.Currency"
                               [value]="account.AccountId"
                               matTooltip="{{account.Name}}"
                               matTooltipClass="full-content-tooltip primary-tooltip">
-                    {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
+                    {{account.AccountId}}: ({{account.Gate}} - {{account.Currency}})
                   </mat-option>
                 </div>
               </mat-select>
@@ -2333,11 +2333,11 @@
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['RollingReserveAccountId']"
                           [ngModelOptions]="{standalone: true}">
                 <div *ngFor="let account of AccountsAccess | callback : filterRollingAccount">
-                  <mat-option *ngIf="account.Attribute['Gate'] === item.Gate && account.Currency === item.Currency"
+                  <mat-option *ngIf="account.Gate === item.Gate && account.Currency === item.Currency"
                               [value]="account.AccountId"
                               matTooltip="{{account.Name}}"
                               matTooltipClass="full-content-tooltip primary-tooltip">
-                    {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
+                    {{account.AccountId}}: ({{account.Gate}} - {{account.Currency}})
                   </mat-option>
                 </div>
               </mat-select>
@@ -2357,11 +2357,11 @@
               <mat-select (ngModelChange)="updateTerminal(item)" [(ngModel)]="item['ChargebackAccountId']"
                           [ngModelOptions]="{standalone: true}">
                 <div *ngFor="let account of AccountsAccess | callback : filterChargeAccount">
-                  <mat-option *ngIf="account.Attribute['Gate'] === item.Gate && account.Currency === item.Currency"
+                  <mat-option *ngIf="account.Gate === item.Gate && account.Currency === item.Currency"
                               [value]="account.AccountId"
                               matTooltip="{{account.Name}}"
                               matTooltipClass="full-content-tooltip primary-tooltip">
-                    {{account.AccountId}}: ({{account.Attribute['Gate']}} - {{account.Currency}})
+                    {{account.AccountId}}: ({{account.Gate}} - {{account.Currency}})
                   </mat-option>
                 </div>
               </mat-select>
