@@ -6,7 +6,7 @@
   },
   "state": "Тестирование",
   "couture": "dev",
-  "commandTimeOut": "00:01:00",
+  "commandTimeOut": "00:00:15",
   "encrypted": true,
   "console_log": true,
   "console_warn": true,

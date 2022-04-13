@@ -433,10 +433,16 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         Submit: 'Clone'
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      PaymentMethodId: [null, Validators.required]
+      PaymentMethodId: [null, Validators.required],
+      Name: [Page.Name, Validators.required]
     });
     dialog.componentInstance.FormFields = [
       [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
         {
           type: 'select',
           label: 'Payment Method',
@@ -451,6 +457,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       .subscribe(() => {
         if (dialog.componentInstance.Submit) {
           Page.FieldGroups = Page.FieldGroups ? Page.FieldGroups : [];
+          Page.Name = dialog.componentInstance.FormGroup.get('Name').value;
           const PaymentMethodId = dialog.componentInstance.FormGroup.get('PaymentMethodId').value;
           this.references.getCheckoutPageTemplates(PaymentMethodId).then(result => {
             Page.Order = result.Pages.length;
@@ -571,10 +578,10 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
 
   upsertTemplatePageFiled(FieldGroup: CheckoutPageField[], Field?: CheckoutPageField) {
     const dialog = this.app.dialogue('Templates', 'add_circle',
-      'Add Filed', null, null, {
+      `${Field ? 'Edit' : 'Add'} Filed`, null, null, {
         width: '40%',
         Theme: 'accent',
-        Submit: 'Add'
+        Submit: `${Field ? 'Save' : 'Add'}`
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [Field ? Field.Name : null, Validators.required],

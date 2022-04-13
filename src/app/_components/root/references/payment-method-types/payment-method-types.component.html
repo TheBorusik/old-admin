@@ -115,7 +115,7 @@
                         <span style="margin-right: 10px">{{Page.Type.toUpperCase()}}</span>
                         <mat-icon *ngIf="Page.Type === 'Form'">note_alt</mat-icon>
                         <mat-icon
-                          *ngIf="Page.Type  === 'Barcode' || Page.Type.toLowerCase()  === 'Qrcode'">
+                          *ngIf="Page.Type  === 'Barcode' || Page.Type === 'Qrcode'">
                           integration_instructions
                         </mat-icon>
                         <mat-icon *ngIf="Page.Type === 'Redirect'">assignment_return</mat-icon>

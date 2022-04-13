@@ -6,14 +6,14 @@
     <mat-tab *ngFor="let AccountType of AccountTypes" label="{{AccountType.Name.toUpperCase()}}">
       <ng-template matTabLabel>
         {{AccountType.Name.toUpperCase()}}
-        <button (click)="$event.stopPropagation(); blockAccountType(AccountType)"
-                *ngIf="app.AuthId === 1 || app.Permissions.includes(358)"
-                [color]="AccountType.Enabled?  'accent' : 'warn'"
-                mat-icon-button matTooltip="{{AccountType.Enabled? 'Enabled' : 'Disabled'}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                style="margin-left: 5px">
-          <mat-icon>power_settings_new</mat-icon>
-        </button>
+<!--        <button (click)="$event.stopPropagation(); blockAccountType(AccountType)"-->
+<!--                *ngIf="app.AuthId === 1 || app.Permissions.includes(358)"-->
+<!--                [color]="AccountType.Enabled?  'accent' : 'warn'"-->
+<!--                mat-icon-button matTooltip="{{AccountType.Enabled? 'Enabled' : 'Disabled'}}"-->
+<!--                matTooltipClass="full-content-tooltip primary-tooltip"-->
+<!--                style="margin-left: 5px">-->
+<!--          <mat-icon>power_settings_new</mat-icon>-->
+<!--        </button>-->
       </ng-template>
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
@@ -124,15 +124,9 @@
           </ng-container>
           <!-- Action Column -->
           <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell>Attribute</th>
+            <th *matHeaderCellDef mat-header-cell></th>
             <td *matCellDef="let element" mat-cell
                 style="padding-right: 15px; height: 48px; justify-content: flex-end">
-              <button
-                (click)="app.showContext(element['Attribute'], 'Account ID: ' + element['AccountId'], 'Attribute')"
-                class="border-button" mat-button
-                style="width: 100%; margin-right: 15px">
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
               <span class="delimiter"></span>
               <button (click)="accountRestAmount(element)"
                       *ngIf="app.AuthId === 1 || app.Permissions.includes(359) && app.Permissions.includes(360)"
@@ -171,12 +165,12 @@
         </table>
       </div>
     </mat-tab>
-    <mat-tab *ngIf="AccountTypes">
-      <ng-template *ngIf="app.AuthId === 1 || app.Permissions.includes(357)"
-                   matTabLabel>
-        <mat-icon>add</mat-icon>
-      </ng-template>
-    </mat-tab>
+<!--    <mat-tab *ngIf="AccountTypes">-->
+<!--      <ng-template *ngIf="app.AuthId === 1 || app.Permissions.includes(357)"-->
+<!--                   matTabLabel>-->
+<!--        <mat-icon>add</mat-icon>-->
+<!--      </ng-template>-->
+<!--    </mat-tab>-->
   </mat-tab-group>
   <mat-paginator #paginator *ngIf="CurrentTab === TabGroup.selectedIndex && dataSource.data.length > 0"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"

@@ -975,15 +975,15 @@
     <mat-checkbox class="checkbox" formControlName="Payouts">Payouts</mat-checkbox>
     <mat-checkbox class="checkbox" formControlName="WireTransfers">Wire Transfers</mat-checkbox>
   </section>
-  <span class="code-title">
-        Attribute:
-      </span>
-  <div class="code-mirror" style="height: 150px">
-    <ngx-monaco-editor [(ngModel)]="Setting"
-                       [ngModelOptions]="{standalone: true}"
-                       [options]="monacoOption" style="height: 100%; width: 100%">
-    </ngx-monaco-editor>
-  </div>
+<!--  <span class="code-title">-->
+<!--        Attribute:-->
+<!--      </span>-->
+<!--  <div class="code-mirror" style="height: 150px">-->
+<!--    <ngx-monaco-editor [(ngModel)]="Setting"-->
+<!--                       [ngModelOptions]="{standalone: true}"-->
+<!--                       [options]="monacoOption" style="height: 100%; width: 100%">-->
+<!--    </ngx-monaco-editor>-->
+<!--  </div>-->
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>

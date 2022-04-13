@@ -996,18 +996,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.admin.addTerminalAccesses(this.additional['MerchantId'], item.Id, Name).then(result => {
           result['OriginalEnabled'] = item.Enabled;
           this.AccountsAccess.forEach(account => {
-            if (account.Attribute['MercId'] === result.MercId &&
-              account.Attribute['Gate'] === result.Gate &&
+            if (account.MercId === result.MercId &&
+              account.Gate === result.Gate &&
               account.Currency === result.Currency && account.AccountingType === 'processing') {
               result.AccountId = account.AccountId;
             }
-            if (account.Attribute['MercId'] === result.MercId &&
-              account.Attribute['Gate'] === result.Gate &&
+            if (account.MercId === result.MercId &&
+              account.Gate === result.Gate &&
               account.Currency === result.Currency && account.AccountingType === 'rr') {
               result.RollingReserveAccountId = account.AccountId;
             }
-            if (account.Attribute['MercId'] === result.MercId &&
-              account.Attribute['Gate'] === result.Gate &&
+            if (account.MercId === result.MercId &&
+              account.Gate === result.Gate &&
               account.Currency === result.Currency && account.AccountingType === 'chb') {
               result.ChargebackAccountId = account.AccountId;
             }
@@ -1071,22 +1071,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     const Account = {
       AccountingType,
       Name: `${this.additional.MerchantId}_${terminal.Gate}_${terminal.Currency}`,
+      MercId: this.additional.MerchantId,
+      Gate: terminal.Gate,
       AccountType: 'P',
       Currency: terminal.Currency,
       RestAmount: 0,
       ExecutiveAmount: 0,
+      Acquiring: true,
+      Payouts: true,
+      WireTransfers: true,
       Enabled: true,
-      Attribute: {
-        MercId: this.additional.MerchantId,
-        Gate: terminal.Gate,
-        Acquiring: true,
-        Payouts: true,
-        WireTransfers: true
-      }
-    };
+    } as Account;
     this.Currencies.forEach(item => {
       if (Account.Currency === item.Code) {
-        Account.Attribute['MinorUnits'] = item.MinorUnits;
+        Account.MinorUnits = item.MinorUnits;
       }
     });
     this.admin.addAccount(Account).then(result => {
@@ -1111,7 +1109,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   getAccount(terminal: Terminal, AccountingType: string): boolean {
     const account = this.AccountsAccess.find(element =>
-      element.Attribute['Gate'] === terminal.Gate && element.Currency === terminal.Currency && element.AccountingType === AccountingType);
+      element.Gate === terminal.Gate && element.Currency === terminal.Currency && element.AccountingType === AccountingType);
     return !account;
   }
 

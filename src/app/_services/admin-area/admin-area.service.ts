@@ -84,15 +84,23 @@ export interface AccountingType {
 
 export interface Account {
   AccountId: number;
+  AccountType: string;
   AccountingType: string;
-  MercId: number;
+
   Name: string;
+
+  MercId: number;
+  Gate: string;
+
   RestAmount: any;
   ExecutiveAmount: any;
-  Enabled: boolean;
-  AccountType: string;
   Currency: string;
-  Attribute: any;
+  MinorUnits: number;
+
+  Acquiring: boolean;
+  Payouts: boolean;
+  WireTransfers: boolean;
+  Enabled: boolean;
 }
 
 export interface Terminal {
@@ -1076,6 +1084,12 @@ export class AdminAreaService {
 
   // endregion
 
+  // region Gate Transactions
+  // GateProcessing.GetTransactions
+  // GateProcessing.GetCompletedTransactions
+
+  // endregion
+
   // region Scheduler
 
   // Получить список заданий
@@ -1668,43 +1682,14 @@ export class AdminAreaService {
   }
 
   // Получить список всех аккаунтов по типу
-  getAccountsByType(AccountType: string, IncludeDisabled: boolean): Promise<Account[]> {
+  getAccountsByType(AccountingType: string, IncludeDisabled: boolean): Promise<Account[]> {
     return new Promise<Account[]>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.GetByAccountType', {
-        AccountType,
+        AccountingType,
         IncludeDisabled
       })
         .then(result => {
-          result.Accounts.forEach(item => {
-            if (!item.Attribute) {
-              item.Attribute = JSON.stringify({}, null, 2);
-            } else {
-              item.MercId = item.Attribute.MercId;
-              item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount / Math.pow(10, item.Attribute.MinorUnits ? item.Attribute.MinorUnits : 0));
-              item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount / Math.pow(10, item.Attribute.MinorUnits ? item.Attribute.MinorUnits : 0));
-              item.Attribute = JSON.stringify(item.Attribute, null, 2);
-            }
-          });
-          result.Accounts.sort((a, b) => {
-            if (a.AccountId > b.AccountId) {
-              return -1;
-            }
-            if (a.AccountId < b.AccountId) {
-              return 1;
-            }
-          });
-          resolve(result.Accounts);
-        })
-        .catch(error => reject(error));
-    });
-  }
-
-  // Получить список всех аккаунтов
-  getAccounts(): Promise<Account[]> {
-    return new Promise<Account[]>((resolve, reject) => {
-      this.ws.Command('Accounts.GetAll', {})
-        .then(result => {
-          resolve(result.Accounts);
+          resolve(result.Models);
         })
         .catch(error => reject(error));
     });
@@ -1719,7 +1704,7 @@ export class AdminAreaService {
         IncludeDisabled
       })
         .then(result => {
-          resolve(result.Accounts);
+          resolve(result.Models);
         })
         .catch(error => reject(error));
     });
@@ -1730,7 +1715,7 @@ export class AdminAreaService {
     return new Promise<Account>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.Add', Account)
         .then(result => {
-          resolve(result);
+          resolve(result.Model);
         })
         .catch(error => reject(error));
     });
@@ -1741,7 +1726,7 @@ export class AdminAreaService {
     return new Promise<Account>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.Update', Account)
         .then(result => {
-          resolve(result.Account);
+          resolve(result.Model);
         })
         .catch(error => reject(error));
     });
@@ -1752,7 +1737,7 @@ export class AdminAreaService {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command('Accounting.Accounts.ChangeActivity', {AccountId})
         .then(result => {
-          resolve(result);
+          resolve(result.Model);
         })
         .catch(error => reject(error));
     });
@@ -1790,7 +1775,7 @@ export class AdminAreaService {
         }
       })
         .then(result => {
-          resolve(result);
+          resolve(result.Model);
         })
         .catch(error => reject(error));
     });
@@ -1807,7 +1792,7 @@ export class AdminAreaService {
         }
       })
         .then(result => {
-          resolve(result);
+          resolve(result.Model);
         })
         .catch(error => reject(error));
     });
@@ -1823,7 +1808,7 @@ export class AdminAreaService {
         }
       })
         .then(result => {
-          resolve(result);
+          resolve(result.Model);
         })
         .catch(error => reject(error));
     });
@@ -1840,7 +1825,7 @@ export class AdminAreaService {
         }
       })
         .then(result => {
-          resolve(result);
+          resolve(result.Model);
         })
         .catch(error => reject(error));
     });
