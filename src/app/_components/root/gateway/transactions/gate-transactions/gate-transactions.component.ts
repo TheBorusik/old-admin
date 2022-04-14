@@ -99,24 +99,25 @@ export class GateTransactionsComponent {
     const Filters = [];
     Object.keys(this.TransactionsFilter.value).forEach(key => {
       if (this.TransactionsFilter.value[key]) {
-        let value;
+        const filter = {
+          Name: key,
+          Value: null,
+          ComparisonOperator: 'Equal'
+        };
         switch (key) {
           case 'TimeStamp' : {
             const timeZone = -this.TransactionsFilter.value[key].getTimezoneOffset() / 60;
-            const TimeStamp = new Date(this.TransactionsFilter.value[key].getFullYear(), this.TransactionsFilter.value[key].getMonth(), this.TransactionsFilter.value[key].getDate(), timeZone).toJSON();
-            value = TimeStamp.slice(0, 10);
+            const from = new Date(this.TransactionsFilter.value[key].getFullYear(), this.TransactionsFilter.value[key].getMonth(), this.TransactionsFilter.value[key].getDate(), timeZone).toJSON();
+            const to = new Date(this.TransactionsFilter.value[key].getFullYear(), this.TransactionsFilter.value[key].getMonth(), this.TransactionsFilter.value[key].getDate() + 1, timeZone).toJSON();
+            filter.Value = [from.slice(0, 10), to.slice(0, 10)];
+            filter.ComparisonOperator = 'Between';
             break;
           }
           default : {
-            value = this.TransactionsFilter.value[key];
+            filter.Value = this.TransactionsFilter.value[key];
             break;
           }
         }
-        const filter = {
-          Name: key,
-          Value: value,
-          ComparisonOperator: 'Equal'
-        };
         Filters.push(filter);
       }
     });
