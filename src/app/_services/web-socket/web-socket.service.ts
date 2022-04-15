@@ -434,7 +434,9 @@ export class WebSocketService {
     this.messagesSub = this.messages.subscribe({
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
-        this.app.log('res', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
+        const log = JSON.parse(JSON.stringify(data));
+        this.app.log('res', `Origin: ${log.Type.toUpperCase()} ${log.CorrelationId}`, log);
+        this.app.log('res', `Updated: ${data.Type.toUpperCase()} ${data.CorrelationId}`, data.Payload);
         if (data.Type === MessageTypes.Error) {
           switch (data.Payload.Code) {
             case 'SessionAlreadyAnonymous': {
