@@ -533,59 +533,63 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   addMethod(website: Auth) {
     this.admin.getAuthMethodRelatedData(website.AuthId).then(result => {
-      const dialog = this.app.dialogue('Templates', 'add_circle',
-        'Add Auth Methods', null, null, {
-          width: '40%',
-          Theme: 'accent',
-          Submit: 'Add'
+      if(result.length > 0) {
+        const dialog = this.app.dialogue('Templates', 'add_circle',
+          'Add Auth Methods', null, null, {
+            width: '40%',
+            Theme: 'accent',
+            Submit: 'Add'
+          });
+        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+          FrontProcessHandlerIds: [null, Validators.required]
         });
-      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-        FrontProcessHandlerIds: [null, Validators.required]
-      });
-      dialog.componentInstance.FormFields = [
-        [
-          {
-            type: 'select',
-            multiple: true,
-            label: 'Auth Methods',
-            control: 'FrontProcessHandlerIds',
-            options: result,
-            prop: 'Id',
-            propName: 'Method',
-            tooltip: 'ApiUrl'
-          },
-        ],
-      ];
-      dialog.afterClosed()
-        .subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            const AuthMethods = {
-              AuthId: website.AuthId,
-              ...dialog.componentInstance.FormGroup.value
-            };
-            this.admin.addAuthMethod(AuthMethods).then(result => {
-              if (this.expandedMerchant.expandedWebsite) {
-                result = result.concat(this.expandedMerchant.expandedWebsite.MethodSource.data);
-                result.sort((a, b) => {
-                  if (a.Id > b.Id) {
-                    return -1;
-                  }
-                  if (a.Id < b.Id) {
-                    return 1;
-                  }
-                });
-                this.expandedMerchant.expandedWebsite.MethodSource = new MatTableDataSource<AuthMethod>(result);
-                setTimeout(() => {
-                  if (this.methodPaginator) {
-                    this.methodPageSize = this.methodPaginator.pageSize;
-                    this.app.setStorage('MethodPageSize', this.methodPaginator.pageSize);
-                  }
-                  this.expandedMerchant.expandedWebsite.MethodSource.paginator = this.methodPaginator;
-                }, 100);
-              }
-            });
-          }
-        });
+        dialog.componentInstance.FormFields = [
+          [
+            {
+              type: 'select',
+              multiple: true,
+              label: 'Auth Methods',
+              control: 'FrontProcessHandlerIds',
+              options: result,
+              prop: 'Id',
+              propName: 'Method',
+              tooltip: 'ApiUrl'
+            },
+          ],
+        ];
+        dialog.afterClosed()
+          .subscribe(() => {
+            if (dialog.componentInstance.Submit) {
+              const AuthMethods = {
+                AuthId: website.AuthId,
+                ...dialog.componentInstance.FormGroup.value
+              };
+              this.admin.addAuthMethod(AuthMethods).then(result => {
+                if (this.expandedMerchant.expandedWebsite) {
+                  result = result.concat(this.expandedMerchant.expandedWebsite.MethodSource.data);
+                  result.sort((a, b) => {
+                    if (a.Id > b.Id) {
+                      return -1;
+                    }
+                    if (a.Id < b.Id) {
+                      return 1;
+                    }
+                  });
+                  this.expandedMerchant.expandedWebsite.MethodSource = new MatTableDataSource<AuthMethod>(result);
+                  setTimeout(() => {
+                    if (this.methodPaginator) {
+                      this.methodPageSize = this.methodPaginator.pageSize;
+                      this.app.setStorage('MethodPageSize', this.methodPaginator.pageSize);
+                    }
+                    this.expandedMerchant.expandedWebsite.MethodSource.paginator = this.methodPaginator;
+                  }, 100);
+                }
+              });
+            }
+          });
+      } else {
+        this.app.say('accent', 'All Auth Methods already added');
+      }
     });
   }
 
