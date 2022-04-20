@@ -184,10 +184,6 @@ export class GateTransactionsComponent {
     }
   }
 
-  // GateProcessing.GetCompletedTransaction/GetTransaction {
-  //   "Uid": "string"
-  // }
-
   applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
     dataSource.filterPredicate =
       (data: AuthMethod, filters: string) => {

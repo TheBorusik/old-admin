@@ -47,8 +47,15 @@
       <mat-icon>new_releases</mat-icon>
     </button>
     <span class="delimiter"></span>
+    <button (click)="showEditOnly = !showEditOnly; applyFilter();"
+            mat-button
+            matTooltip="{{!showEditOnly? 'Show Edited Process' : 'Show All Process'}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>{{!showEditOnly ? 'filter_alt' : 'filter_alt_off'}}</mat-icon>
+    </button>
     <div>Process count: {{dataSource.data.length}}</div>
   </div>
+  <!--  element['Edited'] -->
   <table [dataSource]="dataSource" class="table-process" mat-table multiTemplateDataRows>
     <!-- Checkbox Column -->
     <ng-container matColumnDef="select">

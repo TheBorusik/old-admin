@@ -38,6 +38,7 @@ export class ConfiguratorComponent implements OnInit {
   Names: string[] = [];
   manualVersionControl: boolean;
   viewDisableVersion: boolean;
+  showEditOnly: boolean;
   @ViewChild(MatAutocompleteTrigger, {static: false}) autocompleteTrigger: MatAutocompleteTrigger;
 
   constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
@@ -127,12 +128,19 @@ export class ConfiguratorComponent implements OnInit {
     });
   };
 
-  applyFilter = () => {
+  applyFilter() {
+    this.dataSource.data = this.wfm.PROCESSES_DATA;
     this.wfm.SearchValue = this.search.get('ProcessName').value;
+    if (this.showEditOnly) {
+      this.dataSource.data = this.dataSource.data.filter(process => process.Edited === true);
+    }
     if (this.wfm.SearchValue) {
       this.dataSource.filter = this.wfm.SearchValue.trim().toLowerCase();
     } else {
       this.dataSource.filter = '';
+    }
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
     }
   };
 
