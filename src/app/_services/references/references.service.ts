@@ -124,7 +124,7 @@ export interface CheckoutPageField {
   Name: string;
   Type: string;
   Pattern: RegExp;
-  InputMode: string;
+  Autocomplete: string;
   Minlength: string;
   Maxlength: string;
   Placeholder: string;

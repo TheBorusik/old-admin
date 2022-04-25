@@ -3261,7 +3261,7 @@
                     [value]="prop ? option[prop] : option"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
-          {{prop ? option[prop] : option}}
+          {{prop ? option[prop] : option === null? '------' : option}}
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>

@@ -35,7 +35,8 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   expandedPaymentMethod: PaymentMethod;
 
   Commands: CommandInfo[] = [];
-  fieldNames: string[] = ['CardNumber', 'Month', 'Year', 'CVC', 'CardHolder'];
+  fieldNames: string[] = ['CardNumber', 'Month', 'Year', 'CVC', 'CardHolder', 'Email'];
+  fieldAutocompletes: string[] = ['cc-number', 'cc-exp-month', 'cc-exp-year', 'cc-csc', 'cc-name', 'email'];
   buttonNames: string[] = ['Pay', 'Submit', 'NextStep'];
 
   @ViewChild(MatSort, {static: true}) sort: MatSort;
@@ -502,17 +503,22 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [null, Validators.required],
       Type: [null, Validators.required],
-      Pattern: [new RegExp(''), Validators.required],
-      InputMode: [null],
+      Pattern: ['.*'],
+      Autocomplete: [null],
       Minlength: [null],
       Maxlength: [null],
       Placeholder: [null],
-      Required: [true, Validators.required],
+      Required: [true],
     });
     const filteredNames = dialog.componentInstance.FormGroup.get('Name').valueChanges
       .pipe(
         startWith(''),
         map(Name => Name ? this._fieldNames(Name) : this.fieldNames.slice())
+      );
+    const filteredAutocomplete = dialog.componentInstance.FormGroup.get('Autocomplete').valueChanges
+      .pipe(
+        startWith(''),
+        map(Name => Name ? this._fieldAutocompletes(Name) : this.fieldAutocompletes.slice())
       );
     dialog.componentInstance.FormFields = [
       [
@@ -526,13 +532,13 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'select',
           label: 'Type',
           control: 'Type',
-          options: ['string', 'number', 'password']
+          options: ['string', 'number', 'date', 'password']
         },
         {
-          type: 'select',
-          label: 'Input Mode',
-          control: 'InputMode',
-          options: ['text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url']
+          type: 'autocomplete',
+          label: 'Autocomplete',
+          control: 'Autocomplete',
+          options: filteredAutocomplete
         },
         {
           type: 'number',
@@ -586,17 +592,22 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [Field ? Field.Name : null, Validators.required],
       Type: [Field ? Field.Type : null, Validators.required],
-      Pattern: [Field ? Field.Pattern : new RegExp(''), Validators.required],
-      InputMode: [Field ? Field.InputMode : null],
+      Pattern: [Field ? Field.Pattern : '.*'],
+      Autocomplete: [Field ? Field.Autocomplete : null],
       Minlength: [Field ? Field.Minlength : null],
       Maxlength: [Field ? Field.Maxlength : null],
       Placeholder: [Field ? Field.Placeholder : null],
-      Required: [Field ? Field.Required : true, Validators.required],
+      Required: [Field ? Field.Required : true],
     });
     const filteredNames = dialog.componentInstance.FormGroup.get('Name').valueChanges
       .pipe(
         startWith(''),
         map(Name => Name ? this._fieldNames(Name) : this.fieldNames.slice())
+      );
+    const filteredAutocomplete = dialog.componentInstance.FormGroup.get('Autocomplete').valueChanges
+      .pipe(
+        startWith(''),
+        map(Name => Name ? this._fieldAutocompletes(Name) : this.fieldAutocompletes.slice())
       );
     dialog.componentInstance.FormFields = [
       [
@@ -610,13 +621,13 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'select',
           label: 'Type',
           control: 'Type',
-          options: ['string', 'number', 'password']
+          options: ['string', 'number', 'date', 'password']
         },
         {
-          type: 'select',
-          label: 'Input Mode',
-          control: 'InputMode',
-          options: ['text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url']
+          type: 'autocomplete',
+          label: 'Autocomplete',
+          control: 'Autocomplete',
+          options: filteredAutocomplete
         },
         {
           type: 'number',
@@ -794,6 +805,11 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   private _fieldNames(name): string[] {
     const filterValue = name.toLowerCase();
     return this.fieldNames.filter(Name => Name.toLowerCase().includes(filterValue));
+  }
+
+  private _fieldAutocompletes(name): string[] {
+    const filterValue = name.toLowerCase();
+    return this.fieldAutocompletes.filter(Name => Name.toLowerCase().includes(filterValue));
   }
 
   private _buttonNames(name): string[] {
