@@ -7,17 +7,14 @@ import {NotFoundComponent} from './_components/not-found/not-found.component';
 import {RootComponent} from './_components/root/root.component';
 import {WelcomeComponent} from './_components/root/welcome/welcome.component';
 import {StageComponent} from './_components/root/work-flow-machine/configurator/process/stage/stage.component';
-import {WorkFlowMachineComponent} from './_components/root/work-flow-machine/work-flow-machine.component';
 import {ConfiguratorComponent} from './_components/root/work-flow-machine/configurator/configurator.component';
 import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
 import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
 import {ErrorsComponent} from './_components/root/system/errors/errors.component';
 import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
-import {SystemComponent} from './_components/root/system/system.component';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
 import {MerchantsComponent} from './_components/root/gateway/merchants/merchants.component';
 import {TerminalsComponent} from './_components/root/gateway/terminals/terminals.component';
-import {References} from './_components/root/references/references.component';
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
 import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
 import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
@@ -26,17 +23,29 @@ import {OperationTypesComponent} from './_components/root/references/operation-t
 import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
-import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
-import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
+import {AccountsComponent} from './_components/root/finance/accounts/accounts.component';
 import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
-import {GatewayComponent} from './_components/root/gateway/gateway.component';
-import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
+import {ChargebacksComponent} from './_components/root/finance/chargebacks/chargebacks.component';
 import {SupportComponent} from './_components/root/gateway/support/support.component';
 import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
 import {CoursesComponent} from './_components/root/references/courses/courses.component';
-import {CrudComponent} from './_components/root/crud/crud.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
+import {LimitsComponent} from './_components/root/finance/limits/limits.component';
+import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
+import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
+import {FeesComponent} from './_components/root/finance/fees/fees.component';
+import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
+import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
+import {ErrorMappingComponent} from './_components/root/system/error-mapping/error-mapping.component';
+import {ReportsComponent} from './_components/root/finance/reports/reports.component';
+import {ProvidersComponent} from './_components/root/gateway/providers/providers.component';
+import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
+import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
+import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
+import {HistoryComponent} from './_components/root/system/history/history.component';
+import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {BillingComponent} from './_components/root/finance/billing/billing.component';
 // endregion
 
 const routes: Routes = [
@@ -50,7 +59,7 @@ const routes: Routes = [
         path: '', component: WelcomeComponent
       },
       {
-        path: 'system', component: SystemComponent,
+        path: 'system',
         children: [
           {
             path: 'adapters', component: AdaptersComponent,
@@ -59,7 +68,16 @@ const routes: Routes = [
             path: 'errors', component: ErrorsComponent,
           },
           {
-            path: 'api_config', component: ApiConfigureComponent,
+            path: 'tester', component: AutoTesterComponent,
+          },
+          {
+            path: 'scheduler', component: SchedulerComponent,
+          },
+          {
+            path: 'history', component: HistoryComponent,
+          },
+          {
+            path: 'error-mapping', component: ErrorMappingComponent,
           },
           {
             path: 'users', component: UsersComponent,
@@ -73,22 +91,25 @@ const routes: Routes = [
         ]
       },
       {
-        path: 'gateway', component: GatewayComponent,
+        path: 'gateway',
         children: [
           {
             path: 'merchants', component: MerchantsComponent,
           },
           {
-            path: 'fraud', component: FraudComponent,
+            path: 'transactions', component: TransactionsComponent,
           },
           {
-            path: 'accounts', component: AccountsComponent,
+            path: 'routes', component: PaymentRoutesComponent,
+          },
+          {
+            path: 'fraud', component: FraudComponent,
           },
           {
             path: 'terminals', component: TerminalsComponent,
           },
           {
-            path: 'chargebacks', component: ChargebacksComponent,
+            path: 'providers', component: ProvidersComponent,
           },
           {
             path: 'support', component: SupportComponent,
@@ -98,10 +119,42 @@ const routes: Routes = [
               }
             ]
           },
+          {
+            path: 'sms', component: ShortMessageComponent,
+          },
         ]
       },
       {
-        path: 'wfm', component: WorkFlowMachineComponent,
+        path: 'finance',
+        children: [
+          {
+            path: 'accounts', component: AccountsComponent,
+          },
+          {
+            path: 'documents', component: DocumentsComponent,
+          },
+          {
+            path: 'fees', component: FeesComponent,
+          },
+          {
+            path: 'limits', component: LimitsComponent,
+          },
+          {
+            path: 'chargebacks', component: ChargebacksComponent,
+          },
+          {
+            path: 'matching', component: MatchingComponent,
+          },
+          {
+            path: 'billing', component: BillingComponent,
+          },
+          {
+            path: 'reports', component: ReportsComponent,
+          }
+        ]
+      },
+      {
+        path: 'wfm',
         children: [
           {
             path: 'configurator', component: ConfiguratorComponent,
@@ -126,9 +179,8 @@ const routes: Routes = [
           }
         ]
       },
-
       {
-        path: 'references', component: References,
+        path: 'references',
         children: [
           {
             path: 'courses', component: CoursesComponent,
@@ -151,11 +203,13 @@ const routes: Routes = [
           {
             path: 'payment-system-type', component: PaymentSystemTypesComponent,
           },
-
+          {
+            path: 'payment-method-type', component: PaymentMethodTypesComponent,
+          }
         ]
       },
       {
-        path: 'crud', component: CrudComponent,
+        path: 'crud',
         children: [
           {
             path: 'generic-editor', component: GenericEditorComponent

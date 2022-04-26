@@ -7,6 +7,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {AppDialogComponent} from '../../_components/app-dialog/app-dialog.component';
 import {MatDrawerContainer} from '@angular/material/sidenav';
+import {FormBuilder} from '@angular/forms';
 
 export class HandlerFile {
   Name: string;
@@ -52,6 +53,9 @@ export class AppService implements OnDestroy {
   HOTPKey: string;
   Authorized: boolean;
   MessageKeyCount: number;
+  SessionExpire: string;
+  sessionTimeOut: any;
+  pingInterval: any;
   AuthId: number;
   Permissions: number[] = [];
   Roles: number[] = [];
@@ -76,7 +80,7 @@ export class AppService implements OnDestroy {
   AppMode: string;
 
   constructor(private router: Router, private ngZone: NgZone, private http: HttpClient,
-              public dialog: MatDialog, private snackBar: MatSnackBar) {
+              public dialog: MatDialog, private snackBar: MatSnackBar, public formBuilder: FormBuilder) {
     this.settings = {} as AppSettings;
     this.getStorage('Theme').then(value => {
       if (value) {
@@ -108,12 +112,19 @@ export class AppService implements OnDestroy {
       const sub = this.http.get(config).subscribe((data: AppSettings) => {
         this.settings = data;
         this.log('warn', 'App setting: ', this.settings);
+        const icon = document.querySelector('link[rel~=\'icon\']') as HTMLLinkElement;
+        if (this.settings.ws_config.url.includes('s3')) {
+          icon.href = 'assets/logo.ico';
+        }
+        if (this.settings.ws_config.url.includes('preprod') || this.settings.ws_config.url.includes('test')) {
+          icon.href = 'assets/logo-yellow.ico';
+        }
         if (!this.settings.console_log) {
           console.clear();
-          this.log('warn', 'ВНИМАНИЕ!');
-          this.log('warn', 'Используя эту консоль, вы можете подвергнуться атаке Self-XSS, ' +
-            'что позволит злоумышленникам совершать действия от вашего имени и получать доступ к вашим данным. ' +
-            'Не вводите и не вставляйте программный код, который не понимаете.');
+          this.log('warn', 'ATTENTION!');
+          this.log('warn', 'Using this console, you can be exposed to a Self-XSS attack,' +
+            ' allowing attackers to act on your behalf and gain access to your data. ' +
+            'Do not enter or paste code that you do not understand.');
         }
         console.log = this.settings.console_log ? console.log : () => {
         };
@@ -152,13 +163,13 @@ export class AppService implements OnDestroy {
     });
   }
 
-  // Сохранние данных в сессии браузера
+  // Сохранение данных в сессии браузера
   setSession(key, value) {
     sessionStorage.removeItem(key);
     sessionStorage.setItem(key, value);
   }
 
-  // Сохранние данных в хранилище браузера
+  // Сохранение данных в хранилище браузера
   setStorage(key, value) {
     localStorage.removeItem(key);
     localStorage.setItem(key, value);
@@ -181,7 +192,7 @@ export class AppService implements OnDestroy {
   }
 
   // Очистка данных сессии браузера
-  clearAppData() {
+  clearAppData(why?: string) {
     this.Login = null;
     this.TokenId = null;
     this.HOTPKey = null;
@@ -189,32 +200,16 @@ export class AppService implements OnDestroy {
     this.Authorized = false;
     this.dialog.closeAll();
     this.navigate('/');
+    console.log(why, '- session & app cleared');
   }
 
-  clearSession() {
+  clearSession(why?: string) {
     sessionStorage.clear();
     this.getDeviceId().then(result => this.DeviceId = result);
-    this.clearAppData();
+    clearTimeout(this.sessionTimeOut);
+    clearInterval(this.pingInterval);
+    this.clearAppData(why);
   }
-
-  // Проверка интернет соединения
-  // webCheck() {
-  //   let count = 0;
-  //   this.webCheckInterval = setInterval(() => {
-  //     if (window.navigator.onLine === false) {
-  //       count++;
-  //       this.log('warn', 'Нет соединения. Проверьте подключено ли устройство к интернету.');
-  //       if (count >= 10) {
-  //         this.clearSession();
-  //       }
-  //     } else {
-  //       count = 0;
-  //       if (!this.Authorized) {
-  //         this.re
-  //       }
-  //     }
-  //   }, 5000);
-  // }
 
   // Валидация JSON объекта
   prettyJson(object: string): Promise<string> {
@@ -232,6 +227,12 @@ export class AppService implements OnDestroy {
       }
     });
   }
+
+  // JSON.stringify
+  stringifyJson = (value: {}): string => JSON.stringify(value, null, 2);
+
+  // JSON.parse
+  parseJson = (value: string): string => JSON.parse(value);
 
   // Автоматическое изменение высоты поля ввода текста
   textareaResize(areaId: string) {
@@ -255,7 +256,7 @@ export class AppService implements OnDestroy {
       document.execCommand('copy');
       this.say('accent', 'Copied to clipboard');
     } catch (err) {
-      // TODO Catch error
+      this.say('warn', 'Error: Not copied to clipboard');
     }
     document.body.removeChild(el);
   }
@@ -263,11 +264,11 @@ export class AppService implements OnDestroy {
   // Логирование приложения
   log(type?: string, message?: string, object?: object) {
     switch (type) {
-      case 'Warn' : {
+      case 'warn' : {
         console.warn('%c%s', this.consoleStyles.warn, message ? message : '', object ? object : '');
         break;
       }
-      case 'Error' : {
+      case 'error' : {
         console.error('%c%s', this.consoleStyles.error, message ? message : '', object ? object : '');
         break;
       }
@@ -354,11 +355,11 @@ export class AppService implements OnDestroy {
     }
   }
 
-  // Окрыть окно редактора кода
-  showContext(context: string, title?: string, subtitle?: string): void {
+  // Открыть окно редактора кода
+  showContext(context: any, title?: string, subtitle?: string): void {
     this.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
-        CodeMirror: context,
+        CodeMirror: typeof context === 'string' ? context : JSON.stringify(context, null, 2),
         width: '70%',
         height: '70%',
         disableClose: false
@@ -369,27 +370,36 @@ export class AppService implements OnDestroy {
   navigate(destination: string, param?: any, outlet?: object) {
     this.ngZone.run(() => {
       if (param) {
-        this.router.navigate([destination, param]).then(value => {
-          if (value === true) {
-            this.log('bold', 'Navigate to ' + destination + '/' + param + ' is done');
-          } else {
-            this.log('error', 'Navigate is error!');
-          }
+        this.router.navigate([destination, param]).then(() => {
         });
       } else if (outlet) {
-        this.router.navigate([destination, {outlets: outlet}]).then(value => {
-          if (value === true) {
-            this.log('bold', 'Navigate to secondRouter ' + JSON.stringify(outlet) + ' is done');
-          } else {
-            this.log('error', 'Navigate is error!');
-          }
+        this.router.navigate([destination, {outlets: outlet}]).then(() => {
         });
       } else {
-        this.router.navigate([destination]).then(value => {
-          this.log('bold', 'Navigate to ' + destination + ' is ' + value);
+        this.router.navigate([destination]).then(() => {
         });
       }
     });
+  }
+
+  redirect(params: { Url: string, Method: string, PostData: any }) {
+    params.Method = params.Method || 'post';
+    const form = document.createElement('form');
+    form.setAttribute('method', params.Method);
+    form.setAttribute('action', params.Url);
+    if (params.PostData) {
+      for (const key in params.PostData) {
+        if (params.PostData.hasOwnProperty(key)) {
+          const hiddenField = document.createElement('input');
+          hiddenField.setAttribute('type', 'hidden');
+          hiddenField.setAttribute('name', key);
+          hiddenField.setAttribute('value', params.PostData[key]);
+          form.appendChild(hiddenField);
+        }
+      }
+    }
+    document.body.appendChild(form);
+    form.submit();
   }
 
   // Перемещение к элементу
@@ -534,6 +544,37 @@ export class AppService implements OnDestroy {
     });
   }
 
+  MultipleSort(array: Array<any>, keys: Array<{ name: string, direction: 'asc' | 'desc', subName?: string }>): Array<any> {
+    function sortByMultipleKey(keys: Array<{ name: string, direction: 'asc' | 'desc', subName?: string }>) {
+      return function(a, b) {
+        if (keys.length == 0) {
+          return 0;
+        }
+        const key = keys[0];
+        if (key.subName) {
+          if (a[key.name][key.subName] < b[key.name][key.subName]) {
+            return key.direction === 'desc' ? 1 : -1;
+          } else if (a[key.name][key.subName] > b[key.name][key.subName]) {
+            return key.direction === 'desc' ? -1 : 1;
+          } else {
+            return sortByMultipleKey(keys.slice(1))(a, b);
+          }
+        } else {
+          if (a[key.name] < b[key.name]) {
+            return key.direction === 'desc' ? 1 : -1;
+          } else if (a[key.name] > b[key.name]) {
+            return key.direction === 'desc' ? -1 : 1;
+          } else {
+            return sortByMultipleKey(keys.slice(1))(a, b);
+          }
+        }
+
+      };
+    }
+
+    return array.sort(sortByMultipleKey(keys));
+  }
+
   // Получить дату начала месяца
   // getFirstDayOfMonth(date): Date {
   //   const timezoneOffset = new Date().getTimezoneOffset();
@@ -586,6 +627,20 @@ export class AppService implements OnDestroy {
       },
       this.privateRSAKey,
       data
+    );
+  }
+
+  importRsaKey(pem) {
+    const binaryDer = this.base64ToArrayBuffer(pem);
+    return window.crypto.subtle.importKey(
+      'spki',
+      binaryDer,
+      {
+        name: 'RSA-OAEP',
+        hash: 'SHA-256'
+      },
+      true,
+      ['encrypt']
     );
   }
 
@@ -696,13 +751,17 @@ export class AppService implements OnDestroy {
   }
 
   base64ToArrayBuffer(base64) {
-    const binary_string = window.atob(base64);
-    const len = binary_string.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      bytes[i] = binary_string.charCodeAt(i);
+    try {
+      const binary_string = window.atob(base64);
+      const len = binary_string.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary_string.charCodeAt(i);
+      }
+      return bytes;
+    } catch (e) {
+      return null;
     }
-    return bytes;
   }
 
   textEncode(data: string) {

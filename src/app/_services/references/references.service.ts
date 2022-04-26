@@ -1,7 +1,8 @@
 import {Injectable} from '@angular/core';
 import {AdapterInfoService} from '../adapter-info/adapter-info.service';
 import {WebSocketService} from '../web-socket/web-socket.service';
-import {File} from '../admin-area/admin-area.service';
+import {AdminAreaService, File, Provider} from '../admin-area/admin-area.service';
+import {AppService} from '../app/app.service';
 
 export interface Type {
   Id: number,
@@ -12,7 +13,13 @@ export interface Type {
 export interface GateType {
   Id: number;
   Name: string;
-  FullName: string;
+  Description: string;
+}
+
+export interface ProviderType {
+  Id: number;
+  Name: string;
+  Gate: string;
   Description: string;
 
   AcquiringSystems?: string;
@@ -67,6 +74,63 @@ export interface Processor {
   Scheme: any
 }
 
+export interface ErrorMapping {
+  InternalCode?: string;
+  Gate?: string;
+  GateCode?: string;
+  Code: string;
+  Message: string;
+  Description: string;
+  Status: string;
+  MapMessage: boolean;
+}
+
+export interface PaymentMethod {
+  Id: number;
+  Name?: string;
+  Description?: string;
+  Logo?: string;
+  Attributes?: object;
+
+  Templates?: CheckoutPageTemplate;
+}
+
+export interface PaymentMethodBinding {
+  Id: number;
+  PaymentMethodId: number;
+  Gate: string;
+  Direction: string;
+  Operation: string;
+  PaymentMethod: PaymentMethod;
+}
+
+export interface CheckoutPageTemplate {
+  Pages: CheckoutPage[];
+}
+
+export interface CheckoutPage {
+  Order: number,
+  Name: string;
+  Type: 'Form' | 'Redirect' | 'Barcode' | 'Qrcode' | 'Result';
+  FieldGroups: CheckoutPageField[][];
+  StatusCommand?: string;
+  Submit?: {
+    Name: string;
+    Command: string;
+  }
+}
+
+export interface CheckoutPageField {
+  Name: string;
+  Type: string;
+  Pattern: RegExp;
+  Autocomplete: string;
+  Minlength: string;
+  Maxlength: string;
+  Placeholder: string;
+  Required: boolean;
+}
+
 enum Command {
   GetFeeTypes = 'References.FeeTypes.GetAll',
   GetOperTypes = 'References.OperTypes.GetAll',
@@ -76,6 +140,43 @@ enum Command {
   GetPaymentSystemType = 'References.PaymentSystemTypes.GetAll',
   GetRateProcessor = 'References.RateProcessorTypes.GetAll',
   GetCurrencies = 'References.CurrencyTypes.GetAvailable',
+  GetTicketTypes = 'References.TicketTypes.GetAll',
+  GetErrorMapping = 'Auth.ErrorMapping.GetAll',
+  GetGateErrorMapping = 'GateProcessing.ErrorMapping.GetAll',
+  DeleteErrorMapping = 'Auth.ErrorMapping.Delete',
+  DeleteGateErrorMapping = 'GateProcessing.ErrorMapping.Delete',
+  UpsertErrorMapping = 'Auth.ErrorMapping.Upsert',
+  UpsertGateErrorMapping = 'GateProcessing.ErrorMapping.Upsert',
+
+  // region Providers
+  ReferencesProviderGetAll = 'References.Provider.GetAll',
+  ReferencesProviderGetRelatedData = 'References.Provider.Add.GetRelatedData',
+  ReferencesProviderAdd = 'References.Provider.Add',
+  ReferencesProviderUpdate = 'References.Provider.Update',
+  // endregion
+
+  // region ProviderAccess
+  ProviderAccessAdd = 'Merchants.ProviderAccess.Add',
+  ProviderAccessGetRelatedData = 'Merchants.ProviderAccess.Add.GetRelatedData',
+  ProviderChangeStatus = 'Merchants.ProviderAccess.ChangeStatus',
+  // endregion
+
+  ReferencesPaymentMethodTypesGetAll = 'References.PaymentMethodTypes.GetAll',
+  ReferencesPaymentMethodTypesAdd = 'References.PaymentMethodTypes.Add',
+  ReferencesPaymentMethodTypesUpdate = 'References.PaymentMethodTypes.Update',
+  ReferencesPaymentMethodTypesDelete = 'References.PaymentMethodTypes.Delete',
+
+  ReferencesCheckoutPageTemplatesGet = 'References.CheckoutPageTemplates.Get',
+  ReferencesCheckoutPageTemplatesUpsert = 'References.CheckoutPageTemplates.Upsert',
+
+  ReferencesPaymentMethodBindingsAdd = 'References.PaymentMethodBindings.Add',
+  ReferencesPaymentMethodBindingsGetByGate = 'References.PaymentMethodBindings.GetByGate',
+  ReferencesPaymentMethodBindingsDelete = 'References.PaymentMethodBindings.Delete',
+
+  ReferencesGateProtocolFieldsGetRelatedData = 'References.Gate.ProtocolFields.GetRelatedData',
+  ReferencesGateProtocolFieldsGet = 'References.Gate.ProtocolFields.Get',
+  ReferencesGateProtocolFieldsUpdate = 'References.Gate.ProtocolFields.Update',
+
 }
 
 @Injectable({
@@ -86,16 +187,19 @@ export class ReferencesService {
   public FEE_TYPE_DATA: Type[] = [];
   public CHANNEL_TYPE_DATA: Type[] = [];
   public GATE_TYPE_DATA: Type[] = [];
+  public PROVIDER_DATA: Type[] = [];
   public OPERATION_TYPE_DATA: Type[] = [];
   public PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
+  public PAYMENT_METHOD_TYPE_DATA: PaymentMethod[] = [];
+  public ERROR_MAPPING_DATA: ErrorMapping[] = [];
 
-  constructor(private adapterInfo: AdapterInfoService, private ws: WebSocketService) {
+  constructor(private app: AppService, private adapterInfo: AdapterInfoService, private admin: AdminAreaService, private ws: WebSocketService) {
   }
 
   // Получить список типов комиссий
   getFeeType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.ws.Command('GetFeeTypes', Command.GetFeeTypes,
+      this.ws.Command(Command.GetFeeTypes,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
@@ -107,7 +211,7 @@ export class ReferencesService {
   // Получить список типов операций
   getOperationType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.ws.Command('GetOperTypes', Command.GetOperTypes,
+      this.ws.Command(Command.GetOperTypes,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
@@ -119,7 +223,7 @@ export class ReferencesService {
   // Получить список типов каналов
   getChannelType(): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.ws.Command('GetChannelType', Command.GetChannelType,
+      this.ws.Command(Command.GetChannelType,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
@@ -131,7 +235,7 @@ export class ReferencesService {
   // Получить список шлюзов
   getGateType(): Promise<GateType[]> {
     return new Promise<GateType[]>((resolve, reject) => {
-      this.ws.Command('GetGateType', Command.GetGateType,
+      this.ws.Command(Command.GetGateType,
         {}).then(result => {
         resolve(result.Views);
       }).catch(error => {
@@ -143,7 +247,91 @@ export class ReferencesService {
   // Изменить параметры шлюза
   updateGateType(Gate: GateType): Promise<GateType> {
     return new Promise<GateType>((resolve, reject) => {
-      this.ws.Command('UpdateGateTypes', Command.UpdateGateTypes, Gate).then(result => {
+      this.ws.Command(Command.UpdateGateTypes, Gate).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список провайдеров
+  getProviders(): Promise<ProviderType[]> {
+    return new Promise<ProviderType[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProviderGetAll, {})
+        .then(result => {
+          resolve(result.Providers);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Создать провайдера
+  getProviderRelatedData(): Promise<{ GateTypes: string[] }> {
+    return new Promise<{ GateTypes: string[] }>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProviderGetRelatedData, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Создать провайдера
+  addProvider(provider): Promise<{ ProviderId: number }> {
+    return new Promise<{ ProviderId: number }>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProviderAdd, provider).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Изменить параметры провайдера
+  updateProvider(Provider: ProviderType): Promise<ProviderType> {
+    return new Promise<ProviderType>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesProviderUpdate, {Model: Provider}).then(result => {
+        resolve(result.Provider);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  addProviderAccess(MercId: number, ProviderId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ProviderAccessAdd, {MercId, ProviderId}).then(result => {
+        resolve(result.ProviderAccess);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  changeStatusProvider(MercId: number, ProviderAccessId: number): Promise<Provider> {
+    return new Promise<Provider>((resolve, reject) => {
+      this.ws.Command(Command.ProviderChangeStatus, {MercId, ProviderAccessId}).then(result => {
+        resolve(result.ProviderAccess);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getRelatedProviderAccess(MercId: number): Promise<{
+    GateTypes: GateType[]
+    ProviderAccesses: Provider[]
+    Providers: ProviderType[]
+  }> {
+    return new Promise<{
+      GateTypes: []
+      ProviderAccesses: []
+      Providers: []
+    }>((resolve, reject) => {
+      this.ws.Command(Command.ProviderAccessGetRelatedData, {MercId}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -152,10 +340,10 @@ export class ReferencesService {
   }
 
   // Получить список платежных систем
-  getPaymentSystemType(): Promise<Type[]> {
+  getPaymentSystemType(quiet?: boolean): Promise<Type[]> {
     return new Promise<Type[]>((resolve, reject) => {
-      this.ws.Command('GetPaymentSystemType', Command.GetPaymentSystemType,
-        {}).then(result => {
+      this.ws.Command(Command.GetPaymentSystemType,
+        {}, quiet).then(result => {
         resolve(result.Views);
       }).catch(error => {
         reject(error);
@@ -166,24 +354,272 @@ export class ReferencesService {
   // Получить список процессоров
   getProcessors(): Promise<Processor[]> {
     return new Promise<Processor[]>((resolve, reject) => {
-      this.ws.Command('GetRateProcessor', Command.GetRateProcessor,
+      this.ws.Command(Command.GetRateProcessor, {})
+        .then(result => {
+          resolve(result.Views);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Получить список доступных валют
+  getCurrencies(quiet?: boolean): Promise<Currency[]> {
+    return new Promise<Currency[]>((resolve, reject) => {
+      this.ws.Command(Command.GetCurrencies, {}, quiet)
+        .then(result => {
+          resolve(result.Views);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Получить список доступных типов тикетов
+  getTicketTypes(): Promise<Type[]> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTicketTypes, {})
+        .then(result => {
+          resolve(result.Views);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Получить список карт ошибок
+  getErrorMapping(): Promise<ErrorMapping[]> {
+    return new Promise<ErrorMapping[]>((resolve, reject) => {
+      this.ws.Command(Command.GetErrorMapping,
         {}).then(result => {
-        resolve(result.Views);
+        resolve(result.ErrorMappingInfo);
       }).catch(error => {
         reject(error);
       });
     });
   }
 
-  // Получить список доступных валют
-  getCurrencies(): Promise<Currency[]> {
-    return new Promise<Currency[]>((resolve, reject) => {
-      this.ws.Command('GetCurrencies', Command.GetCurrencies,
-        {}).then(result => {
-        resolve(result.Views);
+  // Получить список карт ошибок шлюза
+  getGateErrorMapping(Gate: string): Promise<ErrorMapping[]> {
+    return new Promise<ErrorMapping[]>((resolve, reject) => {
+      this.ws.Command(Command.GetGateErrorMapping,
+        {Gate}).then(result => {
+        resolve(result.ErrorMappings);
       }).catch(error => {
         reject(error);
       });
     });
   }
+
+  // Удалить карту ошибок
+  deleteErrorMapping(InternalCode: string): Promise<ErrorMapping> {
+    return new Promise<ErrorMapping>((resolve, reject) => {
+      this.ws.Command(Command.DeleteErrorMapping, {InternalCode})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Удалить карту ошибок шлюза
+  deleteGateErrorMapping(Gate: string, GateCode: string): Promise<ErrorMapping> {
+    return new Promise<ErrorMapping>((resolve, reject) => {
+      this.ws.Command(Command.DeleteGateErrorMapping, {Gate, GateCode})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Добавить/изменить карту ошибок
+  upsertErrorMapping(ErrorMapping: ErrorMapping): Promise<ErrorMapping> {
+    return new Promise<ErrorMapping>((resolve, reject) => {
+      this.ws.Command(Command.UpsertErrorMapping, ErrorMapping)
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Добавить/изменить карту ошибок шлюза
+  upsertGateErrorMapping(ErrorMapping: ErrorMapping): Promise<ErrorMapping> {
+    return new Promise<ErrorMapping>((resolve, reject) => {
+      this.ws.Command(Command.UpsertGateErrorMapping, ErrorMapping)
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Добавить Способ оплаты
+  addPaymentMethodTypes(PaymentMethod: PaymentMethod): Promise<PaymentMethod> {
+    return new Promise<PaymentMethod>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesAdd, PaymentMethod)
+        .then(result => {
+          resolve(result.PaymentMethodType);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Получить список всех способов оплаты
+  getAllPaymentMethodTypes(): Promise<PaymentMethod[]> {
+    return new Promise<PaymentMethod[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesGetAll, {})
+        .then(result => {
+          resolve(result.PaymentMethodTypes);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Обновить существующий способ оплаты
+  updatePaymentMethodTypes(PaymentMethod: PaymentMethod): Promise<PaymentMethod> {
+    return new Promise<PaymentMethod>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesUpdate, {Model: PaymentMethod})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Удалить способ оплаты
+  deletePaymentMethodTypes(Id: number): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesDelete, {PaymentMethodId: Id})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Добавить связь платежного метода и шлюза
+  addPaymentMethodBinding(PaymentMethodBinding: PaymentMethodBinding): Promise<PaymentMethodBinding> {
+    return new Promise<PaymentMethodBinding>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodBindingsAdd, PaymentMethodBinding)
+        .then(result => {
+          resolve(result.PaymentMethodView);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Получить связи платежных систем со шлюзом
+  getPaymentMethodBindingsByGate(Gate): Promise<PaymentMethodBinding[]> {
+    return new Promise<PaymentMethodBinding[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodBindingsGetByGate, {Gate})
+        .then(result => {
+          resolve(result.PaymentMethodViews);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // ReferencesGateProtocolFieldsGetRelatedData = 'References.Gate.ProtocolFields.GetRelatedData',
+  getRelatedDataGateProtocolFields(Gate): Promise<{ ProtocolFieldStructure: { Name: string; Type: string; Required: boolean; Options?: string[] }[] }> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateProtocolFieldsGetRelatedData, {Gate})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // ReferencesGateProtocolFieldsGet = 'References.Gate.ProtocolFields.Get',
+  getGateProtocolFields(Gate): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateProtocolFieldsGet, {Gate})
+        .then(result => {
+          resolve(result.ProtocolFields);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // ReferencesGateProtocolFieldsUpdate = 'References.Gate.ProtocolFields.Update',
+  updateGateProtocolFields(Gate: string, ProtocolFields: any[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateProtocolFieldsUpdate, {Gate, ProtocolFields})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Удалить связь платежной системы со шлюзом
+  deletePaymentMethodBinding(PaymentMethodBindingId): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodBindingsDelete, {PaymentMethodBindingId})
+        .then(result => {
+          resolve(result.PaymentMethodBindings);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Получить шаблоны платежного метода
+  getCheckoutPageTemplates(PaymentMethodId: number): Promise<CheckoutPageTemplate> {
+    return new Promise<CheckoutPageTemplate>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesCheckoutPageTemplatesGet, {PaymentMethodId})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Обновить или создать шаблон платежного метода
+  upsertCheckoutPageTemplates(PaymentMethodId: number, TemplateData: CheckoutPageTemplate): Promise<CheckoutPageTemplate> {
+    return new Promise<CheckoutPageTemplate>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesCheckoutPageTemplatesUpsert, {PaymentMethodId, TemplateData})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
 }

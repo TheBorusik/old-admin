@@ -2,7 +2,7 @@ import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/c
 import {RootComponent} from '../../../root.component';
 import {AppService} from '../../../../../_services/app/app.service';
 import {SupportComponent} from '../support.component';
-import {AdminAreaService, TicketMessage} from '../../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Ticket, TicketMessage} from '../../../../../_services/admin-area/admin-area.service';
 import {MatMenuTrigger} from '@angular/material/menu';
 
 @Component({
@@ -18,7 +18,7 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
   RightClickListen;
 
   constructor(public root: RootComponent, public app: AppService, public support: SupportComponent,
-              public adminArea: AdminAreaService) {
+              public admin: AdminAreaService) {
     this.RightClickListen = (e) => {
       e.preventDefault();
     };
@@ -36,7 +36,7 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   getMessages(ReadAll?: boolean) {
-    this.adminArea.getTicketMessages(this.support.DetailTicket.Id).then(result => {
+    this.admin.getTicketMessages(this.support.DetailTicket.Id).then(result => {
       const Messages = new Array<TicketMessage>();
       let currentDate = null;
       result.forEach(item => {
@@ -54,7 +54,7 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
         Messages.push(item);
       });
       if (ReadAll) {
-        this.adminArea.readAllTicketMessages(this.support.DetailTicket.Id).then(() => {
+        this.admin.readAllTicketMessages(this.support.DetailTicket.Id).then(() => {
           this.support.DetailTicket.UnreadedCount = null;
         });
       }
@@ -78,18 +78,50 @@ export class SupportTicketComponent implements OnInit, AfterViewInit, OnDestroy 
     });
   }
 
+  setTicketInProcess(ticket: Ticket) {
+    this.admin.ticketSetInProcess(ticket.Id).then(result => {
+      result.Created = new Date(result.Created).toLocaleString('RU');
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString('RU') : null;
+      Object.assign(ticket, result);
+    });
+  }
+
+  setTicketWait(ticket: Ticket) {
+    this.admin.ticketSetWait(ticket.Id).then(result => {
+      result.Created = new Date(result.Created).toLocaleString('RU');
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString('RU') : null;
+      Object.assign(ticket, result);
+    });
+  }
+
+  setTicketCompleted(ticket: Ticket) {
+    this.admin.ticketSetCompleted(ticket.Id).then(result => {
+      result.Created = new Date(result.Created).toLocaleString('RU');
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString('RU') : null;
+      Object.assign(ticket, result);
+    });
+  }
+
+  setTicketCanceled(ticket: Ticket) {
+    this.admin.ticketSetCanceled(ticket.Id).then(result => {
+      result.Created = new Date(result.Created).toLocaleString('RU');
+      result.Updated = result.Updated ? new Date(result.Updated).toLocaleString('RU') : null;
+      Object.assign(ticket, result);
+    });
+  }
+
   goBack() {
     if (this.app.MenuActiveItem === 'support') {
       this.app.navigate('/home/gateway/support');
-      setTimeout(() => {
-        this.support.getTickets();
-      }, 100);
     }
-    this.support.DetailTicket = null;
   }
 
   ngOnDestroy() {
     this.support.files = null;
+    this.support.DetailTicket = null;
+    setTimeout(() => {
+      this.support.applyFilter(this.support.Tab);
+    }, 100);
     clearInterval(this.getMessagesInterval);
   }
 }

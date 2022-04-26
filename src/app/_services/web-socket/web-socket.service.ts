@@ -1,81 +1,32 @@
 import {Injectable} from '@angular/core';
 import {WebSocketSubject, WebSocketSubjectConfig} from 'rxjs/webSocket';
-import {distinctUntilChanged, share, takeWhile} from 'rxjs/operators';
-import {interval, Observable, Observer, Subject, SubscriptionLike} from 'rxjs';
+import {distinctUntilChanged, share} from 'rxjs/operators';
+import {Observable, Observer, Subject, SubscriptionLike} from 'rxjs';
 import {Router} from '@angular/router';
 import {AppService} from '../app/app.service';
 
 import hmac_sha1 from 'hmacsha1';
-
-export enum MessageTypes {
-  Login = 'Login',
-  AuthResult = 'AuthResult',
-  ReAuth = 'ReAuth',
-  ReAuthResult = 'ReAuthResult',
-  Logout = 'Logout',
-  Request = 'Request',
-  Response = 'Response',
-  Event = 'Event',
-  Error = 'Error',
-  Ping = 'Ping',
-  Pong = 'Pong',
-  // ChangePassword = 'ChangePassword',
-  RequireConfirm = 'RequireConfirm',
-  ConfirmOperation = 'ConfirmOperation',
-  CancelConfirmOperation = 'CancelConfirmOperation',
-  RenewConfirmationCode = 'RenewConfirmationCode',
-  Subscribe = 'Subscribe',
-  // Unsubscribe = 'Unsubscribe',
-  // UnsubscribeAll = 'UnsubscribeAll',
-  GetPermissions = 'GetAllPermissions'
-}
-
-export enum EventTypes {
-  NewTicketAnswerEvent = 'NewTicketAnswerEvent',
-  NewTicketQuestionEvent = 'NewTicketQuestionEvent',
-  NewTicketEvent = 'NewTicketEvent',
-}
-
-export interface Payload {
-  Type: MessageTypes;
-  CorrelationId: string;
-  TimeStamp: string;
-  TTL: string;
-  ExecutionDuration: string;
-  Payload: object;
-}
-
-export class Request {
-  CorrelationId = 'Request_' + ((Math.random() * (999)).toString());
-  TimeStamp = new Date().toJSON();
-  Type = 'Request';
-  TTL = null;
-  Payload = {
-    Type: null,
-    Payload: {},
-    Priority: 'Normal'
-  };
-}
+import {EventTypes, MessageTypes, Payload, Request} from './socket-model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class WebSocketService {
-  websocket: WebSocketSubject<any>;
-  webCheckInterval;
+  public status: Observable<boolean>;
   public messages: Subject<any> = new Subject<any>();
   public events: Subject<any> = new Subject<any>();
   public isConnected: boolean;
-
-  public status: Observable<boolean>;
-  public reconnectInterval: number;
-  public reconnectAttempts: number;
   public serverTime: string;
+  public pingTime: string;
+  public sessionTTL: number;
+  private websocket: WebSocketSubject<any>;
+  private SessionValidateInterval: any;
+
   private config: WebSocketSubjectConfig<any>;
+  private websocketSub: SubscriptionLike;
   private messagesSub: SubscriptionLike;
   private eventsSub: SubscriptionLike;
   private statusSub: SubscriptionLike;
-  private reconnection: Observable<number>;
   private connection: Observer<boolean>;
 
   constructor(private app: AppService, private router: Router) {
@@ -88,7 +39,7 @@ export class WebSocketService {
           this.app.TokenId = session.TokenId;
           this.app.HOTPKey = session.HOTP;
         } else {
-          this.app.clearSession();
+          this.app.clearSession('constructor');
         }
         this.app.getSettings().then(result => {
           if (result) {
@@ -97,14 +48,11 @@ export class WebSocketService {
         });
       });
     });
-    this.webChecked();
   }
 
-  SendCommand = (type, payload, noLoader?: boolean): Promise<any> => this.Command(type, type, payload, noLoader);
-
-  Command(CorrelationId, Type, Payload, noLoader?: boolean): Promise<any> {
+  Command(Type, Payload, noLoader?: boolean): Promise<any> {
     const Command = new Request();
-    Command.CorrelationId = CorrelationId + '_' + ((Math.random() * (999)).toString());
+    Command.CorrelationId = `${Type}_${(Math.random() * (999)).toString()}`;
     Command.Payload.Type = Type;
     Command.Payload.Payload = Payload;
     this.sendMessage(Command, true, noLoader);
@@ -112,16 +60,10 @@ export class WebSocketService {
       const sub = this.messages.subscribe(result => {
         if (result.CorrelationId === Command.CorrelationId) {
           if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-              this.app.say('warn', 'Error: ' + Error.Code + (Error.Message ? ' ' + Error.Message : ''),
-                100, null, null, 'OK');
-            }
+            resolve(result.Payload);
           } else {
-            reject(result.Payload.Code + (result.Payload.Message ? ' ' + result.Payload.Message : ''));
+            const {Payload: {Code, Message}} = result;
+            reject(Code + (Message ? ' ' + Message : ''));
           }
           sub.unsubscribe();
         }
@@ -129,174 +71,57 @@ export class WebSocketService {
     });
   }
 
-  webChecked() {
-    clearInterval(this.webCheckInterval);
-    this.webCheckInterval = setInterval(() => {
-      if (window.navigator.onLine === false) {
-        if (this.app.Authorized) {
-          this.app.say('warn', 'No Internet Connection', 10000, null, null, 'OK');
-          this.app.Authorized = false;
-        }
-      } else {
-        if (!this.app.Authorized && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
-          this.app.say('accent', 'Reconnecting, trying to authorize ...');
-          this.start();
-        } else if (!this.app.HOTPKey || !this.app.Login || !this.app.TokenId) {
-          if (this.app.Authorized) {
-            this.app.clearAppData();
-          }
-        }
-      }
-    }, 5000);
-  }
-
-  public start(): void {
-    this.init();
-    this.websocket.subscribe(
-      (data: any) => {
-        if (data.Encrypted) {
-          this.app.decryptAES(data.Payload, data.Nonce).then(result => {
-            const response = JSON.parse(this.app.textDecode(new Uint8Array(result)));
-            if (response.Type === MessageTypes.Event) {
-              this.events.next(response);
-            } else {
-              this.messages.next(response);
-            }
-          });
-        } else {
-          const response = JSON.parse(this.app.b64DecodeUnicode(data.Payload));
-          if (response.Type === MessageTypes.Event) {
-            this.events.next(response);
-          } else {
-            this.messages.next(response);
-          }
-        }
-      },
-      (error: Event) => this.messages.error(error)
-    );
-  }
-
-  public stop(disconnect?: boolean): void {
-    if (disconnect) {
-      this.reconnectInterval = 0;
-      this.reconnectAttempts = 0;
-    }
-    if (this.websocket) {
-      this.messages.complete();
-      this.events.complete();
-      this.websocket.unsubscribe();
-      this.websocket = null;
-      this.connection.next(false);
-    }
-  }
-
-  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
-    if (this.isConnected) {
-      let sendMessage;
-      data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
-      if (data.Type !== 'Login') {
-        if (encrypted) {
-          this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
-            const nonce = window.crypto.getRandomValues(new Uint8Array(12));
-            const additional = {
-              MessageCode: messageCount.Key,
-              MessageKeyCount: messageCount.Count,
-              StartHOTP: this.app.HOTPKey.slice(0, 4),
-              EndHOTP: this.app.HOTPKey.slice(this.app.HOTPKey.length - 4)
-            };
-            this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
-              sendMessage = {
-                AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
-                Payload: this.app.arrayBufferToBase64(result),
-                Encrypted: encrypted,
-                Nonce: this.app.arrayBufferToBase64(nonce)
-              };
-              this.websocket.next(sendMessage);
-              this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
-              if (!noLoader) {
-                this.app.isLoaded = true;
-              }
-            });
-          });
-        } else {
-          this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
-            const additional = {
-              MessageCode: messageCount.Key,
-              MessageKeyCount: messageCount.Count,
-            };
-            sendMessage = {
-              AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
-              Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
-            };
-            this.websocket.next(sendMessage);
-            this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
-          });
-        }
-      } else {
-        sendMessage = {
-          Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
-        };
-        this.websocket.next(sendMessage);
-        this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
-      }
-    } else {
-      this.app.log('warn', 'REQUEST DON\'T SEND', data);
-      const webSocketError = {
-        CorrelationId: null,
-        Payload: {Code: 'REQUEST DON\'T SEND'},
-        Type: 'Error',
-        SessionInfo: null,
-        TimeStamp: null,
-      } as any;
-      this.messages.next(webSocketError);
-    }
-  }
-
-  generateCorrelationId = (type: string): string => `${type}_${(Math.random() * (999)).toString()}`;
-
   // region Auth
   login(login: string, password: string) {
     if (!this.isConnected) {
       this.start();
     }
-    this.app.generateRSAKey().then(key => {
-      const hash = hmac_sha1(password, this.app.DeviceId);
-      const authMessage = {} as Payload;
-      authMessage.CorrelationId = 'Login_' + ((Math.random() * (999)).toString());
-      authMessage.TimeStamp = new Date().toJSON();
-      authMessage.Type = MessageTypes.Login;
-      authMessage.Payload = {
-        Login: login,
-        Password: hash,
-        DeviceId: this.app.DeviceId,
-        Encrypted: this.app.settings.encrypted,
-        PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
-      };
-      const auth = this.messages.subscribe(data => {
-        if (data.CorrelationId === authMessage.CorrelationId) {
-          if (data.Type === MessageTypes.AuthResult) {
-            this.app.Login = login;
-            this.setSessionData(data);
-          } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
-            this.app.Authorized = true;
-            if (this.router.url === '/') {
-              setTimeout(() => {
-                this.app.navigate('/home');
-              }, 100);
+    const interval = setInterval(() => {
+      if (this.isConnected && this.app.DeviceId) {
+        clearInterval(interval);
+        this.app.generateRSAKey().then(key => {
+          const hash = hmac_sha1(password, this.app.DeviceId);
+          const authMessage = {} as Payload;
+          authMessage.CorrelationId = 'Login_' + ((Math.random() * (999)).toString());
+          authMessage.TimeStamp = new Date().toJSON();
+          authMessage.Type = MessageTypes.Login;
+          authMessage.Payload = {
+            Login: login,
+            Password: hash,
+            DeviceId: this.app.DeviceId,
+            Encrypted: this.app.settings.encrypted,
+            PublicKey: this.app.b64EncodeUnicode(JSON.stringify(key, null, 2))
+          };
+          const auth = this.messages.subscribe(data => {
+            if (data.CorrelationId === authMessage.CorrelationId) {
+              if (data.Type === MessageTypes.AuthResult) {
+                this.app.Login = login;
+                this.setSessionData(data);
+              } else if (data.Type === 'Error' && data.Payload.Code === 'UserAlreadyAuthenticated') {
+                this.app.Authorized = true;
+                if (this.router.url === '/') {
+                  setTimeout(() => {
+                    this.app.navigate('/home');
+                  }, 100);
+                }
+              }
+              this.app.pingInterval = setInterval(() => {
+                this.ping();
+              }, 5000);
+              auth.unsubscribe();
             }
-          }
-          auth.unsubscribe();
-        }
-      });
-      this.sendMessage(authMessage, false);
-    });
+          });
+          this.sendMessage(authMessage, false);
+        });
+      }
+    }, 100);
   }
 
   reAuth() {
+    if (!this.isConnected) {
+      this.start();
+    }
     const interval = setInterval(() => {
-      if (!this.isConnected) {
-        this.start();
-      }
       if (this.isConnected && this.app.DeviceId) {
         clearInterval(interval);
         this.app.generateRSAKey().then(key => {
@@ -318,10 +143,11 @@ export class WebSocketService {
                 this.app.Authorized = true;
                 if (this.router.url === '/') {
                   this.app.navigate('/home');
-                } else {
-                  this.app.navigate(this.router.url);
                 }
               }
+              this.app.pingInterval = setInterval(() => {
+                this.ping();
+              }, 5000);
               reAuth.unsubscribe();
             }
           });
@@ -339,6 +165,10 @@ export class WebSocketService {
       this.app.importAES(this.app.textDecode(new Uint8Array(decrypt)));
     });
     this.app.decryptRSA(this.app.base64ToArrayBuffer(data.Payload.HOTPKey)).then(decrypt => {
+      const days = data.Payload.SessionExpire.split('.');
+      const time = data.Payload.SessionExpire.slice(data.Payload.SessionExpire.indexOf('.') + 1).split(':');
+      this.sessionTTL = ((Number(time[2]) * 1000) + (Number(time[1]) * 60000) + ((Number(time[0]) * 60000) * 60) +
+        (days.length > 1 ? ((Number(days[0]) * 60000) * 60) * 24 : 0)) - 90000;
       this.app.TokenId = data.Payload.TokenId;
       this.app.HOTPKey = this.app.textDecode(new Uint8Array(decrypt));
       this.app.setSession('Admin_' + this.app.DeviceId, JSON.stringify({
@@ -352,8 +182,6 @@ export class WebSocketService {
       this.app.Authorized = true;
       if (this.router.url === '/') {
         this.app.navigate('/home');
-      } else {
-        this.app.navigate(this.router.url);
       }
     });
   }
@@ -364,15 +192,44 @@ export class WebSocketService {
     logOutMessage.TimeStamp = new Date().toJSON();
     logOutMessage.Type = MessageTypes.Logout;
     logOutMessage.Payload = {};
-    const sub = this.messages.subscribe(result => {
-      if (result.CorrelationId === logOutMessage.CorrelationId) {
-        if (result.Type === 'LogoutResult') {
-          this.app.clearSession();
-        }
-      }
-      sub.unsubscribe();
-    });
-    this.sendMessage(logOutMessage, false);
+    this.sendMessage(logOutMessage, this.app.settings.encrypted);
+  }
+
+  timeOfSession(type: string) {
+    if (type !== MessageTypes.Pong && type !== MessageTypes.Ping && type !== MessageTypes.ReAuth && type !== MessageTypes.Logout && this.sessionTTL) {
+      clearTimeout(this.app.sessionTimeOut);
+      clearTimeout(this.SessionValidateInterval);
+      this.app.SessionExpire = new Date(new Date().getTime() + this.sessionTTL).toJSON();
+      // this.app.log('bold', 'Time of session: ' + new Date(new Date().getTime() + this.sessionTTL).toLocaleTimeString() + ' (' + this.sessionTTL + 'ms)');
+      this.app.sessionTimeOut = setTimeout(() => {
+        clearTimeout(this.app.sessionTimeOut);
+        const dialog = this.app.dialogue('TimeOut', 'schedule',
+          'Session will expire', null, null, {Submit: 'Extend session'});
+        dialog.afterOpened().subscribe(() => {
+          this.app.log('warn', 'Session will expire');
+          dialog.componentInstance.TimeOut = 59;
+          dialog.componentInstance.TimeOutInterval = setInterval(() => {
+            dialog.componentInstance.TimeOut -= 1;
+            if (dialog.componentInstance.TimeOut <= 0) {
+              clearInterval(dialog.componentInstance.TimeOutInterval);
+              this.app.dialog.getDialogById('TimeOut-dialog').close();
+            }
+          }, 1000);
+        });
+        dialog.afterClosed().subscribe(() => {
+          clearInterval(dialog.componentInstance.TimeOutInterval);
+          if (dialog.componentInstance.Submit) {
+            this.sessionProlongation();
+          } else if (this.app.SessionExpire > new Date().toJSON()) {
+            this.app.log('warn', 'Time out session');
+            this.logOut();
+          } else {
+            this.app.log('warn', 'Time out session');
+            this.websocket?.complete();
+          }
+        });
+      }, this.sessionTTL);
+    }
   }
 
   getPermissions() {
@@ -402,21 +259,57 @@ export class WebSocketService {
     this.sendMessage(GetPermissions, true);
   }
 
-  // endregion
+  sessionProlongation() {
+    const SessionProlongation = {} as Payload;
+    SessionProlongation.CorrelationId = 'SessionProlongation_' + ((Math.random() * (999)).toString());
+    SessionProlongation.TimeStamp = new Date().toJSON();
+    SessionProlongation.Type = MessageTypes.SessionProlongation;
+    SessionProlongation.Payload = {};
+    const sub = this.messages.subscribe(result => {
+      if (result.CorrelationId === SessionProlongation.CorrelationId) {
+        if (result.Type === MessageTypes.SessionProlongation) {
+          this.app.SessionExpire = new Date(new Date().getTime() + this.sessionTTL).toJSON();
+          document.cookie = 'FileAccessCookie' + '=' + (result.Payload.FileAccessCookie || '') + '; path=/';
+          this.app.log('warn', 'Session Extended');
+          sub.unsubscribe();
+        }
+      }
+    });
+    this.sendMessage(SessionProlongation, true);
+  }
+
+  sessionValidate(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      const SessionValidate = {} as Payload;
+      SessionValidate.CorrelationId = 'SessionValidate_' + ((Math.random() * (999)).toString());
+      SessionValidate.TimeStamp = new Date().toJSON();
+      SessionValidate.Type = MessageTypes.SessionValidate;
+      SessionValidate.Payload = {};
+      const sub = this.messages.subscribe(result => {
+        if (result.CorrelationId === SessionValidate.CorrelationId) {
+          if (result.Type === MessageTypes.SessionValidate) {
+            resolve(result.Payload);
+            sub.unsubscribe();
+          } else {
+            reject('Error');
+          }
+        }
+      });
+      this.sendMessage(SessionValidate, true, true);
+    });
+  }
 
   ping() {
-    setInterval(() => {
-      if (this.isConnected && this.app.DeviceId) {
-        const PingMessage = {} as Payload;
-        PingMessage.CorrelationId = 'Ping_' + ((Math.random() * (999)).toString());
-        PingMessage.TimeStamp = new Date().toJSON();
-        PingMessage.Type = MessageTypes.Ping;
-        PingMessage.Payload = {
-          Timestamp: new Date().toJSON(),
-        };
-        this.sendMessage(PingMessage, this.app.Authorized, true);
-      }
-    }, 120000);
+    const PingMessage = {} as Payload;
+    PingMessage.CorrelationId = 'Ping_' + ((Math.random() * (999)).toString());
+    PingMessage.TimeStamp = new Date().toJSON();
+    PingMessage.Type = MessageTypes.Ping;
+    PingMessage.Payload = {
+      TimeStamp: new Date().toJSON(),
+    };
+    if (this.app.Authorized) {
+      this.sendMessage(PingMessage, true, true);
+    }
   }
 
   pong(CorrelationId) {
@@ -425,7 +318,7 @@ export class WebSocketService {
     PongMessage.TimeStamp = new Date().toJSON();
     PongMessage.Type = MessageTypes.Pong;
     PongMessage.Payload = {
-      Timestamp: new Date().toJSON(),
+      TimeStamp: new Date().toJSON(),
     };
     this.sendMessage(PongMessage, this.app.Authorized, true);
   }
@@ -473,6 +366,8 @@ export class WebSocketService {
     });
   }
 
+  // endregion
+
   // region Events
   eventSubscribe(EventMask?: [string]) {
     const eventMessage = {} as Payload;
@@ -507,14 +402,13 @@ export class WebSocketService {
 
   // endregion
 
-  private init() {
-    this.reconnectInterval = this.app.settings.ws_config.reconnectInterval; // pause between connections
-    this.reconnectAttempts = this.app.settings.ws_config.reconnectAttempts; // number of connection attempts
+  // region Socket
+  public start(): void {
     this.config = {
       url: this.app.settings.ws_config.url,
       closeObserver: {
         next: () => {
-          this.websocket = null;
+          // this.websocket = null;
           this.connection.next(false);
         }
       },
@@ -530,24 +424,19 @@ export class WebSocketService {
     }).pipe(share(), distinctUntilChanged());
     this.messages = new Subject<any>();
     this.events = new Subject<any>();
-    this.messagesSub = null;
-    this.eventsSub = null;
-    this.statusSub = null;
     this.statusSub = this.status.subscribe((isConnected) => {
       this.isConnected = isConnected;
       this.app.log('h3', 'WebSocket connected: ' + isConnected);
-      if (!this.reconnection && !isConnected) {
-        this.reconnect();
-        this.app.log('bold', 'reconnect...');
-      }
-      if (isConnected === true && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
+      if (isConnected && this.app.HOTPKey && this.app.Login && this.app.TokenId) {
         this.reAuth();
       }
     });
     this.messagesSub = this.messages.subscribe({
       next: (data: any) => {
         this.serverTime = data.Payload.ServerTime ? data.Payload.ServerTime : data.TimeStamp;
-        this.app.log('res', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
+        const log = JSON.parse(JSON.stringify(data));
+        this.app.log('res', `Origin: ${log.Type.toUpperCase()} ${log.CorrelationId}`, log);
+        this.app.log('res', `Updated: ${data.Type.toUpperCase()} ${data.CorrelationId}`, data.Payload);
         if (data.Type === MessageTypes.Error) {
           switch (data.Payload.Code) {
             case 'SessionAlreadyAnonymous': {
@@ -575,18 +464,18 @@ export class WebSocketService {
               break;
             }
             case 'InvalidMessageCode': {
-              this.app.clearSession();
-              this.stop(false);
+              this.app.clearSession('InvalidMessageCode');
+              this.stop();
               break;
             }
             case 'TokenInvalidTokenId': {
-              this.app.clearSession();
-              this.stop(false);
+              this.app.clearSession('TokenInvalidTokenId');
+              this.stop();
               break;
             }
             case 'TokenNotFound': {
-              this.app.clearSession();
-              this.stop(false);
+              this.app.clearSession('TokenNotFound');
+              this.stop();
               break;
             }
             case 'InsufficientPermission': {
@@ -624,6 +513,16 @@ export class WebSocketService {
                 10, undefined, undefined, 'OK');
               break;
             }
+            case 'MethodNotAvailable': {
+              this.app.say('warn', `Method ${data.CorrelationId.slice(0, data.CorrelationId.indexOf('_'))} Not Available`,
+                10, undefined, undefined, 'OK');
+              break;
+            }
+            case 'MethodNotResponding': {
+              this.app.say('warn', `Method ${data.CorrelationId.slice(0, data.CorrelationId.indexOf('_'))} Not Responding`,
+                10, undefined, undefined, 'OK');
+              break;
+            }
             default: {
               this.app.log('error', 'Error: ', data.Payload);
               this.app.say('warn', 'Error: ' + data.Payload.Code + ' ' + data.Payload.Message,
@@ -633,8 +532,8 @@ export class WebSocketService {
           }
         }
         if (data.Type === MessageTypes.Ping) {
-          // this.app.setStorage('Token', data.Payload.SessionId);
-          this.pong(data.CorrelationId);
+          // this.pong(data.CorrelationId);
+          // this.pingTime = data.Payload.Timestamp;
         }
         if (data.Type === MessageTypes.Pong) {
           // public DateTime Timestamp { get; set; }
@@ -644,14 +543,10 @@ export class WebSocketService {
         if (data.Type === MessageTypes.RequireConfirm) {
           this.ConfirmOperation(data);
         }
-        this.app.isLoaded = false;
-      },
-      error: (error: ErrorEvent) => {
-        if (!this.websocket) {
-          this.reconnect();
-        } else {
-          this.app.log('error', 'WebSocket_ERROR!', error);
-          this.app.say('warn', 'Connection error, retry later...', 10000, null, null, 'OK');
+        if (data.Type !== MessageTypes.Ping &&
+          data.Type !== MessageTypes.Pong &&
+          data.Type !== MessageTypes.Subscribe) {
+          this.app.isLoaded = false;
         }
       },
       complete: () => {
@@ -665,6 +560,12 @@ export class WebSocketService {
         this.app.log('res', 'EVENT:', data);
         const {Payload: {Type}} = data;
         switch (Type) {
+          case EventTypes.ProcessAddEvent : {
+            this.app.say('accent', 'Added new process: ' +
+              data.Payload.Payload.Process.Name + (data.Payload.Payload.Process.Description ? ' - ' +
+                data.Payload.Payload.Process.Description : null), 10, 'bottom', 'right');
+            break;
+          }
           case EventTypes.NewTicketQuestionEvent : {
             this.app.say('accent', 'Received a new message from the merchant', 10, 'bottom', 'right');
             break;
@@ -676,8 +577,44 @@ export class WebSocketService {
             this.app.say('accent', 'Received a new appeal from the merchant', 10, 'bottom', 'right');
             break;
           }
+          case EventTypes.InProcessTicketEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.WaitTicketEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload , 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.CompletedTicketEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.CanceledTicketEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload , 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.DeleteTicketMessageEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.NewMerchantEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.NewOperatorEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.NewWebsiteEvent : {
+            // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+            break;
+          }
+          case EventTypes.NotificationEvent : {
+            // this.app.say('accent', 'Received a new notification - ' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
+            break;
+          }
           default : {
-            this.app.say('accent', 'Received a new event' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
+            this.app.say('accent', 'Received a new event: ' + JSON.stringify(data.Payload.Payload, null, 2), 10, 'bottom', 'right');
             break;
           }
         }
@@ -687,24 +624,114 @@ export class WebSocketService {
         this.app.log('warn', 'Events_COMPLETE!');
       }
     });
-  }
-
-  private reconnect(): void {
-    this.reconnection = interval(this.reconnectInterval)
-      .pipe(takeWhile((v, index) => index < this.reconnectAttempts && !this.websocket));
-    this.reconnection.subscribe({
-      next: () => {
-        this.start();
+    this.websocketSub = this.websocket.subscribe({
+      next: (data: any) => {
+        if (data.Encrypted) {
+          this.app.decryptAES(data.Payload, data.Nonce).then(result => {
+            const response = JSON.parse(this.app.textDecode(new Uint8Array(result)));
+            if (response.Type === MessageTypes.Event) {
+              this.events.next(response);
+            } else {
+              this.messages.next(response);
+            }
+          });
+        } else {
+          const response = JSON.parse(this.app.b64DecodeUnicode(data.Payload));
+          if (response.Type === MessageTypes.Event) {
+            this.events.next(response);
+          } else {
+            this.messages.next(response);
+          }
+        }
       },
       complete: () => {
-        this.reconnection = null;
-        if (!this.websocket) {
-          this.messages.complete();
-          this.connection.next(false);
-          this.app.log('warn', 'reconnecting failure');
-        }
+        this.app.clearSession('complete');
+        this.stop();
+      },
+      error: (error) => {
+        this.app.clearSession('error');
+        this.app.log('error', 'WebSocket_ERROR!', error);
+        this.stop();
       }
     });
   }
 
+  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
+    const interval = setInterval(() => {
+      if (this.isConnected && this.app.DeviceId) {
+        clearInterval(interval);
+        let sendMessage;
+        data.TTL = data.TTL ? data.TTL : this.app.settings.commandTimeOut;
+        if (data.Type !== MessageTypes.Login) {
+          if (encrypted) {
+            this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
+              const nonce = window.crypto.getRandomValues(new Uint8Array(12));
+              const additional = {
+                MessageCode: messageCount.Key,
+                MessageKeyCount: messageCount.Count,
+                StartHOTP: this.app.HOTPKey?.slice(0, 4),
+                EndHOTP: this.app.HOTPKey?.slice(this.app.HOTPKey.length - 4)
+              };
+              this.app.encryptAES(JSON.stringify(data), nonce, JSON.stringify(additional)).then(result => {
+                sendMessage = {
+                  AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
+                  Payload: this.app.arrayBufferToBase64(result),
+                  Encrypted: encrypted,
+                  Nonce: this.app.arrayBufferToBase64(nonce)
+                };
+                this.timeOfSession(data.Type);
+                this.websocket.next(sendMessage);
+                this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+                if (!noLoader) {
+                  this.app.isLoaded = true;
+                }
+              });
+            });
+          } else {
+            this.app.getMessageKey(this.app.HOTPKey).then(messageCount => {
+              const additional = {
+                MessageCode: messageCount.Key,
+                MessageKeyCount: messageCount.Count,
+              };
+              sendMessage = {
+                AdditionalData: this.app.b64EncodeUnicode(JSON.stringify(additional)),
+                Payload: this.app.b64EncodeUnicode(JSON.stringify(data)),
+              };
+              this.timeOfSession(data.Type);
+              this.websocket.next(sendMessage);
+              this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+              if (!noLoader) {
+                this.app.isLoaded = true;
+              }
+            });
+          }
+        } else {
+          sendMessage = {
+            Payload: this.app.b64EncodeUnicode(JSON.stringify(data))
+          };
+          this.timeOfSession(data.Type);
+          this.websocket.next(sendMessage);
+          this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId}`, data);
+        }
+      }
+    }, 100);
+  }
+
+  public stop(): void {
+    if (this.websocket) {
+      this.websocket.complete();
+      this.websocketSub.unsubscribe();
+    }
+    if (this.messages) {
+      this.messages.complete();
+      this.messagesSub.unsubscribe();
+    }
+    if (this.events) {
+      this.events.complete();
+      this.eventsSub.unsubscribe();
+    }
+    this.connection.next(false);
+  }
+
+  // endregion
 }

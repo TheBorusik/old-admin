@@ -3,14 +3,13 @@ image: node
 stages:
   - build-app
   - build-image
-  - deploy-test
-  - deploy-prod
+  - deploy-s
+  - deploy-a
 
 variables:
   IMAGE: bro-admin
   BUILD: $CI_PIPELINE_IID
   VERSION: $CI_PIPELINE_ID
-  DIR: /ada/configs/www/broAdmin
 
 build-app:
   stage: build-app
@@ -23,8 +22,7 @@ build-app:
     - docker
   script:
     - npm ci --cache .npm --prefer-offline
-    - git config user.email "zavulon34@gmail.com"
-    - npm version 3.1.$BUILD
+    - npm version 3.1.$BUILD --no-git-tag-version
     - npm run build -- --base-href={BASE_URL}
     - mv ./dist/assets/config.json ./dist/config.json
   artifacts:
@@ -44,41 +42,23 @@ build-imgae:
     - docker push hub.bropay.ru/$IMAGE:$BUILD
     - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$BUILD
 
-deploy-test:
-  image: hub.bropay.ru/deploy:latest
-  stage: deploy-test
-  tags:
-    - eve
-  only:
-    variables:
-      - $CI_COMMIT_REF_NAME != "master"
+deploy-s:
+  stage: deploy-s
   variables:
-    GIT_STRATEGY: none
-  script:
-    - cd $DIR
-    - docker pull hub.bropay.ru/$IMAGE:$BUILD
-    - docker-compose down
-    - sed -i "s/\(image.*:\).*/\1$BUILD/" docker-compose.yml
-    - docker-compose up -d
-    - docker image prune -af
+    upstremName: $CI_PROJECT_NAME
+    commitId: $CI_COMMIT_SHORT_SHA
+    imageNames: $IMAGE
+    tag: $CI_PIPELINE_IID
+  trigger:
+    project: bro/sal3/tools/deployupdate
 
-deploy-prod:
-  image: hub.bropay.ru/deploy:latest
-  stage: deploy-prod
-  tags:
-    - eve
-  only:
-    variables:
-      - $CI_COMMIT_REF_NAME == "master"
+deploy-a:
+  stage: deploy-a
   when: manual
   variables:
-    GIT_STRATEGY: none
-  script:
-    - cd $DIR
-    - docker pull hub.bropay.ru/$IMAGE:$BUILD
-    - docker-compose down
-    - sed -i "s/\(image.*:\).*/\1$BUILD/" docker-compose.yml
-    - docker-compose up -d
-    - docker image prune -af
-
-
+    upstremName: $CI_PROJECT_NAME
+    commitId: $CI_COMMIT_SHORT_SHA
+    imageNames: $IMAGE
+    tag: $CI_PIPELINE_IID
+  trigger:
+    project: agraatips/tools/deployupdate

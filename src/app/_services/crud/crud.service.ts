@@ -37,7 +37,7 @@ export class CrudService {
   }
 
   getCrudModels = (): Promise<CrudModel[]> => new Promise<CrudModel[]>((resolve, reject) =>
-    this.ws.SendCommand(Command.GenericCRUDAction, {
+    this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: 'CRUDModels',
       Action: 'GetAll',
       Data: {}
@@ -47,7 +47,7 @@ export class CrudService {
   );
 
   addModel = (action: string, model: CrudModel, data: any): Promise<CrudModel> => new Promise<CrudModel>((resolve, reject) =>
-    this.ws.SendCommand(Command.GenericCRUDAction, {
+    this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: model.ServiceType,
       Action: action,
       Data: data
@@ -57,7 +57,7 @@ export class CrudService {
   );
 
   updateModel = (action: string, model: CrudModel, data: any): Promise<CrudModel> => new Promise<CrudModel>((resolve, reject) =>
-    this.ws.SendCommand(Command.GenericCRUDAction, {
+    this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: model.ServiceType,
       Action: action,
       Data: {
@@ -69,7 +69,7 @@ export class CrudService {
   );
 
   deleteModel = (action: string, model: CrudModel, data: any): Promise<CrudModel> => new Promise<CrudModel>((resolve, reject) =>
-    this.ws.SendCommand(Command.GenericCRUDAction, {
+    this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: model.ServiceType,
       Action: action,
       Data: {
@@ -82,7 +82,7 @@ export class CrudService {
 
 
   getModelData = (model: CrudModel): Promise<any[]> => new Promise<any[]>((resolve, reject) =>
-    this.ws.SendCommand(Command.GenericCRUDAction, {
+    this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: model.ServiceType,
       Action: 'GetAll',
       Data: {}
@@ -92,7 +92,7 @@ export class CrudService {
   );
 
   updateConfigTable = (model: CrudModel, data: any): Promise<CrudModel[]> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.GenericCRUDUpdateConfigTable, {
+    this.ws.Command(Command.GenericCRUDUpdateConfigTable, {
       Model: model,
       Data: data
     })

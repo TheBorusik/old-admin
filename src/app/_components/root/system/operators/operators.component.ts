@@ -39,8 +39,8 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
   //   this.message = 'Getting Operators...';
   //   this.admin.getOperators().then(resolve => {
   //     resolve.forEach(operator => {
-  //       operator.Created = new Date(operator.Created).toLocaleString();
-  //       operator.Updated = new Date(operator.Updated).toLocaleString();
+  //       operator.Created = new Date(operator.Created).toLocaleString('RU');
+  //       operator.Updated = new Date(operator.Updated).toLocaleString('RU');
   //       operator.AdditionalData = JSON.stringify(operator.AdditionalData, null, 2);
   //     });
   //     this.admin.SYSTEM_OPERATORS_DATA = resolve;
@@ -71,8 +71,8 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
   //         AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue())
   //       } as Operator;
   //       this.admin.createOperator(NewOperator).then(resolve => {
-  //         resolve.Created = new Date(resolve.Created).toLocaleString();
-  //         resolve.Updated = new Date(resolve.Updated).toLocaleString();
+  //         resolve.Created = new Date(resolve.Created).toLocaleString('RU');
+  //         resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
   //         resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
   //         this.admin.SYSTEM_OPERATORS_DATA.push(resolve);
   //         this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_OPERATORS_DATA);
@@ -88,7 +88,7 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
   // }
   //
   // updateOperator(operator: Operator) {
-  //   const dialog = this.app.dialogue('Operator', 'border_color',
+  //   const dialog = this.app.dialogue('Operator', 'edit_note',
   //     'Edit Operator', null, null, {
   //       edit: false,
   //       width: '40%',
@@ -111,8 +111,8 @@ export class OperatorsComponent implements OnInit, AfterViewInit {
   //         AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData.codeMirror.getValue()),
   //       } as Operator;
   //       this.admin.updateOperator(updateOperator).then(resolve => {
-  //         resolve.Created = new Date(resolve.Created).toLocaleString();
-  //         resolve.Updated = new Date(resolve.Updated).toLocaleString();
+  //         resolve.Created = new Date(resolve.Created).toLocaleString('RU');
+  //         resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
   //         resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
   //         this.admin.SYSTEM_OPERATORS_DATA.forEach(item => {
   //           if (operator.AuthId === item.AuthId) {

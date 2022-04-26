@@ -50,7 +50,7 @@ import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/v
 import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
 import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatNativeDateModule, MatRippleModule} from '@angular/material/core';
+import {MAT_DATE_LOCALE, MatNativeDateModule, MatRippleModule} from '@angular/material/core';
 import {MonacoEditorModule} from '@materia-ui/ngx-monaco-editor';
 import {MerchantsComponent} from './_components/root/gateway/merchants/merchants.component';
 import {UsersComponent} from './_components/root/system/users/users.component';
@@ -66,23 +66,47 @@ import {RateConfigureComponent} from './_components/root/references/rate-configu
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
-import {AccountsComponent} from './_components/root/gateway/accounts/accounts.component';
-import {ApiConfigureComponent} from './_components/root/system/api-configure/api-configure.component';
+import {AccountsComponent} from './_components/root/finance/accounts/accounts.component';
 import {FraudComponent} from './_components/root/gateway/fraud/fraud.component';
-import {GatewayComponent} from './_components/root/gateway/gateway.component';
-import {ChargebacksComponent} from './_components/root/gateway/chargebacks/chargebacks.component';
+import {ChargebacksComponent} from './_components/root/finance/chargebacks/chargebacks.component';
 import {DragAndDropDirective} from './_directives/drag-and-drop.directive';
 import {SupportComponent} from './_components/root/gateway/support/support.component';
 import {SupportTicketComponent} from './_components/root/gateway/support/support-ticket/support-ticket.component';
 import {CoursesComponent} from './_components/root/references/courses/courses.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {CrudComponent} from './_components/root/crud/crud.component';
-import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
-import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
+import {
+  JsonEditorDialogComponent
+} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
+import {
+  AddUpdateDeleteDialogComponent
+} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 import {MatDividerModule} from '@angular/material/divider';
-import {AddSettingsDialogComponent} from './_components/root/gateway/merchants/add-settings-dialog/add-settings-dialog.component';
-import {AddRatesDialogComponent} from './_components/root/gateway/merchants/add-rates-dialog/add-rates-dialog.component';
 import {MatStepperModule} from '@angular/material/stepper';
+import {LimitsComponent} from './_components/root/finance/limits/limits.component';
+import {TransactionsComponent} from './_components/root/gateway/transactions/transactions.component';
+import {CallbackPipe} from './pipes/CallBack';
+import {ShortMessageComponent} from './_components/root/gateway/short-message/short-message.component';
+import {FeesComponent} from './_components/root/finance/fees/fees.component';
+import {AddUpdateDialogComponent} from './_components/root/finance/fees/add-update-dialog/add-update-dialog.component';
+import {SchedulerComponent} from './_components/root/system/scheduler/scheduler.component';
+import {MatchingComponent} from './_components/root/finance/mathcing/matching.component';
+import {ErrorMappingComponent} from './_components/root/system/error-mapping/error-mapping.component';
+import {ReportsComponent} from './_components/root/finance/reports/reports.component';
+import {ProvidersComponent} from './_components/root/gateway/providers/providers.component';
+import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-tester.component';
+import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
+import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
+import {HistoryComponent} from './_components/root/system/history/history.component';
+import {AddFeeGroupDialogComponent} from './_components/root/finance/fees/add-feegroup-dialog/add-fee-group-dialog.component';
+import {MatListModule} from '@angular/material/list';
+import {
+  PaymentRoutesDetailComponent
+} from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
+import {CloneFeeDialogComponent} from './_components/root/finance/fees/clone-fee-dialog/clone-fee-dialog.component';
+import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {BillingComponent} from './_components/root/finance/billing/billing.component';
+import {GateTransactionsComponent} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
 
 @NgModule({
   declarations: [
@@ -120,9 +144,7 @@ import {MatStepperModule} from '@angular/material/stepper';
     PermissionsComponent,
     RolesComponent,
     AccountsComponent,
-    ApiConfigureComponent,
     FraudComponent,
-    GatewayComponent,
     ChargebacksComponent,
     SupportComponent,
     SupportTicketComponent,
@@ -131,8 +153,28 @@ import {MatStepperModule} from '@angular/material/stepper';
     CrudComponent,
     JsonEditorDialogComponent,
     AddUpdateDeleteDialogComponent,
-    AddSettingsDialogComponent,
-    AddRatesDialogComponent
+    LimitsComponent,
+    TransactionsComponent,
+    CallbackPipe,
+    ShortMessageComponent,
+    FeesComponent,
+    AddUpdateDialogComponent,
+    SchedulerComponent,
+    MatchingComponent,
+    ErrorMappingComponent,
+    ReportsComponent,
+    ProvidersComponent,
+    AutoTesterComponent,
+    DocumentsComponent,
+    PaymentRoutesComponent,
+    HistoryComponent,
+    AddFeeGroupDialogComponent,
+    PaymentRoutesDetailComponent,
+    AddFeeGroupDialogComponent,
+    CloneFeeDialogComponent,
+    PaymentMethodTypesComponent,
+    BillingComponent,
+    GateTransactionsComponent
   ],
   imports: [
     BrowserModule,
@@ -171,11 +213,13 @@ import {MatStepperModule} from '@angular/material/stepper';
     MatNativeDateModule,
     MonacoEditorModule,
     MatRippleModule,
-    MonacoEditorModule,
     MatDividerModule,
-    MatStepperModule
+    MatStepperModule,
+    MatListModule
   ],
-  providers: [],
+  providers: [
+    {provide: MAT_DATE_LOCALE, useValue: 'ru-RU'}
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {

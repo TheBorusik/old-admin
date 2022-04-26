@@ -1,0 +1,2228 @@
+<div class="route-component">
+  <div class="component-action">
+    <h1 class="component-title">Finance - Matching</h1>
+    <span class="delimiter"></span>
+    <form name="form">
+      <button (click)="checkResource()" color="accent"
+              mat-flat-button style="margin: 0 5px;">
+        <mat-icon>published_with_changes</mat-icon>
+        Check Resource
+      </button>
+      <button (click)="fileInput.click()" [disabled]="!Gates" color="accent"
+              mat-flat-button style="margin: 0 5px; background: #28a745!important">
+        <mat-icon>attach_file</mat-icon>
+        Add Matching File
+      </button>
+      <input #fileInput (input)="addFile($event)" hidden id="file" type="file">
+    </form>
+  </div>
+  <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.replaceAll(' ', ''))"
+                 animationDuration="500ms" color="primary">
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Summary Transaction">
+      <ng-template mat-tab-label>
+        <!--        <mat-icon style="margin-right: 5px">summarize</mat-icon>-->
+        Summary Transaction
+      </ng-template>
+      <form *ngIf="SelectedTab === 'SummaryTransaction'" [formGroup]="SummaryTransactionFilter" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Gate</mat-label>
+          <mat-select formControlName="Gate">
+            <mat-option [value]="null">------</mat-option>
+            <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="SummaryTransactionFilter.get('Gate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="SummaryTransactionFilter.get('Gate').hasError('invalid')">
+            {{SummaryTransactionFilter.get('Gate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Currency</mat-label>
+          <mat-select formControlName="Currency">
+            <mat-option [value]="null">------</mat-option>
+            <mat-option *ngFor="let currency of Currencies" [value]="currency.Code">{{currency.Code}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="SummaryTransactionFilter.get('Currency').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="SummaryTransactionFilter.get('Currency').hasError('invalid')">
+            {{SummaryTransactionFilter.get('Currency').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Registry Date</mat-label>
+          <input [matDatepicker]="picker"
+                 autocapitalize="off"
+                 autocomplete="RegistryDate"
+                 formControlName="RegistryDate" matInput>
+          <mat-datepicker-toggle [for]="picker" matSuffix>
+            <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
+          </mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error *ngIf="SummaryTransactionFilter.get('RegistryDate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="SummaryTransactionFilter.get('RegistryDate').hasError('invalid')">
+            {{SummaryTransactionFilter.get('RegistryDate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <button (click)="getSummaryTransaction()"
+                [disabled]="SummaryTransactionFilter.invalid" color="accent" mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div *ngIf="SelectedTab === 'SummaryTransaction' && dataSource.data.length > 0">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <table #sort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+          <!-- Gate Column -->
+          <ng-container matColumnDef="Gate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['Gate']}}
+          </ng-container>
+          <!-- OperType Column -->
+          <ng-container matColumnDef="OperType">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['OperType']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['OperType']}}
+          </ng-container>
+          <!-- RegistryDate Column -->
+          <ng-container matColumnDef="RegistryDate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Registry Date</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['RegistryDate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['RegistryDate']}} </td>
+          </ng-container>
+          <!-- Amount Column -->
+          <ng-container matColumnDef="Amount">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
+            <td *matCellDef="let element" [style]="element['Amount'] !== '0.00'? 'color: red':'color: green'" mat-cell
+                matTooltip="{{element['Amount']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Amount']}} </td>
+          </ng-container>
+          <!-- FeeAmount Column -->
+          <ng-container matColumnDef="FeeAmount">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Amount</th>
+            <td *matCellDef="let element" [style]="element['FeeAmount'] !== '0.00'? 'color: red':'color: green'"
+                mat-cell
+                matTooltip="{{element['FeeAmount']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['FeeAmount']}} </td>
+          </ng-container>
+          <!-- Currency Column -->
+          <ng-container matColumnDef="Currency">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Currency</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Currency']}} </td>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell
+                style="padding-right: 15px; height: 48px; justify-content: flex-end">
+              <button
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                class="border-button" mat-button style="height: 36px;">
+                ...All Data
+              </button>
+            </td>
+          </ng-container>
+          <!-- Expanded Content Column -->
+          <ng-container matColumnDef="expandedDetail">
+            <td *matCellDef="let element" [attr.colspan]="summaryTransactionColumns.length" mat-cell>
+              <div
+                [@detailExpand]="element === expandedSummaryTransaction ? 'expanded' : 'collapsed'"
+                class="element-detail">
+                <div *ngIf="expandedSummaryTransaction === element"
+                     style="width: 100%;">
+                  <div class="detail-container">
+                    <div class="detail-container" style="flex-wrap: wrap">
+                      <mat-card *ngFor="let provider of expandedSummaryTransaction.Provider" class="detail-content"
+                                style="box-shadow: none; margin: 10px; max-width: 100%">
+                        <mat-card-header>
+                          <mat-card-title>Provider</mat-card-title>
+                          <mat-card-subtitle>
+                            <span *ngIf="provider.TerminalId"> Terminal ID: {{provider.TerminalId}} </span>
+                            <span *ngIf="provider.AccountId"> Account ID: {{provider.AccountId}} </span>
+                          </mat-card-subtitle>
+                        </mat-card-header>
+                        <div *ngIf="provider.Amount" class="detail-item">
+                          <span class="name"> Amount </span>
+                          <span
+                            class="value"> {{provider.Amount}} </span>
+                        </div>
+                        <div *ngIf="provider.FeeAmount" class="detail-item">
+                          <span class="name"> Fee Amount </span>
+                          <span
+                            class="value"> {{provider.FeeAmount}} </span>
+                        </div>
+                        <div class="detail-action"></div>
+                      </mat-card>
+                      <mat-card *ngFor="let our of expandedSummaryTransaction.Our" class="detail-content"
+                                style="box-shadow: none; margin: 10px; max-width: 100%">
+                        <mat-card-header>
+                          <mat-card-title>Our</mat-card-title>
+                          <mat-card-subtitle>
+                            <span *ngIf="our.TerminalId"> Terminal ID: {{our.TerminalId}} </span>
+                            <span *ngIf="our.AccountId"> Account ID: {{our.AccountId}} </span>
+                          </mat-card-subtitle>
+                        </mat-card-header>
+                        <div *ngIf="our.Amount" class="detail-item">
+                          <span class="name"> Amount </span>
+                          <span
+                            class="value"> {{our.Amount}} </span>
+                        </div>
+                        <div *ngIf="our.FeeAmount" class="detail-item">
+                          <span class="name"> Fee Amount </span>
+                          <span
+                            class="value"> {{our.FeeAmount}} </span>
+                        </div>
+                        <div class="detail-action"></div>
+                      </mat-card>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr *matHeaderRowDef="summaryTransactionColumns" mat-header-row></tr>
+          <tr
+            (click)="expandSummaryTransaction(expandedSummaryTransaction === element ? null : element)"
+            *matRowDef="let element; columns: summaryTransactionColumns;"
+            [class.expand-element]="element === expandedSummaryTransaction"
+            class="element"
+            mat-row></tr>
+          <tr *matRowDef="let element; columns: ['expandedDetail']"
+              [class.expand-element]="element === expandedSummaryTransaction"
+              class="detail-row" mat-row style="height: 0"></tr>
+        </table>
+      </div>
+      <h1 *ngIf="message">{{message}}</h1>
+    </mat-tab>
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Gate Protocol">
+      <ng-template mat-tab-label>
+        <!--        <mat-icon style="margin-right: 5px">inventory</mat-icon>-->
+        Gate Protocol
+      </ng-template>
+      <form *ngIf="SelectedTab === 'GateProtocol'" [formGroup]="GateFilter" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Gate</mat-label>
+          <mat-select formControlName="Gate">
+            <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="GateFilter.get('Gate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateFilter.get('Gate').hasError('invalid')">
+            {{GateFilter.get('Gate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Type</mat-label>
+          <mat-select (selectionChange)="setType(GateFilter.get('Type').value)" formControlName="Type">
+            <mat-option value="RegistryDate">Registry Date</mat-option>
+            <mat-option value="Period">Period</mat-option>
+          </mat-select>
+          <mat-error *ngIf="GateFilter.get('Type').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateFilter.get('Type').hasError('invalid')">
+            {{GateFilter.get('Type').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field *ngIf="GateFilter.get('Type').value === 'Period'" appearance="standard" class="field"
+                        color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Date</mat-label>
+          <mat-date-range-input
+            [comparisonEnd]="PeriodDate.value.end"
+            [comparisonStart]="PeriodDate.value.start"
+            [formGroup]="PeriodDate"
+            [rangePicker]="PeriodDatePicker">
+            <input formControlName="start" matStartDate placeholder="Start date">
+            <input formControlName="end" matEndDate placeholder="End date">
+          </mat-date-range-input>
+          <mat-datepicker-toggle [for]="PeriodDatePicker" matSuffix></mat-datepicker-toggle>
+          <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
+        </mat-form-field>
+        <mat-form-field *ngIf="GateFilter.get('Type').value === 'RegistryDate'" appearance="standard" class="field"
+                        color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Registry Date</mat-label>
+          <input [matDatepicker]="picker"
+                 autocapitalize="off"
+                 autocomplete="RegistryDate"
+                 formControlName="RegistryDate" matInput>
+          <mat-datepicker-toggle [for]="picker" matSuffix>
+            <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
+          </mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error *ngIf="GateFilter.get('RegistryDate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateFilter.get('RegistryDate').hasError('invalid')">
+            {{GateFilter.get('RegistryDate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <button (click)="getGateProtocols()"
+                [disabled]="PeriodDate.invalid || GateFilter.invalid" color="accent" mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div *ngIf="SelectedTab === 'GateProtocol' && dataSource.data.length > 0">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <table #sort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+          <!-- Id Column -->
+          <ng-container matColumnDef="Id">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Id']}} </td>
+          </ng-container>
+          <!-- Gate Column -->
+          <ng-container matColumnDef="Gate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Gate']}} </td>
+          </ng-container>
+          <!-- Source Column -->
+          <ng-container matColumnDef="Source">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Source</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Source']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Source']}}
+            </td>
+          </ng-container>
+          <!-- FileName Column -->
+          <ng-container matColumnDef="FileName">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>File Name</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['FileName']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['FileName']}}
+            </td>
+          </ng-container>
+          <!-- DateTime Column -->
+          <ng-container matColumnDef="DateTime">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Date Time</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['DateTime']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="right"> {{element['DateTime']}}
+            </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Status']}}
+            </td>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell
+                style="padding-right: 15px; height: 48px; justify-content: flex-end">
+              <button
+                (click)="$event.stopPropagation(); expandGateProtocol(expandedGateProtocol === element ? null : element)"
+                mat-icon-button>
+                <mat-icon>{{element === expandedGateProtocol ? 'expand_less' : 'expand_more'}}</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <!-- Expanded Content Column -->
+          <ng-container matColumnDef="expandedDetail">
+            <td *matCellDef="let element" [attr.colspan]="gateProtocolColumns.length" mat-cell>
+              <div
+                [@detailExpand]="element === expandedGateProtocol ? 'expanded' : 'collapsed'"
+                class="element-detail">
+                <div *ngIf="expandedGateProtocol === element"
+                     style="width: 100%;">
+                  <div class="detail-container">
+                    <div class="detail-container" style="flex-wrap: wrap">
+                      <mat-card *ngFor="let protocol of expandedGateProtocol.Protocols" class="detail-content"
+                                style="box-shadow: none; margin: 10px; max-width: 100%">
+                        <mat-card-header>
+                          <div class="chat-image" mat-card-avatar>
+                            <mat-icon>calculate</mat-icon>
+                          </div>
+                          <mat-card-title>{{protocol.Status ? protocol.Status : '------'}}</mat-card-title>
+                          <mat-card-subtitle>ID: {{protocol.Id}} </mat-card-subtitle>
+                        </mat-card-header>
+                        <div *ngIf="protocol.Note.Message" class="detail-item">
+                          <span class="name"> Message </span>
+                          <span
+                            class="value"> {{protocol.Note.Message}} </span>
+                        </div>
+                        <div *ngIf="protocol.Note.Value?.Message" class="detail-item">
+                          <span class="name"> Message </span>
+                          <span
+                            class="value"> {{protocol.Note.Value.Message}}</span>
+                        </div>
+                        <div *ngIf="protocol.Note.Errors" class="detail-item">
+                          <span class="name"> Errors </span>
+                          <span
+                            class="value">
+                            <button
+                              (click)="app.showContext(protocol.Note.Errors, 'Protocol ID: ' + protocol.Id, 'Errors')"
+                              class="border-button" mat-button style="width: 100%; margin-right: 15px">
+                              <mat-icon>settings_ethernet</mat-icon>
+                            </button>
+                          </span>
+                        </div>
+                        <div *ngIf="protocol.Note.Properties" class="detail-item">
+                          <span class="name"> Properties </span>
+                          <span
+                            class="value">
+                            <button
+                              (click)="app.showContext(protocol.Note.Properties, 'Protocol ID: ' + protocol.Id, 'Properties')"
+                              class="border-button" mat-button style="width: 100%; margin-right: 15px">
+                              <mat-icon>settings_ethernet</mat-icon>
+                            </button>
+                          </span>
+                        </div>
+                        <div *ngIf="protocol.Note.Gate" class="detail-item">
+                          <span class="name"> Gate </span>
+                          <span
+                            class="value"> {{protocol.Note.Gate}} </span>
+                        </div>
+                        <div *ngIf="protocol.Note.Elapsed" class="detail-item">
+                          <span class="name"> Elapsed </span>
+                          <span
+                            class="value"> {{protocol.Note.Elapsed}} </span>
+                        </div>
+                        <div *ngIf="protocol.RegistryDate" class="detail-item">
+                          <span class="name"> Registry Date </span>
+                          <span
+                            class="value"> {{protocol.RegistryDate}} </span>
+                        </div>
+                        <div *ngIf="protocol.DateTime" class="detail-item">
+                          <span class="name"> Date Time </span>
+                          <span
+                            class="value"> {{protocol.DateTime}} </span>
+                        </div>
+                        <div class="detail-action"></div>
+                      </mat-card>
+                      <mat-card *ngIf="expandedGateProtocol.Protocols.length <= 0" class="detail-content"
+                                style="box-shadow: none; margin: 10px; max-width: calc(100% - 20px)">
+                        <mat-card-header>
+                          <div class="chat-image" mat-card-avatar>
+                            <mat-icon>calculate</mat-icon>
+                          </div>
+                          <mat-card-title>None</mat-card-title>
+                        </mat-card-header>
+                      </mat-card>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr *matHeaderRowDef="gateProtocolColumns" mat-header-row></tr>
+          <tr
+            (click)="expandGateProtocol(expandedGateProtocol === element ? null : element)"
+            *matRowDef="let element; columns: gateProtocolColumns;"
+            [class.expand-element]="element === expandedGateProtocol"
+            class="element"
+            mat-row></tr>
+          <tr *matRowDef="let element; columns: ['expandedDetail']"
+              [class.expand-element]="element === expandedGateProtocol"
+              class="detail-row" mat-row style="height: 0"></tr>
+        </table>
+      </div>
+      <h1 *ngIf="message">{{message}}</h1>
+    </mat-tab>
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Gate Transaction">
+      <ng-template mat-tab-label>
+        <!--        <mat-icon style="margin-right: 5px">receipt_long</mat-icon>-->
+        Gate Transaction
+      </ng-template>
+      <form *ngIf="SelectedTab === 'GateTransaction'" [formGroup]="GateTransactionFilter" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Gate</mat-label>
+          <mat-select formControlName="Gate">
+            <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="GateTransactionFilter.get('Gate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateTransactionFilter.get('Gate').hasError('invalid')">
+            {{GateTransactionFilter.get('Gate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Deep Days</mat-label>
+          <mat-select formControlName="DeepDays">
+            <mat-option *ngFor="let day of DeepDays" [value]="day">{{day}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="GateTransactionFilter.get('DeepDays').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateTransactionFilter.get('DeepDays').hasError('invalid')">
+            {{GateTransactionFilter.get('DeepDays').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Registry Date</mat-label>
+          <input [matDatepicker]="picker"
+                 autocapitalize="off"
+                 autocomplete="RegistryDate"
+                 formControlName="RegistryDate" matInput>
+          <mat-datepicker-toggle [for]="picker" matSuffix>
+            <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
+          </mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error *ngIf="GateTransactionFilter.get('RegistryDate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateTransactionFilter.get('RegistryDate').hasError('invalid')">
+            {{GateTransactionFilter.get('RegistryDate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Trim</mat-label>
+          <mat-select formControlName="Trim">
+            <mat-option value="All">All</mat-option>
+            <mat-option value="Unmatched">Unmatched</mat-option>
+          </mat-select>
+          <mat-error *ngIf="GateTransactionFilter.get('Trim').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateTransactionFilter.get('Trim').hasError('invalid')">
+            {{GateTransactionFilter.get('Trim').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <button (click)="getGateTransactions()"
+                [disabled]="GateTransactionFilter.invalid" color="accent" mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div *ngIf="SelectedTab === 'GateTransaction' && dataSource.data.length > 0">
+        <div class="tab-action">
+          <button (click)="clearMatched()"
+                  [disabled]="selection.selected.length <= 0 || message === 'Getting Data...'"
+                  [style]="selection.selected.length <= 0 || message === 'Getting Data...' ? 'color: #dc3545!important' : 'background: #dc3545!important'"
+                  class="export-button"
+                  mat-button>
+            <mat-icon>clear_all</mat-icon>
+            Clear Matched
+          </button>
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <table #sort="matSort" [dataSource]="dataSource" mat-table matSort>
+          <!-- Checkbox Column -->
+          <ng-container matColumnDef="Select">
+            <th *matHeaderCellDef mat-header-cell>
+              <mat-checkbox (change)="$event ? masterToggle(dataSource) : null"
+                            [aria-label]="checkboxLabel(dataSource)"
+                            [checked]="selection.hasValue() && isAllSelected(dataSource)"
+                            [indeterminate]="selection.hasValue() && !isAllSelected(dataSource)">
+              </mat-checkbox>
+            </th>
+            <td *matCellDef="let element" mat-cell>
+              <mat-checkbox (change)="$event ? selection.toggle(element) : null"
+                            (click)="$event.stopPropagation()"
+                            *ngIf="element['Matched']"
+                            [aria-label]="checkboxLabel(dataSource, element)"
+                            [checked]="selection.isSelected(element)">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+          <!-- BprDataId Column -->
+          <ng-container matColumnDef="BprDataId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Bpr Data ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['BprDataId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              <div style="display: flex; margin-left: 10px; user-select: text">
+                <mat-icon [color]="element['Matched']? 'accent' : 'warn'"
+                          matTooltip="{{element['Deleted']? 'Deleted' : element['Matched']? 'Matched' : 'Unmatched' }}"
+                          matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="right"
+                          style="margin-right: 10px">
+                  {{element['Deleted'] ? 'remove_circle' : element['Matched'] ? 'done_all' : 'error'}}
+                </mat-icon>
+                {{element['BprDataId']}}
+              </div>
+            </td>
+          </ng-container>
+          <!-- Method Column -->
+          <ng-container matColumnDef="Method">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Method']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Method']}} </td>
+          </ng-container>
+          <!-- DateTime Column -->
+          <ng-container matColumnDef="DateTime">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Date Time</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['DateTime']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['DateTime']}} </td>
+          </ng-container>
+          <!-- OrderDate Column -->
+          <ng-container matColumnDef="OrderDate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Order Date</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['OrderDate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['OrderDate']}} </td>
+          </ng-container>
+          <!-- GateOrderId Column -->
+          <ng-container matColumnDef="GateOrderId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Order ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['GateOrderId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['GateOrderId']}} </td>
+          </ng-container>
+          <!-- TransactionId Column -->
+          <ng-container matColumnDef="TransactionId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['TransactionId']}} </td>
+          </ng-container>
+          <!-- CardNumber Column -->
+          <ng-container matColumnDef="CardNumber">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Card Number</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['CardNumber']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['CardNumber']}} </td>
+          </ng-container>
+          <!-- Mps Column -->
+          <ng-container matColumnDef="Mps">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>MPS</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Mps']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Mps']}} </td>
+          </ng-container>
+          <!-- Amount Column -->
+          <ng-container matColumnDef="Amount">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Amount']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Amount']}} </td>
+          </ng-container>
+          <!-- FeeAmount Column -->
+          <ng-container matColumnDef="FeeAmount">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Amount</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['FeeAmount']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['FeeAmount']}} </td>
+          </ng-container>
+          <!-- Currency Column -->
+          <ng-container matColumnDef="Currency">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Currency</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Currency']}} </td>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell
+                style="padding-right: 15px; height: 48px; justify-content: flex-end">
+              <button
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                *ngIf="!element['Matched']"
+                class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
+                Matched Info
+              </button>
+              <button
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                class="border-button" mat-button style="height: 36px;">
+                ...All Data
+              </button>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="gateTransactionColumns" mat-header-row></tr>
+          <tr *matRowDef="let element; columns: gateTransactionColumns;"
+              [style]="element['Deleted']? 'opacity: 0.5':'opacity: 1'"
+              mat-row></tr>
+        </table>
+      </div>
+      <h1 *ngIf="message">{{message}}</h1>
+    </mat-tab>
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Merchant Protocol">
+      <ng-template mat-tab-label>
+        <!--        <mat-icon style="margin-right: 5px">inventory</mat-icon>-->
+        Merchant Protocol
+      </ng-template>
+      <form *ngIf="SelectedTab === 'MerchantProtocol'" [formGroup]="MerchantFilter" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Merchant</mat-label>
+          <mat-select formControlName="MercId">
+            <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
+              - {{merchant.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="MerchantFilter.get('MercId').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="MerchantFilter.get('MercId').hasError('invalid')">
+            {{MerchantFilter.get('MercId').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field"
+                        color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Date</mat-label>
+          <mat-date-range-input
+            [comparisonEnd]="PeriodDate.value.end"
+            [comparisonStart]="PeriodDate.value.start"
+            [formGroup]="PeriodDate"
+            [rangePicker]="PeriodDatePicker">
+            <input formControlName="start" matStartDate placeholder="Start date">
+            <input formControlName="end" matEndDate placeholder="End date">
+          </mat-date-range-input>
+          <mat-datepicker-toggle [for]="PeriodDatePicker" matSuffix></mat-datepicker-toggle>
+          <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
+        </mat-form-field>
+        <button (click)="getMerchantProtocols()"
+                [disabled]="PeriodDate.invalid || MerchantFilter.invalid" color="accent" mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div *ngIf="SelectedTab === 'MerchantProtocol' && dataSource.data.length > 0">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <table #sort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+          <!-- Id Column -->
+          <ng-container matColumnDef="Id">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Id']}} </td>
+          </ng-container>
+          <!-- RegistryDate Column -->
+          <ng-container matColumnDef="RegistryDate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Registry Date</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['RegistryDate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['RegistryDate']}} </td>
+          </ng-container>
+          <!-- DateTime Column -->
+          <ng-container matColumnDef="DateTime">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Date Time</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['DateTime']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="right"> {{element['DateTime']}}
+            </td>
+          </ng-container>
+          <!-- Number Column -->
+          <ng-container matColumnDef="Number">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Number</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Number']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Number']}}
+            </td>
+          </ng-container>
+          <!-- LastActionId Column -->
+          <ng-container matColumnDef="LastActionId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Last Action Id</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['LastActionId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['LastActionId']}}
+            </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Status']}}
+            </td>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell
+                style="padding-right: 15px; height: 48px; justify-content: flex-end">
+              <button
+                (click)="$event.stopPropagation(); expandMerchantProtocol(expandedMerchantProtocol === element ? null : element)"
+                mat-icon-button>
+                <mat-icon>{{element === expandedMerchantProtocol ? 'expand_less' : 'expand_more'}}</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <!-- Expanded Content Column -->
+          <ng-container matColumnDef="expandedDetail">
+            <td *matCellDef="let element" [attr.colspan]="merchantProtocolColumns.length" mat-cell>
+              <div [@detailExpand]="element === expandedMerchantProtocol ? 'expanded' : 'collapsed'"
+                   class="element-detail">
+                <div *ngIf="element['dataSource'].data.length > 0" style="width: 100%">
+                  <div class="tab-action">
+                    <mat-form-field appearance="fill" class="field" color="accent">
+                      <mat-label>Search</mat-label>
+                      <mat-icon matPrefix>search</mat-icon>
+                      <input (keyup)="applyFilter($event, 'actions')"
+                             autocapitalize="off"
+                             autocomplete="search"
+                             matInput>
+                    </mat-form-field>
+                  </div>
+                  <table [dataSource]="element['dataSource']" mat-table matSort multiTemplateDataRows>
+                    <!-- Id Column -->
+                    <ng-container matColumnDef="Id">
+                      <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+                      <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left"> {{element['Id']}} </td>
+                    </ng-container>
+                    <!-- Working Column -->
+                    <ng-container matColumnDef="Working">
+                      <th *matHeaderCellDef mat-header-cell mat-sort-header>Action</th>
+                      <td *matCellDef="let element" mat-cell matTooltip="{{element['Action']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left"> {{element['Action']}} </td>
+                    </ng-container>
+                    <!-- RegistryId Column -->
+                    <ng-container matColumnDef="RegistryId">
+                      <th *matHeaderCellDef mat-header-cell mat-sort-header>Registry ID</th>
+                      <td *matCellDef="let element" mat-cell matTooltip="{{element['RegistryId']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left"> {{element['RegistryId']}}
+                      </td>
+                    </ng-container>
+                    <!-- DateTime Column -->
+                    <ng-container matColumnDef="DateTime">
+                      <th *matHeaderCellDef mat-header-cell mat-sort-header>Date Time</th>
+                      <td *matCellDef="let element" mat-cell matTooltip="{{element['DateTime']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="right"> {{element['DateTime']}}
+                      </td>
+                    </ng-container>
+                    <!-- Status Column -->
+                    <ng-container matColumnDef="Status">
+                      <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+                      <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left"> {{element['Status']}}
+                      </td>
+                    </ng-container>
+                    <!-- Action Column -->
+                    <ng-container matColumnDef="Action">
+                      <th *matHeaderCellDef mat-header-cell></th>
+                      <td *matCellDef="let element" mat-cell
+                          style="padding-right: 15px; height: 48px; justify-content: flex-end">
+                        <button
+                          (click)="$event.stopPropagation(); expandGateProtocol(expandedGateProtocol === element ? null : element)"
+                          mat-icon-button>
+                          <mat-icon>{{element === expandedGateProtocol ? 'expand_less' : 'expand_more'}}</mat-icon>
+                        </button>
+                      </td>
+                    </ng-container>
+                    <!-- Expanded Content Column -->
+                    <ng-container matColumnDef="expandedDetail">
+                      <td *matCellDef="let element" [attr.colspan]="merchantActionColumns.length" mat-cell>
+                        <div
+                          [@detailExpand]="element === expandedGateProtocol ? 'expanded' : 'collapsed'"
+                          class="element-detail">
+                          <div *ngIf="expandedGateProtocol === element"
+                               style="width: 100%;">
+                            <div class="detail-container" style="flex-wrap: wrap">
+                              <mat-card *ngFor="let protocol of expandedGateProtocol.Protocols" class="detail-content"
+                                        style="box-shadow: none; margin: 10px; max-width: 100%">
+                                <mat-card-header>
+                                  <div class="chat-image" mat-card-avatar>
+                                    <mat-icon>calculate</mat-icon>
+                                  </div>
+                                  <mat-card-title>{{protocol.Status ? protocol.Status : '------'}}</mat-card-title>
+                                  <mat-card-subtitle>ID: {{protocol.Id}} </mat-card-subtitle>
+                                </mat-card-header>
+                                <div *ngIf="protocol.Note.Message" class="detail-item">
+                                  <span class="name"> Message </span>
+                                  <span
+                                    class="value"> {{protocol.Note.Message}} </span>
+                                </div>
+                                <div *ngIf="protocol.Note.Value?.Message" class="detail-item">
+                                  <span class="name"> Message </span>
+                                  <span
+                                    class="value"> {{protocol.Note.Value.Message}}</span>
+                                </div>
+                                <div *ngIf="protocol.Note.Gate" class="detail-item">
+                                  <span class="name"> Gate </span>
+                                  <span
+                                    class="value"> {{protocol.Note.Gate}} </span>
+                                </div>
+                                <div *ngIf="protocol.Note.Elapsed" class="detail-item">
+                                  <span class="name"> Elapsed </span>
+                                  <span
+                                    class="value"> {{protocol.Note.Elapsed}} </span>
+                                </div>
+                                <div *ngIf="protocol.RegistryDate" class="detail-item">
+                                  <span class="name"> Registry Date </span>
+                                  <span
+                                    class="value"> {{protocol.RegistryDate}} </span>
+                                </div>
+                                <div *ngIf="protocol.DateTime" class="detail-item">
+                                  <span class="name"> Date Time </span>
+                                  <span
+                                    class="value"> {{protocol.DateTime}} </span>
+                                </div>
+                                <div class="detail-action"></div>
+                              </mat-card>
+                              <mat-card *ngIf="expandedGateProtocol.Protocols.length <= 0" class="detail-content"
+                                        style="box-shadow: none; margin: 10px; max-width: calc(100% - 20px)">
+                                <mat-card-header>
+                                  <div class="chat-image" mat-card-avatar>
+                                    <mat-icon>calculate</mat-icon>
+                                  </div>
+                                  <mat-card-title>None</mat-card-title>
+                                </mat-card-header>
+                              </mat-card>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </ng-container>
+
+                    <tr *matHeaderRowDef="merchantActionColumns" mat-header-row></tr>
+                    <tr
+                      (click)="expandGateProtocol(expandedGateProtocol === element ? null : element)"
+                      *matRowDef="let element; columns: merchantActionColumns;"
+                      [class.expand-element]="element === expandedGateProtocol"
+                      class="element"
+                      mat-row></tr>
+                    <tr *matRowDef="let element; columns: ['expandedDetail']"
+                        [class.expand-element]="element === expandedGateProtocol"
+                        class="detail-row" mat-row style="height: 0"></tr>
+                  </table>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr *matHeaderRowDef="merchantProtocolColumns" mat-header-row></tr>
+          <tr
+            (click)="expandMerchantProtocol(expandedMerchantProtocol === element ? null : element)"
+            *matRowDef="let element; columns: merchantProtocolColumns;"
+            [class.expand-element]="element === expandedMerchantProtocol"
+            class="element"
+            mat-row></tr>
+          <tr *matRowDef="let element; columns: ['expandedDetail']"
+              [class.expand-element]="element === expandedMerchantProtocol"
+              class="detail-row"
+              mat-row style="height: 0"></tr>
+        </table>
+      </div>
+      <h1 *ngIf="message">{{message}}</h1>
+    </mat-tab>
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Merchant Transaction">
+      <ng-template mat-tab-label>
+        <!--        <mat-icon style="margin-right: 5px">receipt_long</mat-icon>-->
+        Merchant Transaction
+      </ng-template>
+      <form *ngIf="SelectedTab === 'MerchantTransaction'" [formGroup]="MerchantTransactionFilter" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Merchant</mat-label>
+          <mat-select formControlName="MercId">
+            <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
+              - {{merchant.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="MerchantTransactionFilter.get('MercId').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="MerchantTransactionFilter.get('MercId').hasError('invalid')">
+            {{MerchantTransactionFilter.get('MercId').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Deep Days</mat-label>
+          <mat-select formControlName="DeepDays">
+            <mat-option *ngFor="let day of DeepDays" [value]="day">{{day}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="MerchantTransactionFilter.get('DeepDays').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="MerchantTransactionFilter.get('DeepDays').hasError('invalid')">
+            {{MerchantTransactionFilter.get('DeepDays').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Registry Date</mat-label>
+          <input [matDatepicker]="picker"
+                 autocapitalize="off"
+                 autocomplete="RegistryDate"
+                 formControlName="RegistryDate" matInput>
+          <mat-datepicker-toggle [for]="picker" matSuffix>
+            <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
+          </mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error *ngIf="GateTransactionFilter.get('RegistryDate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateTransactionFilter.get('RegistryDate').hasError('invalid')">
+            {{GateTransactionFilter.get('RegistryDate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Trim</mat-label>
+          <mat-select formControlName="Trim">
+            <mat-option value="All">All</mat-option>
+            <mat-option value="Unmatched">Unmatched</mat-option>
+          </mat-select>
+          <mat-error *ngIf="GateTransactionFilter.get('Trim').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateTransactionFilter.get('Trim').hasError('invalid')">
+            {{GateTransactionFilter.get('Trim').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <button (click)="getMerchantsTransaction()"
+                [disabled]="MerchantTransactionFilter.invalid" color="accent" mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div *ngIf="SelectedTab === 'MerchantTransaction' && dataSource.data.length > 0">
+        <div class="tab-action">
+          <button (click)="clearMatched()"
+                  [disabled]="selection.selected.length <= 0 || message === 'Getting Data...'"
+                  [style]="selection.selected.length <= 0 || message === 'Getting Data...' ? 'color: #dc3545!important' : 'background: #dc3545!important'"
+                  class="export-button"
+                  mat-button>
+            <mat-icon>clear_all</mat-icon>
+            Clear Matched
+          </button>
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <table #sort="matSort" [dataSource]="dataSource" mat-table matSort>
+          <!-- Checkbox Column -->
+          <ng-container matColumnDef="Select">
+            <th *matHeaderCellDef mat-header-cell>
+              <mat-checkbox (change)="$event ? masterToggle(dataSource) : null"
+                            [aria-label]="checkboxLabel(dataSource)"
+                            [checked]="selection.hasValue() && isAllSelected(dataSource)"
+                            [indeterminate]="selection.hasValue() && !isAllSelected(dataSource)">
+              </mat-checkbox>
+            </th>
+            <td *matCellDef="let element" mat-cell>
+              <mat-checkbox (change)="$event ? selection.toggle(element) : null"
+                            (click)="$event.stopPropagation()"
+                            *ngIf="element['Matched']"
+                            [aria-label]="checkboxLabel(dataSource, element)"
+                            [checked]="selection.isSelected(element)">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+          <!-- TransactionId Column -->
+          <ng-container matColumnDef="TransactionId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              <div style="display: flex; margin-left: 10px; user-select: text">
+                <mat-icon [color]="element['Matched']? 'accent' : 'warn'"
+                          matTooltip="{{element['Deleted']? 'Deleted' : element['Matched']? 'Matched' : 'Unmatched' }}"
+                          matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="right"
+                          style="margin-right: 10px">
+                  {{element['Deleted'] ? 'remove_circle' : element['Matched'] ? 'done_all' : 'error'}}
+                </mat-icon>
+                {{element['TransactionId']}}
+              </div>
+          </ng-container>
+          <!-- Gate Column -->
+          <ng-container matColumnDef="Gate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Gate']}} </td>
+          </ng-container>
+          <!-- Method Column -->
+          <ng-container matColumnDef="Method">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Method']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Method']}} </td>
+          </ng-container>
+          <!-- RegistryDate Column -->
+          <ng-container matColumnDef="RegistryDate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Registry Date</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['RegistryDate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['RegistryDate']}} </td>
+          </ng-container>
+          <!-- ExecDateTime Column -->
+          <ng-container matColumnDef="ExecDateTime">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Exec Date Time</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['ExecDateTime']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['ExecDateTime']}} </td>
+          </ng-container>
+          <!-- GateOrderId Column -->
+          <ng-container matColumnDef="GateOrderId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Order ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['GateOrderId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['GateOrderId']}} </td>
+          </ng-container>
+          <!-- CardNumber Column -->
+          <ng-container matColumnDef="CardNumber">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Card Number</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['CardNumber']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['CardNumber']}} </td>
+          </ng-container>
+          <!-- Mps Column -->
+          <ng-container matColumnDef="Mps">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>MPS</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Mps']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Mps']}} </td>
+          </ng-container>
+          <!-- Amount Column -->
+          <ng-container matColumnDef="Amount">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Amount']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Amount']}} </td>
+          </ng-container>
+          <!-- FeeAmount Column -->
+          <ng-container matColumnDef="FeeAmount">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Amount</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['FeeAmount']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['FeeAmount']}} </td>
+          </ng-container>
+          <!-- Currency Column -->
+          <ng-container matColumnDef="Currency">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Currency</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Currency']}} </td>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell
+                style="padding-right: 15px; height: 48px; justify-content: flex-end">
+              <button
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                *ngIf="!element['Matched']"
+                class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
+                Matched Info
+              </button>
+              <button
+                (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                class="border-button" mat-button style="height: 36px;">
+                ...All Data
+              </button>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="merchantTransactionColumns" mat-header-row></tr>
+          <tr *matRowDef="let element; columns: merchantTransactionColumns;"
+              [style]="element['Deleted']? 'opacity: 0.5':'opacity: 1'"
+              mat-row></tr>
+        </table>
+      </div>
+      <h1 *ngIf="message">{{message}}</h1>
+    </mat-tab>
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Manual Matching">
+      <ng-template mat-tab-label>
+        <!--        <mat-icon style="margin-right: 5px">front_hand</mat-icon>-->
+        Manual Matching
+      </ng-template>
+      <form *ngIf="SelectedTab === 'ManualMatching'" [formGroup]="ManualMatchingFilter" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Gate</mat-label>
+          <mat-select formControlName="Gate">
+            <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="GateTransactionFilter.get('Gate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateTransactionFilter.get('Gate').hasError('invalid')">
+            {{GateTransactionFilter.get('Gate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Merchant</mat-label>
+          <mat-select formControlName="MercId">
+            <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
+              - {{merchant.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="MerchantTransactionFilter.get('MercId').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="MerchantTransactionFilter.get('MercId').hasError('invalid')">
+            {{MerchantTransactionFilter.get('MercId').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Deep Days</mat-label>
+          <mat-select formControlName="DeepDays">
+            <mat-option *ngFor="let day of DeepDays" [value]="day">{{day}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="MerchantTransactionFilter.get('DeepDays').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="MerchantTransactionFilter.get('DeepDays').hasError('invalid')">
+            {{MerchantTransactionFilter.get('DeepDays').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Registry Date</mat-label>
+          <input [matDatepicker]="picker"
+                 autocapitalize="off"
+                 autocomplete="RegistryDate"
+                 formControlName="RegistryDate" matInput>
+          <mat-datepicker-toggle [for]="picker" matSuffix>
+            <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
+          </mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error *ngIf="GateTransactionFilter.get('RegistryDate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateTransactionFilter.get('RegistryDate').hasError('invalid')">
+            {{GateTransactionFilter.get('RegistryDate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <button (click)="getManualTransactions()"
+                [disabled]="ManualMatchingFilter.invalid" color="accent" mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div *ngIf="SelectedTab === 'ManualMatching'">
+        <mat-stepper #stepper *ngIf="manualGateSource.data.length > 0 && manualMerchantSource.data.length > 0 " linear>
+          <mat-step #firstStep [editable]="true" [errorMessage]="'Please select a transaction'"
+                    [hasError]="!GateTransaction"
+                    [stepControl]="firstFormGroup">
+            <form class="stepper-form">
+              <ng-template matStepLabel>
+                <span
+                  [style]="stepper.selected === firstStep? 'font-size: 20px; font-weight: bold; transition: 0.5s;': 'transition: 0.5s;'">
+                  First, specify the Gate transaction
+                </span>
+              </ng-template>
+              <div class="tab-action">
+                <mat-form-field appearance="fill" class="field" color="accent">
+                  <mat-label>Search</mat-label>
+                  <mat-icon matPrefix>search</mat-icon>
+                  <input (keyup)="applyFilter($event, 'manualGate')"
+                         autocapitalize="off"
+                         autocomplete="search"
+                         matInput>
+                </mat-form-field>
+              </div>
+              <table #manualGateSort="matSort" [dataSource]="manualGateSource" mat-table matSort>
+                <!-- BprDataId Column -->
+                <ng-container matColumnDef="BprDataId">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Bpr Data ID</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['BprDataId']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
+                    {{element['BprDataId']}}
+                  </td>
+                </ng-container>
+                <!-- Method Column -->
+                <ng-container matColumnDef="Method">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['Method']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['Method']}} </td>
+                </ng-container>
+                <!-- GateOrderId Column -->
+                <ng-container matColumnDef="GateOrderId">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Order ID</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['GateOrderId']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['GateOrderId']}} </td>
+                </ng-container>
+                <!-- CardNumber Column -->
+                <ng-container matColumnDef="CardNumber">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Card Number</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['CardNumber']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['CardNumber']}} </td>
+                </ng-container>
+                <!-- Mps Column -->
+                <ng-container matColumnDef="Mps">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>MPS</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['Mps']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['Mps']}} </td>
+                </ng-container>
+                <!-- Amount Column -->
+                <ng-container matColumnDef="Amount">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['Amount']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['Amount']}} </td>
+                </ng-container>
+                <!-- FeeAmount Column -->
+                <ng-container matColumnDef="FeeAmount">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Amount</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['FeeAmount']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['FeeAmount']}} </td>
+                </ng-container>
+                <!-- Currency Column -->
+                <ng-container matColumnDef="Currency">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Currency</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['Currency']}} </td>
+                </ng-container>
+                <!-- Action Column -->
+                <ng-container matColumnDef="Action">
+                  <th *matHeaderCellDef mat-header-cell></th>
+                  <td *matCellDef="let element" mat-cell
+                      style="padding-right: 15px; height: 48px; justify-content: flex-end">
+                    <button
+                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                      *ngIf="!element['Matched']"
+                      class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
+                      Matched Info
+                    </button>
+                    <button
+                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                      class="border-button" mat-button style="height: 36px;">
+                      ...All Data
+                    </button>
+                  </td>
+                </ng-container>
+                <tr *matHeaderRowDef="manualGateColumns" mat-header-row></tr>
+                <tr
+                  (click)="firstFormGroup.get('firstCtrl').setValue(element['BprDataId']); clickedGateTransactions.clear(); clickedGateTransactions.add(element); GateTransaction = app.stringifyJson(element)"
+                  *matRowDef="let element; columns: manualGateColumns;"
+                  [class.clicked-element]="clickedGateTransactions.has(element)"
+                  class="element"
+                  mat-row></tr>
+              </table>
+              <div class="stepper-form-action">
+                <span class="delimiter"></span>
+                <span class="delimiter"></span>
+                <button [disabled]="!GateTransaction" color="accent" mat-flat-button
+                        matStepperNext
+                        style="margin: 0 5px; flex: 1; min-width: 95px;">
+                  <mat-icon style="padding-right: 5px">navigate_next</mat-icon>
+                  Next
+                </button>
+              </div>
+            </form>
+          </mat-step>
+          <mat-step #secondStep [editable]="true" [errorMessage]="'Please select a transaction'"
+                    [hasError]="!MerchantTransaction"
+                    [stepControl]="secondFormGroup">
+            <form class="stepper-form">
+              <ng-template matStepLabel>
+                <span
+                  [style]="stepper.selected === secondStep? 'font-size: 20px; font-weight: bold; transition: 0.5s;': 'transition: 0.5s;'">
+                  Next, specify the Merchant transaction
+                </span>
+              </ng-template>
+              <div class="tab-action">
+                <mat-form-field appearance="fill" class="field" color="accent">
+                  <mat-label>Search</mat-label>
+                  <mat-icon matPrefix>search</mat-icon>
+                  <input (keyup)="applyFilter($event, 'manualMerchant')"
+                         autocapitalize="off"
+                         autocomplete="search"
+                         matInput>
+                </mat-form-field>
+              </div>
+              <table #manualMerchantSort="matSort" [dataSource]="manualMerchantSource" mat-table matSort>
+                <!-- TransactionId Column -->
+                <ng-container matColumnDef="TransactionId">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction ID</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
+                    {{element['TransactionId']}}
+                </ng-container>
+                <!-- Method Column -->
+                <ng-container matColumnDef="Method">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Operation Type</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['Method']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['Method']}} </td>
+                </ng-container>
+                <!-- GateOrderId Column -->
+                <ng-container matColumnDef="GateOrderId">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Order ID</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['GateOrderId']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['GateOrderId']}} </td>
+                </ng-container>
+                <!-- CardNumber Column -->
+                <ng-container matColumnDef="CardNumber">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Card Number</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['CardNumber']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['CardNumber']}} </td>
+                </ng-container>
+                <!-- Mps Column -->
+                <ng-container matColumnDef="Mps">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>MPS</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['Mps']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['Mps']}} </td>
+                </ng-container>
+                <!-- Amount Column -->
+                <ng-container matColumnDef="Amount">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Amount</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['Amount']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['Amount']}} </td>
+                </ng-container>
+                <!-- FeeAmount Column -->
+                <ng-container matColumnDef="FeeAmount">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Fee Amount</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['FeeAmount']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['FeeAmount']}} </td>
+                </ng-container>
+                <!-- Currency Column -->
+                <ng-container matColumnDef="Currency">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Currency</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['Currency']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"> {{element['Currency']}} </td>
+                </ng-container>
+                <!-- Action Column -->
+                <ng-container matColumnDef="Action">
+                  <th *matHeaderCellDef mat-header-cell></th>
+                  <td *matCellDef="let element" mat-cell
+                      style="padding-right: 15px; height: 48px; justify-content: flex-end">
+                    <button
+                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['MatchedInfo']), 'Transaction ID ' + element['TransactionId'], 'Matched Info')"
+                      *ngIf="!element['Matched']"
+                      class="border-button" mat-button style="flex-wrap: nowrap; height: 36px; margin-right: 10px;">
+                      Matched Info
+                    </button>
+                    <button
+                      (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element), 'Transaction ID ' + element['TransactionId'], 'All Data')"
+                      class="border-button" mat-button style="height: 36px;">
+                      ...All Data
+                    </button>
+                  </td>
+                </ng-container>
+                <tr *matHeaderRowDef="manualMerchantColumns" mat-header-row></tr>
+                <tr
+                  (click)="secondFormGroup.get('secondCtrl').setValue(element['TransactionId']);  clickedMerchantTransactions.clear(); clickedMerchantTransactions.add(element); MerchantTransaction = app.stringifyJson(element)"
+                  *matRowDef="let element; columns: manualMerchantColumns;"
+                  [class.clicked-element]="clickedMerchantTransactions.has(element)"
+                  class="element"
+                  mat-row></tr>
+              </table>
+              <div class="stepper-form-action">
+                <button mat-flat-button matStepperPrevious
+                        style="margin: 0 5px; flex: 1; min-width: 95px;">
+                  Back
+                  <mat-icon style="padding-left: 5px">navigate_before</mat-icon>
+                </button>
+                <span class="delimiter"></span>
+                <button [disabled]="!MerchantTransaction" color="accent" mat-flat-button
+                        matStepperNext
+                        style="margin: 0 5px; flex: 1; min-width: 95px;">
+                  <mat-icon style="padding-right: 5px">navigate_next</mat-icon>
+                  Next
+                </button>
+              </div>
+            </form>
+          </mat-step>
+          <mat-step #lastStep [editable]="GateTransaction !== null && MerchantTransaction !== null">
+            <ng-template matStepLabel>
+              <span
+                [style]="stepper.selected === lastStep? 'font-size: 20px; font-weight: bold; transition: 0.5s;': 'transition: 0.5s;'">
+                  Done, matching transactions
+                </span>
+            </ng-template>
+            <div style="display: flex">
+              <div class="code-container" style="flex: 1">
+                <span class="code-title">
+                <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                Gateway Transaction
+                <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+              </span>
+                <div class="code-mirror" style="display: flex; height: 500px">
+                  <ngx-monaco-editor [(ngModel)]="GateTransaction"
+                                     [options]="monacoOption"
+                                     style="height: 100%; width: 100%">
+                  </ngx-monaco-editor>
+                </div>
+              </div>
+              <div class="code-container" style="flex: 1">
+                <span class="code-title">
+                <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                Merchant Transaction
+                <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+              </span>
+                <div class="code-mirror" style="display: flex; height: 500px">
+                  <ngx-monaco-editor [(ngModel)]="MerchantTransaction"
+                                     [options]="monacoOption"
+                                     style="height: 100%; width: 100%">
+                  </ngx-monaco-editor>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div style="display: flex; margin-top: 20px">
+                <button mat-flat-button matStepperPrevious
+                        style="margin: 0 5px; flex: 1; min-width: 95px;">
+                  Back
+                  <mat-icon style="padding-left: 5px">navigate_before</mat-icon>
+                </button>
+                <button
+                  (click)="stepper.reset(); clickedGateTransactions.clear(); clickedMerchantTransactions.clear(); GateTransaction = null; MerchantTransaction = null;"
+                  color="primary" mat-flat-button
+                  style="margin: 0 5px; flex: 1; min-width: 95px;">
+                  <mat-icon style="padding-right: 5px">restart_alt</mat-icon>
+                  Reset
+                </button>
+                <button (click)="matchedTransaction(stepper)" color="accent" mat-flat-button
+                        style="margin: 0 5px; flex: 1; min-width: 95px;">
+                  <mat-icon style="padding-right: 5px">done_all</mat-icon>
+                  Matched
+                </button>
+              </div>
+            </div>
+          </mat-step>
+        </mat-stepper>
+      </div>
+      <h1 *ngIf="message">{{message}}</h1>
+    </mat-tab>
+    <mat-tab [disabled]="message === 'Getting Data...'" label="Templates">
+      <ng-template mat-tab-label>
+        Templates
+      </ng-template>
+      <div *ngIf="SelectedTab === 'Templates' && dataSource.data.length > 0">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event)"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getTemplates()" [disabled]="message === 'Getting Data...'"
+                  mat-button
+                  matTooltip="Get Templates"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>get_app</mat-icon>
+          </button>
+          <button (click)="addTemplate()" [disabled]="message !== null"
+                  mat-button
+                  matTooltip="Add New Template"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon style="padding-right: 5px">add_box</mat-icon>
+          </button>
+          <span class="delimiter"></span>
+        </div>
+        <table #sort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              <div style="display: flex; margin-left: 10px; user-select: text">
+                <mat-icon [style]="element === expandedTemplate? 'transform: rotate(270deg)' : ''"
+                          style="margin-right: 10px">
+                  {{element === expandedTemplate ? 'reply' : 'category'}}
+                </mat-icon>
+                {{element['Name']}}
+              </div>
+          </ng-container>
+          <!-- Gate Column -->
+          <ng-container matColumnDef="Gate">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['Gate']}}
+          </ng-container>
+          <!-- FileType Column -->
+          <ng-container matColumnDef="FileType">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>FileType</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['FileType']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['FileType']}}
+          </ng-container>
+          <!-- TerminalIds Column -->
+          <ng-container matColumnDef="TerminalIds">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Terminals</th>
+            <td *matCellDef="let element" mat-cell style="max-width: 100%">
+              <mat-chip-list>
+                <mat-chip *ngFor="let terminal of element['Terminals']">
+                  {{ terminal['Id'] }} - {{ terminal['Name'] }}
+                </mat-chip>
+                <mat-chip>
+                  <button (click)="addTerminalTemplate(element)"
+                          [disabled]="element['Currencies'].length > 0"
+                          mat-icon-button
+                          style="cursor: pointer">
+                    <mat-icon>{{element['TerminalIds'].length > 0 ? 'edit_note' : 'add'}}</mat-icon>
+                  </button>
+                </mat-chip>
+              </mat-chip-list>
+          </ng-container>
+          <!-- Currencies Column -->
+          <ng-container matColumnDef="Currencies">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Currencies</th>
+            <td *matCellDef="let element" mat-cell style="max-width: 100%">
+              <mat-chip-list>
+                <mat-chip *ngFor="let currency of element['Currencies']">
+                  {{ currency }}
+                </mat-chip>
+                <mat-chip>
+                  <button (click)="addCurrenciesTemplate(element)"
+                          [disabled]="element['TerminalIds'].length > 0"
+                          mat-icon-button
+                          style="cursor: pointer">
+                    <mat-icon>{{element['Currencies'].length > 0 ? 'edit_note' : 'add'}}</mat-icon>
+                  </button>
+                </mat-chip>
+              </mat-chip-list>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+              <button (click)="$event.stopPropagation(); validateTemplate(element)" color="primary"
+                      mat-icon-button
+                      matTooltip="Validate"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="before">
+                <mat-icon style="margin: 0 5px;">published_with_changes</mat-icon>
+              </button>
+              <button (click)="$event.stopPropagation(); activateTemplate(element)"
+                      [color]="element['Configured']? 'accent' : 'warn'"
+                      [matTooltipClass]="element['Configured']? 'full-content-tooltip accent-tooltip' : 'full-content-tooltip warn-tooltip'"
+
+                      [matTooltip]="element['Configured']? 'Configured' : 'Not Configured'"
+                      mat-icon-button
+                      matTooltipPosition="before">
+                <mat-icon style="margin: 0 5px;">{{element['Configured'] ? 'flash_on' : 'flash_off'}}</mat-icon>
+              </button>
+
+              <button (click)="$event.stopPropagation(); expandTemplate(expandedTemplate === element ? null : element);"
+                      mat-icon-button
+                      style="margin-left: 15px">
+                <mat-icon>{{element == expandedTemplate ? 'expand_less' : 'expand_more'}}</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <!-- Expanded Content Column -->
+          <ng-container matColumnDef="expandedDetail">
+            <td *matCellDef="let element" [attr.colspan]="templatesColumns.length" mat-cell>
+              <div
+                [@detailExpand]="element === expandedTemplate ? 'expanded' : 'collapsed'"
+                class="element-detail">
+                <div *ngIf="expandedTemplate === element"
+                     style="width: 100%;">
+                  <mat-tab-group animationDuration="500ms" color="primary">
+                    <mat-tab label="FileConfigure">
+                      <ng-template mat-tab-label>
+                        File Configure
+                      </ng-template>
+                      <form (ngSubmit)="updateTemplate(expandedTemplate)" [formGroup]="FileConfigureForm" class="form">
+                        <div class="field-container">
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Regular expression for file name</mat-label>
+                            <input formControlName="RegExpr" matInput>
+                            <mat-error *ngIf="FileConfigureForm.get('RegExpr').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('RegExpr').hasError('invalid')">
+                              {{FileConfigureForm.get('RegExpr').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Example file name</mat-label>
+                            <input [pattern]="FileConfigureForm.get('RegExpr').value" formControlName="RegExpExample"
+                                   matInput>
+                            <mat-error *ngIf="FileConfigureForm.get('RegExpExample').hasError('pattern')">
+                              {{FileConfigureForm.get('RegExpExample').errors['pattern']['requiredPattern']}}
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+                        <div class="field-container">
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Path</mat-label>
+                            <input formControlName="Path" matInput>
+                            <mat-error *ngIf="FileConfigureForm.get('Path').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('Path').hasError('invalid')">
+                              {{FileConfigureForm.get('Path').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field *ngIf="expandedTemplate.FileType.toUpperCase() === 'XLS'" class="field"
+                                          color="accent">
+                            <mat-label>Worksheet Position</mat-label>
+                            <input formControlName="WorksheetPosition" matInput type="number">
+                            <mat-error *ngIf="FileConfigureForm.get('WorksheetPosition').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('WorksheetPosition').hasError('invalid')">
+                              {{FileConfigureForm.get('WorksheetPosition').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field *ngIf="expandedTemplate.FileType.toUpperCase() === 'TXT'" class="field"
+                                          color="accent">
+                            <mat-label>File encoding</mat-label>
+                            <mat-select formControlName="Encoding">
+                              <mat-option *ngFor="let option of encodeList" [value]="option.toUpperCase()">
+                                {{option.toUpperCase()}}
+                              </mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="FileConfigureForm.get('Encoding').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('Encoding').hasError('invalid')">
+                              {{FileConfigureForm.get('Encoding').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field *ngIf="expandedTemplate.FileType.toUpperCase() === 'TXT'" class="field"
+                                          color="accent">
+                            <mat-label>Separator</mat-label>
+                            <mat-select formControlName="Separators">
+                              <mat-option [value]="';'">
+                                semicolon (;)
+                              </mat-option>
+                              <mat-option [value]="','">
+                                comma (,)
+                              </mat-option>
+                              <mat-option [value]="'|'">
+                                pipe (|)
+                              </mat-option>
+                              <mat-option [value]="'\t'">
+                                tab (\t)
+                              </mat-option>
+                              <mat-option [value]="'\s'">
+                                space (\s)
+                              </mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="FileConfigureForm.get('Separators').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="FileConfigureForm.get('Separators').hasError('invalid')">
+                              {{FileConfigureForm.get('Separators').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+                        <div class="field-container">
+                          <mat-form-field *ngIf="expandedTemplate.FileType.toUpperCase() === 'TXT'" class="field"
+                                          color="accent">
+                            <mat-label>Date Format's</mat-label>
+                            <mat-select #matSelect formControlName="DateFormats" multiple style="height: auto">
+                              <mat-select-trigger>
+                                <mat-chip-list>
+                                  <mat-chip (removed)="onChipRemove(chip, FileConfigureForm, 'DateFormats')"
+                                            *ngFor="let chip of FileConfigureForm.get('DateFormats').value"
+                                            [removable]="true">
+                                    {{chip}}
+                                    <mat-icon matChipRemove>cancel</mat-icon>
+                                  </mat-chip>
+                                </mat-chip-list>
+                              </mat-select-trigger>
+                              <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+                                <button (click)="toggleAllSelection(matSelect, false)"
+                                        *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length"
+                                        mat-flat-button
+                                        style="flex: 1;">
+                                  <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+                                  Select All
+                                </button>
+                                <button (click)="toggleAllSelection(matSelect, true)"
+                                        *ngIf="matSelect.selected.length > 0" mat-flat-button
+                                        style="flex: 1;">
+                                  <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+                                  Deselect All
+                                </button>
+                              </div>
+                              <mat-option *ngFor="let option of dateFormats" [value]="option">
+                                {{option}}
+                              </mat-option>
+                            </mat-select>
+                          </mat-form-field>
+                        </div>
+                        <button *ngIf="!element['Configured']" color="primary" mat-flat-button
+                                style="margin-top: 5px; width: 100%;"
+                                type="submit">Save
+                        </button>
+                      </form>
+                    </mat-tab>
+                    <mat-tab label="RegistryConfigure">
+                      <ng-template mat-tab-label>
+                        Registry Configure
+                      </ng-template>
+                      <form (ngSubmit)="updateTemplate(expandedTemplate)" [formGroup]="RegistryConfigureForm"
+                            class="form">
+                        <div class="field-container">
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Type</mat-label>
+                            <input formControlName="Type" matInput>
+                            <mat-error *ngIf="RegistryConfigureForm.get('Type').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="RegistryConfigureForm.get('Type').hasError('invalid')">
+                              {{RegistryConfigureForm.get('Type').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Amount Units</mat-label>
+                            <mat-select formControlName="AmountUnits">
+                              <mat-option [value]="'Major'">
+                                Major
+                              </mat-option>
+                              <mat-option [value]="'Minor'">
+                                Minor
+                              </mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="RegistryConfigureForm.get('AmountUnits').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="RegistryConfigureForm.get('AmountUnits').hasError('invalid')">
+                              {{RegistryConfigureForm.get('AmountUnits').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                          <mat-form-field class="field" color="accent">
+                            <mat-label>Time Zone</mat-label>
+                            <input formControlName="TimeZone" matInput>
+                            <mat-error *ngIf="RegistryConfigureForm.get('TimeZone').hasError('required')">
+                              Field is <strong>required</strong>
+                            </mat-error>
+                            <mat-error *ngIf="RegistryConfigureForm.get('TimeZone').hasError('invalid')">
+                              {{RegistryConfigureForm.get('TimeZone').errors['invalid']}}
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+                        <div class="scripts">
+                          <div class="code-mirror-container">
+                            <span class="code-title">Pre Process Row Skip Script:</span>
+                            <div class="code-mirror" style="height: 100px;">
+                              <ngx-monaco-editor [options]="monacoOptions"
+                                                 formControlName="PreprocessRowSkipScript"
+                                                 style="height: 100%; width: 100%">
+                              </ngx-monaco-editor>
+                            </div>
+                          </div>
+                          <div class="code-mirror-container">
+                            <span class="code-title">Break Process Script:</span>
+                            <div class="code-mirror" style="height: 100px;">
+                              <ngx-monaco-editor [options]="monacoOptions"
+                                                 formControlName="BreakProcessScript"
+                                                 style="height: 100%; width: 100%">
+                              </ngx-monaco-editor>
+                            </div>
+                          </div>
+                          <div class="code-mirror-container">
+                            <span class="code-title">Post Process Row Skip Script:</span>
+                            <div class="code-mirror" style="height: 100px;">
+                              <ngx-monaco-editor [options]="monacoOptions"
+                                                 formControlName="PostprocessRowSkipScript"
+                                                 style="height: 100%; width: 100%">
+                              </ngx-monaco-editor>
+                            </div>
+                          </div>
+                        </div>
+                        <button *ngIf="!element['Configured']" color="primary" mat-flat-button
+                                style="margin-top: 5px; width: 100%;"
+                                type="submit">Save
+                        </button>
+                      </form>
+                    </mat-tab>
+                    <mat-tab label="Properties">
+                      <ng-template mat-tab-label>
+                        Properties
+                      </ng-template>
+                      <div class="detail-container"
+                           style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
+                        <mat-card *ngFor="let propertyForm of expandedTemplate.PropertiesFormGroups"
+                                  class="form-box">
+                          <form [formGroup]="propertyForm" class="form" style="margin: 5px">
+                            <div class="field-container">
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Property Name</mat-label>
+                                <input formControlName="PropName" matInput>
+                                <mat-error *ngIf="propertyForm.get('PropName').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="propertyForm.get('PropName').hasError('invalid')">
+                                  {{propertyForm.get('PropName').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field"
+                                              color="accent">
+                                <mat-label>Property Type</mat-label>
+                                <mat-select formControlName="PropType">
+                                  <mat-option [value]="'string'">
+                                    string
+                                  </mat-option>
+                                  <mat-option [value]="'datetime'">
+                                    datetime
+                                  </mat-option>
+                                  <mat-option [value]="'long'">
+                                    long
+                                  </mat-option>
+                                  <mat-option [value]="'decimal'">
+                                    decimal
+                                  </mat-option>
+                                  <mat-option [value]="'bool'">
+                                    bool
+                                  </mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="propertyForm.get('PropType').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="propertyForm.get('PropType').hasError('invalid')">
+                                  {{propertyForm.get('PropType').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field *ngIf="!propertyForm.get('IsCalculate').value" class="field"
+                                              color="accent">
+                                <mat-label>Column</mat-label>
+                                <input formControlName="Column" matInput>
+                                <mat-error *ngIf="propertyForm.get('Column').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="propertyForm.get('Column').hasError('invalid')">
+                                  {{propertyForm.get('Column').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                            </div>
+                            <div class="field-container">
+                              <mat-checkbox class="checkbox"
+                                            formControlName="IsCalculate">
+                                Is Calculate
+                              </mat-checkbox>
+                            </div>
+                            <div *ngIf="propertyForm.get('IsCalculate').value" class="scripts">
+                              <div class="code-mirror-container">
+                                <span class="code-title">Script:</span>
+                                <div class="code-mirror" style="height: 100px;">
+                                  <ngx-monaco-editor [options]="monacoOptions"
+                                                     formControlName="Script"
+                                                     style="height: 100%; width: 100%">
+                                  </ngx-monaco-editor>
+                                </div>
+                              </div>
+                            </div>
+                          </form>
+                          <button (click)="removeTemplateProperty(expandedTemplate, propertyForm)"
+                                  [disabled]="expandedTemplate.Configured" color="warn"
+                                  mat-icon-button matTooltip="Delete"
+                                  matTooltipClass="full-content-tooltip warn-tooltip"
+                                  style="position: absolute; top: 0; right: 0;">
+                            <mat-icon>delete_forever</mat-icon>
+                          </button>
+                        </mat-card>
+                        <mat-card class="form-box" style="display: flex; justify-content: center; align-items: center;">
+                          <button (click)="addTemplateProperty(expandedTemplate)"
+                                  [disabled]="expandedTemplate.Configured" mat-fab
+                                  matTooltip="Add Property"
+                                  matTooltipClass="full-content-tooltip primary-tooltip"
+                                  style="margin: 10px;">
+                            <mat-icon style="padding-right: 5px">add_box</mat-icon>
+                          </button>
+                        </mat-card>
+                      </div>
+                      <button (click)="updateTemplateProperty(expandedTemplate)" *ngIf="!element['Configured']"
+                              color="primary" mat-flat-button style="margin-top: 5px; width: 100%;" type="submit">Save
+                      </button>
+                    </mat-tab>
+                    <mat-tab label="OperationTypes">
+                      <ng-template mat-tab-label>
+                        Operation Types
+                      </ng-template>
+                      <div class="detail-container"
+                           style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
+                        <mat-card *ngFor="let operationForm of expandedTemplate.OperationsFormGroups"
+                                  class="form-box" style="flex: 1; min-width: 550px; height: 560px;">
+                          <form [formGroup]="operationForm" class="form" style="margin: 5px">
+                            <div class="field-container">
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Operation Type</mat-label>
+                                <mat-select formControlName="OperType">
+                                  <mat-option *ngFor="let operation of Operations"
+                                              [value]="operation.Name">{{operation.Name}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('OperType').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('OperType').hasError('invalid')">
+                                  {{operationForm.get('OperType').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Order Id</mat-label>
+                                <input formControlName="OrderId" matInput type="number">
+                                <mat-error *ngIf="operationForm.get('OrderId').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('OrderId').hasError('invalid')">
+                                  {{operationForm.get('OrderId').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                            </div>
+                            <div [formGroup]="operationForm.get('Mapping')" class="field-container">
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Gate Order Id</mat-label>
+                                <mat-select formControlName="GateOrderId">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('GateOrderId').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('GateOrderId').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('GateOrderId').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Order Date</mat-label>
+                                <mat-select formControlName="OrderDate">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('OrderDate').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('OrderDate').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('OrderDate').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Exec Date</mat-label>
+                                <mat-select formControlName="ExecDate">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('ExecDate').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('ExecDate').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('ExecDate').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>External Id</mat-label>
+                                <mat-select formControlName="ExternalId">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('ExternalId').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('ExternalId').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('ExternalId').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Card Number</mat-label>
+                                <mat-select formControlName="CardNumber">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('CardNumber').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('CardNumber').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('CardNumber').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Mps</mat-label>
+                                <mat-select formControlName="Mps">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Mps').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Mps').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('Mps').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Amount</mat-label>
+                                <mat-select formControlName="Amount">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Amount').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Amount').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('Amount').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Currency</mat-label>
+                                <mat-select formControlName="Currency">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Currency').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('Currency').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('Currency').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Fee Amount</mat-label>
+                                <mat-select formControlName="FeeAmount">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('FeeAmount').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('FeeAmount').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('FeeAmount').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                              <mat-form-field class="field" color="accent">
+                                <mat-label>Terminal Id</mat-label>
+                                <mat-select formControlName="TerminalId">
+                                  <mat-option *ngFor="let property of expandedTemplate.Properties"
+                                              [value]="property.PropName">{{property.PropName}}</mat-option>
+                                </mat-select>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('TerminalId').hasError('required')">
+                                  Field is <strong>required</strong>
+                                </mat-error>
+                                <mat-error *ngIf="operationForm.get('Mapping').get('TerminalId').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('TerminalId').errors['invalid']}}
+                                </mat-error>
+                              </mat-form-field>
+                            </div>
+                            <div class="scripts">
+                              <div class="code-mirror-container">
+                                <span class="code-title">Script:</span>
+                                <div class="code-mirror" style="height: 100px;">
+                                  <ngx-monaco-editor [options]="monacoOptions"
+                                                     formControlName="Script"
+                                                     style="height: 100%; width: 100%">
+                                  </ngx-monaco-editor>
+                                </div>
+                              </div>
+                            </div>
+                          </form>
+                          <button (click)="removeTemplateOperation(expandedTemplate, operationForm)"
+                                  [disabled]="expandedTemplate.Configured"
+                                  color="warn" mat-icon-button
+                                  matTooltip="Delete" matTooltipClass="full-content-tooltip warn-tooltip"
+                                  style="position: absolute; top: 0; right: 0;">
+                            <mat-icon>delete_forever</mat-icon>
+                          </button>
+                        </mat-card>
+                        <mat-card class="form-box"
+                                  style="flex: 1; min-width: 550px; height: 560px; display: flex; justify-content: center; align-items: center;">
+                          <button (click)="addTemplateOperation(expandedTemplate)"
+                                  [disabled]="expandedTemplate.Configured"
+                                  mat-fab matTooltip="Add Operation Type"
+                                  matTooltipClass="full-content-tooltip primary-tooltip"
+                                  style="margin: 10px;">
+                            <mat-icon style="padding-right: 5px">add_box</mat-icon>
+                          </button>
+                        </mat-card>
+                      </div>
+                      <button (click)="updateTemplateOperation(expandedTemplate)" *ngIf="!element['Configured']"
+                              color="primary" mat-flat-button style="margin-top: 5px; width: 100%;" type="submit">Save
+                      </button>
+                    </mat-tab>
+                    <mat-tab label="Summary">
+                      <ng-template mat-tab-label>
+                        Summary
+                      </ng-template>
+                      <div class="code-mirror" style="display: flex; height: 500px">
+                        <ngx-monaco-editor [(ngModel)]="expandedTemplate.Summary"
+                                           [options]="monacoOption"
+                                           style="height: 100%; width: 100%">
+                        </ngx-monaco-editor>
+                      </div>
+                    </mat-tab>
+                  </mat-tab-group>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr *matHeaderRowDef="templatesColumns" mat-header-row></tr>
+          <tr
+            (click)="expandTemplate(expandedTemplate === element ? null : element)"
+            *matRowDef="let element; columns: templatesColumns;"
+            [class.expand-element]="element === expandedTemplate"
+            class="element"
+            mat-row></tr>
+          <tr *matRowDef="let element; columns: ['expandedDetail']"
+              [class.expand-element]="element === expandedTemplate"
+              class="detail-row" mat-row style="height: 0"></tr>
+        </table>
+      </div>
+      <h1 *ngIf="message">{{message}}</h1>
+    </mat-tab>
+  </mat-tab-group>
+  <mat-paginator #paginator *ngIf="dataSource.data.length > 0"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+</div>

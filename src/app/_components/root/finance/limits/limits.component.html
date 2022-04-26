@@ -1,0 +1,153 @@
+<div class="route-component">
+  <h1 class="component-title">Finance - Limits</h1>
+  <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Limits')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Limits...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="../../../../../assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getLimits()" [disabled]="message === 'Getting Limits...'"
+            mat-button
+            matTooltip="Get Limit"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addLimit()" [disabled]="message === 'Getting Limits...'"
+            mat-button
+            matTooltip="Add New Limit"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+  </div>
+  <table [dataSource]="dataSource" mat-table matSort>
+    <!-- Id Column -->
+    <ng-container matColumnDef="Id">
+      <th *matHeaderCellDef mat-header-cell> ID</th>
+      <td *matCellDef="let limit" mat-cell>
+        <div style="display: flex; margin-left: 10px; user-select: text">
+          <mat-icon style="margin-right: 10px">
+            production_quantity_limits
+          </mat-icon>
+          {{limit['Id']}}
+        </div>
+      </td>
+    </ng-container>
+    <!-- MercId Column -->
+    <ng-container matColumnDef="MercId">
+      <th *matHeaderCellDef mat-header-cell> Merchant ID</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['MercId']}} </td>
+    </ng-container>
+    <!-- Terminal Column -->
+    <ng-container matColumnDef="Terminal">
+      <th *matHeaderCellDef mat-header-cell> Terminal</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['Terminal'] ? limit['Terminal'] : 'Any'}} </td>
+    </ng-container>
+    <!-- Gate Column -->
+    <ng-container matColumnDef="Gate">
+      <th *matHeaderCellDef mat-header-cell> Gate</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['Gate'] ? limit['Gate'] : 'Any'}} </td>
+    </ng-container>
+    <!-- OperType Column -->
+    <ng-container matColumnDef="OperType">
+      <th *matHeaderCellDef mat-header-cell> Operation Type</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['OperType'] ? limit['OperType'] : 'Any'}} </td>
+    </ng-container>
+    <!-- PaymentSystem Column -->
+    <ng-container matColumnDef="PaymentSystem">
+      <th *matHeaderCellDef mat-header-cell> Payment System</th>
+      <td *matCellDef="let limit"
+          mat-cell> {{limit['PaymentSystem'] ? limit['PaymentSystem'] : 'Any'}} </td>
+    </ng-container>
+    <!-- Channel Column -->
+    <ng-container matColumnDef="Channel">
+      <th *matHeaderCellDef mat-header-cell> Channel</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['Channel'] ? limit['Channel'] : 'Any'}} </td>
+    </ng-container>
+    <!-- Currency Column -->
+    <ng-container matColumnDef="Currency">
+      <th *matHeaderCellDef mat-header-cell> Currency</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['Currency'] ? limit['Currency'] : 'Any'}} </td>
+    </ng-container>
+    <!-- CardNumber Column -->
+    <ng-container matColumnDef="CardNumber">
+      <th *matHeaderCellDef mat-header-cell> Card Number</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['CardNumber'] ? limit['CardNumber'] : 'Any'}} </td>
+    </ng-container>
+    <!-- Type Column -->
+    <ng-container matColumnDef="Type">
+      <th *matHeaderCellDef mat-header-cell> Type</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['Limit']['Type']}} </td>
+    </ng-container>
+    <!-- Days Column -->
+    <ng-container matColumnDef="Days">
+      <th *matHeaderCellDef mat-header-cell> Days</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['Limit']['Days']}} </td>
+    </ng-container>
+    <!-- InitDate Column -->
+    <ng-container matColumnDef="InitDate">
+      <th *matHeaderCellDef mat-header-cell> Init Date</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['Limit']['InitDate']}} </td>
+    </ng-container>
+    <!-- LimitAmount Column -->
+    <ng-container matColumnDef="LimitAmount">
+      <th *matHeaderCellDef mat-header-cell> Limit Amount</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['Limit']['LimitAmount']}} </td>
+    </ng-container>
+    <!-- MinAmount Column -->
+    <ng-container matColumnDef="MinAmount">
+      <th *matHeaderCellDef mat-header-cell> Min Amount</th>
+      <td *matCellDef="let limit" mat-cell> {{ limit['Limit']['MinAmount']}} </td>
+    </ng-container>
+    <!-- MaxAmount Column -->
+    <ng-container matColumnDef="MaxAmount">
+      <th *matHeaderCellDef mat-header-cell> Max Amount</th>
+      <td *matCellDef="let limit" mat-cell> {{limit['Limit']['MaxAmount']}} </td>
+    </ng-container>
+    <!-- Action Column -->
+    <ng-container matColumnDef="Action">
+      <th *matHeaderCellDef mat-header-cell></th>
+      <td *matCellDef="let limit" mat-cell>
+        <button (click)="$event.stopPropagation(); deleteLimit(limit)"
+                color="warn"
+                mat-icon-button
+                matTooltip="Delete Limit"
+                matTooltipClass="full-content-tooltip warn-tooltip"
+                matTooltipPosition="before">
+          <mat-icon>delete_forever</mat-icon>
+        </button>
+        <section style="margin: 10px;">
+          <mat-slide-toggle (click)="$event.stopPropagation();"
+                            (toggleChange)="limitChangeActivity(limit)"
+                            [(ngModel)]="limit['Enabled']"
+                            [matTooltip]="limit['Enabled']? 'Enabled' : 'Disabled'"
+                            color="accent"
+                            matTooltipClass="full-content-tooltip primary-tooltip">
+          </mat-slide-toggle>
+        </section>
+      </td>
+    </ng-container>
+    <tr *matHeaderRowDef="limitsColumns" mat-header-row></tr>
+    <tr *matRowDef="let limit; columns: limitsColumns;"
+        [style]="!limit['Enabled']? 'opacity: 0.5':'opacity: 1'"
+        mat-row></tr>
+  </table>
+  <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+</div>

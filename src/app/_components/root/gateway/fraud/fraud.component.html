@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Fraud Monitoring')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Frauds...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Fraud Monitoring')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Frauds...'"
             class="export-button"
             mat-button>
       <img alt="" src="../../../../../assets/icons/export.svg">
@@ -90,7 +90,7 @@
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>border_color</mat-icon>
+              <mat-icon>edit_note</mat-icon>
             </button>
             <!--            <section>-->
             <!--              <mat-slide-toggle (toggleChange)="blockTerminal(element)"-->

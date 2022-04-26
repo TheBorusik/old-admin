@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Inject, OnDestroy, OnInit} from '@angular/core';
+import {Component, Inject, OnDestroy, OnInit} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
 import {Process, StageData, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {MatTableDataSource} from '@angular/material/table';
@@ -10,7 +10,7 @@ import {NestedTreeControl} from '@angular/cdk/tree';
   templateUrl: './process-info.component.html',
   styleUrls: ['./process-info.component.scss']
 })
-export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ProcessInfoComponent implements OnInit, OnDestroy {
   treeControl = new NestedTreeControl<StageData>(node => node.Childes);
   stageDataSource = new MatTableDataSource<StageData>([]);
   displayedColumns: string[] = [
@@ -19,17 +19,10 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
     'ProcessingStatus', 'Action'
   ];
 
-//   NextStageName: string,
-//   BeginTimeStamp: string,
-//   EndTimeStamp: string,
-//   NextStageIndex: number,
-//   PrevStageIndex: number,
-//   SubStartIndex: number,
-
   constructor(@Inject(ViewerComponent) public viewer: ViewerComponent, public app: AppService, public wfm: WfmService) {
     if (this.app.wrapper) {
       this.app.wrapper['elementRef'].nativeElement.addEventListener('scroll', () => {
-        this.wfm.linesUpdate();
+        this.wfm.linesPositionUpdate();
       });
     }
   }
@@ -39,13 +32,8 @@ export class ProcessInfoComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
       this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
+      this.treeControl.dataNodes = this.wfm.ProcessView.Stages;
     }
-  }
-
-  ngAfterViewInit() {
-    // if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
-    //   this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
-    // }
   }
 
   showContext(context: object, title?: string, subtitle?: string) {

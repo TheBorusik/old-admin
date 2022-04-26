@@ -1,0 +1,116 @@
+<div class="route-component">
+  <h1 class="component-title">Payment Gateway - Short Message Service</h1>
+  <form [formGroup]="SmsFilter" class="form" style="display: flex; align-items: center; margin: 0">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Date</mat-label>
+      <mat-date-range-input
+        [comparisonEnd]="SmsDate.value.end"
+        [comparisonStart]="SmsDate.value.start"
+        [formGroup]="SmsDate"
+        [rangePicker]="smsPicker">
+        <input formControlName="start" matStartDate placeholder="Start date">
+        <input formControlName="end" matEndDate placeholder="End date">
+      </mat-date-range-input>
+      <mat-datepicker-toggle [for]="smsPicker" matSuffix></mat-datepicker-toggle>
+      <mat-date-range-picker #smsPicker></mat-date-range-picker>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Phone</mat-label>
+      <input autocapitalize="off"
+             formControlName="Phone"
+             matInput>
+      <mat-error *ngIf="SmsFilter.get('Phone').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="SmsFilter.get('Phone').hasError('invalid')">
+        {{SmsFilter.get('Phone').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <button (click)="getSMS()"
+            [disabled]="SmsDate.invalid || SmsFilter.invalid" color="accent" mat-flat-button
+            style="margin: 0 5px">
+      <mat-icon style="padding-right: 5px">get_app</mat-icon>
+      Get
+    </button>
+  </form>
+  <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Short Message Service')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Messages...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="../../../../../assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <span class="delimiter"></span>
+  </div>
+  <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+    <!-- SmsCId Column -->
+    <ng-container matColumnDef="SmsCId">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['SmsCId']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['SmsCId']}} </td>
+    </ng-container>
+    <!-- GateName Column -->
+    <ng-container matColumnDef="GateName">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Name</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['GateName']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['GateName']}} </td>
+    </ng-container>
+    <!-- DateTime Column -->
+    <ng-container matColumnDef="DateTime">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Date Time</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['DateTime']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['DateTime']}} </td>
+    </ng-container>
+    <!-- Phone Column -->
+    <ng-container matColumnDef="Phone">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Phone</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['Phone']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['Phone']}} </td>
+    </ng-container>
+    <!-- Text Column -->
+    <ng-container matColumnDef="Text">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Text</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['Text']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['Text']}} </td>
+    </ng-container>
+    <!-- UpdateDateTime Column -->
+    <ng-container matColumnDef="UpdateDateTime">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Updated</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['UpdateDateTime']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['UpdateDateTime']}} </td>
+    </ng-container>
+    <!-- Status Column -->
+    <ng-container matColumnDef="Status">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+      <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="left"> {{element['Status']}} </td>
+    </ng-container>
+    <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+    </tr>
+  </table>
+  <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+</div>

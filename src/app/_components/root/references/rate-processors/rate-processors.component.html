@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Processors')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Processors...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Rate-Processors')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Processors...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">

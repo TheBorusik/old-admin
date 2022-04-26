@@ -76,6 +76,10 @@
     <span>Register time: {{wfm.ProcessView.RegisterTimestamp}}</span>
   </div>
   <div class="component-action">
+    <span class="delimiter"></span>
+    <span *ngIf="wfm.ProcessView.WfmElapsed">Elapsed: {{wfm.ProcessView.WfmElapsed}}</span>
+  </div>
+  <div class="component-action">
     <button (click)="viewer.restartProcess(null)"
             *ngIf="app.AuthId === 1 && wfm.viewerSelectTab === 'Manual' ||
                   app.Permissions.includes(70) && wfm.viewerSelectTab === 'Manual'"
@@ -85,7 +89,18 @@
       <mat-icon>settings_backup_restore</mat-icon>
     </button>
     <span class="delimiter"></span>
-    <span *ngIf="wfm.ProcessView.WfmElapsed">Elapsed: {{wfm.ProcessView.WfmElapsed}}</span>
+    <button (click)="treeControl.expandAll()"
+            mat-icon-button
+            matTooltip="Expand All"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>expand_more</mat-icon>
+    </button>
+    <button (click)="treeControl.collapseAll()"
+            mat-icon-button
+            matTooltip="Collapse All"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>expand_less</mat-icon>
+    </button>
   </div>
   <mat-tree [dataSource]="stageDataSource" [treeControl]="treeControl">
     <mat-tree-node *matTreeNodeDef="let nodes" class="tree-node" matTreeNodeToggle>

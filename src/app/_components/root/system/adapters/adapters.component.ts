@@ -3,9 +3,19 @@ import {AppService} from '../../../../_services/app/app.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
-import {AdapterConfiguration, AdapterHealth, AdapterType, ObserverService, Section} from '../../../../_services/observer/observer.service';
+import {
+  AdapterConfiguration,
+  AdapterHealth,
+  AdapterType,
+  FieldInfo,
+  ObserverService,
+  Section,
+  Table
+} from '../../../../_services/observer/observer.service';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
 import {MatPaginator} from '@angular/material/paginator';
+import {FormGroup, Validators} from '@angular/forms';
+import {Filed} from '../../../app-dialog/app-dialog.component';
 
 @Component({
   selector: 'app-services',
@@ -24,14 +34,25 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = ['Contour', 'Type', 'AdapterVersion', 'SalVersion', 'StartTime', 'DownTime', 'LastStateUpdateTime', 'State', 'Action'];
   servicesDataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
   typesDataSource = new MatTableDataSource<AdapterType>(this.observer.SYSTEM_TYPES_DATA);
-  baseSections: Section[];
+
+  BaseSections: Section[] = [];
+  BaseFilteredSections: Section[] = [];
+  SelectedSection?: Section;
+  CompleteData?: any;
   AutoUpdateSection: boolean;
+
+  tableDisplayedColumn: string[] = [];
+  tableDataSource = new MatTableDataSource<any>();
+  SelectTableMeta: FieldInfo[] | null;
+  SelectedTable: Table;
+  Tables: Table[];
 
   @ViewChild('servicesPaginator', {static: false}) servicesPaginator: MatPaginator;
   @ViewChild('typesPaginator', {static: false}) typesPaginator: MatPaginator;
+  @ViewChild('tableDataPaginator', {static: false}) tableDataPaginator: MatPaginator;
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
-  defaultCodeEditorText = '{\n\tCreateSection: "Push Add Section Button"\n}';
+  defaultCodeEditorText = '{\n\tCreateSection: "Push \'Add Section\' Button"\n}';
   message: string;
 
   constructor(public app: AppService, public observer: ObserverService, public authAdapter: AuthAdapterService) {
@@ -57,10 +78,19 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  selectTab(Type: string) {
-    switch (Type) {
+  selectTab(Type: any) {
+    const type: string = Type.replaceAll(' ', '_');
+    switch (type) {
       case 'configuration': {
         this.getAdapterTypes();
+        break;
+      }
+      case 'base_sections': {
+        this.getBaseSections();
+        break;
+      }
+      case 'table_data': {
+        this.getTables();
         break;
       }
       default : {
@@ -78,8 +108,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       this.servicesDataSource.paginator = this.servicesPaginator;
       this.servicesDataSource.sort = this.sort;
       this.message = null;
-    }).catch(reject => {
-      this.app.say('warn', 'Error: ' + reject.Error.Message, 100, null, null, 'OK');
+    }).catch(() => {
     });
   }
 
@@ -99,8 +128,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
               }
             });
           }
-        }).catch(reject => {
-          this.app.say('warn', 'Error: ' + reject, 100, undefined, undefined, 'OK');
+        }).catch(() => {
         });
       }
     });
@@ -133,21 +161,14 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
         this.observer.upsertAdapterType(newAdapterType).then(() => {
           this.observer.SYSTEM_TYPES_DATA.push(newAdapterType);
           this.typesUpdate();
+        }).catch(() => {
         });
       }
     });
   }
 
-  updateAdapterType(AdapterType: AdapterType, event?) {
-    if (event !== undefined) {
-      // console.log('Set MaxInstances: ', event);
-    }
-    const UpdateType = {
-      AdapterType: AdapterType.AdapterType,
-      MaxInstances: event !== undefined ? event : AdapterType.MaxInstances
-    };
-    this.observer.upsertAdapterType(UpdateType).then(() => {
-    });
+  updateAdapterType(AdapterType: AdapterType) {
+    this.observer.upsertAdapterType(AdapterType).then().catch();
   }
 
   deleteAdapterType(AdapterType: AdapterType) {
@@ -274,9 +295,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   }
 
   getConfiguration(AdapterConfiguration: AdapterConfiguration) {
-    this.observer.getBaseSection().then(result => {
-      this.baseSections = result;
-    });
+    this.getBaseSections();
     this.observer.getConfigurationSection(AdapterConfiguration.ConfigurationId).then(result => {
       result.forEach(item => {
         item.JsonData = JSON.stringify(item.JsonData, null, 2);
@@ -287,6 +306,20 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       AdapterConfiguration.ConfigSections = result;
       AdapterConfiguration.SelectedSection = result[0];
       AdapterConfiguration.CompleteData = null;
+    });
+  }
+
+  getBaseSections() {
+    this.observer.getBaseSection().then(result => {
+      result.forEach(item => {
+        item.JsonData = JSON.stringify(item.JsonData, null, 2);
+        if (item.BuildRules) {
+          item.BuildRules = JSON.stringify(item.BuildRules, null, 2);
+        }
+      });
+      this.BaseSections = result;
+      this.BaseFilteredSections = this.BaseSections;
+      this.SelectedSection = this.BaseFilteredSections[0];
     });
   }
 
@@ -312,37 +345,41 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     Section['TableSetting'] = false;
   }
 
-  createSection(AdapterConfiguration: AdapterConfiguration) {
+  createSection(AdapterConfiguration?: AdapterConfiguration) {
     const dialog = this.app.dialogue('Section', 'add_circle',
       'Add Section',
       null, null, {
-        AdapterType: AdapterConfiguration.AdapterType,
+        AdapterType: AdapterConfiguration ? AdapterConfiguration.AdapterType : 'Base',
         Submit: 'Create'
       });
     dialog.afterOpened().subscribe(() => {
-      dialog.componentInstance.baseSection = this.baseSections;
+      dialog.componentInstance.baseSection = this.BaseSections;
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const Inherited = dialog.componentInstance.Section.get('Inherited').value;
+        const Inherited = dialog.componentInstance.Section.get('Inherited').value.SectionId;
         let JsonData = {};
-        this.baseSections.forEach(item => {
+        this.BaseSections.forEach(item => {
           if (item.SectionId === Inherited) {
             JsonData = item.JsonData;
           }
         });
         const NewSection = {
-          ConfigurationId: AdapterConfiguration.ConfigurationId,
           Name: dialog.componentInstance.Section.get('Name').value,
           DisplayName: dialog.componentInstance.Section.get('DisplayName').value ?
             dialog.componentInstance.Section.get('DisplayName').value : null,
           Inherited: Inherited ? Inherited : null,
           JsonData: JsonData,
         } as Section;
+        if (AdapterConfiguration) {
+          NewSection.ConfigurationId = AdapterConfiguration.ConfigurationId;
+        }
         this.observer.createSection(NewSection).then(result => {
           result.JsonData = JSON.stringify(result.JsonData, null, 2);
-          AdapterConfiguration.ConfigSections.push(result);
-          AdapterConfiguration.SelectedSection = AdapterConfiguration.ConfigSections[AdapterConfiguration.ConfigSections.length - 1];
+          AdapterConfiguration ? AdapterConfiguration.ConfigSections.push(result) : this.BaseSections.push(result);
+          AdapterConfiguration ? AdapterConfiguration.SelectedSection =
+              AdapterConfiguration.ConfigSections[AdapterConfiguration.ConfigSections.length - 1] :
+            this.SelectedSection = this.BaseSections[this.BaseSections.length - 1];
         });
       }
     });
@@ -386,8 +423,8 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     const UpdateSection = {
       SectionId: Section.SectionId,
       Inherited: Section.Inherited,
-      BuildTable: null,
-      BuildRules: null,
+      BuildTable: Section.BuildTable,
+      BuildRules: Section.BuildRules ? JSON.parse(Section.BuildRules) : null,
       JsonData: null,
       Locked: Section.Locked,
       Name: Section.Name,
@@ -412,19 +449,28 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   //   this.app.setStorage('AutoUpdateSection', this.AutoUpdateSection);
   // }
 
-  deleteSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
+  deleteSection(Section: Section, AdapterConfiguration?: AdapterConfiguration) {
     const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
       'Delete Section "' + Section.Name + '"?',
       null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.observer.deleteSection(Section.SectionId).then(() => {
-          AdapterConfiguration.ConfigSections.forEach((item, i) => {
-            if (item.SectionId === Section.SectionId) {
-              AdapterConfiguration.ConfigSections.splice(i, 1);
-              AdapterConfiguration.SelectedSection = AdapterConfiguration.ConfigSections[0];
-            }
-          });
+          if (AdapterConfiguration) {
+            AdapterConfiguration.ConfigSections.forEach((item, i) => {
+              if (item.SectionId === Section.SectionId) {
+                AdapterConfiguration.ConfigSections.splice(i, 1);
+                AdapterConfiguration.SelectedSection = AdapterConfiguration.ConfigSections[0];
+              }
+            });
+          } else {
+            this.BaseSections.forEach((item, i) => {
+              if (item.SectionId === Section.SectionId) {
+                this.BaseSections.splice(i, 1);
+                this.SelectedSection = this.BaseSections[0];
+              }
+            });
+          }
         });
       }
     });
@@ -438,8 +484,10 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  showCompleteSection(AdapterConfiguration: AdapterConfiguration, Section: Section) {
-    AdapterConfiguration['Code'] = Section.JsonData;
+  showCompleteSection(Section: Section, AdapterConfiguration?: AdapterConfiguration) {
+    if (AdapterConfiguration) {
+      AdapterConfiguration['Code'] = Section.JsonData;
+    }
     this.observer.getLastModifySection(Section.SectionId).then(result => {
       Section['CompleteJsonData'] = JSON.stringify(result.JsonConfiguration, null, 2);
       Section['BuildSetting'] = false;
@@ -502,6 +550,117 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
   }
 
+  getTables() {
+    this.observer.getAllTables()
+      .then(result => {
+        this.Tables = result;
+        this.onSelectTable(this.Tables[0]);
+      })
+      .catch();
+  }
+
+  onSelectTable(table: Table) {
+    this.SelectedTable = table;
+    this.tableDisplayedColumn = [];
+    this.observer.getMetaTable(table.Name)
+      .then(value => {
+        this.SelectTableMeta = value;
+        this.SelectTableMeta.forEach(item => {
+          this.tableDisplayedColumn.push(item.FieldName);
+        });
+        this.tableDisplayedColumn.push('Action');
+        this.getTableData(table);
+      })
+      .catch(() => {
+      });
+  }
+
+  getTableData(table: Table) {
+    this.observer.getDataTable(table.Name)
+      .then(result => {
+        this.tableDataSource = new MatTableDataSource<any>(result);
+        this.tableDataSource.paginator = this.tableDataPaginator;
+      })
+      .catch(() => this.SelectTableMeta = null);
+  }
+
+  upsertData(data?: object) {
+    const Form = this.getForm(data);
+    const Fields = this.getFields();
+    const dialog = this.app.dialogue('Templates', data ? 'edit_note' : 'add_circle',
+      (data ? 'Edit Data in ' : 'Create Data in ') + this.SelectedTable.Name, null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: data ? 'Update' : 'Create'
+      });
+    dialog.componentInstance.FormGroup = Form;
+    dialog.componentInstance.FormFields = [Fields];
+    console.log(this.SelectTableMeta);
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const tableData = dialog.componentInstance.FormGroup.value;
+        this.SelectTableMeta.forEach(item => {
+          if (item.FieldType.toLowerCase() === 'object') {
+            tableData[item.FieldName] = JSON.parse(tableData[item.FieldName]);
+          }
+          if (item.IsPrimaryKey && data) {
+            tableData[item.FieldName] = data[item.FieldName];
+          }
+        });
+        this.observer.upsertTableData(this.SelectedTable.Name, [tableData]).then(() => {
+          if (data) {
+            Object.assign(data, tableData);
+          } else {
+            this.getTableData(this.SelectedTable);
+          }
+        });
+      }
+    });
+  }
+
+  deleteData(data) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Data from Table ${this.SelectedTable.Name} ?`,
+      null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.observer.deleteTableData(this.SelectedTable.Name, [data])
+          .then(() => {
+            this.getTableData(this.SelectedTable);
+          })
+          .catch();
+      }
+    });
+  }
+
+  toJson = (value: any): string => JSON.stringify(value, null, 2);
+
+  getForm = (data = {}): FormGroup => (this.app.formBuilder.group({
+    ...this.SelectTableMeta.reduce((obj, property) => ({
+      ...obj,
+      [property.FieldName]: [property.FieldType.toLowerCase() === 'object' ?
+        JSON.stringify(data[property.FieldName], null, 2) :
+        ({value: data[property.FieldName], disabled: property.IsPrimaryKey && data[property.FieldName]} ?? null), property.IsPrimaryKey ?
+        Validators.required : null]
+    }), {})
+  }));
+
+  getFields = (): Filed[] => ([
+    ...this.SelectTableMeta.reduce((obj, property) => ([
+      ...obj, ...[{
+        type: property.FieldType.toLowerCase() === 'boolean' ? 'select' : (
+          property.FieldType.toLowerCase() === 'object' ? 'monaco' : property.FieldType.toLowerCase()),
+        label: property.FieldName ?? null,
+        control: property.FieldName ?? null,
+        options: property.FieldType.toLowerCase() === 'boolean' ? [true, false] : null
+      }]
+    ]), [])
+  ]);
 
   applyFilter(type: string, event: Event) {
     switch (type) {
@@ -521,8 +680,20 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
         }
         break;
       }
+      case 'sections' : {
+        const filterValue = (event.target as HTMLInputElement).value;
+        this.BaseFilteredSections = this.BaseSections.filter(value => value.SectionId.toLowerCase().includes(filterValue.trim().toLowerCase()));
+        break;
+      }
+      case 'table' : {
+        const filterValue = (event.target as HTMLInputElement).value;
+        this.tableDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.tableDataSource.paginator) {
+          this.tableDataSource.paginator.firstPage();
+        }
+        break;
+      }
     }
 
   }
-
 }

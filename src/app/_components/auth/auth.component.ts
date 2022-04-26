@@ -30,11 +30,12 @@ export class AuthComponent implements OnInit {
       Login: ['', Validators.required],
       Password: ['', Validators.required]
     });
-  }
-
-
-  validation() {
-    // TODO: Create method for validators
+    if (this.app.Authorized) {
+      this.app.navigate('/home');
+    } else {
+      // this.app.clearSession();
+      document.getElementById('login').focus();
+    }
   }
 
   login() {

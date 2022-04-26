@@ -1,13 +1,23 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Currency, GateType} from '../../_services/references/references.service';
+import {Currency, GateType, ReferencesService, Type} from '../../_services/references/references.service';
 import {AuthAdapterService, Permission, Role} from '../../_services/auth-adapter/auth-adapter.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {SelectionModel} from '@angular/cdk/collections';
 import {CdkDragDrop} from '@angular/cdk/drag-drop';
-import {Account, AdminAreaService, Chargeback, Fraud, GateAccess, Merchant, Terminal} from '../../_services/admin-area/admin-area.service';
+import {
+  Account,
+  AdminAreaService,
+  Auth,
+  Chargeback,
+  Fraud,
+  GateAccess,
+  Merchant,
+  Provider,
+  Terminal
+} from '../../_services/admin-area/admin-area.service';
 import {AppService} from '../../_services/app/app.service';
 import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
@@ -15,6 +25,9 @@ import {MatTabGroup} from '@angular/material/tabs';
 import {ReferenceModel} from '../../_services/courses/courses.service';
 import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
+import {MatIconRegistry} from '@angular/material/icon';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/core';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -30,12 +43,29 @@ export interface ChargebackFields {
   Valid: boolean;
 }
 
+export interface Filed {
+  type: string;
+  label: string,
+  control: string,
+  fullValue: boolean,
+  prop: string,
+  propName: string,
+  tooltip: string,
+  options: any;
+  pattern: string;
+  accept: string;
+  multiple: boolean;
+}
+
 @Component({
   selector: 'app-app-dialog',
   templateUrl: './app-dialog.component.html',
   styleUrls: ['./app-dialog.component.scss']
 })
 export class AppDialogComponent implements OnInit, AfterViewInit {
+  FormGroup: FormGroup;
+  FormFields: [Filed[]];
+
   type: string;
   icon: string;
   title: string;
@@ -43,9 +73,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   message?: string;
   additional?: any;
 
+  TimeOut: number = 59;
+  TimeOutInterval: any;
+
   file: SafeResourceUrl;
   files: any;
   tfa: boolean;
+
+  DontAskAgain: boolean;
 
   InputRequestForm: FormGroup;
   InputRequestTow: FormGroup;
@@ -58,7 +93,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   Account: FormGroup;
   Settings: FormGroup;
   Rate: FormGroup;
-  GateType: FormGroup;
+  FeeRate: FormGroup;
+  ProviderForm: FormGroup;
   User: FormGroup;
   Operator: FormGroup;
   SystemOperator: FormGroup;
@@ -68,10 +104,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AdapterType: FormGroup;
   AdapterConfiguration: FormGroup;
   Section: FormGroup;
-  GateTypes: GateType[] = [];
-  Currencies: Currency[] = [];
-  References: ReferenceModel[] = [];
-  Releases: ReleaseInfo[] = [];
+  Ticket: FormGroup;
+  Limit: FormGroup;
+  Scheduler: FormGroup;
+
   selectedRelease: ReleaseInfo;
   NewRelease: ReleaseInfo;
   InputRequest: string;
@@ -90,10 +126,19 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   ChannelTypes: string[] = [];
   PaymentsSystems: string[] = [];
-  TransactionTypes: string[] = [];
+  OperationTypes: string[] = [];
   FeeTypes: string[] = [];
   Gate: string[];
   Currency: string[];
+  DaysReserve: number[];
+  GateTypes: GateType[] = [];
+  Providers: Provider[] = [];
+  Currencies: Currency[] = [];
+
+  References: ReferenceModel[] = [];
+  Releases: ReleaseInfo[] = [];
+
+  TicketTypes: Type[];
 
   AllRoles: Role[] = [];
   AvailableRoles: Role[] = [];
@@ -109,8 +154,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AvailableTerminals: Terminal[] = [];
   TerminalsAccess: Terminal[] = [];
   Frauds: Fraud[] = [];
+  Websites: Auth[] = [];
   NewGateAccess: string;
-  w;
+
+  FilterGates: string;
+  FilterGatesAccess: string;
+
+  AllProviders: Provider[] = [];
+  AvailableProviders: Provider[] = [];
+  ProvidersAccess: Provider[] = [];
 
   monacoOption = {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -120,6 +172,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   codeReader = '{}';
   codeEditor = '{}';
   Setting = '{}';
+  PublicSettings = '{}';
   AdditionalData = '{}';
 
   ChargebackFile;
@@ -142,6 +195,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     Fee: string;
   }?] = [];
 
+  FeeRatesData = new FormArray([]);
+
   chargebackDisplayedColumns: string[] = ['CaseId', 'CreationDate', 'ClaimType', 'Code', 'Amount', 'Currency',
     'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
   chargebackDataSource = new MatTableDataSource<Chargeback>();
@@ -150,8 +205,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   AdapterTypeCondition: boolean;
   baseSection: Section[] = [];
 
-  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService,
-              private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, private sanitizer: DomSanitizer) {
+  SelectItems: any[];
+  SelectedItem: any;
+
+
+  constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService, private references: ReferencesService,
+              private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer) {
   }
 
   ngOnInit(): void {
@@ -167,6 +226,17 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           InputOne: ['', Validators.required],
           InputTow: [''],
         });
+        break;
+      }
+      case 'TimeOut': {
+        // this.TimeOut = 59;
+        // this.TimeOutInterval = setInterval(() => {
+        //   this.TimeOut -= 1;
+        //   if (this.TimeOut <= 0) {
+        //     clearInterval(this.TimeOutInterval);
+        //     this.app.dialog.getDialogById('TimeOut-dialog').close();
+        //   }
+        // }, 1000);
         break;
       }
       case 'ExportProcesses': {
@@ -207,6 +277,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           DirectorSurname: [''],
           Phone: ['', Validators.required],
           Email: ['', Validators.required],
+          EmailForReporting: [''],
         });
         break;
       }
@@ -227,6 +298,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Gate: ['', Validators.required],
           RestAmount: [''],
           ExecutiveAmount: [''],
+          Acquiring: [false],
+          Payouts: [false],
+          WireTransfers: [false],
         });
         break;
       }
@@ -273,49 +347,21 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
         break;
       }
-      case 'Settings': {
-        this.Settings = this.formBuilder.group({
-          AuthId: ['', Validators.required],
-          TerminalAccessId: ['', Validators.required],
-          Mps: ['', Validators.required],
-          Channel: ['', Validators.required],
-          Gate: ['', Validators.required],
-          OperType: ['', Validators.required],
-          Currency: ['', Validators.required],
-          FeeName: ['', this.additional.SettingRate ? Validators.required : ''],
-          Rate: ['', this.additional.SettingRate ? Validators.required : ''],
-          FixRate: [''],
-          FixSum: [''],
-          MaxSum: [''],
-          MinSum: ['']
-        });
-        break;
-      }
-      case 'Rate': {
-        this.Rate = this.formBuilder.group({
-          FeeName: ['', Validators.required],
-          Rate: ['', Validators.required],
-          FixRate: [''],
-          FixSum: [''],
-          MaxSum: [''],
-          MinSum: ['']
-        });
-        break;
-      }
       case 'Gate': {
-        this.GateType = this.formBuilder.group({
-          FullName: ['', Validators.required],
-          Description: ['', Validators.required],
-          Documentation: [''],
-          AcquiringSystems: [''],
-          PayoutSystems: [''],
-          TargetJurisdictions: [''],
-          TargetIndustries: [''],
-          ProhibitedJurisdictions: [''],
-          ProhibitedIndustries: [''],
-          AcquiringRatio: [''],
-          PayoutRatio: [''],
-          Logo: ['']
+        this.ProviderForm = this.formBuilder.group({
+          Name: [null, Validators.required],
+          Gate: [null, Validators.required],
+          Description: [null, Validators.required],
+          Documentation: [null],
+          AcquiringSystems: [null],
+          PayoutSystems: [null],
+          TargetJurisdictions: [null],
+          TargetIndustries: [null],
+          ProhibitedJurisdictions: [null],
+          ProhibitedIndustries: [null],
+          AcquiringRatio: [null],
+          PayoutRatio: [null],
+          Logo: [null]
         });
         break;
       }
@@ -323,20 +369,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.Balance = this.formBuilder.group({
           Action: ['Change', Validators.required],
           Direction: ['D', Validators.required],
-          Amount: ['', Validators.required]
-        });
-        break;
-      }
-      case 'Course': {
-        this.Course = this.formBuilder.group({
-          StrongCurrency: ['', Validators.required],
-          WeakCurrency: ['', Validators.required],
-          Multiplier: ['', Validators.required],
-          CourseOwner: ['Manual', Validators.required],
-          CourseType: ['IN', Validators.required],
-          StrongCurrencyAccuracy: [1, Validators.required],
-          // StartTime: ['', Validators.required],
-          // Initiator: ['', Validators.required]
+          Amount: ['', Validators.required],
+          Description: ['']
         });
         break;
       }
@@ -373,6 +407,49 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
         break;
       }
+      case 'Ticket': {
+        this.Ticket = this.formBuilder.group({
+          MercId: ['', Validators.required],
+          Website: ['', Validators.required],
+          Reason: ['', Validators.required],
+          Type: [null],
+        });
+        break;
+      }
+      case 'Limit': {
+        this.Limit = this.formBuilder.group({
+          MercId: [null, Validators.required],
+          InitDate: [new Date(), Validators.required],
+          Type: ['DayCount', Validators.required],
+          Days: [null, Validators.required],
+          MaxAmount: [null],
+          MinAmount: [null],
+          LimitAmount: [null, Validators.required],
+          Terminal: [null, Validators.required],
+          OperType: [null],
+          Gate: [null],
+          PaymentSystem: [null],
+          Channel: [null],
+          Currency: [null],
+          CardNumber: [null],
+
+        });
+        break;
+      }
+      case 'Scheduler': {
+        this.Scheduler = this.formBuilder.group({
+          JobName: [null, Validators.required],
+          ProcessName: [null, Validators.required],
+          CommandName: [null, Validators.required],
+          CronTrigger: [null, Validators.required],
+          StartDate: [new Date(), Validators.required],
+          EndDate: [new Date(), Validators.required],
+        });
+        break;
+      }
+    }
+    if (!this.FormGroup) {
+      this.FormGroup = this.formBuilder.group({});
     }
   }
 
@@ -440,8 +517,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  validation() {
-    // TODO: Create method for validators
+  validation(type?: string) {
+    switch (type) {
+      case 'PublicKey' : {
+        this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
+          this.User.get('PublicKey').setErrors(null);
+        }).catch(error => {
+          this.User.get('PublicKey').setErrors({'invalid': error});
+        });
+        break;
+      }
+      default: {
+        break;
+      }
+    }
   }
 
   addPermissionIds() {
@@ -451,7 +540,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     // console.log(this.PermissionIds);
   }
 
-  // Копирование в буфер
+// Копирование в буфер
   copyStringToClipboard(copyData: string) {
     const el = document.createElement('textarea');
     el.value = copyData;
@@ -557,8 +646,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
+      case 'FeeRate': {
+        if (!this.FeeRate.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
       case 'Gate': {
-        if (!this.GateType.invalid) {
+        if (!this.ProviderForm.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }
@@ -573,8 +669,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'User': {
         if (!this.User.invalid) {
-          this.Submit = true;
-          this.dialog.getDialogById(this.type + '-dialog').close();
+          if (!this.additional['edit']) {
+            this.app.importRsaKey(this.User.get('PublicKey').value).then(() => {
+              this.User.get('PublicKey').setErrors(null);
+              this.Submit = true;
+              this.dialog.getDialogById(this.type + '-dialog').close();
+            }).catch(error => {
+              this.User.get('PublicKey').setErrors({'invalid': error});
+            });
+          } else {
+            this.Submit = true;
+            this.dialog.getDialogById(this.type + '-dialog').close();
+          }
         }
         break;
       }
@@ -612,13 +718,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
-      case 'Course': {
-        if (!this.Course.invalid) {
-          this.Submit = true;
-          this.dialog.getDialogById(this.type + '-dialog').close();
-        }
-        break;
-      }
       case 'CourseReference': {
         if (!this.CourseReference.invalid) {
           this.Submit = true;
@@ -640,6 +739,27 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
+      case 'Ticket': {
+        if (!this.Ticket.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Limit': {
+        if (!this.Limit.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'Select': {
+        if (this.SelectedItem) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
       case 'AdapterConfiguration': {
         if (!this.AdapterConfiguration.invalid) {
           // if (this.AdapterTypeCondition && this.AdapterConfiguration.get('Host').value.length <= 0) {
@@ -651,6 +771,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             this.Submit = true;
             this.dialog.getDialogById(this.type + '-dialog').close();
           }
+        }
+        break;
+      }
+
+
+      case 'Templates': {
+        if (!this.FormGroup.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
         }
         break;
       }
@@ -813,27 +942,40 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (event) {
       if (event.previousContainer !== event.container) {
         id = Number(event.item.element.nativeElement.id.slice(7));
+        terminal = this.TerminalsAccess.find(value => value.Id === id);
       }
     } else if (terminal) {
       id = terminal.Id;
     }
-    this.TerminalsAccess.forEach((item, i) => {
-      if (item.Id === id) {
-        this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.Id).then(() => {
-          this.TerminalsAccess.splice(i, 1);
-          this.AllTerminals.forEach(terminal => {
-            if (terminal.Id === item.TerminalId) {
-              this.AvailableTerminals.push(terminal);
-              this.AvailableTerminals.sort((a, b) => {
-                if (a.Gate > b.Gate) {
-                  return 1;
-                }
-                if (a.Gate < b.Gate) {
-                  return -1;
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Terminal "${terminal.Id} - ${terminal.Name}" from Merchant ${terminal.MercId} ?`,
+      '* after that, all merchant settings for the selected terminal will become incorrect!',
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.TerminalsAccess.forEach((item, i) => {
+          if (item.Id === id) {
+            this.admin.deleteTerminalAccesses(this.additional['MerchantId'], item.Id).then(() => {
+              this.TerminalsAccess.splice(i, 1);
+              this.AllTerminals.forEach(terminal => {
+                if (terminal.Id === item.TerminalId) {
+                  this.AvailableTerminals.push(terminal);
+                  this.AvailableTerminals.sort((a, b) => {
+                    if (a.Gate > b.Gate) {
+                      return 1;
+                    }
+                    if (a.Gate < b.Gate) {
+                      return -1;
+                    }
+                  });
                 }
               });
-            }
-          });
+            });
+          }
         });
       }
     });
@@ -854,10 +996,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.admin.addTerminalAccesses(this.additional['MerchantId'], item.Id, Name).then(result => {
           result['OriginalEnabled'] = item.Enabled;
           this.AccountsAccess.forEach(account => {
-            if (account.Attribute['MercId'] === result.MercId &&
-              account.Attribute['Gate'] === result.Gate &&
-              account.Currency === result.Currency) {
-              result.Account = account.AccountId.toString();
+            if (account.MercId === result.MercId &&
+              account.Gate === result.Gate &&
+              account.Currency === result.Currency && account.AccountingType === 'processing') {
+              result.AccountId = account.AccountId;
+            }
+            if (account.MercId === result.MercId &&
+              account.Gate === result.Gate &&
+              account.Currency === result.Currency && account.AccountingType === 'rr') {
+              result.RollingReserveAccountId = account.AccountId;
+            }
+            if (account.MercId === result.MercId &&
+              account.Gate === result.Gate &&
+              account.Currency === result.Currency && account.AccountingType === 'chb') {
+              result.ChargebackAccountId = account.AccountId;
             }
           });
           this.Frauds.forEach(fraud => {
@@ -865,10 +1017,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
               result.FraudSettingId = fraud.Id;
             }
           });
-          this.updateTerminal(result);
-          if (result.Account && result.FraudSettingId) {
+          if (result.AccountId && result.FraudSettingId) {
             this.terminalAccessChangeActivity(result);
           }
+          this.updateTerminal(result);
           this.TerminalsAccess.push(result);
           this.AvailableTerminals.splice(i, 1);
         });
@@ -877,73 +1029,89 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   addGateAccess() {
-    this.admin.addGateAccess(this.additional['MerchantId'], this.NewGateAccess).then(result => {
-      console.log(result);
-      this.admin.getMerchantTerminals(this.additional['MerchantId']).then(allTerminals => {
-        console.log(allTerminals);
-        allTerminals.sort((a, b) => {
-          if (a.Gate > b.Gate) {
-            return 1;
-          }
-          if (a.Gate < b.Gate) {
-            return -1;
-          }
-        });
-        let availableTerminals: Terminal[] = [];
-        Object.assign(availableTerminals, allTerminals);
-        availableTerminals.forEach(terminal => {
-          this.GateTypes.forEach((gate, i) => {
-            if (gate.Name === terminal.Gate) {
-              this.GateTypes.splice(i, 1);
-            }
-          });
-        });
-        this.TerminalsAccess.forEach(access => {
-          availableTerminals.forEach((terminal, i) => {
-            if (terminal.Id === access.TerminalId) {
-              access['OriginalEnabled'] = terminal.Enabled;
-              availableTerminals.splice(i, 1);
-            }
-          });
-        });
-        this.AllTerminals = allTerminals;
-        this.AvailableTerminals = availableTerminals;
-      }).catch(err => {
-        console.log(err);
-      });
-    });
+    this.admin.addGateAccess(this.additional['MerchantId'], this.NewGateAccess)
+      .then(() => {
+        this.admin.getMerchantTerminals(this.additional['MerchantId'])
+          .then(allTerminals => {
+            console.log(allTerminals);
+            allTerminals.sort((a, b) => {
+              if (a.Gate > b.Gate) {
+                return 1;
+              }
+              if (a.Gate < b.Gate) {
+                return -1;
+              }
+            });
+            let availableTerminals: Terminal[] = [];
+            Object.assign(availableTerminals, allTerminals);
+            availableTerminals.forEach(terminal => {
+              this.GateTypes.forEach((gate, i) => {
+                if (gate.Name === terminal.Gate) {
+                  this.GateTypes.splice(i, 1);
+                }
+              });
+            });
+            this.TerminalsAccess.forEach(access => {
+              availableTerminals.forEach((terminal, i) => {
+                if (terminal.Id === access.TerminalId) {
+                  access['OriginalEnabled'] = terminal.Enabled;
+                  availableTerminals.splice(i, 1);
+                }
+              });
+            });
+            this.AllTerminals = allTerminals;
+            this.AvailableTerminals = availableTerminals;
+          })
+          .catch();
+      })
+      .catch();
   }
 
-  addAccount(terminal: Terminal) {
+  addAccount(terminal: Terminal, AccountingType: string) {
     const Account = {
-      AccountingType: 'processing',
-      Name: `${terminal.MercId}_${terminal.Gate}_${terminal.Currency}`,
+      AccountingType,
+      Name: `${this.additional.MerchantId}_${terminal.Gate}_${terminal.Currency}`,
+      MercId: this.additional.MerchantId,
+      Gate: terminal.Gate,
       AccountType: 'P',
       Currency: terminal.Currency,
       RestAmount: 0,
       ExecutiveAmount: 0,
+      Acquiring: true,
+      Payouts: true,
+      WireTransfers: true,
       Enabled: true,
-      Attribute: {
-        MercId: terminal.MercId,
-        Gate: terminal.Gate
+    } as Account;
+    this.Currencies.forEach(item => {
+      if (Account.Currency === item.Code) {
+        Account.MinorUnits = item.MinorUnits;
       }
-    };
+    });
     this.admin.addAccount(Account).then(result => {
       this.AccountsAccess.push(result);
-      terminal.Account = result.AccountId.toString();
+      switch (AccountingType) {
+        case 'processing': {
+          terminal.AccountId = result.AccountId;
+          break;
+        }
+        case 'rr': {
+          terminal.RollingReserveAccountId = result.AccountId;
+          break;
+        }
+        case 'chb': {
+          terminal.ChargebackAccountId = result.AccountId;
+          break;
+        }
+      }
       this.updateTerminal(terminal);
     });
   }
 
-  getAccount(item): boolean {
-    const account = this.AccountsAccess.find(element => element.Attribute['MercId'] === item.MercId &&
-      element.Attribute['Gate'] === item.Gate && element.Currency === item.Currency);
+  getAccount(terminal: Terminal, AccountingType: string): boolean {
+    const account = this.AccountsAccess.find(element =>
+      element.Gate === terminal.Gate && element.Currency === terminal.Currency && element.AccountingType === AccountingType);
     return !account;
   }
-
-  // addFraudSetting(terminal: Terminal) {
-  //
-  // }
 
   terminalAccessChangeActivity(Terminal: Terminal) {
     const enabled = Terminal.Enabled;
@@ -954,9 +1122,81 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateTerminal(Terminal: Terminal) {
-    this.admin.updateTerminalAccess(Terminal).then(result => {
-      Terminal = result;
+  terminalAccessGetRelatedData(Terminal: Terminal) {
+    this.admin.terminalAccessGetRelatedData(Terminal.Id)
+      .then(result => {
+        const dialog = this.app.dialogue('Templates', 'add_circle',
+          `Add Terminal Access Attributes`, `${Terminal.Id} - ${Terminal.Name}`, null, {
+            width: '40%',
+            Theme: 'accent',
+            Submit: 'Submit'
+          });
+
+        const Fields = [];
+        const Form = this.formBuilder.group({
+          Websites: [null, Validators.required]
+        });
+        Fields.push([{
+          type: 'select',
+          label: 'Websites',
+          control: 'Websites',
+          options: result.Auths,
+          multiple: true,
+          fullValue: true,
+          prop: 'AuthId',
+          propName: 'Name'
+        }]);
+        if (result.PayingPaymentMethods.length > 0) {
+          Form.registerControl('PayinPaymentMethods', new FormControl(null));
+          Fields.push([{
+            type: 'select',
+            label: 'Payment methods for Payins',
+            control: 'PayinPaymentMethods',
+            options: result.PayingPaymentMethods,
+            multiple: true,
+            fullValue: true,
+            prop: 'Id',
+            propName: 'Name'
+          }]);
+        }
+        if (result.PayoutPaymentMethods.length > 0) {
+          Form.registerControl('PayoutPaymentMethods', new FormControl(null));
+          Fields.push([{
+            type: 'select',
+            label: 'Payment methods for Payout',
+            control: 'PayoutPaymentMethods',
+            options: result.PayoutPaymentMethods,
+            multiple: true,
+            fullValue: true,
+            prop: 'Id',
+            propName: 'Name'
+          }]);
+        }
+        dialog.componentInstance.FormGroup = Form;
+        dialog.componentInstance.FormFields = Fields;
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const terminalAttributes = {
+              TerminalAccessId: Terminal.Id,
+              ...dialog.componentInstance.FormGroup.value
+            };
+            this.admin.terminalAccessChangeAttributes(terminalAttributes)
+              .then(result => {
+                Terminal.Attributes = JSON.stringify(result.Attributes, null, 2);
+              });
+          }
+        });
+      });
+  }
+
+  updateTerminal(terminal: Terminal) {
+    if (!terminal.DaysReserve) {
+      terminal.DaysReserve = 180;
+    }
+    terminal.Attributes = JSON.parse(terminal.Attributes);
+    this.admin.updateTerminalAccess(terminal).then(result => {
+      result.Attributes = JSON.stringify(result.Attributes, null, 2);
+      Object.assign(terminal, result);
     });
   }
 
@@ -1076,7 +1316,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
       } else {
         Chargeback.Valid = true;
-        item = result.ChargeBack;
+        item = result.Chargeback;
         this.Chargebacks.forEach((ChargebackField, i) => {
           if (ChargebackField.Index === Chargeback.Index) {
             this.Chargebacks.splice(i, 1);
@@ -1091,9 +1331,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         // console.log(ViewItem);
         ViewItem['Index'] = Chargeback.Index;
         ViewItem.Amount = ViewItem.Amount / 100;
-        ViewItem.CreationDate = new Date(ViewItem.CreationDate).toLocaleString();
-        ViewItem.TransactionDate = new Date(ViewItem.TransactionDate).toLocaleString();
-        ViewItem.Deadline = new Date(ViewItem.Deadline).toLocaleString();
+        ViewItem.CreationDate = new Date(ViewItem.CreationDate).toLocaleString('RU');
+        ViewItem.TransactionDate = new Date(ViewItem.TransactionDate).toLocaleString('RU');
+        ViewItem.Deadline = new Date(ViewItem.Deadline).toLocaleString('RU');
         this.chargebackDataSource.data.push(ViewItem); // = new MatTableDataSource<Chargeback>();
         this.chargebackDataSource.sort = this.chargebackSort;
         // console.log(this.ValidChargebacks);
@@ -1141,10 +1381,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         Amount: Number((Math.random() * (1000)).toFixed(2)),
         ClaimType: ClaimType[Math.floor(Math.random() * ClaimType.length)],
         Code: Code[Math.floor(Math.random() * Code.length)],
-        CreationDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString(),
+        CreationDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString('RU'),
         Currency: Currency[Math.floor(Math.random() * Currency.length)],
-        Deadline: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString(),
-        TransactionDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 5).toLocaleString(),
+        Deadline: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString('RU'),
+        TransactionDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 5).toLocaleString('RU'),
         TransactionId: 'String'
       } as Chargeback;
       chargebacks.push(chargeback);
@@ -1153,6 +1393,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   addNewRelease() {
+    this.WfmRelease.get('ReleaseVersion').setValue('');
     let increment;
     if (this.Releases.length > 0) {
       const LustRelease = this.Releases[0];
@@ -1162,25 +1403,32 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       increment = 1;
     }
     this.NewRelease = {
-      ReleaseName: 'v.' + increment,
+      ReleaseName: 'v.' + increment.toFixed(0),
       ProcessNames: this.additional['Names']
     } as ReleaseInfo;
-    // this.Releases.push(NewRelease);
-    // this.Releases.sort((a, b) => {
-    //   if (a.ReleaseName < b.ReleaseName) {
-    //     return 1;
-    //   } else {
-    //     return -1;
-    //   }
-    // });
-    this.WfmRelease.get('ReleaseVersion').setValue(increment.toString());
-    // this.WfmRelease.get('ReleaseVersion').disable();
-    this.WfmRelease.get('IsPath').setValue(false);
+    this.selectedRelease = null;
+    setTimeout(() => {
+      this.WfmRelease.get('ReleaseVersion').setValue(this.NewRelease.ReleaseName.slice(2));
+      this.WfmRelease.get('IsPath').setValue(false);
+    }, 100);
   }
 
   setRelease(Release: ReleaseInfo) {
     this.WfmRelease.get('IsPath').setValue(true);
     this.selectedRelease = Release;
+  }
+
+  setIndicator(terminal?: Terminal) {
+    if (terminal) {
+      this.Limit.get('Currency').setValue(terminal.Currency);
+      this.Limit.get('Currency').disable();
+      this.Limit.get('Gate').setValue(terminal.Gate);
+      this.Limit.get('Gate').disable();
+    } else {
+      this.Limit.get('Currency').enable();
+      this.Limit.get('Gate').enable();
+    }
+
   }
 
   Validator(FormGroup: FormGroup, Field: string, Checked: boolean, Value: string) {
@@ -1198,33 +1446,150 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     });
   }
 
-  filterMerchant(Merchants: Merchant[]): Merchant[] {
-    const Gate = this.Terminal.get('Gate').value;
-    if (Gate) {
-      let result: Merchant[] = [];
-      this.GateAccesses.forEach(GateAccess => {
-        if (Gate === GateAccess.Gate) {
-          result = result.concat(Merchants.filter(merchant => merchant.Id === GateAccess.MercId));
+  filterProcessingAccount(account: Account) {
+    return account.AccountingType === 'processing';
+  }
+
+  filterRollingAccount(account: Account) {
+    return account.AccountingType === 'rr';
+  }
+
+  filterChargeAccount(account: Account) {
+    return account.AccountingType === 'chb';
+  }
+
+  filterGateTerminals() {
+    if (this.FilterGates) {
+      let result: Terminal[] = [];
+      this.AvailableTerminals.forEach(TerminalsAccess => {
+        if (this.FilterGates === TerminalsAccess.Gate) {
+          result = result.concat(this.AvailableTerminals.filter(terminal => terminal.Id === TerminalsAccess.Id));
         }
       });
       return result;
     } else {
-      return Merchants;
+      return this.AvailableTerminals;
     }
   }
 
-  filterGate(Gates: GateType[]): GateType[] {
-    const MercId = this.Terminal.get('MercId').value;
-    if (MercId) {
-      let result: GateType[] = [];
-      this.GateAccesses.forEach(GateAccess => {
-        if (MercId === GateAccess.MercId) {
-          result = result.concat(Gates.filter(gate => gate.Name === GateAccess.Name));
+  filterGateTerminalsAccess() {
+    if (this.FilterGatesAccess) {
+      let result: Terminal[] = [];
+      this.TerminalsAccess.forEach(TerminalsAccess => {
+        if (this.FilterGatesAccess === TerminalsAccess.Gate) {
+          result = result.concat(this.TerminalsAccess.filter(terminal => terminal.Id === TerminalsAccess.Id));
         }
       });
       return result;
     } else {
-      return Gates;
+      return this.TerminalsAccess;
     }
   }
+
+  addProvider(event?: CdkDragDrop<Provider[]>, Provider?: Provider) {
+    let id;
+    if (event) {
+      if (event.previousContainer !== event.container) {
+        id = Number(event.item.element.nativeElement.id.slice(9));
+      }
+    } else if (Provider) {
+      id = Provider.Id;
+    }
+    this.AvailableProviders.forEach((item, i) => {
+      if (item.Id === id) {
+        this.references.addProviderAccess(this.additional['MerchantId'], item.Id).then(result => {
+          this.ProvidersAccess.push(result);
+          this.AvailableProviders.splice(i, 1);
+          this.AvailableProviders.forEach(item => {
+            if (result.Gate === item.Gate) {
+              item.Disabled = true;
+            }
+          });
+        });
+      }
+    });
+  }
+
+  removeProvider() {
+
+  }
+
+  providerAccessChangeName(Provider: Provider) {
+    if (Provider.Name.match(RegExp(/^.{3,}$/))) {
+      Provider['inlineChange'] = false;
+      this.admin.providerAccessChangeName(Provider.Name, Provider.Id).then(() => {
+      });
+    } else {
+      this.app.say('primary', 'Minimum three symbols');
+    }
+  }
+
+  changeStatusProvider(Provider: Provider) {
+    const status = Provider.Status;
+    this.references.changeStatusProvider(this.additional['MerchantId'], Provider.Id)
+      .then(result => {
+        Provider.Status = result.Status;
+      })
+      .catch(() => {
+        Provider.Status = status;
+      });
+  }
+
+  filterGateProviders() {
+    if (this.FilterGates) {
+      let result: Provider[] = [];
+      this.AvailableProviders.forEach(ProviderAccess => {
+        if (this.FilterGates === ProviderAccess.Gate) {
+          result = result.concat(this.AvailableProviders.filter(Provider => Provider.Id === ProviderAccess.Id));
+        }
+      });
+      return result;
+    } else {
+      return this.AvailableProviders;
+    }
+  }
+
+  filterGateProvidersAccess() {
+    if (this.FilterGatesAccess) {
+      let result: Provider[] = [];
+      this.ProvidersAccess.forEach(ProviderAccess => {
+        if (this.FilterGatesAccess === ProviderAccess.Gate) {
+          result = result.concat(this.ProvidersAccess.filter(Provider => Provider.Id === ProviderAccess.Id));
+        }
+      });
+      return result;
+    } else {
+      return this.ProvidersAccess;
+    }
+  }
+
+  getOriginalProvider(ProviderId: number): Provider {
+    return this.AllProviders.find(item => item.Id === ProviderId);
+  }
+
+  // region Templates
+
+  toggleAllSelection(control: MatSelect, select: boolean) {
+    control.options.forEach((item: MatOption) => select ? item.deselect() : item.select());
+    if (!select) {
+      control.close();
+    }
+  }
+
+  onChipRemove(value: any, control: string) {
+    const list = [...this.FormGroup.get(control).value];
+    this.removeFirst(list, value);
+    this.FormGroup.controls[control].setValue(list);
+  }
+
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
+    const index = array.indexOf(toRemove);
+    if (index !== -1) {
+      array.splice(index, 1);
+    }
+  };
+
+  // endregion
+
 }
+

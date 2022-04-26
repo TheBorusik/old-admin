@@ -5,6 +5,7 @@ import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {ReferencesService} from '../../../../_services/references/references.service';
 import {MatTabGroup} from '@angular/material/tabs';
+import {Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-courses',
@@ -60,7 +61,14 @@ export class CoursesComponent implements OnInit {
 
   getCourses() {
     this.message = 'Getting Courses...';
-    this.courses.GetAllCourses().then(result => {
+    this.courses.GetActualCourses().then(result => {
+      result.forEach(item => {
+        item.Created = new Date(item.Created).toLocaleString('RU');
+        item.Updated = new Date(item.Updated).toLocaleString('RU');
+        item.StartTime = new Date(item.StartTime).toLocaleString('RU');
+        item.NextTime = new Date(item.NextTime).toLocaleString('RU');
+        item.AddingTime = new Date(item.AddingTime).toLocaleString('RU');
+      });
       this.courses.AllCourses = result;
       this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
       this.dataCourse.sort = this.sort;
@@ -70,70 +78,113 @@ export class CoursesComponent implements OnInit {
 
   addOrUpdateCourse(Course?: CoursesModel, Update?: boolean) {
     this.references.getCurrencies().then(currencies => {
-      this.courses.GetReferencesCourses().then(references => {
-        const dialog = this.app.dialogue('Course', Update ? 'border_color' : 'add_circle',
-          (Update ? 'Edit ' : 'Create ') + ' Course', Update ? Course.Id : null, null, {
-            edit: Update,
-            width: '40%',
-            Submit: Update ? 'Save' : 'Create'
-          });
-        dialog.afterOpened().subscribe(() => {
-          dialog.componentInstance.Currencies = currencies;
-          dialog.componentInstance.References = references;
-          if (Course) {
-            currencies.forEach(item => {
-              if (item.Number === Course.StrongCurrencyCode) {
-                dialog.componentInstance.Course.get('StrongCurrency').setValue(item);
-              }
-              if (item.Number === Course.WeakCurrencyCode) {
-                dialog.componentInstance.Course.get('WeakCurrency').setValue(item);
-              }
+      // this.courses.GetReferencesCourses().then(references => {
+      const dialog = this.app.dialogue('Templates', Update ? 'edit_note' : 'add_circle',
+        (Update ? 'Edit ' : 'Create ') + ' Course', Update ? Course.Id : null, null, {
+          edit: Update,
+          width: '40%',
+          Submit: Update ? 'Save' : 'Create'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        StrongCurrency: ['', Validators.required],
+        WeakCurrency: ['', Validators.required],
+        Multiplier: ['', Validators.required],
+        CourseOwner: ['Manual', Validators.required],
+        CourseType: ['IN', Validators.required],
+        StrongCurrencyAccuracy: [1, Validators.required],
+      });
+      if (Course) {
+        currencies.forEach(item => {
+          if (item.Number === Course.StrongCurrencyCode) {
+            dialog.componentInstance.FormGroup.get('StrongCurrency').setValue(item);
+          }
+          if (item.Number === Course.WeakCurrencyCode) {
+            dialog.componentInstance.FormGroup.get('WeakCurrency').setValue(item);
+          }
+        });
+        dialog.componentInstance.FormGroup.get('Multiplier').setValue(Course.Multiplier);
+        dialog.componentInstance.FormGroup.get('CourseType').setValue(Course.CourseType);
+        dialog.componentInstance.FormGroup.get('CourseOwner').setValue(Course.CourseOwner);
+        dialog.componentInstance.FormGroup.get('StrongCurrencyAccuracy').setValue(Course.StrongCurrencyAccuracy);
+      }
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'select',
+            label: 'Strong Currency',
+            control: 'StrongCurrency',
+            options: currencies,
+            prop: 'Code'
+          },
+          {
+            type: 'select',
+            label: 'Strong Currency Accuracy',
+            control: 'StrongCurrencyAccuracy',
+            options: [1, 10, 100, 1000]
+          }
+        ],
+        [
+          {
+            type: 'select',
+            label: 'Weak Currency',
+            control: 'WeakCurrency',
+            options: currencies,
+            prop: 'Code'
+          },
+          {
+            type: 'select',
+            label: 'Type',
+            control: 'CourseType',
+            options: ['IN', 'OUT']
+          }
+        ],
+        [
+          {
+            type: 'number',
+            label: 'Multiplier',
+            control: 'Multiplier'
+          }
+        ]
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const NewCourse = {
+            StrongCurrencyISO: dialog.componentInstance.FormGroup.get('StrongCurrency').value.Code,
+            StrongCurrencyCode: dialog.componentInstance.FormGroup.get('StrongCurrency').value.Number,
+            WeakCurrencyISO: dialog.componentInstance.FormGroup.get('WeakCurrency').value.Code,
+            WeakCurrencyCode: dialog.componentInstance.FormGroup.get('WeakCurrency').value.Number,
+            Multiplier: Number(dialog.componentInstance.FormGroup.get('Multiplier').value),
+            CourseType: dialog.componentInstance.FormGroup.get('CourseType').value,
+            CourseOwner: dialog.componentInstance.FormGroup.get('CourseOwner').value,
+            StrongCurrencyAccuracy: dialog.componentInstance.FormGroup.get('StrongCurrencyAccuracy').value,
+            StartTime: new Date().toJSON(),
+            Initiator: this.app.Login,
+            Enabled: true
+          } as CoursesModel;
+          if (!Update) {
+            this.courses.AddCourses(NewCourse).then(result => {
+              this.courses.AllCourses.push(result);
+              this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
+              this.dataCourse.sort = this.sort;
+            }).catch(() => {
+              this.addOrUpdateCourse(NewCourse);
             });
-            dialog.componentInstance.Course.get('Multiplier').setValue(Course.Multiplier);
-            dialog.componentInstance.Course.get('CourseType').setValue(Course.CourseType);
-            dialog.componentInstance.Course.get('CourseOwner').setValue(Course.CourseOwner);
-            dialog.componentInstance.Course.get('StrongCurrencyAccuracy').setValue(Course.StrongCurrencyAccuracy);
+          } else {
+            NewCourse.Id = Course.Id;
+            NewCourse.Name = Course.Name;
+            NewCourse.Enabled = Course.Enabled;
+            this.courses.UpdateCourses(NewCourse).then(result => {
+              Object.assign(Course, result);
+              this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
+              this.dataCourse.sort = this.sort;
+            }).catch(() => {
+              this.addOrUpdateCourse(NewCourse);
+            });
           }
-        });
-        dialog.afterClosed().subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            const NewCourse = {
-              StrongCurrencyISO: dialog.componentInstance.Course.get('StrongCurrency').value['Code'],
-              StrongCurrencyCode: dialog.componentInstance.Course.get('StrongCurrency').value['Number'],
-              WeakCurrencyISO: dialog.componentInstance.Course.get('WeakCurrency').value['Code'],
-              WeakCurrencyCode: dialog.componentInstance.Course.get('WeakCurrency').value['Number'],
-              Multiplier: dialog.componentInstance.Course.get('Multiplier').value,
-              CourseType: dialog.componentInstance.Course.get('CourseType').value,
-              CourseOwner: dialog.componentInstance.Course.get('CourseOwner').value,
-              StrongCurrencyAccuracy: dialog.componentInstance.Course.get('StrongCurrencyAccuracy').value,
-              StartTime: new Date().toJSON(),
-              Initiator: this.app.Login,
-              Enabled: true
-            } as CoursesModel;
-            if (!Update) {
-              this.courses.AddCourses(NewCourse).then(result => {
-                this.courses.AllCourses.push(result);
-                this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
-                this.dataCourse.sort = this.sort;
-              }).catch(() => {
-                this.addOrUpdateCourse(NewCourse);
-              });
-            } else {
-              NewCourse.Id = Course.Id;
-              NewCourse.Name = Course.Name;
-              NewCourse.Enabled = Course.Enabled;
-              this.courses.UpdateCourses(NewCourse).then(result => {
-                Object.assign(Course, result);
-                this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
-                this.dataCourse.sort = this.sort;
-              }).catch(() => {
-                this.addOrUpdateCourse(NewCourse);
-              });
-            }
-          }
-        });
+        }
       });
     });
+    // });
   }
 
   changeActivity(Course: CoursesModel) {
@@ -177,23 +228,44 @@ export class CoursesComponent implements OnInit {
     });
   }
 
-  addReference(Reference?: ReferenceModel) {
-    const dialog = this.app.dialogue('CourseReference', 'add_circle',
-      'Create ' + ' Source', null, null, {
-        edit: false,
+  addReference(reference?: ReferenceModel) {
+    const dialog = this.app.dialogue('Templates', reference ? 'edit_note' : 'add_circle',
+      reference ? `Edit Source` : 'Create Source', null, null, {
         width: '40%',
-        Submit: 'Create'
+        Theme: 'accent',
+        Submit: reference ? 'Update' : 'Create'
       });
-    dialog.afterOpened().subscribe(() => {
-      if (Reference) {
-        dialog.componentInstance.CourseReference.get('CourseType').setValue(Reference.CourseType);
-        dialog.componentInstance.Setting = Reference.Settings;
-      }
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      CourseType: [reference?.CourseType ? reference.CourseType : '', Validators.required],
+      Name: [reference?.Name ? reference.Name : '', Validators.required],
+      Settings: [reference?.Settings ? reference.Settings : '{}', Validators.required]
     });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'CourseType',
+          control: 'CourseType'
+        }
+      ],
+      [
+        {
+          type: 'monaco',
+          label: 'Settings:',
+          control: 'Settings'
+        }
+      ],
+    ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const NewReference = {
-          CourseType: dialog.componentInstance.CourseReference.get('CourseType').value,
+          Name: dialog.componentInstance.FormGroup.get('Name').value,
+          CourseType: dialog.componentInstance.FormGroup.get('CourseType').value,
           Settings: JSON.parse(dialog.componentInstance.Setting ? dialog.componentInstance.Setting : '{}')
         } as ReferenceModel;
         this.courses.AddReferenceCourses(NewReference).then(result => {

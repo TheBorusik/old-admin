@@ -5,7 +5,8 @@ import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, Ticket, TicketMessage} from '../../../../_services/admin-area/admin-area.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {SubscriptionLike} from 'rxjs';
-import {EventTypes, WebSocketService} from '../../../../_services/web-socket/web-socket.service';
+import {WebSocketService} from '../../../../_services/web-socket/web-socket.service';
+import {EventTypes} from '../../../../_services/web-socket/socket-model';
 
 @Component({
   selector: 'app-support',
@@ -17,6 +18,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
   message: string;
   eventSub: SubscriptionLike;
   Tab: string;
+  TabIndex: number;
   Tickets: Ticket[] = [];
   displayedColumns: string[] = ['UnreadedCount', 'Id', 'Website', 'MercId', 'Reason', 'Created', 'Status', 'Updated'];
   dataSource = new MatTableDataSource<Ticket>(this.Tickets);
@@ -35,10 +37,12 @@ export class SupportComponent implements OnInit, AfterViewInit {
   constructor(public app: AppService, public adminArea: AdminAreaService, private ws: WebSocketService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'support';
+    this.Tab = 'In Progress';
+    this.TabIndex = 0;
   }
 
   ngOnInit(): void {
-    this.Tab = 'In Progress';
+    // this.Tab = 'In Progress';
   }
 
   ngAfterViewInit(): void {
@@ -79,6 +83,97 @@ export class SupportComponent implements OnInit, AfterViewInit {
           }
           break;
         }
+        case EventTypes.NewTicketAnswerEvent : {
+          const NewTicketMessage = event.Payload.Payload.TicketMessage as TicketMessage;
+          if (this.DetailTicket && this.DetailTicket.Id === NewTicketMessage.TicketId) {
+            setTimeout(() => {
+              this.getDetail(this.DetailTicket);
+            }, 500);
+          }
+          break;
+        }
+        case EventTypes.NewTicketEvent : {
+          const NewTicket = event.Payload.Payload.Ticket as Ticket;
+          NewTicket.UnreadedCount = 0;
+          NewTicket.Created = new Date(NewTicket.Created).toLocaleString('RU');
+          NewTicket.AdditionalData = NewTicket.AdditionalData ? JSON.stringify(NewTicket.AdditionalData, null, 2) : null;
+          this.Tickets.push(NewTicket);
+          this.Tickets.sort((a, b) => {
+            if (a.Id > b.Id) {
+              return -1;
+            } else {
+              return 1;
+            }
+          });
+          this.viewUpdate();
+          this.app.say('accent', 'Received a new appeal from the merchant ' + NewTicket.MercId, 10, 'bottom', 'right');
+          break;
+        }
+
+        case EventTypes.InProcessTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(item => {
+            if (item.Id === ticket.Id) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString('RU') : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              Object.assign(item, ticket);
+              this.viewUpdate();
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' get to work ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.WaitTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(item => {
+            if (item.Id === ticket.Id) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString('RU') : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              Object.assign(item, ticket);
+              this.viewUpdate();
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' set to wait ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.CompletedTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(item => {
+            if (item.Id === ticket.Id) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString('RU') : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              Object.assign(item, ticket);
+              this.viewUpdate();
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' set completed ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.CanceledTicketEvent : {
+          const ticket = event.Payload.Payload.Ticket as Ticket;
+          this.dataSource.data.forEach(item => {
+            if (item.Id === ticket.Id) {
+              ticket.Updated = ticket.Updated ? new Date(ticket.Updated).toLocaleString('RU') : null;
+              ticket.AdditionalData = ticket.AdditionalData ? JSON.stringify(ticket.AdditionalData, null, 2) : null;
+              Object.assign(item, ticket);
+              this.viewUpdate();
+              if (this.app.AuthId !== event.Payload.Payload.AuthId) {
+                this.app.say('accent', event.Payload.Payload.Name + ' set canceled ticket ' + ticket.Id, 10, 'bottom', 'right');
+              }
+            }
+          });
+          break;
+        }
+        case EventTypes.DeleteTicketMessageEvent : {
+          // this.app.say('accent', '' + data.Payload.Payload, 10, 'bottom', 'right');
+          break;
+        }
         default : {
           break;
         }
@@ -109,6 +204,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
 
   getDetail(ticket: Ticket): void {
     this.adminArea.getTicketMessages(ticket.Id).then(result => {
+      let TicketFiles = [];
       const Messages = new Array<TicketMessage>();
       let currentDate = null;
       result.forEach(item => {
@@ -123,8 +219,10 @@ export class SupportComponent implements OnInit, AfterViewInit {
           } as TicketMessage;
           Messages.push(dateTime);
         }
+        TicketFiles = [...TicketFiles, ...item.Files];
         Messages.push(item);
       });
+      ticket.Files = TicketFiles;
       ticket.Messages = Messages;
       this.DetailTicket = ticket;
       this.app.navigate('/home/gateway/support/ticket/' + ticket.Id);
@@ -150,7 +248,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
         }
         result.SupportReaded = true;
         ticket.Messages.push(result);
-        ticket.Updated = new Date(result.Created).toLocaleString();
+        ticket.Updated = new Date(result.Created).toLocaleString('RU');
         this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
           ticket.UnreadedCount = null;
           setTimeout(() => {
@@ -184,10 +282,10 @@ export class SupportComponent implements OnInit, AfterViewInit {
     });
   }
 
-  deleteMessage(ticket: Ticket, MessageId: number): void {
-    this.adminArea.deleteTicketMessage(MessageId).then(() => {
-      ticket.Messages.forEach((message, i) => {
-        if (message.Id === MessageId) {
+  deleteMessage(ticket: Ticket, message: TicketMessage): void {
+    this.adminArea.deleteTicketMessage(message.Id).then(() => {
+      ticket.Messages.forEach((item, i) => {
+        if (item.Id === message.Id) {
           ticket.Messages.splice(i, 1);
         }
       });
@@ -243,7 +341,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
           }
           result.SupportReaded = true;
           ticket.Messages.push(result);
-          ticket.Updated = new Date(result.Created).toLocaleString();
+          ticket.Updated = new Date(result.Created).toLocaleString('RU');
           this.adminArea.readAllTicketMessages(ticket.Id).then(() => {
             ticket.UnreadedCount = null;
             setTimeout(() => {
@@ -283,7 +381,6 @@ export class SupportComponent implements OnInit, AfterViewInit {
         this.dataSource.sort = this.completeTicketSort;
         this.completeTicketPaginator.pageIndex = this.pageIndex;
         this.dataSource.paginator = this.completeTicketPaginator;
-
         break;
       }
       default : {

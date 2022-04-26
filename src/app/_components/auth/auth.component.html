@@ -1,17 +1,15 @@
 <mat-drawer-container class="content">
-  <mat-drawer #authDrawer [opened]="false" class="side-bar" id="side-bar" mode="side">
+  <mat-drawer #authDrawer [opened]="true" class="side-bar" id="side-bar" mode="side">
     <div class="side-bar-title"></div>
   </mat-drawer>
   <mat-drawer-content class="side-drawer">
     <form [formGroup]="AuthForm" class="form">
       <h1 class="form-title">Enter your Login & Password</h1>
-      <mat-form-field (click)="validation()" appearance="standard" class="field"
+      <mat-form-field appearance="standard" class="field"
                       color="accent">
         <mat-label>Login</mat-label>
         <label for="login"></label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
+        <input autocapitalize="off"
                autocomplete="login"
                formControlName="Login"
                id="login"
@@ -23,13 +21,11 @@
           {{AuthForm.get('Login').errors['invalid']}}
         </mat-error>
       </mat-form-field>
-      <mat-form-field (click)="validation()" appearance="standard" class="field"
+      <mat-form-field appearance="standard" class="field"
                       color="accent">
         <mat-label>Password</mat-label>
         <label for="password"></label>
-        <input (keyup)="validation()"
-               (paste)="validation()"
-               autocapitalize="off"
+        <input autocapitalize="off"
                autocomplete="password"
                formControlName="Password"
                id="password"

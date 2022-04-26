@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Operation-Type')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Operation Type...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Rate-Operation-Type')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Operation Type...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">
@@ -22,7 +22,7 @@
   <div class="expand-action-buttons">
     <button (click)="getOperationType()" [disabled]="message === 'Getting Operation Type...'"
             mat-button
-            matTooltip="Get Users"
+            matTooltip="Get Operation Type"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>get_app</mat-icon>
     </button>

@@ -1,0 +1,436 @@
+<!--<div class="route-component">-->
+<!--  <h1 class="component-title">Payment Gateway - Gate Transactions</h1>-->
+<form [formGroup]="TransactionsFilter" class="form"
+      style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Gate</mat-label>
+    <mat-select formControlName="Gate">
+      <mat-option [value]="null">------</mat-option>
+      <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
+    </mat-select>
+    <mat-error *ngIf="TransactionsFilter.get('Gate').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('Gate').hasError('invalid')">
+      {{TransactionsFilter.get('Gate').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Merchant</mat-label>
+    <mat-select formControlName="MercId">
+      <mat-option [value]="null">------</mat-option>
+      <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
+        - {{merchant.Name}}</mat-option>
+    </mat-select>
+    <mat-error *ngIf="TransactionsFilter.get('MercId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('MercId').hasError('invalid')">
+      {{TransactionsFilter.get('MercId').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Terminal</mat-label>
+    <mat-select formControlName="TerminalId">
+      <mat-option [value]="null">------</mat-option>
+      <mat-option *ngFor="let terminal of Terminals" [value]="terminal.Id">{{terminal.Id}}
+        - {{terminal.Name}}</mat-option>
+    </mat-select>
+    <mat-error *ngIf="TransactionsFilter.get('TerminalId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('TerminalId').hasError('invalid')">
+      {{TransactionsFilter.get('TerminalId').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Order Id</mat-label>
+    <input autocapitalize="off"
+           formControlName="OrderId"
+           matInput>
+    <mat-error *ngIf="TransactionsFilter.get('OrderId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('OrderId').hasError('invalid')">
+      {{TransactionsFilter.get('OrderId').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>UID</mat-label>
+    <input autocapitalize="off"
+           formControlName="UId"
+           matInput>
+    <mat-error *ngIf="TransactionsFilter.get('UId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('UId').hasError('invalid')">
+      {{TransactionsFilter.get('UId').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Operation Id</mat-label>
+    <input autocapitalize="off"
+           formControlName="OperationId"
+           matInput>
+    <mat-error *ngIf="TransactionsFilter.get('OperationId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('OperationId').hasError('invalid')">
+      {{TransactionsFilter.get('OperationId').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Process ID</mat-label>
+    <input autocapitalize="off"
+           formControlName="ProcessId"
+           matInput>
+    <mat-error *ngIf="TransactionsFilter.get('ProcessId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('ProcessId').hasError('invalid')">
+      {{TransactionsFilter.get('ProcessId').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Continue Process ID</mat-label>
+    <input autocapitalize="off"
+           formControlName="ContinueProcessId"
+           matInput>
+    <mat-error *ngIf="TransactionsFilter.get('ContinueProcessId').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('ContinueProcessId').hasError('invalid')">
+      {{TransactionsFilter.get('ContinueProcessId').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Method Name</mat-label>
+    <input autocapitalize="off"
+           formControlName="MethodName"
+           matInput>
+    <mat-error *ngIf="TransactionsFilter.get('MethodName').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('MethodName').hasError('invalid')">
+      {{TransactionsFilter.get('MethodName').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Type</mat-label>
+    <input autocapitalize="off"
+           formControlName="Type"
+           matInput>
+    <mat-error *ngIf="TransactionsFilter.get('Type').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('Type').hasError('invalid')">
+      {{TransactionsFilter.get('Type').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Status</mat-label>
+    <input autocapitalize="off"
+           formControlName="Status"
+           matInput>
+    <mat-error *ngIf="TransactionsFilter.get('Status').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('Status').hasError('invalid')">
+      {{TransactionsFilter.get('Status').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Error Code</mat-label>
+    <input autocapitalize="off"
+           formControlName="Status"
+           matInput>
+    <mat-error *ngIf="TransactionsFilter.get('ErrorCode').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('ErrorCode').hasError('invalid')">
+      {{TransactionsFilter.get('ErrorCode').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Date</mat-label>
+    <input [matDatepicker]="picker"
+           autocapitalize="off"
+           autocomplete="TimeStamp"
+           formControlName="TimeStamp" matInput>
+    <mat-datepicker-toggle [for]="picker" matSuffix>
+      <mat-icon matDatepickerToggleIcon>insert_invitation</mat-icon>
+    </mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+    <mat-error *ngIf="TransactionsFilter.get('TimeStamp').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+    <mat-error *ngIf="TransactionsFilter.get('TimeStamp').hasError('invalid')">
+      {{TransactionsFilter.get('TimeStamp').errors['invalid']}}
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-label>Data Base</mat-label>
+    <mat-select (selectionChange)="getTransactions(false)" [(ngModel)]="Completed"
+                [ngModelOptions]="{standalone: true}">
+      <mat-option [value]="false">Front Pay</mat-option>
+      <mat-option [value]="true">Back Pay</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <button (click)="getTransactions()"
+          [disabled]="TransactionsFilter.invalid || message === 'Getting Data...'"
+          color="accent" mat-flat-button
+          style="margin: 0 5px; flex: 1; min-width: 95px;">
+    <mat-icon style="padding-right: 5px">get_app</mat-icon>
+    Get
+  </button>
+</form>
+<div class="tab-action" style="width: 100%">
+  <mat-form-field appearance="fill" class="field" color="accent">
+    <mat-label>Search Transaction</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input #searchSetting
+           (keyup)="applyDataSourceFilter($event.target['value'], dataSource)"
+           autocapitalize="off"
+           autocomplete="searchSetting"
+           matInput>
+    <button
+      (click)="searchSetting.value = ''; applyDataSourceFilter(null, dataSource)"
+      *ngIf="searchSetting.value" aria-label="Clear"
+      mat-icon-button
+      matSuffix>
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-form-field>
+  <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Gate Transactions')"
+          [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Data...'"
+          class="export-button"
+          mat-button>
+    <img alt="" src="../../../../../../assets/icons/export.svg">
+    Export data
+  </button>
+</div>
+<h4 *ngIf="message" class="data-message">{{message}}</h4>
+<div class="table-wrapper">
+  <table [dataSource]="dataSource" mat-table multiTemplateDataRows>
+    <!-- Gate Column -->
+    <ng-container matColumnDef="Gate">
+      <th *matHeaderCellDef mat-header-cell>Gate</th>
+      <td *matCellDef="let transaction">
+        <div style="display: flex; margin-left: 10px; user-select: text">
+          <mat-icon
+            [style]="transaction === expandedTransaction? 'transform: rotate(270deg)' : ''"
+            style="margin-right: 10px">
+            {{transaction === expandedTransaction ? 'reply' : 'receipt_long'}}
+          </mat-icon>
+          <span>
+          {{transaction['Gate'] ? transaction['Gate'] : '-'}}
+        </span>
+        </div>
+      </td>
+    </ng-container>
+    <!-- UId Column -->
+    <ng-container matColumnDef="UId">
+      <th *matHeaderCellDef mat-header-cell>UID</th>
+      <td *matCellDef="let transaction">{{transaction['UId'] ? transaction['UId'] : '-'}}</td>
+    </ng-container>
+    <!-- OperationId Column -->
+    <ng-container matColumnDef="OperationId">
+      <th *matHeaderCellDef mat-header-cell>Operation ID</th>
+      <td *matCellDef="let transaction">{{transaction['OperationId'] ? transaction['OperationId'] : '-'}}</td>
+    </ng-container>
+    <!-- MercId Column -->
+    <ng-container matColumnDef="MercId">
+      <th *matHeaderCellDef mat-header-cell>Merchant ID</th>
+      <td *matCellDef="let transaction">{{transaction['MercId'] ? transaction['MercId'] : '-'}}</td>
+    </ng-container>
+    <!-- TerminalId Column -->
+    <ng-container matColumnDef="TerminalId">
+      <th *matHeaderCellDef mat-header-cell>Terminal ID</th>
+      <td *matCellDef="let transaction">{{transaction['TerminalId'] ? transaction['TerminalId'] : '-'}}</td>
+    </ng-container>
+    <!-- OrderId Column -->
+    <ng-container matColumnDef="OrderId">
+      <th *matHeaderCellDef mat-header-cell>Order ID</th>
+      <td *matCellDef="let transaction">{{transaction['OrderId'] ? transaction['OrderId'] : '-'}}</td>
+    </ng-container>
+    <!-- ProcessId Column -->
+    <ng-container matColumnDef="ProcessId">
+      <th *matHeaderCellDef mat-header-cell>Process ID</th>
+      <td *matCellDef="let transaction">{{transaction['ProcessId'] ? transaction['ProcessId'] : '-'}}</td>
+    </ng-container>
+    <!-- ContinueProcessId Column -->
+    <ng-container matColumnDef="ContinueProcessId">
+      <th *matHeaderCellDef mat-header-cell>Continue Process ID</th>
+      <td
+        *matCellDef="let transaction">{{transaction['ContinueProcessId'] ? transaction['ContinueProcessId'] : '-'}}</td>
+    </ng-container>
+    <!-- MethodName Column -->
+    <ng-container matColumnDef="MethodName">
+      <th *matHeaderCellDef mat-header-cell>Method Name</th>
+      <td *matCellDef="let transaction">{{transaction['MethodName'] ? transaction['MethodName'] : '-'}}</td>
+    </ng-container>
+    <!-- Type Column -->
+    <ng-container matColumnDef="Type">
+      <th *matHeaderCellDef mat-header-cell>Type</th>
+      <td *matCellDef="let transaction">{{transaction['Type'] ? transaction['Type'] : '-'}}</td>
+    </ng-container>
+    <!-- TimeStamp Column -->
+    <ng-container matColumnDef="TimeStamp">
+      <th *matHeaderCellDef mat-header-cell>Time Stamp</th>
+      <td *matCellDef="let transaction">{{transaction['TimeStamp'] ? transaction['TimeStamp'] : '-'}}</td>
+    </ng-container>
+    <!-- Status Column -->
+    <ng-container matColumnDef="Status">
+      <th *matHeaderCellDef mat-header-cell>Status</th>
+      <td *matCellDef="let transaction">{{transaction['Status'] ? transaction['Status'] : '-'}}</td>
+    </ng-container>
+    <!-- Action Column -->
+    <ng-container matColumnDef="Action">
+      <th *matHeaderCellDef mat-header-cell></th>
+      <td *matCellDef="let transaction">
+        <button
+          (click)="$event.stopPropagation(); expandTransaction(expandedTransaction === transaction ? null : transaction)"
+          mat-icon-button>
+          <mat-icon>{{transaction === expandedTransaction ? 'expand_less' : 'expand_more'}}</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <!-- Expanded Content Column -->
+    <ng-container matColumnDef="expandedDetail">
+      <td *matCellDef="let transaction" [attr.colspan]="dataSourceColumns.length" mat-cell>
+        <div
+          [@detailExpand]="transaction === expandedTransaction ? 'expanded' : 'collapsed'"
+          class="element-detail">
+          <div *ngIf="expandedTransaction === transaction"
+               style="width: 100%;">
+            <div class="detail-container">
+              <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+                <div class="detail-item">
+                    <span class="name">
+                      UID
+                    </span>
+                  <span class="value">
+                      {{transaction['UId'] ? transaction['UId'] : '-' }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="name">
+                      Operation ID
+                    </span>
+                  <span class="value">
+                      {{transaction['OperationId'] ? transaction['OperationId'] : '-' }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="name">
+                      Error Code
+                    </span>
+                  <span class="value">
+                      {{transaction['ErrorCode'] ? transaction['ErrorCode'] : '-' }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="name">
+                      Error Message
+                    </span>
+                  <span class="value">
+                      {{transaction['ErrorMessage'] ? transaction['ErrorMessage'] : '-' }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="name">
+                      Register Time Stamp
+                    </span>
+                  <span class="value">
+                      {{transaction['RegisterTimeStamp'] ? transaction['RegisterTimeStamp'] : '-' }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="name">
+                      TTL
+                    </span>
+                  <span class="value">
+                      {{transaction['Ttl'] ? transaction['Ttl'] : '-' }}
+                    </span>
+                </div>
+                <div class="detail-action">
+                </div>
+              </div>
+              <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+                <div class="detail-item">
+                    <span class="name">
+                      Handler Type
+                    </span>
+                  <span class="value">
+                      {{transaction['HandlerType'] ? transaction['HandlerType'] : '-' }}
+                    </span>
+                </div>
+                <div class="detail-action">
+                  <button (click)="app.showContext(transaction['InitData'], 'Init Data')"
+                          class="border-button" mat-button>
+                    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                    Init Data
+                    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                  </button>
+                </div>
+                <div class="detail-action">
+                  <button (click)="app.showContext(transaction['AdditionalData'], 'Additional Data')"
+                          class="border-button" mat-button>
+                    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                    Additional Data
+                    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                  </button>
+                </div>
+                <div class="detail-action">
+                  <button (click)="app.showContext(transaction['GateError'], 'Gate Error')"
+                          class="border-button" mat-button>
+                    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                    Gate Error
+                    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                  </button>
+                </div>
+                <div class="detail-action">
+                  <button (click)="app.showContext(transaction['UixData'], 'Uix Data')"
+                          class="border-button" mat-button>
+                    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                    Uix Data
+                    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                  </button>
+                </div>
+                <div class="detail-action">
+                  <button (click)="app.showContext(transaction['ResultData'], 'Result Data')"
+                          class="border-button" mat-button>
+                    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                    Result Data
+                    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="dataSourceColumns" mat-header-row></tr>
+    <tr
+      (click)="expandTransaction(expandedTransaction === transaction ? null : transaction)"
+      *matRowDef="let transaction; columns: dataSourceColumns;"
+      [class.expand-element]="transaction === expandedTransaction"
+      class="element"
+      mat-row></tr>
+    <tr *matRowDef="let transaction; columns: ['expandedDetail']"
+        [class.expand-element]="transaction === expandedTransaction"
+        class="detail-row" mat-row style="height: 0"></tr>
+  </table>
+</div>
+<mat-paginator #paginator
+               (page)="!paginator.hasNextPage()? getTransactions(true): null"
+               [length]="paginatorLength"
+               [pageSizeOptions]="[5, 10, 15, 25, 100]"
+               [pageSize]="pageSize"
+               [showFirstLastButtons]="true"
+               style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+<!--</div>-->
+

@@ -17,6 +17,7 @@ export interface CoursesModel {
   Multiplier: number;
   CourseOwner: string;
   StartTime: string;
+  NextTime: string;
   Initiator: string;
 }
 
@@ -32,6 +33,7 @@ export interface ReferenceModel {
 
 enum Command {
   GetAllCourses = 'Courses.GetAll',
+  GetActualCourses = 'Courses.GetActual',
   AddCourses = 'Courses.Add',
   UpdateCourses = 'Courses.Update',
   ChangeActivity = 'Courses.ChangeActivity',
@@ -55,10 +57,21 @@ export class CoursesService {
 
   // region Courses
 
+  // Получение списка актуальных курсов
+  GetActualCourses(): Promise<CoursesModel[]> {
+    return new Promise<CoursesModel[]>((resolve, reject) => {
+      this.ws.Command(Command.GetActualCourses, {}).then(result => {
+        resolve(result.CoursesModels);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // Получение списка курсов
   GetAllCourses(): Promise<CoursesModel[]> {
     return new Promise<CoursesModel[]>((resolve, reject) => {
-      this.ws.Command('GetAllCourses', Command.GetAllCourses, {}).then(result => {
+      this.ws.Command(Command.GetAllCourses, {}).then(result => {
         resolve(result.CoursesModels);
       }).catch(error => {
         reject(error);
@@ -69,7 +82,7 @@ export class CoursesService {
   // Добавление курса
   AddCourses(Course: CoursesModel): Promise<CoursesModel> {
     return new Promise<CoursesModel>((resolve, reject) => {
-      this.ws.Command('AddCourses', Command.AddCourses, Course).then(result => {
+      this.ws.Command(Command.AddCourses, Course).then(result => {
         resolve(result.Course);
       }).catch(error => {
         reject(error);
@@ -80,7 +93,7 @@ export class CoursesService {
   // Обновление курса
   UpdateCourses(Course: CoursesModel): Promise<CoursesModel> {
     return new Promise<CoursesModel>((resolve, reject) => {
-      this.ws.Command('UpdateCourses', Command.UpdateCourses, Course).then(result => {
+      this.ws.Command(Command.UpdateCourses, Course).then(result => {
         resolve(result.Model);
       }).catch(error => {
         reject(error);
@@ -91,7 +104,7 @@ export class CoursesService {
   // Установка активности курса
   ChangeActivity(Id: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('ChangeActivity', Command.ChangeActivity, {Id}).then(result => {
+      this.ws.Command(Command.ChangeActivity, {Id}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -102,7 +115,7 @@ export class CoursesService {
   // Удаление курса
   DeleteCourses(Id: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('DeleteCourses', Command.DeleteCourses, {Id}).then(() => {
+      this.ws.Command(Command.DeleteCourses, {Id}).then(() => {
         resolve('Success');
       }).catch(error => {
         reject(error);
@@ -117,7 +130,7 @@ export class CoursesService {
   // Получение списка источников курса
   GetReferencesCourses(): Promise<ReferenceModel[]> {
     return new Promise<ReferenceModel[]>((resolve, reject) => {
-      this.ws.Command('GetReferences', Command.GetReferences, {}).then(result => {
+      this.ws.Command(Command.GetReferences, {}).then(result => {
         resolve(result.CourseReferences);
       }).catch(error => {
         reject(error);
@@ -128,7 +141,7 @@ export class CoursesService {
   // Добавление источника курса
   AddReferenceCourses(Reference: ReferenceModel): Promise<ReferenceModel> {
     return new Promise<ReferenceModel>((resolve, reject) => {
-      this.ws.Command('AddReference', Command.AddReference, Reference).then(result => {
+      this.ws.Command(Command.AddReference, Reference).then(result => {
         resolve(result.ReferenceModel);
       }).catch(error => {
         reject(error);
@@ -139,7 +152,7 @@ export class CoursesService {
   // Установка активности источника курса
   ChangeRefActivity(Id: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('ChangeRefActivity', Command.ChangeRefActivity, {Id}).then(result => {
+      this.ws.Command(Command.ChangeRefActivity, {Id}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -150,7 +163,7 @@ export class CoursesService {
   // Удаление источника курса
   DeleteReferenceCourses(Id: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('DeleteReference', Command.DeleteReference, {
+      this.ws.Command(Command.DeleteReference, {
         Id
       }).then(() => {
         resolve('Success');

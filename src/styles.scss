@@ -1,7 +1,7 @@
-@use '~@angular/material' as mat;
+@use '@angular/material' as mat;
 @import '_animate';
 
-@import '~@angular/material/theming';
+@import '@angular/material/theming';
 
 $mat-theme-ignore-duplication-warnings: true;
 //mat.$theme-ignore-duplication-warnings: true;
@@ -90,19 +90,33 @@ $BroAdmin-dark: mat.define-dark-theme((
 @mixin Global($theme, $background, $card, $text, $primary, $secondary, $accent, $warn, $info) {
   $is-dark-theme: map-get($theme, is-dark);
 
-  .primaryColor {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-text-fill-color: $text;
+    -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  .primary-color {
     color: $primary;
   }
 
-  .secondaryColor {
+  .secondary-color {
     color: $secondary;
   }
 
-  .accentColor {
+  .accent-color {
     color: $accent;
   }
 
-  .warnColor {
+  .warn-color {
     color: $warn;
   }
 
@@ -145,6 +159,7 @@ $BroAdmin-dark: mat.define-dark-theme((
       top: 5px;
       width: 100%;
       background-color: $background;
+      color: $text;
       padding: 7px 0;
 
       .popover-menu-item {
@@ -153,6 +168,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         font-size: 14px;
         font-weight: 600;
         text-align: start;
+        color: $text;
 
         .mat-button-wrapper {
           @include FlexBox(row, space-between, center, nowrap);
@@ -272,12 +288,21 @@ $BroAdmin-dark: mat.define-dark-theme((
       padding: 0;
       border-radius: 0;
 
+      .form-header {
+        width: 100%;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: $background;
+      }
+
       .form-title {
         @include FlexBox(row, flex-start, center, nowrap);
         font-size: 26px;
         font-weight: bold;
         line-height: 35px;
         background: $background;
+        z-index: 5;
 
         .icon {
           height: 30px;
@@ -288,15 +313,21 @@ $BroAdmin-dark: mat.define-dark-theme((
         button {
           @include Button(unset, auto, $text, unset, 0);
         }
+
       }
 
       .form-action {
         @include FlexBox(row, space-between, center, wrap);
         background: $background;
         margin: 10px 0;
+        z-index: 5;
 
         button {
           margin-left: 10px;
+
+          &:disabled {
+            background: inherit;
+          }
         }
 
         .cancel-button {
@@ -318,6 +349,65 @@ $BroAdmin-dark: mat.define-dark-theme((
     }
   }
 
+  .stepper-form {
+    overflow: auto;
+    max-height: 600px;
+
+    .tab-action {
+      position: sticky;
+      top: 0;
+      background: $background;
+      z-index: 10;
+    }
+
+    .stepper-form-action {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      padding-top: 20px;
+      background: $background;
+      z-index: 10;
+    }
+  }
+
+  .card-container {
+    @include FlexBox(row, flex-start, flex-start, nowrap);
+    margin-top: 10px;
+    padding: 30px;
+    background: rgba($accent, 0.03);
+
+    .provider-info {
+      h3 {
+        margin: 0;
+        font-weight: 500;
+        font-size: 12px;
+        line-height: 16px;
+        color: #000000;
+        opacity: 0.4;
+      }
+
+      p {
+        font-weight: 500;
+        font-size: 14px;
+        line-height: 19px;
+      }
+
+    }
+  }
+
+  .chips {
+    height: 23px;
+    padding: 4px 9px;
+    margin: 5px;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 15px;
+    color: white;
+    border-radius: 25px;
+    width: fit-content;
+    white-space: nowrap;
+  }
+
   .border-button {
     @include Button(320px, 50px, $background, $text, 0px);
     border: 2px solid $background;
@@ -336,6 +426,13 @@ $BroAdmin-dark: mat.define-dark-theme((
 
   .leader-line {
     z-index: 1;
+  }
+
+  .form-box {
+    flex: 1;
+    min-width: 320px;
+    height: 330px;
+    margin: 5px;
   }
 
   .form {
@@ -526,11 +623,18 @@ $BroAdmin-dark: mat.define-dark-theme((
     .code-title {
       @include FlexBox(row, flex-start, center, nowrap);
       padding: 10px;
-      //background: $background; //  #1e1e1e; //#fffffe
       background: if($is-dark-theme, #1e1e1e, #fffffe);
       width: 100%;
       color: $text;
-      //border-top: 1px solid black;
+      user-select: text;
+    }
+
+    .code-block {
+      @include FlexBox(column, flex-start, flex-start, nowrap);
+      padding: 10px;
+      background: if($is-dark-theme, #1e1e1e, #fffffe);
+      width: 100%;
+      color: $text;
     }
 
     .code-mirror {
@@ -560,9 +664,8 @@ $BroAdmin-dark: mat.define-dark-theme((
     position: fixed;
     z-index: 10;
     bottom: 0;
+    left: 260px;
     right: 50px;
-    width: 75%;
-    min-width: 400px;
     padding: 10px;
     background: $background;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
@@ -593,11 +696,14 @@ $BroAdmin-dark: mat.define-dark-theme((
       .filter-fields {
         @include FlexBox(row, center, flex-start, wrap);
         width: 100%;
-        height: 350px;
+        height: 325px;
+        align-content: flex-start;
+        justify-content: flex-start;
 
         .field-button {
-          @include Button(150px, 50px, $primary, $background, 0px);
+          @include Button(170px, 50px, $primary, $background, 0px);
           margin: 10px;
+          text-align: left;
         }
       }
 
@@ -882,6 +988,14 @@ $BroAdmin-dark: mat.define-dark-theme((
 
             &:nth-child(2n - 1) {
               background: rgba($accent, 0.09);
+            }
+          }
+
+          .mat-row.clicked-element {
+            background: $accent;
+
+            &:hover {
+              background: $accent;
             }
           }
 
@@ -1436,7 +1550,7 @@ $BroAdmin-dark: mat.define-dark-theme((
                 margin: 15px;
                 box-sizing: border-box;
                 transition: box-shadow 200ms cubic-bezier(0, 0, 0.2, 1);
-                z-index: 1;
+                z-index: 5;
 
                 .enterStage {
                   position: absolute;
@@ -1684,7 +1798,7 @@ $BroAdmin-dark: mat.define-dark-theme((
               .detail-item {
                 @include FlexBox(row, flex-start, center, nowrap);
                 min-width: 250px;
-                height: 48px;
+                min-height: 48px;
 
                 .name {
                   font-weight: 600;
@@ -1735,7 +1849,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
               .detail-action {
                 @include FlexBox(row, flex-start, flex-start, wrap);
-                margin-top: 20px;
+                margin-top: 15px;
 
                 button {
                   flex: 1;
@@ -1777,7 +1891,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             .ticket-chat {
               @include FlexBox(column, flex-start, flex-start, nowrap);
               width: calc(100% + 32px);
-              height: 500px;
+              height: 560px;
               overflow: auto;
               margin: 0 -16px 16px -16px;
               background: rgba(0, 0, 0, 0.03);
@@ -2045,7 +2159,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
   .drag-drop-container {
     width: calc(50% - 10px);
-    height: calc(100% - 130px);
+    //height: calc(100% - 130px);
     overflow: auto;
     margin: 5px;
     display: inline-block;
@@ -2184,6 +2298,11 @@ input {
   user-select: auto;
 }
 
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  display: none;
+}
+
 textarea {
   user-select: auto;
   resize: none;
@@ -2269,3 +2388,12 @@ h1 {
   }
 }
 
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}

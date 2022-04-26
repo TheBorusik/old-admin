@@ -92,7 +92,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
   }
 
   editCatalog(Catalog: PermissionCatalog) {
-    const dialog = this.app.dialogue('InputRequestTow', 'border_color', 'Edit Catalog', 'Id ' + Catalog.CatalogId, null,
+    const dialog = this.app.dialogue('InputRequestTow', 'edit_note', 'Edit Catalog', 'Id ' + Catalog.CatalogId, null,
       {InputOne: 'Name', InputTow: 'Description'});
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.InputRequestTow.get('InputOne').setValue(Catalog.Name);
@@ -137,7 +137,7 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
   }
 
   editPermission(Permission: Permission) {
-    const dialog = this.app.dialogue('Permission', 'border_color', 'Edit Permission', 'Id ' + Permission.PermissionId, null, null);
+    const dialog = this.app.dialogue('Permission', 'edit_note', 'Edit Permission', 'Id ' + Permission.PermissionId, null, null);
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.Permission.get('Name').setValue(Permission.Name);
       dialog.componentInstance.Permission.get('Description').setValue(Permission.Description);

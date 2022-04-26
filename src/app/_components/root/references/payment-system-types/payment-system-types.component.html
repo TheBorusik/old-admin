@@ -11,8 +11,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Rate-Payment-System-Type')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Payment System Type...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Rate-Payment-System-Type')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Payment System Type...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">
@@ -22,7 +22,7 @@
   <div class="expand-action-buttons">
     <button (click)="getPaymentSystemType()" [disabled]="message === 'Getting Payment System Type...'"
             mat-button
-            matTooltip="Get Users"
+            matTooltip="Get Payment System Type"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>get_app</mat-icon>
     </button>
@@ -55,7 +55,7 @@
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
           <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Description'] ? element['Description'] : '---'}} </td>
+              matTooltipPosition="left"> {{element['Description'] ? element['Description'] : '------'}} </td>
         </ng-container>
         <!-- Action Column -->
         <ng-container matColumnDef="Action">

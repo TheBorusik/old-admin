@@ -1,0 +1,233 @@
+<div class="route-component">
+  <h1 class="component-title">System - Error Mapping</h1>
+  <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.replaceAll(' ', ''))"
+                 animationDuration="500ms" color="primary">
+    <mat-tab label="Auth Errors">
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Auth Error Map</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event)"
+                 autocapitalize="off"
+                 autocomplete="search"
+                 matInput>
+        </mat-form-field>
+        <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Auth Error Mapping')"
+                [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Auth Error Mapping...'"
+                class="export-button"
+                mat-button>
+          <img alt="" src="../../../../../assets/icons/export.svg">
+          Export data
+        </button>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="getAuthErrorMapping()" [disabled]="message === 'Getting Auth Error Mapping...'"
+                mat-button
+                matTooltip="Get Error Mapping"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <button (click)="upsertErrorMapping()"
+                [disabled]="message === 'Getting Auth Error Mapping...'"
+                mat-button
+                matTooltip="Add New Error Mapping"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+      <div>
+        <div class="table-wrapper">
+          <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+            <!-- InternalCode Column -->
+            <ng-container matColumnDef="InternalCode">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Internal Code</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['InternalCode']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['InternalCode']}} </td>
+            </ng-container>
+            <!-- Code Column -->
+            <ng-container matColumnDef="Code">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Code</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Code']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Code']}} </td>
+            </ng-container>
+            <!-- Message Column -->
+            <ng-container matColumnDef="Message">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Message</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Message']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Message'] ? element['Message'] : '------'}} </td>
+            </ng-container>
+            <!-- Description Column -->
+            <ng-container matColumnDef="Description">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Description'] ? element['Description'] : '------'}} </td>
+            </ng-container>
+            <!-- Status Column -->
+            <ng-container matColumnDef="Status">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Status']}} </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell>Mapping</th>
+              <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+                <mat-icon matTooltip="Map Message: {{element['MapMessage']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left">{{element['MapMessage'] ? 'radio_button_checked' : 'radio_button_unchecked'}}</mat-icon>
+                <span class="delimiter"></span>
+                <button (click)="upsertErrorMapping(element)" color="primary"
+                        mat-icon-button
+                        matTooltip="Edit"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>edit_note</mat-icon>
+                </button>
+                <button (click)="deleteErrorMapping(element)" color="warn"
+                        mat-icon-button
+                        matTooltip="Delete"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>delete_forever</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+            </tr>
+          </table>
+          <div class="tab-content-action">
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+    <mat-tab label="Gate Errors">
+      <form [formGroup]="GateFilter" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Gate</mat-label>
+          <mat-select (selectionChange)="getGateErrorMapping()" formControlName="Gate">
+            <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="GateFilter.get('Gate').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="GateFilter.get('Gate').hasError('invalid')">
+            {{GateFilter.get('Gate').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </form>
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Gate Error Map</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event)"
+                 autocapitalize="off"
+                 autocomplete="search"
+                 matInput>
+        </mat-form-field>
+        <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Gate Error Mapping')"
+                [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Gate Error Mapping...'"
+                class="export-button"
+                mat-button>
+          <img alt="" src="../../../../../assets/icons/export.svg">
+          Export data
+        </button>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="getGateErrorMapping()"
+                [disabled]="GateFilter.invalid || message === 'Getting Gate Error Mapping...'"
+                mat-button
+                matTooltip="Get Gate Error Mapping"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <button (click)="upsertGateErrorMapping()"
+                [disabled]="GateFilter.invalid || message === 'Getting Gate Error Mapping...'"
+                mat-button
+                matTooltip="Add New Error Mapping"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+      <div>
+        <div class="table-wrapper">
+          <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+            <!-- Gate Column -->
+            <ng-container matColumnDef="Gate">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Gate']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Gate']}} </td>
+            </ng-container>
+            <!-- GateCode Column -->
+            <ng-container matColumnDef="GateCode">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Code</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['GateCode']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['GateCode']}} </td>
+            </ng-container>
+            <!-- Code Column -->
+            <ng-container matColumnDef="Code">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Code</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Code']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Code']}} </td>
+            </ng-container>
+            <!-- Message Column -->
+            <ng-container matColumnDef="Message">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Message</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Message']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Message'] ? element['Message'] : '------'}} </td>
+            </ng-container>
+            <!-- Description Column -->
+            <ng-container matColumnDef="Description">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Description'] ? element['Description'] : '------'}} </td>
+            </ng-container>
+            <!-- Status Column -->
+            <ng-container matColumnDef="Status">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Status']}} </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+                <button (click)="upsertGateErrorMapping(element)" color="primary"
+                        mat-icon-button
+                        matTooltip="Edit"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>edit_note</mat-icon>
+                </button>
+                <button (click)="deleteGateErrorMapping(element)" color="warn"
+                        mat-icon-button
+                        matTooltip="Delete"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>delete_forever</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <tr *matHeaderRowDef="displayedGateColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedGateColumns;" mat-row>
+            </tr>
+          </table>
+          <div class="tab-content-action">
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

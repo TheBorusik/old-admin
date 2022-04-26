@@ -9,6 +9,7 @@
       <input (keydown.enter)="autocompleteTrigger.closePanel()" (keyup)="applyFilter()"
              [matAutocomplete]="ProcessNameAutocomplete"
              autocapitalize="off"
+             autocomplete="off"
              formControlName="ProcessName"
              matInput>
       <button (click)="search.get('ProcessName').setValue(''); applyFilter()" *ngIf="wfm.SearchValue" aria-label="Clear"
@@ -46,8 +47,15 @@
       <mat-icon>new_releases</mat-icon>
     </button>
     <span class="delimiter"></span>
+    <button (click)="showEditOnly = !showEditOnly; applyFilter();"
+            mat-button
+            matTooltip="{{!showEditOnly? 'Show Edited Process' : 'Show All Process'}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>{{!showEditOnly ? 'filter_alt' : 'filter_alt_off'}}</mat-icon>
+    </button>
     <div>Process count: {{dataSource.data.length}}</div>
   </div>
+  <!--  element['Edited'] -->
   <table [dataSource]="dataSource" class="table-process" mat-table multiTemplateDataRows>
     <!-- Checkbox Column -->
     <ng-container matColumnDef="select">
@@ -71,50 +79,74 @@
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let element" mat-cell>
-        <button (click)="view(element)" *ngIf="!element['Edited']" color="primary" mat-stroked-button
+        <button (click)="$event.stopPropagation(); view(element)" *ngIf="!element['Edited']" color="primary"
+                mat-stroked-button
                 style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">preview</mat-icon>
           View
         </button>
-        <button (click)="new(element)" *ngIf="!element['Edited']" mat-stroked-button style="margin: 0 5px">
+        <button (click)="$event.stopPropagation(); new(element)" *ngIf="!element['Edited']" mat-stroked-button
+                style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">post_add</mat-icon>
           New
         </button>
-        <button (click)="edit(element)" *ngIf="element['Edited']" color="primary" mat-stroked-button
+        <button (click)="$event.stopPropagation(); edit(element)" *ngIf="element['Edited']" color="primary"
+                mat-stroked-button
                 style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">edit_note</mat-icon>
           Edit
         </button>
-        <button (click)="confirm(element)" *ngIf="element['Edited']" color="accent" mat-stroked-button
+        <button (click)="$event.stopPropagation(); confirm(element)" *ngIf="element['Edited']" color="accent"
+                mat-stroked-button
                 style="margin: 0 5px">
           <mat-icon style="padding-right: 5px">check</mat-icon>
           Confirm
         </button>
         <button
-          (click)="manualVersionControl = false; viewDisableVersion = false; expandedElement = expandedElement === element ? null : element"
+          (click)="$event.stopPropagation(); manualVersionControl = false; viewDisableVersion = false; expandedElement = expandedElement === element ? null : element"
           mat-icon-button>
           <mat-icon>{{element == expandedElement ? 'expand_less' : 'expand_more'}}</mat-icon>
         </button>
       </td>
     </ng-container>
-
     <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
     <ng-container matColumnDef="expandedDetail">
       <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
-        <div *ngIf="!message" [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'"
+        <div *ngIf="!message && element == expandedElement"
+             [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'"
              class="element-detail">
-          <mat-form-field style="width: 100%">
-            <mat-label>Description</mat-label>
-            <input (click)="$event.stopPropagation()"
-                   (keydown)="$event.stopPropagation()"
-                   (keypress)="$event.stopPropagation()"
-                   (keyup)="$event.stopPropagation()"
-                   (ngModelChange)="wfm.setProcessDescription(element['Name'], $event)"
-                   [(ngModel)]="element['Description']"
-                   autocapitalize="off"
-                   autocomplete="Description"
-                   matInput>
-          </mat-form-field>
+          <div style="display: flex; width: 100%">
+            <mat-form-field class="field" color="accent">
+              <mat-label>Type</mat-label>
+              <mat-select (ngModelChange)="wfm.setProcessType(element['Name'], $event)"
+                          [(ngModel)]="element['Type']">
+                <mat-option value="Api">
+                  Api
+                </mat-option>
+                <mat-option value="Lk">
+                  Personal Area
+                </mat-option>
+                <mat-option value="Admin">
+                  Admin Area
+                </mat-option>
+                <mat-option value="Other">
+                  Other
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field style="flex: 1">
+              <mat-label>Description</mat-label>
+              <input (click)="$event.stopPropagation()"
+                     (keydown)="$event.stopPropagation()"
+                     (keypress)="$event.stopPropagation()"
+                     (keyup)="$event.stopPropagation()"
+                     (ngModelChange)="wfm.setProcessDescription(element['Name'], $event)"
+                     [(ngModel)]="element['Description']"
+                     autocapitalize="off"
+                     autocomplete="Description"
+                     matInput>
+            </mat-form-field>
+          </div>
           <span *ngIf="element['isEnabled']" class="expand-title">Versions:</span>
           <span *ngIf="!element['isEnabled']" class="expand-title">No active versions</span>
           <div *ngFor="let version of element['Versions']" style="width: 100%">
@@ -122,8 +154,8 @@
                  [class]="version['Enable']? 'expand-detail' : 'expand-detail expand-detail-disable'"
                  style="width: 100%">
               <button (click)="getProcessConfiguration(element, version)"
-                      [disabled]="!version['Locked'] && !manualVersionControl" mat-icon-button
-                      matTooltip="{{version['Locked']? 'View' : 'Configure'}}"
+                      mat-icon-button
+                      matTooltip="{{version['Locked']? 'View' : 'Edit'}}"
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon>{{version['Locked'] ? 'preview' : 'construction'}}</mat-icon>
               </button>
@@ -177,14 +209,18 @@
         </div>
       </td>
     </ng-container>
-
     <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" [style]="!row['isEnabled']? 'opacity: 0.5':'opacity: 1'"
+    <tr (click)="$event.stopPropagation(); manualVersionControl = false; viewDisableVersion = false;
+    expandedElement = expandedElement === element ? null : element"
+        *matRowDef="let element; columns: displayedColumns;"
+        [style]="!element['isEnabled']? 'opacity: 0.5':'opacity: 1'"
+        class="element"
         mat-row></tr>
     <tr *matRowDef="let row; columns: ['expandedDetail']" class="detail-row" mat-row></tr>
   </table>
   <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
-                 [showFirstLastButtons]="true"></mat-paginator>
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
   <div class="tab-content-action">
     <span *ngIf="wfm.PROCESSES_DATA">Updated: {{wfm.ProcessUpdated}}</span>
     <span class="delimiter"></span>

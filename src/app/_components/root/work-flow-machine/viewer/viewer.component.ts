@@ -1,10 +1,11 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {FilterInfo, ProcessFilter, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
+import {FilterInfo, ProcessFilter, ProcessTypes, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
+import {SelectionModel} from '@angular/cdk/collections';
 
 @Component({
   selector: 'app-viewer',
@@ -16,31 +17,37 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
   corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
   completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
-
   displayedColumns: string[] = [
-    'ProcessId', 'Name',
-    'Version', 'Priority',
+    'select', 'Name',
+    'Version', 'Type', 'Priority',
     'StatusTimeStamp', 'Status'
   ];
-
   corruptedColumns: string[] = [
     'ProcessId', 'Cause',
     'TimeStamp'
   ];
-
   completedColumns: string[] = [
-    'ProcessId', 'Name',
-    'Version', 'RegisterTimestamp', 'EndTimestamp', 'Elapsed', 'ResultCode'
+    'select', 'Name',
+    'Version', 'Type',
+    'RegisterTimestamp', 'EndTimestamp',
+    'Elapsed', 'ResultCode'
   ];
+  selection = new SelectionModel<ViewProcess>(true, []);
+  SelectedProcesses: {
+    NewStatus: string;
+    ProcessId: number;
+    CurrentStatus: string;
+  }[] = [];
 
   @ViewChild('manualSort', {static: false}) manualSort: MatSort;
-  @ViewChild('manualPaginator', {static: false}) manualPaginator: MatPaginator;
   @ViewChild('idleSort', {static: false}) idleSort: MatSort;
-  @ViewChild('idlePaginator', {static: false}) idlePaginator: MatPaginator;
   @ViewChild('corruptedSort', {static: false}) corruptedSort: MatSort;
-  @ViewChild('corruptedPaginator', {static: false}) corruptedPaginator: MatPaginator;
   @ViewChild('completedSort', {static: false}) completedSort: MatSort;
-  @ViewChild('completedPaginator', {static: false}) completedPaginator: MatPaginator;
+
+  paginator: MatPaginator;
+  pageIndex: number = 0;
+  paginatorLength: number;
+  pageSize: number;
 
   message = null;
 
@@ -77,6 +84,20 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   constructor(public app: AppService, public wfm: WfmService, public formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'viewer';
+    this.app.getStorage('ProcessPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
+  }
+
+  @ViewChild('paginator', {static: false}) set setPaginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('ProcessPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.pageIndex = this.paginator.pageIndex;
+      }
+    }
   }
 
   get ProcessFilter(): FormArray {
@@ -113,13 +134,15 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         if (this.app.Authorized) {
           this.wfm.viewerSelectTab = 'Completed';
           this.wfm.viewerTabIndex = 0;
-          this.getProcesses('Manual', false, 10);
-          this.getProcesses('Idle', false, 0);
-          this.getProcesses('Corrupted', false, 0);
-          this.getProcesses('Completed', false, 0);
+          this.getProcesses('Completed', false, 101);
+          this.getProcesses('Manual', false, 101);
+          this.getProcesses('Idle', false, 101);
+          this.getProcesses('Corrupted', false, 101);
           clearInterval(interval);
         }
       }, 100);
+    } else {
+      this.updateTable();
     }
   }
 
@@ -152,20 +175,33 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           break;
         }
       }
+    } else {
+      this.pageIndex = 0;
     }
     this.message = 'Getting Data...';
-    let count = this.processFilterFormGroup.get('Count').value;
-    this.wfm.GetViewProcesses(Type, StartProcessId, count ? count : Count, this.wfm.ProcessFilters.length > 0).then(result => {
-      if (More && result.length <= 0) {
+    this.wfm.GetViewProcesses(Type, StartProcessId, Count, this.wfm.ProcessFilters.length > 0).then(result => {
+      if (More && result.Processes.length <= 0) {
         this.app.say('accent', 'No more entries');
         this.message = null;
       } else {
         switch (Type) {
+          case 'Completed': {
+            if (More) {
+              this.wfm.COMPLETED_PROCESS_DATA = this.wfm.COMPLETED_PROCESS_DATA.concat(result.Processes);
+            } else {
+              this.wfm.COMPLETED_PROCESS_DATA = result.Processes;
+              this.paginator.firstPage();
+            }
+            this.updateTable();
+            this.message = null;
+            break;
+          }
           case 'Manual': {
             if (More) {
-              this.wfm.MANUAL_PROCESS_DATA = this.wfm.MANUAL_PROCESS_DATA.concat(result);
+              this.wfm.MANUAL_PROCESS_DATA = this.wfm.MANUAL_PROCESS_DATA.concat(result.Processes);
             } else {
-              this.wfm.MANUAL_PROCESS_DATA = result;
+              this.wfm.MANUAL_PROCESS_DATA = result.Processes;
+              this.paginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -173,9 +209,10 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           }
           case 'Idle': {
             if (More) {
-              this.wfm.IDLE_PROCESS_DATA = this.wfm.IDLE_PROCESS_DATA.concat(result);
+              this.wfm.IDLE_PROCESS_DATA = this.wfm.IDLE_PROCESS_DATA.concat(result.Processes);
             } else {
-              this.wfm.IDLE_PROCESS_DATA = result;
+              this.wfm.IDLE_PROCESS_DATA = result.Processes;
+              this.paginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -183,19 +220,10 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           }
           case 'Corrupted': {
             if (More) {
-              this.wfm.CORRUPTED_PROCESS_DATA = this.wfm.CORRUPTED_PROCESS_DATA.concat(result);
+              this.wfm.CORRUPTED_PROCESS_DATA = this.wfm.CORRUPTED_PROCESS_DATA.concat(result.Processes);
             } else {
-              this.wfm.CORRUPTED_PROCESS_DATA = result;
-            }
-            this.updateTable();
-            this.message = null;
-            break;
-          }
-          case 'Completed': {
-            if (More) {
-              this.wfm.COMPLETED_PROCESS_DATA = this.wfm.COMPLETED_PROCESS_DATA.concat(result);
-            } else {
-              this.wfm.COMPLETED_PROCESS_DATA = result;
+              this.wfm.CORRUPTED_PROCESS_DATA = result.Processes;
+              this.paginator.firstPage();
             }
             this.updateTable();
             this.message = null;
@@ -209,10 +237,12 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     }).catch(() => {
       this.message = null;
     });
-
+    this.selection.clear();
+    this.SelectedProcesses = [];
   }
 
   showProcessDetail(type: string, id: number, timeStamp?: string) {
+    this.pageIndex = this.paginator.pageIndex;
     this.wfm.GetProcessDetail(type, id, timeStamp).then(result => {
       if (!this.wfm.ProcessViewName) {
         this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
@@ -229,20 +259,14 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       if (result === 'Success') {
         switch (this.wfm.viewerSelectTab) {
           case 'Manual' : {
-            this.wfm.MANUAL_PROCESS_DATA.forEach((item, i) => {
-              if (item.ProcessId === this.wfm.ProcessView.ProcessId) {
-                this.wfm.MANUAL_PROCESS_DATA.splice(i, 1);
-              }
-            });
-            this.updateTable();
+            this.getProcesses('Manual', false, 101);
+            this.app.navigate('/home/wfm/viewer/');
+            this.wfm.ProcessView = null;
+            this.wfm.ProcessViewName = null;
           }
         }
-        this.app.navigate('/home/wfm/viewer/');
-        this.wfm.ProcessView = null;
-        this.wfm.ProcessViewName = null;
       }
-    }).catch(reject => {
-      this.app.say('warn', 'Server say: ' + reject, 100, undefined, undefined, 'OK');
+    }).catch(() => {
     });
   }
 
@@ -250,7 +274,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     this.wfm.GetCompletedProcessFilters().then(result => {
       this.fields = result;
       this.showFilters = !this.showFilters;
-      this.processFilterFormGroup.get('Count').setValue(100);
+      // this.processFilterFormGroup.get('Count').setValue(100);
     });
   }
 
@@ -312,9 +336,9 @@ export class ViewerComponent implements OnInit, AfterViewInit {
 
   clear(dontClose?: boolean) {
     this.ProcessFilter.clear();
-    this.processFilterFormGroup.get('Count').setValue(10);
+    this.processFilterFormGroup.get('Count').setValue(100);
     this.wfm.ProcessFilters = new Array<ProcessFilter>();
-    this.getProcesses(this.wfm.viewerSelectTab, false, 10);
+    this.getProcesses(this.wfm.viewerSelectTab, false, 101);
     if (!dontClose) {
       this.showFilters = false;
       this.selectedTab = 0;
@@ -322,29 +346,43 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   }
 
   updateTable() {
+    this.paginator.pageIndex = this.pageIndex;
     switch (this.wfm.viewerSelectTab) {
+      case 'Completed': {
+        this.wfm.COMPLETED_PROCESS_DATA.forEach(process => {
+          process.Type = process.Type ? process.Type : ProcessTypes.other;
+        });
+        this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
+        this.paginator.pageIndex = this.pageIndex;
+        this.completedDataSource.paginator = this.paginator;
+        this.completedDataSource.sort = this.completedSort;
+        break;
+      }
       case 'Manual': {
+        this.wfm.MANUAL_PROCESS_DATA.forEach(process => {
+          process.Type = process.Type ? process.Type : ProcessTypes.other;
+        });
         this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
-        this.manualDataSource.paginator = this.manualPaginator;
+        this.paginator.pageIndex = this.pageIndex;
+        this.manualDataSource.paginator = this.paginator;
         this.manualDataSource.sort = this.manualSort;
         break;
       }
       case 'Idle': {
+        this.wfm.IDLE_PROCESS_DATA.forEach(process => {
+          process.Type = process.Type ? process.Type : ProcessTypes.other;
+        });
         this.idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
-        this.idleDataSource.paginator = this.idlePaginator;
+        this.paginator.pageIndex = this.pageIndex;
+        this.idleDataSource.paginator = this.paginator;
         this.idleDataSource.sort = this.idleSort;
         break;
       }
       case 'Corrupted': {
         this.corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
-        this.corruptedDataSource.paginator = this.corruptedPaginator;
+        this.paginator.pageIndex = this.pageIndex;
+        this.corruptedDataSource.paginator = this.paginator;
         this.corruptedDataSource.sort = this.corruptedSort;
-        break;
-      }
-      case 'Completed': {
-        this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
-        this.completedDataSource.paginator = this.completedPaginator;
-        this.completedDataSource.sort = this.completedSort;
         break;
       }
     }
@@ -365,10 +403,69 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           item.Values = value.split(',');
         }
       });
-      let count = this.processFilterFormGroup.get('Count').value;
-      // console.log(count);
+      let count = this.processFilterFormGroup.get('Count').value + 1;
       this.getProcesses(this.wfm.viewerSelectTab, false, count);
     }
   }
+
+  MoveToManual() {
+    this.wfm.ChangeProcessesStatus(this.SelectedProcesses).then(() => {
+      this.getProcesses('Completed', false, 101);
+      this.getProcesses('Manual', false, 101);
+      this.getProcesses('Idle', false, 101);
+      this.getProcesses('Corrupted', false, 101);
+    });
+  }
+
+  MoveToComplete() {
+    const processIds = [];
+    this.SelectedProcesses.forEach(item => {
+      processIds.push(item.ProcessId);
+    });
+    this.wfm.ProcessesMoveToCompleted(processIds).then(() => {
+      this.getProcesses('Completed', false, 101);
+      this.getProcesses('Manual', false, 101);
+      this.getProcesses('Idle', false, 101);
+      this.getProcesses('Corrupted', false, 101);
+    });
+  }
+
+  MoveFromComplete() {
+    const processIds = [];
+    this.SelectedProcesses.forEach(item => {
+      processIds.push(item.ProcessId);
+    });
+    this.wfm.ProcessesMoveFromCompleted(processIds).then(() => {
+      this.getProcesses('Completed', false, 101);
+      this.getProcesses('Manual', false, 101);
+      this.getProcesses('Idle', false, 101);
+      this.getProcesses('Corrupted', false, 101);
+    });
+  }
+
+  isAllSelected = (dataSource) => {
+    const numSelected = this.selection.selected.length;
+    const numRows = dataSource.filteredData.length;
+    return numSelected === numRows;
+  };
+
+  masterToggle = (dataSource) => {
+    if (this.isAllSelected(dataSource)) {
+      this.selection.clear();
+      return;
+    }
+    this.selection.select(...dataSource.filteredData);
+  };
+
+  selectProcess = () => {
+    this.SelectedProcesses = [];
+    this.selection.selected.forEach(item => {
+      this.SelectedProcesses.push({
+        NewStatus: 'ManualControl',
+        ProcessId: item.ProcessId,
+        CurrentStatus: item.Status
+      });
+    });
+  };
 
 }

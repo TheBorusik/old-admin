@@ -1,52 +1,10 @@
 import {Injectable} from '@angular/core';
-import {Request, WebSocketService} from '../web-socket/web-socket.service';
+import {WebSocketService} from '../web-socket/web-socket.service';
+import {Command} from '../web-socket/socket-model';
 import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
-
-enum Command {
-  // region Merchants
-  MerchantsGetTree = 'Merchants.GetTree',
-  MerchantsGetAll = 'Merchants.GetAll',
-  MerchantsAdd = 'Merchants.Add',
-  MerchantsUpdate = 'Merchants.Update',
-  MerchantsChangeActivity = 'Merchants.ChangeActivity',
-  // endregion
-
-  // region Auth
-  AuthsGetAll = 'Auths.GetAll',
-  AuthsAdd = 'Auths.Add',
-  AuthsUpdate = 'Auths.Update',
-  AuthsChangeActivity = 'Auths.ChangeActivity',
-  GetMerchantAuths = 'Auths.GetMerchantAuths',
-  // endregion
-
-  // region Operators
-  // GetMerchantOperators = 'Operators.GetMerchantOperators',
-  // endregion
-
-  // region System Operators
-  SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
-  SystemOperatorsResetPassword = 'System.Operators.ResetPassword',
-  SystemOperatorsUpdate = 'System.Operators.Update',
-  // endregion
-
-  // region AdminArea
-  TicketsAnswerAttachFiles = 'AdminArea.Supports.Tickets.Answer.AttachFiles',
-  TicketMessagesDelete = 'AdminArea.Supports.TicketMessages.Delete',
-  SettingsAddList = 'AdminArea.Settings.AddList',
-  RatesAddList = 'AdminArea.Settings.Rates.AddList',
-  GateAccessesGetAll = 'AdminArea.GateAccesses.GetAll',
-  // endregion
-
-  // region FileAccessServer.RegisterUploadFile
-  FileAccessServerRegister = 'FileAccessServer.RegisterUploadFile',
-  // endregion
-
-  // region Other
-  AddGateAccesses = 'AdminArea.GateAccesses.Add'
-  // endregion
-}
+import {FormGroup} from '@angular/forms';
 
 export interface Merchant {
   Id: number;
@@ -64,6 +22,7 @@ export interface Merchant {
   DirectorSurname: string;
   Phone: string;
   Email: string;
+  EmailForReporting: string;
   Enabled: boolean;
   AdditionalInfo: string;
   Created: string;
@@ -75,10 +34,15 @@ export interface Merchant {
   TicketSource?: MatTableDataSource<Ticket>;
   WebsiteSource?: MatTableDataSource<Auth>;
   OperatorSource?: MatTableDataSource<Operator>;
+  TransactionSource?: MatTableDataSource<Transaction>;
+  RouteSource?: MatTableDataSource<PaymentRoute>;
+  LimitsSource?: MatTableDataSource<Indicator>;
+  ProviderSource?: MatTableDataSource<Provider>;
 
   expandedWebsite?: Auth;
-  expandedSetting?: AuthSetting;
   expandedTicket?: Ticket;
+  expandedTransaction?: Transaction;
+  expandedRoute?: PaymentRoute;
 }
 
 export interface Auth {
@@ -95,7 +59,7 @@ export interface Auth {
   AdditionalData: string;
   Created: string;
   Updated: string;
-  SettingSource?: MatTableDataSource<AuthSetting>;
+  MethodSource?: MatTableDataSource<AuthMethod>;
 }
 
 export interface Operator {
@@ -120,20 +84,30 @@ export interface AccountingType {
 
 export interface Account {
   AccountId: number;
+  AccountType: string;
   AccountingType: string;
+
   Name: string;
+
+  MercId: number;
+  Gate: string;
+
   RestAmount: any;
   ExecutiveAmount: any;
-  Enabled: boolean;
-  AccountType: string;
   Currency: string;
-  Attribute: string;
+  MinorUnits: number;
+
+  Acquiring: boolean;
+  Payouts: boolean;
+  WireTransfers: boolean;
+  Enabled: boolean;
 }
 
 export interface Terminal {
   Id: number;
   MercId: number;
   TerminalId: number;
+  ProviderId: number;
   TerminalName: string;
   TerminalAccessId: number;
   AccessName: string;
@@ -142,33 +116,15 @@ export interface Terminal {
   Updated: string;
   Gate: string;
   Currency: string;
-  Settings: string;
-  Account: string;
+  PrivateSettings: string;
+  PublicSettings: string;
+  AccountId: number;
+  ChargebackAccountId: number;
+  RollingReserveAccountId: number;
+  DaysReserve: number;
   FraudSettingId: number;
   Enabled: boolean;
-}
-
-export interface AuthSetting {
-  Id: number;
-  MercId: number;
-  Name: string;
-  AuthId: number;
-  TerminalId: number;
-  TerminalAccessId: number;
-  Gate: string;
-  Mps: string;
-  Channel: string;
-  OperType: string;
-  Currency: string;
-  Account: string;
-  OnlineEcomEnabled: boolean;
-  OnlineP2PEnabled: boolean;
-  OnlineDirectEnabled: boolean;
-  AdditionalData: string;
-  Enabled: boolean;
-  Created: string;
-  Updated: string;
-  RateSource?: MatTableDataSource<Rate>;
+  Attributes: any;
 }
 
 export interface GateAccess {
@@ -182,22 +138,86 @@ export interface GateAccess {
   Updated: string;
 }
 
+export interface FeeGroup {
+  Id: number;
+  TerminalId: number;
+  Gate: string;
+  Currency: string;
+  Operation: string;
+  FeeType: string,
+  Status: string,
+}
+
+export interface FeeRate {
+  Id: number;
+  FeeGroupId: number;
+  Order: number;
+  Rate: number;
+  RateMode?: string;
+  Min?: number;
+  MinMode?: string;
+  Max?: number;
+  MaxMode?: string;
+  Fix?: number;
+  FixMode?: string;
+  RoundingMode: string;
+  RoundingDigit: number;
+  Comment: string;
+  Conditions?: FeeCondition[];
+}
+
+export interface FeeCondition {
+  PropName: string,
+  Operator: string;
+  Value: any;
+}
+
+export interface CommonFee {
+  Id: number;
+  Name: string;
+  Formula: number;
+  BeginDate: string;
+  EndDate: string;
+  MercId?: number,
+  AuthId?: number,
+  Operation: string,
+  PaymentSystem: string,
+  Gate: string,
+  Channel: string,
+  Currency: string,
+  Country: string,
+  RateData: RateData[]
+}
+
+export interface RateData {
+  Rate: string;
+  Min?: string;
+  Max?: string;
+  Fix?: string;
+  Currency?: string;
+  RightOperator?: string;
+  LeftOperator?: string;
+  LeftAmount?: number;
+  RightAmount?: number;
+}
+
 export interface Rate {
-  ParentId: number;
-  RateId: number;
-  UserSettingId: number;
-  FeeName: string;
-  DateBegin: string;
-  DateEnd: string;
-  Context: {
-    Rate: string;
-    FixRate: string;
-    MinSum: string;
-    MaxSum: string;
-    FixSum: string;
-  };
-  Processor: string;
-  Entity: 'Rate';
+  Id: number;
+  SettingId: number;
+  Name: string;
+  Rate: string;
+  Min: string;
+  Max: string;
+  BeginAmount: string;
+  EndAmount: string;
+  Currency: string;
+  RightOperator: string;
+  LeftOperator: string;
+  Formula: string;
+  BeginDate: string;
+  EndDate: string;
+  RateData: RateData[];
+  TimeOfAction?;
 }
 
 export interface Api {
@@ -269,16 +289,22 @@ export interface Chargeback {
 }
 
 export interface Ticket {
-  AuthId: number;
-  Created: string;
   Id: number;
+  AuthId: number;
+  OperatorName: string;
   MercId: number;
+  MerchantName: string;
+  Website: string;
+  WorkId: string;
+  WorkName: string;
+  Type: string;
   Reason: string;
   Status: string;
   Description: string;
+  Created: string;
   Updated: string;
-  Website: string;
   UnreadedCount: number;
+  AdditionalData: any;
   Messages?: TicketMessage[];
   Files?: File[];
 }
@@ -305,11 +331,565 @@ export interface File {
   DateTime?: string;
 }
 
+export interface Transaction {
+  AdditionalInfo: any;
+  DateTime: string;
+  ExecDateTime: string;
+  TransactionId: string;
+  ExtId: string;
+  Website: string;
+  TransactionMethod: string;
+  State: string;
+  PaymentSystem: string;
+  CardNumber: string;
+  Eci: string;
+  MerchantId: number;
+  ToolzoId: number;
+  StatusDescription: string;
+  UpdateDateTime: string;
+  Provider: string;
+  Terminal: string;
+  Description: string;
+  CardHolder: string;
+  CardHolderEmail: string;
+  CardHolderPhone: string;
+  Country: string;
+  CardIssuingBank: string;
+
+  FixFee?: any;
+  PercentFee?: any;
+
+  PaymentMethod: string;
+  Channel: string;
+  IpAddress: string;
+  Arn: string;
+  Rrn: string;
+
+  Amount: {
+    Value: any;
+    Currency: string;
+    MinorUnits: number;
+  };
+  TotalFee: {
+    Value: any;
+    Currency: string;
+    MinorUnits: number;
+    Rate: number,
+    Fix: number,
+  };
+  RollingReserve: {
+    Value: any;
+    Currency: string;
+    MinorUnits: number;
+  };
+}
+
+export interface Indicator {
+  Id?: number,
+  MercId: number,
+  Enabled: boolean,
+  OperType?: string
+  Terminal?: number,
+  Gate?: string,
+  PaymentSystem?: string,
+  Channel?: string,
+  Currency?: string,
+  CardNumber?: string
+  Limit?: Limit;
+}
+
+export interface Limit {
+  Id: number,
+  IndicatorId: number,
+  Type: string,
+  Days: number,
+  InitDate: string
+  PeriodStart: string,
+  PeriodEnd: string,
+  CurrentAmount: any,
+  MaxAmount: any,
+  MinAmount: any,
+  LimitAmount: any
+}
+
+export interface SMS {
+  DateTime: string;
+  GateName: string;
+  Phone: string;
+  SmsCId: string;
+  Status: string;
+  Text: string;
+  UpdateDateTime: string;
+}
+
+export interface Scheduled {
+  Group: string;
+  JobName: string;
+  JobAction: string;
+  JobContext: string;
+  TriggerName: string;
+  State: string;
+  NextRun: string;
+  PrevRun: string;
+  NextRunView?: string;
+  PrevRunView?: string;
+  TTL?: string;
+  Triggers: any[];
+  TriggerSource?: MatTableDataSource<Scheduled>;
+}
+
+export interface Protocol {
+  Id: number;
+  DateTime: string;
+  Note: {
+    Value?: {
+      Message: string;
+    };
+    Gate?: string;
+    Elapsed?: string;
+    Message?: string;
+    Errors?: object[];
+    Properties?: object;
+  };
+  Status?: string;
+  GateLoaderId?: number;
+  RegistryDate?: string;
+  Hid?: number;
+  ActionId?: number;
+}
+
+export interface LoaderProtocol {
+  Id: number;
+  DateTime: string;
+  Status: string;
+  Protocols: Protocol[];
+  Gate?: string;
+  Source?: string;
+  Action?: string;
+  RegistryId?: number;
+  Hid?: number;
+}
+
+export interface MerchantProtocol {
+  Id: number;
+  MercId: number;
+  RegistryDate: string;
+  DateTime: string;
+  Number: string;
+  Status: string;
+  LastActionId: number;
+  Actions: LoaderProtocol[];
+}
+
+export interface LoaderTransaction {
+  BprDataId: number;
+  DetailId: number;
+  RegistryDate: string;
+  Gate: string;
+  GateOrderId: string;
+  Deleted: boolean;
+  OrderDate: string;
+  ExecDate: string;
+  ExternalId: string;
+  CardNumber: string;
+  Mps: string;
+  Amount: any;
+  FeeAmount: any;
+  Currency: string;
+  MinorUnits: number;
+  AllData: object;
+  MatchedType: string;
+  MatchedInfo: object;
+  DateTime: string;
+  Source: string;
+  PayOrderId: number;
+  TransactionId: number;
+  AccpTransactionId: number;
+}
+
+export interface MerchantTransaction {
+  TransactionId: number;
+  MercId: number;
+  AuthId: number;
+  OrderId: number;
+  Gate: string;
+  Matched: true,
+  RegistryDate: string;
+  Amount: any;
+  FeeAmount: any;
+  Currency: string;
+  MinorUnits: number;
+  Rrn: string;
+  Mps: string;
+  AdditionalInfo: object;
+  MatchedType: string;
+  MatchedInfo: object;
+  GateOrderId: string;
+  AccountingDocumentId: number;
+  RegistryId: number;
+  ExecDateTime: string;
+}
+
+export interface SummaryTransaction {
+  Gate: string;
+  RegistryDate: string;
+  OperType: string;
+  Currency: string;
+  MinorUnits: number;
+  Amount: any;
+  FeeAmount: any;
+  Provider: {
+    TerminalId: number;
+    AccountId: number;
+    Amount: any;
+    FeeAmount: any;
+  }[];
+  Our: {
+    TerminalId: number;
+    AccountId: number;
+    Amount: any;
+    FeeAmount: any;
+  }[];
+}
+
+export interface Report {
+  Id: number;
+  MercId: number;
+  AuthId: number;
+  DateTime: string;
+  Status: string;
+  State: string;
+  FileLink: string;
+  Name: string;
+  OperatorName: string;
+  MercName: string;
+  ReportGroup: string;
+  ReportType: string;
+  Settings: {
+    MercId: number;
+    PeriodEnd: string;
+    PeriodStart: string;
+    Websites: []
+    Currencies: []
+    PaymentsSystems: []
+    Providers: []
+    Terminals: []
+    TransactionTypes: []
+  };
+}
+
+export interface PaymentRout {
+  Id: number;
+  Name: string;
+  PaymentSystem: string;
+  Website: string;
+  State: 'Blocked' | 'Active' | 'NotConfigured';
+  Terminals: {
+    Name: string;
+    Rules: {
+      Type: string;
+      Amount: {
+        Value: number;
+        Currency: string;
+        MinorUnits: number;
+      };
+      Priority: number;
+      Period?: 'Day' | 'Week' | 'Month';
+    }[];
+    Priority: number;
+  }[];
+  Countries: string[];
+  Priority: number;
+}
+
+export interface Provider {
+  Id: number;
+  Name: string;
+  Gate: string;
+  MercId: number;
+  ProviderId: number;
+  Status: string;
+
+  Disabled?: boolean;
+}
+
+export interface Test {
+  Id?: number;
+  Name: string;
+  Description: string;
+  Cases?: Case[];
+  Enabled: boolean;
+  Edited?: boolean;
+  CasesSource?: MatTableDataSource<Case>;
+}
+
+export interface Case {
+  Id: number;
+  TestId: number;
+  OrderId: number;
+  Name: string;
+  Description: string;
+  CaseType: 'Positive' | 'Negative';
+  Method: string;
+  Request: any;
+  RequestSchema?: any;
+  Response: {
+    JSchema: any;
+    Values: any | CheckValue[];
+    ValuesSource?: MatTableDataSource<CheckValue>;
+  };
+  LastResult: AutoTesterResult;
+  Enabled: boolean;
+}
+
+export interface CheckValue {
+  CaseId: number;
+  Name: string;
+  Path: string;
+  Type: string;
+  Compare: 'Unknown' | 'Equal' | 'NotEqual' | 'IsNullOrEmpty' | 'IsNotNullOrEmpty';
+  Value?: string;
+}
+
+export interface AccountTransaction {
+  AccountId: number;
+  Name: string;
+  TransactionId: number;
+  DocumentId: number;
+  Direction: string;
+  Delta: any;
+  Amount: any;
+  OldBalance: any;
+  NewBalance: any;
+  BalanceType: string;
+  Currency: string;
+  MinorUnits: number;
+  DateTime: string;
+  Status: string;
+  IsRevoked: boolean;
+  Attribute: {};
+}
+
+export interface AccountDocument {
+  DocumentId: number;
+  OwnerId: number;
+  DocumentType: string;
+  Description: string;
+  Status: string;
+  DateTime: string;
+  Attribute: {};
+}
+
+export interface PaymentRoute {
+  Id: number;
+  Name: string;
+  PaymentSystem: string;
+  Currency: string;
+  MinorUnits: number;
+  Website: {
+    Id: number;
+    Name: string;
+  };
+  MercId: number;
+  MercName: string;
+  State: 'Blocked' | 'Active' | 'NotConfigured';
+  Terminals: PaymentRouteTerminal[];
+  Countries: string[];
+  Priority: number;
+  Conflict?: boolean;
+  MenuTrigger?: boolean;
+}
+
+export interface PaymentRouteTerminal {
+  Id: number;
+  TerminalAccessId: number;
+  Name: string;
+  ProviderName: string;
+  RouteId: number;
+  Rules: PaymentRouteTerminalRule[];
+  Priority: number;
+  Conflict?: boolean;
+}
+
+export interface PaymentRouteTerminalRule {
+  Id: number;
+  RouteTerminalsId: number;
+  Type: 'Min Transaction Amount' | 'Max Transaction Amount' | 'Fix Transaction Amount' | 'Turnover' | 'BIN Allow' | 'BIN Disallow';
+  Amount: any;
+  Priority: number;
+  BinList?: string[];
+  Period?: 'Day' | 'Week' | 'Month';
+}
+
+export interface Country {
+  Id: number;
+  Alpha2: string;
+  Alpha3: string;
+  Digital: string;
+  HasState: boolean;
+  Name: string;
+  Enabled: boolean;
+}
+
+export interface HistoryData {
+  Id: number;
+  Action: string;
+  AuthId: number;
+  MercId: number;
+  SessionId: string;
+  CorrelationId: string;
+  OperationId: string;
+  ProcessId: number;
+  EntryId: number;
+  EntryType: string;
+  DateTime: string;
+  Data: {
+    Data: any;
+    Diff: any;
+  };
+}
+
+export interface BinInfo {
+  Bin: string;
+  Brand: string;
+  CardLevel: string;
+  CardType: string;
+  CountryIso2: string;
+  CountryIso3: number;
+  CountryName: string;
+  IssuingBank: string;
+}
+
+export interface BprTemplate {
+  Name: string;
+  Gate: string;
+  FileType: string;
+  TerminalIds: number[];
+  Currencies: string[];
+  FileConfigure: {
+    RegExpr: string;
+    RegExpExample?: string;
+    Path: string;
+    WorksheetPosition?: number;
+    Encoding?: string;
+    Separators?: string[];
+    DateFormats?: string[];
+  };
+  RegistryConfigure: {
+    Type: string;
+    TimeZone?: string;
+    AmountUnits: 'Major' | 'Minor';
+    BreakProcessScript: string;
+    PreprocessRowSkipScript: string;
+    PostprocessRowSkipScript: string;
+  };
+  Properties: {
+    Column: number;
+    PropName: string;
+    PropType: 'string' | 'datetime' | 'long' | 'decimal' | 'bool';
+    Script: string;
+    IsCalculate: boolean;
+  }[];
+  OperTypes: {
+    OrderId: number;
+    OperType: string;
+    Script: string;
+    Mapping: {
+      GateOrderId: string;
+      OrderDate: string;
+      ExecDate: string;
+      ExternalId: string;
+      CardNumber: string;
+      Mps: string;
+      Amount: string;
+      Currency: string;
+      FeeAmount: string;
+      TerminalId: string;
+    };
+  }[];
+  Configured: boolean;
+  // only web
+  Terminals: Terminal[];
+  PropertiesFormGroups: FormGroup[];
+  OperationsFormGroups: FormGroup[];
+  Summary: string;
+}
+
+export interface BillingInvoice {
+  Id: number;
+  MercId: number;
+  Status: string;
+  DateTime: string;
+  Ttl: string;
+  Amount: number;
+  Currency: string;
+  MinorUnits: number;
+
+  Description: string;
+  StatusDescription: string;
+}
+
+export interface AuthMethod {
+  Id: number;
+  FrontProcessHandlerId: number;
+  Method: string;
+  ApiUrl: string;
+  Operation: string;
+  NoPermission: boolean;
+  Enabled: boolean;
+}
+
+export interface AutoTesterSetting {
+  Id: number;
+  Type: string;
+  Name: string;
+  Description: string;
+  Context: object;
+}
+
+export interface AutoTesterResult {
+  Id: number;
+  TestId: number;
+  CaseId: number;
+  CaseName: string;
+  Contour: string;
+  Data: string;
+  DateTime: string;
+  GroupDateTime: string;
+  GroupId: string;
+  Result: string;
+  TestName: string;
+}
+
+export interface GateTransaction {
+  OrderId: number;
+  MercId: number;
+  UId: string;
+  OperationId: string;
+  ProcessId: number;
+  MethodName: string;
+  Type: string;
+  Status: string;
+  Gate: string;
+  TerminalId: number;
+  ErrorCode: string;
+  ErrorMessage: string;
+  RegisterTimeStamp: number;
+  Ttl: string;
+  ContinueProcessId: number;
+  TimeStamp: string;
+  HandlerType: string;
+  InitData: object;
+  AdditionalData: object;
+  GateError: object;
+  UixData: object;
+  ResultData: object;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AdminAreaService {
-  public GATEWAY_TERMINALS_DATA: Terminal[] = [];
   public GATEWAY_FRAUD_DATA: Fraud[] = [];
   public GATEWAY_ACCOUNTS_DATA: Account[] = [];
   public GATEWAY_CHARGEBACKS_DATA: Chargeback[] = [];
@@ -326,7 +906,7 @@ export class AdminAreaService {
   // Получить дерево мерчантов
   getMerchantTree(): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('GetMerchantsTree', Command.MerchantsGetTree, {})
+      this.ws.Command(Command.MerchantsGetTree, {})
         .then(result => resolve(result.Tree))
         .catch(error => reject(error));
     });
@@ -335,7 +915,7 @@ export class AdminAreaService {
   // Получить список всех мерчантов
   getMerchants(): Promise<Merchant[]> {
     return new Promise<Merchant[]>((resolve, reject) => {
-      this.ws.Command('GetAllMerchants', Command.MerchantsGetAll, {})
+      this.ws.Command(Command.MerchantsGetAll, {})
         .then(result => {
             result.Merchants.sort((a, b) => {
               if (a.MercId > b.MercId) {
@@ -352,28 +932,22 @@ export class AdminAreaService {
     });
   }
 
-  // Получить список пользователей мерчанта
-  // getMerchantUsers(mercId: number): Promise<Auth[]> {
-  //   return new Promise<Auth[]>((resolve, reject) => {
-  //     this.ws.Command('GetMerchantAuths', Command.GetMerchantAuths, {MercId: mercId})
-  //       .then(result => resolve(result.Auths))
-  //       .catch(error => reject(error));
-  //   });
-  // }
-
-  // Получить список операторов мерчанта
-  // getMerchantOperators(mercId: number): Promise<Operator[]> {
-  //   return new Promise<Operator[]>((resolve, reject) => {
-  //     this.ws.Command('GetMerchantOperators', Command.GetMerchantOperators, {MercId: mercId})
-  //       .then(result => resolve(result.Operators))
-  //       .catch(error => reject(error));
-  //   });
-  // }
+  // Получить список всех мерчантов
+  getMerchantDetail(MercId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsGetDetails, {MercId})
+        .then(result => {
+            resolve(result.Merchant);
+          }
+        )
+        .catch(error => reject(error));
+    });
+  }
 
   // Создать нового мерчанта
   createMerchant(merchant: Merchant): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('AddMerchant', Command.MerchantsAdd, merchant)
+      this.ws.Command(Command.MerchantsAdd, merchant)
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -382,7 +956,7 @@ export class AdminAreaService {
   // Обновить существующего мерчанта
   updateMerchant(merchant: Merchant): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      this.ws.Command('UpdateMerchant', Command.MerchantsUpdate, {
+      this.ws.Command(Command.MerchantsUpdate, {
         Merchant: merchant,
         CreateHistory: true
       })
@@ -394,7 +968,7 @@ export class AdminAreaService {
   // Установить признак блокировки мерчанта
   merchantChangeActivity(mercId: number): Promise<Merchant> {
     return new Promise<Merchant>((resolve, reject) => {
-      this.ws.Command('MerchantsChangeActivity', Command.MerchantsChangeActivity, {MercId: mercId})
+      this.ws.Command(Command.MerchantsChangeActivity, {MercId: mercId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -402,10 +976,62 @@ export class AdminAreaService {
 
   getAllGateAccesses(): Promise<GateAccess[]> {
     return new Promise<GateAccess[]>((resolve, reject) => {
-      this.ws.Command('GateAccessesGetAll', Command.GateAccessesGetAll, {})
+      this.ws.Command(Command.GateAccessesGetAll, {})
         .then(result => resolve(result.Operators))
         .catch(error => reject(error));
     });
+  }
+
+  getMerchantAuth(MercId: number): Promise<Auth[]> {
+    return new Promise<Auth[]>((resolve, reject) => {
+      this.ws.Command(Command.AuthsMerchantGet, {MercId})
+        .then(result => resolve(result.Auths))
+        .catch(error => reject(error));
+    });
+  }
+
+  getMerchantOperators(MercId: number): Promise<Auth[]> {
+    return new Promise<Auth[]>((resolve, reject) => {
+      this.ws.Command(Command.OperatorsGetMerchant, {MercId})
+        .then(result => resolve(result.Operators))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
+
+  // region Limits
+
+  createLimit(Operation: Indicator, Limit: Limit): Promise<Indicator> {
+    return new Promise<Indicator>((resolve, reject) =>
+      this.ws.Command(Command.LimitsAdd, {Operation, Limit})
+        .then(result => resolve(result.Limit))
+        .catch(error => reject(error))
+    );
+  }
+
+  deleteLimit(MercId: number, Id: number): Promise<string> {
+    return new Promise<string>((resolve, reject) =>
+      this.ws.Command(Command.LimitsDelete, {MercId, Id})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error))
+    );
+  }
+
+  limitChangeActivity(Id: number): Promise<Indicator> {
+    return new Promise<Indicator>((resolve, reject) =>
+      this.ws.Command(Command.LimitsChangeActivity, {Id})
+        .then(result => resolve(result.Indicator))
+        .catch(error => reject(error))
+    );
+  }
+
+  getAllLimits(): Promise<Indicator[]> {
+    return new Promise<Indicator[]>((resolve, reject) =>
+      this.ws.Command(Command.LimitsGetAll, {})
+        .then(result => resolve(result.Limits))
+        .catch(error => reject(error))
+    );
   }
 
   // endregion
@@ -415,7 +1041,7 @@ export class AdminAreaService {
   // Получить список пользователей API
   getAllAuths(): Promise<Auth[]> {
     return new Promise<Auth[]>((resolve, reject) => {
-      this.ws.Command('AuthsGetAll', Command.AuthsGetAll, {})
+      this.ws.Command(Command.AuthsGetAll, {})
         .then(result => resolve(result.Auths))
         .catch(error => reject(error));
     });
@@ -424,7 +1050,7 @@ export class AdminAreaService {
   // Создать нового пользователя API
   addAuth(auth: Auth): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('AuthsAdd', Command.AuthsAdd, auth)
+      this.ws.Command(Command.AuthsAdd, auth)
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -433,7 +1059,7 @@ export class AdminAreaService {
   // Обновить существующего пользователя API
   updateAuth(auth: Auth): Promise<Auth> {
     return new Promise<Auth>((resolve, reject) => {
-      this.ws.Command('AuthsUpdate', Command.AuthsUpdate, {Auth: auth, CreateHistory: true})
+      this.ws.Command(Command.AuthsUpdate, {Auth: auth, CreateHistory: true})
         .then(result => resolve(result.Auth))
         .catch(error => reject(error));
     });
@@ -442,7 +1068,7 @@ export class AdminAreaService {
   // Установить признак блокировки пользователя API
   authChangeActivity(authId: number): Promise<Auth> {
     return new Promise<Auth>((resolve, reject) => {
-      this.ws.Command('AuthsChangeActivity', Command.AuthsChangeActivity, {AuthId: authId})
+      this.ws.Command(Command.AuthsChangeActivity, {AuthId: authId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -450,266 +1076,370 @@ export class AdminAreaService {
 
   // endregion
 
-  // TODO: Next refactor >>>
+  // region Transactions
+
+  // Получить список активных операций
+  getOrdersActivities(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, Filter?, LastOrderId?: number): Promise<Transaction[]> {
+    return new Promise<Transaction[]>((resolve, reject) => {
+      this.ws.Command(Command.OrdersCurrentActivities,
+        {MercId, DateFrom, DateTo, Type, Count, OrderId: LastOrderId, Filter})
+        .then(result => resolve(result.Orders))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить список завершенных операций
+  getOrderList(MercId: number, DateFrom: string, DateTo: string, Type: string, Count: number, Filter?, LastOrderId?: number): Promise<Transaction[]> {
+    return new Promise<Transaction[]>((resolve, reject) => {
+      this.ws.Command(Command.OrdersList,
+        {MercId, DateFrom, DateTo, Type, Count, OrderId: LastOrderId, Filter})
+        .then(result => resolve(result.Orders))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Повторить отправку вебхука
+  resendCallback(OrderId: number, MercId: number) {
+    this.ws.Command(Command.ResendCallback, {OrderId, MercId})
+      .then(() => {
+        this.app.say('accent', 'Callback by operation ' + OrderId + ' Resend', 10);
+      })
+      .catch();
+  }
+
+  // endregion
+
+  // region Gate Transactions
+  getGateTransactions(Count: number, Filters: {
+    Name: string,
+    Value: string,
+    ComparisonOperator: 'Equal'
+  }[], StartDate?: string): Promise<{
+    TotalCount: number,
+    GateTransaction: GateTransaction[]
+  }> {
+    return new Promise<{
+      TotalCount: number,
+      GateTransaction: GateTransaction[]
+    }>((resolve, reject) => {
+      this.ws.Command(Command.GetGateTransactions,
+        {
+          Count,
+          Filters,
+          StartDate
+        })
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  getGateTransaction(Uid: string): Promise<GateTransaction> {
+    return new Promise<GateTransaction>((resolve, reject) => {
+      this.ws.Command(Command.GetGateTransaction, {Uid})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  getGateCompletedTransactions(Count: number, Filters: {
+    Name: string,
+    Value: string,
+    ComparisonOperator: 'Equal'
+  }[], StartDate?: string): Promise<{
+    TotalCount: number,
+    GateTransaction: GateTransaction[]
+  }> {
+    return new Promise<{
+      TotalCount: number,
+      GateTransaction: GateTransaction[]
+    }>((resolve, reject) => {
+      this.ws.Command(Command.GetGateCompletedTransactions,
+        {
+          Count,
+          Filters,
+          StartDate
+        })
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  getGateCompletedTransaction(Uid: string): Promise<GateTransaction> {
+    return new Promise<GateTransaction>((resolve, reject) => {
+      this.ws.Command(Command.GetGateCompletedTransaction, {Uid})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  //   GetGateTransaction = 'GateProcessing.GetTransaction',
+  //   GetGateCompletedTransaction = 'GateProcessing.GetCompletedTransaction',
+  //   GetGateTransactions = 'GateProcessing.GetTransactions',
+  //   GetGateCompletedTransactions = 'GateProcessing.GetCompletedTransactions',
+
+  // endregion
+
+  // region Scheduler
+
+  // Получить список заданий
+  getSchedulerInformation(): Promise<Scheduled[]> {
+    return new Promise<Scheduled[]>((resolve, reject) => {
+      this.ws.Command(Command.SchedulerInformationGet, {})
+        .then(result => resolve(result.Info))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Создать задание
+  addSchedulerJob(JobName, ProcessName, CommandName, JobData, CronTrigger, StartDate, EndDate): Promise<Scheduled> {
+    return new Promise<Scheduled>((resolve, reject) => {
+      this.ws.Command(Command.SchedulerJobAdd,
+        {
+          JobName,
+          ProcessName,
+          CommandName,
+          JobData,
+          CronTrigger,
+          StartDate,
+          EndDate
+        })
+        .then(result => resolve(result.Jobs))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Создать триггер
+  addSchedulerTrigger(JobGroup, JobName, TriggerName, JobData, CronTrigger, StartDate, EndDate): Promise<Scheduled> {
+    return new Promise<Scheduled>((resolve, reject) => {
+      this.ws.Command(Command.SchedulerTriggerAdd,
+        {
+          JobGroup,
+          JobName,
+          TriggerName,
+          JobData,
+          CronTrigger,
+          StartDate,
+          EndDate
+        })
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Удалить триггер
+  deleteSchedulerTrigger(triggerName): Promise<Scheduled> {
+    return new Promise<Scheduled>((resolve, reject) => {
+      this.ws.Command(Command.SchedulerTriggerDelete,
+        {
+          triggerName,
+        })
+        .then(result => resolve(result.Info))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
 
   // region Settings
 
   // Получить справочники для настроек
-  getSettingRelatedData(mercId?: number): Promise<any> {
-    const GetSettingRelatedData = new Request();
-    GetSettingRelatedData.CorrelationId = 'GetSettingRelatedData_' + ((Math.random() * (999)).toString());
-    GetSettingRelatedData.Payload.Type = 'Settings.GetRelatedData';
-    GetSettingRelatedData.Payload.Payload = {MercId: mercId};
-    this.ws.sendMessage(GetSettingRelatedData, true);
-    return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetSettingRelatedData.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
-
-  // // Получить список настроек
-  // getAllSettings(): Promise<AuthSetting[]> {
-  //   return new Promise<AuthSetting[]>((resolve, reject) => {
-  //     this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.GetAll', {}).then(result => {
-  //       resolve(result.Result.Auths);
-  //     }).catch(error => {
-  //       reject(error.Error.Message);
-  //     });
-  //   });
-  // }
-
-  // Получить список настроек пользователя
-  getUserSettings(AuthId: number): Promise<AuthSetting[]> {
-    const GetAuthSetting = new Request();
-    GetAuthSetting.CorrelationId = 'GetAuthSetting_' + ((Math.random() * (999)).toString());
-    GetAuthSetting.Payload.Type = 'Settings.GetAuthSetting';
-    GetAuthSetting.Payload.Payload = {AuthId};
-    this.ws.sendMessage(GetAuthSetting, true);
-    return new Promise<AuthSetting[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetAuthSetting.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              Result.Settings.sort((a, b) => {
-                if (a.Id > b.Id) {
-                  return 1;
-                }
-                if (a.Id < b.Id) {
-                  return -1;
-                }
-              });
-              resolve(Result.Settings);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
-
-  // Создать новую настройку
-  createSetting(UserSetting): Promise<any> {
-    const AddSetting = new Request();
-    AddSetting.CorrelationId = 'AddSetting_' + ((Math.random() * (999)).toString());
-    AddSetting.Payload.Type = 'Settings.Add';
-    AddSetting.Payload.Payload = UserSetting;
-    this.ws.sendMessage(AddSetting, true);
-    return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddSetting.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
-
-  createSettings = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.SettingsAddList, data)
-      .then(result => resolve(result))
-      .catch(error => reject(error))
-  );
-
-  // Обновить существующую настройку
-  updateSetting(UserSetting): Promise<AuthSetting> {
-    const UpdateSetting = new Request();
-    UpdateSetting.CorrelationId = 'UpdateSetting_' + ((Math.random() * (999)).toString());
-    UpdateSetting.Payload.Type = 'Settings.Update';
-    UpdateSetting.Payload.Payload = {
-      Setting: UserSetting,
-      CreateHistory: true
-    };
-    this.ws.sendMessage(UpdateSetting, true);
-    return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === UpdateSetting.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Setting);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-
-    // return new Promise<AuthSetting>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Settings.Update', {
-    //     Setting: UserSetting,
-    //     CreateHistory: true
-    //   }).then(result => {
-    //     resolve(result.Result.Setting);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
-  }
-
-  // Установить признак блокировки настройки
-  settingChangeActivity(SettingId: number): Promise<AuthSetting> {
-    const ChangeActivitySetting = new Request();
-    ChangeActivitySetting.CorrelationId = 'ChangeActivitySetting_' + ((Math.random() * (999)).toString());
-    ChangeActivitySetting.Payload.Type = 'Settings.ChangeActivity';
-    ChangeActivitySetting.Payload.Payload = {SettingId};
-    this.ws.sendMessage(ChangeActivitySetting, true);
-    return new Promise<AuthSetting>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChangeActivitySetting.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
+  getSettingRelatedData(MercId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.SettingsGetRelatedData, {MercId})
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
   }
 
   // endregion
 
   // region Rates
 
-  // Получить список комиссий
-  getRates(SettingId: number): Promise<Rate[]> {
-    const GetRates = new Request();
-    GetRates.CorrelationId = 'GetRates_' + ((Math.random() * (999)).toString());
-    GetRates.Payload.Type = 'Rates.GetBySetting';
-    GetRates.Payload.Payload = {SettingId};
-    this.ws.sendMessage(GetRates, true);
-    return new Promise<Rate[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetRates.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Rates);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+  // Создать новую общую комиссию
+  addCommonFee(data: any): Promise<CommonFee> {
+    return new Promise<CommonFee>((resolve, reject) => {
+      this.ws.Command(Command.FeeCommonAdd, {...data})
+        .then(result => resolve(result.Fees))
+        .catch(error => reject(error));
     });
   }
 
-  // Создать новую комиссию
-  createRate(Rate): Promise<Rate> {
-    const AddRates = new Request();
-    AddRates.CorrelationId = 'AddRates_' + ((Math.random() * (999)).toString());
-    AddRates.Payload.Type = 'Rates.Add';
-    AddRates.Payload.Payload = Rate;
-    this.ws.sendMessage(AddRates, true);
-    return new Promise<Rate>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddRates.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Rate);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
-
-  createRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
-    this.ws.SendCommand(Command.RatesAddList, data)
+  createCommonRates = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeCommonAdd, data)
       .then(result => resolve(result))
       .catch(error => reject(error))
   );
 
-  // Удалить новую комиссию
-  deleteRate(RateId): Promise<string> {
-    const DeleteRate = new Request();
-    DeleteRate.CorrelationId = 'DeleteRate_' + ((Math.random() * (999)).toString());
-    DeleteRate.Payload.Type = 'Rates.Delete';
-    DeleteRate.Payload.Payload = {RateId};
-    this.ws.sendMessage(DeleteRate, true);
-    return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === DeleteRate.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(ResultCode);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+  updateCommonRate = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeCommonUpdate, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  // Получить список групп комиссий
+  getFeeGroups(): Promise<FeeGroup[]> {
+    return new Promise<FeeGroup[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeGroupGetAll, {})
+        .then(result => resolve(result.FeeGroups))
+        .catch(error => reject(error));
     });
   }
+
+  getFeeGroupsByTerminal(terminalId): Promise<FeeGroup[]> {
+    return new Promise<FeeGroup[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeGroupGetByTerminal, {TerminalId: terminalId})
+        .then(result => resolve(result.FeeGroups))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Клонирования настроек с комиссиями
+  cloneFeeGroups(terminalId, feeGroups): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.FeeGroupsCloneList, {
+        TerminalId: terminalId,
+        FeeGroups: feeGroups,
+      })
+        .then(_ => resolve(true))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Получить справочники для групп коммисий
+  getFeeGroupsRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.FeeGroupsRelatedData, {})
+        .then(result => resolve(result.RelatedData))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Получить справочники для клонирования настроек с комиссиями
+  getFeeGroupsCloneRelatedData(data): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.FeeGroupsCloneRelatedData, data)
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
+  }
+
+  createFeeGroup = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeGroupAdd, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  getFeeRates(feeGroup: FeeGroup): Promise<FeeRate[]> {
+    return new Promise<FeeRate[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeGroupFeeRateGetAll, {FeeGroupId: feeGroup.Id})
+        .then(result => resolve(result.FeeRates))
+        .catch(error => reject(error));
+    });
+  }
+
+  createFeeRate = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeGroupFeeRateAdd, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  updateFeeRate = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeGroupFeeRateUpdate, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  changeFeeRateOrder = (data: any): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command(Command.FeeGroupFeeRateChangeOrder, data)
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  // Получить справочники для комиссий
+  getFeeRatesRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.FeeGroupFeeRatesRelatedData, {})
+        .then(result => resolve(result.RelatedData))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Получить справочники для комиссий
+  searchCardBinds(data): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.CardsReferencesBin, {
+        Filters: [
+          {Values: data, ColumnName: 'bin', ComparisonOperator: 'In'}
+        ]
+      })
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Получить справочники для комиссий
+  searchBanks(data): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.CardsReferencesBank, {
+        Filters: [
+          {Values: data, ColumnName: 'name', ComparisonOperator: 'Regex'}
+        ]
+      })
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error))
+    );
+  }
+
+  // endregion
+
+  // region AuthMethods
+
+  // Получить доступные методы
+  getAuthMethods(AuthId: number): Promise<AuthMethod[]> {
+    return new Promise<AuthMethod[]>((resolve, reject) =>
+      this.ws.Command(Command.MerchantsAuthMethodsGetAll, {AuthId})
+        .then(result => resolve(result.AuthMethods))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Получить связанные параметры
+  getAuthMethodRelatedData(AuthId: number): Promise<{
+    ApiUrl: string;
+    Id: number;
+    Method: string;
+    Operation: string
+  }[]> {
+    return new Promise<{
+      ApiUrl: string;
+      Id: number;
+      Method: string;
+      Operation: string
+    }[]>((resolve, reject) =>
+      this.ws.Command(Command.MerchantsAuthMethodsGetRelatedData, {AuthId})
+        .then(result => resolve(result.FrontProcessHandlers))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Добавить метод апи пользователю
+  addAuthMethod(AuthMethods: { AuthId: number, FrontProcessHandlerIds: number[] }): Promise<AuthMethod[]> {
+    return new Promise<AuthMethod[]>((resolve, reject) =>
+      this.ws.Command(Command.MerchantsAuthMethodsAddList, AuthMethods)
+        .then(result => resolve(result.AuthMethods))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Вкл/Выкл метод для апи пользователя
+  methodChangeActivity(AuthMethodId: number): Promise<AuthMethod> {
+    return new Promise<AuthMethod>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsAuthMethodsChangeActivity, {AuthMethodId})
+        .then(result => resolve(result.AuthMethod))
+        .catch(error => reject(error));
+    });
+  }
+
 
   // endregion
 
@@ -718,7 +1448,7 @@ export class AdminAreaService {
   // // Получить список пользователей личного кабинета
   getSystemOperators(): Promise<Operator[]> {
     return new Promise<Operator[]>((resolve, reject) => {
-      this.ws.Command('GetSystemOperators', 'System.Operators.GetAll', {})
+      this.ws.Command('System.Operators.GetAll', {})
         .then(result => resolve(result.SupportOperators))
         .catch(error => reject(error));
     });
@@ -727,7 +1457,7 @@ export class AdminAreaService {
   // Создать системного пользователя
   createSystemOperators(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.ws.Command('AddSystemOperators', 'System.Operators.Add', SystemOperator).then(result => {
+      this.ws.Command('System.Operators.Add', SystemOperator).then(result => {
         resolve(result.Model);
       }).catch(error => {
         reject(error);
@@ -738,7 +1468,7 @@ export class AdminAreaService {
   // System.Operators.Update
   systemOperatorsUpdate(SystemOperator): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.ws.Command('SystemOperatorsUpdate', Command.SystemOperatorsUpdate, SystemOperator)
+      this.ws.Command(Command.SystemOperatorsUpdate, SystemOperator)
         .then(result => resolve(result.Model))
         .catch(error => reject(error));
     });
@@ -747,7 +1477,7 @@ export class AdminAreaService {
   // System.Operators.ChangeActivity
   systemOperatorChangeActivity(AuthId: number): Promise<Operator> {
     return new Promise<Operator>((resolve, reject) => {
-      this.ws.Command('SystemOperatorsChangeActivity', Command.SystemOperatorsChangeActivity, {AuthId})
+      this.ws.Command(Command.SystemOperatorsChangeActivity, {AuthId})
         .then(result => resolve(result.Model))
         .catch(error => reject(error));
     });
@@ -756,7 +1486,7 @@ export class AdminAreaService {
   // System.Operators.ResetPassword
   systemOperatorsResetPassword(AuthId: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('SystemOperatorsResetPassword', Command.SystemOperatorsResetPassword, {AuthId})
+      this.ws.Command(Command.SystemOperatorsResetPassword, {AuthId})
         .then(() => resolve('Success'))
         .catch(error => reject(error));
     });
@@ -764,129 +1494,62 @@ export class AdminAreaService {
 
   // Создать нового пользователя личного кабинета
   createOperator(Operator: Operator): Promise<any> {
-    const AddOperator = new Request();
-    AddOperator.CorrelationId = 'AddOperator_' + ((Math.random() * (999)).toString());
-    AddOperator.Payload.Type = 'Operators.Add';
-    AddOperator.Payload.Payload = Operator;
-    this.ws.sendMessage(AddOperator, true);
-    return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddOperator.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.OperatorsAdd, Operator)
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
   }
 
   // Обновить существующего пользователя личного кабинета
   updateOperator(Operator: Operator): Promise<Operator> {
-    const UpdateOperator = new Request();
-    UpdateOperator.CorrelationId = 'UpdateOperator_' + ((Math.random() * (999)).toString());
-    UpdateOperator.Payload.Type = 'Operators.Update';
-    UpdateOperator.Payload.Payload = {
-      Operator: Operator,
-      CreateHistory: true
-    };
-    this.ws.sendMessage(UpdateOperator, true);
-    return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === UpdateOperator.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Operator);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-    // return new Promise<Operator>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Operators.Update', {
-    //     Operator: Operator,
-    //     CreateHistory: true
-    //   }).then(result => {
-    //     resolve(result.Result.Operator);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.OperatorsUpdate, {
+        Operator: Operator,
+        CreateHistory: true
+      })
+        .then(result => resolve(result.Operator))
+        .catch(error => reject(error))
+    );
   }
 
   // Установить признак блокировки пользователя личного кабинета
   operatorChangeActivity(AuthId: number): Promise<Operator> {
-    const ChangeActivityOperator = new Request();
-    ChangeActivityOperator.CorrelationId = 'ChangeActivityOperator_' + ((Math.random() * (999)).toString());
-    ChangeActivityOperator.Payload.Type = 'Operators.ChangeActivity';
-    ChangeActivityOperator.Payload.Payload = {AuthId};
-    this.ws.sendMessage(ChangeActivityOperator, true);
-    return new Promise<Operator>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChangeActivityOperator.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.OperatorsChangeActivity, {AuthId})
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
   }
 
   // Сбросить пароль оператора
-  resetOperatorPassword(AuthId: number) {
-    const ResetOperatorPassword = new Request();
-    ResetOperatorPassword.CorrelationId = 'ResetOperatorPassword_' + ((Math.random() * (999)).toString());
-    ResetOperatorPassword.Payload.Type = 'Operators.ResetPasssword';
-    ResetOperatorPassword.Payload.Payload = {AuthId};
-    this.ws.sendMessage(ResetOperatorPassword, true);
-    return new Promise<Operator>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ResetOperatorPassword.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(ResultCode);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
+  resetOperatorPassword(AuthId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.OperatorsResetPassword, {AuthId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error))
+    );
+  }
+
+  // Отключить двуфаторку оператора
+  disableOperator2FA(AuthId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.Disable2FA, {AuthId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error))
+    );
   }
 
   // endregion
 
   // region Gates
   addGateAccess(MercId: number, Gate: string): Promise<GateAccess> {
-    return new Promise<GateAccess>((resolve) => {
-      this.ws.Command('AddGateAccesses', Command.AddGateAccesses, {MercId, Gate}).then(result => {
-        resolve(result);
-      });
+    return new Promise<GateAccess>((resolve, reject) => {
+      this.ws.Command(Command.AddGateAccesses, {MercId, Gate})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
     });
   }
 
@@ -896,33 +1559,18 @@ export class AdminAreaService {
 
   // Получить список терминалов
   getTerminals(): Promise<Terminal[]> {
-    const GetAllTerminals = new Request();
-    GetAllTerminals.CorrelationId = 'GetAllTerminals_' + ((Math.random() * (999)).toString());
-    GetAllTerminals.Payload.Type = 'Terminals.GetAll';
-    GetAllTerminals.Payload.Payload = {};
-    this.ws.sendMessage(GetAllTerminals, true);
     return new Promise<Terminal[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetAllTerminals.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Terminals);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command(Command.TerminalsGetAll, {})
+        .then(result => {
+          resolve(result.Terminals);
+        })
+        .catch(error => reject(error));
     });
   }
 
   getMerchantTerminals(MercId: number): Promise<Terminal[]> {
     return new Promise<Terminal[]>((resolve, reject) => {
-      this.ws.Command('GetAvailableForMerchant', 'Terminals.AvailableForMerchant', {MercId}).then(result => {
+      this.ws.Command('Terminals.AvailableForMerchant', {MercId}).then(result => {
         resolve(result.Terminals);
       }).catch(error => {
         reject(error);
@@ -933,8 +1581,33 @@ export class AdminAreaService {
   // Получить список доступных мерчанту терминалов
   getTerminalAccesses(MercId: number): Promise<Terminal[]> {
     return new Promise<Terminal[]>((resolve, reject) => {
-      this.ws.Command('GetTerminalAccesses', 'TerminalAccesses.GetByMerchant', {MercId}).then(result => {
+      this.ws.Command('TerminalAccesses.GetByMerchant', {MercId}).then(result => {
         resolve(result.TerminalAccesses);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить связанные данные для терминал аксессов
+  getTerminalAccessRelatedData(MercId: number): Promise<{
+    GateTypes: string[],
+    Terminals: Terminal[],
+    TerminalAccesses: Terminal[],
+    AccountsAccess: Account[],
+    ScanFrauds: Fraud[],
+    DaysReserve: number[],
+  }> {
+    return new Promise<{
+      GateTypes: string[],
+      Terminals: Terminal[],
+      TerminalAccesses: Terminal[],
+      AccountsAccess: Account[],
+      ScanFrauds: Fraud[],
+      DaysReserve: number[],
+    }>((resolve, reject) => {
+      this.ws.Command(Command.TerminalAccessGetRelatedData, {MercId}).then(result => {
+        resolve(result);
       }).catch(error => {
         reject(error);
       });
@@ -944,7 +1617,7 @@ export class AdminAreaService {
   // Получить список доступных мерчанту терминалов
   addTerminalAccesses(MercId: number, TerminalId: number, Name: string): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
-      this.ws.Command('AddTerminalAccesses', 'TerminalAccesses.Add', {MercId, TerminalId, Name}).then(result => {
+      this.ws.Command('TerminalAccesses.Add', {MercId, TerminalId, Name}).then(result => {
         resolve(result.TerminalAccess);
       }).catch(error => {
         reject(error);
@@ -953,189 +1626,133 @@ export class AdminAreaService {
   }
 
   // Установить признак блокировки доступного терминала
-  terminalAccessChangeActivity(TerminalAccessId) {
-    const ChangeActivityTerminalAccess = new Request();
-    ChangeActivityTerminalAccess.CorrelationId = 'ChangeActivityTerminalAccess_' + ((Math.random() * (999)).toString());
-    ChangeActivityTerminalAccess.Payload.Type = 'TerminalAccesses.ChangeActivity';
-    ChangeActivityTerminalAccess.Payload.Payload = {TerminalAccessId};
-    this.ws.sendMessage(ChangeActivityTerminalAccess, true);
-    return new Promise<Operator>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChangeActivityTerminalAccess.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+  terminalAccessChangeActivity(TerminalAccessId: number): Promise<Terminal> {
+    return new Promise<Terminal>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsTerminalAccessChangeActivity, {TerminalAccessId})
+        .then(result => {
+          resolve(result.TerminalAccess);
+        })
+        .catch(error => reject(error));
     });
   }
 
-  // Удалить доступный мерчанту терминал
-  deleteTerminalAccesses(MercId: number, TerminalAccessId: number): Promise<Terminal> {
-    const DeleteTerminalAccesses = new Request();
-    DeleteTerminalAccesses.CorrelationId = 'DeleteTerminalAccesses_' + ((Math.random() * (999)).toString());
-    DeleteTerminalAccesses.Payload.Type = 'TerminalAccesses.Delete';
-    DeleteTerminalAccesses.Payload.Payload = {MercId, TerminalAccessId};
-    this.ws.sendMessage(DeleteTerminalAccesses, true);
+  //
+  terminalAccessGetRelatedData(TerminalAccessId: number): Promise<{
+    Auths: {
+      AuthId: number;
+      Name: string;
+    }[],
+    PayingPaymentMethods: {
+      Id: number;
+      Name: string;
+    }[],
+    PayoutPaymentMethods: {
+      Id: number;
+      Name: string;
+    }[]
+  }> {
+    return new Promise<{
+      Auths: {
+        AuthId: number;
+        Name: string;
+      }[],
+      PayingPaymentMethods: {
+        Id: number;
+        Name: string;
+      }[],
+      PayoutPaymentMethods: {
+        Id: number;
+        Name: string;
+      }[]
+    }>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsTerminalAccessGetRelatedData, {TerminalAccessId})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  terminalAccessChangeAttributes(Attributes): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === DeleteTerminalAccesses.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(ResultCode);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command(Command.MerchantsTerminalAccessChangeAttributes, Attributes)
+        .then(result => {
+          resolve(result.TerminalAccess);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  providerAccessChangeName(Name: string, ProviderAccessId: number): Promise<Terminal> {
+    return new Promise<Terminal>((resolve, reject) => {
+      this.ws.Command(Command.MerchantsProviderAccessChangeName, {Name, ProviderAccessId})
+        .then(result => {
+          resolve(result.TerminalAccess);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  // Merchants.ProviderAccess.ChangeName
+
+  // Удалить доступный мерчанту терминал
+  deleteTerminalAccesses(MercId: number, TerminalAccessId: number): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command('TerminalAccesses.Delete', {MercId, TerminalAccessId})
+        .then(() => {
+          resolve('Success');
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Обновить существующий терминал аксесс
   updateTerminalAccess(TerminalAccess: Terminal): Promise<Terminal> {
-    const UpdateTerminalAccesses = new Request();
-    UpdateTerminalAccesses.CorrelationId = 'UpdateTerminalAccesses_' + ((Math.random() * (999)).toString());
-    UpdateTerminalAccesses.Payload.Type = 'TerminalAccesses.Update';
-    UpdateTerminalAccesses.Payload.Payload = {TerminalAccess};
-    this.ws.sendMessage(UpdateTerminalAccesses, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === UpdateTerminalAccesses.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('TerminalAccesses.Update', {TerminalAccess})
+        .then(result => {
+          resolve(result.TerminalAccess);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Создать новый терминал
   createTerminal(Terminal: Terminal): Promise<Terminal> {
-    const AddTerminal = new Request();
-    AddTerminal.CorrelationId = 'AddTerminal_' + ((Math.random() * (999)).toString());
-    AddTerminal.Payload.Type = 'Terminals.Add';
-    AddTerminal.Payload.Payload = Terminal;
-    this.ws.sendMessage(AddTerminal, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddTerminal.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Terminal);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Terminals.Add', Terminal)
+        .then(result => {
+          resolve(result.Terminal);
+        })
+        .catch(error => reject(error));
     });
-
-    // return new Promise<Terminal>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.Add', Terminal).then(result => {
-    //     resolve(result.Result.Terminal);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
   }
 
   // Обновить существующий терминал
-  updateTerminal(Terminal: Terminal): Promise<Terminal> {
-    const UpdateTerminal = new Request();
-    UpdateTerminal.CorrelationId = 'UpdateTerminal_' + ((Math.random() * (999)).toString());
-    UpdateTerminal.Payload.Type = 'Terminals.Update';
-    UpdateTerminal.Payload.Payload = {
-      Terminal: Terminal,
-      CreateHistory: true
-    };
-    this.ws.sendMessage(UpdateTerminal, true);
+  updateTerminal(terminal: Terminal): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === UpdateTerminal.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Terminal);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Terminals.Update', {
+        Terminal: terminal,
+        CreateHistory: true
+      })
+        .then(result => {
+          resolve(result.Terminal);
+        })
+        .catch(error => reject(error));
     });
-
-    // return new Promise<Terminal>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.Update', {
-    //     Terminal: Terminal,
-    //     CreateHistory: true
-    //   }).then(result => {
-    //     resolve(result.Result.Terminal);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
   }
 
   // Установить признак блокировки терминала
   blockedTerminal(TerminalId: number): Promise<Terminal> {
-    const ChangeActivityTerminal = new Request();
-    ChangeActivityTerminal.CorrelationId = 'ChangeActivityTerminal_' + ((Math.random() * (999)).toString());
-    ChangeActivityTerminal.Payload.Type = 'Terminals.ChangeActivity';
-    ChangeActivityTerminal.Payload.Payload = {TerminalId};
-    this.ws.sendMessage(ChangeActivityTerminal, true);
     return new Promise<Terminal>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChangeActivityTerminal.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Terminals.ChangeActivity', {TerminalId})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
     });
-
-    // return new Promise<Terminal>((resolve, reject) => {
-    //   this.adapterInfo.sendCommand('Merchants.Configuration', 'Terminals.ChangeActivity', {TerminalId}).then(result => {
-    //     resolve(result.Result);
-    //   }).catch(Error => {
-    //     reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-    //   });
-    // });
   }
 
   // endregion
@@ -1144,350 +1761,188 @@ export class AdminAreaService {
 
   // Получить список всех типов аккаунта
   getAccountingTypes(): Promise<AccountingType[]> {
-    const GetAccountingTypes = new Request();
-    GetAccountingTypes.CorrelationId = 'GetAccountingTypes_' + ((Math.random() * (999)).toString());
-    GetAccountingTypes.Payload.Type = 'Accounting.AccountingType.GetAll';
-    GetAccountingTypes.Payload.Payload = {};
-    this.ws.sendMessage(GetAccountingTypes, true);
     return new Promise<AccountingType[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetAccountingTypes.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.AccountingTypes);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Accounting.AccountingType.GetAll', {})
+        .then(result => {
+          resolve(result.AccountingTypes);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Получить список всех аккаунтов по типу
-  getAccountsByType(AccountType: string, IncludeDisabled: boolean): Promise<Account[]> {
-    const GetByAccountType = new Request();
-    GetByAccountType.CorrelationId = 'GetByAccountType_' + ((Math.random() * (999)).toString());
-    GetByAccountType.Payload.Type = 'Accounting.Accounts.GetByAccountType';
-    GetByAccountType.Payload.Payload = {
-      AccountType,
-      IncludeDisabled
-    };
-    this.ws.sendMessage(GetByAccountType, true);
+  getAccountsByType(AccountingType: string, IncludeDisabled: boolean): Promise<Account[]> {
     return new Promise<Account[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetByAccountType.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Accounts);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
-
-  // Получить список всех аккаунтов
-  getAccounts(): Promise<Account[]> {
-    const GetAllAccount = new Request();
-    GetAllAccount.CorrelationId = 'GetAllAccount_' + ((Math.random() * (999)).toString());
-    GetAllAccount.Payload.Type = 'Accounts.GetAll';
-    GetAllAccount.Payload.Payload = {};
-    this.ws.sendMessage(GetAllAccount, true);
-    return new Promise<Account[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetAllAccount.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Accounts);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Accounting.Accounts.GetByAccountType', {
+        AccountingType,
+        IncludeDisabled
+      })
+        .then(result => {
+          resolve(result.Models);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Получить список аккаунтов мерчанта
   getAccountByOwner(Owner, IncludeDisabled): Promise<Account[]> {
-    const GetAccountByOwner = new Request();
-    GetAccountByOwner.CorrelationId = 'GetAccountByOwner_' + ((Math.random() * (999)).toString());
-    GetAccountByOwner.Payload.Type = 'Accounting.Accounts.GetByOwner';
-    GetAccountByOwner.Payload.Payload = {
-      AccountType: 'processing',
-      Owner,
-      IncludeDisabled
-    };
-    this.ws.sendMessage(GetAccountByOwner, true);
     return new Promise<Account[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetAccountByOwner.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Accounts);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Accounting.Accounts.GetByOwner', {
+        AccountType: 'processing',
+        Owner,
+        IncludeDisabled
+      })
+        .then(result => {
+          resolve(result.Models);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Добавить новый аккаунт
   addAccount(Account): Promise<Account> {
-    const AddAccount = new Request();
-    AddAccount.CorrelationId = 'AddAccount_' + ((Math.random() * (999)).toString());
-    AddAccount.Payload.Type = 'Accounting.Accounts.Add';
-    AddAccount.Payload.Payload = Account;
-    this.ws.sendMessage(AddAccount, true);
     return new Promise<Account>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddAccount.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Accounting.Accounts.Add', Account)
+        .then(result => {
+          resolve(result.Account);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Обновить существующий аккаунт
   updateAccount(Account): Promise<Account> {
-    const UpdateAccount = new Request();
-    UpdateAccount.CorrelationId = 'UpdateAccount_' + ((Math.random() * (999)).toString());
-    UpdateAccount.Payload.Type = 'Accounting.Accounts.Update';
-    UpdateAccount.Payload.Payload = Account;
-    this.ws.sendMessage(UpdateAccount, true);
     return new Promise<Account>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === UpdateAccount.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Account);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Accounting.Accounts.Update', Account)
+        .then(result => {
+          resolve(result.Account);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Установить признак блокировки аккаунта
-  accountChangeActivity(AccountId: number) {
-    const ChangeActivityAccount = new Request();
-    ChangeActivityAccount.CorrelationId = 'ChangeActivityAccount_' + ((Math.random() * (999)).toString());
-    ChangeActivityAccount.Payload.Type = 'Accounting.Accounts.ChangeActivity';
-    ChangeActivityAccount.Payload.Payload = {AccountId};
-    this.ws.sendMessage(ChangeActivityAccount, true);
-    return new Promise<Operator>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChangeActivityAccount.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+  accountChangeActivity(AccountId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('Accounting.Accounts.ChangeActivity', {AccountId})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Добавить новый тип аккаунтов
   addAccountingType(AccountingType): Promise<AccountingType> {
-    const AddAccountingType = new Request();
-    AddAccountingType.CorrelationId = 'AddAccountingType_' + ((Math.random() * (999)).toString());
-    AddAccountingType.Payload.Type = 'Accounting.AccountingType.Add';
-    AddAccountingType.Payload.Payload = AccountingType;
-    this.ws.sendMessage(AddAccountingType, true);
     return new Promise<AccountingType>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddAccountingType.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.AccountingType);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Accounting.AccountingType.Add', AccountingType)
+        .then(result => {
+          resolve(result.AccountingType);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Установить признак блокировки типа аккаунтов
   accountingTypeChangeActivity(AccountingTypeId: number): Promise<AccountingType> {
-    const ChangeActivityAccountingType = new Request();
-    ChangeActivityAccountingType.CorrelationId = 'ChangeActivityAccountingType_' + ((Math.random() * (999)).toString());
-    ChangeActivityAccountingType.Payload.Type = 'Accounting.AccountingType.ChangeActivity';
-    ChangeActivityAccountingType.Payload.Payload = {AccountingTypeId};
-    this.ws.sendMessage(ChangeActivityAccountingType, true);
     return new Promise<AccountingType>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChangeActivityAccountingType.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('Accounting.AccountingType.ChangeActivity', {AccountingTypeId})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
     });
   }
 
-  setRestAmount(AccountId: number, Amount: number): Promise<any> {
-    const SetRestAmount = new Request();
-    SetRestAmount.CorrelationId = 'SetRestAmount_' + ((Math.random() * (999)).toString());
-    SetRestAmount.Payload.Type = 'Accounting.Accounts.Rest.Set';
-    SetRestAmount.Payload.Payload = {
-      AccountId,
-      Amount
-    };
-    this.ws.sendMessage(SetRestAmount, true);
+  setRestAmount(AccountId: number, Amount: number, Description: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === SetRestAmount.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
+      this.ws.Command('Accounting.Accounts.Rest.Set', {
+        AccountId,
+        Amount,
+        Document: {
+          Description
         }
-      });
+      })
+        .then(result => {
+          resolve(result.Model);
+        })
+        .catch(error => reject(error));
     });
   }
 
-  changeRestAmount(AccountId: number, Amount: number, Direction: string) {
-    const ChangeRestAmount = new Request();
-    ChangeRestAmount.CorrelationId = 'ChangeRestAmount_' + ((Math.random() * (999)).toString());
-    ChangeRestAmount.Payload.Type = 'Accounting.Accounts.Rest.Change';
-    ChangeRestAmount.Payload.Payload = {
-      AccountId,
-      Amount,
-      Direction
-    };
-    this.ws.sendMessage(ChangeRestAmount, true);
+  changeRestAmount(AccountId: number, Amount: number, Direction: string, Description: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChangeRestAmount.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
+      this.ws.Command('Accounting.Accounts.Rest.Change', {
+        AccountId,
+        Amount,
+        Direction,
+        Document: {
+          Description
         }
-      });
+      })
+        .then(result => {
+          resolve(result.Model);
+        })
+        .catch(error => reject(error));
     });
   }
 
-  setExecutiveAmount(AccountId, Amount) {
-    const SetExecutiveAmount = new Request();
-    SetExecutiveAmount.CorrelationId = 'SetExecutiveAmount_' + ((Math.random() * (999)).toString());
-    SetExecutiveAmount.Payload.Type = 'Accounting.Accounts.Executive.Set';
-    SetExecutiveAmount.Payload.Payload = {
-      AccountId,
-      Amount
-    };
-    this.ws.sendMessage(SetExecutiveAmount, true);
+  setExecutiveAmount(AccountId: number, Amount: number, Description: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === SetExecutiveAmount.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
+      this.ws.Command('Accounting.Accounts.Executive.Set', {
+        AccountId,
+        Amount,
+        Document: {
+          Description
         }
-      });
+      })
+        .then(result => {
+          resolve(result.Model);
+        })
+        .catch(error => reject(error));
     });
   }
 
-  changeExecutiveAmount(AccountId, Amount, Direction) {
-    const ChangeExecutiveAmount = new Request();
-    ChangeExecutiveAmount.CorrelationId = 'ChangeExecutiveAmount_' + ((Math.random() * (999)).toString());
-    ChangeExecutiveAmount.Payload.Type = 'Accounting.Accounts.Executive.Change';
-    ChangeExecutiveAmount.Payload.Payload = {
-      AccountId,
-      Amount,
-      Direction
-    };
-    this.ws.sendMessage(ChangeExecutiveAmount, true);
+  changeExecutiveAmount(AccountId: number, Amount: number, Direction: string, Description: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChangeExecutiveAmount.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
+      this.ws.Command('Accounting.Accounts.Executive.Change', {
+        AccountId,
+        Amount,
+        Direction,
+        Document: {
+          Description
         }
-      });
+      })
+        .then(result => {
+          resolve(result.Model);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  getAccountingDocuments(MercId: number, AccountType: string, Start: string, End: string, AccountId: number, Count: number, Id: Number): Promise<{
+    Transactions: AccountTransaction[],
+    Documents: AccountDocument[],
+    TotalCount: number
+  }> {
+    return new Promise<{
+      Transactions: AccountTransaction[],
+      Documents: AccountDocument[],
+      TotalCount: number
+    }>((resolve, reject) => {
+      this.ws.Command('Accounting.Documents.GetList', {
+        MercId,
+        AccountType,
+        Start,
+        End,
+        AccountId,
+        Count,
+        Id
+      })
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
     });
   }
 
@@ -1495,135 +1950,51 @@ export class AdminAreaService {
 
   // region Configuration
 
-  // Получить список API
-  getApis(): Promise<Api[]> {
-    const ConfigurationGetApis = new Request();
-    ConfigurationGetApis.CorrelationId = 'ConfigurationGetApis_' + ((Math.random() * (999)).toString());
-    ConfigurationGetApis.Payload.Type = 'Configuration.GetApis';
-    ConfigurationGetApis.Payload.Payload = {};
-    this.ws.sendMessage(ConfigurationGetApis, true);
-    return new Promise<Api[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ConfigurationGetApis.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.Apis);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          }
-          sub.unsubscribe();
-        }
-      });
-    });
-  }
-
   // endregion
 
   // region ExternalServices
 
   // Получить список фрод настроек
   getScanFraudAll(): Promise<Fraud[]> {
-    const GetScanFraudGetAll = new Request();
-    GetScanFraudGetAll.CorrelationId = 'GetScanFraudAll_' + ((Math.random() * (999)).toString());
-    GetScanFraudGetAll.Payload.Type = 'ExternalServices.ScanFraud.GetAll';
-    GetScanFraudGetAll.Payload.Payload = {};
-    this.ws.sendMessage(GetScanFraudGetAll, true);
     return new Promise<Fraud[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetScanFraudGetAll.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.ScanFrauds);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('ExternalServices.ScanFraud.GetAll', {})
+        .then(result => {
+          resolve(result.ScanFrauds);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Получить список доступных мерчанту фрод настроек
   getScanFraudGetByMerchant(MercId: number): Promise<Fraud[]> {
-    const GetScanFraudGetByMerchant = new Request();
-    GetScanFraudGetByMerchant.CorrelationId = 'GetScanFraudByMerchant_' + ((Math.random() * (999)).toString());
-    GetScanFraudGetByMerchant.Payload.Type = 'ExternalServices.ScanFraud.GetByMerchant';
-    GetScanFraudGetByMerchant.Payload.Payload = {MercId};
-    this.ws.sendMessage(GetScanFraudGetByMerchant, true);
     return new Promise<Fraud[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetScanFraudGetByMerchant.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.ScanFrauds);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('ExternalServices.ScanFraud.GetByMerchant', {MercId})
+        .then(result => {
+          resolve(result.ScanFrauds);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Добавить фрод настройку
   addScanFraud(Fraud): Promise<Fraud> {
-    const AddScanFraud = new Request();
-    AddScanFraud.CorrelationId = 'AddScanFraud_' + ((Math.random() * (999)).toString());
-    AddScanFraud.Payload.Type = 'ExternalServices.ScanFraud.Add';
-    AddScanFraud.Payload.Payload = Fraud;
-    this.ws.sendMessage(AddScanFraud, true);
     return new Promise<Fraud>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddScanFraud.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.ScanFraud);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('ExternalServices.ScanFraud.Add', Fraud)
+        .then(result => {
+          resolve(result.ScanFraud);
+        })
+        .catch(error => reject(error));
     });
   }
 
   // Обновить фрод настройку
   updateScanFraud(Fraud: Fraud): Promise<Fraud> {
-    const UpdateScanFraud = new Request();
-    UpdateScanFraud.CorrelationId = 'UpdateScanFraud_' + ((Math.random() * (999)).toString());
-    UpdateScanFraud.Payload.Type = 'ExternalServices.ScanFraud.Update';
-    UpdateScanFraud.Payload.Payload = {ScanFraud: Fraud};
-    this.ws.sendMessage(UpdateScanFraud, true);
     return new Promise<Fraud>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === UpdateScanFraud.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.ScanFraud);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command('ExternalServices.ScanFraud.Update', {ScanFraud: Fraud})
+        .then(result => {
+          resolve(result.ScanFraud);
+        })
+        .catch(error => reject(error));
     });
   }
 
@@ -1633,76 +2004,28 @@ export class AdminAreaService {
 
   // Проверить валидность чарджбэка
   validateChargeback(Chargeback: Chargeback): Promise<any> {
-    const ChargebacksValidate = new Request();
-    ChargebacksValidate.CorrelationId = 'ChargebacksValidate_' + ((Math.random() * (999)).toString());
-    ChargebacksValidate.Payload.Type = 'AdminArea.ChargeBacks.Validate';
-    ChargebacksValidate.Payload.Payload = Chargeback;
-    this.ws.sendMessage(ChargebacksValidate, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ChargebacksValidate.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else if (ResultCode === 'Error') {
-              reject(ResultCode);
-            }
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command(Command.ChargeBacksValidate, Chargeback)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
     });
   }
 
   // Получить список чарджебеков
   getChargebackAll(): Promise<any> {
-    const GetChargebackAll = new Request();
-    GetChargebackAll.CorrelationId = 'GetChargebackAll_' + ((Math.random() * (999)).toString());
-    GetChargebackAll.Payload.Type = 'AdminArea.ChargeBacks.GetAll';
-    GetChargebackAll.Payload.Payload = {};
-    this.ws.sendMessage(GetChargebackAll, true);
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetChargebackAll.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result.List);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command(Command.ChargeBacksGetAll, {})
+        .then(result => resolve(result.List))
+        .catch(error => reject(error));
     });
   }
 
-  addChargeback(ChargeBacks: Chargeback[]) {
-    const AddChargeback = new Request();
-    AddChargeback.CorrelationId = 'AddChargeback_' + ((Math.random() * (999)).toString());
-    AddChargeback.Payload.Type = 'AdminArea.ChargeBacks.AddList';
-    AddChargeback.Payload.Payload = {ChargeBacks};
-    this.ws.sendMessage(AddChargeback, true);
+  // Добавить записи чарджбеков в систему
+  addChargeback(ChargeBacks: Chargeback[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === AddChargeback.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              resolve(Result);
-            } else {
-              reject(Error.Code + (Error.Message ? ' ' + Error.Message : ''));
-            }
-          } else {
-            reject(result);
-          }
-          sub.unsubscribe();
-        }
-      });
+      this.ws.Command(Command.ChargeBacksAddList, {ChargeBacks})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
     });
   }
 
@@ -1713,10 +2036,12 @@ export class AdminAreaService {
   // Получить все тикеты
   getAllTickets(): Promise<Ticket[]> {
     return new Promise<Ticket[]>((resolve, reject) => {
-      this.ws.Command('GetAllTickets', 'AdminArea.Supports.Tickets.GetAll', {}).then(result => {
+      this.ws.Command('AdminArea.Supports.Tickets.GetAll', {}).then(result => {
         result.Tickets.forEach(item => {
-          item.Created = new Date(item.Created).toLocaleString();
-          item.Updated = item.Updated ? new Date(item.Updated).toLocaleString() : null;
+          item.Website = item.Website?.split(',').length > 1 ? item.Website?.split(',')[0] + ' ... & other site' : item.Website;
+          item.Created = new Date(item.Created).toLocaleString('RU');
+          item.Updated = item.Updated ? new Date(item.Updated).toLocaleString('RU') : null;
+          item.AdditionalData = item.AdditionalData ? JSON.stringify(item.AdditionalData, null, 2) : null;
         });
         resolve(result.Tickets);
       }).catch(error => {
@@ -1728,7 +2053,7 @@ export class AdminAreaService {
   // Получить сообщения по тикету
   getTicketMessages(TicketId: number): Promise<TicketMessage[]> {
     return new Promise<TicketMessage[]>((resolve, reject) => {
-      this.ws.Command('GetAllTicketMessages', 'AdminArea.Supports.TicketMessages.GetAll', {TicketId}, true).then(result => {
+      this.ws.Command('AdminArea.Supports.TicketMessages.GetAll', {TicketId}, true).then(result => {
         resolve(result.TicketMessages);
       }).catch(error => {
         reject(error);
@@ -1739,7 +2064,7 @@ export class AdminAreaService {
   // Отметить прочитанными все сообщения по тикету
   readAllTicketMessages(TicketId: number): Promise<TicketMessage[]> {
     return new Promise<TicketMessage[]>((resolve, reject) => {
-      this.ws.Command('ReadAllTicketMessages', 'AdminArea.Supports.TicketMessages.ReadAll', {
+      this.ws.Command('AdminArea.Supports.TicketMessages.ReadAll', {
         TicketId,
         From: 'Support'
       }, true).then(result => {
@@ -1753,7 +2078,7 @@ export class AdminAreaService {
   // Отметить прочитанными сообщение по тикету
   readTicketMessages(TicketMessageId: number): Promise<TicketMessage> {
     return new Promise<TicketMessage>((resolve, reject) => {
-      this.ws.Command('ReadTicketMessages', 'AdminArea.Supports.TicketMessages.Read', {
+      this.ws.Command('AdminArea.Supports.TicketMessages.Read', {
         TicketMessageId,
         From: 'Support'
       }, true).then(result => {
@@ -1765,11 +2090,14 @@ export class AdminAreaService {
   }
 
   // Создать новый текет
-  createTicket(Website, Reason): Promise<Ticket> {
+  createTicket(MercId: number, Website: string, Reason: string, Type ?: string, AdditionalData ?: object): Promise<Ticket> {
     return new Promise<Ticket>((resolve, reject) => {
-      this.ws.Command('CreateTicket', 'AdminArea.Supports.Tickets.New', {
+      this.ws.Command('AdminArea.Supports.Tickets.New', {
+        MercId,
         Website,
-        Reason
+        Reason,
+        Type,
+        AdditionalData
       }).then(result => {
         resolve(result.Ticket);
       }).catch(error => {
@@ -1781,7 +2109,7 @@ export class AdminAreaService {
   // Создать новое сообщение по тикету
   createTicketMessage(TicketId: number, AuthId: number, Text: string): Promise<TicketMessage> {
     return new Promise<TicketMessage>((resolve, reject) => {
-      this.ws.Command('CreateTicketMessage', 'AdminArea.Supports.Tickets.Answer', {
+      this.ws.Command('AdminArea.Supports.Tickets.Answer', {
         TicketId,
         Text
       }).then(result => {
@@ -1795,7 +2123,7 @@ export class AdminAreaService {
   // Удалить сообщение по тикету
   deleteTicketMessage(TicketMessageId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('TicketMessagesDelete', Command.TicketMessagesDelete, {TicketMessageId})
+      this.ws.Command(Command.TicketMessagesDelete, {TicketMessageId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -1804,7 +2132,7 @@ export class AdminAreaService {
   // Прикрепить файл к тикету
   ticketsAnswerAttachFiles(TicketId: number, Text: string, Files: File[]): Promise<TicketMessage> {
     return new Promise<TicketMessage>((resolve, reject) => {
-      this.ws.Command('TicketsAnswerAttachFiles', Command.TicketsAnswerAttachFiles, {
+      this.ws.Command(Command.TicketsAnswerAttachFiles, {
         TicketId,
         Text,
         Files
@@ -1814,13 +2142,292 @@ export class AdminAreaService {
     });
   }
 
+  // Создать новый тикет
+  ticketNew(ticket): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TicketsNew, ticket)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Взять тикет в работу
+  ticketSetInProcess(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TicketsSetInProcess, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Вернуть тикет в бэклог
+  ticketSetWait(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TicketsSetWait, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Завершить тикет
+  ticketSetCompleted(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TicketsSetCompleted, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Отменить тикет
+  ticketSetCanceled(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TicketsSetCanceled, {TicketId})
+        .then(result => resolve(result.Ticket))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
+
+  // region Delivery
+  getSms(StartDate: string, EndDate: string, Phone ?: string): Promise<SMS[]> {
+    return new Promise<SMS[]>((resolve, reject) => {
+      this.ws.Command(Command.DeliverySmsGet, {StartDate, EndDate, Phone})
+        .then(result => resolve(result.SmsMessages))
+        .catch(error => reject(error));
+    });
+
+  }
+
+  // endregion
+
+  // region Matching
+
+  // Загрузка файла квитовки
+  addLoadersFiles(Gate: string, DeepDays: number, RegistryDate: string, Files: File[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersFiles, {
+        Gate,
+        DeepDays,
+        RegistryDate,
+        Files
+      })
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Проверка файлов на ресурсах и квитовка по ним
+  checkResourceLoaders(DeepDays: number, RegistryDate: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersCheckResource, {
+        DeepDays,
+        RegistryDate
+      })
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Протоколы загрузки по дате реестра за период
+  getLoadersProtocolByRegistryDate(Gate: string, RegistryDate: string): Promise<LoaderProtocol[]> {
+    return new Promise<LoaderProtocol[]>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersProtocolByRegistryDate, {Gate, RegistryDate})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Протоколы загрузки по дате за период
+  getLoadersProtocolByDate(Gate: string, DateTo: string, DateFrom: string): Promise<LoaderProtocol[]> {
+    return new Promise<LoaderProtocol[]>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersProtocolByDate, {Gate, DateTo, DateFrom})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Протоколы формирования реестров за период
+  registryMerchantsProtocol(MercId: number, DateTo: string, DateFrom: string): Promise<MerchantProtocol[]> {
+    return new Promise<MerchantProtocol[]>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsRegistryProtocol, {MercId, DateTo, DateFrom})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Выгрузка загруженных транзакций
+  getLoadersAllData(Gate: string, DeepDays: number, RegistryDate: string): Promise<LoaderTransaction[]> {
+    return new Promise<LoaderTransaction[]>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersAllData, {Gate, DeepDays, RegistryDate})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Выгрузка не сквитованных транзакций
+  getLoadersUnmatched(Gate: string, DeepDays: number, RegistryDate: string): Promise<LoaderTransaction[]> {
+    return new Promise<LoaderTransaction[]>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersUnmatched, {Gate, DeepDays, RegistryDate})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Выгрузка данных для квитовки
+  getMerchantsAllData(MercId: number, DeepDays: number, RegistryDate: string): Promise<MerchantTransaction[]> {
+    return new Promise<MerchantTransaction[]>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsAllData, {MercId, DeepDays, RegistryDate})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Выгрузка данных для квитовки
+  getSummaryTransactions(RegistryDate: string, Gate: string, Currency: string): Promise<SummaryTransaction[]> {
+    return new Promise<SummaryTransaction[]>((resolve, reject) => {
+      this.ws.Command(Command.MatchingSummaryTransactions, {RegistryDate, Gate, Currency})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Выгрузка не сквитованных данных
+  getMerchantsUnmatched(MercId: number, DeepDays: number, RegistryDate: string): Promise<MerchantTransaction[]> {
+    return new Promise<MerchantTransaction[]>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsUnmatched, {MercId, DeepDays, RegistryDate})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Установить признак сквитованноси
+  setLoadersMatched(Gate: string, BprDataId: number, TransactionId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersSetMatched, {Gate, BprDataId, TransactionId})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Убрать признак сквитованности у транзакции гейта
+  clearLoadersMatched(Ids: number[], Gate: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingLoadersClearMatched, {Ids, Gate})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Убрать признак сквитованности у транзакции мерчанта
+  clearMerchantMatched(Ids: number[], MercId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.MatchingMerchantsClearMatched, {Ids, MercId})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить все шаблоны реестров
+  getAllBprTemplate(): Promise<BprTemplate[]> {
+    return new Promise<BprTemplate[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAllBprTemplate, {})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Создать новый шаблон реестра
+  addBprTemplate(BprTemplate: BprTemplate): Promise<BprTemplate> {
+    return new Promise<BprTemplate>((resolve, reject) => {
+      this.ws.Command(Command.AddBprTemplate, BprTemplate)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  validateBprTemplate(Name: string): Promise<{
+    Code: string,
+    Description: string,
+    Properties: any[]
+  }[]> {
+    return new Promise<{
+      Code: string,
+      Description: string,
+      Properties: any[]
+    }[]>((resolve, reject) => {
+      this.ws.Command(Command.ValidateBprTemplate, {Name})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  changeActivityBprTemplate(Name: string): Promise<BprTemplate> {
+    return new Promise<BprTemplate>((resolve, reject) => {
+      this.ws.Command(Command.ChangeActivityBprTemplate, {Name})
+        .then(result => resolve(result.Model))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Обновить шаблон реестра
+  updateBprTemplate(BprTemplate: BprTemplate): Promise<BprTemplate> {
+    return new Promise<BprTemplate>((resolve, reject) => {
+      this.ws.Command(Command.UpdateBprTemplate, BprTemplate, true)
+        .then(result => resolve(result.Model))
+        .catch(error => reject(error));
+    });
+  }
+
+  // endregion
+
+  // region Reports
+
+  getRegistryList(Id: Number, Count: Number): Promise<{ Models: Report[], TotalCount: number }> {
+    return new Promise<{ Models: Report[], TotalCount: number }>((resolve, reject) => {
+      this.ws.Command(Command.RegistryGetList, {Id, Count}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  //
+  generateRegistry(MercId: number, ReportType: string, FileName: string, PeriodStart: string, PeriodEnd: string): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) => {
+      this.ws.Command(Command.RegistryGenerate, {
+        MercId,
+        ReportType,
+        FileName,
+        PeriodEnd,
+        PeriodStart
+      })
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  getRegistryFiles(Id: number): Promise<File> {
+    return new Promise<File>((resolve, reject) => {
+      this.ws.Command(Command.RegistryGetFile, {Id}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   // endregion
 
   // region FileAccessServer
 
   registerUploadFile(FileName): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('FileAccessServerRegister', Command.FileAccessServerRegister, {FileName})
+      this.ws.Command(Command.FileAccessServerRegister, {FileName})
         .then(result => resolve(result.FileId))
         .catch(error => reject(error));
     });
@@ -1849,6 +2456,365 @@ export class AdminAreaService {
     link.target = '_blank';
     link.click();
   };
+
+  // endregion
+
+  // region Providers
+  getMerchantProviders(MercId: number): Promise<Provider[]> {
+    return new Promise<Provider[]>((resolve, reject) => {
+      this.ws.Command(Command.ProvidersGetAll, {MercId}).then(result => {
+        resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  providersChangeVisibility(MercId: number, ProviderId: number, Visibility: boolean): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ProvidersChangeVisibility, {MercId, ProviderId, Visibility}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  providersChangeConnectionStatus(MercId: number, ProviderId: number, ConnectionStatus: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ProvidersChangeConnectionStatus, {MercId, ProviderId, ConnectionStatus}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+  // region AutoTester
+  getTests(IncludeDisabled: boolean): Promise<Test[]> {
+    return new Promise<Test[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTests, {IncludeDisabled}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getTestCases(TestId: number, IncludeDisabled: boolean): Promise<Case[]> {
+    return new Promise<Case[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTestCases, {TestId, IncludeDisabled}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  upsertTest(Test: Test): Promise<Test> {
+    return new Promise<Test>((resolve, reject) => {
+      this.ws.Command(Command.UpsertTest, Test).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  upsertTestCase(Case: Case): Promise<Case> {
+    return new Promise<Case>((resolve, reject) => {
+      this.ws.Command(Command.UpsertTestCase, Case).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getTesterSettings(): Promise<AutoTesterSetting[]> {
+    return new Promise<AutoTesterSetting[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAllAutoTesterSettings, {}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  upsertTestSetting(Setting: AutoTesterSetting): Promise<AutoTesterSetting> {
+    return new Promise<AutoTesterSetting>((resolve, reject) => {
+      this.ws.Command(Command.UpsertAutoTesterSettings, Setting).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  prepareAutoTesterPayload(Payload: { SettingId: number, Payload: { TestId: number, CaseId?: number } }): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.PrepareAutoTesterPayload, Payload).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getAutoTesterResults(filter: {
+    TestId?: number, CaseId?: number, DateFrom?: string, DateTo?: string, Count?: number, Id?: number
+  }): Promise<AutoTesterResult[]> {
+    return new Promise<AutoTesterResult[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAutoTesterResults, filter).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+
+  // region Payment Routes
+
+  // Получить список роутов
+  getAllPaymentRoutes(MercId: number, Filter?: {
+    Website?: number;
+    PaymentSystem?: string;
+    Currency?: string;
+    Provider?: string;
+    SettingId?: number;
+    Terminal?: number;
+    TransactionType?: string;
+    Country?: string;
+  }): Promise<PaymentRoute[]> {
+    return new Promise<PaymentRoute[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAllPaymentRoutes, {MercId, Filter}).then(result => {
+        resolve(result.PaymentRouteViews);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить данные для создания роута
+  getPaymentRoutesRelatedData(MercId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetRelatedDataPaymentRoutes, {MercId}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+
+
+  // endregion
+
+  // region Payment Routes
+
+  // AdminArea.PaymentRoute.Add
+  // AdminArea.PaymentRoute.ChangeState
+  // AdminArea.PaymentRoute.Delete
+  // AdminArea.PaymentRoute.GetAll
+  // AdminArea.PaymentRoute.GetRelatedData
+  // AdminArea.PaymentRoute.Rule.Add
+  // AdminArea.PaymentRoute.Rule.Delete
+  // AdminArea.PaymentRoute.Rule.GetAll
+  // AdminArea.PaymentRoute.Rule.GetRelatedData
+  // AdminArea.PaymentRoute.Rule.Update
+  //
+  // все методы дополнительно принимают на вход обязательный параметр MercId. В остальном - полностью идентичны методам с префиксом PersonalArea
+
+  // Получить список роутов настроенных мерчантами
+  getPaymentRoutes(Filter: {
+    MercIdList: number[],
+    Country: string,
+    Website: 0,
+    Currency: string,
+    PaymentSystem: string
+  }): Promise<PaymentRoute[]> {
+    return new Promise<PaymentRoute[]>((resolve, reject) => {
+      this.ws.Command(Command.GetPaymentRoutes, {Filter}).then(result => {
+        resolve(result.PaymentRoutes);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить детали роута
+  getPaymentRoute(Route: PaymentRoute): Promise<PaymentRoute> {
+    return new Promise<PaymentRoute>((resolve, reject) => {
+      this.ws.Command(Command.GetPaymentRoute, {Id: Route.Id}).then(result => {
+        resolve(result.PaymentRoute);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // получить список терминалов по фильтру
+  getTerminalList(Website: number, PaymentSystem: string, Currency: string, Countries?: string[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TerminalsList, {Filter: {Website, PaymentSystem, Currency, Countries}}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Установить приоритет роута
+  setPriorityPaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, Priority: number }> {
+    return new Promise<{ Id: number, Priority: number }>((resolve, reject) => {
+      this.ws.Command(Command.ChangePriorityPaymentRoutes, {Id: Route.Id, Priority: Route.Priority}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Установить статус роута
+  setStatePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }> {
+    return new Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }>((resolve, reject) => {
+      this.ws.Command(Command.ChangeStatePaymentRoutes, {Id: Route.Id, State: Route.State}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Обновить роут
+  updatePaymentRoutes(PaymentRoute: PaymentRoute): Promise<PaymentRoute> {
+    return new Promise<PaymentRoute>((resolve, reject) => {
+      this.ws.Command(Command.UpdatePaymentRoutes, {PaymentRoute}).then(result => {
+        resolve(result.PaymentRoute);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Удалить роут
+  deletePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number }> {
+    return new Promise<{ Id: number }>((resolve, reject) => {
+      this.ws.Command(Command.DeletePaymentRoutes, {Id: Route.Id}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Копировать роут
+  copyPaymentRoutes(Id, Name): Promise<PaymentRoute> {
+    return new Promise<PaymentRoute>((resolve, reject) => {
+      this.ws.Command(Command.CopyPaymentRoutes, {Id, Name}).then(result => {
+        resolve(result.PaymentRoute);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+  // region History
+
+  getHistoryReferences(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetHistoryReferences, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getHistoryData(DateFrom: string, DateTo: string, Filter: any, Count?: number, Id?: number): Promise<HistoryData[]> {
+    return new Promise<HistoryData[]>((resolve, reject) => {
+      this.ws.Command(Command.GetHistoryData, {
+        DateFrom,
+        DateTo,
+        Filter,
+        Count: Count ? Count : 10,
+        Id
+      }).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+
+  }
+
+  // endregion
+
+  // region Billing
+
+  getBillingInvoice(MercId: number, DateFrom: string, DateTo: string, Count?: number, Id?: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetBillingInvoices, {
+        MercId,
+        DateFrom,
+        DateTo,
+        Count: Count ? Count : 10,
+        Id
+      }).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  addBillingInvoice(Invoice: BillingInvoice): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.CreateBillingInvoices, Invoice)
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  updateBillingInvoice(Id: number, Status: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.UpdateBillingInvoices, {Id, Status}).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+
+  }
+
+  getBillingInvoiceFile(Id: number): Promise<{ FileLink: string }> {
+    return new Promise<{ FileLink: string }>((resolve, reject) => {
+      this.ws.Command(Command.GetFileBillingInvoices, {Id}).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+  // region Other
+  // Получить справочники стран
+  getCountries(quiet?: boolean): Promise<Country[]> {
+    return new Promise<Country[]>((resolve, reject) =>
+      this.ws.Command(Command.GetCountries, {}, quiet)
+        .then(result => resolve(result.Countries))
+        .catch(error => reject(error))
+    );
+  }
 
   // endregion
 }

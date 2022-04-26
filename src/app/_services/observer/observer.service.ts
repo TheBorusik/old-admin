@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
-import {Request, WebSocketService} from '../web-socket/web-socket.service';
+import {WebSocketService} from '../web-socket/web-socket.service';
+import {Command} from '../web-socket/socket-model';
 import {AppService} from '../app/app.service';
 
 export interface AdapterHealth {
@@ -11,7 +12,7 @@ export interface AdapterHealth {
   Contour: string;
   StartTime?: string;
   LastStateUpdateTime: string;
-  DownTime?: string
+  DownTime?: string;
 }
 
 export interface ErrorOperation {
@@ -51,6 +52,7 @@ export interface AdapterConfiguration {
 export interface AdapterType {
   AdapterType: string;
   MaxInstances: number;
+  Exported: boolean;
   Configurations?: AdapterConfiguration[];
 }
 
@@ -66,6 +68,32 @@ export interface Section {
   Locked?: boolean;
   CompleteJsonData?: string;
   ModifyTimeStamp?: string;
+}
+
+export interface Table {
+  Name: string;
+  ExportedData: boolean;
+  ModifyTimeStamp: string;
+}
+
+export interface FieldInfo {
+  FieldType: string;
+  ColumnName: string;
+  TableFieldOrder: number;
+  FilterName: string;
+  FieldName: string;
+  IsPrimaryKey: boolean;
+}
+
+export interface CommandInfo {
+  CommandSchema: any;
+  Request?: any;
+  Hash: string;
+  IsFront: boolean;
+  Name: string;
+  ResultSchema: any;
+  Response?: any;
+  TimeStamp: string;
 }
 
 @Injectable({
@@ -84,12 +112,11 @@ export class ObserverService {
   constructor(private ws: WebSocketService, public app: AppService) {
   }
 
-  // region System
   // region Adapter States
   // Получить список адаптеров
   getSystemServices(): Promise<AdapterHealth[]> {
     return new Promise<AdapterHealth[]>((resolve, reject) => {
-      this.ws.Command('GetAdaptersHealth', 'Observer.GetAdaptersHealth', {}).then(result => {
+      this.ws.Command(Command.ObserverAdaptersHealthGet, {}).then(result => {
         result.AdaptersHealth.sort((a, b) => {
           if (a.LastStateUpdateTime > b.LastStateUpdateTime) {
             return -1;
@@ -100,13 +127,13 @@ export class ObserverService {
         });
         result.AdaptersHealth.forEach((item: AdapterHealth) => {
           if (item.StartTime) {
-            item.StartTime = new Date(item.StartTime).toLocaleString();
+            item.StartTime = new Date(item.StartTime).toLocaleString('RU');
           }
           if (item.DownTime) {
-            item.DownTime = new Date(item.DownTime).toLocaleString();
+            item.DownTime = new Date(item.DownTime).toLocaleString('RU');
           }
           if (item.LastStateUpdateTime) {
-            item.LastStateUpdateTime = new Date(item.LastStateUpdateTime).toLocaleString();
+            item.LastStateUpdateTime = new Date(item.LastStateUpdateTime).toLocaleString('RU');
           }
         });
         resolve(result.AdaptersHealth);
@@ -119,7 +146,7 @@ export class ObserverService {
   // Удалить запись о статусе адаптера
   deleteAdapterHealth(service: AdapterHealth): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command('DeleteAdapterHealth', 'Observer.DeleteAdapterHealth', {
+      this.ws.Command(Command.ObserverAdapterHealthDelete, {
         Type: service.Type,
         Name: service.Name,
         Contour: service.Contour
@@ -137,7 +164,7 @@ export class ObserverService {
   // Получить список всех типов адаптеров
   getAdapterTypes(): Promise<AdapterType[]> {
     return new Promise<AdapterType[]>((resolve, reject) => {
-      this.ws.Command('GetAdapterTypes', 'Config.AdapterTypes.Get', {}).then(result => {
+      this.ws.Command(Command.AdapterTypesGet, {}).then(result => {
         resolve(result.AdapterTypes);
       }).catch(error => {
         reject(error);
@@ -148,7 +175,7 @@ export class ObserverService {
   // Создать/Изменить тип адаптера
   upsertAdapterType(AdapterType: AdapterType): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('UpsertAdapterType', 'Config.AdapterType.Upsert', AdapterType).then(result => {
+      this.ws.Command(Command.AdapterTypesUpsert, AdapterType).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -159,7 +186,7 @@ export class ObserverService {
   // Удалить тип адаптера
   deleteAdapterType(AdapterType: AdapterType): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('DeleteAdapterType', 'Config.AdapterType.Delete', {AdapterType: AdapterType.AdapterType}).then(result => {
+      this.ws.Command(Command.AdapterTypesDelete, {AdapterType: AdapterType.AdapterType}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -170,7 +197,7 @@ export class ObserverService {
   // Получить список конфигураций типа адаптера
   getAdapterConfiguration(AdapterType: string): Promise<AdapterConfiguration[]> {
     return new Promise<AdapterConfiguration[]>((resolve, reject) => {
-      this.ws.Command('GetAdapterConfiguration', 'Config.AdapterConfiguration.Get', {AdapterType}).then(result => {
+      this.ws.Command(Command.AdapterConfigurationGet, {AdapterType}).then(result => {
         resolve(result.Configurations);
       }).catch(error => {
         reject(error);
@@ -181,7 +208,7 @@ export class ObserverService {
   // Создать конфигурацию адаптера
   createAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
     return new Promise<AdapterConfiguration>((resolve, reject) => {
-      this.ws.Command('CreateAdapterConfiguration', 'Config.AdapterConfiguration.Create', AdapterConfigurations).then(result => {
+      this.ws.Command(Command.AdapterConfigurationCreate, AdapterConfigurations).then(result => {
         resolve(result.ConfigurationInfo);
       }).catch(error => {
         reject(error);
@@ -192,7 +219,7 @@ export class ObserverService {
   // Создать базовую Back конфигурацию адаптера
   createBaseBackAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('CreateBaseBackAdapterConfiguration', 'Config.AdapterConfiguration.CreateBaseBack', AdapterConfigurations).then(result => {
+      this.ws.Command(Command.AdapterConfigurationCreateBaseBack, AdapterConfigurations).then(result => {
         resolve(result.ConfigurationInfo);
       }).catch(error => {
         reject(error);
@@ -203,7 +230,7 @@ export class ObserverService {
   // Создать базовую Front конфигурацию адаптера
   createBaseFrontAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('CreateBaseFrontAdapterConfiguration', 'Config.AdapterConfiguration.CreateBaseFront', AdapterConfigurations).then(result => {
+      this.ws.Command(Command.AdapterConfigurationCreateBaseFront, AdapterConfigurations).then(result => {
         resolve(result.ConfigurationInfo);
       }).catch(error => {
         reject(error);
@@ -214,7 +241,7 @@ export class ObserverService {
   // Клонировать конфигурацию
   cloneAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('CloneAdapterConfiguration', 'Config.AdapterConfiguration.Clone', AdapterConfigurations).then(result => {
+      this.ws.Command(Command.AdapterConfigurationClone, AdapterConfigurations).then(result => {
         resolve(result.ConfigurationInfo);
       }).catch(error => {
         reject(error);
@@ -225,7 +252,7 @@ export class ObserverService {
   // Клонировать наследие конфигурации
   cloneInheritedAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('CloneInheritedAdapterConfiguration', 'Config.AdapterConfiguration.CloneInherited', AdapterConfigurations).then(result => {
+      this.ws.Command(Command.AdapterConfigurationCloneInherited, AdapterConfigurations).then(result => {
         resolve(result.ConfigurationInfo);
       }).catch(error => {
         reject(error);
@@ -236,7 +263,7 @@ export class ObserverService {
   // Обновить конфигурацию адаптера
   updateAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('UpdateAdapterConfiguration', 'Config.AdapterConfiguration.Update', AdapterConfigurations).then(result => {
+      this.ws.Command(Command.AdapterConfigurationUpdate, AdapterConfigurations).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -247,7 +274,7 @@ export class ObserverService {
   // Удалить конфигурацию адаптера
   deleteAdapterConfiguration(ConfigurationId: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('DeleteAdapterConfiguration', 'Config.AdapterConfiguration.Delete', {ConfigurationId}).then(result => {
+      this.ws.Command(Command.AdapterConfigurationDelete, {ConfigurationId}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -258,7 +285,7 @@ export class ObserverService {
   // Получить секции конфигурации
   getConfigurationSection(ConfigurationId: string): Promise<Section[]> {
     return new Promise<Section[]>((resolve, reject) => {
-      this.ws.Command('GetConfigurationSection', 'Config.Section.Get', {ConfigurationId}).then(result => {
+      this.ws.Command(Command.SectionGet, {ConfigurationId}).then(result => {
         resolve(result.ConfigurationSections);
       }).catch(error => {
         reject(error);
@@ -269,7 +296,7 @@ export class ObserverService {
   // Создать секцию конфигурации
   createSection(Section: Section): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('CreateSection', 'Config.Section.Create', Section).then(result => {
+      this.ws.Command(Command.SectionCreate, Section).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -280,7 +307,7 @@ export class ObserverService {
   // Обновить секцию конфигурации
   updateSection(Section): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('UpdateSection', 'Config.Section.Update', Section).then(result => {
+      this.ws.Command(Command.SectionUpdate, Section).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -291,7 +318,7 @@ export class ObserverService {
   // Удалить секцию конфигурации
   deleteSection(SectionId: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('DeleteSection', 'Config.Section.Delete', {SectionId}).then(result => {
+      this.ws.Command(Command.SectionDelete, {SectionId}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -302,7 +329,7 @@ export class ObserverService {
   // Получить скомпелированную секцию
   getLastModifySection(SectionId: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('GetAdapterConfiguration', 'Config.GetCompletedSectionData', {SectionId}).then(result => {
+      this.ws.Command(Command.CompletedSectionDataGet, {SectionId}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -313,7 +340,7 @@ export class ObserverService {
   // Получить скомпелированную конфигурацию
   getCompleteConfiguration(ConfigurationId: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command('GetAdapterConfiguration', 'Config.GetConfiguration', {ConfigurationId}).then(result => {
+      this.ws.Command(Command.ConfigurationGet, {ConfigurationId}).then(result => {
         resolve(result.JsonConfiguration);
       }).catch(error => {
         reject(error);
@@ -321,10 +348,10 @@ export class ObserverService {
     });
   }
 
-  // Config.Section.GetBase
+  // Получить базовые секции
   getBaseSection(): Promise<Section[]> {
     return new Promise<Section[]>((resolve, reject) => {
-      this.ws.Command('GetBaseSection', 'Config.Section.GetBase', {}).then(result => {
+      this.ws.Command(Command.SectionBaseGet, {}).then(result => {
         resolve(result.ConfigurationSections);
       }).catch(error => {
         reject(error);
@@ -334,275 +361,198 @@ export class ObserverService {
 
   // Экспортировать конфигурации
   ExportConfiguration(LastModifyTimeStamp?: string) {
-    const ExportConfiguration = new Request();
-    ExportConfiguration.CorrelationId = 'ExportConfiguration_' + ((Math.random() * (999)).toString());
-    ExportConfiguration.Payload.Type = 'Config.Export';
-    ExportConfiguration.Payload.Payload = {
-      LastModifyTimeStamp: LastModifyTimeStamp ? LastModifyTimeStamp : null
-    };
-    this.ws.sendMessage(ExportConfiguration, true);
-    const sub = this.ws.messages.subscribe(result => {
-      if (result.CorrelationId === ExportConfiguration.CorrelationId) {
-        if (result.Type === 'Response') {
-          const {Payload: {Result, ResultCode}} = result;
-          if (ResultCode === 'Success') {
-            const Mime = 'application/octet-stream';
-            const a = document.createElement('a');
-            a.href = 'data:' + Mime + ';base64,' + Result.B64Data;
-            a.download = Result.FileName;
-            a.click();
-          }
-        }
-        sub.unsubscribe();
-      }
-    });
+    this.ws.Command(Command.ConfigExport, {LastModifyTimeStamp: LastModifyTimeStamp ? LastModifyTimeStamp : null})
+      .then(result => {
+        const Mime = 'application/octet-stream';
+        const a = document.createElement('a');
+        a.href = 'data:' + Mime + ';base64,' + result.B64Data;
+        a.download = result.FileName;
+        a.click();
+      })
+      .catch(() => {
+      });
   }
 
-  // Импортировать процессы
+  // Импортировать конфигурации
   ImportConfiguration(event, IgnoreTimeStamp?: boolean): Promise<string> {
-    return new Promise<string>((resolve) => {
+    return new Promise<string>((resolve, reject) => {
       this.app.onFileHandler('browse', event).then(fileList => {
-        const ImportConfiguration = new Request();
-        ImportConfiguration.CorrelationId = 'ImportConfiguration_' + ((Math.random() * (999)).toString());
-        ImportConfiguration.Payload.Type = 'Config.Import';
-        ImportConfiguration.Payload.Payload = {
+        this.ws.Command(Command.ConfigImport, {
           B64Data: fileList[0]['Body'],
           IgnoreTimeStamp
-        };
-        this.ws.sendMessage(ImportConfiguration, true);
-        const sub = this.ws.messages.subscribe(result => {
-          if (result.CorrelationId === ImportConfiguration.CorrelationId) {
-            if (result.Type === 'Response') {
-              const {Payload: {ResultCode}} = result;
-              if (ResultCode === 'Success') {
-                resolve(ResultCode);
-              }
-            } else {
-              // TODO: If error show dialog Ignore TimeStamp?
-              // this.ImportProcesses(event, true);
-            }
-            sub.unsubscribe();
-          }
+        }).then(() => {
+          resolve('Success');
+        }).catch(error => {
+          reject(error);
         });
       });
     });
   }
 
-  // // Config.Export
-  //     public class ExportCommand : IHaveResult<ExportResult>
-  //     {
-  //         public DateTime? LastModifyTimeStamp { get; set; }
-  //     }
-  //     public class ExportResult : ICommandResult
-  //     {
-  //         public string B64Data { get; set; }
-  //     }
-  //
-  //     // Config.Import
-  //     public class ImportCommand : IHaveResult<ImportResult>
-  //     {
-  //         [Required]
-  //         public string B64Data { get; set; }
-  //         public bool IgnoreTimeStamp { get; set; }
-  //     }
-  //     public class ImportResult : ICommandResult
-  //     {
-  //     }
+  // endregion
+
+  // region Table Data Configure
+  // Получить список всех таблиц
+  getAllTables(): Promise<Table[]> {
+    return new Promise<Table[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAllTables, {}).then(result => {
+        resolve(result.Tables);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список всех полей таблицы
+  getMetaTable(TableName: string): Promise<FieldInfo[]> {
+    return new Promise<FieldInfo[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTableMeta, {TableName}).then(result => {
+        resolve(result.FieldInfos);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить список данных таблицы
+  getDataTable(TableName: string): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTableData, {TableName}).then(result => {
+        resolve(result.Data);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  upsertTableData(TableName: string, Data: object[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.UpsertTableData, {TableName, Data}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  deleteTableData(TableName: string, Data: object[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.DeleteTableData, {TableName, Data}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 
   // endregion
 
   // region Errors
   // Получить список ошибок Command
   getErrors(Type: string, TimeStamp?: string, Count?: number): Promise<ErrorOperation[]> {
-    const GetErrors = new Request();
-    switch (Type) {
-      case 'Command': {
-        GetErrors.CorrelationId = 'GetCommandErrors_' + ((Math.random() * (999)).toString());
-        GetErrors.Payload.Type = 'Observer.GetCommandErrors';
-        GetErrors.Payload.Payload = {
-          TimeStamp, Count
-        };
-        break;
-      }
-      case 'Result': {
-        GetErrors.CorrelationId = 'GetCommandResultErrors_' + ((Math.random() * (999)).toString());
-        GetErrors.Payload.Type = 'Observer.GetCommandResultErrors';
-        GetErrors.Payload.Payload = {
-          TimeStamp, Count
-        };
-        break;
-      }
-      case 'Event': {
-        GetErrors.CorrelationId = 'GetEventErrors_' + ((Math.random() * (999)).toString());
-        GetErrors.Payload.Type = 'Observer.GetEventErrors';
-        GetErrors.Payload.Payload = {
-          TimeStamp, Count
-        };
-        break;
-      }
-      case 'WFM': {
-        GetErrors.CorrelationId = 'GetWfmErrors_' + ((Math.random() * (999)).toString());
-        GetErrors.Payload.Type = 'Observer.GetWfmErrors';
-        GetErrors.Payload.Payload = {
-          TimeStamp, Count
-        };
-        break;
-      }
-      case 'Other': {
-        GetErrors.CorrelationId = 'GetOtherErrors' + ((Math.random() * (999)).toString());
-        GetErrors.Payload.Type = 'Observer.GetOtherErrors';
-        GetErrors.Payload.Payload = {
-          TimeStamp, Count
-        };
-        break;
-      }
-    }
-    this.ws.sendMessage(GetErrors, true);
     return new Promise<ErrorOperation[]>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === GetErrors.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              Result.ErrorOperations.forEach((item: ErrorOperation) => {
-                item['LocaleTime'] = new Date(item.TimeStamp).toLocaleString() + '.' + new Date(item.TimeStamp).getMilliseconds();
-                item.Headers = JSON.stringify(item.Headers, null, 2);
-                item.Payload = JSON.stringify(item.Payload, null, 2);
-                item.Exception = JSON.stringify(item.Exception, null, 2);
-              });
-              resolve(Result.ErrorOperations);
-            } else {
-              reject(JSON.stringify(result.Payload, null, 2));
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
+      let GetErrors: string;
+      switch (Type) {
+        case 'Command': {
+          GetErrors = Command.ObserverCommandErrorsGet;
+          break;
         }
+        case 'Result': {
+          GetErrors = Command.ObserverCommandResultErrorsGet;
+          break;
+        }
+        case 'Event': {
+          GetErrors = Command.ObserverEventErrorsGet;
+          break;
+        }
+        case 'WFM': {
+          GetErrors = Command.ObserverWfmErrorsGet;
+          break;
+        }
+        case 'Other': {
+          GetErrors = Command.OtherErrorsGet;
+          break;
+        }
+      }
+      this.ws.Command(GetErrors, {TimeStamp, Count}).then(result => {
+        result.ErrorOperations.forEach((item: ErrorOperation) => {
+          item['LocaleTime'] = new Date(item.TimeStamp).toLocaleString('RU') + '.' + new Date(item.TimeStamp).getMilliseconds();
+          item.Headers = JSON.stringify(item.Headers, null, 2);
+          item.Payload = JSON.stringify(item.Payload, null, 2);
+          item.Exception = JSON.stringify(item.Exception, null, 2);
+        });
+        resolve(result.ErrorOperations);
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Повторить операцию
   resendOperation(CorrelationId: string): Promise<string> {
-    const ResendOperation = new Request();
-    ResendOperation.CorrelationId = 'ResendOperation_' + ((Math.random() * (999)).toString());
-    ResendOperation.Payload.Type = 'Observer.Resend';
-    ResendOperation.Payload.Payload = {
-      CorrelationId
-    };
-    this.ws.sendMessage(ResendOperation, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ResendOperation.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              this.app.say('accent', ResultCode);
-              resolve(ResultCode);
-            } else {
-              reject(JSON.stringify(Error.Code, null, 2));
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command(Command.ObserverResend, {CorrelationId}).then(() => {
+        this.app.say('accent', 'Success');
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Повторить операцию с новыми параметрами
   resendOperationWithNewData(CorrelationId: string, Payload): Promise<string> {
-    const ResendOperationWithNewData = new Request();
-    ResendOperationWithNewData.CorrelationId = 'ResendOperationWithNewData_' + ((Math.random() * (999)).toString());
-    ResendOperationWithNewData.Payload.Type = 'Observer.ResendWithNewData';
-    ResendOperationWithNewData.Payload.Payload = {
-      CorrelationId, Payload
-    };
-    this.ws.sendMessage(ResendOperationWithNewData, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === ResendOperationWithNewData.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              this.app.say('accent', ResultCode);
-              resolve(ResultCode);
-            } else {
-              reject(JSON.stringify(Error.Code, null, 2));
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command(Command.ObserverResendWithNewData, {CorrelationId, Payload}).then(() => {
+        this.app.say('accent', 'Success');
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Сформировать ответ команды
   sendCommandResult(CorrelationId: string, CommandResult: { Result: object, Error: object, ResultCode: string }): Promise<string> {
-    const SendCommandResult = new Request();
-    SendCommandResult.CorrelationId = 'SendCommandResult_' + ((Math.random() * (999)).toString());
-    SendCommandResult.Payload.Type = 'Observer.SendCommandResult';
-    SendCommandResult.Payload.Payload = {
-      CorrelationId, CommandResult: {
-        Result: CommandResult.Result,
-        Error: CommandResult.Error,
-        ResultCode: CommandResult.ResultCode,
-      }
-    };
-    this.ws.sendMessage(SendCommandResult, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === SendCommandResult.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {ResultCode, Error}} = result;
-            if (ResultCode === 'Success') {
-              this.app.say('accent', ResultCode);
-              resolve(ResultCode);
-            } else {
-              reject(JSON.stringify(Error.Code, null, 2));
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
+      this.ws.Command(Command.ObserverSendCommandResult, {
+        CorrelationId, CommandResult: {
+          Result: CommandResult.Result,
+          Error: CommandResult.Error,
+          ResultCode: CommandResult.ResultCode,
         }
+      }).then(() => {
+        this.app.say('accent', 'Success');
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // Удалить события из списка
   deleteNotHandled(CorrelationIds: string[]): Promise<string> {
-    const DeleteNotHandled = new Request();
-    DeleteNotHandled.CorrelationId = 'DeleteNotHandled_' + ((Math.random() * (999)).toString());
-    DeleteNotHandled.Payload.Type = 'Observer.DeleteNotHandled';
-    DeleteNotHandled.Payload.Payload = {
-      CorrelationIds
-    };
-    this.ws.sendMessage(DeleteNotHandled, true);
     return new Promise<string>((resolve, reject) => {
-      const sub = this.ws.messages.subscribe(result => {
-        if (result.CorrelationId === DeleteNotHandled.CorrelationId) {
-          if (result.Type === 'Response') {
-            const {Payload: {Result, ResultCode}} = result;
-            if (ResultCode === 'Success') {
-              this.app.say('accent', 'Removed ' + Result.Count + ' error records');
-              resolve(ResultCode);
-            } else {
-              reject(JSON.stringify(result.Payload, null, 2));
-            }
-          } else {
-            reject(JSON.stringify(result.Payload, null, 2));
-          }
-          sub.unsubscribe();
-        }
+      this.ws.Command(Command.ObserverDeleteNotHandled, {CorrelationIds})
+        .then(result => {
+          this.app.say('accent', 'Removed ' + result.Count + ' error records');
+          resolve('Success');
+        }).catch(error => {
+        reject(error);
       });
     });
   }
 
   // endregion
-  // endregion
+
+  getCommands(IsFront: boolean): Promise<CommandInfo[]> {
+    return new Promise<CommandInfo[]>((resolve, reject) => {
+      this.ws.Command(Command.ObserverCommandsGet, {IsFront})
+        .then(result => {
+          resolve(result.CommandInfo);
+        }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 }

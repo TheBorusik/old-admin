@@ -55,7 +55,7 @@ const snippets = [
   },
   {
     name: 'asd',
-    text: '((object)Context.${1:condition}).AsDynamic();',
+    text: '(JArray)Context.${1:condition};',
     doc: 'AsDynamic'
   },
   {
@@ -74,6 +74,11 @@ const snippets = [
     doc: 'Cast JObject'
   },
   {
+    name: 'castja',
+    text: '((JArray)${1:value});',
+    doc: 'Cast JObject'
+  },
+  {
     name: 'string.IsNullOrWhiteSpace',
     text: 'string.IsNullOrWhiteSpace(${1:subject}) ? ${2:true} : ${3:false};',
     doc: 'string.IsNullOrWhiteSpace'
@@ -82,6 +87,11 @@ const snippets = [
     name: '$',
     text: '$"{${1:value}}"',
     doc: 'string interpolation'
+  },
+  {
+    name: '$$',
+    text: '$"x => {${1:value}}"',
+    doc: 'string interpolation query'
   },
   {
     name: 'sw',
@@ -93,8 +103,17 @@ const snippets = [
       '};\n',
     doc: 'switch'
   },
+  {
+    name: 're',
+    text: 'Command.ReturnProperties = JArray.FromObject(new [] {\n' +
+      '\t"${1:value}"\n' +
+      '});\n',
+    doc: 'return properties'
+  },
 ];
 const keyWords = [
+  'ReturnProperties',
+  'Operator',
   'Context',
   'Command',
   'CommandResult',

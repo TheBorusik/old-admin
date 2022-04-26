@@ -1,13 +1,6 @@
 <div class="route-component">
   <div class="component-action">
     <h1 class="component-title">System - Users</h1>
-    <button (click)="auth.resetCache()" [disabled]="message === 'Getting Users...'"
-            mat-button
-            matTooltip="Auth Server Reset Cache"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>settings_backup_restore</mat-icon>
-      Reset Cache
-    </button>
   </div>
   <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
@@ -20,8 +13,8 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Users')"
-            [disabled]="dataSource.data.length <= 0 || message === 'Getting Users...'"
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Users')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Users...'"
             class="export-button"
             mat-button>
       <img alt="" src="assets/icons/export.svg">
@@ -106,7 +99,7 @@
                     mat-icon-button
                     matTooltip="Edit"
                     matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>border_color</mat-icon>
+              <mat-icon>edit_note</mat-icon>
             </button>
             <button (click)="$event.stopPropagation(); getRoles(element)"
                     *ngIf="app.AuthId === 1 || app.Permissions.includes(465)"

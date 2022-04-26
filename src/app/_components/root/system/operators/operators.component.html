@@ -11,8 +11,8 @@
 <!--             id="search"-->
 <!--             matInput>-->
 <!--    </mat-form-field>-->
-<!--    <button (click)="this.app.exportAsExcelFile(dataSource.data, 'Operators')"-->
-<!--            [disabled]="dataSource.data.length <= 0 || message === 'Getting Operators...'"-->
+<!--    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Operators')"-->
+<!--            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Operators...'"-->
 <!--            class="export-button"-->
 <!--            mat-button>-->
 <!--      <img alt="" src="assets/icons/export.svg">-->
@@ -22,7 +22,7 @@
 <!--  <div class="expand-action-buttons">-->
 <!--    <button (click)="getOperators()" [disabled]="message === 'Getting Operators...'"-->
 <!--            mat-button-->
-<!--            matTooltip="Get Users"-->
+<!--            matTooltip="Get Operators"-->
 <!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
 <!--      <mat-icon>get_app</mat-icon>-->
 <!--    </button>-->
@@ -92,7 +92,7 @@
 <!--                    matTooltip="Edit"-->
 <!--                    matTooltipClass="full-content-tooltip primary-tooltip"-->
 <!--                    [disabled]="!element['Enabled']">-->
-<!--              <mat-icon>border_color</mat-icon>-->
+<!--              <mat-icon>edit_note</mat-icon>-->
 <!--            </button>-->
 <!--            <section>-->
 <!--              <mat-slide-toggle (toggleChange)="blockOperator(element)"-->

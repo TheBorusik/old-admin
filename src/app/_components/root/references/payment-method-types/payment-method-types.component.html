@@ -1,0 +1,290 @@
+<div class="route-component">
+  <h1 class="component-title">References - Payment Method Type</h1>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Payment Method Type</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'References-Payment-Method-Type')"
+            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Data...'"
+            class="export-button"
+            mat-button>
+      <img alt="" src="assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getPaymentMethodType()" [disabled]="message === 'Getting Data...'"
+            mat-button
+            matTooltip="Get Payment Method Types"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addPaymentMethodType()" [disabled]="message !== null"
+            mat-button
+            matTooltip="Add New Payment Method Type"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+  </div>
+  <div>
+    <div class="table-wrapper">
+      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+        <!-- Id Column -->
+        <ng-container matColumnDef="Id">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Id']}} </td>
+        </ng-container>
+        <!-- Logo Column -->
+        <ng-container matColumnDef="Logo">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Logo</th>
+          <td *matCellDef="let element" mat-cell>
+            <img *ngIf="element['Logo']" [src]="element['Logo']" alt=" " style="max-height: 38px; max-width: 100px">
+          </td>
+        </ng-container>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Name']}} </td>
+        </ng-container>
+        <!-- Description Column -->
+        <ng-container matColumnDef="Description">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Description'] ? element['Description'] : '------'}} </td>
+        </ng-container>
+        <!-- Action Column -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell>Attributes</th>
+          <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+            <button
+              (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(element['Attributes']), 'Payment Method ' + element['Name'], 'Attributes')"
+              class="border-button" mat-button
+              style="width: 100%; margin-right: 15px">
+              <mat-icon>settings_ethernet</mat-icon>
+            </button>
+            <span class="delimiter"></span>
+            <button (click)="$event.stopPropagation(); editPaymentMethodType(element)" color="primary"
+                    mat-icon-button
+                    matTooltip="Edit Payment Method"
+                    matTooltipClass="full-content-tooltip primary-tooltip">
+              <mat-icon>edit_note</mat-icon>
+            </button>
+            <button (click)="$event.stopPropagation(); deletePaymentMethodType(element)" color="warn"
+                    mat-icon-button
+                    matTooltip="Delete"
+                    matTooltipClass="full-content-tooltip warn-tooltip">
+              <mat-icon>delete_forever</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <!-- Expanded Content Column -->
+        <ng-container matColumnDef="expandedDetail">
+          <td *matCellDef="let element" [attr.colspan]="displayedColumns.length" mat-cell>
+            <div [@detailExpand]="element === expandedPaymentMethod ? 'expanded' : 'collapsed'" class="element-detail">
+              <div *ngIf="expandedPaymentMethod === element && expandedPaymentMethod.Templates"
+                   style="width: 100%;">
+                <mat-accordion (cdkDropListDropped)="drop($event)"
+                               [cdkDropListData]="expandedPaymentMethod.Templates.Pages"
+                               cdkDropList
+                               class="drag-list example-headers-align">
+                  <mat-expansion-panel (opened)="setStep(Page.Order)"
+                                       *ngFor="let Page of expandedPaymentMethod.Templates.Pages"
+                                       [cdkDragData]="Page" [expanded]="step === Page.Order"
+                                       cdkDrag class="drag-box" hideToggle>
+                    <mat-expansion-panel-header>
+                      <mat-panel-title style="flex: 1">
+                        <mat-icon cdkDragHandle style="margin-right: 5px;">open_with</mat-icon>
+                        {{Page.Name}}
+                      </mat-panel-title>
+                      <mat-panel-description style="flex: 2; justify-content: flex-end; align-items: center;">
+                        <span style="margin-right: 10px">{{Page.Type.toUpperCase()}}</span>
+                        <mat-icon *ngIf="Page.Type === 'Form'">note_alt</mat-icon>
+                        <mat-icon
+                          *ngIf="Page.Type  === 'Barcode' || Page.Type === 'Qrcode'">
+                          integration_instructions
+                        </mat-icon>
+                        <mat-icon *ngIf="Page.Type === 'Redirect'">assignment_return</mat-icon>
+                        <mat-icon *ngIf="Page.Type === 'Result'">assignment_turned_in</mat-icon>
+                      </mat-panel-description>
+                    </mat-expansion-panel-header>
+
+                    <div *ngIf="Page.Type === 'Form'"
+                         style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
+                      <h4 style="align-self: flex-start">
+                        This step requires filling out a form and pressing a submit button.
+                        <p>After pressing the "{{Page.Submit.Name}}" button, provided that the form is valid, the
+                          command "{{Page.Submit.Command}}" will go to the server</p>
+                      </h4>
+                      <div
+                        style="width: 50%; display: flex; justify-content: space-between; align-items: center; cursor: pointer; opacity: 0.5; margin-bottom: 10px">
+                        <mat-icon>chevron_left</mat-icon>
+                        <span>Pay with {{Page.Name}}</span>
+                        <span class="delimiter"></span>
+                        <span>Step {{Page.Order + 1}}</span>
+                      </div>
+                      <form class="mat-elevation-z2"
+                            style="display: flex; flex-direction: column; width: 50%; padding: 10px">
+                        <div *ngFor="let filedGroup of Page.FieldGroups; let filedGroupIndex = index"
+                             class="fields-container"
+                             style="width: 100%; display: flex; flex-wrap: nowrap">
+                          <mat-form-field *ngFor="let filed of filedGroup; let filedIndex = index" appearance="standard"
+                                          class="form-field" style="flex: 1; min-width: 100px; margin-right: 10px;">
+                            <mat-label>{{filed.Name}}</mat-label>
+                            <input [pattern]="filed.Pattern"
+                                   [placeholder]="filed.Type"
+                                   [required]="filed.Required"
+                                   [value]="filed.Type"
+                                   matInput
+                                   readonly>
+                            <button (click)="upsertTemplatePageFiled(filedGroup, filed)" color="primary" mat-icon-button
+                                    matSuffix
+                                    matTooltip="Edit Field"
+                                    matTooltipClass="full-content-tooltip primary-tooltip">
+                              <mat-icon>edit_note</mat-icon>
+                            </button>
+                            <button (click)="removeTemplatePageFiled(Page, filedGroupIndex, filedIndex)" color="warn"
+                                    mat-icon-button
+                                    matSuffix
+                                    matTooltip="Delete"
+                                    matTooltipClass="full-content-tooltip warn-tooltip">
+                              <mat-icon>delete_forever</mat-icon>
+                            </button>
+                            <mat-hint>{{filed.Pattern}}</mat-hint>
+                          </mat-form-field>
+                          <button (click)="upsertTemplatePageFiled(filedGroup)" *ngIf="filedGroup.length < 3"
+                                  color="accent" mat-button
+                                  matTooltip="Add Filed"
+                                  matTooltipClass="full-content-tooltip accent-tooltip"
+                                  style="min-width: 45px; width: 45px; height: 45px; margin: 10px 0">
+                            <mat-icon style="padding-right: 5px">playlist_add</mat-icon>
+                          </button>
+                        </div>
+                        <button (click)="addTemplatePageFiledGroup(Page)"
+                                color="accent" mat-button
+                                matTooltip="Add Filed"
+                                matTooltipClass="full-content-tooltip accent-tooltip"
+                                style="width: 100%; height: 48px; margin-top: 10px">
+                          <mat-icon style="padding-right: 5px">playlist_add</mat-icon>
+                        </button>
+                      </form>
+                      <div
+                        style="border: 1px solid; width: calc(50% - 4px); height: 48px; margin-top: 10px; position: relative; display: flex; justify-content: center; align-items: center;">
+                        <div
+                          style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                          <span>{{Page.Submit.Name}}</span>
+                          <p style="margin: 0; opacity: 0.3; font-size: 10px;">{{Page.Submit.Command}}</p>
+                        </div>
+                        <button (click)="upsertTemplatePageSubmit(Page)"
+                                color="primary"
+                                mat-icon-button matSuffix
+                                matTooltip="Edit Submit Command"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                style="position:absolute; right: 0">
+                          <mat-icon>edit_note</mat-icon>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div *ngIf="Page.Type === 'Qrcode' || Page.Type === 'Barcode'"
+                         style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
+                      <h4 style="align-self: flex-start">
+                        This step displays the {{Page.Type}}.
+                        <p>All displayed parameters are returned in the response to the form submit command</p>
+                      </h4>
+
+                    </div>
+
+                    <div *ngIf="Page.Type === 'Redirect'"
+                         style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
+                      <h4 style="align-self: flex-start">
+                        This step redirects to the payment confirmation page.
+                        <p>The redirect parameters are passed in the response to the form submit command</p>
+                      </h4>
+                    </div>
+
+                    <div *ngIf="Page.Type === 'Result'"
+                         style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
+                      <h4 style="align-self: flex-start">
+                        This step queries and displays the status of the operation.
+                        <p> All displayed parameters are returned in the response to the command "{{Page.StatusCommand}}
+                          "
+                          <button (click)="upsertTemplatePageStatusCommand(Page)"
+                                  color="primary" mat-icon-button
+                                  matSuffix
+                                  matTooltip="Edit Status Command"
+                                  matTooltipClass="full-content-tooltip primary-tooltip">
+                            <mat-icon>edit_note</mat-icon>
+                          </button>
+                        </p>
+                      </h4>
+                    </div>
+
+                    <mat-action-row style="padding: 8px">
+                      <button (click)="removeTemplatePage(expandedPaymentMethod, Page)" color="warn" mat-button
+                              style="margin-left: 0">
+                        <mat-icon>delete_forever</mat-icon>
+                        Delete
+                      </button>
+                      <button (click)="cloneTemplatePage(Page)" color="primary"
+                              mat-button>
+                        <mat-icon>content_copy</mat-icon>
+                        Clone
+                      </button>
+                      <span class="delimiter"></span>
+                      <button (click)="prevStep()" *ngIf="Page.Order > 0" color="primary" mat-icon-button>
+                        <mat-icon>keyboard_double_arrow_left</mat-icon>
+                      </button>
+                      <button (click)="nextStep()" *ngIf="Page.Order < expandedPaymentMethod.Templates.Pages.length - 1"
+                              color="accent"
+                              mat-icon-button>
+                        <mat-icon>keyboard_double_arrow_right</mat-icon>
+                      </button>
+                    </mat-action-row>
+                  </mat-expansion-panel>
+                </mat-accordion>
+                <button (click)="appTemplatePage(expandedPaymentMethod)"
+                        class="mat-elevation-z2" color="accent" mat-flat-button
+                        matTooltip="Add Page"
+                        matTooltipClass="full-content-tooltip accent-tooltip"
+                        style="width: 100%; height: 48px; margin: 10px 0">
+                  <mat-icon>add_box</mat-icon>
+                </button>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+        <tr
+          (click)="expandPaymentMethod(expandedPaymentMethod === element ? null : element)"
+          *matRowDef="let element; columns: displayedColumns;"
+          [class.expand-element]="element === expandedPaymentMethod"
+          class="element"
+          mat-row></tr>
+        <tr *matRowDef="let element; columns: ['expandedDetail']"
+            [class.expand-element]="element === expandedPaymentMethod"
+            class="detail-row" mat-row style="height: 0"></tr>
+      </table>
+      <mat-paginator #paginator *ngIf="dataSource.data.length > 0"
+                     [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                     [showFirstLastButtons]="true"
+                     style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+      <div class="tab-content-action">
+      </div>
+    </div>
+  </div>
+</div>
