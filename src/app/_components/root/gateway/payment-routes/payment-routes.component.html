@@ -18,18 +18,33 @@
   <form [formGroup]="PaymentRoutesFilter" class="form"
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
     <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
-      <mat-label>Merchants</mat-label>
-      <mat-select (selectionChange)="getWebsites()" formControlName="MercIdList" multiple>
-        <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
-          - {{merchant.Name}}</mat-option>
+      <mat-label>Merchant</mat-label>
+      <mat-select (selectionChange)="getWebsites()" formControlName="MercId">
+        <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">
+          {{merchant.Id}} - {{merchant.Name}}
+        </mat-option>
       </mat-select>
-      <mat-error *ngIf="PaymentRoutesFilter.get('MercIdList').hasError('required')">
+      <mat-error *ngIf="PaymentRoutesFilter.get('MercId').hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
-      <mat-error *ngIf="PaymentRoutesFilter.get('MercIdList').hasError('invalid')">
-        {{PaymentRoutesFilter.get('MercIdList').errors['invalid']}}
+      <mat-error *ngIf="PaymentRoutesFilter.get('MercId').hasError('invalid')">
+        {{PaymentRoutesFilter.get('MercId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
+
+<!--    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">-->
+<!--      <mat-label>Merchants</mat-label>-->
+<!--      <mat-select (selectionChange)="getWebsites()" formControlName="MercIdList" multiple>-->
+<!--        <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}-->
+<!--          - {{merchant.Name}}</mat-option>-->
+<!--      </mat-select>-->
+<!--      <mat-error *ngIf="PaymentRoutesFilter.get('MercIdList').hasError('required')">-->
+<!--        Field is <strong>required</strong>-->
+<!--      </mat-error>-->
+<!--      <mat-error *ngIf="PaymentRoutesFilter.get('MercIdList').hasError('invalid')">-->
+<!--        {{PaymentRoutesFilter.get('MercIdList').errors['invalid']}}-->
+<!--      </mat-error>-->
+<!--    </mat-form-field>-->
     <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Website</mat-label>
       <mat-select formControlName="Website">

@@ -2577,7 +2577,58 @@ export class AdminAreaService {
 
   // endregion
 
+
   // region Payment Routes
+
+  // Получить список роутов
+  getAllPaymentRoutes(MercId: number, Filter?: {
+    Website?: number;
+    PaymentSystem?: string;
+    Currency?: string;
+    Provider?: string;
+    SettingId?: number;
+    Terminal?: number;
+    TransactionType?: string;
+    Country?: string;
+  }): Promise<PaymentRoute[]> {
+    return new Promise<PaymentRoute[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAllPaymentRoutes, {MercId, Filter}).then(result => {
+        resolve(result.PaymentRouteViews);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Получить данные для создания роута
+  getPaymentRoutesRelatedData(MercId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetRelatedDataPaymentRoutes, {MercId}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+
+
+  // endregion
+
+  // region Payment Routes
+
+  // AdminArea.PaymentRoute.Add
+  // AdminArea.PaymentRoute.ChangeState
+  // AdminArea.PaymentRoute.Delete
+  // AdminArea.PaymentRoute.GetAll
+  // AdminArea.PaymentRoute.GetRelatedData
+  // AdminArea.PaymentRoute.Rule.Add
+  // AdminArea.PaymentRoute.Rule.Delete
+  // AdminArea.PaymentRoute.Rule.GetAll
+  // AdminArea.PaymentRoute.Rule.GetRelatedData
+  // AdminArea.PaymentRoute.Rule.Update
+  //
+  // все методы дополнительно принимают на вход обязательный параметр MercId. В остальном - полностью идентичны методам с префиксом PersonalArea
 
   // Получить список роутов настроенных мерчантами
   getPaymentRoutes(Filter: {

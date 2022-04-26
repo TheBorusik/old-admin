@@ -2,7 +2,7 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, Auth, BinInfo, Country, Merchant, PaymentRoute} from '../../../../_services/admin-area/admin-area.service';
 import {Currency, ReferencesService, Type} from '../../../../_services/references/references.service';
-import {FormBuilder, FormGroup} from '@angular/forms';
+import {FormBuilder, FormGroup, Validator, Validators} from '@angular/forms';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatPaginator} from '@angular/material/paginator';
@@ -28,7 +28,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   SelectRoute: PaymentRoute;
 
   PaymentRoutesFilter: FormGroup = this.formBuilder.group({
-    MercIdList: [[]],
+    MercId: [null, Validators.required],
     Country: [null],
     Currency: [null],
     PaymentSystem: [null],
@@ -152,19 +152,19 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   }
 
   getWebsites() {
-    const MercIds = this.PaymentRoutesFilter.get('MercIdList').value;
+    const MercId = this.PaymentRoutesFilter.get('MercId').value;
     this.Websites = [];
-    MercIds.forEach(MercId => {
-      this.admin.getMerchantAuth(MercId).then(result => {
-        this.Websites = this.Websites.concat(result);
-      });
+    this.admin.getMerchantAuth(MercId).then(result => {
+      this.Websites = this.Websites.concat(result);
     });
   }
 
   getList() {
     const filter = this.PaymentRoutesFilter.value;
-    filter.MercIdList = filter.MercIdList?.length > 0 ? filter.MercIdList : null;
-    this.admin.getPaymentRoutes(filter).then(result => {
+    this.admin.getPaymentRoutesRelatedData(filter.MercId).then(result => {
+      console.log(result);
+    });
+    this.admin.getAllPaymentRoutes(filter.MercId, filter).then(result => {
       result.forEach(route => {
         this.updateRouteView(route);
       });
@@ -411,4 +411,17 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
       }, 100);
     }
   }
+
+  // AdminArea.PaymentRoute.Add
+  // AdminArea.PaymentRoute.ChangeState
+  // AdminArea.PaymentRoute.Delete
+  // AdminArea.PaymentRoute.GetAll
+  // AdminArea.PaymentRoute.GetRelatedData
+  // AdminArea.PaymentRoute.Rule.Add
+  // AdminArea.PaymentRoute.Rule.Delete
+  // AdminArea.PaymentRoute.Rule.GetAll
+  // AdminArea.PaymentRoute.Rule.GetRelatedData
+  // AdminArea.PaymentRoute.Rule.Update
+  //
+  // все методы дополнительно принимают на вход обязательный параметр MercId. В остальном - полностью идентичны методам с префиксом PersonalArea
 }

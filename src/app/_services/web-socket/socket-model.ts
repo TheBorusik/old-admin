@@ -230,10 +230,27 @@ export enum Command {
 
 
   // region PaymentRoutes
-  GetPaymentRoutes = 'AdminArea.PaymentRoutes.GetList',
+  // AdminArea.PaymentRoute.Add
+  // AdminArea.PaymentRoute.ChangeState
+  // AdminArea.PaymentRoute.Delete
+
+  // AdminArea.PaymentRoute.GetAll
+  // AdminArea.PaymentRoute.GetRelatedData
+
+  // AdminArea.PaymentRoute.Rule.Add
+  // AdminArea.PaymentRoute.Rule.Delete
+  // AdminArea.PaymentRoute.Rule.GetAll
+  // AdminArea.PaymentRoute.Rule.GetRelatedData
+  // AdminArea.PaymentRoute.Rule.Update
+
+
+  GetAllPaymentRoutes = 'AdminArea.PaymentRoute.GetAll',
+
+  GetRelatedDataPaymentRoutes = 'AdminArea.PaymentRoute.GetRelatedData',
+  GetPaymentRoutes = 'AdminArea.PaymentRoute.GetAll',
+
   TerminalsList = 'PersonalArea.Terminals.List',
   GetPaymentRoute = 'PersonalArea.PaymentRoutes.Get',
-  GetAllPaymentRoutes = 'PersonalArea.PaymentRoutes.GetAll',
   AddPaymentRoutes = 'PersonalArea.PaymentRoutes.Add',
   UpdatePaymentRoutes = 'PersonalArea.PaymentRoutes.Update',
   ChangePriorityPaymentRoutes = 'PersonalArea.PaymentRoutes.ChangePriority',
