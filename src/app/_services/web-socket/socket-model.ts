@@ -243,20 +243,22 @@ export enum Command {
   // AdminArea.PaymentRoute.Rule.GetRelatedData
   // AdminArea.PaymentRoute.Rule.Update
 
-
   GetAllPaymentRoutes = 'AdminArea.PaymentRoute.GetAll',
-
   GetRelatedDataPaymentRoutes = 'AdminArea.PaymentRoute.GetRelatedData',
-  GetPaymentRoutes = 'AdminArea.PaymentRoute.GetAll',
+  AddPaymentRoutes = 'AdminArea.PaymentRoute.Add',
+  SetPriorityPaymentRoutes = 'AdminArea.PaymentRoute.SetPriority',
+  ChangeStatePaymentRoutes = 'AdminArea.PaymentRoute.ChangeState',
+  CopyPaymentRoutes = 'AdminArea.PaymentRoute.Copy',
+  DeletePaymentRoutes = 'AdminArea.PaymentRoute.Delete',
 
-  TerminalsList = 'PersonalArea.Terminals.List',
-  GetPaymentRoute = 'PersonalArea.PaymentRoutes.Get',
-  AddPaymentRoutes = 'PersonalArea.PaymentRoutes.Add',
-  UpdatePaymentRoutes = 'PersonalArea.PaymentRoutes.Update',
-  ChangePriorityPaymentRoutes = 'PersonalArea.PaymentRoutes.ChangePriority',
-  ChangeStatePaymentRoutes = 'PersonalArea.PaymentRoutes.ChangeState',
-  DeletePaymentRoutes = 'PersonalArea.PaymentRoutes.Delete',
-  CopyPaymentRoutes = 'PersonalArea.PaymentRoutes.Copy',
+  GetPaymentRouteRules = 'AdminArea.PaymentRoute.Rule.GetAll',
+  GetPaymentRouteRuleRelatedData = 'AdminArea.PaymentRoute.Rule.GetRelatedData',
+
+  AddPaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Add',
+  UpdatePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Update',
+  SetPriorityPaymentRouteRule = 'AdminArea.PaymentRoute.Rule.SetPriority',
+  DeletePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Delete',
+
   // endregion
 
   // endregion

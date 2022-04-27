@@ -1506,146 +1506,146 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   // endregion
 
-  // region PaymentRoutes
-
-  getRouteList(merchant: Merchant) {
-    const filter = this.PaymentRoutesFilter.value;
-    filter.MercIdList = [merchant.Id];
-    this.references.getCurrencies(true)
-      .then(result => {
-        this.Currencies = result;
-        this.references.getPaymentSystemType(true)
-          .then(result => {
-            this.PaymentSystems = result;
-            this.admin.getCountries(true)
-              .then(result => {
-                this.Countries = result;
-                this.admin.getPaymentRoutes(filter).then(result => {
-                  result.forEach(route => {
-                    this.updateRoute(merchant, route);
-                  });
-                  merchant.RouteSource = new MatTableDataSource<PaymentRoute>(result);
-                  merchant.RouteSource.paginator = this.routePaginator;
-                  this.updateRoutesView(merchant);
-                });
-              })
-              .catch(() => {
-              });
-          })
-          .catch(() => {
-          });
-      })
-      .catch(() => {
-      });
-  }
-
-  updateRoutesView(merchant: Merchant) {
-    let PaymentRoutes = merchant.RouteSource.data;
-    PaymentRoutes = this.app.MultipleSort(PaymentRoutes, [
-      {name: 'MercId', direction: 'desc'},
-      {name: 'Website', direction: 'asc', subName: 'Id'},
-      {name: 'PaymentSystem', direction: 'asc'},
-      {name: 'Currency', direction: 'asc'},
-      {name: 'Priority', direction: 'desc'}]);
-    PaymentRoutes.forEach(route => {
-      PaymentRoutes.forEach(item => {
-        if (item.Id !== route.Id) {
-          if (item.Priority === route.Priority &&
-            item.Website.Id === route.Website.Id &&
-            item.PaymentSystem === route.PaymentSystem &&
-            item.Currency === route.Currency) {
-            route.Conflict = true;
-            item.Conflict = true;
-          }
-        }
-      });
-    });
-    merchant.RouteSource = new MatTableDataSource<PaymentRoute>(PaymentRoutes);
-    merchant.RouteSource.paginator = this.routePaginator;
-  }
-
-  updateRoute(merchant: Merchant, route: PaymentRoute) {
-    this.Countries.forEach(country => {
-      route.Countries.forEach((item, i) => {
-        if (country.Alpha3 === item) {
-          route.Countries.splice(i, 1);
-          route.Countries.push(country.Name);
-        }
-      });
-    });
-    route.MercName = merchant.Name;
-    route.Terminals.sort((a, b) => {
-      if (a.Priority > b.Priority) {
-        return -1;
-      }
-      if (a.Priority < b.Priority) {
-        return 1;
-      }
-      return 0;
-    });
-    route.Terminals.forEach(terminal => {
-      terminal.Rules.sort((a, b) => {
-        if (a.Type > b.Type) {
-          return -1;
-        }
-        if (a.Type < b.Type) {
-          return 1;
-        }
-        return 0;
-      });
-      terminal.Rules.forEach(rule => {
-        rule.Amount = (rule.Amount / Math.pow(10, route.MinorUnits)).toFixed(2);
-      });
-    });
-  }
-
-  setRoutPriority(merchant: Merchant, route: PaymentRoute, direction: 'Up' | 'Down') {
-    const priority = route.Priority;
-    route.Conflict = false;
-    switch (direction) {
-      case 'Up': {
-        route.Priority++;
-        break;
-      }
-      case 'Down': {
-        route.Priority--;
-        break;
-      }
-    }
-    this.admin.setPriorityPaymentRoutes(route).then(result => {
-      route.Priority = result.Priority;
-      merchant.RouteSource.data.forEach(item => {
-        if (item.Id !== result.Id) {
-          item.Conflict = false;
-        }
-      });
-      this.updateRoutesView(merchant);
-    }).catch(() => {
-      route.Priority = priority;
-    });
-  }
-
-  applyRouteFilter(event?: Event) {
-    const filterValue = event ? (event.target as HTMLInputElement).value.toLowerCase() : '';
-    this.expandedMerchant.RouteSource.filter = filterValue.trim().toLowerCase();
-    if (this.expandedMerchant.RouteSource.paginator) {
-      this.expandedMerchant.RouteSource.paginator.firstPage();
-    }
-  }
-
-  expandRoute(route: PaymentRoute | null) {
-    this.expandedMerchant.expandedRoute = route;
-  }
-
-  RoutesCardView(select) {
-    this.expandedMerchant.expandedRoute = select.value;
-    this.app.setStorage('RouteCardView', select.value);
-    setTimeout(() => {
-      this.updateRoutesView(this.expandedMerchant);
-    });
-  }
-
-  // endregion
+  // // region PaymentRoutes
+  //
+  // getRouteList(merchant: Merchant) {
+  //   const filter = this.PaymentRoutesFilter.value;
+  //   filter.MercIdList = [merchant.Id];
+  //   this.references.getCurrencies(true)
+  //     .then(result => {
+  //       this.Currencies = result;
+  //       this.references.getPaymentSystemType(true)
+  //         .then(result => {
+  //           this.PaymentSystems = result;
+  //           this.admin.getCountries(true)
+  //             .then(result => {
+  //               this.Countries = result;
+  //               this.admin.getPaymentRoutes(filter).then(result => {
+  //                 result.forEach(route => {
+  //                   this.updateRoute(merchant, route);
+  //                 });
+  //                 merchant.RouteSource = new MatTableDataSource<PaymentRoute>(result);
+  //                 merchant.RouteSource.paginator = this.routePaginator;
+  //                 this.updateRoutesView(merchant);
+  //               });
+  //             })
+  //             .catch(() => {
+  //             });
+  //         })
+  //         .catch(() => {
+  //         });
+  //     })
+  //     .catch(() => {
+  //     });
+  // }
+  //
+  // updateRoutesView(merchant: Merchant) {
+  //   let PaymentRoutes = merchant.RouteSource.data;
+  //   PaymentRoutes = this.app.MultipleSort(PaymentRoutes, [
+  //     {name: 'MercId', direction: 'desc'},
+  //     {name: 'Website', direction: 'asc', subName: 'Id'},
+  //     {name: 'PaymentSystem', direction: 'asc'},
+  //     {name: 'Currency', direction: 'asc'},
+  //     {name: 'Priority', direction: 'desc'}]);
+  //   PaymentRoutes.forEach(route => {
+  //     PaymentRoutes.forEach(item => {
+  //       if (item.Id !== route.Id) {
+  //         if (item.Priority === route.Priority &&
+  //           item.Website.Id === route.Website.Id &&
+  //           item.PaymentSystem === route.PaymentSystem &&
+  //           item.Currency === route.Currency) {
+  //           route.Conflict = true;
+  //           item.Conflict = true;
+  //         }
+  //       }
+  //     });
+  //   });
+  //   merchant.RouteSource = new MatTableDataSource<PaymentRoute>(PaymentRoutes);
+  //   merchant.RouteSource.paginator = this.routePaginator;
+  // }
+  //
+  // updateRoute(merchant: Merchant, route: PaymentRoute) {
+  //   this.Countries.forEach(country => {
+  //     route.Countries.forEach((item, i) => {
+  //       if (country.Alpha3 === item) {
+  //         route.Countries.splice(i, 1);
+  //         route.Countries.push(country.Name);
+  //       }
+  //     });
+  //   });
+  //   route.MercName = merchant.Name;
+  //   route.Terminals.sort((a, b) => {
+  //     if (a.Priority > b.Priority) {
+  //       return -1;
+  //     }
+  //     if (a.Priority < b.Priority) {
+  //       return 1;
+  //     }
+  //     return 0;
+  //   });
+  //   route.Terminals.forEach(terminal => {
+  //     terminal.Rules.sort((a, b) => {
+  //       if (a.Type > b.Type) {
+  //         return -1;
+  //       }
+  //       if (a.Type < b.Type) {
+  //         return 1;
+  //       }
+  //       return 0;
+  //     });
+  //     terminal.Rules.forEach(rule => {
+  //       rule.Amount = (rule.Amount / Math.pow(10, route.MinorUnits)).toFixed(2);
+  //     });
+  //   });
+  // }
+  //
+  // setRoutPriority(merchant: Merchant, route: PaymentRoute, direction: 'Up' | 'Down') {
+  //   const priority = route.Priority;
+  //   route.Conflict = false;
+  //   switch (direction) {
+  //     case 'Up': {
+  //       route.Priority++;
+  //       break;
+  //     }
+  //     case 'Down': {
+  //       route.Priority--;
+  //       break;
+  //     }
+  //   }
+  //   this.admin.setPriorityPaymentRoutes(route).then(result => {
+  //     route.Priority = result.Priority;
+  //     merchant.RouteSource.data.forEach(item => {
+  //       if (item.Id !== result.Id) {
+  //         item.Conflict = false;
+  //       }
+  //     });
+  //     this.updateRoutesView(merchant);
+  //   }).catch(() => {
+  //     route.Priority = priority;
+  //   });
+  // }
+  //
+  // applyRouteFilter(event?: Event) {
+  //   const filterValue = event ? (event.target as HTMLInputElement).value.toLowerCase() : '';
+  //   this.expandedMerchant.RouteSource.filter = filterValue.trim().toLowerCase();
+  //   if (this.expandedMerchant.RouteSource.paginator) {
+  //     this.expandedMerchant.RouteSource.paginator.firstPage();
+  //   }
+  // }
+  //
+  // expandRoute(route: PaymentRoute | null) {
+  //   this.expandedMerchant.expandedRoute = route;
+  // }
+  //
+  // RoutesCardView(select) {
+  //   this.expandedMerchant.expandedRoute = select.value;
+  //   this.app.setStorage('RouteCardView', select.value);
+  //   setTimeout(() => {
+  //     this.updateRoutesView(this.expandedMerchant);
+  //   });
+  // }
+  //
+  // // endregion
 
   // region Providers
 

@@ -683,22 +683,59 @@ export interface AccountDocument {
 export interface PaymentRoute {
   Id: number;
   Name: string;
-  PaymentSystem: string;
+  AuthId: number;
   Currency: string;
-  MinorUnits: number;
+  PaymentMethodId: number;
+  Direction: string;
+  Priority: number;
+
+  State: 'Blocked' | 'Active' | 'NotConfigured';
+  Rules: PaymentRouteRule[];
+
   Website: {
-    Id: number;
+    AuthId: number;
     Name: string;
   };
-  MercId: number;
-  MercName: string;
-  State: 'Blocked' | 'Active' | 'NotConfigured';
-  Terminals: PaymentRouteTerminal[];
-  Countries: string[];
-  Priority: number;
+  PaymentMethod: {
+    Id: number;
+    Name: string;
+    Logo: string;
+  };
+
   Conflict?: boolean;
   MenuTrigger?: boolean;
 }
+
+export interface PaymentRouteRule {
+  Id: number;
+  PaymentRouteId: number;
+  TerminalAccessId: number;
+  Priority: number;
+
+  PaymentSystems: [];
+
+  CardTypes: [];
+  CardCategories: [];
+
+  BinList: [];
+  IPCountries: string[];
+  IPCountriesView?: string[];
+  BinCountries: string[];
+  BinCountriesView?: string[];
+  CardBanks: [];
+
+  MinAmount: number;
+  MaxAmount: number;
+  FixAmount: number;
+
+
+  Conflict?: boolean;
+  TerminalAccess?: {
+    Id: number;
+    Name: string;
+  };
+}
+
 
 export interface PaymentRouteTerminal {
   Id: number;
@@ -720,6 +757,7 @@ export interface PaymentRouteTerminalRule {
   BinList?: string[];
   Period?: 'Day' | 'Week' | 'Month';
 }
+
 
 export interface Country {
   Id: number;
@@ -2577,19 +2615,14 @@ export class AdminAreaService {
 
   // endregion
 
-
   // region Payment Routes
 
   // Получить список роутов
   getAllPaymentRoutes(MercId: number, Filter?: {
-    Website?: number;
-    PaymentSystem?: string;
+    AuthId?: number;
+    PaymentMethodId?: number;
     Currency?: string;
-    Provider?: string;
-    SettingId?: number;
-    Terminal?: number;
-    TransactionType?: string;
-    Country?: string;
+    TerminalAccessId?: string;
   }): Promise<PaymentRoute[]> {
     return new Promise<PaymentRoute[]>((resolve, reject) => {
       this.ws.Command(Command.GetAllPaymentRoutes, {MercId, Filter}).then(result => {
@@ -2611,47 +2644,11 @@ export class AdminAreaService {
     });
   }
 
-
-
-  // endregion
-
-  // region Payment Routes
-
-  // AdminArea.PaymentRoute.Add
-  // AdminArea.PaymentRoute.ChangeState
-  // AdminArea.PaymentRoute.Delete
-  // AdminArea.PaymentRoute.GetAll
-  // AdminArea.PaymentRoute.GetRelatedData
-  // AdminArea.PaymentRoute.Rule.Add
-  // AdminArea.PaymentRoute.Rule.Delete
-  // AdminArea.PaymentRoute.Rule.GetAll
-  // AdminArea.PaymentRoute.Rule.GetRelatedData
-  // AdminArea.PaymentRoute.Rule.Update
-  //
-  // все методы дополнительно принимают на вход обязательный параметр MercId. В остальном - полностью идентичны методам с префиксом PersonalArea
-
-  // Получить список роутов настроенных мерчантами
-  getPaymentRoutes(Filter: {
-    MercIdList: number[],
-    Country: string,
-    Website: 0,
-    Currency: string,
-    PaymentSystem: string
-  }): Promise<PaymentRoute[]> {
-    return new Promise<PaymentRoute[]>((resolve, reject) => {
-      this.ws.Command(Command.GetPaymentRoutes, {Filter}).then(result => {
-        resolve(result.PaymentRoutes);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
   // Получить детали роута
-  getPaymentRoute(Route: PaymentRoute): Promise<PaymentRoute> {
-    return new Promise<PaymentRoute>((resolve, reject) => {
-      this.ws.Command(Command.GetPaymentRoute, {Id: Route.Id}).then(result => {
-        resolve(result.PaymentRoute);
+  getPaymentRouteRules(Route: PaymentRoute): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetPaymentRouteRules, {PaymentRouteId: Route.Id}).then(result => {
+        resolve(result.PaymentRouteRules);
       }).catch(error => {
         reject(error);
       });
@@ -2659,10 +2656,53 @@ export class AdminAreaService {
   }
 
   // получить список терминалов по фильтру
-  getTerminalList(Website: number, PaymentSystem: string, Currency: string, Countries?: string[]): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.TerminalsList, {Filter: {Website, PaymentSystem, Currency, Countries}}).then(result => {
-        resolve(result.Models);
+  getPaymentRouteRuleRelatedData(Route: PaymentRoute): Promise<{
+    Providers: {
+      Id: number;
+      Name: string;
+      Terminals: {
+        Id: number;
+        Name: string;
+      }[]
+    }[];
+    CardCategories: { Name: string }[];
+    CardBrands: { Name: string }[];
+    CardCountries: { Alpha3: string; Name: string }[];
+    CardTypes: { Name: string }[];
+  }> {
+    return new Promise<{
+      Providers: {
+        Id: number;
+        Name: string;
+        Terminals: {
+          Id: number;
+          Name: string;
+        }[]
+      }[];
+      CardCategories: { Name: string }[];
+      CardBrands: { Name: string }[];
+      CardCountries: { Alpha3: string; Name: string }[];
+      CardTypes: { Name: string }[];
+    }>((resolve, reject) => {
+      this.ws.Command(Command.GetPaymentRouteRuleRelatedData, {PaymentRouteId: Route.Id}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Создать новый роут
+  addPaymentRoutes(Route: {
+    AuthId: number;
+    Currency: string;
+    Direction: string;
+    PaymentMethodId: number;
+    Priority: number;
+  }): Promise<PaymentRoute> {
+    return new Promise<PaymentRoute>((resolve, reject) => {
+      this.ws.Command(Command.AddPaymentRoutes, Route).then(result => {
+        resolve(result.PaymentRouteView);
       }).catch(error => {
         reject(error);
       });
@@ -2672,8 +2712,8 @@ export class AdminAreaService {
   // Установить приоритет роута
   setPriorityPaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, Priority: number }> {
     return new Promise<{ Id: number, Priority: number }>((resolve, reject) => {
-      this.ws.Command(Command.ChangePriorityPaymentRoutes, {Id: Route.Id, Priority: Route.Priority}).then(result => {
-        resolve(result);
+      this.ws.Command(Command.SetPriorityPaymentRoutes, {PaymentRouteId: Route.Id, Priority: Route.Priority}).then(result => {
+        resolve(result.PaymentRoute);
       }).catch(error => {
         reject(error);
       });
@@ -2683,19 +2723,59 @@ export class AdminAreaService {
   // Установить статус роута
   setStatePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }> {
     return new Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }>((resolve, reject) => {
-      this.ws.Command(Command.ChangeStatePaymentRoutes, {Id: Route.Id, State: Route.State}).then(result => {
-        resolve(result);
+      this.ws.Command(Command.ChangeStatePaymentRoutes, {PaymentRouteId: Route.Id, State: Route.State}).then(result => {
+        resolve(result.PaymentRoute);
       }).catch(error => {
         reject(error);
       });
     });
   }
 
-  // Обновить роут
-  updatePaymentRoutes(PaymentRoute: PaymentRoute): Promise<PaymentRoute> {
-    return new Promise<PaymentRoute>((resolve, reject) => {
-      this.ws.Command(Command.UpdatePaymentRoutes, {PaymentRoute}).then(result => {
-        resolve(result.PaymentRoute);
+  // Создать правило роута
+  addPaymentRouteRule(PaymentRouteRule: { TerminalAccessId: number, Priority: number }): Promise<PaymentRouteRule> {
+    return new Promise<PaymentRouteRule>((resolve, reject) => {
+      this.ws.Command(Command.AddPaymentRouteRule, PaymentRouteRule).then(result => {
+        resolve(result.PaymentRouteRule);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Обновить правило роута
+  updatePaymentRouteRule(PaymentRouteRule: PaymentRouteRule): Promise<PaymentRouteRule> {
+    return new Promise<PaymentRouteRule>((resolve, reject) => {
+      this.ws.Command(Command.UpdatePaymentRouteRule, PaymentRouteRule).then(result => {
+        resolve(result.PaymentRouteRule);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Установить приоритет роута
+  setPriorityPaymentRouteRule(PaymentRouteRule: PaymentRouteRule): Promise<{ Id: number, Priority: number }> {
+    return new Promise<{ Id: number, Priority: number }>((resolve, reject) => {
+      this.ws.Command(Command.SetPriorityPaymentRouteRule, {
+        Priority: PaymentRouteRule.Priority,
+        PaymentRouteId: PaymentRouteRule.PaymentRouteId,
+        PaymentRouteRuleId: PaymentRouteRule.Id
+      }).then(result => {
+        resolve(result.PaymentRouteRule);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Удалить правило роута
+  deletePaymentRouteRule(PaymentRouteRule: PaymentRouteRule): Promise<PaymentRouteRule> {
+    return new Promise<PaymentRouteRule>((resolve, reject) => {
+      this.ws.Command(Command.DeletePaymentRouteRule, {
+        PaymentRouteId: PaymentRouteRule.PaymentRouteId,
+        PaymentRouteRuleId: PaymentRouteRule.Id
+      }).then(result => {
+        resolve(result.PaymentRouteRule);
       }).catch(error => {
         reject(error);
       });
@@ -2705,7 +2785,7 @@ export class AdminAreaService {
   // Удалить роут
   deletePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number }> {
     return new Promise<{ Id: number }>((resolve, reject) => {
-      this.ws.Command(Command.DeletePaymentRoutes, {Id: Route.Id}).then(result => {
+      this.ws.Command(Command.DeletePaymentRoutes, {PaymentRouteId: Route.Id}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -2716,8 +2796,8 @@ export class AdminAreaService {
   // Копировать роут
   copyPaymentRoutes(Id, Name): Promise<PaymentRoute> {
     return new Promise<PaymentRoute>((resolve, reject) => {
-      this.ws.Command(Command.CopyPaymentRoutes, {Id, Name}).then(result => {
-        resolve(result.PaymentRoute);
+      this.ws.Command(Command.CopyPaymentRoutes, {PaymentRouteId: Id, Name}).then(result => {
+        resolve(result.PaymentRouteView);
       }).catch(error => {
         reject(error);
       });
