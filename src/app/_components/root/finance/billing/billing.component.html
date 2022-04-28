@@ -44,7 +44,7 @@
           <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
         </mat-form-field>
         <button (click)="getInvoices(false, paginator.pageSize + 1)"
-                [disabled]="PeriodDate.invalid || MerchantFilter.invalid" color="accent" mat-flat-button
+                [disabled]="PeriodDate.invalid || MerchantFilter.invalid" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
           Get

@@ -7,18 +7,18 @@
       <mat-icon>alt_route</mat-icon>
       Create Route
     </button>
-<!--    <mat-button-toggle-group [(ngModel)]="RoutesCard">-->
-<!--      <mat-button-toggle (change)="RoutesCardView($event);" [value]="true"-->
-<!--                         matTooltip="Card View"-->
-<!--                         matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--        <mat-icon>view_agenda</mat-icon>-->
-<!--      </mat-button-toggle>-->
-<!--      <mat-button-toggle (change)="RoutesCardView($event);" [value]="false"-->
-<!--                         matTooltip="Table View"-->
-<!--                         matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--        <mat-icon>table_rows</mat-icon>-->
-<!--      </mat-button-toggle>-->
-<!--    </mat-button-toggle-group>-->
+    <!--    <mat-button-toggle-group [(ngModel)]="RoutesCard">-->
+    <!--      <mat-button-toggle (change)="RoutesCardView($event);" [value]="true"-->
+    <!--                         matTooltip="Card View"-->
+    <!--                         matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--        <mat-icon>view_agenda</mat-icon>-->
+    <!--      </mat-button-toggle>-->
+    <!--      <mat-button-toggle (change)="RoutesCardView($event);" [value]="false"-->
+    <!--                         matTooltip="Table View"-->
+    <!--                         matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--        <mat-icon>table_rows</mat-icon>-->
+    <!--      </mat-button-toggle>-->
+    <!--    </mat-button-toggle-group>-->
   </div>
   <form [formGroup]="PaymentRoutesFilter" class="form"
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
@@ -94,7 +94,7 @@
 
     <button (click)="getList()"
             [disabled]="PaymentRoutesFilter.invalid"
-            color="accent" mat-flat-button
+            mat-flat-button
             style="margin: 0 5px; flex: 1; min-width: 95px;">
       <mat-icon style="padding-right: 5px">get_app</mat-icon>
       Get
