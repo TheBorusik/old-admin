@@ -46,10 +46,13 @@ export interface ChargebackFields {
 export interface Filed {
   type: string;
   label: string,
+  placeholder: string,
   control: string,
   fullValue: boolean,
   prop: string,
   propName: string,
+  min: number,
+  max: number,
   tooltip: string,
   options: any;
   pattern: string;

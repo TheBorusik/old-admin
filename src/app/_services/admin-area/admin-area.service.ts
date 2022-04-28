@@ -2786,9 +2786,9 @@ export class AdminAreaService {
   }
 
   // Удалить роут
-  deletePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number }> {
+  deletePaymentRoutes(MercId: number, Route: PaymentRoute): Promise<{ Id: number }> {
     return new Promise<{ Id: number }>((resolve, reject) => {
-      this.ws.Command(Command.DeletePaymentRoutes, {PaymentRouteId: Route.Id}).then(result => {
+      this.ws.Command(Command.DeletePaymentRoutes, {MercId, PaymentRouteId: Route.Id}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -2797,9 +2797,9 @@ export class AdminAreaService {
   }
 
   // Копировать роут
-  copyPaymentRoutes(Id, Name): Promise<PaymentRoute> {
+  copyPaymentRoutes(MercId: number, Id, Name): Promise<PaymentRoute> {
     return new Promise<PaymentRoute>((resolve, reject) => {
-      this.ws.Command(Command.CopyPaymentRoutes, {PaymentRouteId: Id, Name}).then(result => {
+      this.ws.Command(Command.CopyPaymentRoutes, {MercId, PaymentRouteId: Id, Name}).then(result => {
         resolve(result.PaymentRouteView);
       }).catch(error => {
         reject(error);

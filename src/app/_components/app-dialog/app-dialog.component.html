@@ -3233,10 +3233,10 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #number let-control='control' let-label='label' let-pattern='pattern'>
+  <ng-template #number let-control='control' let-label='label' let-pattern='pattern' let-placeholder='placeholder' let-min='min' let-max='max'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <input formControlName="{{control}}" matInput pattern="{{pattern}}" type="number">
+      <input formControlName="{{control}}" matInput pattern="{{pattern}}" [max]="max" [min]="min" [placeholder]="placeholder" type="number">
       <mat-error *ngIf="FormGroup.get(control).hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -3261,7 +3261,7 @@
                     [value]="prop ? option[prop] : option"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
-          {{prop ? option[prop] : option === null? '------' : option}}
+          {{prop ? option[prop] : option === null ? '------' : option}}
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>
@@ -3351,6 +3351,7 @@
     <ng-container *ngFor="let field of fieldGroup"
                   [ngTemplateOutletContext]="{
                   label: field.label,
+                  placeholder: field.placeholder,
                   control: field.control,
                   fullValue: field.fullValue,
                   prop: field.prop,
@@ -3359,6 +3360,8 @@
                   options: field.options,
                   accept: field.accept,
                   multiple: field.multiple,
+                  min: field.min,
+                  max: field.max,
                   pattern: field.pattern}"
                   [ngTemplateOutlet]="
                   field.type === 'input' ? input : (

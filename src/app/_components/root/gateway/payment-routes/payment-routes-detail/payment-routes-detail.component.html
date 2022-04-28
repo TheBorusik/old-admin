@@ -103,7 +103,8 @@
       <!-- Rules Column -->
       <ng-container matColumnDef="Rules">
         <th *matHeaderCellDef mat-header-cell style="flex: 6;">Rules</th>
-        <td *matCellDef="let element" style="flex: 6; display: flex; font-weight: 500; font-size: 14px; line-height: 19px;">
+        <td *matCellDef="let element"
+            style="flex: 6; display: flex; font-weight: 500; font-size: 14px; line-height: 19px;">
           <mat-chip-list style="margin: 10px; z-index: 9">
             <mat-chip *ngIf="element['PaymentSystems'] && element['PaymentSystems'].length > 0" class="chips"
                       style="background: #00D797">
@@ -177,11 +178,21 @@
             </mat-chip>
           </mat-chip-list>
           <span class="delimiter"></span>
-          <button (click)="editRules(element)" mat-icon-button style="align-self: flex-start">
+          <button (click)="editRules(element)"
+                  style="align-self: flex-start"
+                  mat-icon-button
+                  color="primary"
+                  matTooltip="Edit"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>edit_note</mat-icon>
           </button>
-          <button (click)="removeTerminal(element)" color="warn" mat-icon-button style="align-self: flex-start">
-            <mat-icon>delete</mat-icon>
+          <button (click)="removeTerminal(element)"
+                  style="align-self: flex-start"
+                  color="warn"
+                  mat-icon-button
+                  matTooltip="Delete"
+                  matTooltipClass="full-content-tooltip warn-tooltip">
+            <mat-icon>delete_sweep</mat-icon>
           </button>
         </td>
       </ng-container>
