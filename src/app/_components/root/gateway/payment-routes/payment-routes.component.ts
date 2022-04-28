@@ -153,6 +153,15 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
       this.Currencies = result.Currencies;
       this.PaymentMethods = result.PaymentMethods;
       this.TerminalAccesses = result.TerminalAccesses;
+      this.PaymentRoutes = [];
+      this.updateView();
+    }).catch(() => {
+      this.Websites = [];
+      this.Currencies = [];
+      this.PaymentMethods = [];
+      this.TerminalAccesses = [];
+      this.PaymentRoutes = [];
+      this.updateView();
     });
   }
 
