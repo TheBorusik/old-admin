@@ -689,6 +689,8 @@ export interface PaymentRoute {
   Direction: string;
   Priority: number;
 
+  IsConfigured: boolean;
+
   State: 'Blocked' | 'Active' | 'NotConfigured';
   Rules: PaymentRouteRule[];
 
@@ -2645,9 +2647,9 @@ export class AdminAreaService {
   }
 
   // Получить детали роута
-  getPaymentRouteRules(Route: PaymentRoute): Promise<any> {
+  getPaymentRouteRules(MercId: number, Route: PaymentRoute): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.GetPaymentRouteRules, {PaymentRouteId: Route.Id}).then(result => {
+      this.ws.Command(Command.GetPaymentRouteRules, {MercId, PaymentRouteId: Route.Id}).then(result => {
         resolve(result.PaymentRouteRules);
       }).catch(error => {
         reject(error);
@@ -2656,7 +2658,7 @@ export class AdminAreaService {
   }
 
   // получить список терминалов по фильтру
-  getPaymentRouteRuleRelatedData(Route: PaymentRoute): Promise<{
+  getPaymentRouteRuleRelatedData(MercId: number, Route: PaymentRoute): Promise<{
     Providers: {
       Id: number;
       Name: string;
@@ -2684,7 +2686,7 @@ export class AdminAreaService {
       CardCountries: { Alpha3: string; Name: string }[];
       CardTypes: { Name: string }[];
     }>((resolve, reject) => {
-      this.ws.Command(Command.GetPaymentRouteRuleRelatedData, {PaymentRouteId: Route.Id}).then(result => {
+      this.ws.Command(Command.GetPaymentRouteRuleRelatedData, {MercId, PaymentRouteId: Route.Id}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);

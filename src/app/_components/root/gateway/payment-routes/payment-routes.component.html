@@ -1,4 +1,4 @@
-<div class="route-component">
+<div class="route-component" *ngIf="!showDetails">
   <div class="component-action">
     <h1 class="component-title">Payment Gateway - Routes</h1>
     <span class="delimiter"></span>
@@ -127,15 +127,15 @@
             <span [style]="Route['Conflict']? 'color: #de0000': ''"
                   style="margin-left: 5px; font-weight: 600; font-size: 14px; line-height: 19px;">
               {{Route.Id}} - {{Route.Name}}
-              <span style="opacity: 0.4">
+              <p style="opacity: 0.4">
                 {{Route.Website.Name}} - {{Route.Direction === 'IN' ? 'Payin' : 'Payout'}}
-              </span>
+              </p>
             </span>
           </div>
-          <div *ngIf="Route.State !== 'NotConfigured'"
+          <div *ngIf="Route.IsConfigured"
                [style]="Route.State === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"
                class="chips">{{Route.State}}</div>
-          <div *ngIf="Route.State === 'NotConfigured'"
+          <div *ngIf="!Route.IsConfigured"
                [style]="app.AppMode === 'dark-theme'? 'background: #404040' : 'background: #000000'"
                class="chips">Not configured
           </div>
@@ -193,6 +193,7 @@
         </button>
       </div>
     </div>
+    <h1 *ngIf="message">{{message}}</h1>
   </div>
   <div *ngIf="!RoutesCard" class="table-wrapper">
     <table [dataSource]="dataSource" mat-table multiTemplateDataRows>
@@ -363,6 +364,7 @@
           [class.expand-element]="route === expandedRoute"
           class="detail-row" mat-row style="height: 0"></tr>
     </table>
+    <h1 *ngIf="message">{{message}}</h1>
     <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                    [showFirstLastButtons]="true"
                    style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
@@ -371,4 +373,6 @@
     <span class="delimiter"></span>
   </div>
 </div>
+
+<router-outlet></router-outlet>
 

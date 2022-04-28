@@ -46,6 +46,9 @@ import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/
 import {HistoryComponent} from './_components/root/system/history/history.component';
 import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
+import {
+  PaymentRoutesDetailComponent
+} from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
 // endregion
 
 const routes: Routes = [
@@ -100,7 +103,12 @@ const routes: Routes = [
             path: 'transactions', component: TransactionsComponent,
           },
           {
-            path: 'routes', component: PaymentRoutesComponent,
+            path: 'payment_routes', component: PaymentRoutesComponent,
+            children: [
+              {
+                path: 'detail/:id', component: PaymentRoutesDetailComponent,
+              }
+            ]
           },
           {
             path: 'fraud', component: FraudComponent,

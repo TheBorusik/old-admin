@@ -63,6 +63,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   CardCountries: { Alpha3: string; Name: string }[];
   CardTypes: { Name: string }[];
 
+  showDetails: boolean;
 
   RouteForm: FormGroup;
   ProviderForm: FormGroup;
@@ -91,6 +92,8 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   pageSize: number;
   settingPageSize: number;
 
+
+  message: string = 'Please enter the values and click the "Get" button';
 
   constructor(private formBuilder: FormBuilder, public app: AppService, private admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'gateway';
@@ -129,7 +132,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/gateway/routes');
+    this.app.navigate('home/gateway/payment_routes');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.admin.getMerchants()
@@ -154,6 +157,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   }
 
   getList() {
+    this.message = 'Getting Data...';
     const MercId = this.PaymentRoutesFilter.value.MercId;
     const Filter = {
       ...this.PaymentRoutesFilter.value
@@ -165,6 +169,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
       });
       this.PaymentRoutes = result;
       this.updateView();
+      this.message = null;
     });
   }
 
@@ -367,9 +372,10 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   }
 
   getRoutDetail(route: PaymentRoute) {
-    this.admin.getPaymentRouteRules(route)
+    const MercId = this.PaymentRoutesFilter.value.MercId;
+    this.admin.getPaymentRouteRules(MercId, route)
       .then(rules => {
-        this.admin.getPaymentRouteRuleRelatedData(route)
+        this.admin.getPaymentRouteRuleRelatedData(MercId, route)
           .then(RelatedData => {
             this.Providers = RelatedData.Providers;
             this.CardCategories = RelatedData.CardCategories;
@@ -379,7 +385,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
             route.Rules = rules;
             this.updateRouteView(route);
             this.DetailRoute = route;
-            this.app.navigate('/home/payment_routes/detail/' + route.Id);
+            this.app.navigate('/home/gateway/payment_routes/detail/' + route.Id);
           })
           .catch(() => {
           });

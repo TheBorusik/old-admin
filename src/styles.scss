@@ -2047,6 +2047,29 @@ $BroAdmin-dark: mat.define-dark-theme((
             border-radius: 50%
           }
 
+          .chips {
+            height: 23px;
+            padding: 4px 9px;
+            font-weight: 600;
+            font-size: 12px;
+            line-height: 15px;
+            color: white;
+            border-radius: 25px;
+            width: fit-content;
+            white-space: nowrap;
+
+            .chips-item {
+              color: #202020;
+              margin-right: 3px;
+            }
+          }
+
+          .chips-button {
+            cursor: pointer;
+            color: $text;
+            background: inherit;
+          }
+
           .hovered-item:hover {
             transition: 0.5s;
             cursor: pointer;
@@ -2387,7 +2410,6 @@ h1 {
     transform: translate(24px, 0);
   }
 }
-
 
 html, body {
   height: 100%;

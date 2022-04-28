@@ -130,7 +130,7 @@
         <mat-icon>receipt_long</mat-icon>
         <span *ngIf="!app.collapsedMenu">Transactions</span>
       </button>
-      <button (click)="navigation('/home/gateway/routes', 'gateway', 'routes')"
+      <button (click)="navigation('home/gateway/payment_routes', 'gateway', 'routes')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(694)"
               [class.active]="app.MenuActiveItem === 'routes'" color="accent"
               mat-flat-button>
