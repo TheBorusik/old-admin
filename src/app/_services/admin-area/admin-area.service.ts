@@ -2712,9 +2712,9 @@ export class AdminAreaService {
   }
 
   // Установить приоритет роута
-  setPriorityPaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, Priority: number }> {
+  setPriorityPaymentRoutes(MercId: number, Route: PaymentRoute): Promise<{ Id: number, Priority: number }> {
     return new Promise<{ Id: number, Priority: number }>((resolve, reject) => {
-      this.ws.Command(Command.SetPriorityPaymentRoutes, {PaymentRouteId: Route.Id, Priority: Route.Priority}).then(result => {
+      this.ws.Command(Command.SetPriorityPaymentRoutes, {MercId, PaymentRouteId: Route.Id, Priority: Route.Priority}).then(result => {
         resolve(result.PaymentRoute);
       }).catch(error => {
         reject(error);
@@ -2723,9 +2723,9 @@ export class AdminAreaService {
   }
 
   // Установить статус роута
-  setStatePaymentRoutes(Route: PaymentRoute): Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }> {
+  setStatePaymentRoutes(MercId: number, Route: PaymentRoute): Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }> {
     return new Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }>((resolve, reject) => {
-      this.ws.Command(Command.ChangeStatePaymentRoutes, {PaymentRouteId: Route.Id, State: Route.State}).then(result => {
+      this.ws.Command(Command.ChangeStatePaymentRoutes, {MercId, PaymentRouteId: Route.Id, State: Route.State}).then(result => {
         resolve(result.PaymentRoute);
       }).catch(error => {
         reject(error);
@@ -2756,9 +2756,10 @@ export class AdminAreaService {
   }
 
   // Установить приоритет роута
-  setPriorityPaymentRouteRule(PaymentRouteRule: PaymentRouteRule): Promise<{ Id: number, Priority: number }> {
+  setPriorityPaymentRouteRule(MercId: number, PaymentRouteRule: PaymentRouteRule): Promise<{ Id: number, Priority: number }> {
     return new Promise<{ Id: number, Priority: number }>((resolve, reject) => {
       this.ws.Command(Command.SetPriorityPaymentRouteRule, {
+        MercId,
         Priority: PaymentRouteRule.Priority,
         PaymentRouteId: PaymentRouteRule.PaymentRouteId,
         PaymentRouteRuleId: PaymentRouteRule.Id

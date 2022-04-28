@@ -34,13 +34,13 @@
     <div style="display: flex;">
       <button (click)="Route.State = 'Active'; paymentRoutes.setRoutState(Route)"
               *ngIf="Route.State === 'Blocked' || Route.State === 'NotConfigured'"
-              class="border-button" color="accent" mat-button
+              color="accent" mat-flat-button
               style="padding: 0 16px;">
         Activate
       </button>
       <button (click)="Route.State = 'Blocked'; paymentRoutes.setRoutState(Route)"
               *ngIf="Route.State === 'Active'"
-              class="border-button" color="warn" mat-button
+              color="warn" mat-flat-button
               style="padding: 0 16px;">
         Block
       </button>
@@ -49,7 +49,7 @@
   <div style="display: flex; flex-direction: column">
     <div class="component-action">
       <h1 style="font-weight: bold; font-size: 18px; line-height: 25px; margin-bottom: 10px">Cascading</h1>
-      <button (click)="addTerminal()" class="clear-button" mat-button>
+      <button (click)="addTerminal()" class="clear-button" mat-flat-button>
         <mat-icon>add</mat-icon>
         Add Terminal
       </button>

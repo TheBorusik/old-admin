@@ -2,13 +2,11 @@
   <div class="component-action">
     <h1 class="component-title">Finance - Billing</h1>
     <span class="delimiter"></span>
-    <form name="form">
-      <button (click)="addInvoice()" color="accent"
-              mat-flat-button style="margin: 0 5px;">
-        <mat-icon>receipt</mat-icon>
-        Create Invoice
-      </button>
-    </form>
+    <button (click)="addInvoice()" color="accent"
+            mat-flat-button style="margin: 0 5px;">
+      <mat-icon>receipt</mat-icon>
+      Create Invoice
+    </button>
   </div>
   <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.replaceAll(' ', ''))"
                  animationDuration="500ms" color="primary">

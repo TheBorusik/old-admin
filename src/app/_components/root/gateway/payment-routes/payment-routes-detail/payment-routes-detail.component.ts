@@ -87,24 +87,26 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
   }
 
   setRulePriority(rule: PaymentRouteRule, direction: 'Up' | 'Down') {
-    // const priority = rule.Priority;
-    // rule.Conflict = false;
-    // switch (direction) {
-    //   case 'Up': {
-    //     rule.Priority++;
-    //     break;
-    //   }
-    //   case 'Down': {
-    //     rule.Priority--;
-    //     break;
-    //   }
-    // }
-    // this.paymentRoutes.personalArea.setPriorityPaymentRouteRule(rule).then(result => {
-    //   rule.Priority = result.Priority;
-    //   this.updateView();
-    // }).catch(() => {
-    //   rule.Priority = priority;
-    // });
+    const priority = rule.Priority;
+    rule.Conflict = false;
+    switch (direction) {
+      case 'Up': {
+        rule.Priority++;
+        break;
+      }
+      case 'Down': {
+        rule.Priority--;
+        break;
+      }
+    }
+
+    const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
+    this.paymentRoutes.admin.setPriorityPaymentRouteRule(MercId, rule).then(result => {
+      rule.Priority = result.Priority;
+      this.updateView();
+    }).catch(() => {
+      rule.Priority = priority;
+    });
   }
 
   editRules(Rule: PaymentRouteRule) {

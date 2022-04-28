@@ -95,7 +95,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
 
   message: string = 'Please enter the values and click the "Get" button';
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, private admin: AdminAreaService, private references: ReferencesService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'routes';
     this.app.getStorage('RoutesPageSize').then(result => {
@@ -253,6 +253,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   }
 
   setRoutPriority(route: PaymentRoute, direction: 'Up' | 'Down') {
+    const MercId = this.PaymentRoutesFilter.value.MercId;
     const priority = route.Priority;
     route.Conflict = false;
     switch (direction) {
@@ -265,7 +266,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
         break;
       }
     }
-    this.admin.setPriorityPaymentRoutes(route).then(result => {
+    this.admin.setPriorityPaymentRoutes(MercId, route).then(result => {
       route.Priority = result.Priority;
       this.PaymentRoutes.forEach(item => {
         if (item.Id !== result.Id) {
@@ -317,48 +318,9 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     }
   }
 
-  createRoute() {
-    if (!this.RouteForm.invalid) {
-      const NewRoute = {
-        ...this.RouteForm.value,
-        Name: '',
-        State: 'NotConfigured'
-      };
-      const nowDate = new Date().toLocaleDateString('RU');
-      let DayCount = 1;
-      this.PaymentRoutes.forEach(item => {
-        if (item.Name?.includes(nowDate)) {
-          DayCount++;
-        }
-      });
-      NewRoute.Name = this.PaymentMethods.find(item => item.Id === NewRoute.PaymentMethodId).Name
-        + ' ' + NewRoute.Currency
-        + ' ' + nowDate + '-' + DayCount;
-      this.routeRequest = true;
-      this.admin.addPaymentRoutes(NewRoute).then(result => {
-        this.Websites.forEach(Website => {
-          if (result.AuthId === Website.AuthId) {
-            result.Website = Website;
-          }
-        });
-        this.PaymentMethods.forEach(PaymentMethod => {
-          if (result.PaymentMethodId === PaymentMethod.Id) {
-            result.PaymentMethod = PaymentMethod;
-          }
-        });
-        this.PaymentRoutes.push(result);
-        this.updateView();
-        // this.closeRouteDrawer();
-        this.routeRequest = false;
-        this.app.say('accent', `Route "${result.Id} - ${result.Name}" created.`);
-      }).catch(() => {
-        this.routeRequest = false;
-      });
-    }
-  }
-
   setRoutState(route: PaymentRoute) {
-    this.admin.setStatePaymentRoutes(route).then(result => {
+    const MercId = this.PaymentRoutesFilter.value.MercId;
+    this.admin.setStatePaymentRoutes(MercId, route).then(result => {
       route.State = result.State;
       this.DetailRoute.State = result.State;
       this.PaymentRoutes.forEach(item => {
@@ -438,6 +400,46 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     });
   }
 
+
+  createRoute() {
+    if (!this.RouteForm.invalid) {
+      const NewRoute = {
+        ...this.RouteForm.value,
+        Name: '',
+        State: 'NotConfigured'
+      };
+      const nowDate = new Date().toLocaleDateString('RU');
+      let DayCount = 1;
+      this.PaymentRoutes.forEach(item => {
+        if (item.Name?.includes(nowDate)) {
+          DayCount++;
+        }
+      });
+      NewRoute.Name = this.PaymentMethods.find(item => item.Id === NewRoute.PaymentMethodId).Name
+        + ' ' + NewRoute.Currency
+        + ' ' + nowDate + '-' + DayCount;
+      this.routeRequest = true;
+      this.admin.addPaymentRoutes(NewRoute).then(result => {
+        this.Websites.forEach(Website => {
+          if (result.AuthId === Website.AuthId) {
+            result.Website = Website;
+          }
+        });
+        this.PaymentMethods.forEach(PaymentMethod => {
+          if (result.PaymentMethodId === PaymentMethod.Id) {
+            result.PaymentMethod = PaymentMethod;
+          }
+        });
+        this.PaymentRoutes.push(result);
+        this.updateView();
+        // this.closeRouteDrawer();
+        this.routeRequest = false;
+        this.app.say('accent', `Route "${result.Id} - ${result.Name}" created.`);
+      }).catch(() => {
+        this.routeRequest = false;
+      });
+    }
+  }
 
   // addRoute(Filtered?: boolean) {
   //   this.routeDrawerTitle = 'Add Payment Route';
