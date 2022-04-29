@@ -111,7 +111,8 @@ export class ConfiguratorComponent implements OnInit {
   };
 
   dataUpdate = () => {
-    this.filteredProcessName = this.search.get('ProcessName').valueChanges.pipe(
+    this.filteredProcessName = this.search.get('ProcessName').valueChanges
+      .pipe(
       startWith(''),
       map(value => typeof value === 'string' ? value : value.Name),
       map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())

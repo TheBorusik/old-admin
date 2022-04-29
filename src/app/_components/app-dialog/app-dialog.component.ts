@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Currency, GateType, ReferencesService, Type} from '../../_services/references/references.service';
@@ -11,9 +11,9 @@ import {
   Account,
   AdminAreaService,
   Auth,
+  BinInfo,
   Chargeback,
   Fraud,
-  GateAccess,
   Merchant,
   Provider,
   Terminal
@@ -58,6 +58,7 @@ export interface Filed {
   pattern: string;
   accept: string;
   multiple: boolean;
+  async: boolean;
 }
 
 @Component({
@@ -119,7 +120,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   content = '';
 
   Merchants: Merchant[] = [];
-  GateAccesses: GateAccess[] = [];
   Roles: Role[] = [];
   Permissions: Permission[] = [];
   PermissionIds = [];
@@ -130,7 +130,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   ChannelTypes: string[] = [];
   PaymentsSystems: string[] = [];
   OperationTypes: string[] = [];
-  FeeTypes: string[] = [];
   Gate: string[];
   Currency: string[];
   DaysReserve: number[];
@@ -198,8 +197,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     Fee: string;
   }?] = [];
 
-  FeeRatesData = new FormArray([]);
-
   chargebackDisplayedColumns: string[] = ['CaseId', 'CreationDate', 'ClaimType', 'Code', 'Amount', 'Currency',
     'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
   chargebackDataSource = new MatTableDataSource<Chargeback>();
@@ -211,6 +208,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   SelectItems: any[];
   SelectedItem: any;
 
+  CardCategories: { Name: string }[];
+  CardBrands: { Name: string }[];
+  CardCountries: { Alpha3: string; Name: string }[];
+  CardTypes: { Name: string }[];
+  BinInfo: BinInfo;
+  CardBanksInfo: { Name: string }[];
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer) {
@@ -779,6 +782,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
 
 
+      case 'Rules': {
+        if (!this.FormGroup.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
       case 'Templates': {
         if (!this.FormGroup.invalid) {
           this.Submit = true;
@@ -1592,5 +1602,46 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   // endregion
 
+  // region Rules
+
+  setAmountRules(Form) {
+    if (Number(Form.get('MinAmount').value) > Number(Form.get('MaxAmount').value)) {
+      Form.get('MinAmount').setValue(Number(Form.get('MaxAmount').value) - 0.01);
+    } else if (Form.get('FixAmount').value) {
+      Form.get('MinAmount').setValue(null);
+      Form.get('MinAmount').disable();
+      Form.get('MaxAmount').setValue(null);
+      Form.get('MaxAmount').disable();
+    } else if (Form.get('MinAmount').value || Form.get('MaxAmount').value) {
+      Form.get('FixAmount').setValue(null);
+      Form.get('FixAmount').disable();
+    } else {
+      Form.get('FixAmount').enable();
+      Form.get('MinAmount').enable();
+      Form.get('MaxAmount').enable();
+    }
+  }
+
+  getBinInfo(bin: string) {
+    if (bin.match(RegExp('^([0-9]{2}){3,4}$'))) {
+      this.admin.getBinInfo(bin).then(result => {
+        this.BinInfo = result;
+      }).catch(() => {
+        this.BinInfo = null;
+      });
+    }
+  }
+
+  getCardBanksInfo(value: string) {
+    if (value.match(RegExp('^([a-zA-Z]{3,})$'))) {
+      this.admin.getBankInfo(value).then(result => {
+        this.CardBanksInfo = result;
+      }).catch(() => {
+        this.BinInfo = null;
+      });
+    }
+  }
+
+  // endregion
 }
 

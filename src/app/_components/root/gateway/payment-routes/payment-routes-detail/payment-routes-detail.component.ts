@@ -3,6 +3,7 @@ import {PaymentRoute, PaymentRouteRule} from '../../../../../_services/admin-are
 import {FormBuilder, Validators} from '@angular/forms';
 import {PaymentRoutesComponent} from '../payment-routes.component';
 import {MatTableDataSource} from '@angular/material/table';
+import {map, startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'app-payment-routes-detail',
@@ -13,6 +14,10 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
   Route: PaymentRoute;
   dataSource: MatTableDataSource<PaymentRouteRule>;
   displayedColumns = ['Priority', 'Name', 'TerminalAccessId', 'Rules'];
+  Terminals: {
+    Id: number;
+    Name: string;
+  }[] = [];
 
   constructor(public paymentRoutes: PaymentRoutesComponent, private formBuilder: FormBuilder) {
   }
@@ -28,62 +33,108 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  addTerminal(TerminalForm?) {
-    // this.paymentRoutes.routeDrawerTitle = 'Add Terminal';
-    // this.paymentRoutes.TerminalForm = TerminalForm ? TerminalForm : this.formBuilder.group({
-    //   Provider: [this.paymentRoutes.Providers[0], Validators.required],
-    //   Terminal: [null, Validators.required],
-    //   Priority: [null, Validators.required]
-    // });
-    // this.paymentRoutes.routeDrawer.open();
-    // this.paymentRoutes.app.isBackdrop = true;
-    // const sub = this.paymentRoutes.routeDrawer.closedStart.subscribe(() => {
-    //   this.paymentRoutes.app.isBackdrop = false;
-    //   if (this.paymentRoutes.TerminalForm?.value) {
-    //     const newRule = {
-    //       PaymentRouteId: this.Route.Id,
-    //       TerminalAccessId: this.paymentRoutes.TerminalForm.get('Terminal').value.Id,
-    //       Priority: this.paymentRoutes.TerminalForm.get('Priority').value,
-    //     };
-    //     this.paymentRoutes.admin.addPaymentRouteRule(newRule).then(result => {
-    //       this.paymentRoutes.TerminalAccesses.forEach(TerminalAccess => {
-    //         if (result.TerminalAccessId === TerminalAccess.Id) {
-    //           if (this.paymentRoutes.Providers) {
-    //             this.paymentRoutes.Providers.forEach(provider => {
-    //               provider.Terminals.forEach(terminal => {
-    //                 if (TerminalAccess.Id === terminal.Id) {
-    //                   TerminalAccess['Provider'] = provider.Name;
-    //                 }
-    //               });
-    //             });
-    //           }
-    //           result.TerminalAccess = TerminalAccess;
-    //         }
-    //       });
-    //       this.Route.Rules.push(result);
-    //       this.updateView();
-    //       this.paymentRoutes.TerminalForm = null;
-    //     });
-    //   }
-    //   sub.unsubscribe();
-    // });
+  addTerminal() {
+    const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
+    const dialog = this.paymentRoutes.app.dialogue('Templates', 'add_circle',
+      `Add Terminal for Payment Rout: ${this.Route.Id}`, null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Add'
+      });
+    dialog.componentInstance.FormGroup = this.formBuilder.group({
+      Provider: [null, Validators.required],
+      TerminalAccessId: [null, Validators.required],
+      Priority: [100, Validators.required]
+    });
+    const filteredTerminals = dialog.componentInstance.FormGroup.get('Provider').valueChanges
+      .pipe(
+        startWith(''),
+        map(provider => provider ? this._filtrateTerminals(true, provider['Terminals'], 'Enabled') : [])
+      );
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Provider',
+          control: 'Provider',
+          options: this.paymentRoutes.Providers,
+          fullValue: true,
+          prop: 'Name'
+        },
+        {
+          type: 'select',
+          label: 'Terminal',
+          control: 'TerminalAccessId',
+          options: filteredTerminals,
+          async: true,
+          prop: 'Id',
+          propName: 'Name',
+        },
+        {
+          type: 'number',
+          label: 'Priority',
+          control: 'Priority',
+          max: 100,
+          min: 1,
+          placeholder: 'Min 1, Max 100'
+        }
+      ],
+    ];
+    setTimeout(() => {
+      dialog.componentInstance.FormGroup.get('Provider').setValue(this.paymentRoutes.Providers[0]);
+    });
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const newRule = {
+            MercId,
+            PaymentRouteId: this.Route.Id,
+            ...dialog.componentInstance.FormGroup.value,
+          };
+          delete newRule.Provider;
+          this.paymentRoutes.admin.addPaymentRouteRule(newRule).then(result => {
+            this.paymentRoutes.TerminalAccesses.forEach(TerminalAccess => {
+              if (result.TerminalAccessId === TerminalAccess.Id) {
+                if (this.paymentRoutes.Providers) {
+                  this.paymentRoutes.Providers.forEach(provider => {
+                    provider.Terminals.forEach(terminal => {
+                      if (TerminalAccess.Id === terminal.Id) {
+                        TerminalAccess['Provider'] = provider.Name;
+                      }
+                    });
+                  });
+                }
+                result.TerminalAccess = TerminalAccess;
+              }
+            });
+            this.Route.Rules.push(result);
+            this.updateView();
+          });
+        }
+      });
   }
 
   removeTerminal(Rule: PaymentRouteRule) {
-    // const dialog = this.paymentRoutes.app.dialogue('SubmitWarn', null,
-    //   `Confirm deletion`, `Do you want to delete a terminal "${Rule.TerminalAccessId} - ${Rule.TerminalAccess.Name}" ?`, null, {Submit: 'Yes, delete'});
-    // dialog.afterClosed().subscribe(() => {
-    //   if (dialog.componentInstance.Submit) {
-    //     this.paymentRoutes.personalArea.deletePaymentRouteRule(Rule).then(() => {
-    //       this.Route.Rules.forEach((item, i) => {
-    //         if (Rule.Id === item.Id) {
-    //           this.Route.Rules.splice(i, 1);
-    //         }
-    //       });
-    //       this.updateView();
-    //     });
-    //   }
-    // });
+    const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
+    const dialog = this.paymentRoutes.app.dialogue('Templates', 'delete_forever',
+      `Do you want to delete a Terminal "${Rule.TerminalAccessId} - ${Rule.TerminalAccess.Name}" ?`, null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.paymentRoutes.admin.deletePaymentRouteRule(MercId, Rule).then(() => {
+          this.Route.Rules.forEach((item, i) => {
+            if (Rule.Id === item.Id) {
+              this.Route.Rules.splice(i, 1);
+            }
+          });
+          this.updateView();
+        });
+      }
+    });
   }
 
   setRulePriority(rule: PaymentRouteRule, direction: 'Up' | 'Down') {
@@ -99,7 +150,6 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
         break;
       }
     }
-
     const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
     this.paymentRoutes.admin.setPriorityPaymentRouteRule(MercId, rule).then(result => {
       rule.Priority = result.Priority;
@@ -110,47 +160,55 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
   }
 
   editRules(Rule: PaymentRouteRule) {
-    // this.paymentRoutes.routeDrawerTitle = 'Edit Rules';
-    // this.paymentRoutes.RuleForm = this.formBuilder.group({
-    //   BinList: [Rule.BinList],
-    //
-    //   PaymentSystems: [Rule.PaymentSystems],
-    //   CardTypes: [Rule.CardTypes],
-    //   CardCategories: [Rule.CardCategories],
-    //   CardBanks: [Rule.CardBanks],
-    //   MinAmount: [Rule.MinAmount],
-    //   MaxAmount: [Rule.MaxAmount],
-    //   FixAmount: [Rule.FixAmount],
-    //
-    //   IPCountries: [Rule.IPCountries],
-    //   BinCountries: [Rule.BinCountries]
-    // });
-    // this.paymentRoutes.setAmountRules();
-    // this.paymentRoutes.routeDrawer.open();
-    // this.paymentRoutes.app.isBackdrop = true;
-    // const sub = this.paymentRoutes.routeDrawer.closedStart.subscribe(() => {
-    //   this.paymentRoutes.app.isBackdrop = false;
-    //   if (this.paymentRoutes.RuleForm?.value) {
-    //     const updateRule = {
-    //       ...Rule,
-    //       ...this.paymentRoutes.RuleForm.value,
-    //     };
-    //     delete updateRule.TerminalAccess;
-    //     delete updateRule.BinCountriesView;
-    //     delete updateRule.IPCountriesView;
-    //     delete updateRule.Conflict;
-    //     this.paymentRoutes.personalArea.updatePaymentRouteRule(updateRule).then(result => {
-    //       this.Route.Rules.forEach(rule => {
-    //         if (rule.Id === Rule.Id) {
-    //           Object.assign(rule, result);
-    //         }
-    //       });
-    //       this.updateView();
-    //       this.paymentRoutes.RuleForm = null;
-    //     });
-    //   }
-    //   sub.unsubscribe();
-    // });
+    const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
+    const dialog = this.paymentRoutes.app.dialogue('Rules', 'edit_note',
+      `Edit Rules`, null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Save'
+      });
+    dialog.componentInstance.CardCategories = this.paymentRoutes.CardCategories;
+    dialog.componentInstance.CardBrands = this.paymentRoutes.CardBrands;
+    dialog.componentInstance.CardCountries = this.paymentRoutes.CardCountries;
+    dialog.componentInstance.CardTypes = this.paymentRoutes.CardTypes;
+    dialog.componentInstance.FormGroup = this.formBuilder.group({
+      PaymentSystems: [Rule.PaymentSystems],
+      BinList: [Rule.BinList],
+
+      IPCountries: [Rule.IPCountries],
+      BinCountries: [Rule.BinCountries],
+
+      CardTypes: [Rule.CardTypes],
+      CardCategories: [Rule.CardCategories],
+      CardBanks: [Rule.CardBanks],
+
+      MinAmount: [Rule.MinAmount],
+      MaxAmount: [Rule.MaxAmount],
+
+      FixAmount: [Rule.FixAmount]
+    });
+    dialog.componentInstance.setAmountRules(dialog.componentInstance.FormGroup);
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateRule = {
+          MercId,
+          ...Rule,
+          ...dialog.componentInstance.FormGroup.value,
+        };
+        delete updateRule.TerminalAccess;
+        delete updateRule.BinCountriesView;
+        delete updateRule.IPCountriesView;
+        delete updateRule.Conflict;
+        this.paymentRoutes.admin.updatePaymentRouteRule(updateRule).then(result => {
+          this.Route.Rules.forEach(rule => {
+            if (rule.Id === Rule.Id) {
+              Object.assign(rule, result);
+            }
+          });
+          this.updateView();
+        });
+      }
+    });
   }
 
   updateView() {
@@ -176,7 +234,10 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.Route = null;
     this.paymentRoutes.showDetails = false;
-    // this.paymentRoutes.closeRouteDrawer();
   }
 
+  private _filtrateTerminals(value, array, key): { Id: number; Name: string; }[] {
+    const filterValue = typeof value === 'string' ? value.toLowerCase() : value;
+    return array.filter(option => typeof value === 'string' ? option[key].toLowerCase().includes(filterValue) : option[key] === filterValue);
+  }
 }

@@ -709,6 +709,7 @@ export interface PaymentRoute {
 }
 
 export interface PaymentRouteRule {
+  MercId?: number;
   Id: number;
   PaymentRouteId: number;
   TerminalAccessId: number;
@@ -926,6 +927,16 @@ export interface GateTransaction {
   ResultData: object;
 }
 
+export interface BinInfo {
+  Bin: string;
+  Brand: string;
+  CardLevel: string;
+  CardType: string;
+  CountryIso2: string;
+  CountryIso3: number;
+  CountryName: string;
+  IssuingBank: string;
+}
 @Injectable({
   providedIn: 'root'
 })
@@ -2665,6 +2676,7 @@ export class AdminAreaService {
       Terminals: {
         Id: number;
         Name: string;
+        Enabled: boolean;
       }[]
     }[];
     CardCategories: { Name: string }[];
@@ -2679,6 +2691,7 @@ export class AdminAreaService {
         Terminals: {
           Id: number;
           Name: string;
+          Enabled: boolean;
         }[]
       }[];
       CardCategories: { Name: string }[];
@@ -2734,7 +2747,7 @@ export class AdminAreaService {
   }
 
   // Создать правило роута
-  addPaymentRouteRule(PaymentRouteRule: { TerminalAccessId: number, Priority: number }): Promise<PaymentRouteRule> {
+  addPaymentRouteRule(PaymentRouteRule: { MercId: number, TerminalAccessId: number, Priority: number }): Promise<PaymentRouteRule> {
     return new Promise<PaymentRouteRule>((resolve, reject) => {
       this.ws.Command(Command.AddPaymentRouteRule, PaymentRouteRule).then(result => {
         resolve(result.PaymentRouteRule);
@@ -2772,9 +2785,9 @@ export class AdminAreaService {
   }
 
   // Удалить правило роута
-  deletePaymentRouteRule(PaymentRouteRule: PaymentRouteRule): Promise<PaymentRouteRule> {
+  deletePaymentRouteRule(MercId: number, PaymentRouteRule: PaymentRouteRule): Promise<PaymentRouteRule> {
     return new Promise<PaymentRouteRule>((resolve, reject) => {
-      this.ws.Command(Command.DeletePaymentRouteRule, {
+      this.ws.Command(Command.DeletePaymentRouteRule, {MercId,
         PaymentRouteId: PaymentRouteRule.PaymentRouteId,
         PaymentRouteRuleId: PaymentRouteRule.Id
       }).then(result => {
@@ -2897,6 +2910,32 @@ export class AdminAreaService {
         .then(result => resolve(result.Countries))
         .catch(error => reject(error))
     );
+  }
+
+  getBinInfo(CardNumber: string): Promise<BinInfo> {
+    return new Promise<BinInfo>((resolve, reject) => {
+      this.ws.Command(Command.GetBinInfo, {CardNumber}, true).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getBankInfo(Bank: string): Promise<{ Name: string }[]> {
+    return new Promise<{ Name: string }[]>((resolve, reject) => {
+      this.ws.Command(Command.GetBankInfo, {
+        Filters: [{
+          ColumnName: 'name',
+          ComparisonOperator: 'Regex',
+          Values: [Bank]
+        }]
+      }).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
   }
 
   // endregion

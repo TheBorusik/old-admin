@@ -61,6 +61,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     Terminals: {
       Id: number;
       Name: string;
+      Enabled: boolean;
     }[];
   }[];
 
@@ -172,87 +173,6 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateView() {
-    this.PaymentRoutes = this.app.MultipleSort(this.PaymentRoutes, [
-      {name: 'AuthId', direction: 'asc'},
-      {name: 'Direction', direction: 'asc'},
-      {name: 'PaymentMethodId', direction: 'asc'},
-      {name: 'Currency', direction: 'asc'},
-      {name: 'Priority', direction: 'desc'}]);
-    this.PaymentRoutes.forEach(route => {
-      this.PaymentRoutes.forEach(item => {
-        if (item.Id !== route.Id) {
-          if (item.Priority === route.Priority &&
-            item.Direction === route.Direction &&
-            item.AuthId === route.AuthId &&
-            item.PaymentMethodId === route.PaymentMethodId &&
-            item.Currency === route.Currency) {
-            route.Conflict = true;
-            item.Conflict = true;
-          }
-        }
-      });
-    });
-    this.dataSource = new MatTableDataSource<PaymentRoute>(this.PaymentRoutes);
-  }
-
-  updateRouteView(route: PaymentRoute) {
-    this.Websites.forEach(Website => {
-      if (route.AuthId === Website.AuthId) {
-        route.Website = Website;
-      }
-    });
-    this.PaymentMethods.forEach(PaymentMethod => {
-      if (route.PaymentMethodId === PaymentMethod.Id) {
-        route.PaymentMethod = PaymentMethod;
-      }
-    });
-    route.Rules.sort((a, b) => {
-      if (a.Priority > b.Priority) {
-        return 1;
-      }
-      if (a.Priority < b.Priority) {
-        return -1;
-      }
-      return 0;
-    });
-    route.Rules.forEach(Rule => {
-      this.TerminalAccesses.forEach(TerminalAccess => {
-        if (Rule.TerminalAccessId === TerminalAccess.Id) {
-          if (this.Providers) {
-            this.Providers.forEach(provider => {
-              provider.Terminals.forEach(terminal => {
-                if (TerminalAccess.Id === terminal.Id) {
-                  Object.assign(TerminalAccess, terminal);
-                  TerminalAccess['Provider'] = provider.Name;
-                }
-              });
-            });
-          }
-          Rule.TerminalAccess = TerminalAccess;
-        }
-      });
-      const BinCountries = [];
-      Rule.BinCountries?.forEach(item => {
-        this.CardCountries?.forEach(country => {
-          if (item === country.Alpha3) {
-            BinCountries.push(country.Name);
-          }
-        });
-      });
-      Rule.BinCountriesView = BinCountries;
-      const IPCountries = [];
-      Rule.IPCountries?.forEach(item => {
-        this.CardCountries?.forEach(country => {
-          if (item === country.Alpha3) {
-            IPCountries.push(country.Name);
-          }
-        });
-      });
-      Rule.IPCountriesView = IPCountries;
-    });
-  }
-
   setRoutPriority(route: PaymentRoute, direction: 'Up' | 'Down') {
     const MercId = this.PaymentRoutesFilter.value.MercId;
     const priority = route.Priority;
@@ -278,45 +198,6 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     }).catch(() => {
       route.Priority = priority;
     });
-  }
-
-  applyFilter(event?: Event) {
-    const filterValue = event ? (event.target as HTMLInputElement).value.toLowerCase() : '';
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
-  }
-
-  expandRoute(route: PaymentRoute | null) {
-    this.expandedRoute = route;
-  }
-
-  RoutesCardView(select) {
-    this.RoutesCard = select.value;
-    this.app.setStorage('RoutesCardView', select.value);
-  }
-
-  routeMenu(route: PaymentRoute) {
-    if (this.SelectRoute && route.Id === this.SelectRoute.Id) {
-      document.removeEventListener('click', this.ClickListen);
-      this.SelectRoute['MenuTrigger'] = false;
-      this.SelectRoute = null;
-    } else if (this.SelectRoute && route.Id !== this.SelectRoute.Id) {
-      document.removeEventListener('click', this.ClickListen);
-      this.SelectRoute['MenuTrigger'] = false;
-      route['MenuTrigger'] = true;
-      this.SelectRoute = route;
-      setTimeout(() => {
-        document.addEventListener('click', this.ClickListen);
-      }, 100);
-    } else {
-      route['MenuTrigger'] = true;
-      this.SelectRoute = route;
-      setTimeout(() => {
-        document.addEventListener('click', this.ClickListen);
-      }, 100);
-    }
   }
 
   setRoutState(route: PaymentRoute) {
@@ -370,7 +251,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
       PaymentMethodId: [null, Validators.required],
       Currency: [null, Validators.required],
       Direction: [null, Validators.required],
-      Priority: [null, Validators.required],
+      Priority: [100, Validators.required],
     });
     dialog.componentInstance.FormFields = [
       [
@@ -511,41 +392,124 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     });
   }
 
+  routeMenu(route: PaymentRoute) {
+    if (this.SelectRoute && route.Id === this.SelectRoute.Id) {
+      document.removeEventListener('click', this.ClickListen);
+      this.SelectRoute['MenuTrigger'] = false;
+      this.SelectRoute = null;
+    } else if (this.SelectRoute && route.Id !== this.SelectRoute.Id) {
+      document.removeEventListener('click', this.ClickListen);
+      this.SelectRoute['MenuTrigger'] = false;
+      route['MenuTrigger'] = true;
+      this.SelectRoute = route;
+      setTimeout(() => {
+        document.addEventListener('click', this.ClickListen);
+      }, 100);
+    } else {
+      route['MenuTrigger'] = true;
+      this.SelectRoute = route;
+      setTimeout(() => {
+        document.addEventListener('click', this.ClickListen);
+      }, 100);
+    }
+  }
 
-  // setAmountRules() {
-  //   if (this.RuleForm.get('FixAmount').value) {
-  //     this.RuleForm.get('MinAmount').setValue(null);
-  //     this.RuleForm.get('MinAmount').disable();
-  //     this.RuleForm.get('MaxAmount').setValue(null);
-  //     this.RuleForm.get('MaxAmount').disable();
-  //   } else if (this.RuleForm.get('MinAmount').value || this.RuleForm.get('MaxAmount').value) {
-  //     this.RuleForm.get('FixAmount').setValue(null);
-  //     this.RuleForm.get('FixAmount').disable();
-  //   } else {
-  //     this.RuleForm.get('FixAmount').enable();
-  //     this.RuleForm.get('MinAmount').enable();
-  //     this.RuleForm.get('MaxAmount').enable();
-  //   }
-  // }
-  //
-  // getBinInfo(bin: string) {
-  //   if (bin.match(RegExp('^([0-9]{2}){3,4}$'))) {
-  //     this.admin.getBinInfo(bin).then(result => {
-  //       this.BinInfo = result;
-  //     }).catch(() => {
-  //       this.BinInfo = null;
-  //     });
-  //   }
-  // }
-  //
-  // getCardBanksInfo(value: string) {
-  //   if (value.match(RegExp('^([a-zA-Z]{3,})$'))) {
-  //     this.admin.getBankInfo(value).then(result => {
-  //       this.CardBanksInfo = result;
-  //     }).catch(() => {
-  //       this.BinInfo = null;
-  //     });
-  //   }
-  // }
+  updateView() {
+    this.PaymentRoutes = this.app.MultipleSort(this.PaymentRoutes, [
+      {name: 'AuthId', direction: 'asc'},
+      {name: 'Direction', direction: 'asc'},
+      {name: 'PaymentMethodId', direction: 'asc'},
+      {name: 'Currency', direction: 'asc'},
+      {name: 'Priority', direction: 'desc'}]);
+    this.PaymentRoutes.forEach(route => {
+      this.PaymentRoutes.forEach(item => {
+        if (item.Id !== route.Id) {
+          if (item.Priority === route.Priority &&
+            item.Direction === route.Direction &&
+            item.AuthId === route.AuthId &&
+            item.PaymentMethodId === route.PaymentMethodId &&
+            item.Currency === route.Currency) {
+            route.Conflict = true;
+            item.Conflict = true;
+          }
+        }
+      });
+    });
+    this.dataSource = new MatTableDataSource<PaymentRoute>(this.PaymentRoutes);
+  }
+
+  updateRouteView(route: PaymentRoute) {
+    this.Websites.forEach(Website => {
+      if (route.AuthId === Website.AuthId) {
+        route.Website = Website;
+      }
+    });
+    this.PaymentMethods.forEach(PaymentMethod => {
+      if (route.PaymentMethodId === PaymentMethod.Id) {
+        route.PaymentMethod = PaymentMethod;
+      }
+    });
+    route.Rules.sort((a, b) => {
+      if (a.Priority > b.Priority) {
+        return -1;
+      }
+      if (a.Priority < b.Priority) {
+        return 1;
+      }
+      return 0;
+    });
+    route.Rules.forEach(Rule => {
+      this.TerminalAccesses.forEach(TerminalAccess => {
+        if (Rule.TerminalAccessId === TerminalAccess.Id) {
+          if (this.Providers) {
+            this.Providers.forEach(provider => {
+              provider.Terminals.forEach(terminal => {
+                if (TerminalAccess.Id === terminal.Id) {
+                  Object.assign(TerminalAccess, terminal);
+                  TerminalAccess['Provider'] = provider.Name;
+                }
+              });
+            });
+          }
+          Rule.TerminalAccess = TerminalAccess;
+        }
+      });
+      const BinCountries = [];
+      Rule.BinCountries?.forEach(item => {
+        this.CardCountries?.forEach(country => {
+          if (item === country.Alpha3) {
+            BinCountries.push(country.Name);
+          }
+        });
+      });
+      Rule.BinCountriesView = BinCountries;
+      const IPCountries = [];
+      Rule.IPCountries?.forEach(item => {
+        this.CardCountries?.forEach(country => {
+          if (item === country.Alpha3) {
+            IPCountries.push(country.Name);
+          }
+        });
+      });
+      Rule.IPCountriesView = IPCountries;
+    });
+  }
+
+  expandRoute(route: PaymentRoute | null) {
+    this.expandedRoute = route;
+  }
+
+  setCardView(select) {
+    this.RoutesCard = select.value;
+    this.app.setStorage('RoutesCardView', select.value);
+  }
+
+  applyFilter(event?: Event) {
+    const filterValue = event ? (event.target as HTMLInputElement).value.toLowerCase() : '';
+    this.dataSource.filter = filterValue.trim().toLowerCase();
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
+  }
 
 }

@@ -3171,6 +3171,582 @@
   </div>
 </form>
 
+<form *ngIf="type === 'Rules'" [formGroup]="FormGroup" class="form">
+
+  <mat-form-field class="field" color="accent">
+    <mat-label>Payment Systems</mat-label>
+    <mat-select #matPaymentSystemsSelect (closed)="PaymentSystemSearch.value = ''"
+                [panelClass]="'full-select-options'"
+                formControlName="PaymentSystems"
+                multiple>
+      <mat-select-trigger>
+        <mat-chip-list *ngIf="FormGroup.get('PaymentSystems').value?.length <= 3">
+          <mat-chip (removed)="onChipRemove(chip, 'PaymentSystems', FormGroup)"
+                    *ngFor="let chip of FormGroup.get('PaymentSystems').value" [removable]="true">
+                <span *ngFor="let PaymentSystem of CardBrands">
+                  {{PaymentSystem.Name === chip ? PaymentSystem.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+        </mat-chip-list>
+        <mat-chip-list *ngIf="FormGroup.get('PaymentSystems').value?.length > 3">
+          <mat-chip
+            (removed)="onChipRemove(FormGroup.get('PaymentSystems').value[0], 'PaymentSystems', FormGroup)"
+            [removable]="true">
+                <span *ngFor="let PaymentSystem of CardBrands">
+                  {{PaymentSystem.Name === FormGroup.get('PaymentSystems').value[0] ? PaymentSystem.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip
+            (removed)="onChipRemove(FormGroup.get('PaymentSystems').value[1], 'PaymentSystems', FormGroup)"
+            [removable]="true">
+                <span *ngFor="let PaymentSystem of CardBrands">
+                  {{PaymentSystem.Name === FormGroup.get('PaymentSystems').value[1] ? PaymentSystem.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip
+            (removed)="onChipRemove(FormGroup.get('PaymentSystems').value[2], 'PaymentSystems', FormGroup)"
+            [removable]="true">
+                <span *ngFor="let PaymentSystem of CardBrands">
+                  {{PaymentSystem.Name === FormGroup.get('PaymentSystems').value[2] ? PaymentSystem.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip>
+                <span>
+                  + {{FormGroup.get('PaymentSystems').value.length - 3}}
+                </span>
+          </mat-chip>
+        </mat-chip-list>
+      </mat-select-trigger>
+      <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+        <button (click)="toggleAllSelection(matPaymentSystemsSelect, false)"
+                *ngIf="matPaymentSystemsSelect.selected.length <= 0 || matPaymentSystemsSelect.selected.length < matPaymentSystemsSelect.options.length"
+                mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+          Select All
+        </button>
+        <button (click)="toggleAllSelection(matPaymentSystemsSelect, true)"
+                *ngIf="matPaymentSystemsSelect.selected.length > 0" mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+          Deselect All
+        </button>
+      </div>
+      <mat-form-field class="field" color="accent"
+                      style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+        <input #PaymentSystemSearch (input)="PaymentSystemSearch.value = PaymentSystemSearch.value.toUpperCase()"
+               matInput
+               placeholder="Search">
+      </mat-form-field>
+      <mat-option *ngFor="let PaymentSystem of CardBrands"
+                  [style.display]="PaymentSystem.Name.includes(PaymentSystemSearch.value)? '': 'none'"
+                  [value]="PaymentSystem.Name">
+        {{PaymentSystem.Name}}
+      </mat-option>
+    </mat-select>
+    <mat-error *ngIf="FormGroup.get('PaymentSystems').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field class="field" color="accent">
+    <mat-label>BIN List</mat-label>
+    <mat-select (closed)="BinListSearch.value = ''" [panelClass]="'full-select-options'"
+                formControlName="BinList"
+                multiple>
+      <mat-select-trigger>
+        <mat-chip-list *ngIf="FormGroup.get('BinList').value?.length <= 3">
+          <mat-chip (removed)="onChipRemove(chip, 'BinList', FormGroup)"
+                    *ngFor="let chip of FormGroup.get('BinList').value" [removable]="true">
+            {{chip}}
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+        </mat-chip-list>
+        <mat-chip-list *ngIf="FormGroup.get('BinList').value?.length > 3">
+          <mat-chip (removed)="onChipRemove(FormGroup.get('BinList').value[0], 'BinList', FormGroup)"
+                    [removable]="true">
+            {{FormGroup.get('BinList').value[0]}}
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('BinList').value[0], 'BinList', FormGroup)"
+                    [removable]="true">
+            {{FormGroup.get('BinList').value[1]}}
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('BinList').value[0], 'BinList', FormGroup)"
+                    [removable]="true">
+            {{FormGroup.get('BinList').value[2]}}
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip>
+                <span>
+                  + {{FormGroup.get('BinList').value.length - 3}}
+                </span>
+          </mat-chip>
+        </mat-chip-list>
+      </mat-select-trigger>
+      <mat-form-field class="field" color="accent"
+                      style="position: sticky; top: 0; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+        <input #BinListSearch
+               (input)="BinInfo && !BinInfo.Bin && BinListSearch.value.length <= 0? BinInfo = null : null"
+               (keyup)="getBinInfo(BinListSearch.value)"
+               (paste)="getBinInfo(BinListSearch.value)"
+               [maxLength]="8"
+               [minLength]="6"
+               autocapitalize="off"
+               autocomplete="off"
+               matInput
+               pattern="^([0-9]{2}){3,4}$"
+               placeholder="Search BIN"
+               type="number">
+      </mat-form-field>
+      <mat-option *ngFor="let Bin of FormGroup.get('BinList').value"
+                  [style.display]="Bin.includes(BinListSearch.value)? '': 'none'"
+                  [value]="Bin">
+        {{Bin}}
+      </mat-option>
+      <mat-option (click)="BinInfo = null; BinListSearch.value = ''"
+                  *ngIf="BinInfo?.Bin && !FormGroup.get('BinList').value?.includes(BinInfo.Bin)"
+                  [value]="BinInfo.Bin">
+        {{BinInfo.Bin}} {{BinInfo.IssuingBank ? ' - ' + BinInfo.IssuingBank : BinInfo.CountryName ? ' - ' + BinInfo.CountryName : ''}}
+      </mat-option>
+      <mat-option [style.display]="BinInfo && !BinInfo.Bin ? '' : 'none'" disabled>
+        BIN Not Found
+      </mat-option>
+    </mat-select>
+    <mat-error *ngIf="FormGroup.get('BinList').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field class="field" color="accent">
+    <mat-label>IP Countries</mat-label>
+    <mat-select #matIpCountriesSelect (closed)="IpCountriesSearch.value = ''" [panelClass]="'full-select-options'"
+                formControlName="IPCountries"
+                multiple>
+      <mat-select-trigger>
+        <mat-chip-list *ngIf="FormGroup.get('IPCountries').value?.length <= 3">
+          <mat-chip (removed)="onChipRemove(chip, 'IPCountries', FormGroup)"
+                    *ngFor="let chip of FormGroup.get('IPCountries').value" [removable]="true">
+                  <span *ngFor="let Country of CardCountries">
+                    {{Country.Alpha3 === chip ? Country.Name : null}}
+                  </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+        </mat-chip-list>
+        <mat-chip-list *ngIf="FormGroup.get('IPCountries').value?.length > 3">
+          <mat-chip (removed)="onChipRemove(FormGroup.get('IPCountries').value[0], 'IPCountries', FormGroup)"
+                    [removable]="true">
+                <span *ngFor="let Country of CardCountries">
+                  {{Country.Alpha3 === FormGroup.get('IPCountries').value[0] ? Country.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('IPCountries').value[1], 'IPCountries', FormGroup)"
+                    [removable]="true">
+                <span *ngFor="let Country of CardCountries">
+                  {{Country.Alpha3 === FormGroup.get('IPCountries').value[1] ? Country.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('IPCountries').value[2], 'IPCountries', FormGroup)"
+                    [removable]="true">
+                <span *ngFor="let Country of CardCountries">
+                  {{Country.Alpha3 === FormGroup.get('IPCountries').value[2] ? Country.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip>
+                <span>
+                  + {{FormGroup.get('IPCountries').value.length - 3}}
+                </span>
+          </mat-chip>
+        </mat-chip-list>
+      </mat-select-trigger>
+      <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+        <button (click)="toggleAllSelection(matIpCountriesSelect, false)"
+                *ngIf="matIpCountriesSelect.selected.length <= 0 || matIpCountriesSelect.selected.length < matIpCountriesSelect.options.length"
+                mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+          Select All
+        </button>
+        <button (click)="toggleAllSelection(matIpCountriesSelect, true)"
+                *ngIf="matIpCountriesSelect.selected.length > 0" mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+          Deselect All
+        </button>
+      </div>
+      <mat-form-field class="field" color="accent"
+                      style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+        <input #IpCountriesSearch matInput placeholder="Search">
+      </mat-form-field>
+      <mat-option
+        *ngFor="let Country of CardCountries"
+        [style.display]="Country.Alpha3.toLowerCase().includes(IpCountriesSearch.value.toLowerCase())? '': 'none'"
+        [value]="Country.Alpha3">
+        {{Country.Name}}
+      </mat-option>
+    </mat-select>
+    <mat-error *ngIf="FormGroup.get('IPCountries').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field class="field" color="accent">
+    <mat-label>Bin Countries</mat-label>
+    <mat-select #matBinCountriesSelect (closed)="BinCountriesSearch.value = ''" [panelClass]="'full-select-options'"
+                formControlName="BinCountries"
+                multiple>
+      <mat-select-trigger>
+        <mat-chip-list *ngIf="FormGroup.get('BinCountries').value?.length <= 3">
+          <mat-chip (removed)="onChipRemove(chip, 'BinCountries', FormGroup)"
+                    *ngFor="let chip of FormGroup.get('BinCountries').value" [removable]="true">
+                  <span *ngFor="let Country of CardCountries">
+                    {{Country.Alpha3 === chip ? Country.Name : null}}
+                  </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+        </mat-chip-list>
+        <mat-chip-list *ngIf="FormGroup.get('BinCountries').value?.length > 3">
+          <mat-chip (removed)="onChipRemove(FormGroup.get('BinCountries').value[0], 'BinCountries', FormGroup)"
+                    [removable]="true">
+                <span *ngFor="let Country of CardCountries">
+                  {{Country.Alpha3 === FormGroup.get('BinCountries').value[0] ? Country.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('BinCountries').value[1], 'BinCountries', FormGroup)"
+                    [removable]="true">
+                <span *ngFor="let Country of CardCountries">
+                  {{Country.Alpha3 === FormGroup.get('BinCountries').value[1] ? Country.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('BinCountries').value[2], 'BinCountries', FormGroup)"
+                    [removable]="true">
+                <span *ngFor="let Country of CardCountries">
+                  {{Country.Alpha3 === FormGroup.get('BinCountries').value[2] ? Country.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip>
+                <span>
+                  + {{FormGroup.get('BinCountries').value.length - 3}}
+                </span>
+          </mat-chip>
+        </mat-chip-list>
+      </mat-select-trigger>
+      <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+        <button (click)="toggleAllSelection(matBinCountriesSelect, false)"
+                *ngIf="matBinCountriesSelect.selected.length <= 0 || matBinCountriesSelect.selected.length < matBinCountriesSelect.options.length"
+                mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+          Select All
+        </button>
+        <button (click)="toggleAllSelection(matBinCountriesSelect, true)"
+                *ngIf="matBinCountriesSelect.selected.length > 0" mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+          Deselect All
+        </button>
+      </div>
+      <mat-form-field class="field" color="accent"
+                      style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+        <input #BinCountriesSearch matInput placeholder="Search">
+      </mat-form-field>
+      <mat-option
+        *ngFor="let Country of CardCountries"
+        [style.display]="Country.Alpha3.toLowerCase().includes(BinCountriesSearch.value.toLowerCase())? '': 'none'"
+        [value]="Country.Alpha3">
+        {{Country.Name}}
+      </mat-option>
+    </mat-select>
+    <mat-error *ngIf="FormGroup.get('BinCountries').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field class="field" color="accent">
+    <mat-label>Card Types</mat-label>
+    <mat-select #matCardTypesSelect (closed)="CardTypesSearch.value = ''" [panelClass]="'full-select-options'"
+                formControlName="CardTypes"
+                multiple>
+      <mat-select-trigger>
+        <mat-chip-list *ngIf="FormGroup.get('CardTypes').value?.length <= 3">
+          <mat-chip (removed)="onChipRemove(chip, 'CardTypes', FormGroup)"
+                    *ngFor="let chip of FormGroup.get('CardTypes').value" [removable]="true">
+                <span *ngFor="let CardType of CardTypes">
+                  {{CardType.Name === chip ? CardType.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+        </mat-chip-list>
+        <mat-chip-list *ngIf="FormGroup.get('CardTypes').value?.length > 3">
+          <mat-chip (removed)="onChipRemove(FormGroup.get('CardTypes').value[0], 'CardTypes', FormGroup)"
+                    [removable]="true">
+                <span *ngFor="let CardType of CardTypes">
+                  {{CardType.Name === FormGroup.get('CardTypes').value[0] ? CardType.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('CardTypes').value[1], 'CardTypes', FormGroup)"
+                    [removable]="true">
+                <span *ngFor="let CardType of CardTypes">
+                  {{CardType.Name === FormGroup.get('CardTypes').value[1] ? CardType.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('CardTypes').value[2], 'CardTypes', FormGroup)"
+                    [removable]="true">
+                <span *ngFor="let CardType of CardTypes">
+                  {{CardType.Name === FormGroup.get('CardTypes').value[2] ? CardType.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip>
+                <span>
+                  + {{FormGroup.get('CardTypes').value.length - 3}}
+                </span>
+          </mat-chip>
+        </mat-chip-list>
+      </mat-select-trigger>
+      <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+        <button (click)="toggleAllSelection(matCardTypesSelect, false)"
+                *ngIf="matCardTypesSelect.selected.length <= 0 || matCardTypesSelect.selected.length < matCardTypesSelect.options.length"
+                mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+          Select All
+        </button>
+        <button (click)="toggleAllSelection(matCardTypesSelect, true)"
+                *ngIf="matCardTypesSelect.selected.length > 0" mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+          Deselect All
+        </button>
+      </div>
+      <mat-form-field class="field" color="accent"
+                      style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+        <input #CardTypesSearch (input)="CardTypesSearch.value = CardTypesSearch.value.toUpperCase()"
+               matInput
+               placeholder="Search">
+      </mat-form-field>
+      <mat-option *ngFor="let CardType of CardTypes"
+                  [style.display]="CardType.Name.includes(CardTypesSearch.value)? '': 'none'"
+                  [value]="CardType.Name">
+        {{CardType.Name}}
+      </mat-option>
+    </mat-select>
+    <mat-error *ngIf="FormGroup.get('CardTypes').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field class="field" color="accent">
+    <mat-label>Card Categories</mat-label>
+    <mat-select #matCardCategoriesSelect (closed)="CardCategoriesSearch.value = ''"
+                [panelClass]="'full-select-options'"
+                formControlName="CardCategories"
+                multiple>
+      <mat-select-trigger>
+        <mat-chip-list *ngIf="FormGroup.get('CardCategories').value?.length <= 3">
+          <mat-chip (removed)="onChipRemove(chip, 'CardCategories', FormGroup)"
+                    *ngFor="let chip of FormGroup.get('CardCategories').value" [removable]="true">
+                <span *ngFor="let CardCategory of CardCategories">
+                  {{CardCategory.Name === chip ? CardCategory.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+        </mat-chip-list>
+        <mat-chip-list *ngIf="FormGroup.get('CardCategories').value?.length > 3">
+          <mat-chip
+            (removed)="onChipRemove(FormGroup.get('CardCategories').value[0], 'CardCategories', FormGroup)"
+            [removable]="true">
+                <span *ngFor="let CardCategory of CardCategories">
+                  {{CardCategory.Name === FormGroup.get('CardCategories').value[0] ? CardCategory.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip
+            (removed)="onChipRemove(FormGroup.get('CardCategories').value[1], 'CardCategories', FormGroup)"
+            [removable]="true">
+                <span *ngFor="let CardCategory of CardCategories">
+                  {{CardCategory.Name === FormGroup.get('CardCategories').value[1] ? CardCategory.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip
+            (removed)="onChipRemove(FormGroup.get('CardCategories').value[2], 'CardCategories', FormGroup)"
+            [removable]="true">
+                <span *ngFor="let CardCategory of CardCategories">
+                  {{CardCategory.Name === FormGroup.get('CardCategories').value[2] ? CardCategory.Name : null}}
+                </span>
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip>
+                <span>
+                  + {{FormGroup.get('CardCategories').value.length - 3}}
+                </span>
+          </mat-chip>
+        </mat-chip-list>
+      </mat-select-trigger>
+      <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+        <button (click)="toggleAllSelection(matCardCategoriesSelect, false)"
+                *ngIf="matCardCategoriesSelect.selected.length <= 0 || matCardCategoriesSelect.selected.length < matCardCategoriesSelect.options.length"
+                mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+          Select All
+        </button>
+        <button (click)="toggleAllSelection(matCardCategoriesSelect, true)"
+                *ngIf="matCardCategoriesSelect.selected.length > 0" mat-flat-button
+                style="flex: 1;">
+          <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+          Deselect All
+        </button>
+      </div>
+      <mat-form-field class="field" color="accent"
+                      style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+        <input #CardCategoriesSearch (input)="CardCategoriesSearch.value = CardCategoriesSearch.value.toUpperCase()"
+               matInput
+               placeholder="Search">
+      </mat-form-field>
+      <mat-option *ngFor="let CardCategory of CardCategories"
+                  [style.display]="CardCategory.Name.includes(CardCategoriesSearch.value)? '': 'none'"
+                  [value]="CardCategory.Name">
+        {{CardCategory.Name}}
+      </mat-option>
+    </mat-select>
+    <mat-error *ngIf="FormGroup.get('CardCategories').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field class="field" color="accent">
+    <mat-label>Card Banks</mat-label>
+    <mat-select (closed)="CardBanksSearch.value = ''" [panelClass]="'full-select-options'"
+                formControlName="CardBanks"
+                multiple>
+      <mat-select-trigger>
+        <mat-chip-list *ngIf="FormGroup.get('CardBanks').value?.length <= 3">
+          <mat-chip (removed)="onChipRemove(chip, 'CardBanks', FormGroup)"
+                    *ngFor="let chip of FormGroup.get('CardBanks').value" [removable]="true">
+            {{chip}}
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+        </mat-chip-list>
+        <mat-chip-list *ngIf="FormGroup.get('CardBanks').value?.length > 3">
+          <mat-chip (removed)="onChipRemove(FormGroup.get('CardBanks').value[0], 'CardBanks', FormGroup)"
+                    [removable]="true">
+            {{FormGroup.get('CardBanks').value[0]}}
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('CardBanks').value[0], 'CardBanks', FormGroup)"
+                    [removable]="true">
+            {{FormGroup.get('CardBanks').value[1]}}
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip (removed)="onChipRemove(FormGroup.get('CardBanks').value[0], 'CardBanks', FormGroup)"
+                    [removable]="true">
+            {{FormGroup.get('CardBanks').value[2]}}
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+          <mat-chip>
+                <span>
+                  + {{FormGroup.get('CardBanks').value.length - 3}}
+                </span>
+          </mat-chip>
+        </mat-chip-list>
+      </mat-select-trigger>
+      <mat-form-field class="field" color="accent"
+                      style="position: sticky; top: 0; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+        <input #CardBanksSearch (input)="CardBanksSearch.value.length <= 0? CardBanksInfo = null : null"
+               (keyup)="getCardBanksInfo(CardBanksSearch.value)"
+               (paste)="getCardBanksInfo(CardBanksSearch.value)"
+               [minLength]="3"
+               autocapitalize="off"
+               autocomplete="off"
+               matInput
+               pattern="^([a-zA-Z]{3,})$"
+               placeholder="Search Bank"
+               type="text">
+      </mat-form-field>
+      <mat-option
+        *ngFor="let CardBank of FormGroup.get('CardBanks').value"
+        [style.display]="CardBank.toLowerCase().includes(CardBanksSearch.value.toLowerCase()) ? '' : 'none'"
+        [value]="CardBank">
+        {{CardBank}}
+      </mat-option>
+      <mat-option *ngFor="let CardBank of CardBanksInfo"
+                  [style.display]="CardBanksInfo?.length > 0 && !FormGroup.get('CardBanks').value?.includes(CardBank.Name) ? '' : 'none'"
+                  [value]="CardBank.Name">
+        {{CardBank.Name}}
+      </mat-option>
+      <mat-option [style.display]="CardBanksInfo && CardBanksInfo?.length <= 0 ? '' : 'none'" disabled>
+        Bank Not Found
+      </mat-option>
+    </mat-select>
+    <mat-error *ngIf="FormGroup.get('CardBanks').hasError('required')">
+      Field is <strong>required</strong>
+    </mat-error>
+  </mat-form-field>
+
+  <div class="field-container">
+    <mat-form-field class="field" color="accent">
+      <mat-label>Min Amount</mat-label>
+      <input (input)="setAmountRules(FormGroup)" autocapitalize="off"
+             autocomplete="off"
+             formControlName="MinAmount"
+             matInput
+             type="number">
+      <mat-error *ngIf="FormGroup.get('MinAmount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('MinAmount').hasError('invalid')">
+        {{FormGroup.get('MinAmount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field class="field" color="accent">
+      <mat-label>Max Amount</mat-label>
+      <input (input)="setAmountRules(FormGroup)" autocapitalize="off"
+             autocomplete="off"
+             formControlName="MaxAmount"
+             matInput
+             type="number">
+      <mat-error *ngIf="FormGroup.get('MaxAmount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('MaxAmount').hasError('invalid')">
+        {{FormGroup.get('MaxAmount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field class="field" color="accent">
+      <mat-label>Fix Amount</mat-label>
+      <input (input)="setAmountRules(FormGroup)" autocapitalize="off"
+             autocomplete="off"
+             formControlName="FixAmount"
+             matInput
+             type="number">
+      <mat-error *ngIf="FormGroup.get('FixAmount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('FixAmount').hasError('invalid')">
+        {{FormGroup.get('FixAmount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
 <form *ngIf="type === 'Templates'" [formGroup]="FormGroup" class="form">
   <h2 class="form-title">
     <mat-icon [color]="additional['Theme']" class="icon">{{icon}}</mat-icon>
@@ -3233,10 +3809,12 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #number let-control='control' let-label='label' let-pattern='pattern' let-placeholder='placeholder' let-min='min' let-max='max'>
+  <ng-template #number let-control='control' let-label='label' let-pattern='pattern' let-placeholder='placeholder'
+               let-min='min' let-max='max'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <input formControlName="{{control}}" matInput pattern="{{pattern}}" [max]="max" [min]="min" [placeholder]="placeholder" type="number">
+      <input formControlName="{{control}}" matInput pattern="{{pattern}}" [max]="max" [min]="min"
+             [placeholder]="placeholder" type="number">
       <mat-error *ngIf="FormGroup.get(control).hasError('required')">
         Field is <strong>required</strong>
       </mat-error>
@@ -3251,21 +3829,66 @@
 
   <ng-template #select let-control='control' let-fullValue='fullValue' let-label='label' let-multiple='multiple'
                let-options='options'
+               let-async='async'
                let-prop='prop'
                let-propName='propName'
                let-tooltip='tooltip'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <mat-select *ngIf="!multiple" formControlName="{{control}}">
-        <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
-                    [value]="prop ? option[prop] : option"
+      <mat-select *ngIf="async" formControlName="{{control}}">
+        <mat-option *ngFor="let option of options | async" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                    [value]="fullValue ? option : (prop ? option[prop] : option)"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
           {{prop ? option[prop] : option === null ? '------' : option}}
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>
-      <mat-select #matSelect *ngIf="multiple" [multiple]="multiple" formControlName="{{control}}">
+      <mat-select *ngIf="!multiple && !async" formControlName="{{control}}">
+        <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                    [value]="fullValue ? option : (prop ? option[prop] : option)"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="after">
+          {{prop ? option[prop] : option === null ? '------' : option}}
+          {{propName ? ' - ' + option[propName] : null}}
+        </mat-option>
+      </mat-select>
+      <mat-select #matSelect *ngIf="multiple && async" [multiple]="multiple" formControlName="{{control}}">
+        <mat-select-trigger>
+          <mat-chip-list>
+            <mat-chip (removed)="onChipRemove(chip, control)"
+                      *ngFor="let chip of FormGroup.get(control).value" [removable]="true">
+              <span *ngFor="let option of options">
+                {{(fullValue ? option : option[prop]) === chip ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
+              </span>
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </mat-chip-list>
+        </mat-select-trigger>
+        <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+          <button (click)="toggleAllSelection(matSelect, false)"
+                  *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length"
+                  mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+            Select All
+          </button>
+          <button (click)="toggleAllSelection(matSelect, true)"
+                  *ngIf="matSelect.selected.length > 0" mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+            Deselect All
+          </button>
+        </div>
+        <mat-option *ngFor="let option of options | async" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                    [value]="fullValue ? option : (prop ? option[prop] : option)"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="after">
+          {{prop ? option[prop] : option}}
+          {{propName ? ' - ' + option[propName] : null}}
+        </mat-option>
+      </mat-select>
+      <mat-select #matSelect *ngIf="multiple && !async" [multiple]="multiple" formControlName="{{control}}">
         <mat-select-trigger>
           <mat-chip-list>
             <mat-chip (removed)="onChipRemove(chip, control)"
@@ -3358,6 +3981,7 @@
                   propName: field.propName,
                   tooltip: field.tooltip,
                   options: field.options,
+                  async: field.async,
                   accept: field.accept,
                   multiple: field.multiple,
                   min: field.min,

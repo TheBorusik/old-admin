@@ -103,7 +103,14 @@ $BroAdmin-dark: mat.define-dark-theme((
     -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0) inset;
     transition: background-color 5000s ease-in-out 0s;
   }
+  .full-select-options {
+    max-height: 400px !important;
 
+    input {
+      color: $text;
+    }
+
+  }
   .primary-color {
     color: $primary;
   }
