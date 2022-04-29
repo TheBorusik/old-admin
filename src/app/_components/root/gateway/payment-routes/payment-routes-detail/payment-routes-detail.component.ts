@@ -162,7 +162,7 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
   editRules(Rule: PaymentRouteRule) {
     const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
     const dialog = this.paymentRoutes.app.dialogue('Rules', 'edit_note',
-      `Edit Rules`, null, null, {
+      `Edit Rules for Terminal ${Rule.TerminalAccess.Id} - ${Rule.TerminalAccess.Name}`, null, null, {
         width: '40%',
         Theme: 'accent',
         Submit: 'Save'

@@ -3172,6 +3172,12 @@
 </form>
 
 <form *ngIf="type === 'Rules'" [formGroup]="FormGroup" class="form">
+  <h2 class="form-title">
+    <mat-icon [color]="additional['Theme']" class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <p *ngIf="subtitle" [class.accent-color]="additional['Theme'] === 'accent'"
+     [class.warn-color]="additional['Theme'] === 'warn'">{{subtitle}}</p>
 
   <mat-form-field class="field" color="accent">
     <mat-label>Payment Systems</mat-label>
