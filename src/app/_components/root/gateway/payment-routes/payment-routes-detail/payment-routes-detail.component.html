@@ -88,7 +88,7 @@
         <th *matHeaderCellDef mat-header-cell>Provider</th>
         <td *matCellDef="let element" [style]="element['Conflict']? 'color: #de0000': null"
             style="font-weight: 500; font-size: 14px; line-height: 19px;">
-          {{element['TerminalAccess']['Provider'] ? element['TerminalAccess']['Provider'] : '-'}}
+          {{element['TerminalAccess'] ? element['TerminalAccess']['Provider'] : '-'}}
         </td>
       </ng-container>
       <!-- TerminalAccessId Column -->
@@ -98,6 +98,17 @@
             style="font-weight: 500; font-size: 14px; line-height: 19px;">
           {{element['TerminalAccessId'] ? element['TerminalAccessId'] : '-'}}
           - {{element['TerminalAccess'] ? element['TerminalAccess']['Name'] : '-'}}
+          <span *ngIf="!element['TerminalAccess']['IsActive']"
+                class="chips"
+                style="margin-top: 5px; background: #de0000">Blocked
+            </span>
+          <span *ngIf="element['TerminalAccess']['IsActive'] && element['TerminalAccess']['Enabled']"
+                style="background: #00D797"
+                class="chips">Active</span>
+          <span *ngIf="element['TerminalAccess']['IsActive'] && !element['TerminalAccess']['Enabled']"
+                style="background: #F55A3B"
+                class="chips">Stopped
+          </span>
         </td>
       </ng-container>
       <!-- Rules Column -->

@@ -14,7 +14,7 @@
         <mat-icon>table_rows</mat-icon>
       </mat-button-toggle>
     </mat-button-toggle-group>
-    <button (click)="addRoute()" color="accent"
+    <button (click)="addRoute()" [disabled]="PaymentRoutesFilter.invalid" color="accent"
             mat-flat-button style="margin: 0 5px;">
       <mat-icon>alt_route</mat-icon>
       Add Route
@@ -92,7 +92,7 @@
       </mat-error>
     </mat-form-field>
 
-    <button (click)="getList()"
+    <button (click)="getRoutes()"
             [disabled]="PaymentRoutesFilter.invalid"
             mat-flat-button
             style="margin: 0 5px; flex: 1; min-width: 95px;">
@@ -281,12 +281,12 @@
                  class="chips"
                  style="margin-top: 5px; background: #de0000">Conflict of priority
             </div>
-            <div *ngIf="route['State']!== 'NotConfigured'"
+            <div *ngIf="route['IsConfigured']"
                  [style]="route['State'] === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"
                  class="chips">{{route['State']}}</div>
-            <div *ngIf="route['State'] === 'NotConfigured'"
-                 class="chips"
-                 style="background: #000000">Not configured
+            <div *ngIf="!route['IsConfigured']"
+                 [style]="app.AppMode === 'dark-theme'? 'background: #404040' : 'background: #000000'"
+                 class="chips">Not configured
             </div>
           </div>
 <!--          <button-->

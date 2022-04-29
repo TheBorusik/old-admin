@@ -47,7 +47,13 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     Logo: string;
   }[];
   Currencies: { Code: string, MinorUnits: number }[];
-  TerminalAccesses: { Id: number; Name: string; Provider?: string; }[];
+  TerminalAccesses: {
+    Id: number;
+    Name: string;
+    Provider?: string;
+    Enabled: boolean;
+    IsActive: boolean;
+  }[];
 
   Providers: {
     Id: number;
@@ -135,17 +141,17 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
       this.Currencies = result.Currencies;
       this.PaymentMethods = result.PaymentMethods;
       this.TerminalAccesses = result.TerminalAccesses;
-      this.getList();
+      this.getRoutes();
     }).catch(() => {
       this.Websites = [];
       this.Currencies = [];
       this.PaymentMethods = [];
       this.TerminalAccesses = [];
-      this.getList();
+      this.getRoutes();
     });
   }
 
-  getList() {
+  getRoutes() {
     this.message = 'Getting Data...';
     const MercId = this.PaymentRoutesFilter.value.MercId;
     const Filter = {
@@ -187,7 +193,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
         }
       });
     });
-    this.dataSource = new MatTableDataSource<PaymentRoute>(this.PaymentRoutes)
+    this.dataSource = new MatTableDataSource<PaymentRoute>(this.PaymentRoutes);
   }
 
   updateRouteView(route: PaymentRoute) {
@@ -217,6 +223,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
             this.Providers.forEach(provider => {
               provider.Terminals.forEach(terminal => {
                 if (TerminalAccess.Id === terminal.Id) {
+                  Object.assign(TerminalAccess, terminal);
                   TerminalAccess['Provider'] = provider.Name;
                 }
               });
@@ -329,15 +336,15 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
 
   getRoutDetail(route: PaymentRoute) {
     const MercId = this.PaymentRoutesFilter.value.MercId;
-    this.admin.getPaymentRouteRules(MercId, route)
-      .then(rules => {
-        this.admin.getPaymentRouteRuleRelatedData(MercId, route)
-          .then(RelatedData => {
-            this.Providers = RelatedData.Providers;
-            this.CardCategories = RelatedData.CardCategories;
-            this.CardBrands = RelatedData.CardBrands;
-            this.CardCountries = RelatedData.CardCountries;
-            this.CardTypes = RelatedData.CardTypes;
+    this.admin.getPaymentRouteRuleRelatedData(MercId, route)
+      .then(RelatedData => {
+        this.Providers = RelatedData.Providers;
+        this.CardCategories = RelatedData.CardCategories;
+        this.CardBrands = RelatedData.CardBrands;
+        this.CardCountries = RelatedData.CardCountries;
+        this.CardTypes = RelatedData.CardTypes;
+        this.admin.getPaymentRouteRules(MercId, route)
+          .then(rules => {
             route.Rules = rules;
             this.updateRouteView(route);
             this.DetailRoute = route;
