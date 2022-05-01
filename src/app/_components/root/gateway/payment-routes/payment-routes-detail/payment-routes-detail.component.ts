@@ -28,7 +28,7 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
     } else {
       this.Route = JSON.parse(JSON.stringify(this.paymentRoutes.DetailRoute));
       this.updateView();
-      this.dataSource = new MatTableDataSource<PaymentRouteRule>(this.Route.Rules);
+      // this.dataSource = new MatTableDataSource<PaymentRouteRule>(this.Route.Rules);
       this.paymentRoutes.showDetails = true;
     }
   }
