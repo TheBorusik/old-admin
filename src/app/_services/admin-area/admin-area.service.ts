@@ -971,11 +971,11 @@ export class AdminAreaService {
       this.ws.Command(Command.MerchantsGetAll, {})
         .then(result => {
             result.Merchants.sort((a, b) => {
-              if (a.MercId > b.MercId) {
-                return 1;
-              }
-              if (a.MercId < b.MercId) {
+              if (a.Id > b.Id) {
                 return -1;
+              }
+              if (a.Id < b.Id) {
+                return 1;
               }
             });
             resolve(result.Merchants);
