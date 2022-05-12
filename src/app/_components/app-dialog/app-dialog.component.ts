@@ -358,6 +358,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Name: [null, Validators.required],
           Gate: [null, Validators.required],
           Description: [null, Validators.required],
+          Settlements: [null],
           Documentation: [null],
           AcquiringSystems: [null],
           PayoutSystems: [null],
