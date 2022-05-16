@@ -358,6 +358,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Name: [null, Validators.required],
           Gate: [null, Validators.required],
           Description: [null, Validators.required],
+          Settlements: [null],
           Documentation: [null],
           AcquiringSystems: [null],
           PayoutSystems: [null],
@@ -1605,9 +1606,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   // region Rules
 
   setAmountRules(Form) {
-    if (Number(Form.get('MinAmount').value) > Number(Form.get('MaxAmount').value)) {
-      Form.get('MinAmount').setValue(Number(Form.get('MaxAmount').value) - 0.01);
-    } else if (Form.get('FixAmount').value) {
+    // if (Number(Form.get('MinAmount').value) > Number(Form.get('MaxAmount').value)) {
+    //   Form.get('MinAmount').setValue(Number(Form.get('MaxAmount').value) - 0.01);
+    // } else
+      if (Form.get('FixAmount').value) {
       Form.get('MinAmount').setValue(null);
       Form.get('MinAmount').disable();
       Form.get('MaxAmount').setValue(null);

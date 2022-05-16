@@ -704,6 +704,7 @@ export interface PaymentRoute {
     Logo: string;
   };
 
+  rulesDataSource?: MatTableDataSource<PaymentRouteRule>;
   Conflict?: boolean;
   MenuTrigger?: boolean;
 }
@@ -937,6 +938,7 @@ export interface BinInfo {
   CountryName: string;
   IssuingBank: string;
 }
+
 @Injectable({
   providedIn: 'root'
 })
@@ -969,11 +971,11 @@ export class AdminAreaService {
       this.ws.Command(Command.MerchantsGetAll, {})
         .then(result => {
             result.Merchants.sort((a, b) => {
-              if (a.MercId > b.MercId) {
-                return 1;
-              }
-              if (a.MercId < b.MercId) {
+              if (a.Id > b.Id) {
                 return -1;
+              }
+              if (a.Id < b.Id) {
+                return 1;
               }
             });
             resolve(result.Merchants);
@@ -2787,7 +2789,8 @@ export class AdminAreaService {
   // Удалить правило роута
   deletePaymentRouteRule(MercId: number, PaymentRouteRule: PaymentRouteRule): Promise<PaymentRouteRule> {
     return new Promise<PaymentRouteRule>((resolve, reject) => {
-      this.ws.Command(Command.DeletePaymentRouteRule, {MercId,
+      this.ws.Command(Command.DeletePaymentRouteRule, {
+        MercId,
         PaymentRouteId: PaymentRouteRule.PaymentRouteId,
         PaymentRouteRuleId: PaymentRouteRule.Id
       }).then(result => {

@@ -1,7 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, BinInfo, Merchant, PaymentRoute} from '../../../../_services/admin-area/admin-area.service';
-import {ReferencesService} from '../../../../_services/references/references.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
@@ -84,7 +83,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
 
   message: string = 'Please enter the values and click the "Get" button';
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'routes';
     this.app.getStorage('RoutesPageSize').then(result => {

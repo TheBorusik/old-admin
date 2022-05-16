@@ -21,6 +21,7 @@ export interface ProviderType {
   Name: string;
   Gate: string;
   Description: string;
+  Settlements?: string;
 
   AcquiringSystems?: string;
   PayoutSystems?: string;

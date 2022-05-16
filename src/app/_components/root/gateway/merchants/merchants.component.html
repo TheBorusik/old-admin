@@ -1403,433 +1403,581 @@
                 </table>
               </mat-expansion-panel>
               <!-- endregion -->
-<!--              &lt;!&ndash; region routes&ndash;&gt;-->
-<!--              <mat-expansion-panel #routes (afterExpand)="getRouteList(expandedMerchant)"-->
-<!--                                   [class.collapsed]="!routes.expanded"-->
-<!--                                   [expanded]="false">-->
-<!--                <mat-expansion-panel-header>-->
-<!--                  <mat-panel-title>-->
-<!--                    <mat-icon-->
-<!--                      [style]="routes.expanded? 'transform: rotate(270deg)' : ''">{{routes.expanded ? 'reply' : 'alt_route'}}</mat-icon>-->
-<!--                    <span>-->
-<!--                      Routes-->
-<!--                    </span>-->
-<!--                  </mat-panel-title>-->
-<!--                  <mat-panel-description>-->
-<!--                    Payment Routes for Merchant-->
-<!--                    <mat-button-toggle-group *ngIf="routes.expanded" [(ngModel)]="RoutesCard" appearance="legacy">-->
-<!--                      <mat-button-toggle (change)="RoutesCardView($event);" (click)="$event.stopPropagation();"-->
-<!--                                         [value]="true"-->
-<!--                                         matTooltip="Card View"-->
-<!--                                         matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--                        <mat-icon style="margin: 0">view_agenda</mat-icon>-->
-<!--                      </mat-button-toggle>-->
-<!--                      <mat-button-toggle (change)="RoutesCardView($event);" (click)="$event.stopPropagation();"-->
-<!--                                         [value]="false"-->
-<!--                                         matTooltip="Table View"-->
-<!--                                         matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--                        <mat-icon style="margin: 0">table_rows</mat-icon>-->
-<!--                      </mat-button-toggle>-->
-<!--                    </mat-button-toggle-group>-->
-<!--                  </mat-panel-description>-->
-<!--                </mat-expansion-panel-header>-->
-<!--                <form *ngIf="routes.expanded" [formGroup]="PaymentRoutesFilter" class="form"-->
-<!--                      style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">-->
-<!--                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">-->
-<!--                    <mat-label>Website</mat-label>-->
-<!--                    <mat-select formControlName="Website">-->
-<!--                      <mat-option [value]="null">&#45;&#45;&#45;&#45;&#45;&#45;</mat-option>-->
-<!--                      <mat-option *ngFor="let website of expandedMerchant.WebsiteSource.data" [value]="website.AuthId"-->
-<!--                                  matTooltip="Merchant ID: {{website.MercId}}"-->
-<!--                                  matTooltipClass="full-content-tooltip primary-tooltip">-->
-<!--                        {{website.AuthId}} - {{website.Name}}</mat-option>-->
-<!--                    </mat-select>-->
-<!--                    <mat-error *ngIf="PaymentRoutesFilter.get('Website').hasError('required')">-->
-<!--                      Field is <strong>required</strong>-->
-<!--                    </mat-error>-->
-<!--                    <mat-error *ngIf="PaymentRoutesFilter.get('Website').hasError('invalid')">-->
-<!--                      {{PaymentRoutesFilter.get('Website').errors['invalid']}}-->
-<!--                    </mat-error>-->
-<!--                  </mat-form-field>-->
-<!--                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">-->
-<!--                    <mat-label>Currency</mat-label>-->
-<!--                    <mat-select formControlName="Currency">-->
-<!--                      <mat-option [value]="null">&#45;&#45;&#45;&#45;&#45;&#45;</mat-option>-->
-<!--                      <mat-option *ngFor="let currency of Currencies"-->
-<!--                                  [value]="currency.Code">{{currency.Code}}</mat-option>-->
-<!--                    </mat-select>-->
-<!--                    <mat-error *ngIf="PaymentRoutesFilter.get('Currency').hasError('required')">-->
-<!--                      Field is <strong>required</strong>-->
-<!--                    </mat-error>-->
-<!--                    <mat-error *ngIf="PaymentRoutesFilter.get('Currency').hasError('invalid')">-->
-<!--                      {{PaymentRoutesFilter.get('Currency').errors['invalid']}}-->
-<!--                    </mat-error>-->
-<!--                  </mat-form-field>-->
-<!--                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">-->
-<!--                    <mat-label>Payment System</mat-label>-->
-<!--                    <mat-select formControlName="PaymentSystem">-->
-<!--                      <mat-option [value]="null">&#45;&#45;&#45;&#45;&#45;&#45;</mat-option>-->
-<!--                      <mat-option *ngFor="let paymentSystem of PaymentSystems"-->
-<!--                                  [value]="paymentSystem.Name">{{paymentSystem.Name}}</mat-option>-->
-<!--                    </mat-select>-->
-<!--                    <mat-error *ngIf="PaymentRoutesFilter.get('PaymentSystem').hasError('required')">-->
-<!--                      Field is <strong>required</strong>-->
-<!--                    </mat-error>-->
-<!--                    <mat-error *ngIf="PaymentRoutesFilter.get('PaymentSystem').hasError('invalid')">-->
-<!--                      {{PaymentRoutesFilter.get('PaymentSystem').errors['invalid']}}-->
-<!--                    </mat-error>-->
-<!--                  </mat-form-field>-->
-<!--                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">-->
-<!--                    <mat-label>Country</mat-label>-->
-<!--                    <mat-select formControlName="Country">-->
-<!--                      <mat-option [value]="null">&#45;&#45;&#45;&#45;&#45;&#45;</mat-option>-->
-<!--                      <mat-option *ngFor="let country of Countries"-->
-<!--                                  [value]="country.Alpha3">{{country.Name}}</mat-option>-->
-<!--                    </mat-select>-->
-<!--                    <mat-error *ngIf="PaymentRoutesFilter.get('Country').hasError('required')">-->
-<!--                      Field is <strong>required</strong>-->
-<!--                    </mat-error>-->
-<!--                    <mat-error *ngIf="PaymentRoutesFilter.get('Country').hasError('invalid')">-->
-<!--                      {{PaymentRoutesFilter.get('Country').errors['invalid']}}-->
-<!--                    </mat-error>-->
-<!--                  </mat-form-field>-->
-<!--                  <button (click)="getRouteList(expandedMerchant)"-->
-<!--                          [disabled]="PaymentRoutesFilter.invalid"-->
-<!--                          color="accent" mat-flat-button-->
-<!--                          style="margin: 0 5px; flex: 1; min-width: 95px;">-->
-<!--                    <mat-icon style="padding-right: 5px">get_app</mat-icon>-->
-<!--                    Get-->
-<!--                  </button>-->
-<!--                </form>-->
-<!--                <div *ngIf="routes.expanded" class="tab-action" style="width: 100%">-->
-<!--                  <mat-form-field appearance="fill" class="field" color="accent">-->
-<!--                    <mat-label>Search Route</mat-label>-->
-<!--                    <mat-icon matPrefix>search</mat-icon>-->
-<!--                    <input #searchRoute-->
-<!--                           (keyup)="applyRouteFilter($event)"-->
-<!--                           autocapitalize="off"-->
-<!--                           autocomplete="searchRoute"-->
-<!--                           matInput>-->
-<!--                    <button-->
-<!--                      (click)="searchRoute.value = ''; applyRouteFilter(null)"-->
-<!--                      *ngIf="searchRoute.value" aria-label="Clear"-->
-<!--                      mat-icon-button-->
-<!--                      matSuffix>-->
-<!--                      <mat-icon>close</mat-icon>-->
-<!--                    </button>-->
-<!--                  </mat-form-field>-->
-<!--                </div>-->
-<!--                <div *ngIf="routes.expanded && RoutesCard" class="card-wrapper">-->
-<!--                  <div *ngFor="let Route of expandedMerchant.RouteSource.filteredData" class="card-container"-->
-<!--                       style="padding: 20px; flex-wrap: wrap">-->
-<!--                    <div style="width: 100%; display: flex; align-items: flex-start;">-->
-<!--                      <div-->
-<!--                        style="display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; flex: 1">-->
-<!--                        <div style="display: flex; justify-content: center; align-items: flex-start;">-->
-<!--                          <div-->
-<!--                            style="display: flex; justify-content: center; align-items: center; min-width: 42px; height: 42px; border-radius: 25px; background: #FFFFFF">-->
-<!--                            <img *ngIf="Route.PaymentSystem === 'VISA'" alt="Visa" draggable="false"-->
-<!--                                 src="assets/MPI/Visa.svg"-->
-<!--                                 width="30">-->
-<!--                            <img *ngIf="Route.PaymentSystem === 'MASTER'" alt="MasterCard" draggable="false"-->
-<!--                                 src="assets/MPI/Mastercard.svg" width="30">-->
-<!--                            <img *ngIf="Route.PaymentSystem === 'MIR'" alt="Mir" draggable="false"-->
-<!--                                 src="assets/MPI/Mir.svg"-->
-<!--                                 width="30">-->
-<!--                          </div>-->
-<!--                          <span [style]="Route['Conflict']? 'color: #de0000': ''"-->
-<!--                                style="margin-left: 5px; font-weight: 600; font-size: 14px; line-height: 19px;">-->
-<!--              {{Route.Id}} - {{Route.Name}}-->
-<!--            </span>-->
-<!--                        </div>-->
-<!--                        <span style="opacity: 0.4">Merchant: {{Route.MercId}} - {{Route.MercName}}</span>-->
-<!--                        <span style="opacity: 0.4">Website: {{Route.Website.Id}} - {{Route.Website.Name}}</span>-->
-<!--                        <div *ngIf="Route.State !== 'NotConfigured'"-->
-<!--                             [style]="Route.State === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"-->
-<!--                             class="chips">{{Route.State}}</div>-->
-<!--                        <div *ngIf="Route.State === 'NotConfigured'"-->
-<!--                             class="chips"-->
-<!--                             style="background: #000000">Not configured-->
-<!--                        </div>-->
-<!--                        <div *ngIf="Route['Conflict']"-->
-<!--                             class="chips"-->
-<!--                             style="margin-top: 5px; background: #de0000">Conflict of priority-->
-<!--                        </div>-->
-<!--                      </div>-->
-<!--                      <div-->
-<!--                        style="display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: column; flex: 3">-->
-<!--                        <div-->
-<!--                          style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">-->
-<!--                          <div *ngFor="let Provider of Route.Terminals"-->
-<!--                               matTooltip="Priority: {{Provider.Priority}}"-->
-<!--                               matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                               matTooltipPosition="above"-->
-<!--                               style="border-top: 2px solid; margin: 0 10px 20px 10px">-->
-<!--                            <span>{{Provider.TerminalAccessId}}-->
-<!--                              - {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>-->
-<!--                            <div *ngIf="Provider.Rules.length > 0 && Provider.Rules.length < 3">-->
-<!--                              <div *ngFor="let Rule of Provider.Rules" style="opacity: 0.4">-->
-<!--                                {{Rule.Type}} {{Rule.Period ? ' · ' + Rule.Period : ''}}-->
-<!--                                · {{Rule.Type?.includes('BIN') ? Rule.BinList : Rule.Amount}}-->
-<!--                                {{Rule.Type?.includes('BIN') ? '' : Route.Currency}}-->
-<!--                              </div>-->
-<!--                            </div>-->
-<!--                            <div *ngIf="Provider.Rules.length >= 3">-->
-<!--                              <div style="opacity: 0.4;">-->
-<!--                                {{Provider.Rules[0].Type}} {{Provider.Rules[0].Period ? ' · ' + Provider.Rules[0].Period : ''}}-->
-<!--                                · {{Provider.Rules[0].Type?.includes('BIN') ? Provider.Rules[0].BinList : Provider.Rules[0].Amount}}-->
-<!--                                {{Provider.Rules[0].Type?.includes('BIN') ? '' : Route.Currency}}-->
-<!--                              </div>-->
-<!--                              <div (mouseenter)="Provider['RulesMenuTrigger'] = true"-->
-<!--                                   (mouseleave)="Provider['RulesMenuTrigger'] = false"-->
-<!--                                   style="position: relative; cursor: pointer;">-->
-<!--                                +{{Provider.Rules.length - 1}} more-->
-<!--                                <div *ngIf="Provider['RulesMenuTrigger']" class="popover-menu" style="top: 10px;">-->
-<!--                                  <div class="focus-element"></div>-->
-<!--                                  <div class="popover-menu-items"-->
-<!--                                       style="width: auto; max-height: 500px; overflow: auto">-->
-<!--                      <span *ngFor="let Rule of Provider.Rules; let i = index" style="width: 100%">-->
-<!--                        <button *ngIf="i > 0" class="popover-menu-item" disabled mat-button-->
-<!--                                style="opacity: 0.4;">-->
-<!--                          {{Rule.Type}} {{Rule.Period ? ' · ' + Rule.Period : ''}}-->
-<!--                          · {{Rule.Type?.includes('BIN') ? Rule.BinList : Rule.Amount}}-->
-<!--                          {{Rule.Type?.includes('BIN') ? '' : Route.Currency}}-->
-<!--                        </button>-->
-<!--                      </span>-->
-<!--                                  </div>-->
-<!--                                </div>-->
-<!--                              </div>-->
-<!--                            </div>-->
-<!--                          </div>-->
-<!--                        </div>-->
-<!--                        <div style="display: flex; flex-direction: column; margin: 10px">-->
-<!--                          <span style="font-weight: 500; font-size: 14px; line-height: 19px;">Countries</span>-->
-<!--                          <div *ngIf="Route.Countries.length > 0 && Route.Countries.length < 10">-->
-<!--              <span *ngFor="let Country of Route.Countries; let i = index" style="opacity: 0.4; margin-right: 5px">-->
-<!--                 <span *ngIf="i < Route.Countries.length -1">{{Country}},</span>-->
-<!--                 <span *ngIf="i === Route.Countries.length -1">{{Country}}</span>-->
-<!--              </span>-->
-<!--                          </div>-->
-<!--                          <span *ngIf="Route.Countries.length >= 10"-->
-<!--                                style="opacity: 0.4;">{{Route.Countries.length}}</span>-->
-<!--                          <span *ngIf="Route.Countries.length <= 0" style="opacity: 0.4;">Worldwide</span>-->
-<!--                        </div>-->
-<!--                      </div>-->
-<!--                      &lt;!&ndash;      <div (click)="routeMenu(Route);" *ngIf="app.UserRoles['Payment Routes'] === 'Full access'"&ndash;&gt;-->
-<!--                      &lt;!&ndash;           [class.active]="Route['MenuTrigger']" class="round-menu-trigger">&ndash;&gt;-->
-<!--                      &lt;!&ndash;        <img alt="menu" src="assets/SVG/Menu.svg" width="20">&ndash;&gt;-->
-<!--                      &lt;!&ndash;        <div *ngIf="Route['MenuTrigger']" class="popover-menu">&ndash;&gt;-->
-<!--                      &lt;!&ndash;          <div class="focus-element"></div>&ndash;&gt;-->
-<!--                      &lt;!&ndash;          <div class="popover-menu-items">&ndash;&gt;-->
-<!--                      &lt;!&ndash;            <button (click)="getRoutDetail(Route)" class="popover-menu-item" mat-button>Edit</button>&ndash;&gt;-->
-<!--                      &lt;!&ndash;            <button (click)="copyRoute(Route)" class="popover-menu-item" mat-button>Copy</button>&ndash;&gt;-->
-<!--                      &lt;!&ndash;            <button (click)="deleteRoute(Route)" class="popover-menu-item" color="warn" mat-button>Delete</button>&ndash;&gt;-->
-<!--                      &lt;!&ndash;          </div>&ndash;&gt;-->
-<!--                      &lt;!&ndash;        </div>&ndash;&gt;-->
-<!--                      &lt;!&ndash;      </div>&ndash;&gt;-->
-<!--                    </div>-->
-<!--                    <div [style]="Route['Conflict']? 'color: #de0000': ''"-->
-<!--                         style="display: flex; justify-content: flex-start; align-items: center; margin-top: 10px;">-->
-<!--                      <mat-icon matTooltip="Priority: {{Route.Priority}}"-->
-<!--                                matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                                matTooltipPosition="after"-->
-<!--                                style="cursor: help;">layers-->
-<!--                      </mat-icon>-->
-<!--                      <button (click)="setRoutPriority(expandedMerchant, Route, 'Up')"-->
-<!--                              *ngIf="app.Permissions.includes(677)"-->
-<!--                              [disabled]="Route.Priority >= 100" mat-icon-button>-->
-<!--                        <mat-icon>keyboard_arrow_up</mat-icon>-->
-<!--                      </button>-->
-<!--                      <span-->
-<!--                        [style]="app.Permissions.includes(677)? null : 'margin-left: 15px'">{{Route.Priority}}</span>-->
-<!--                      <button (click)="setRoutPriority(expandedMerchant, Route, 'Down')"-->
-<!--                              *ngIf="app.Permissions.includes(677)"-->
-<!--                              [disabled]="Route.Priority <= 1" mat-icon-button>-->
-<!--                        <mat-icon>keyboard_arrow_down</mat-icon>-->
-<!--                      </button>-->
-<!--                    </div>-->
-<!--                  </div>-->
-<!--                </div>-->
-<!--                <div *ngIf="routes.expanded && !RoutesCard" class="table-wrapper">-->
-<!--                  <table [dataSource]="expandedMerchant.RouteSource" mat-table multiTemplateDataRows>-->
-<!--                    &lt;!&ndash; Id Column &ndash;&gt;-->
-<!--                    <ng-container matColumnDef="Id">-->
-<!--                      <th *matHeaderCellDef mat-header-cell>Route ID</th>-->
-<!--                      <td *matCellDef="let route" mat-cell>-->
-<!--                        <div style="display: flex; margin-left: 10px; user-select: text">-->
-<!--                          <mat-icon-->
-<!--                            [style]="route === expandedMerchant.expandedRoute? 'transform: rotate(270deg)' : ''"-->
-<!--                            style="margin-right: 10px">-->
-<!--                            {{route === expandedMerchant.expandedRoute ? 'reply' : 'route'}}-->
-<!--                          </mat-icon>-->
-<!--                          <span>-->
-<!--          {{route['Id'] ? route['Id'] : '-'}}-->
-<!--        </span>-->
-<!--                        </div>-->
-<!--                      </td>-->
-<!--                    </ng-container>-->
-<!--                    &lt;!&ndash; Priority Column &ndash;&gt;-->
-<!--                    <ng-container matColumnDef="Priority">-->
-<!--                      <th *matHeaderCellDef mat-header-cell>Priority</th>-->
-<!--                      <td *matCellDef="let route" [style]="route['Conflict']? 'color: #de0000': ''"-->
-<!--                          mat-cell>-->
-<!--                        <div [style]="route['Conflict']? 'color: #de0000': ''"-->
-<!--                             style="display: flex; justify-content: flex-start; align-items: center;">-->
-<!--                          <mat-icon matTooltip="Priority: {{route.Priority}}"-->
-<!--                                    matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                                    matTooltipPosition="after"-->
-<!--                                    style="cursor: help;">layers-->
-<!--                          </mat-icon>-->
-<!--                          <button (click)="$event.stopPropagation(); setRoutPriority(expandedMerchant, route, 'Up')"-->
-<!--                                  *ngIf="app.Permissions.includes(677)"-->
-<!--                                  [disabled]="route.Priority >= 100" mat-icon-button>-->
-<!--                            <mat-icon>keyboard_arrow_up</mat-icon>-->
-<!--                          </button>-->
-<!--                          <span-->
-<!--                            [style]="app.Permissions.includes(677)? null : 'margin-left: 15px'">{{route.Priority}}</span>-->
-<!--                          <button (click)="$event.stopPropagation(); setRoutPriority(expandedMerchant, route, 'Down')"-->
-<!--                                  *ngIf="app.Permissions.includes(677)"-->
-<!--                                  [disabled]="route.Priority <= 1" mat-icon-button>-->
-<!--                            <mat-icon>keyboard_arrow_down</mat-icon>-->
-<!--                          </button>-->
-<!--                        </div>-->
-<!--                      </td>-->
-<!--                    </ng-container>-->
-<!--                    &lt;!&ndash; Name Column &ndash;&gt;-->
-<!--                    <ng-container matColumnDef="Name">-->
-<!--                      <th *matHeaderCellDef mat-header-cell>Name</th>-->
-<!--                      <td *matCellDef="let route" [style]="route['Conflict']? 'color: #de0000': ''"-->
-<!--                          mat-cell>{{route['Name'] ? route['Name'] : '-'}}</td>-->
-<!--                    </ng-container>-->
-<!--                    &lt;!&ndash; MercId Column &ndash;&gt;-->
-<!--                    <ng-container matColumnDef="MercId">-->
-<!--                      <th *matHeaderCellDef mat-header-cell>Merchant</th>-->
-<!--                      <td *matCellDef="let route" mat-cell>-->
-<!--                        {{route['MercId'] ? route['MercId'] : '-'}} - {{route['MercName'] ? route['MercName'] : '-'}}-->
-<!--                      </td>-->
-<!--                    </ng-container>-->
-<!--                    &lt;!&ndash; Website Column &ndash;&gt;-->
-<!--                    <ng-container matColumnDef="Website">-->
-<!--                      <th *matHeaderCellDef mat-header-cell>Website</th>-->
-<!--                      <td *matCellDef="let route" mat-cell>-->
-<!--                        {{route['Website'] ? route['Website']['Id'] + ' - ' + route['Website']['Name'] : '-'}}-->
-<!--                      </td>-->
-<!--                    </ng-container>-->
-<!--                    &lt;!&ndash; Currency Column &ndash;&gt;-->
-<!--                    <ng-container matColumnDef="Currency">-->
-<!--                      <th *matHeaderCellDef mat-header-cell>Currency</th>-->
-<!--                      <td *matCellDef="let route" mat-cell>-->
-<!--                        {{route['Currency'] ? route['Currency'] : '-'}}-->
-<!--                      </td>-->
-<!--                    </ng-container>-->
-<!--                    &lt;!&ndash; PaymentSystem Column &ndash;&gt;-->
-<!--                    <ng-container matColumnDef="PaymentSystem">-->
-<!--                      <th *matHeaderCellDef mat-header-cell>PaymentSystem</th>-->
-<!--                      <td *matCellDef="let route" mat-cell>-->
-<!--                        {{route['PaymentSystem'] ? route['PaymentSystem'] : '-'}}-->
-<!--                      </td>-->
-<!--                    </ng-container>-->
-<!--                    &lt;!&ndash; Action Column &ndash;&gt;-->
-<!--                    <ng-container matColumnDef="Action">-->
-<!--                      <th *matHeaderCellDef mat-header-cell></th>-->
-<!--                      <td *matCellDef="let route" mat-cell>-->
-<!--                        <div style="display: flex; justify-content: center; align-items: center; margin-right: 10px">-->
-<!--                          <div *ngIf="route['Conflict']"-->
-<!--                               class="chips"-->
-<!--                               style="margin-top: 5px; background: #de0000">Conflict of priority-->
-<!--                          </div>-->
-<!--                          <div *ngIf="route['State']!== 'NotConfigured'"-->
-<!--                               [style]="route['State'] === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"-->
-<!--                               class="chips">{{route['State']}}</div>-->
-<!--                          <div *ngIf="route['State'] === 'NotConfigured'"-->
-<!--                               class="chips"-->
-<!--                               style="background: #000000">Not configured-->
-<!--                          </div>-->
-<!--                        </div>-->
-<!--                        <button-->
-<!--                          (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(route), 'Route ID ' + route['Id'], 'All Data')"-->
-<!--                          class="border-button" mat-button style="margin: 0 5px; height: 36px;">-->
-<!--                          ...All Data-->
-<!--                        </button>-->
-<!--                        <button-->
-<!--                          (click)="$event.stopPropagation(); expandRoute(expandedMerchant.expandedRoute === route ? null : route)"-->
-<!--                          mat-icon-button>-->
-<!--                          <mat-icon>{{route === expandedMerchant.expandedRoute ? 'expand_less' : 'expand_more'}}</mat-icon>-->
-<!--                        </button>-->
-<!--                      </td>-->
-<!--                    </ng-container>-->
+              <!-- region routes-->
+              <mat-expansion-panel #routes (afterExpand)="getRelatedData(expandedMerchant.Id)"
+                                   [class.collapsed]="!routes.expanded"
+                                   [expanded]="false">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <mat-icon
+                      [style]="routes.expanded? 'transform: rotate(270deg)' : ''">{{routes.expanded ? 'reply' : 'alt_route'}}</mat-icon>
+                    <span>
+                      Routes
+                    </span>
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    Payment Routes for Merchant
+                    <span class="delimiter"></span>
+                    <mat-button-toggle-group *ngIf="routes.expanded" [(ngModel)]="RoutesCard" appearance="legacy">
+                      <mat-button-toggle (change)="setCardView($event);" (click)="$event.stopPropagation();"
+                                         [value]="true"
+                                         matTooltip="Card View"
+                                         matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon style="margin: 0">view_agenda</mat-icon>
+                      </mat-button-toggle>
+                      <mat-button-toggle (change)="setCardView($event);" (click)="$event.stopPropagation();"
+                                         [value]="false"
+                                         matTooltip="Table View"
+                                         matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon style="margin: 0">table_rows</mat-icon>
+                      </mat-button-toggle>
+                    </mat-button-toggle-group>
 
-<!--                    &lt;!&ndash; Expanded Content Column &ndash;&gt;-->
-<!--                    <ng-container matColumnDef="expandedDetail">-->
-<!--                      <td *matCellDef="let route" [attr.colspan]="routeColumns.length" mat-cell>-->
-<!--                        <div-->
-<!--                          [@detailExpand]="route === expandedMerchant.expandedRoute ? 'expanded' : 'collapsed'"-->
-<!--                          class="element-detail">-->
-<!--                          <div *ngIf="expandedMerchant.expandedRoute === route"-->
-<!--                               style="width: 100%;">-->
-<!--                            <div class="detail-container" style="flex-direction: column">-->
-<!--                              <div-->
-<!--                                style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">-->
-<!--                                <span-->
-<!--                                  style="margin: 10px; width: 100%; font-weight: 500; font-size: 14px; line-height: 19px;">Terminals</span>-->
-<!--                                <div *ngFor="let Provider of expandedMerchant.expandedRoute.Terminals"-->
-<!--                                     matTooltip="Priority: {{Provider.Priority}}"-->
-<!--                                     matTooltipClass="full-content-tooltip primary-tooltip"-->
-<!--                                     matTooltipPosition="above"-->
-<!--                                     style="border-top: 2px solid; margin: 0 10px 20px 10px">-->
-<!--                                  <span>{{Provider.TerminalAccessId}}-->
-<!--                                    - {{Provider.ProviderName ? Provider.ProviderName : Provider.Name}}</span>-->
-<!--                                  <div *ngIf="Provider.Rules.length > 0">-->
-<!--                                    <div *ngFor="let Rule of Provider.Rules" style="opacity: 0.4">-->
-<!--                                      {{Rule.Type}} {{Rule.Period ? ' · ' + Rule.Period : ''}}-->
-<!--                                      · {{Rule.Type?.includes('BIN') ? Rule.BinList : Rule.Amount}}-->
-<!--                                      {{Rule.Type?.includes('BIN') ? '' : expandedMerchant.expandedRoute.Currency}}-->
-<!--                                    </div>-->
-<!--                                  </div>-->
-<!--                                </div>-->
-<!--                                <div *ngIf="expandedMerchant.expandedRoute.Terminals.length <= 0"-->
-<!--                                     style="margin: 10px; width: 100%; font-weight: 500; font-size: 14px; line-height: 19px;">-->
-<!--                                  &#45;&#45;&#45;&#45;&#45;&#45;-->
-<!--                                </div>-->
-<!--                              </div>-->
-<!--                              <div style="display: flex; flex-direction: column; margin: 10px">-->
-<!--                                <span style="font-weight: 500; font-size: 14px; line-height: 19px;">Countries</span>-->
-<!--                                <div-->
-<!--                                  *ngIf="expandedMerchant.expandedRoute.Countries.length > 0 && expandedMerchant.expandedRoute.Countries.length < 10">-->
-<!--              <span *ngFor="let Country of expandedMerchant.expandedRoute.Countries; let i = index"-->
-<!--                    style="opacity: 0.4; margin-right: 5px">-->
-<!--                 <span *ngIf="i < expandedMerchant.expandedRoute.Countries.length -1">{{Country}},</span>-->
-<!--                 <span *ngIf="i === expandedMerchant.expandedRoute.Countries.length -1">{{Country}}</span>-->
-<!--              </span>-->
-<!--                                </div>-->
-<!--                                <span *ngIf="expandedMerchant.expandedRoute.Countries.length >= 10"-->
-<!--                                      style="opacity: 0.4;">{{expandedMerchant.expandedRoute.Countries.length}}</span>-->
-<!--                                <span *ngIf="expandedMerchant.expandedRoute.Countries.length <= 0"-->
-<!--                                      style="opacity: 0.4;">Worldwide</span>-->
-<!--                              </div>-->
-<!--                            </div>-->
-<!--                          </div>-->
-<!--                        </div>-->
-<!--                      </td>-->
-<!--                    </ng-container>-->
+                    <button (click)="$event.stopPropagation(); addLimit(merchant);" color="accent" mat-flat-button
+                            style="margin: 0 5px">
+                      <mat-icon style="padding-right: 5px">alt_route</mat-icon>
+                      New
+                    </button>
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+                <form *ngIf="routes.expanded" [formGroup]="PaymentRoutesFilter" class="form"
+                      style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                    <mat-label>Website</mat-label>
+                    <mat-select formControlName="Website">
+                      <mat-option [value]="null">------</mat-option>
+                      <mat-option *ngFor="let website of expandedMerchant.WebsiteSource.data" [value]="website.AuthId"
+                                  matTooltip="Merchant ID: {{website.MercId}}"
+                                  matTooltipClass="full-content-tooltip primary-tooltip">
+                        {{website.AuthId}} - {{website.Name}}</mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="PaymentRoutesFilter.get('Website').hasError('required')">
+                      Field is <strong>required</strong>
+                    </mat-error>
+                    <mat-error *ngIf="PaymentRoutesFilter.get('Website').hasError('invalid')">
+                      {{PaymentRoutesFilter.get('Website').errors['invalid']}}
+                    </mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                    <mat-label>Currency</mat-label>
+                    <mat-select formControlName="Currency">
+                      <mat-option [value]="null">------</mat-option>
+                      <mat-option *ngFor="let currency of Currencies"
+                                  [value]="currency.Code">{{currency.Code}}</mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="PaymentRoutesFilter.get('Currency').hasError('required')">
+                      Field is <strong>required</strong>
+                    </mat-error>
+                    <mat-error *ngIf="PaymentRoutesFilter.get('Currency').hasError('invalid')">
+                      {{PaymentRoutesFilter.get('Currency').errors['invalid']}}
+                    </mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                    <mat-label>Payment System</mat-label>
+                    <mat-select formControlName="PaymentSystem">
+                      <mat-option [value]="null">------</mat-option>
+                      <mat-option *ngFor="let paymentSystem of PaymentSystems"
+                                  [value]="paymentSystem.Name">{{paymentSystem.Name}}</mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="PaymentRoutesFilter.get('PaymentSystem').hasError('required')">
+                      Field is <strong>required</strong>
+                    </mat-error>
+                    <mat-error *ngIf="PaymentRoutesFilter.get('PaymentSystem').hasError('invalid')">
+                      {{PaymentRoutesFilter.get('PaymentSystem').errors['invalid']}}
+                    </mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                    <mat-label>Country</mat-label>
+                    <mat-select formControlName="Country">
+                      <mat-option [value]="null">------</mat-option>
+                      <mat-option *ngFor="let country of Countries"
+                                  [value]="country.Alpha3">{{country.Name}}</mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="PaymentRoutesFilter.get('Country').hasError('required')">
+                      Field is <strong>required</strong>
+                    </mat-error>
+                    <mat-error *ngIf="PaymentRoutesFilter.get('Country').hasError('invalid')">
+                      {{PaymentRoutesFilter.get('Country').errors['invalid']}}
+                    </mat-error>
+                  </mat-form-field>
+                  <button (click)="getRelatedData(expandedMerchant.Id)"
+                          [disabled]="PaymentRoutesFilter.invalid"
+                          color="accent" mat-flat-button
+                          style="margin: 0 5px; flex: 1; min-width: 95px;">
+                    <mat-icon style="padding-right: 5px">get_app</mat-icon>
+                    Get
+                  </button>
+                </form>
+                <div *ngIf="routes.expanded" class="tab-action" style="width: 100%">
+                  <mat-form-field appearance="fill" class="field" color="accent">
+                    <mat-label>Search Route</mat-label>
+                    <mat-icon matPrefix>search</mat-icon>
+                    <input #searchRoute
+                           (keyup)="applyRouteFilter($event)"
+                           autocapitalize="off"
+                           autocomplete="searchRoute"
+                           matInput>
+                    <button
+                      (click)="searchRoute.value = ''; applyRouteFilter(null)"
+                      *ngIf="searchRoute.value" aria-label="Clear"
+                      mat-icon-button
+                      matSuffix>
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </mat-form-field>
+                </div>
+                <div *ngIf="routes.expanded && RoutesCard" class="card-wrapper">
+                  <div *ngFor="let Route of expandedMerchant.RouteSource.filteredData" class="card-container"
+                       style="padding: 20px; flex-wrap: wrap">
+                    <div style="width: 100%; display: flex; align-items: flex-start;">
+                      <div
+                        style="display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; flex: 1">
+                        <div
+                          style="display: flex; justify-content: center; align-items: flex-start; margin-bottom: 5px">
+                          <div
+                            style="display: flex; justify-content: center; align-items: center; min-width: 42px; height: 42px; border-radius: 25px; background: #FFFFFF">
+                            <img [src]="Route.PaymentMethod?.Logo" alt="" draggable="false"
+                                 width="30">
+                          </div>
+                          <span [style]="Route['Conflict']? 'color: #de0000': ''"
+                                style="margin-left: 5px; font-weight: 600; font-size: 14px; line-height: 19px;">
+              {{Route.Id}} - {{Route.Name}}
+                            <p style="opacity: 0.4">
+                {{Route.Website.Name}} - {{Route.Direction === 'IN' ? 'Payin' : 'Payout'}}
+              </p>
+            </span>
+                        </div>
+                        <div *ngIf="Route.IsConfigured"
+                             [style]="Route.State === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"
+                             class="chips">{{Route.State}}</div>
+                        <div *ngIf="!Route.IsConfigured"
+                             [style]="app.AppMode === 'dark-theme'? 'background: #404040' : 'background: #000000'"
+                             class="chips">Not configured
+                        </div>
+                        <div *ngIf="Route['Conflict']"
+                             class="chips"
+                             style="margin-top: 5px; background: #de0000">Conflict of priority
+                        </div>
+                      </div>
+                      <div
+                        style="display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: column; flex: 3">
+                        <div
+                          style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">
+                          <div *ngFor="let Rule of Route.Rules" style="margin: 0 10px 20px 10px">
+                            <div *ngIf="Rule.TerminalAccess"
+                                 style="border-bottom: 2px solid;">{{Rule.TerminalAccess.Id}}
+                              - {{Rule.TerminalAccess.Name}}</div>
+                            <div [style]="Rule['Conflict']? 'color: #de0000': ''"
+                                 style="display: flex; justify-content: flex-start; align-items: center; margin-top: 10px;">
+                              <mat-icon matTooltip="Priority: {{Rule.Priority}}"
+                                        matTooltipClass="full-content-tooltip primary-tooltip"
+                                        matTooltipPosition="after"
+                                        style="cursor: help;">layers
+                              </mat-icon>
+                              <span style="margin-left: 15px">{{Rule.Priority}}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <button mat-icon-button (click)="routeMenu(Route);"
+                              [class.active]="Route['MenuTrigger']" class="round-menu-trigger">
+                        <mat-icon>more_vert</mat-icon>
+                        <div *ngIf="Route['MenuTrigger']" class="popover-menu" style="right: -72px;">
+                          <div class="focus-element"></div>
+                          <div class="popover-menu-items">
+<!--                            <button (click)="getRoutDetail(Route)" class="popover-menu-item" mat-button>Edit</button>-->
+                            <button (click)="copyRoute(Route)" class="popover-menu-item" mat-button>Copy</button>
+                            <button (click)="deleteRoute(Route)" class="popover-menu-item" color="warn" mat-button>
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                    <div [style]="Route['Conflict']? 'color: #de0000': ''"
+                         style="display: flex; justify-content: flex-start; align-items: center; margin-top: 10px;">
+                      <mat-icon matTooltip="Priority: {{Route.Priority}}"
+                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                matTooltipPosition="after"
+                                style="cursor: help;">layers
+                      </mat-icon>
+                      <button (click)="setRoutPriority(Route, 'Up')"
+                              [disabled]="Route.Priority >= 100" mat-icon-button>
+                        <mat-icon>keyboard_arrow_up</mat-icon>
+                      </button>
+                      <span style="margin-left: 15px">{{Route.Priority}}</span>
+                      <button (click)="setRoutPriority(Route, 'Down')"
+                              [disabled]="Route.Priority <= 1" mat-icon-button>
+                        <mat-icon>keyboard_arrow_down</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="routes.expanded && !RoutesCard" class="table-wrapper">
+                  <table [dataSource]="expandedMerchant.RouteSource" mat-table multiTemplateDataRows>
+                    <!-- Id Column -->
+                    <ng-container matColumnDef="Id">
+                      <th *matHeaderCellDef mat-header-cell>Route ID</th>
+                      <td *matCellDef="let route" mat-cell>
+                        <div style="display: flex; margin-left: 10px; user-select: text">
+                          <mat-icon
+                            [style]="route === expandedMerchant.expandedRoute ? 'transform: rotate(270deg)' : ''"
+                            style="margin-right: 10px">
+                            {{route === expandedMerchant.expandedRoute ? 'reply' : 'route'}}
+                          </mat-icon>
+                          <span>
+                            {{route['Id'] ? route['Id'] : '-'}}
+                          </span>
+                        </div>
+                      </td>
+                    </ng-container>
+                    <!-- Priority Column -->
+                    <ng-container matColumnDef="Priority">
+                      <th *matHeaderCellDef mat-header-cell>Priority</th>
+                      <td *matCellDef="let route" [style]="route['Conflict']? 'color: #de0000': ''"
+                          mat-cell>
+                        <div [style]="route['Conflict']? 'color: #de0000': ''"
+                             style="display: flex; justify-content: flex-start; align-items: center;">
+                          <mat-icon matTooltip="Priority: {{route.Priority}}"
+                                    matTooltipClass="full-content-tooltip primary-tooltip"
+                                    matTooltipPosition="after"
+                                    style="cursor: help;">layers
+                          </mat-icon>
+                          <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Up')"
+                                  *ngIf="app.Permissions.includes(677)"
+                                  [disabled]="route.Priority >= 100" mat-icon-button>
+                            <mat-icon>keyboard_arrow_up</mat-icon>
+                          </button>
+                          <span
+                            [style]="app.Permissions.includes(677)? null : 'margin-left: 15px'">{{route.Priority}}</span>
+                          <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Down')"
+                                  *ngIf="app.Permissions.includes(677)"
+                                  [disabled]="route.Priority <= 1" mat-icon-button>
+                            <mat-icon>keyboard_arrow_down</mat-icon>
+                          </button>
+                        </div>
+                      </td>
+                    </ng-container>
+                    <!-- Name Column -->
+                    <ng-container matColumnDef="Name">
+                      <th *matHeaderCellDef mat-header-cell>Name</th>
+                      <td *matCellDef="let route" [style]="route['Conflict']? 'color: #de0000': ''"
+                          mat-cell>{{route['Name'] ? route['Name'] : '-'}}</td>
+                    </ng-container>
+                    <!-- Website Column -->
+                    <ng-container matColumnDef="Website">
+                      <th *matHeaderCellDef mat-header-cell>Website</th>
+                      <td *matCellDef="let route" mat-cell>
+                        {{route['Website'] ? route['Website']['AuthId'] + ' - ' + route['Website']['Name'] : '-'}}
+                      </td>
+                    </ng-container>
+                    <!-- Currency Column -->
+                    <ng-container matColumnDef="Currency">
+                      <th *matHeaderCellDef mat-header-cell>Currency</th>
+                      <td *matCellDef="let route" mat-cell>
+                        {{route['Currency'] ? route['Currency'] : '-'}}
+                      </td>
+                    </ng-container>
+                    <!-- PaymentMethod Column -->
+                    <ng-container matColumnDef="PaymentMethod">
+                      <th *matHeaderCellDef mat-header-cell>PaymentMethod</th>
+                      <td *matCellDef="let route" mat-cell>
+                        {{route['PaymentMethod'] ? route['PaymentMethod']['Name'] : '-'}}
+                      </td>
+                    </ng-container>
+                    <!-- Action Column -->
+                    <ng-container matColumnDef="Action">
+                      <th *matHeaderCellDef mat-header-cell></th>
+                      <td *matCellDef="let route" mat-cell>
+                        <div style="display: flex; justify-content: center; align-items: center; margin-right: 10px">
+                          <div *ngIf="route['Conflict']"
+                               class="chips"
+                               style="margin-top: 5px; background: #de0000">Conflict of priority
+                          </div>
+                          <div *ngIf="route['IsConfigured']"
+                               [style]="route['State'] === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"
+                               class="chips">{{route['State']}}</div>
+                          <div *ngIf="!route['IsConfigured']"
+                               [style]="app.AppMode === 'dark-theme'? 'background: #404040' : 'background: #000000'"
+                               class="chips">Not configured
+                          </div>
+                        </div>
+                        <!--                        <button (click)="$event.stopPropagation(); getRoutDetail(route)"-->
+                        <!--                                color="primary"-->
+                        <!--                                mat-icon-button-->
+                        <!--                                matTooltip="Edit"-->
+                        <!--                                matTooltipClass="full-content-tooltip primary-tooltip">-->
+                        <!--                          <mat-icon>edit_note</mat-icon>-->
+                        <!--                        </button>-->
+                        <button (click)="$event.stopPropagation(); copyRoute(route)"
+                                color="accent"
+                                mat-icon-button
+                                matTooltip="Copy"
+                                matTooltipClass="full-content-tooltip accent-tooltip">
+                          <mat-icon>copy_all</mat-icon>
+                        </button>
+                        <button (click)="$event.stopPropagation(); deleteRoute(route)"
+                                color="warn"
+                                mat-icon-button
+                                matTooltip="Delete"
+                                matTooltipClass="full-content-tooltip warn-tooltip">
+                          <mat-icon>delete_sweep</mat-icon>
+                        </button>
 
-<!--                    <tr *matHeaderRowDef="routeColumns" mat-header-row></tr>-->
-<!--                    <tr-->
-<!--                      (click)="expandRoute(expandedMerchant.expandedRoute === route ? null : route)"-->
-<!--                      *matRowDef="let route; columns: routeColumns;"-->
-<!--                      [class.expand-element]="route === expandedMerchant.expandedRoute"-->
-<!--                      class="element"-->
-<!--                      mat-row></tr>-->
-<!--                    <tr *matRowDef="let route; columns: ['expandedDetail']"-->
-<!--                        [class.expand-element]="route === expandedMerchant.expandedRoute"-->
-<!--                        class="detail-row" mat-row style="height: 0"></tr>-->
-<!--                  </table>-->
-<!--                  <mat-paginator #routePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="routePageSize"-->
-<!--                                 [showFirstLastButtons]="true"-->
-<!--                                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>-->
-<!--                </div>-->
-<!--              </mat-expansion-panel>-->
-<!--              &lt;!&ndash; endregion &ndash;&gt;-->
+                        <button
+                          (click)="$event.stopPropagation(); expandRoute(expandedMerchant.expandedRoute === route ? null : route)"
+                          mat-icon-button>
+                          <mat-icon>{{route === expandedMerchant.expandedRoute ? 'expand_less' : 'expand_more'}}</mat-icon>
+                        </button>
+                      </td>
+                    </ng-container>
+
+                    <!-- Expanded Content Column -->
+                    <ng-container matColumnDef="expandedDetail">
+                      <td *matCellDef="let Route" [attr.colspan]="routeColumns.length" mat-cell>
+                        <div [@detailExpand]="Route === expandedMerchant.expandedRoute ? 'expanded' : 'collapsed'"
+                             class="element-detail">
+                          <div *ngIf="expandedMerchant.expandedRoute === Route" style="width: 100%;">
+                            <div class="detail-container">
+                              <div class="detail-container" style="flex-wrap: wrap">
+                                <div class="component-action">
+                                  <h1 class="component-title">
+                                    <span style="font-weight: bold; font-size: 40px; line-height: 55px; opacity: 0.3">
+                                      {{Route.Direction === 'IN' ? 'Payin' : 'Payout'}}
+                                    </span>
+                                  </h1>
+                                  <span class="delimiter"></span>
+                                  <div style="display: flex;">
+                                    <button (click)="Route.State = 'Active'; paymentRoutes.setRoutState(Route)"
+                                            *ngIf="Route.State === 'Blocked'"
+                                            [disabled]="!Route.IsConfigured"
+                                            color="accent" mat-flat-button
+                                            style="padding: 0 16px;">
+                                      Activate
+                                    </button>
+                                    <button (click)="Route.State = 'Blocked'; paymentRoutes.setRoutState(Route)"
+                                            *ngIf="Route.State === 'Active'"
+                                            [disabled]="!Route.IsConfigured"
+                                            color="warn" mat-flat-button
+                                            style="padding: 0 16px;">
+                                      Block
+                                    </button>
+                                  </div>
+                                </div>
+                                <div style="width: 100%; display: flex; flex-direction: column">
+                                  <div class="component-action">
+                                    <h1
+                                      style="font-weight: bold; font-size: 18px; line-height: 25px; margin-bottom: 10px">
+                                      Cascading</h1>
+                                    <button (click)="addTerminal()" color="accent" mat-flat-button>
+                                      <mat-icon>add</mat-icon>
+                                      Add Terminal
+                                    </button>
+                                  </div>
+                                  <table [dataSource]="expandedMerchant.expandedRoute.rulesDataSource" mat-table style="padding: 0">
+                                    <!-- Priority Column -->
+                                    <ng-container matColumnDef="Priority">
+                                      <th *matHeaderCellDef mat-header-cell>Priority</th>
+                                      <td *matCellDef="let element"
+                                          [style]="element['Conflict']? 'color: #de0000': null"
+                                          style="font-weight: 500; font-size: 14px; line-height: 19px;">
+                                        <div [style]="element['Conflict']? 'color: #de0000': ''"
+                                             style="display: flex; justify-content: flex-start; align-items: center;">
+                                          <mat-icon matTooltip="Priority: {{element['Priority']}}"
+                                                    matTooltipClass="full-content-tooltip primary-tooltip"
+                                                    matTooltipPosition="after"
+                                                    style="cursor: help;">layers
+                                          </mat-icon>
+                                          <button (click)="setRulePriority(element, 'Up')"
+                                                  [disabled]="element['Priority'] >= 100"
+                                                  mat-icon-button>
+                                            <mat-icon>keyboard_arrow_up</mat-icon>
+                                          </button>
+                                          <span style="margin-left: 15px">
+              {{element['Priority']}}
+            </span>
+                                          <button (click)="setRulePriority(element, 'Down')"
+                                                  [disabled]="element['Priority'] <= 1"
+                                                  mat-icon-button>
+                                            <mat-icon>keyboard_arrow_down</mat-icon>
+                                          </button>
+                                        </div>
+                                      </td>
+                                    </ng-container>
+                                    <!-- Name Column -->
+                                    <ng-container matColumnDef="Name">
+                                      <th *matHeaderCellDef mat-header-cell>Provider</th>
+                                      <td *matCellDef="let element"
+                                          [style]="element['Conflict']? 'color: #de0000': null"
+                                          style="font-weight: 500; font-size: 14px; line-height: 19px;">
+                                        {{element['TerminalAccess'] ? element['TerminalAccess']['Provider'] : '-'}}
+                                      </td>
+                                    </ng-container>
+                                    <!-- TerminalAccessId Column -->
+                                    <ng-container matColumnDef="TerminalAccessId">
+                                      <th *matHeaderCellDef mat-header-cell>Terminal</th>
+                                      <td *matCellDef="let element"
+                                          [style]="element['Conflict']? 'color: #de0000': null"
+                                          style="font-weight: 500; font-size: 14px; line-height: 19px;">
+                                        {{element['TerminalAccessId'] ? element['TerminalAccessId'] : '-'}}
+                                        - {{element['TerminalAccess'] ? element['TerminalAccess']['Name'] : '-'}}
+                                        <span *ngIf="!element['TerminalAccess']['IsActive']"
+                                              class="chips"
+                                              style="margin-top: 5px; background: #de0000">Blocked
+            </span>
+                                        <span
+                                          *ngIf="element['TerminalAccess']['IsActive'] && element['TerminalAccess']['Enabled']"
+                                          style="background: #00D797"
+                                          class="chips">Active</span>
+                                        <span
+                                          *ngIf="element['TerminalAccess']['IsActive'] && !element['TerminalAccess']['Enabled']"
+                                          style="background: #F55A3B"
+                                          class="chips">Stopped
+          </span>
+                                      </td>
+                                    </ng-container>
+                                    <!-- Rules Column -->
+                                    <ng-container matColumnDef="Rules">
+                                      <th *matHeaderCellDef mat-header-cell style="flex: 6;">Rules</th>
+                                      <td *matCellDef="let element"
+                                          style="flex: 6; display: flex; font-weight: 500; font-size: 14px; line-height: 19px;">
+                                        <mat-chip-list style="margin: 10px; z-index: 9">
+                                          <mat-chip
+                                            *ngIf="element['PaymentSystems'] && element['PaymentSystems'].length > 0"
+                                            class="chips"
+                                            style="background: #00D797">
+                                            <span class="chips-item">Payment Systems ·</span>
+                                            {{element['PaymentSystems'].length > 3 ?
+                                            (element['PaymentSystems'][0] + ', ' + element['PaymentSystems'][1] + ', ' + element['PaymentSystems'][2] + '... + ' + (element['PaymentSystems'].length - 3))
+                                            : element['PaymentSystems'].join(',').replaceAll(',', ', ')}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['CardTypes'] && element['CardTypes'].length > 0"
+                                                    class="chips"
+                                                    style="background: #00D797;">
+                                            <span class="chips-item">Card Types ·</span>
+                                            {{element['CardTypes'].length > 3 ?
+                                            (element['CardTypes'][0] + ', ' + element['CardTypes'][1] + ', ' + element['CardTypes'][2] + '... + ' + (element['CardTypes'].length - 3))
+                                            : element['CardTypes'].join(',').replaceAll(',', ', ')}}
+                                          </mat-chip>
+                                          <mat-chip
+                                            *ngIf="element['IPCountriesView'] && element['IPCountriesView'].length > 0"
+                                            class="chips"
+                                            style="background: #00D797">
+                                            <span class="chips-item">IP Countries ·</span>
+                                            {{element['IPCountriesView'].length > 3 ?
+                                            (element['IPCountriesView'][0] + ', ' + element['IPCountriesView'][1] + ', ' + element['IPCountriesView'][2] + '... + ' + (element['IPCountriesView'].length - 3))
+                                            : element['IPCountriesView'].join(',').replaceAll(',', ', ')}}
+                                          </mat-chip>
+                                          <mat-chip
+                                            *ngIf="element['BinCountriesView'] && element['BinCountriesView'].length > 0"
+                                            class="chips"
+                                            style="background: #00D797">
+                                            <span class="chips-item">BIN Countries ·</span>
+                                            {{element['BinCountriesView'].length > 3 ?
+                                            (element['BinCountriesView'][0] + ', ' + element['BinCountriesView'][1] + ', ' + element['BinCountriesView'][2] + '... + ' + (element['BinCountriesView'].length - 3))
+                                            : element['BinCountriesView'].join(',').replaceAll(',', ', ')}}
+                                          </mat-chip>
+                                          <mat-chip
+                                            *ngIf="element['CardCategories'] && element['CardCategories'].length > 0"
+                                            class="chips"
+                                            style="background: #00D797">
+                                            <span class="chips-item">Card Categories ·</span>
+                                            {{element['CardCategories'].length > 3 ?
+                                            (element['CardCategories'][0] + ', ' + element['CardCategories'][1] + ', ' + element['CardCategories'][2] + '... + ' + (element['CardCategories'].length - 3))
+                                            : element['CardCategories'].join(',').replaceAll(',', ', ')}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['BinList'] && element['BinList'].length > 0"
+                                                    class="chips"
+                                                    style="background: #00D797">
+                                            <span class="chips-item">Bin List ·</span>
+                                            {{element['BinList'].length > 3 ?
+                                            (element['BinList'][0] + ', ' + element['BinList'][1] + ', ' + element['BinList'][2] + '... + ' + (element['BinList'].length - 3))
+                                            : element['BinList'].join(',').replaceAll(',', ', ')}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['CardBanks'] && element['CardBanks'].length > 0"
+                                                    class="chips"
+                                                    style="background: #00D797">
+                                            <span class="chips-item">Card Banks ·</span>
+                                            {{element['CardBanks'].length > 3 ?
+                                            (element['CardBanks'][0] + ', ' + element['CardBanks'][1] + ', ' + element['CardBanks'][2] + '... + ' + (element['CardBanks'].length - 3))
+                                            : element['CardBanks'].join(',').replaceAll(',', ', ')}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['MinAmount']" class="chips"
+                                                    style="background: #00D797">
+                                          <span
+                                            class="chips-item">Min Amount ·</span> {{element['MinAmount']}} {{Route.Currency}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['MaxAmount']" class="chips"
+                                                    style="background: #00D797">
+                                          <span
+                                            class="chips-item">Max Amount ·</span> {{element['MaxAmount']}} {{Route.Currency}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['FixAmount']" class="chips"
+                                                    style="background: #00D797">
+                                          <span
+                                            class="chips-item">Fix Amount ·</span> {{element['FixAmount']}} {{Route.Currency}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['PaymentSystems']?.length <= 0
+            && element['CardTypes']?.length <= 0
+            && element['IPCountriesView']?.length <= 0
+            && element['BinCountriesView']?.length <= 0
+            && element['CardCategories']?.length <= 0
+            && element['BinList']?.length <= 0
+            && element['CardBanks']?.length <= 0
+            && !element['MinAmount']
+            && !element['MaxAmount']
+            && !element['FixAmount']" class="chips" style="background: #00D797">
+                                            No Rules
+                                          </mat-chip>
+                                        </mat-chip-list>
+                                        <span class="delimiter"></span>
+                                        <button (click)="editRules(element)"
+                                                style="align-self: flex-start"
+                                                mat-icon-button
+                                                color="primary"
+                                                matTooltip="Edit"
+                                                matTooltipClass="full-content-tooltip primary-tooltip">
+                                          <mat-icon>edit_note</mat-icon>
+                                        </button>
+                                        <button (click)="removeTerminal(element)"
+                                                style="align-self: flex-start"
+                                                color="warn"
+                                                mat-icon-button
+                                                matTooltip="Delete"
+                                                matTooltipClass="full-content-tooltip warn-tooltip">
+                                          <mat-icon>delete_sweep</mat-icon>
+                                        </button>
+                                      </td>
+                                    </ng-container>
+                                    <tr *matHeaderRowDef="ruleColumns" mat-header-row></tr>
+                                    <tr *matRowDef="let row; columns: ruleColumns;" mat-row></tr>
+                                  </table>
+                                  <div class="tab-content-action"></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </ng-container>
+
+                    <tr *matHeaderRowDef="routeColumns" mat-header-row></tr>
+                    <tr
+                      (click)="expandRoute(expandedMerchant.expandedRoute === route ? null : route)"
+                      *matRowDef="let route; columns: routeColumns;"
+                      [class.expand-element]="route === expandedMerchant.expandedRoute"
+                      class="element"
+                      mat-row></tr>
+                    <tr *matRowDef="let route; columns: ['expandedDetail']"
+                        [class.expand-element]="route === expandedMerchant.expandedRoute"
+                        class="detail-row" mat-row style="height: 0"></tr>
+                  </table>
+                  <mat-paginator #routePaginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="routePageSize"
+                                 [showFirstLastButtons]="true"
+                                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+                </div>
+              </mat-expansion-panel>
+              <!-- endregion -->
             </mat-accordion>
           </div>
         </td>
