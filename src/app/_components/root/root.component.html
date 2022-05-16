@@ -292,6 +292,14 @@
         <mat-icon>integration_instructions</mat-icon>
         <span *ngIf="!app.collapsedMenu">Viewer</span>
       </button>
+      <button (click)="navigation('/home/wfm/viewer2', 'wfm', 'viewer2')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(505)"
+              [class.active]="app.MenuActiveItem === 'viewer2'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'viewer2'" class="marker"></span>
+        <mat-icon>integration_instructions</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Viewer2</span>
+      </button>
     </div>
     <!--  endregion  -->
     <!-- region References  -->

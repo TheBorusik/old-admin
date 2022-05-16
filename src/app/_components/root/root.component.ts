@@ -5,6 +5,7 @@ import {MatDrawer, MatDrawerContainer} from '@angular/material/sidenav';
 import {WfmService} from '../../_services/wfm/wfm.service';
 import {WebSocketService} from '../../_services/web-socket/web-socket.service';
 import {AuthAdapterService} from '../../_services/auth-adapter/auth-adapter.service';
+import {WfmService2} from "../../_services/wfm/wfm.service2";
 
 @Component({
   selector: 'app-root',
@@ -17,7 +18,7 @@ export class RootComponent implements OnDestroy {
 
   @ViewChild(MatMenu, {static: false}) UserMenu: MatMenu;
 
-  constructor(public app: AppService, public wfm: WfmService, public authAdapter: AuthAdapterService, public ws: WebSocketService) {
+  constructor(public app: AppService, public wfm: WfmService, public wfm2: WfmService2, public authAdapter: AuthAdapterService, public ws: WebSocketService) {
   }
 
   @ViewChild('wrapper', {static: false}) set Wrapper(wrapper: MatDrawerContainer) {
@@ -35,27 +36,49 @@ export class RootComponent implements OnDestroy {
   }
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {
-    if (this.wfm.ProcessConfigure && !this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
-      const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
-        'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          this.app.navigate(path);
-          this.app.MenuActive = menuActive;
-          this.app.MenuActiveItem = menuActiveItem;
-          setTimeout(() => {
-            this.wfm.ProcessConfigure = null;
-          }, 100);
-        }
-      });
-    } else {
-      this.app.navigate(path);
-      this.app.MenuActive = menuActive;
-      this.app.MenuActiveItem = menuActiveItem;
-      setTimeout(() => {
-        this.wfm.ProcessConfigure = null;
-      }, 100);
-    }
+    this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+      if (hasChanges) {
+        const dialog = this.app.dialogue('SubmitWarn', 'new_releases', 'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            this.app.navigate(path);
+            this.app.MenuActive = menuActive;
+            this.app.MenuActiveItem = menuActiveItem;
+            setTimeout(() => {
+              this.wfm.ProcessConfigure = null;
+            }, 100);
+          }
+        });
+      } else {
+        this.app.navigate(path);
+        this.app.MenuActive = menuActive;
+        this.app.MenuActiveItem = menuActiveItem;
+        setTimeout(() => {
+          this.wfm.ProcessConfigure = null;
+        }, 100);
+      }
+    });
+
+    // if (this.wfm.ProcessConfigure && !this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
+    //   const dialog = this.app.dialogue('SubmitWarn', 'new_releases', 'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+    //   dialog.afterClosed().subscribe(() => {
+    //     if (dialog.componentInstance.Submit) {
+    //       this.app.navigate(path);
+    //       this.app.MenuActive = menuActive;
+    //       this.app.MenuActiveItem = menuActiveItem;
+    //       setTimeout(() => {
+    //         this.wfm.ProcessConfigure = null;
+    //       }, 100);
+    //     }
+    //   });
+    // } else {
+    //   this.app.navigate(path);
+    //   this.app.MenuActive = menuActive;
+    //   this.app.MenuActiveItem = menuActiveItem;
+    //   setTimeout(() => {
+    //     this.wfm.ProcessConfigure = null;
+    //   }, 100);
+    // }
   }
 
   ngOnDestroy() {

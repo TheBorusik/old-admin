@@ -1,0 +1,378 @@
+<div *ngIf="!wfm2.ProcessViewName" class="route-component">
+  <h1 class="component-title">Work Flow Machine - Viewer</h1>
+  <mat-tab-group (selectedIndexChange)="wfm2.viewerTabIndex = $event" (selectedTabChange)="wfm2.viewerSelectTab = $event.tab.textLabel;
+                 getProcesses($event.tab.textLabel, false, 101)" [(selectedIndex)]="wfm2.viewerTabIndex"
+                 animationDuration="500ms"
+                 color="primary">
+    <mat-tab label="Completed">
+      <ng-template matTabLabel>
+        <span matTooltip="Total Count: {{wfm2.CompletedCount}}" matTooltipPosition="above">Completed</span>
+      </ng-template>
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <label for="searchComplete"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event, 'Completed')"
+                   [disabled]="completedDataSource.data.length <= 0"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="searchComplete"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getProcesses('Completed', false, 101)"
+                  *ngIf="wfm2.ProcessFilters.length <= 0"
+                  [disabled]="message != null"
+                  mat-button
+                  matTooltip="Get Processes"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="clear()" *ngIf="wfm2.ProcessFilters.length > 0"
+                  mat-button
+                  matTooltip="Clear filter"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>clear</mat-icon>
+          </button>
+          <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <button (click)="MoveFromComplete()" [disabled]="SelectedProcesses.length <= 0"
+                  mat-button
+                  matTooltip="Move To Last State"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>play_arrow</mat-icon>
+            <mat-icon>published_with_changes</mat-icon>
+          </button>
+          <span class="delimiter"></span>
+        </div>
+        <table #completedSort="matSort" [dataSource]="completedDataSource" class="table-viewer-process" mat-table
+               matSort>
+          <!-- select Column -->
+          <ng-container matColumnDef="select">
+            <th *matHeaderCellDef mat-header-cell>
+              <mat-checkbox (change)="$event ? masterToggle(completedDataSource): null; selectProcess()"
+                            [checked]="selection.hasValue() && isAllSelected(completedDataSource)"
+                            [indeterminate]="selection.hasValue() && !isAllSelected(completedDataSource)"
+                            style="padding-left: 12px">
+                <span style="padding-left: 12px">Process Id</span>
+              </mat-checkbox>
+            </th>
+            <td *matCellDef="let element" mat-cell>
+              <mat-checkbox (change)="$event ? selection.toggle(element) : null; selectProcess()"
+                            (click)="$event.stopPropagation()"
+                            [checked]="selection.isSelected(element)" style="padding-left: 12px">
+                <span style="padding-left: 12px; user-select: text">{{element['ProcessId']}}</span>
+              </mat-checkbox>
+            </td>
+          </ng-container>
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Name (Worker)</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}} ({{element['Worker']}})"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Name']}} ({{element['Worker']}})
+            </td>
+          </ng-container>
+          <!-- Version Column -->
+          <ng-container matColumnDef="Version">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Version</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Version']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Version']}} </td>
+          </ng-container>
+          <!-- Type Column -->
+          <ng-container matColumnDef="Type">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Type']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Type']}} </td>
+          </ng-container>
+          <!-- RegisterTimestamp Column -->
+          <ng-container matColumnDef="RegisterTimestamp">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Register Timestamp</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['RegisterTimestamp']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['RegisterTimestamp']}} </td>
+          </ng-container>
+          <!-- EndTimestamp Column -->
+          <ng-container matColumnDef="EndTimestamp">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>End Timestamp</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['EndTimestamp']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['EndTimestamp']}} </td>
+          </ng-container>
+          <!-- Elapsed Column -->
+          <ng-container matColumnDef="Elapsed">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Elapsed</th>
+            <td *matCellDef="let element" mat-cell matTooltip="~ {{element['Elapsed']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> ~ {{element['Elapsed']}} </td>
+          </ng-container>
+          <!-- ResultCode Column -->
+          <ng-container matColumnDef="ResultCode">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['ResultCode']}}_{{element['Status']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              <div class="flex-start-center">
+                <mat-icon *ngIf="element['ResultCode'] !== 'Success'" color="warn">
+                  cancel
+                </mat-icon>
+                <mat-icon *ngIf="element['ResultCode'] === 'Success'" style="color: #0086e9">
+                  check_circle
+                </mat-icon>
+              </div>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="completedColumns" mat-header-row></tr>
+          <tr (click)="showProcessDetail('Completed', row['ProcessId'])"
+              *matRowDef="let row; columns: completedColumns;"
+              mat-row></tr>
+        </table>
+      </div>
+    </mat-tab>
+    <mat-tab label="Manual">
+      <ng-template matTabLabel>
+        <span matBadge="{{wfm2.ManualCount > 0? wfm2.ManualCount : null}}" matBadgeColor="warn" matBadgeOverlap="false">Manual</span>
+      </ng-template>
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <label for="searchManual"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event, 'Manual')"
+                   [disabled]="manualDataSource.data.length <= 0"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="searchManual"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getProcesses('Manual', false, 101)"
+                  *ngIf="wfm2.ProcessFilters.length <= 0"
+                  [disabled]="message != null"
+                  mat-button
+                  matTooltip="Get Processes"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="clear()" *ngIf="wfm2.ProcessFilters.length > 0"
+                  mat-button
+                  matTooltip="Clear filter"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>clear</mat-icon>
+          </button>
+          <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <button (click)="MoveToComplete()" [disabled]="SelectedProcesses.length <= 0"
+                  mat-button
+                  matTooltip="Move To Complete"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>play_arrow</mat-icon>
+            <mat-icon>check_circle</mat-icon>
+          </button>
+          <span class="delimiter"></span>
+        </div>
+        <table #manualSort="matSort" [dataSource]="manualDataSource" class="table-viewer-process" mat-table matSort>
+          <!-- select Column -->
+          <ng-container matColumnDef="select">
+            <th *matHeaderCellDef mat-header-cell>
+              <mat-checkbox (change)="$event ? masterToggle(manualDataSource): null; selectProcess()"
+                            [checked]="selection.hasValue() && isAllSelected(manualDataSource)"
+                            [indeterminate]="selection.hasValue() && !isAllSelected(manualDataSource)"
+                            style="padding-left: 12px">
+                <span style="padding-left: 12px">Process Id</span>
+              </mat-checkbox>
+            </th>
+            <td *matCellDef="let element" mat-cell>
+              <mat-checkbox (change)="$event ? selection.toggle(element) : null; selectProcess()"
+                            (click)="$event.stopPropagation()"
+                            [checked]="selection.isSelected(element)" style="padding-left: 12px">
+                <span style="padding-left: 12px; user-select: text">{{element['ProcessId']}}</span>
+              </mat-checkbox>
+            </td>
+          </ng-container>
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Name (Worker)</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}} ({{element['Worker']}})"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Name']}} ({{element['Worker']}})
+            </td>
+          </ng-container>
+          <!-- Version Column -->
+          <ng-container matColumnDef="Version">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Version</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Version']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Version']}} </td>
+          </ng-container>
+          <!-- Type Column -->
+          <ng-container matColumnDef="Type">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Type']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Type']}} </td>
+          </ng-container>
+          <!-- Priority Column -->
+          <ng-container matColumnDef="Priority">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Priority</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Priority']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Priority']}} </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Status']}} </td>
+          </ng-container>
+          <!-- StatusTimeStamp Column -->
+          <ng-container matColumnDef="StatusTimeStamp">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status Time Stamp</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['StatusTimeStamp']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['StatusTimeStamp']}} </td>
+          </ng-container>
+          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+          <tr (click)="showProcessDetail('Manual', row['ProcessId'])" *matRowDef="let row; columns: displayedColumns;"
+              mat-row></tr>
+        </table>
+      </div>
+    </mat-tab>
+    <mat-tab label="Idle">
+      <ng-template matTabLabel>
+        <span matBadge="{{wfm2.IdleCount > 0? wfm2.IdleCount : null}}" matBadgeColor="primary" matBadgeOverlap="false">Idle</span>
+      </ng-template>
+      <div class="secondary-router">
+        <div class="tab-action">
+          <mat-form-field appearance="fill" class="field" color="accent">
+            <mat-label>Search</mat-label>
+            <label for="searchIdle"></label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input (keyup)="applyFilter($event, 'Idle')"
+                   [disabled]="idleDataSource.data.length <= 0"
+                   autocapitalize="off"
+                   autocomplete="search"
+                   id="searchIdle"
+                   matInput>
+          </mat-form-field>
+        </div>
+        <div class="expand-action-buttons">
+          <button (click)="getProcesses('Idle', false, 101)"
+                  *ngIf="wfm2.ProcessFilters.length <= 0"
+                  [disabled]="message != null"
+                  mat-button
+                  matTooltip="Get Processes"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="clear()" *ngIf="wfm2.ProcessFilters.length > 0"
+                  mat-button
+                  matTooltip="Clear filter"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>clear</mat-icon>
+          </button>
+          <h4 *ngIf="message" class="data-message">{{message}}</h4>
+          <button (click)="MoveToManual()" [disabled]="SelectedProcesses.length <= 0"
+                  mat-button
+                  matTooltip="Move To Manual Control"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>play_arrow</mat-icon>
+            <mat-icon>back_hand</mat-icon>
+          </button>
+          <button (click)="MoveToComplete()" [disabled]="SelectedProcesses.length <= 0"
+                  mat-button
+                  matTooltip="Move To Complete"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>play_arrow</mat-icon>
+            <mat-icon>check_circle</mat-icon>
+          </button>
+          <span class="delimiter"></span>
+        </div>
+        <table #idleSort="matSort" [dataSource]="idleDataSource" class="table-viewer-process" mat-table matSort>
+          <!-- select Column -->
+          <ng-container matColumnDef="select">
+            <th *matHeaderCellDef mat-header-cell>
+              <mat-checkbox (change)="$event ? masterToggle(idleDataSource): null; selectProcess()"
+                            [checked]="selection.hasValue() && isAllSelected(idleDataSource)"
+                            [indeterminate]="selection.hasValue() && !isAllSelected(idleDataSource)"
+                            style="padding-left: 12px">
+                <span style="padding-left: 12px">Process Id</span>
+              </mat-checkbox>
+            </th>
+            <td *matCellDef="let element" mat-cell>
+              <mat-checkbox (change)="$event ? selection.toggle(element) : null; selectProcess()"
+                            (click)="$event.stopPropagation()"
+                            [checked]="selection.isSelected(element)" style="padding-left: 12px">
+                <span style="padding-left: 12px; user-select: text">{{element['ProcessId']}}</span>
+              </mat-checkbox>
+            </td>
+          </ng-container>
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Name (Worker)</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}} ({{element['Worker']}})"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Name']}} ({{element['Worker']}})
+            </td>
+          </ng-container>
+          <!-- Version Column -->
+          <ng-container matColumnDef="Version">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Version</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Version']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Version']}} </td>
+          </ng-container>
+          <!-- Type Column -->
+          <ng-container matColumnDef="Type">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Type']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Type']}} </td>
+          </ng-container>
+          <!-- Priority Column -->
+          <ng-container matColumnDef="Priority">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Priority</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Priority']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Priority']}} </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Status']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Status']}} </td>
+          </ng-container>
+          <!-- StatusTimeStamp Column -->
+          <ng-container matColumnDef="StatusTimeStamp">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Status Time Stamp</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['StatusTimeStamp']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['StatusTimeStamp']}} </td>
+          </ng-container>
+          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+          <tr (click)="showProcessDetail('Idle', row['ProcessId'])" *matRowDef="let row; columns: displayedColumns;"
+              [class.line-accent]="row['Status'] === 'Waiting'"
+              mat-row></tr>
+        </table>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+  <mat-paginator #paginator
+                 (page)="!paginator.hasNextPage()? getProcesses(wfm2.viewerSelectTab, true, paginator.pageSize): null"
+                 [length]="paginatorLength"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
+  <app-view-filter2 *ngIf="!wfm2.ProcessViewName && wfm2.viewerSelectTab !== 'Corrupted'"></app-view-filter2>
+</div>
+
+<router-outlet></router-outlet>

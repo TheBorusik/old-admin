@@ -128,7 +128,7 @@
             </div>
             <div class="script-action">
               <button (click)="wfm.validateScript('MakeCommand',
-                wfm.Stage['MakeCommandPayloadScript'])" mat-button>
+                wfm.Stage['MakeCommandPayloadScript'],wfm.ProcessConfigure)" mat-button>
                 Validate script
               </button>
             </div>
@@ -143,7 +143,7 @@
             </div>
             <div class="script-action">
               <button (click)="wfm.validateScript('MakeSub',
-                wfm.Stage['MakeInitParamsScript'])" mat-button>
+                wfm.Stage['MakeInitParamsScript'],wfm.ProcessConfigure)" mat-button>
                 Validate script
               </button>
             </div>
@@ -158,7 +158,7 @@
             </div>
             <div class="script-action">
               <button (click)="wfm.validateScript('MakeEvent',
-                wfm.Stage['MakeEventPayloadScript'])" mat-button>
+                wfm.Stage['MakeEventPayloadScript'],wfm.ProcessConfigure)" mat-button>
                 Validate script
               </button>
             </div>
@@ -173,7 +173,7 @@
             </div>
             <div class="script-action">
               <button (click)="wfm.validateScript('MakeResult',
-                wfm.Stage['MakeResultPayloadScript'])" mat-button>
+                wfm.Stage['MakeResultPayloadScript'],wfm.ProcessConfigure)" mat-button>
                 Validate script
               </button>
             </div>
@@ -189,7 +189,7 @@
             </div>
             <div class="script-action">
               <button (click)="wfm.validateScript(wfm.Stage['Type'] !== 'Transform' ?
-                'ProcessResult' : 'Script', wfm.Stage['Script'])" mat-button>
+                'ProcessResult' : 'Script', wfm.Stage['Script'],wfm.ProcessConfigure)" mat-button>
                 Validate script
               </button>
             </div>

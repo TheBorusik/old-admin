@@ -46,8 +46,25 @@ export interface Process {
   };
 }
 
-export interface ViewProcess {
+
+export interface WorkedProcess {
+  ProcessId: number,
+  Name: string,
+  Version: string,
+  Status: string,
+  StatusTimeStamp: string,
+  Worker: string,
   Type: string;
+}
+
+export interface CompletedProcess extends WorkedProcess {
+  ResultCode: string,
+  RegisterTimestamp: string,
+  EndTimestamp: string
+}
+
+
+export interface ViewProcess {
   ProcessId: number,
   Name: string,
   Version: string,
@@ -60,7 +77,8 @@ export interface ViewProcess {
   ResultCode: string,
   RegisterTimestamp: string,
   EndTimestamp: string,
-  Elapsed: number
+  Type: string;
+  Elapsed: number;
 }
 
 export interface ProcessData {
@@ -573,9 +591,13 @@ export class WfmService {
   }
 
   // Проверка скрипта
-  validateScript(ScriptType: string, Text: string) {
+  validateScript(ScriptType: string, Text: string, Process: Process) {
+
     this.ws.Command('WFM.ValidateScript', {
-      ScriptType, Text
+      Name: Process.Name,
+      Version: Process.Version,
+      ScriptType,
+      Text
     }).then(() => {
       this.app.say('accent', ScriptType + ' Success');
     });
@@ -1160,6 +1182,7 @@ export class WfmService {
         .catch(error => reject(error));
     });
   }
+
 
   GetCompletedProcessFilters(): Promise<FilterInfo[]> {
     return new Promise<FilterInfo[]>((resolve, reject) => {

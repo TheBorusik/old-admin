@@ -9,6 +9,7 @@ import {Observable} from 'rxjs';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {SelectionModel} from '@angular/cdk/collections';
 import {MatAutocompleteTrigger} from '@angular/material/autocomplete';
+import {WfmService2} from "../../../../_services/wfm/wfm.service2";
 
 @Component({
   selector: 'app-configurator',
@@ -41,7 +42,7 @@ export class ConfiguratorComponent implements OnInit {
   showEditOnly: boolean;
   @ViewChild(MatAutocompleteTrigger, {static: false}) autocompleteTrigger: MatAutocompleteTrigger;
 
-  constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
+  constructor(public app: AppService, public wfm: WfmService, public wfm2: WfmService2, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
     this.app.getStorage('ConfiguratorPageSize').then(result => {
@@ -113,10 +114,10 @@ export class ConfiguratorComponent implements OnInit {
   dataUpdate = () => {
     this.filteredProcessName = this.search.get('ProcessName').valueChanges
       .pipe(
-      startWith(''),
-      map(value => typeof value === 'string' ? value : value.Name),
-      map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
-    );
+        startWith(''),
+        map(value => typeof value === 'string' ? value : value.Name),
+        map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
+      );
     this.applyFilter();
     this.app.getStorage('ConfiguratorPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
@@ -146,17 +147,32 @@ export class ConfiguratorComponent implements OnInit {
   };
 
   subProcessConfigure = Stage => {
-    if (!this.wfm.ProcessConfigure.Saved && !this.wfm.ProcessConfigure.Locked) {
-      const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
-        'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          this.goConfigure(Stage);
-        }
-      });
-    } else {
-      this.goConfigure(Stage);
-    }
+    this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+      if (hasChanges) {
+        const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+          'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            this.goConfigure(Stage);
+          }
+        });
+      } else {
+        this.goConfigure(Stage);
+      }
+    });
+
+
+    // if (!this.wfm.ProcessConfigure.Saved && !this.wfm.ProcessConfigure.Locked) {
+    //   const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+    //     'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+    //   dialog.afterClosed().subscribe(() => {
+    //     if (dialog.componentInstance.Submit) {
+    //       this.goConfigure(Stage);
+    //     }
+    //   });
+    // } else {
+    //   this.goConfigure(Stage);
+    // }
   };
 
   goConfigure = (Stage: StageData) => {

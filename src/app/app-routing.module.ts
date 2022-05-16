@@ -10,9 +10,11 @@ import {StageComponent} from './_components/root/work-flow-machine/configurator/
 import {ConfiguratorComponent} from './_components/root/work-flow-machine/configurator/configurator.component';
 import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
 import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
+import {ViewerComponent2} from './_components/root/work-flow-machine/viewer2/viewer.component';
 import {ErrorsComponent} from './_components/root/system/errors/errors.component';
 import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
+import {ProcessInfoComponent2} from './_components/root/work-flow-machine/viewer2/process-info/process-info.component';
 import {MerchantsComponent} from './_components/root/gateway/merchants/merchants.component';
 import {TerminalsComponent} from './_components/root/gateway/terminals/terminals.component';
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
@@ -182,6 +184,14 @@ const routes: Routes = [
             children: [
               {
                 path: ':id', component: ProcessInfoComponent,
+              }
+            ]
+          },
+          {
+            path: 'viewer2', component: ViewerComponent2,
+            children: [
+              {
+                path: ':id', component: ProcessInfoComponent2,
               }
             ]
           }

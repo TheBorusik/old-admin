@@ -265,7 +265,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         script += '\t' + object + ' = ,\n';
       }
     });
-    script += '\n}\n';
+    script += '\n});\n';
     return script;
   }
 
