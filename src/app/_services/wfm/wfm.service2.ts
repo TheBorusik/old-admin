@@ -591,8 +591,12 @@ export class WfmService2 {
 
   hasProcessChanges(process: Process): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
+
+      resolve(true)
+      return;
+
       if (process) {
-        if(!process.Versions) {
+        if (!process.Versions) {
           resolve(true);
           return;
         }
@@ -631,7 +635,7 @@ export class WfmService2 {
       ProcessName: process.Name,
       Version: process.Version == defaultVersion ? null : process.Version,
     }).then((result) => {
-      if (result.Errors.length > 0 ) {
+      if (result.Errors.length > 0) {
         this.app.say('warn', result.Errors.join('\r\n'), 100, null, null, 'OK');
       }
     });
