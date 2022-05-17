@@ -36,28 +36,37 @@ export class RootComponent implements OnDestroy {
   }
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {
-    this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
-      if (hasChanges) {
-        const dialog = this.app.dialogue('SubmitWarn', 'new_releases', 'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
-        dialog.afterClosed().subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            this.app.navigate(path);
-            this.app.MenuActive = menuActive;
-            this.app.MenuActiveItem = menuActiveItem;
-            setTimeout(() => {
-              this.wfm.ProcessConfigure = null;
-            }, 100);
-          }
-        });
-      } else {
-        this.app.navigate(path);
-        this.app.MenuActive = menuActive;
-        this.app.MenuActiveItem = menuActiveItem;
-        setTimeout(() => {
-          this.wfm.ProcessConfigure = null;
-        }, 100);
-      }
-    });
+    if (this.wfm.ProcessConfigure && !this.wfm.ProcessConfigure.Locked) {
+      this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+        if (hasChanges) {
+          const dialog = this.app.dialogue('SubmitWarn', 'new_releases', 'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+          dialog.afterClosed().subscribe(() => {
+            if (dialog.componentInstance.Submit) {
+              this.app.navigate(path);
+              this.app.MenuActive = menuActive;
+              this.app.MenuActiveItem = menuActiveItem;
+              setTimeout(() => {
+                this.wfm.ProcessConfigure = null;
+              }, 100);
+            }
+          });
+        } else {
+          this.app.navigate(path);
+          this.app.MenuActive = menuActive;
+          this.app.MenuActiveItem = menuActiveItem;
+          setTimeout(() => {
+            this.wfm.ProcessConfigure = null;
+          }, 100);
+        }
+      });
+    } else {
+      this.app.navigate(path);
+      this.app.MenuActive = menuActive;
+      this.app.MenuActiveItem = menuActiveItem;
+      setTimeout(() => {
+        this.wfm.ProcessConfigure = null;
+      }, 100);
+    }
 
     // if (this.wfm.ProcessConfigure && !this.wfm.ProcessConfigure['Saved'] && !this.wfm.ProcessConfigure.Locked) {
     //   const dialog = this.app.dialogue('SubmitWarn', 'new_releases', 'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});

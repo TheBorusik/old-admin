@@ -147,19 +147,23 @@ export class ConfiguratorComponent implements OnInit {
   };
 
   subProcessConfigure = Stage => {
-    this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
-      if (hasChanges) {
-        const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
-          'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
-        dialog.afterClosed().subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            this.goConfigure(Stage);
-          }
-        });
-      } else {
-        this.goConfigure(Stage);
-      }
-    });
+    if (!this.wfm.ProcessConfigure.Locked) {
+      this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+        if (hasChanges) {
+          const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+            'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+          dialog.afterClosed().subscribe(() => {
+            if (dialog.componentInstance.Submit) {
+              this.goConfigure(Stage);
+            }
+          });
+        } else {
+          this.goConfigure(Stage);
+        }
+      });
+    } else {
+      this.goConfigure(Stage);
+    }
 
 
     // if (!this.wfm.ProcessConfigure.Saved && !this.wfm.ProcessConfigure.Locked) {

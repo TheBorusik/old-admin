@@ -591,16 +591,11 @@ export class WfmService2 {
 
   hasProcessChanges(process: Process): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
-
-      resolve(true)
-      return;
-
       if (process) {
         if (!process.Versions) {
           resolve(true);
           return;
         }
-
         let defaultVersion = process.Versions.find(x => x.IsDefault).Version;
         const Payload = {
           ProcessName: process.Name,
