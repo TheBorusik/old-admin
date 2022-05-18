@@ -6,6 +6,7 @@ import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {SelectionModel} from '@angular/cdk/collections';
+import {WfmService2} from "../../../../_services/wfm/wfm.service2";
 
 @Component({
   selector: 'app-viewer',
@@ -81,7 +82,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
 
   // endregion
 
-  constructor(public app: AppService, public wfm: WfmService, public formBuilder: FormBuilder) {
+  constructor(public app: AppService, public wfm: WfmService, public wfm2: WfmService2,public formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'viewer';
     this.app.getStorage('ProcessPageSize').then(result => {
@@ -409,11 +410,10 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   }
 
   MoveToManual() {
-    this.wfm.ChangeProcessesStatus(this.SelectedProcesses).then(() => {
+    this.wfm2.ChangeProcessesStatus(this.SelectedProcesses).then(() => {
       this.getProcesses('Completed', false, 101);
       this.getProcesses('Manual', false, 101);
       this.getProcesses('Idle', false, 101);
-      this.getProcesses('Corrupted', false, 101);
     });
   }
 
@@ -422,11 +422,10 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     this.SelectedProcesses.forEach(item => {
       processIds.push(item.ProcessId);
     });
-    this.wfm.ProcessesMoveToCompleted(processIds).then(() => {
+    this.wfm2.ProcessesMoveToCompleted(processIds).then(() => {
       this.getProcesses('Completed', false, 101);
       this.getProcesses('Manual', false, 101);
       this.getProcesses('Idle', false, 101);
-      this.getProcesses('Corrupted', false, 101);
     });
   }
 
@@ -435,11 +434,10 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     this.SelectedProcesses.forEach(item => {
       processIds.push(item.ProcessId);
     });
-    this.wfm.ProcessesMoveFromCompleted(processIds).then(() => {
+    this.wfm2.ProcessesMoveFromCompleted(processIds).then(() => {
       this.getProcesses('Completed', false, 101);
       this.getProcesses('Manual', false, 101);
       this.getProcesses('Idle', false, 101);
-      this.getProcesses('Corrupted', false, 101);
     });
   }
 

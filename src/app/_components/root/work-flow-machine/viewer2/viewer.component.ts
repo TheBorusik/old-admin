@@ -454,7 +454,6 @@ export class ViewerComponent2 implements OnInit, AfterViewInit {
       this.getProcesses('Completed', false, 101);
       this.getProcesses('Manual', false, 101);
       this.getProcesses('Idle', false, 101);
-      this.getProcesses('Corrupted', false, 101);
     });
   }
 
@@ -467,7 +466,6 @@ export class ViewerComponent2 implements OnInit, AfterViewInit {
       this.getProcesses('Completed', false, 101);
       this.getProcesses('Manual', false, 101);
       this.getProcesses('Idle', false, 101);
-      this.getProcesses('Corrupted', false, 101);
     });
   }
 
@@ -480,7 +478,6 @@ export class ViewerComponent2 implements OnInit, AfterViewInit {
       this.getProcesses('Completed', false, 101);
       this.getProcesses('Manual', false, 101);
       this.getProcesses('Idle', false, 101);
-      this.getProcesses('Corrupted', false, 101);
     });
   }
 
