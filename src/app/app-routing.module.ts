@@ -51,6 +51,7 @@ import {BillingComponent} from './_components/root/finance/billing/billing.compo
 import {
   PaymentRoutesDetailComponent
 } from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
+import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
 // endregion
 
 const routes: Routes = [
@@ -111,6 +112,9 @@ const routes: Routes = [
                 path: 'detail/:id', component: PaymentRoutesDetailComponent,
               }
             ]
+          },
+          {
+            path: 'checkout_pages', component: CheckoutPagesComponent,
           },
           {
             path: 'fraud', component: FraudComponent,

@@ -138,6 +138,14 @@
         <mat-icon>alt_route</mat-icon>
         <span *ngIf="!app.collapsedMenu">Routes</span>
       </button>
+      <button (click)="navigation('home/gateway/checkout_pages', 'gateway', 'checkout_pages')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(916)"
+              [class.active]="app.MenuActiveItem === 'checkout_pages'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'checkout_pages'" class="marker"></span>
+        <mat-icon>web</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Checkout Pages</span>
+      </button>
       <button (click)="navigation('/home/gateway/fraud', 'gateway', 'fraud')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(495)"
               [class.active]="app.MenuActiveItem === 'fraud'" color="accent"
