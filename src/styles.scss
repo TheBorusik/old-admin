@@ -111,6 +111,22 @@ $BroAdmin-dark: mat.define-dark-theme((
     }
 
   }
+
+  .mat-select-trigger {
+    height: 100%;
+  }
+  .mat-chip.mat-standard-chip {
+    background-color: $text;
+    color: $background;
+    min-height: 24px;
+
+    .mat-chip-remove {
+      color: $background;
+      opacity: 1;
+    }
+  }
+
+
   .primary-color {
     color: $primary;
   }

@@ -568,7 +568,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     document.body.removeChild(el);
   }
 
-  addFile(event) {
+  addFile(event, control?: string) {
     if (event.target.files.length > 0) {
       this.files = event.target.files;
       const file = event.target.files[0];
@@ -576,6 +576,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       reader.readAsDataURL(file);
       reader.onload = () => {
         this.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
+        if (control) {
+          this.FormGroup.get(control).setValue(reader.result.toString());
+        }
       };
     }
   }
@@ -1609,7 +1612,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     // if (Number(Form.get('MinAmount').value) > Number(Form.get('MaxAmount').value)) {
     //   Form.get('MinAmount').setValue(Number(Form.get('MaxAmount').value) - 0.01);
     // } else
-      if (Form.get('FixAmount').value) {
+    if (Form.get('FixAmount').value) {
       Form.get('MinAmount').setValue(null);
       Form.get('MinAmount').disable();
       Form.get('MaxAmount').setValue(null);

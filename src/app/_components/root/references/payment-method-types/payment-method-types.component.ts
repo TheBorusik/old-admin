@@ -134,7 +134,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [PaymentMethod ? PaymentMethod.Name : '', Validators.required],
       Description: [PaymentMethod ? PaymentMethod.Description : ''],
-      Logo: [''],
+      Logo: [PaymentMethod ? PaymentMethod.Logo : ''],
       Attributes: [PaymentMethod ? JSON.stringify(PaymentMethod.Attributes, null, 2) : '{}'],
     });
     dialog.componentInstance.FormFields = [
