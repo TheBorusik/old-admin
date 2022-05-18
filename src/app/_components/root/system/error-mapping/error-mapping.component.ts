@@ -1,6 +1,6 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {ErrorMapping, GateType, ReferencesService} from '../../../../_services/references/references.service';
+import {ErrorMapping, ErrorReference, GateType, ReferencesService} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
@@ -23,6 +23,7 @@ export class ErrorMappingComponent implements OnInit {
   SelectedTab: string;
   message: string;
   Gates: GateType[];
+  ErrorReference: ErrorReference[];
 
   constructor(public app: AppService, public references: ReferencesService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'system';
@@ -67,6 +68,11 @@ export class ErrorMappingComponent implements OnInit {
   }
 
   getReferences() {
+    this.references.getErrorMapReferences()
+      .then(result => {
+        this.ErrorReference = result;
+      })
+      .catch();
     this.references.getGateType()
       .then(result => {
         this.Gates = result;
@@ -234,7 +240,15 @@ export class ErrorMappingComponent implements OnInit {
       Code: [map?.Code, Validators.required],
       Message: [map?.Message, Validators.required],
       Description: [map?.Description, Validators.required],
-      Status: [map?.Status, Validators.required]
+      Status: [map?.Status, Validators.required],
+      MapMessage: [map?.MapMessage, Validators.required]
+    });
+    dialog.componentInstance.FormGroup.get('Message').disable();
+    dialog.componentInstance.FormGroup.get('Code').valueChanges.subscribe(value => {
+      const map = this.ErrorReference.find(ref => ref.Code === value);
+      dialog.componentInstance.FormGroup.get('Message').setValue(map.Message);
+      dialog.componentInstance.FormGroup.get('Description').setValue(map.Description);
+      dialog.componentInstance.FormGroup.get('MapMessage').setValue(map.MapMessage);
     });
     dialog.componentInstance.FormFields = [
       [
@@ -250,9 +264,13 @@ export class ErrorMappingComponent implements OnInit {
           control: 'GateCode'
         },
         {
-          type: 'input',
+          type: 'select',
           label: 'Code',
-          control: 'Code'
+          control: 'Code',
+          options: this.ErrorReference,
+          tooltip: 'Description',
+          prop: 'Code',
+          propName: 'Description',
         }
       ],
       [
@@ -272,18 +290,21 @@ export class ErrorMappingComponent implements OnInit {
           type: 'input',
           label: 'Status',
           control: 'Status'
+        },
+        {
+          type: 'select',
+          label: 'Map Message',
+          control: 'MapMessage',
+          options: [true, false]
         }
       ],
     ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const ErrorMap = {
+          ...dialog.componentInstance.FormGroup.value,
           Gate: dialog.componentInstance.FormGroup.get('Gate').value,
-          GateCode: dialog.componentInstance.FormGroup.get('GateCode').value,
-          Code: dialog.componentInstance.FormGroup.get('Code').value,
           Message: dialog.componentInstance.FormGroup.get('Message').value,
-          Description: dialog.componentInstance.FormGroup.get('Description').value,
-          Status: dialog.componentInstance.FormGroup.get('Status').value
         } as ErrorMapping;
         this.references.upsertGateErrorMapping(ErrorMap)
           .then(() => {

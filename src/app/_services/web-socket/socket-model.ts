@@ -249,6 +249,17 @@ export enum Command {
 
   // endregion
 
+  // region Checkout Page
+
+  CheckoutPageGetAll = 'AdminArea.CheckoutPage.GetAll',
+  CheckoutPageAdd = 'AdminArea.CheckoutPage.Add',
+  CheckoutPageGetRelatedData = 'AdminArea.CheckoutPage.Add.GetRelatedData',
+  CheckoutPageSetActive = 'AdminArea.CheckoutPage.SetActive',
+  CheckoutPageUpdate = 'AdminArea.CheckoutPage.Update',
+  CheckoutPageDelete = 'AdminArea.CheckoutPage.Delete',
+
+  // endregion
+
   // endregion
 
   // region GateProcessing

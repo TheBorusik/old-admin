@@ -422,6 +422,10 @@
                         <span class="name"> RRN </span>
                         <span class="value"> {{transaction['Rrn'] ? transaction['Rrn'] : '-' }} </span>
                       </div>
+                      <div class="detail-item">
+                        <span class="name"> Link ID </span>
+                        <span class="value"> {{transaction['LinkId'] ? transaction['LinkId'] : '-' }} </span>
+                      </div>
                       <div class="detail-action">
                         <button (click)="admin.resendCallback(transaction['ToolzoId'], transaction['MerchantId'])"
                                 mat-stroked-button>
