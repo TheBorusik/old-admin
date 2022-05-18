@@ -1322,7 +1322,7 @@ export class WfmService2 {
   // Отправить в завершенные
   ProcessesMoveToCompleted(ProcessIds: number[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.WFMProcessesMoveToCompleted, {ProcessIds}
+      this.ws.Command(Command.WFMProcessesMoveToCompleted + '2', {ProcessIds}
       ).then(() => {
         resolve('Success');
       }).catch(error => {
