@@ -1,9 +1,8 @@
 import {AfterViewInit, Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
-import {Process, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {ConfiguratorComponent} from '../configurator.component';
 import {AdapterInfoService} from '../../../../../_services/adapter-info/adapter-info.service';
-import {WfmService2} from "../../../../../_services/wfm/wfm.service2";
+import {Process, WfmService} from "../../../../../_services/wfm/wfm.service";
 
 @Component({
   selector: 'app-process',
@@ -18,14 +17,14 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   keyListen;
   MultipleStartPosition;
 
-  constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService, public wfm2: WfmService2, private adapterInfo: AdapterInfoService) {
+  constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService, private adapterInfo: AdapterInfoService) {
     this.keyListen = function (e) {
       if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
         e.preventDefault();
         if (wfm.ProcessConfigure && !wfm.ProcessConfigure.Locked) {
           wfm.storeProcessVersion(wfm.ProcessConfigure).then(() => {
             setTimeout(() => {
-              wfm2.validateProcess(wfm.ProcessConfigure);
+              wfm.validateProcess(wfm.ProcessConfigure);
             }, 300);
 
             // TODO обрабатывать маркер
@@ -140,7 +139,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
 
   goConfigure(noSearch?: boolean) {
     if (!this.wfm.ProcessConfigure.Locked) {
-      this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+      this.wfm.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
         if (hasChanges) {
           const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
             'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
@@ -191,7 +190,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
 
   goPreview() {
     if (!this.wfm.ProcessConfigure.Locked) {
-      this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+      this.wfm.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
         if (hasChanges) {
           const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
             'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
@@ -244,25 +243,25 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
 
     this.wfm.GetProcessDetail(this.wfm.ProcessType, this.wfm.ProcessView.ProcessId, this.wfm.ProcessView.TimeStamp).then(result => {
       if (!this.wfm.ProcessConfigure.Locked) {
-        this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+        this.wfm.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
           if (hasChanges) {
             const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
               'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
             dialog.afterClosed().subscribe(() => {
               if (dialog.componentInstance.Submit) {
-                this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+                this.wfm.ProcessViewName = result.Name + ' - ' + result.ProcessId;
                 this.wfm.ProcessView = result;
                 this.app.navigate('/home/wfm/viewer', this.wfm.ProcessView.ProcessId);
               }
             });
           } else {
-            this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+            this.wfm.ProcessViewName = result.Name + ' - ' + result.ProcessId;
             this.wfm.ProcessView = result;
             this.app.navigate('/home/wfm/viewer', this.wfm.ProcessView.ProcessId);
           }
         });
       } else {
-        this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+        this.wfm.ProcessViewName = result.Name + ' - ' + result.ProcessId;
         this.wfm.ProcessView = result;
         this.app.navigate('/home/wfm/viewer', this.wfm.ProcessView.ProcessId);
       }

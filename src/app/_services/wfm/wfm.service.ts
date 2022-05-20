@@ -46,24 +46,6 @@ export interface Process {
   };
 }
 
-
-export interface WorkedProcess {
-  ProcessId: number,
-  Name: string,
-  Version: string,
-  Status: string,
-  StatusTimeStamp: string,
-  Worker: string,
-  Type: string;
-}
-
-export interface CompletedProcess extends WorkedProcess {
-  ResultCode: string,
-  RegisterTimestamp: string,
-  EndTimestamp: string
-}
-
-
 export interface ViewProcess {
   ProcessId: number,
   Name: string,
@@ -95,45 +77,60 @@ export interface ProcessData {
 
 export interface StageData {
   Index: number,
-  ParentIndex: number,
+  StageIndex: number;
   ProcessName: string,
   ProcessVersion: string,
   Name: string,
   Type: string,
-  ProcessingStatus: string,
-  PreProcessingData: object,
-  PostProcessingData: object,
   ContextDiff: object,
   SessionDiff: object,
-  NextStageName: string,
-  BeginTimeStamp: string,
-  EndTimeStamp: string,
   Elapsed: string,
-  WfmElapsed: string,
-  NextStageIndex: number,
-  PrevStageIndex: number,
-  SubStartIndex: number,
   ManualControlCause: object
   Childes?: StageData[];
 }
 
+export interface TransformStage extends StageData {
+
+}
+
+export interface SubStage extends StageData {
+  Sub: object
+  Result: object
+  ResultIndex: number;
+}
+
+export interface EventStage extends StageData {
+  Event: object;
+}
+
+export interface FinalStage extends StageData {
+  Result: object
+}
+
+export interface CommandStage extends StageData {
+  Command: object;
+  Result: object;
+  ResultIndex: number;
+
+}
+
 export interface ProcessInfo {
   ProcessId: number,
-  Data: ProcessData,
-  ProcessName: string,
-  ProcessVersion: string,
+  Name: string,
+  Version: string,
   Priority: number,
-  CurrentStageIndex: number,
-  ProcessedStagesCount: number,
   Stages: StageData[],
   Status: string,
   StatusTimestamp: string,
   RegisterTimestamp: string,
   EndTimestamp: string,
   ManualControlCause: object,
-  ResultRecipient: object,
   WfmElapsed: string,
-  TimeStamp?: string
+  Context: object;
+  Session: object;
+  InitObject: object;
+  InitSession: object;
+  TimeStamp?: string;
 }
 
 export interface ProcessFilter {
@@ -222,6 +219,7 @@ export class WfmService {
   public COMPLETED_PROCESS_DATA: ViewProcess[] = [];
   public CompletedCount: number;
   public ProcessView: ProcessInfo;
+  public ProcessChildViews: StageData[];
   public ProcessViewName: string;
   public ProcessType: string;
   public ProcessFilters = new Array<ProcessFilter>();
@@ -590,9 +588,33 @@ export class WfmService {
     });
   }
 
-  // Проверка скрипта
-  validateScript(ScriptType: string, Text: string, Process: Process) {
 
+  hasProcessChanges(process: Process): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      if (process) {
+        if (!process.Versions) {
+          resolve(true);
+          return;
+        }
+        let defaultVersion = process.Versions.find(x => x.IsDefault).Version;
+        const Payload = {
+          ProcessName: process.Name,
+          Version: process.Version == defaultVersion ? null : process.Version,
+          Data: process.ProcessConfig
+        };
+
+        this.ws.Command("WFM.HasProcessChanges", Payload)
+          .then(result => {
+            resolve(result.HasChanges);
+          })
+          .catch(error => reject(error));
+      } else {
+        resolve(false);
+      }
+    });
+  }
+
+  validateScript(ScriptType: string, Text: string, Process: Process) {
     this.ws.Command('WFM.ValidateScript', {
       Name: Process.Name,
       Version: Process.Version,
@@ -604,16 +626,15 @@ export class WfmService {
   }
 
   // Проверка процесса
-  validateProcess(Process: Process) {
-    this.ws.Command('WFM.ValidateProcess', {
-      Name: Process.Name,
-      Version: Process.Version,
-      MaxPriority: Process.MaxPriority,
-      Enable: Process.Enable,
-      ProcessConfig: Process.ProcessConfig,
-      LastModifyTimeStamp: Process.ModifyTimeStamp
-    }).then(() => {
-      this.app.say('accent', Process.Name + ' Success');
+  validateProcess(process: Process) {
+    const defaultVersion = process.Versions.find(x => x.IsDefault).Version;
+    this.ws.Command('WFM.ValidateProcess2', {
+      ProcessName: process.Name,
+      Version: process.Version == defaultVersion ? null : process.Version,
+    }).then((result) => {
+      if (result.Errors.length > 0) {
+        this.app.say('warn', result.Errors.join('\r\n'), 100, null, null, 'OK');
+      }
     });
   }
 
@@ -1085,7 +1106,36 @@ export class WfmService {
 
   // region WFM Viewer
 
-  // Получить список мануальных процессов WFM
+  GetChildsProcessDetail(Type: string, parentProcessId: number): Promise<ProcessInfo[]> {
+    return new Promise<ProcessInfo[]>((resolve, reject) => {
+      const Payload = {
+        ParentProcessId: parentProcessId
+      };
+      switch (Type) {
+        case 'Manual': {
+          Type = 'WFM.GetManualChildsProcessDetail';
+          break;
+        }
+        case 'Idle': {
+          Type = 'WFM.GetIdleChildsProcessDetail2';
+          break;
+        }
+        case 'Completed': {
+          Type = 'WFM.GetCompletedChildsProcessDetail';
+          break;
+        }
+      }
+      this.ws.Command(Type, Payload)
+        .then(result => {
+          result.ProcessInfo.RegisterTimestamp = new Date(result.ProcessInfo.RegisterTimestamp).toLocaleString('RU');
+          resolve(result.ProcessInfo);
+        })
+        .catch(error => reject(error));
+    });
+
+  }
+
+
   GetViewProcesses(Type: string, StartProcessId?: any, Count?: number, Filtered?: boolean): Promise<{ Processes: ViewProcess[], TotalCount: number }> {
     return new Promise<{ Processes: ViewProcess[], TotalCount: number }>((resolve, reject) => {
       const Payload = {
@@ -1095,19 +1145,15 @@ export class WfmService {
       Type === 'Corrupted' ? Payload['TimeStamp'] = StartProcessId : Payload['StartProcessId'] = StartProcessId;
       switch (Type) {
         case 'Manual': {
-          Type = 'WFM.GetManualProcesses';
+          Type = 'WFM.GetManualProcesses2';
           break;
         }
         case 'Idle': {
-          Type = 'WFM.GetIdleProcesses';
-          break;
-        }
-        case 'Corrupted': {
-          Type = 'WFM.GetCorruptedProcesses';
+          Type = 'WFM.GetIdleProcesses2';
           break;
         }
         case 'Completed': {
-          Type = 'WFM.GetCompletedProcesses';
+          Type = 'WFM.GetCompletedProcesses2';
           break;
         }
       }
@@ -1115,19 +1161,15 @@ export class WfmService {
         .then(result => {
           if (!Filtered) {
             switch (Type) {
-              case 'WFM.GetManualProcesses': {
+              case 'WFM.GetManualProcesses2': {
                 this.ManualCount = result.TotalCount;
                 break;
               }
-              case 'WFM.GetIdleProcesses': {
+              case 'WFM.GetIdleProcesses2': {
                 this.IdleCount = result.TotalCount;
                 break;
               }
-              case 'WFM.GetCorruptedProcesses': {
-                this.CorruptedCount = result.TotalCount;
-                break;
-              }
-              case 'WFM.GetCompletedProcesses': {
+              case 'WFM.GetCompletedProcesses2': {
                 this.CompletedCount = result.TotalCount;
                 break;
               }
@@ -1183,7 +1225,6 @@ export class WfmService {
     });
   }
 
-
   GetCompletedProcessFilters(): Promise<FilterInfo[]> {
     return new Promise<FilterInfo[]>((resolve, reject) => {
       this.ws.Command('WFM.GetCompletedProcessFilters', {}).then(result => {
@@ -1203,70 +1244,21 @@ export class WfmService {
       Type === 'Corrupted' ? Payload[TimeStamp] = TimeStamp : null;
       switch (Type) {
         case 'Manual': {
-          Type = 'WFM.GetManualProcessDetail';
+          Type = 'WFM.GetManualProcessDetail2';
           break;
         }
         case 'Idle': {
-          Type = 'WFM.GetIdleProcessDetail';
-          break;
-        }
-        case 'Corrupted': {
-          Type = 'WFM.GetCorruptedProcessDetail';
+          Type = 'WFM.GetIdleProcessDetail2';
           break;
         }
         case 'Completed': {
-          Type = 'WFM.GetCompletedProcessDetail';
+          Type = 'WFM.GetCompletedProcessDetail2';
           break;
         }
       }
       this.ws.Command(Type, Payload)
         .then(result => {
-          const Stages = [];
           result.ProcessInfo.RegisterTimestamp = new Date(result.ProcessInfo.RegisterTimestamp).toLocaleString('RU');
-          const Elders = {
-            Type: 'Obsolete',
-            Name: 'Obsolete stages',
-            Childes: new Array<StageData>(),
-          } as StageData;
-          Elders['Older'] = true;
-          let NextStage = result.ProcessInfo.StartupStageIndex;
-          result.ProcessInfo.Stages.forEach((stage: StageData) => {
-            if (stage.Type === 'SubStart') {
-              stage.Childes = new Array<StageData>();
-              result.ProcessInfo.Stages.forEach((item: StageData) => {
-                if (stage.Index === item.ParentIndex) {
-                  stage.Childes.push(item);
-                }
-              });
-              stage.Childes.forEach((Child) => {
-                result.ProcessInfo.Stages.forEach((item: StageData, i) => {
-                  if (Child.Index === item.Index && item.Type !== 'SubStart') {
-                    result.ProcessInfo.Stages.splice(i, 1);
-                  }
-                });
-              });
-            }
-            if (NextStage !== stage.Index) {
-              stage['Older'] = true;
-              if (!stage.ParentIndex) {
-                Elders.Childes.push(stage);
-              }
-            } else {
-              if (stage.ParentIndex && stage.NextStageIndex && stage.ParentIndex === stage.NextStageIndex) {
-                NextStage = result.ProcessInfo.Stages[stage.ParentIndex - 1].NextStageIndex;
-              } else {
-                NextStage = stage.NextStageIndex;
-              }
-              if (!stage.ParentIndex) {
-                Stages.push(stage);
-              }
-            }
-          });
-          if (Elders.Childes.length > 0) {
-            Elders.Index = Elders.Childes.length;
-            Stages.unshift(Elders);
-          }
-          result.ProcessInfo.Stages = Stages;
           resolve(result.ProcessInfo);
         })
         .catch(error => reject(error));
@@ -1275,7 +1267,7 @@ export class WfmService {
 
   RestartProcess(ProcessId: number, StageIndex: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      this.ws.Command(Command.WFMRestartProcess, {ProcessId, StageIndex}).then(() => {
+      this.ws.Command(Command.WFMRestartProcess2, {ProcessId, StageIndex}).then(() => {
         resolve('Success');
       }).catch(error => {
         reject(error);
@@ -1332,7 +1324,7 @@ export class WfmService {
   // Отправить в завершенные
   ProcessesMoveToCompleted(ProcessIds: number[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.WFMProcessesMoveToCompleted, {ProcessIds}
+      this.ws.Command(Command.WFMProcessesMoveToCompleted + '2', {ProcessIds}
       ).then(() => {
         resolve('Success');
       }).catch(error => {

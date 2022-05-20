@@ -38,7 +38,6 @@ import {SystemComponent} from './_components/root/system/system.component';
 import {WorkFlowMachineComponent} from './_components/root/work-flow-machine/work-flow-machine.component';
 import {ConfiguratorComponent} from './_components/root/work-flow-machine/configurator/configurator.component';
 import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
-import {ViewerComponent2} from './_components/root/work-flow-machine/viewer2/viewer.component';
 import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
 import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
 import {CommandTesterComponent} from './_components/root/system/command-tester/command-tester.component';
@@ -46,10 +45,8 @@ import {ErrorsComponent} from './_components/root/system/errors/errors.component
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
-import {ProcessInfoComponent2} from './_components/root/work-flow-machine/viewer2/process-info/process-info.component';
 import {MatBadgeModule} from '@angular/material/badge';
 import {ViewFilterComponent} from './_components/root/work-flow-machine/viewer/view-filter/view-filter.component';
-import {ViewFilterComponent2} from './_components/root/work-flow-machine/viewer2/view-filter/view-filter.component';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatTreeModule} from '@angular/material/tree';
 import {MatDatepickerModule} from '@angular/material/datepicker';
@@ -125,16 +122,13 @@ import {GateTransactionsComponent} from './_components/root/gateway/transactions
     WorkFlowMachineComponent,
     ConfiguratorComponent,
     ViewerComponent,
-    ViewerComponent2,
     ProcessComponent,
     StageComponent,
     AdaptersComponent,
     CommandTesterComponent,
     ErrorsComponent,
     ProcessInfoComponent,
-    ProcessInfoComponent2,
     ViewFilterComponent,
-    ViewFilterComponent2,
     MerchantsComponent,
     UsersComponent,
     OperatorsComponent,
