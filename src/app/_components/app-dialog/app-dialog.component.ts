@@ -23,11 +23,11 @@ import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
 import {ReferenceModel} from '../../_services/courses/courses.service';
-import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {MatIconRegistry} from '@angular/material/icon';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
+import {ReleaseInfo, WfmService} from "../../_services/wfm/wfm.service";
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -358,6 +358,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Name: [null, Validators.required],
           Gate: [null, Validators.required],
           Description: [null, Validators.required],
+          Settlements: [null],
           Documentation: [null],
           AcquiringSystems: [null],
           PayoutSystems: [null],
@@ -567,7 +568,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     document.body.removeChild(el);
   }
 
-  addFile(event) {
+  addFile(event, control?: string) {
     if (event.target.files.length > 0) {
       this.files = event.target.files;
       const file = event.target.files[0];
@@ -575,6 +576,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       reader.readAsDataURL(file);
       reader.onload = () => {
         this.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
+        if (control) {
+          this.FormGroup.get(control).setValue(reader.result.toString());
+        }
       };
     }
   }
@@ -1608,7 +1612,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     // if (Number(Form.get('MinAmount').value) > Number(Form.get('MaxAmount').value)) {
     //   Form.get('MinAmount').setValue(Number(Form.get('MaxAmount').value) - 0.01);
     // } else
-      if (Form.get('FixAmount').value) {
+    if (Form.get('FixAmount').value) {
       Form.get('MinAmount').setValue(null);
       Form.get('MinAmount').disable();
       Form.get('MaxAmount').setValue(null);

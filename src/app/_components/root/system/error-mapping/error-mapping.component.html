@@ -206,6 +206,10 @@
             <ng-container matColumnDef="Action">
               <th *matHeaderCellDef mat-header-cell></th>
               <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+                <mat-icon matTooltip="Map Message: {{element['MapMessage']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left">{{element['MapMessage'] ? 'radio_button_checked' : 'radio_button_unchecked'}}</mat-icon>
+                <span class="delimiter"></span>
                 <button (click)="upsertGateErrorMapping(element)" color="primary"
                         mat-icon-button
                         matTooltip="Edit"

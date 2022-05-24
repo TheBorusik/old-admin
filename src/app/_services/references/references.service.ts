@@ -16,11 +16,19 @@ export interface GateType {
   Description: string;
 }
 
+export interface ErrorReference {
+  Code: string;
+  Message: string;
+  MapMessage: boolean;
+  Description: string;
+}
+
 export interface ProviderType {
   Id: number;
   Name: string;
   Gate: string;
   Description: string;
+  Settlements?: string;
 
   AcquiringSystems?: string;
   PayoutSystems?: string;
@@ -147,6 +155,7 @@ enum Command {
   DeleteGateErrorMapping = 'GateProcessing.ErrorMapping.Delete',
   UpsertErrorMapping = 'Auth.ErrorMapping.Upsert',
   UpsertGateErrorMapping = 'GateProcessing.ErrorMapping.Upsert',
+  GetErrorMapReferences = 'GateProcessing.ErrorMapping.GetErrorMapReferences',
 
   // region Providers
   ReferencesProviderGetAll = 'References.Provider.GetAll',
@@ -238,6 +247,17 @@ export class ReferencesService {
       this.ws.Command(Command.GetGateType,
         {}).then(result => {
         resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getErrorMapReferences(): Promise<ErrorReference[]> {
+    return new Promise<ErrorReference[]>((resolve, reject) => {
+      this.ws.Command(Command.GetErrorMapReferences,
+        {}).then(result => {
+        resolve(result.ErrorReference);
       }).catch(error => {
         reject(error);
       });

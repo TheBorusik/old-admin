@@ -76,6 +76,7 @@ export enum Command {
   // region WFM
   WFMProcessesGet = 'WFM.GetProcesses',
   WFMRestartProcess = 'WFM.RestartProcess',
+  WFMRestartProcess2 = 'WFM.RestartProcess2',
   WFMProcessVersionStore = 'WFM.StoreProcessVersion',
   WFMGetProcessConfiguration = 'WFM.GetProcessConfiguration',
   WFMSetProcessDefaultVersion = 'WFM.SetProcessDefaultVersion',
@@ -245,6 +246,17 @@ export enum Command {
   AddPaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Add',
   UpdatePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Update',
   DeletePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Delete',
+
+  // endregion
+
+  // region Checkout Page
+
+  CheckoutPageGetAll = 'AdminArea.CheckoutPage.GetAll',
+  CheckoutPageAdd = 'AdminArea.CheckoutPage.Add',
+  CheckoutPageGetRelatedData = 'AdminArea.CheckoutPage.Add.GetRelatedData',
+  CheckoutPageSetActive = 'AdminArea.CheckoutPage.SetActive',
+  CheckoutPageUpdate = 'AdminArea.CheckoutPage.Update',
+  CheckoutPageDelete = 'AdminArea.CheckoutPage.Delete',
 
   // endregion
 

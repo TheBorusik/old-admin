@@ -36,6 +36,7 @@ export interface Merchant {
   OperatorSource?: MatTableDataSource<Operator>;
   TransactionSource?: MatTableDataSource<Transaction>;
   RouteSource?: MatTableDataSource<PaymentRoute>;
+  CheckoutSource?: MatTableDataSource<CheckoutPage>;
   LimitsSource?: MatTableDataSource<Indicator>;
   ProviderSource?: MatTableDataSource<Provider>;
 
@@ -937,6 +938,29 @@ export interface BinInfo {
   CountryIso3: number;
   CountryName: string;
   IssuingBank: string;
+}
+
+export interface CheckoutPage {
+  Id?: number;
+  Name: string;
+  AuthId: number;
+  Website: string;
+  Languages: string[];
+  PaymentMethods: any[];
+
+  Favicon: string;
+  LogoUrl: string;
+  FontUrl: string;
+  BannerUrl: string;
+
+  FontColor: string;
+  BackgroundColor: string;
+  BannerColor: string;
+  ButtonColor: string;
+  ButtonFontColor: string;
+
+  Active: boolean;
+  MenuTrigger?: boolean;
 }
 
 @Injectable({
@@ -2480,6 +2504,7 @@ export class AdminAreaService {
 
   registerUploadFile(FileName): Promise<string> {
     return new Promise<string>((resolve, reject) => {
+      this.ws.sessionProlongation();
       this.ws.Command(Command.FileAccessServerRegister, {FileName})
         .then(result => resolve(result.FileId))
         .catch(error => reject(error));
@@ -2817,6 +2842,79 @@ export class AdminAreaService {
     return new Promise<PaymentRoute>((resolve, reject) => {
       this.ws.Command(Command.CopyPaymentRoutes, {MercId, PaymentRouteId: Id, Name}).then(result => {
         resolve(result.PaymentRouteView);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+  // region Checkout Page
+
+  getAllCheckoutPage(MercId: number): Promise<CheckoutPage[]> {
+    return new Promise<CheckoutPage[]>((resolve, reject) => {
+      this.ws.Command(Command.CheckoutPageGetAll, {MercId}).then(result => {
+        resolve(result.CheckoutPages);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  updateCheckoutPage(MercId: number, Model: CheckoutPage): Promise<CheckoutPage> {
+    return new Promise<CheckoutPage>((resolve, reject) => {
+      this.ws.Command(Command.CheckoutPageUpdate, {MercId, Model}).then(result => {
+        resolve(result.CheckoutPage);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  addCheckoutPage(MercId: number, Model: CheckoutPage): Promise<CheckoutPage> {
+    return new Promise<CheckoutPage>((resolve, reject) => {
+      this.ws.Command(Command.CheckoutPageAdd, Model).then(result => {
+        resolve(result.CheckoutPage);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+
+  }
+
+  getRelatedDataCheckoutPage(MercId: number): Promise<{
+    Languages: string[];
+    PaymentMethods: { Id: number, Name: string, Logo: string }[];
+    Websites: { Id: number, Name: string; PaymentMethods: { Id: number }[] }[];
+  }> {
+    return new Promise<{
+      Languages: string[];
+      PaymentMethods: { Id: number, Name: string, Logo: string }[];
+      Websites: { Id: number, Name: string; PaymentMethods: { Id: number }[] }[];
+    }>((resolve, reject) => {
+      this.ws.Command(Command.CheckoutPageGetRelatedData, {MercId}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  setActiveCheckoutPage(MercId: number, CheckoutPage: CheckoutPage): Promise<{ Id: number, Active: boolean }[]> {
+    return new Promise<{ Id: number, Active: boolean }[]>((resolve, reject) => {
+      this.ws.Command(Command.CheckoutPageSetActive, {MercId, CheckoutPageId: CheckoutPage.Id}).then(result => {
+        resolve(result.CheckoutPages);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  deleteCheckoutPage(MercId: number, CheckoutPage: CheckoutPage): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.CheckoutPageDelete, {MercId, CheckoutPageId: CheckoutPage.Id}).then(result => {
+        resolve(result);
       }).catch(error => {
         reject(error);
       });
