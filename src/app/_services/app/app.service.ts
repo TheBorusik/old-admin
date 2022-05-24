@@ -60,6 +60,7 @@ export class AppService implements OnDestroy {
   Permissions: number[] = [];
   Roles: number[] = [];
 
+  root = document.documentElement;
   consoleStyles = {
     h1: 'font: 2em/1 Arial; color: #1976d2;',
     h2: 'font: 1.5em/1 Arial; color: #ff9900;',
@@ -114,10 +115,16 @@ export class AppService implements OnDestroy {
         this.log('warn', 'App setting: ', this.settings);
         const icon = document.querySelector('link[rel~=\'icon\']') as HTMLLinkElement;
         if (this.settings.ws_config.url.includes('s3')) {
-          icon.href = 'assets/logo.ico';
+          icon.href = 'assets/SVG/icon_gr.svg';
+          this.root.style.setProperty('--logoUrl', `url('assets/SVG/logo_gr.svg')`);
         }
         if (this.settings.ws_config.url.includes('preprod') || this.settings.ws_config.url.includes('test')) {
-          icon.href = 'assets/logo-yellow.ico';
+          icon.href = 'assets/SVG/icon_or.svg';
+          this.root.style.setProperty('--logoUrl', `url('assets/SVG/logo_or.svg')`);
+        }
+        if (this.settings.ws_config.url.includes('b3')) {
+          icon.href = 'assets/SVG/icon_df.svg';
+          this.root.style.setProperty('--logoUrl', `url('assets/SVG/logo_df.svg')`);
         }
         if (!this.settings.console_log) {
           console.clear();
