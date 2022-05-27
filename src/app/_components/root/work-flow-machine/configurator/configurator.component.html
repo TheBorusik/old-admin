@@ -4,7 +4,7 @@
   </div>
   <div class="tab-action">
     <mat-form-field [formGroup]="search" appearance="fill" class="field" color="accent">
-      <mat-label>Search Process</mat-label>
+      <mat-label>Filter Process</mat-label>
       <mat-icon matPrefix>search</mat-icon>
       <input (keydown.enter)="autocompleteTrigger.closePanel()" (keyup)="applyFilter()"
              [matAutocomplete]="ProcessNameAutocomplete"
@@ -23,6 +23,23 @@
           {{option.Name}}
         </mat-option>
       </mat-autocomplete>
+    </mat-form-field>
+    <mat-form-field [formGroup]="search" appearance="fill" class="field" color="accent">
+      <mat-label>Search by data</mat-label>
+      <input autocapitalize="off"
+             autocomplete="off"
+             formControlName="DataFilter"
+             matInput>
+      <button (click)="search.get('DataFilter').setValue('');" *ngIf="search.get('DataFilter').value" aria-label="Clear"
+              mat-icon-button
+              matSuffix>
+        <mat-icon>close</mat-icon>
+      </button>
+      <button (click)="getProcesses(true,search.get('DataFilter').value)" *ngIf="search.get('DataFilter').value" aria-label="Clear"
+              mat-icon-button
+              matSuffix>
+        <mat-icon>search</mat-icon>
+      </button>
     </mat-form-field>
   </div>
   <div class="expand-action-buttons">

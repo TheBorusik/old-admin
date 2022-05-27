@@ -63,7 +63,8 @@ export class ConfiguratorComponent implements OnInit {
 
   ngOnInit(): void {
     this.search = this.formBuilder.group({
-      ProcessName: [this.wfm.SearchValue]
+      ProcessName: [this.wfm.SearchValue],
+      DataFilter :[]
     });
     if (!this.wfm.ProcessConfigureName) {
       this.app.navigate('home/wfm/configurator');
@@ -76,10 +77,10 @@ export class ConfiguratorComponent implements OnInit {
     }, 100);
   }
 
-  getProcesses = (update: boolean) => {
+  getProcesses = (update: boolean,dataFilter?:string) => {
     if (update) {
       this.message = 'Getting Processes...';
-      this.wfm.getWfmProcesses().then((result: Process[]) => {
+      this.wfm.getWfmProcesses(dataFilter).then((result: Process[]) => {
         this.wfm.PROCESSES_DATA = result;
         this.Names = new Array<string>();
         this.message = null;

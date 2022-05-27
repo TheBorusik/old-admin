@@ -235,9 +235,11 @@ export class WfmService {
   // region WFM Configurator
 
   // Получить список процессов WFM
-  getWfmProcesses(): Promise<Process[]> {
+  getWfmProcesses(dataFilter?: string): Promise<Process[]> {
     return new Promise<Process[]>((resolve, reject) => {
-      this.ws.Command(Command.WFMProcessesGet, {}).then(result => {
+      this.ws.Command(Command.WFMProcessesGet, {
+        DataFilter: dataFilter
+      }).then(result => {
         resolve(result.Processes);
       }).catch(error => {
         reject(error);
