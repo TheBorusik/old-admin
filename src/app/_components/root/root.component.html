@@ -138,6 +138,14 @@
         <mat-icon>alt_route</mat-icon>
         <span *ngIf="!app.collapsedMenu">Routes</span>
       </button>
+      <button (click)="navigation('home/gateway/payment_links', 'gateway', 'links')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(694)"
+              [class.active]="app.MenuActiveItem === 'links'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'links'" class="marker"></span>
+        <mat-icon>link</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Links</span>
+      </button>
       <button (click)="navigation('home/gateway/checkout_pages', 'gateway', 'checkout_pages')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(916)"
               [class.active]="app.MenuActiveItem === 'checkout_pages'" color="accent"

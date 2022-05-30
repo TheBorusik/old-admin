@@ -1148,7 +1148,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             Theme: 'accent',
             Submit: 'Submit'
           });
-
         const Fields = [];
         const Form = this.formBuilder.group({
           Websites: [null, Validators.required]

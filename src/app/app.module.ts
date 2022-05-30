@@ -108,6 +108,7 @@ import {PaymentMethodTypesComponent} from './_components/root/references/payment
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
 import {GateTransactionsComponent} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
 import { CheckoutPagesComponent } from './_components/root/gateway/checkout-pages/checkout-pages.component';
+import { PaymentLinksComponent } from './_components/root/gateway/payment-links/payment-links.component';
 
 @NgModule({
   declarations: [
@@ -176,7 +177,8 @@ import { CheckoutPagesComponent } from './_components/root/gateway/checkout-page
     PaymentMethodTypesComponent,
     BillingComponent,
     GateTransactionsComponent,
-    CheckoutPagesComponent
+    CheckoutPagesComponent,
+    PaymentLinksComponent
   ],
   imports: [
     BrowserModule,

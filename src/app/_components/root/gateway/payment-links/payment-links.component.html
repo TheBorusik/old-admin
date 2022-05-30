@@ -1,0 +1,141 @@
+<div class="route-component">
+  <div class="component-action">
+    <h1 class="component-title">Payment Gateway - Links</h1>
+    <span class="delimiter"></span>
+  </div>
+  <form [formGroup]="PaymentLinksFilter" class="form"
+        style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Merchant</mat-label>
+<!--      (selectionChange)="getRelatedData()"-->
+      <mat-select  formControlName="MercId">
+        <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">
+          {{merchant.Id}} - {{merchant.Name}}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="PaymentLinksFilter.get('MercId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="PaymentLinksFilter.get('MercId').hasError('invalid')">
+        {{PaymentLinksFilter.get('MercId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Website</mat-label>
+      <mat-select formControlName="AuthId">
+        <mat-option [value]="null">------</mat-option>
+        <mat-option *ngFor="let website of Websites" [value]="website.AuthId">
+          {{website.AuthId}} - {{website.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="PaymentLinksFilter.get('AuthId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="PaymentLinksFilter.get('AuthId').hasError('invalid')">
+        {{PaymentLinksFilter.get('AuthId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Currency</mat-label>
+      <mat-select formControlName="Currency">
+        <mat-option [value]="null">------</mat-option>
+        <mat-option *ngFor="let currency of Currencies" [value]="currency.Code">{{currency.Code}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="PaymentLinksFilter.get('Currency').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="PaymentLinksFilter.get('Currency').hasError('invalid')">
+        {{PaymentLinksFilter.get('Currency').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Payment Method</mat-label>
+      <mat-select formControlName="PaymentMethodId">
+        <mat-option [value]="null">------</mat-option>
+        <mat-option *ngFor="let paymentMethod of PaymentMethods"
+                    [value]="paymentMethod.Id">{{paymentMethod.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="PaymentLinksFilter.get('PaymentMethodId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="PaymentLinksFilter.get('PaymentMethodId').hasError('invalid')">
+        {{PaymentLinksFilter.get('PaymentMethodId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Terminal</mat-label>
+      <mat-select formControlName="TerminalAccessId">
+        <mat-option [value]="null">------</mat-option>
+        <mat-option *ngFor="let terminal of TerminalAccesses"
+                    [value]="terminal.Id">{{terminal.Id}} - {{terminal.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="PaymentLinksFilter.get('TerminalAccessId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="PaymentLinksFilter.get('TerminalAccessId').hasError('invalid')">
+        {{PaymentLinksFilter.get('TerminalAccessId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+
+<!--    <button (click)="getRoutes()"-->
+<!--            [disabled]="PaymentRoutesFilter.invalid"-->
+<!--            mat-flat-button-->
+<!--            style="margin: 0 5px; flex: 1; min-width: 95px;">-->
+<!--      <mat-icon style="padding-right: 5px">get_app</mat-icon>-->
+<!--      Get-->
+<!--    </button>-->
+  </form>
+  <div class="tab-action" style="width: 100%">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Link</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input #searchRoute
+             (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="searchLink"
+             matInput>
+<!--      <button-->
+<!--        (click)="searchRoute.value = ''; applyFilter(null)"-->
+<!--        *ngIf="searchRoute.value" aria-label="Clear"-->
+<!--        mat-icon-button-->
+<!--        matSuffix>-->
+<!--        <mat-icon>close</mat-icon>-->
+<!--      </button>-->
+    </mat-form-field>
+  </div>
+  <div class="table-wrapper">
+    <table [dataSource]="dataSource" mat-table multiTemplateDataRows>
+
+      <!-- Expanded Content Column -->
+      <ng-container matColumnDef="expandedDetail">
+        <td *matCellDef="let route" [attr.colspan]="displayedColumns.length" mat-cell>
+          <div
+            [@detailExpand]="route === expandedLink ? 'expanded' : 'collapsed'"
+            class="element-detail">
+            <div *ngIf="expandedLink === route"
+                 style="width: 100%;">
+              <div class="detail-container" style="flex-direction: column">
+              </div>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+      <tr (click)="expandLink(expandedLink === route ? null : route)"
+        *matRowDef="let route; columns: displayedColumns;"
+        [class.expand-element]="route === expandedLink"
+        class="element"
+        mat-row></tr>
+      <tr *matRowDef="let route; columns: ['expandedDetail']"
+          [class.expand-element]="route === expandedLink"
+          class="detail-row" mat-row style="height: 0"></tr>
+    </table>
+    <h1 *ngIf="message">{{message}}</h1>
+    <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                   [showFirstLastButtons]="true"
+                   style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+  </div>
+  <div class="tab-content-action">
+    <span class="delimiter"></span>
+  </div>
+</div>
