@@ -741,7 +741,6 @@ export interface PaymentRouteRule {
   };
 }
 
-
 export interface PaymentRouteTerminal {
   Id: number;
   TerminalAccessId: number;
@@ -763,6 +762,27 @@ export interface PaymentRouteTerminalRule {
   Period?: 'Day' | 'Week' | 'Month';
 }
 
+export interface PaymentLink {
+  Id: number;
+  AuthId: number;
+  MercId: number;
+  Name: string;
+  Description: string;
+  CreatedDate: string;
+  ExpiryDate: string;
+  Status: string;
+  Amount: any;
+  Currency: {
+    Code: string;
+    MinorUnits: number;
+  };
+  PaymentMethods: any[];
+  IsApiLink: boolean;
+  Link: string;
+
+  TransactionSource?: MatTableDataSource<Transaction>;
+  expandedTransaction?: Transaction;
+}
 
 export interface Country {
   Id: number;
@@ -2851,7 +2871,37 @@ export class AdminAreaService {
   // endregion
 
   // region Payment Links
+  getPaymentLinks(MercId: number, AuthId: number, DateFrom: string, DateTo: string, Count: number, Id?: number): Promise<PaymentLink[]> {
+    return new Promise<PaymentLink[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAllPaymentLink, {
+        Id,
+        MercId,
+        AuthId,
+        DateFrom,
+        DateTo,
+        Count
+      }).then(result => {
+        resolve(result.PaymentLinks);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 
+  getPaymentLinkTransactions(PaymentLinkId: number): Promise<Transaction[]> {
+    return new Promise<Transaction[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTransactionsPaymentLink, {PaymentLinkId}).then(result => {
+        resolve(result.TransactionViews);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+// AdminArea.PaymentLink.GetTransactions
+//  {
+//   "PaymentLinkId": 0
+// }
   // endregion
 
   // region Checkout Page

@@ -135,6 +135,10 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   }
 
   getRelatedData() {
+    this.PaymentRoutesFilter.get('AuthId').setValue(null);
+    this.PaymentRoutesFilter.get('PaymentMethodId').setValue(null);
+    this.PaymentRoutesFilter.get('Currency').setValue(null);
+    this.PaymentRoutesFilter.get('TerminalAccessId').setValue(null);
     const MercId = this.PaymentRoutesFilter.value.MercId;
     this.admin.getPaymentRoutesRelatedData(MercId).then(result => {
       this.Websites = result.Websites;

@@ -249,6 +249,11 @@ export enum Command {
 
   // endregion
 
+  // region PaymentLinks
+  GetAllPaymentLink = 'AdminArea.PaymentLink.GetAll',
+  GetTransactionsPaymentLink = 'AdminArea.PaymentLink.GetTransactions',
+  // endregion
+
   // region Checkout Page
 
   CheckoutPageGetAll = 'AdminArea.CheckoutPage.GetAll',

@@ -1,10 +1,11 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Merchant, PaymentRoute} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Merchant, PaymentLink, Transaction} from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
+import {PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
 
 @Component({
   selector: 'app-payment-links',
@@ -19,54 +20,26 @@ import {MatPaginator} from '@angular/material/paginator';
   ],
 })
 export class PaymentLinksComponent implements OnInit, AfterViewInit {
-  PaymentLinks: PaymentRoute[] = [];
-  dataSource = new MatTableDataSource<PaymentRoute>(this.PaymentLinks);
-  displayedColumns: string[] = [];
-  expandedLink: PaymentRoute | null;
+  PaymentLinks: PaymentLink[] = [];
+  dataSource = new MatTableDataSource<PaymentLink>(this.PaymentLinks);
+  displayedColumns: string[] = ['Id', 'Name', 'Website', 'CreatedDate', 'ExpiryDate', 'Amount',
+    'Currency', 'PaymentMethods', 'Status', 'Action'];
+  transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
+    'CardNumber', 'Amount', 'Currency', 'Action'];
+  expandedLink: PaymentLink | null;
 
   PaymentLinksFilter: FormGroup = this.formBuilder.group({
     MercId: [null, Validators.required],
-    AuthId: [null],
-    PaymentMethodId: [null],
-    Currency: [null],
-    TerminalAccessId: [null]
+    AuthId: [null]
+  });
+  PaymentLinksDate: FormGroup = this.formBuilder.group({
+    start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
+    end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
   });
 
   Merchants: Merchant[] = [];
-
+  PaymentMethods: PaymentMethod[] = [];
   Websites: { AuthId: number; Name: string; }[];
-
-  PaymentMethods: {
-    Id: number;
-    Name: string;
-    Directions: string[];
-    Logo: string;
-  }[];
-
-  Currencies: { Code: string, MinorUnits: number }[];
-
-  TerminalAccesses: {
-    Id: number;
-    Name: string;
-    Provider?: string;
-    Enabled: boolean;
-    IsActive: boolean;
-  }[];
-
-  Providers: {
-    Id: number;
-    Name: string;
-    Terminals: {
-      Id: number;
-      Name: string;
-      Enabled: boolean;
-    }[];
-  }[];
-
-  CardCategories: { Name: string }[];
-  CardBrands: { Name: string }[];
-  CardCountries: { Alpha3: string; Name: string }[];
-  CardTypes: { Name: string }[];
 
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
@@ -74,22 +47,12 @@ export class PaymentLinksComponent implements OnInit, AfterViewInit {
 
   message: string = 'Please enter the values and click the "Get" button';
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'links';
     this.app.getStorage('LinksPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
     });
-    // this.ClickListen = (e) => {
-    //   e.preventDefault();
-    //   if (this.SelectRoute?.MenuTrigger) {
-    //     this.SelectRoute.MenuTrigger = false;
-    //     this.SelectRoute = null;
-    //     document.removeEventListener('click', this.ClickListen);
-    //   } else {
-    //     document.removeEventListener('click', this.ClickListen);
-    //   }
-    // };
   }
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
@@ -104,7 +67,6 @@ export class PaymentLinksComponent implements OnInit, AfterViewInit {
     }
   }
 
-
   ngOnInit(): void {
   }
 
@@ -118,13 +80,80 @@ export class PaymentLinksComponent implements OnInit, AfterViewInit {
           })
           .catch(() => {
           });
+        this.references.getAllPaymentMethodTypes().then(result => {
+          this.PaymentMethods = result;
+        });
         clearInterval(interval);
       }
     }, 100);
   }
 
-  expandLink(route: PaymentRoute | null) {
-    this.expandedLink = route;
+  getWebsites() {
+    this.PaymentLinksFilter.get('AuthId').setValue(null);
+    const MercId = this.PaymentLinksFilter.value.MercId;
+    this.admin.getMerchantAuth(MercId).then(result => {
+      this.Websites = result;
+      this.getLinks(false);
+    }).catch(() => {
+      this.Websites = [];
+      this.getLinks(false);
+    });
+  }
+
+  getLinks(More: boolean) {
+    const MercId = this.PaymentLinksFilter.get('MercId').value;
+    const AuthId = this.PaymentLinksFilter.get('AuthId').value;
+    const timeZone = -this.PaymentLinksDate.get('start').value.getTimezoneOffset() / 60;
+    const DateFrom = new Date(this.PaymentLinksDate.get('start').value.getFullYear(), this.PaymentLinksDate.get('start').value.getMonth(), this.PaymentLinksDate.get('start').value.getDate(), timeZone).toJSON();
+    const DateTo = new Date(this.PaymentLinksDate.get('end').value.getFullYear(), this.PaymentLinksDate.get('end').value.getMonth(), this.PaymentLinksDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
+    const Count = this.pageSize + 1;
+    let Id = null;
+    if (More) {
+      if (this.PaymentLinks.length > 0) {
+        Id = this.PaymentLinks[this.PaymentLinks.length - 1].Id;
+      }
+    } else {
+      this.paginatorPageIndex = 0;
+    }
+    this.admin.getPaymentLinks(MercId, AuthId, DateFrom, DateTo, Count, Id).then(result => {
+      result.forEach(item => {
+        item.CreatedDate = new Date(item.CreatedDate).toLocaleString('RU');
+        item.ExpiryDate = new Date(item.ExpiryDate).toLocaleString('RU');
+        item.Amount = this.app.AmountFormatter(item.Currency.Code).format(item.Amount / Math.pow(10, item.Currency.MinorUnits ? item.Currency.MinorUnits : 0));
+        const site = this.Websites.find(value => value.AuthId === item.AuthId);
+        item['Website'] = site.AuthId + ' - ' + site.Name;
+        item.PaymentMethods = item.PaymentMethods.map(value => this.PaymentMethods.find(method => method.Id === value).Name);
+        // item.TransactionSource = new MatTableDataSource<Transaction>([]);
+      });
+      if (result.length <= 0) {
+        this.app.say('accent', 'No more entries');
+      } else {
+        if (More) {
+          this.PaymentLinks = this.PaymentLinks.concat(result);
+        } else {
+          this.PaymentLinks = result;
+        }
+      }
+      if (More) {
+        this.message = null;
+      } else {
+        this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
+      }
+      this.dataSource = new MatTableDataSource<PaymentLink>(this.PaymentLinks);
+    });
+  }
+
+  expandLink(link: PaymentLink | null) {
+    this.expandedLink = link;
+    if (this.expandedLink) {
+      this.admin.getPaymentLinkTransactions(link.Id).then(result => {
+        this.expandedLink.TransactionSource = new MatTableDataSource<Transaction>(result);
+      });
+    }
+  }
+
+  expandTransaction(transactions: Transaction | null) {
+    this.expandedLink.expandedTransaction = transactions;
   }
 
   applyFilter(event?: Event) {
