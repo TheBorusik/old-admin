@@ -1694,7 +1694,7 @@ export class AdminAreaService {
   // Получить список доступных мерчанту терминалов
   addTerminalAccesses(MercId: number, TerminalId: number, Name: string): Promise<Terminal> {
     return new Promise<Terminal>((resolve, reject) => {
-      this.ws.Command('TerminalAccesses.Add', {MercId, TerminalId, Name}).then(result => {
+      this.ws.Command('TerminalAccesses.Add', {MercId, TerminalId, Name, DaysReserve: 180}).then(result => {
         resolve(result.TerminalAccess);
       }).catch(error => {
         reject(error);
@@ -2847,6 +2847,10 @@ export class AdminAreaService {
       });
     });
   }
+
+  // endregion
+
+  // region Payment Links
 
   // endregion
 
