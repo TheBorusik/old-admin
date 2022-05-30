@@ -90,6 +90,13 @@
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>edit_note</mat-icon>
           </button>
+          <button (click)="copyCheckoutPage(this.MerchantFilter.value.MercId, checkout)"
+                  color="accent"
+                  mat-icon-button
+                  matTooltip="Copy"
+                  matTooltipClass="full-content-tooltip accent-tooltip">
+            <mat-icon>copy_all</mat-icon>
+          </button>
           <button (click)="deleteCheckoutPage(this.MerchantFilter.value.MercId, checkout)" color="warn"
                   mat-icon-button
                   matTooltip="Delete"
@@ -103,7 +110,7 @@
       <tr *matRowDef="let row; columns: displayedColumns;" class="element-row" mat-row></tr>
     </table>
   </div>
-<!--  <h1 *ngIf="message">{{message}}</h1>-->
+  <!--  <h1 *ngIf="message">{{message}}</h1>-->
 
   <mat-paginator #checkoutPaginator
                  [pageSizeOptions]="[5, 10, 15, 25, 100]"

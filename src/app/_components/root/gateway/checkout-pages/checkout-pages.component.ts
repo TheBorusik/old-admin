@@ -360,6 +360,95 @@ export class CheckoutPagesComponent implements AfterViewInit {
     });
   }
 
+  copyCheckoutPage(MercId: number, CheckoutPage: CheckoutPage) {
+    this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
+      this.CheckoutData = result;
+      const dialog = this.app.dialogue('Templates', 'copy_all',
+        'Copy Checkout Page', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Copy'
+        });
+      const website = this.CheckoutData.Websites.find(website => website.Id === CheckoutPage.AuthId);
+      const paymentMethods = CheckoutPage.PaymentMethods.map(method => {
+        return method.Id;
+      });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Id: [CheckoutPage.Id, Validators.required],
+        Name: [CheckoutPage.Name, Validators.required],
+        Website: [website, Validators.required],
+        PaymentMethods: [paymentMethods, Validators.required],
+        Languages: [CheckoutPage.Languages, Validators.required],
+
+        Favicon: [CheckoutPage.Favicon],
+        LogoUrl: [CheckoutPage.LogoUrl],
+        FontUrl: [CheckoutPage.FontUrl],
+        BannerUrl: [CheckoutPage.BannerUrl],
+
+        FontColor: [CheckoutPage.FontColor, Validators.required],
+        BackgroundColor: [CheckoutPage.BackgroundColor, Validators.required],
+        BannerColor: [CheckoutPage.BannerColor, Validators.required],
+        ButtonColor: [CheckoutPage.ButtonColor, Validators.required],
+        ButtonFontColor: [CheckoutPage.ButtonFontColor, Validators.required],
+        Active: [CheckoutPage.Active, Validators.required]
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'input',
+            label: 'Name',
+            control: 'Name'
+          },
+          {
+            type: 'select',
+            label: 'Website',
+            control: 'Website',
+            options: this.CheckoutData.Websites,
+            fullValue: true,
+            prop: 'Id',
+            propName: 'Name'
+          },
+        ],
+        [
+          {
+            type: 'boolean',
+            label: 'Activate',
+            control: 'Active',
+          }
+        ]
+      ];
+      dialog.afterClosed()
+        .subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const CopyCheckoutPage = {
+              ...dialog.componentInstance.FormGroup.value
+            };
+            CopyCheckoutPage.AuthId = CopyCheckoutPage.Website.Id;
+            CopyCheckoutPage.Website = CopyCheckoutPage.Website.Name;
+            this.admin.addCheckoutPage(MercId, CopyCheckoutPage).then(ChPage => {
+              this.admin.getAllCheckoutPage(MercId).then(result => {
+                result.sort((a, b) => {
+                  if (a.AuthId > b.AuthId) {
+                    return 1;
+                  }
+                  if (a.AuthId < b.AuthId) {
+                    return -1;
+                  }
+                });
+                this.dataSource = new MatTableDataSource<CheckoutPage>(result);
+                this.dataSource.paginator = this.checkoutPaginator;
+                if (CopyCheckoutPage.Active) {
+                  this.setActivityCheckoutPage(MercId, ChPage);
+                }
+              });
+            });
+          }
+        });
+    });
+
+
+  }
+
   updateCheckoutPage(MercId: number, UpdateCheckoutPage: CheckoutPage, CheckoutPage?: CheckoutPage) {
     this.admin.updateCheckoutPage(MercId, UpdateCheckoutPage).then(result => {
       result.PaymentMethods = result.PaymentMethods.map(item => {

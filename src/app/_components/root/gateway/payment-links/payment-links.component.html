@@ -139,6 +139,11 @@
                  [style]="app.AppMode === 'dark-theme'? 'background: #F55A3B' : 'background: #00D797'"
                  style="margin-top: 5px;">API Link
             </div>
+            <div *ngIf="!link['IsApiLink']"
+                 class="chips"
+                 [style]="app.AppMode === 'dark-theme'? 'background: #404040' : 'background: #000000'"
+                 style="margin-top: 5px;">PA Link
+            </div>
             <button
               (click)="$event.stopPropagation(); expandLink(expandedLink === link ? null : link)"
               mat-icon-button>
@@ -161,9 +166,7 @@
                   <span style="cursor: copy"
                         (click)="app.copyStringToClipboard(link['Link'])">Link: {{link['Link']}}</span>
                 </div>
-                <div *ngIf="!expandedLink.TransactionSource">Loading Transactions...</div>
-                <div *ngIf="expandedLink.TransactionSource && expandedLink.TransactionSource.data.length <= 0">No Transactions</div>
-                <table *ngIf="expandedLink.TransactionSource.data.length > 0" [dataSource]="link['TransactionSource']" mat-table multiTemplateDataRows>
+                <table [dataSource]="link['TransactionSource']" mat-table multiTemplateDataRows>
                   <!-- DateTime Column -->
                   <ng-container matColumnDef="DateTime">
                     <th *matHeaderCellDef mat-header-cell>Creation Date</th>
@@ -415,6 +418,8 @@
                       [class.expand-element]="transaction === expandedLink.expandedTransaction"
                       class="detail-row" mat-row style="height: 0"></tr>
                 </table>
+                <div *ngIf="!expandedLink.TransactionSource">Loading Transactions...</div>
+                <div *ngIf="expandedLink.TransactionSource && expandedLink.TransactionSource.data.length <= 0">No Transactions</div>
               </div>
             </div>
           </div>
