@@ -2020,8 +2020,8 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Inherited</mat-label>
-    <mat-select (selectionChange)="Section.get('Name').setValue(Section.get('Inherited').value.Name);
-    Section.get('DisplayName').setValue(Section.get('Inherited').value.DisplayName)"
+    <mat-select (selectionChange)="Section.get('Inherited').value? Section.get('Name').setValue(Section.get('Inherited').value.Name) : null;
+    Section.get('Inherited').value? Section.get('DisplayName').setValue(Section.get('Inherited').value.DisplayName): null;"
                 formControlName="Inherited">
       <mat-option [value]="null">NO INHERITED</mat-option>
       <mat-option *ngFor="let base of baseSection" [value]="base">{{base.SectionId}}</mat-option>

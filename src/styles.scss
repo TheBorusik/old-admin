@@ -1138,6 +1138,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
           .mat-button {
             border-radius: 0;
+            z-index: 5;
           }
 
           .mat-fab, .mat-mini-fab {

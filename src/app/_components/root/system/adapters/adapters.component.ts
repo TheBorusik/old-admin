@@ -357,7 +357,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const Inherited = dialog.componentInstance.Section.get('Inherited').value.SectionId;
+        const Inherited = dialog.componentInstance.Section.get('Inherited').value?.SectionId;
         let JsonData = {};
         this.BaseSections.forEach(item => {
           if (item.SectionId === Inherited) {
