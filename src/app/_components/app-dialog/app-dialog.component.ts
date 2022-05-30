@@ -23,11 +23,11 @@ import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
 import {ReferenceModel} from '../../_services/courses/courses.service';
-import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {MatIconRegistry} from '@angular/material/icon';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
+import {ReleaseInfo, WfmService} from "../../_services/wfm/wfm.service";
 
 export interface ChargebackFields {
   CaseId: FormControl;

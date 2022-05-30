@@ -2,10 +2,9 @@ import {Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../_services/app/app.service';
 import {MatMenu} from '@angular/material/menu';
 import {MatDrawer, MatDrawerContainer} from '@angular/material/sidenav';
-import {WfmService} from '../../_services/wfm/wfm.service';
 import {WebSocketService} from '../../_services/web-socket/web-socket.service';
 import {AuthAdapterService} from '../../_services/auth-adapter/auth-adapter.service';
-import {WfmService2} from "../../_services/wfm/wfm.service2";
+import {WfmService} from "../../_services/wfm/wfm.service";
 
 @Component({
   selector: 'app-root',
@@ -18,7 +17,7 @@ export class RootComponent implements OnDestroy {
 
   @ViewChild(MatMenu, {static: false}) UserMenu: MatMenu;
 
-  constructor(public app: AppService, public wfm: WfmService, public wfm2: WfmService2, public authAdapter: AuthAdapterService, public ws: WebSocketService) {
+  constructor(public app: AppService, public wfm: WfmService, public authAdapter: AuthAdapterService, public ws: WebSocketService) {
   }
 
   @ViewChild('wrapper', {static: false}) set Wrapper(wrapper: MatDrawerContainer) {
@@ -37,7 +36,7 @@ export class RootComponent implements OnDestroy {
 
   navigation(path: string, menuActive: string, menuActiveItem: string) {
     if (this.wfm.ProcessConfigure && !this.wfm.ProcessConfigure.Locked) {
-      this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+      this.wfm.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
         if (hasChanges) {
           const dialog = this.app.dialogue('SubmitWarn', 'new_releases', 'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
           dialog.afterClosed().subscribe(() => {

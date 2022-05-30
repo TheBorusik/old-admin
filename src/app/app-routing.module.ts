@@ -10,11 +10,9 @@ import {StageComponent} from './_components/root/work-flow-machine/configurator/
 import {ConfiguratorComponent} from './_components/root/work-flow-machine/configurator/configurator.component';
 import {ProcessComponent} from './_components/root/work-flow-machine/configurator/process/process.component';
 import {ViewerComponent} from './_components/root/work-flow-machine/viewer/viewer.component';
-import {ViewerComponent2} from './_components/root/work-flow-machine/viewer2/viewer.component';
 import {ErrorsComponent} from './_components/root/system/errors/errors.component';
 import {AdaptersComponent} from './_components/root/system/adapters/adapters.component';
 import {ProcessInfoComponent} from './_components/root/work-flow-machine/viewer/process-info/process-info.component';
-import {ProcessInfoComponent2} from './_components/root/work-flow-machine/viewer2/process-info/process-info.component';
 import {MerchantsComponent} from './_components/root/gateway/merchants/merchants.component';
 import {TerminalsComponent} from './_components/root/gateway/terminals/terminals.component';
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
@@ -22,7 +20,9 @@ import {FeeTypesComponent} from './_components/root/references/fee-types/fee-typ
 import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
 import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
 import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
-import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {
+  PaymentSystemTypesComponent
+} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/finance/accounts/accounts.component';
@@ -46,7 +46,9 @@ import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-te
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 import {HistoryComponent} from './_components/root/system/history/history.component';
-import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {
+  PaymentMethodTypesComponent
+} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
 import {
   PaymentRoutesDetailComponent
@@ -188,14 +190,6 @@ const routes: Routes = [
             children: [
               {
                 path: ':id', component: ProcessInfoComponent,
-              }
-            ]
-          },
-          {
-            path: 'viewer2', component: ViewerComponent2,
-            children: [
-              {
-                path: ':id', component: ProcessInfoComponent2,
               }
             ]
           }

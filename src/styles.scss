@@ -10,7 +10,9 @@ $mat-theme-ignore-duplication-warnings: true;
   font-family: Manrope;
   src: url(assets/Manrope/Manrope-VariableFont_wght.ttf);
 }
-
+:root {
+  --logoUrl: url('assets/SVG/logo.svg');
+}
 // region Typography
 $custom-typography: mat.define-typography-config(
   $font-family: Manrope,
@@ -789,7 +791,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         background-size: auto;
 
         .side-bar-title {
-          background-image: url(assets/SVG/logo.svg);
+          background-image: var(--logoUrl);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
@@ -812,7 +814,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         border-right-color: black;
 
         .side-menu-title {
-          background-image: url(assets/SVG/logo.svg);
+          background-image: var(--logoUrl);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;

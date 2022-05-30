@@ -1,7 +1,6 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {AppService} from '../../../../_services/app/app.service';
-import {Process, ProcessTypes, ProcessVersion, StageData, WfmService} from '../../../../_services/wfm/wfm.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {map, startWith} from 'rxjs/operators';
@@ -9,7 +8,7 @@ import {Observable} from 'rxjs';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {SelectionModel} from '@angular/cdk/collections';
 import {MatAutocompleteTrigger} from '@angular/material/autocomplete';
-import {WfmService2} from "../../../../_services/wfm/wfm.service2";
+import {Process, ProcessTypes, ProcessVersion, StageData, WfmService} from "../../../../_services/wfm/wfm.service";
 
 @Component({
   selector: 'app-configurator',
@@ -42,7 +41,7 @@ export class ConfiguratorComponent implements OnInit {
   showEditOnly: boolean;
   @ViewChild(MatAutocompleteTrigger, {static: false}) autocompleteTrigger: MatAutocompleteTrigger;
 
-  constructor(public app: AppService, public wfm: WfmService, public wfm2: WfmService2, private formBuilder: FormBuilder) {
+  constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'wfm';
     this.app.MenuActiveItem = 'configurator';
     this.app.getStorage('ConfiguratorPageSize').then(result => {
@@ -64,7 +63,8 @@ export class ConfiguratorComponent implements OnInit {
 
   ngOnInit(): void {
     this.search = this.formBuilder.group({
-      ProcessName: [this.wfm.SearchValue]
+      ProcessName: [this.wfm.SearchValue],
+      DataFilter :[]
     });
     if (!this.wfm.ProcessConfigureName) {
       this.app.navigate('home/wfm/configurator');
@@ -77,10 +77,10 @@ export class ConfiguratorComponent implements OnInit {
     }, 100);
   }
 
-  getProcesses = (update: boolean) => {
+  getProcesses = (update: boolean,dataFilter?:string) => {
     if (update) {
       this.message = 'Getting Processes...';
-      this.wfm.getWfmProcesses().then((result: Process[]) => {
+      this.wfm.getWfmProcesses(dataFilter).then((result: Process[]) => {
         this.wfm.PROCESSES_DATA = result;
         this.Names = new Array<string>();
         this.message = null;
@@ -148,7 +148,7 @@ export class ConfiguratorComponent implements OnInit {
 
   subProcessConfigure = Stage => {
     if (!this.wfm.ProcessConfigure.Locked) {
-      this.wfm2.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+      this.wfm.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
         if (hasChanges) {
           const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
             'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
