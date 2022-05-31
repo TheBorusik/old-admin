@@ -129,6 +129,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   ChannelTypes: string[] = [];
   PaymentsSystems: string[] = [];
+  PaymentMethods: string[] = [];
   OperationTypes: string[] = [];
   Gate: string[];
   Currency: string[];
@@ -184,15 +185,15 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   ProviderPayouts: [{
     Id: number;
-    PaymentSystem: string;
-    Currencies: string;
+    PaymentSystem: string[];
+    Currencies: string[];
     SuccessRatio: number;
     Fee: string;
   }?] = [];
   ProviderAcquiring: [{
     Id: number;
-    PaymentSystem: string;
-    Currencies: string;
+    PaymentSystem: string[];
+    Currencies: string[];
     SuccessRatio: number;
     Fee: string;
   }?] = [];

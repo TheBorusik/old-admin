@@ -289,8 +289,8 @@ export class ReferencesService {
   }
 
   // Создать провайдера
-  getProviderRelatedData(): Promise<{ GateTypes: string[] }> {
-    return new Promise<{ GateTypes: string[] }>((resolve, reject) => {
+  getProviderRelatedData(): Promise<{ GateTypes: string[], Currencies: string[], PaymentMethodTypes: string[] }> {
+    return new Promise<{ GateTypes: string[], Currencies: string[], PaymentMethodTypes: string[] }>((resolve, reject) => {
       this.ws.Command(Command.ReferencesProviderGetRelatedData, {}).then(result => {
         resolve(result);
       }).catch(error => {

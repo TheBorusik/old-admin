@@ -1747,12 +1747,19 @@
       <div *ngFor="let acquiring of ProviderAcquiring" class="field-container">
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Payment Method</mat-label>
-          <input [(ngModel)]="acquiring.PaymentSystem" [ngModelOptions]="{standalone: true}" autocapitalize="off"
-                 matInput>
+          <mat-select multiple [(ngModel)]="acquiring.PaymentSystem" [ngModelOptions]="{standalone: true}">
+            <mat-option *ngFor="let paymentMethod of PaymentMethods" [value]="paymentMethod">
+              {{paymentMethod}}
+            </mat-option>
+          </mat-select>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Currencies</mat-label>
-          <input [(ngModel)]="acquiring.Currencies" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
+          <mat-select multiple [(ngModel)]="acquiring.Currencies" [ngModelOptions]="{standalone: true}">
+            <mat-option *ngFor="let Currencies of Currencies" [value]="Currencies">
+              {{Currencies}}
+            </mat-option>
+          </mat-select>
         </mat-form-field>
         <button (click)="removeTableItem(ProviderAcquiring, acquiring)" color="warn" mat-icon-button
                 style="align-self: center;">
@@ -1773,11 +1780,19 @@
       <div *ngFor="let payout of ProviderPayouts" class="field-container">
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Payment Method</mat-label>
-          <input [(ngModel)]="payout.PaymentSystem" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
+          <mat-select multiple [(ngModel)]="payout.PaymentSystem" [ngModelOptions]="{standalone: true}">
+            <mat-option *ngFor="let paymentMethod of PaymentMethods" [value]="paymentMethod">
+              {{paymentMethod}}
+            </mat-option>
+          </mat-select>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent">
           <mat-label>Currencies</mat-label>
-          <input [(ngModel)]="payout.Currencies" [ngModelOptions]="{standalone: true}" autocapitalize="off" matInput>
+          <mat-select multiple [(ngModel)]="payout.Currencies" [ngModelOptions]="{standalone: true}">
+            <mat-option *ngFor="let Currencies of Currencies" [value]="Currencies">
+              {{Currencies}}
+            </mat-option>
+          </mat-select>
         </mat-form-field>
         <button (click)="removeTableItem(ProviderPayouts, payout)" color="warn" mat-icon-button
                 style="align-self: center;">
