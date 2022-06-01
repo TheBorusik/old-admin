@@ -123,21 +123,16 @@ export class PaymentLinksComponent implements OnInit, AfterViewInit {
         const site = this.Websites.find(value => value.AuthId === item.AuthId);
         item['Website'] = site.AuthId + ' - ' + site.Name;
         item.PaymentMethods = item.PaymentMethods.map(value => this.PaymentMethods.find(method => method.Id === value).Name);
-        // item.TransactionSource = new MatTableDataSource<Transaction>([]);
       });
       if (result.length <= 0) {
         this.app.say('accent', 'No more entries');
-      } else {
-        if (More) {
-          this.PaymentLinks = this.PaymentLinks.concat(result);
-        } else {
-          this.PaymentLinks = result;
-        }
       }
       if (More) {
         this.message = null;
+        this.PaymentLinks = this.PaymentLinks.concat(result);
       } else {
         this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
+        this.PaymentLinks = result;
       }
       this.dataSource = new MatTableDataSource<PaymentLink>(this.PaymentLinks);
     });
