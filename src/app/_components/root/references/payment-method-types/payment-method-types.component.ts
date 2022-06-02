@@ -503,6 +503,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [null, Validators.required],
       Type: [null, Validators.required],
+      JPath: [null, Validators.required],
       Pattern: ['.*'],
       Autocomplete: [null],
       Minlength: [null],
@@ -533,6 +534,11 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           label: 'Type',
           control: 'Type',
           options: ['string', 'number', 'date', 'password']
+        },
+        {
+          type: 'input',
+          label: 'JPath',
+          control: 'JPath'
         },
         {
           type: 'autocomplete',
@@ -592,6 +598,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [Field ? Field.Name : null, Validators.required],
       Type: [Field ? Field.Type : null, Validators.required],
+      JPath: [Field ? Field.JPath : null, Validators.required],
       Pattern: [Field ? Field.Pattern : '.*'],
       Autocomplete: [Field ? Field.Autocomplete : null],
       Minlength: [Field ? Field.Minlength : null],
@@ -622,6 +629,11 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           label: 'Type',
           control: 'Type',
           options: ['string', 'number', 'date', 'password']
+        },
+        {
+          type: 'input',
+          label: 'JPath',
+          control: 'JPath'
         },
         {
           type: 'autocomplete',

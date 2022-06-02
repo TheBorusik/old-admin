@@ -2934,18 +2934,19 @@ export class AdminAreaService {
         reject(error);
       });
     });
-
   }
 
   getRelatedDataCheckoutPage(MercId: number): Promise<{
     Languages: string[];
     PaymentMethods: { Id: number, Name: string, Logo: string }[];
     Websites: { Id: number, Name: string; PaymentMethods: { Id: number }[] }[];
+    CustomInputs: {Name: string; Pattern: string; Type: string; JPath: string }[];
   }> {
     return new Promise<{
       Languages: string[];
       PaymentMethods: { Id: number, Name: string, Logo: string }[];
       Websites: { Id: number, Name: string; PaymentMethods: { Id: number }[] }[];
+      CustomInputs: {Name: string; Pattern: string; Type: string; JPath: string }[];
     }>((resolve, reject) => {
       this.ws.Command(Command.CheckoutPageGetRelatedData, {MercId}).then(result => {
         resolve(result);

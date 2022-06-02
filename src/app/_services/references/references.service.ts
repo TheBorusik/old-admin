@@ -131,6 +131,7 @@ export interface CheckoutPage {
 export interface CheckoutPageField {
   Name: string;
   Type: string;
+  JPath: string;
   Pattern: RegExp;
   Autocomplete: string;
   Minlength: string;
