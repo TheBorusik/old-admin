@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService, CheckoutPage, Merchant} from '../../../../_services/admin-area/admin-area.service';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {AppService} from '../../../../_services/app/app.service';
 
@@ -360,6 +360,56 @@ export class CheckoutPagesComponent implements AfterViewInit {
     });
   }
 
+  editCheckoutPageInputs(MercId: number, CheckoutPage: CheckoutPage) {
+    this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
+      this.CheckoutData = result;
+      const dialog = this.app.dialogue('Templates', 'design_services',
+        'Edit Custom Inputs', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Save'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      });
+      dialog.componentInstance.FormFields = [];
+      this.CheckoutData.CustomInputs.forEach(Field => {
+        const Input = CheckoutPage.CustomInputs.find(Input => Input.Name === Field.Name);
+        const value = Input ? Input.Required ? 'Is Required' : 'Is Optional' : 'Not Used';
+        dialog.componentInstance.FormGroup.registerControl(Field.Name, new FormControl(value, Validators.required));
+        dialog.componentInstance.FormFields.push([{
+          type: 'select',
+          label: Field.Name,
+          control: Field.Name,
+          options: ['Not Used', 'Is Required', 'Is Optional']
+        }]);
+      });
+      dialog.afterClosed()
+        .subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const paymentMethods = CheckoutPage.PaymentMethods.map(method => {
+              return method.Id;
+            });
+            const UpdateCheckoutPage = {
+              ...CheckoutPage,
+              PaymentMethods: paymentMethods
+            };
+            const customInputs = dialog.componentInstance.FormGroup.value;
+            UpdateCheckoutPage.CustomInputs = [];
+            this.CheckoutData.CustomInputs.find(item => {
+              if (customInputs[item.Name] !== 'Not Used') {
+                const input = {
+                  ...item,
+                  Required: customInputs[item.Name] === 'Is Required'
+                };
+                UpdateCheckoutPage.CustomInputs.push(input);
+              }
+            });
+            this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+          }
+        });
+    });
+  }
+
   copyCheckoutPage(MercId: number, CheckoutPage: CheckoutPage) {
     this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
       this.CheckoutData = result;
@@ -445,8 +495,6 @@ export class CheckoutPagesComponent implements AfterViewInit {
           }
         });
     });
-
-
   }
 
   updateCheckoutPage(MercId: number, UpdateCheckoutPage: CheckoutPage, CheckoutPage?: CheckoutPage) {

@@ -90,6 +90,12 @@
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>edit_note</mat-icon>
           </button>
+          <button (click)="editCheckoutPageInputs(this.MerchantFilter.value.MercId, checkout)"
+                  mat-icon-button
+                  matTooltip="Custom Inputs"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>design_services</mat-icon>
+          </button>
           <button (click)="copyCheckoutPage(this.MerchantFilter.value.MercId, checkout)"
                   color="accent"
                   mat-icon-button

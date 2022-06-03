@@ -967,6 +967,7 @@ export interface CheckoutPage {
   Website: string;
   Languages: string[];
   PaymentMethods: any[];
+  CustomInputs: any[];
 
   Favicon: string;
   LogoUrl: string;
@@ -2940,13 +2941,13 @@ export class AdminAreaService {
     Languages: string[];
     PaymentMethods: { Id: number, Name: string, Logo: string }[];
     Websites: { Id: number, Name: string; PaymentMethods: { Id: number }[] }[];
-    CustomInputs: {Name: string; Pattern: string; Type: string; JPath: string }[];
+    CustomInputs: {Name: string; Pattern: string; Type: string; JPath: string, Required: boolean }[];
   }> {
     return new Promise<{
       Languages: string[];
       PaymentMethods: { Id: number, Name: string, Logo: string }[];
       Websites: { Id: number, Name: string; PaymentMethods: { Id: number }[] }[];
-      CustomInputs: {Name: string; Pattern: string; Type: string; JPath: string }[];
+      CustomInputs: {Name: string; Pattern: string; Type: string; JPath: string, Required: boolean }[];
     }>((resolve, reject) => {
       this.ws.Command(Command.CheckoutPageGetRelatedData, {MercId}).then(result => {
         resolve(result);
