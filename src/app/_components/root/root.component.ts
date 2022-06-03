@@ -4,7 +4,7 @@ import {MatMenu} from '@angular/material/menu';
 import {MatDrawer, MatDrawerContainer} from '@angular/material/sidenav';
 import {WebSocketService} from '../../_services/web-socket/web-socket.service';
 import {AuthAdapterService} from '../../_services/auth-adapter/auth-adapter.service';
-import {WfmService} from "../../_services/wfm/wfm.service";
+import {WfmService} from '../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-root',

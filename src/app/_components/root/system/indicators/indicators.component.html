@@ -1,0 +1,72 @@
+<div class="route-component">
+  <h1 class="component-title">System - Indicators</h1>
+  <mat-tab-group #TabGroup (selectedTabChange)="CurrentTab = $event.index" animationDuration="500ms" color="primary">
+    <mat-tab label="Types">
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Type</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event, typesSource)" matInput>
+        </mat-form-field>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="getTypes()" [disabled]="message === 'Getting Data...'"
+                mat-button
+                matTooltip="Get Types"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <button (click)="addType()" [disabled]="message !== null"
+                mat-button
+                matTooltip="Add New Type"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+    </mat-tab>
+    <mat-tab label="Counters">
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Counter</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event, countersSource)" matInput>
+        </mat-form-field>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="getCounters()" [disabled]="message === 'Getting Data...'"
+                mat-button
+                matTooltip="Get Countres"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <mat-checkbox (change)="app.setStorage('IncludeDisabledType', $event.checked); getCounters()"
+                      *ngIf="message === null"
+                      [(ngModel)]="IncludeDisabledCounters">
+          Include Disabled
+        </mat-checkbox>
+        <button (click)="addCounter()" [disabled]="message !== null"
+                mat-button
+                matTooltip="Add New Counter"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+
+    </mat-tab>
+  </mat-tab-group>
+
+  <mat-paginator #typesPaginator *ngIf="TabGroup.selectedIndex === 0"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;">
+  </mat-paginator>
+  <mat-paginator #countersPaginator *ngIf="TabGroup.selectedIndex === 1"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;">
+  </mat-paginator>
+</div>

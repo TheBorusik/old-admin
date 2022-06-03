@@ -1,4 +1,4 @@
-<div class="route-component" *ngIf="!showDetails">
+<div *ngIf="!showDetails" class="route-component">
   <div class="component-action">
     <h1 class="component-title">Payment Gateway - Routes</h1>
     <span class="delimiter"></span>
@@ -167,8 +167,8 @@
             </div>
           </div>
         </div>
-        <button mat-icon-button (click)="routeMenu(Route);"
-                [class.active]="Route['MenuTrigger']" class="round-menu-trigger">
+        <button (click)="routeMenu(Route);" [class.active]="Route['MenuTrigger']"
+                class="round-menu-trigger" mat-icon-button>
           <mat-icon>more_vert</mat-icon>
           <div *ngIf="Route['MenuTrigger']" class="popover-menu" style="right: -72px;">
             <div class="focus-element"></div>
@@ -289,11 +289,11 @@
                  class="chips">Not configured
             </div>
           </div>
-<!--          <button-->
-<!--            (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(route), 'Route ID ' + route['Id'], 'All Data')"-->
-<!--            class="border-button" mat-button style="margin: 0 5px; height: 36px;">-->
-<!--            ...All Data-->
-<!--          </button>-->
+          <!--          <button-->
+          <!--            (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(route), 'Route ID ' + route['Id'], 'All Data')"-->
+          <!--            class="border-button" mat-button style="margin: 0 5px; height: 36px;">-->
+          <!--            ...All Data-->
+          <!--          </button>-->
           <button (click)="$event.stopPropagation(); getRoutDetail(route)"
                   color="primary"
                   mat-icon-button

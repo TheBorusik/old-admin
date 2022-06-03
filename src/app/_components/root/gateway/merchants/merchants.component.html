@@ -966,8 +966,8 @@
                           </div>
                         </div>
                       </div>
-                      <button mat-icon-button (click)="routeMenu(Route);"
-                              [class.active]="Route['MenuTrigger']" class="round-menu-trigger">
+                      <button (click)="routeMenu(Route);" [class.active]="Route['MenuTrigger']"
+                              class="round-menu-trigger" mat-icon-button>
                         <mat-icon>more_vert</mat-icon>
                         <div *ngIf="Route['MenuTrigger']" class="popover-menu" style="right: -72px;">
                           <div class="focus-element"></div>
@@ -1215,12 +1215,12 @@
             </span>
                                         <span
                                           *ngIf="element['TerminalAccess']['IsActive'] && element['TerminalAccess']['Enabled']"
-                                          style="background: #00D797"
-                                          class="chips">Active</span>
+                                          class="chips"
+                                          style="background: #00D797">Active</span>
                                         <span
                                           *ngIf="element['TerminalAccess']['IsActive'] && !element['TerminalAccess']['Enabled']"
-                                          style="background: #F55A3B"
-                                          class="chips">Stopped
+                                          class="chips"
+                                          style="background: #F55A3B">Stopped
           </span>
                                       </td>
                                     </ng-container>
@@ -1320,19 +1320,19 @@
                                         </mat-chip-list>
                                         <span class="delimiter"></span>
                                         <button (click)="editRules(element)"
-                                                style="align-self: flex-start"
-                                                mat-icon-button
                                                 color="primary"
+                                                mat-icon-button
                                                 matTooltip="Edit"
-                                                matTooltipClass="full-content-tooltip primary-tooltip">
+                                                matTooltipClass="full-content-tooltip primary-tooltip"
+                                                style="align-self: flex-start">
                                           <mat-icon>edit_note</mat-icon>
                                         </button>
                                         <button (click)="removeTerminal(element)"
-                                                style="align-self: flex-start"
                                                 color="warn"
                                                 mat-icon-button
                                                 matTooltip="Delete"
-                                                matTooltipClass="full-content-tooltip warn-tooltip">
+                                                matTooltipClass="full-content-tooltip warn-tooltip"
+                                                style="align-self: flex-start">
                                           <mat-icon>delete_sweep</mat-icon>
                                         </button>
                                       </td>
@@ -1381,7 +1381,8 @@
                   <mat-panel-description>
                     Checkout Pages for Merchant
                     <span class="delimiter"></span>
-                    <button (click)="$event.stopPropagation(); addCheckoutPage(expandedMerchant.Id);" color="accent" mat-flat-button
+                    <button (click)="$event.stopPropagation(); addCheckoutPage(expandedMerchant.Id);" color="accent"
+                            mat-flat-button
                             style="margin: 0 5px">
                       <mat-icon style="padding-right: 5px">web</mat-icon>
                       New
@@ -1446,11 +1447,12 @@
                     <ng-container matColumnDef="Action">
                       <th *matHeaderCellDef mat-header-cell></th>
                       <td *matCellDef="let checkout" mat-cell>
-                        <button (click)="setActivityCheckoutPage(expandedMerchant.Id, checkout)" color="{{checkout['Active'] ? 'accent' : 'primary'}}"
-                                mat-mini-fab style="box-shadow: none; margin-right: 10px"
-                                matTooltip="{{checkout['Active'] ? 'Set Draft' : 'Set Active'}}"
+                        <button (click)="setActivityCheckoutPage(expandedMerchant.Id, checkout)"
+                                color="{{checkout['Active'] ? 'accent' : 'primary'}}"
+                                mat-mini-fab matTooltip="{{checkout['Active'] ? 'Set Draft' : 'Set Active'}}"
+                                matTooltipClass="full-content-tooltip {{checkout['Active'] ? 'primary-tooltip':'accent-tooltip'}}"
                                 matTooltipPosition="left"
-                                matTooltipClass="full-content-tooltip {{checkout['Active'] ? 'primary-tooltip':'accent-tooltip'}}">
+                                style="box-shadow: none; margin-right: 10px">
                           <mat-icon>{{checkout['Active'] ? 'rocket_launch' : 'rocket'}}</mat-icon>
                         </button>
                         <button (click)="editCheckoutPage(expandedMerchant.Id, checkout)" color="primary"

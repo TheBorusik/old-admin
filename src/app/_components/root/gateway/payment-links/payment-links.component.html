@@ -135,13 +135,13 @@
         <td *matCellDef="let link">
           <div style="display: flex; justify-content: center; align-items: center; margin-right: 10px">
             <div *ngIf="link['IsApiLink']"
-                 class="chips"
                  [style]="app.AppMode === 'dark-theme'? 'background: #F55A3B' : 'background: #00D797'"
+                 class="chips"
                  style="margin-top: 5px;">API Link
             </div>
             <div *ngIf="!link['IsApiLink']"
-                 class="chips"
                  [style]="app.AppMode === 'dark-theme'? 'background: #404040' : 'background: #000000'"
+                 class="chips"
                  style="margin-top: 5px;">PA Link
             </div>
             <button
@@ -163,8 +163,8 @@
               <div class="detail-container" style="flex-direction: column">
                 <div>
                   <span style="margin-right: 10px;">Description: {{link['Description']}}</span>
-                  <span style="cursor: copy"
-                        (click)="app.copyStringToClipboard(link['Link'])">Link: {{link['Link']}}</span>
+                  <span (click)="app.copyStringToClipboard(link['Link'])"
+                        style="cursor: copy">Link: {{link['Link']}}</span>
                 </div>
                 <table [dataSource]="link['TransactionSource']" mat-table multiTemplateDataRows>
                   <!-- DateTime Column -->
@@ -419,7 +419,9 @@
                       class="detail-row" mat-row style="height: 0"></tr>
                 </table>
                 <div *ngIf="!expandedLink.TransactionSource">Loading Transactions...</div>
-                <div *ngIf="expandedLink.TransactionSource && expandedLink.TransactionSource.data.length <= 0">No Transactions</div>
+                <div *ngIf="expandedLink.TransactionSource && expandedLink.TransactionSource.data.length <= 0">No
+                  Transactions
+                </div>
               </div>
             </div>
           </div>

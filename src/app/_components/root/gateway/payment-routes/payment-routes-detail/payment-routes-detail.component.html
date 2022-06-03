@@ -103,11 +103,11 @@
                 style="margin-top: 5px; background: #de0000">Blocked
             </span>
           <span *ngIf="element['TerminalAccess']['IsActive'] && element['TerminalAccess']['Enabled']"
-                style="background: #00D797"
-                class="chips">Active</span>
+                class="chips"
+                style="background: #00D797">Active</span>
           <span *ngIf="element['TerminalAccess']['IsActive'] && !element['TerminalAccess']['Enabled']"
-                style="background: #F55A3B"
-                class="chips">Stopped
+                class="chips"
+                style="background: #F55A3B">Stopped
           </span>
         </td>
       </ng-container>
@@ -190,19 +190,19 @@
           </mat-chip-list>
           <span class="delimiter"></span>
           <button (click)="editRules(element)"
-                  style="align-self: flex-start"
-                  mat-icon-button
                   color="primary"
+                  mat-icon-button
                   matTooltip="Edit"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  style="align-self: flex-start">
             <mat-icon>edit_note</mat-icon>
           </button>
           <button (click)="removeTerminal(element)"
-                  style="align-self: flex-start"
                   color="warn"
                   mat-icon-button
                   matTooltip="Delete"
-                  matTooltipClass="full-content-tooltip warn-tooltip">
+                  matTooltipClass="full-content-tooltip warn-tooltip"
+                  style="align-self: flex-start">
             <mat-icon>delete_sweep</mat-icon>
           </button>
         </td>

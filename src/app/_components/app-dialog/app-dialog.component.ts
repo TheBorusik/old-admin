@@ -27,7 +27,7 @@ import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {MatIconRegistry} from '@angular/material/icon';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
-import {ReleaseInfo, WfmService} from "../../_services/wfm/wfm.service";
+import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -1597,17 +1597,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     this.FormGroup.controls[control].setValue(list);
   }
 
-  private removeFirst = <T>(array: T[], toRemove: T): void => {
-    const index = array.indexOf(toRemove);
-    if (index !== -1) {
-      array.splice(index, 1);
-    }
-  };
-
-  // endregion
-
-  // region Rules
-
   setAmountRules(Form) {
     // if (Number(Form.get('MinAmount').value) > Number(Form.get('MaxAmount').value)) {
     //   Form.get('MinAmount').setValue(Number(Form.get('MaxAmount').value) - 0.01);
@@ -1626,6 +1615,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       Form.get('MaxAmount').enable();
     }
   }
+
+  // endregion
+
+  // region Rules
 
   getBinInfo(bin: string) {
     if (bin.match(RegExp('^([0-9]{2}){3,4}$'))) {
@@ -1646,6 +1639,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       });
     }
   }
+
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
+    const index = array.indexOf(toRemove);
+    if (index !== -1) {
+      array.splice(index, 1);
+    }
+  };
 
   // endregion
 }

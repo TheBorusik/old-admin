@@ -2190,8 +2190,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           Theme: 'accent',
           Submit: 'Save'
         });
-      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({});
       dialog.componentInstance.FormFields = [];
       this.CheckoutData.CustomInputs.forEach(Field => {
         const Input = CheckoutPage.CustomInputs.find(Input => Input.Name === Field.Name);
@@ -2276,6 +2275,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       this.expandedMerchant.CheckoutSource.paginator.firstPage();
     }
   }
+
   // endregion
 
   applyFilter(event: Event) {

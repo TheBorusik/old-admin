@@ -2,7 +2,7 @@ import {AfterViewInit, Component, OnDestroy, ViewChild} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
 import {ConfiguratorComponent} from '../configurator.component';
 import {AdapterInfoService} from '../../../../../_services/adapter-info/adapter-info.service';
-import {Process, WfmService} from "../../../../../_services/wfm/wfm.service";
+import {Process, WfmService} from '../../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-process',
@@ -18,7 +18,7 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   MultipleStartPosition;
 
   constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService, private adapterInfo: AdapterInfoService) {
-    this.keyListen = function (e) {
+    this.keyListen = function(e) {
       if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
         e.preventDefault();
         if (wfm.ProcessConfigure && !wfm.ProcessConfigure.Locked) {

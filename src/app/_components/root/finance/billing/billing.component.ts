@@ -271,7 +271,7 @@ export class BillingComponent implements AfterViewInit {
 
   getInvoiceFile(Invoice: BillingInvoice) {
     this.adminArea.getBillingInvoiceFile(Invoice.Id).then(result => {
-      if(result) {
+      if (result) {
         this.adminArea.getFile(result.FileLink);
       } else {
         this.app.say('warn', 'File not found');

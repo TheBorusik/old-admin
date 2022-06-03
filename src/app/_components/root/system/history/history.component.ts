@@ -8,7 +8,7 @@ import {AppService} from '../../../../_services/app/app.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {map, startWith} from 'rxjs/operators';
 import {Observable} from 'rxjs';
-import {WfmService} from "../../../../_services/wfm/wfm.service";
+import {WfmService} from '../../../../_services/wfm/wfm.service';
 
 
 @Component({

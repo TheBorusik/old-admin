@@ -9,6 +9,7 @@
     app.Permissions.includes(572) ||
     app.Permissions.includes(489) ||
     app.Permissions.includes(490) ||
+    app.Permissions.includes(943) ||
     app.Permissions.includes(491)||
     app.Permissions.includes(604)||
     app.Permissions.includes(704)" [class.active]="app.MenuActive === 'system'"
@@ -42,6 +43,14 @@
         <span *ngIf="app.MenuActiveItem === 'tester'" class="marker"></span>
         <mat-icon>bug_report</mat-icon>
         <span *ngIf="!app.collapsedMenu">Auto Tester</span>
+      </button>
+      <button (click)="navigation('/home/system/indicators', 'system', 'indicators')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(943)"
+              [class.active]="app.MenuActiveItem === 'indicators'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'indicators'" class="marker"></span>
+        <mat-icon>app_registration</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Indicators</span>
       </button>
       <button (click)="navigation('/home/system/scheduler', 'system', 'scheduler')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(572)"

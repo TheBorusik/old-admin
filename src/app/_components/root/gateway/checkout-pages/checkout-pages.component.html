@@ -2,8 +2,8 @@
   <div class="component-action">
     <h1 class="component-title">Payment Gateway - Checkout Pages</h1>
     <span class="delimiter"></span>
-    <button (click)="addCheckoutPage(this.MerchantFilter.value.MercId)" color="accent"
-            [disabled]="MerchantFilter.invalid"
+    <button (click)="addCheckoutPage(this.MerchantFilter.value.MercId)" [disabled]="MerchantFilter.invalid"
+            color="accent"
             mat-flat-button style="margin: 0 5px;">
       <mat-icon>receipt</mat-icon>
       New Checkout Page
@@ -14,7 +14,7 @@
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
     <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Merchant</mat-label>
-      <mat-select formControlName="MercId" (selectionChange)="getAllCheckoutPage(this.MerchantFilter.value.MercId)">
+      <mat-select (selectionChange)="getAllCheckoutPage(this.MerchantFilter.value.MercId)" formControlName="MercId">
         <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
           - {{merchant.Name}}</mat-option>
       </mat-select>
@@ -78,10 +78,10 @@
         <td *matCellDef="let checkout" mat-cell>
           <button (click)="setActivityCheckoutPage(this.MerchantFilter.value.MercId, checkout)"
                   color="{{checkout['Active'] ? 'accent' : 'primary'}}"
-                  mat-mini-fab style="box-shadow: none; margin-right: 10px"
-                  matTooltip="{{checkout['Active'] ? 'Set Draft' : 'Set Active'}}"
+                  mat-mini-fab matTooltip="{{checkout['Active'] ? 'Set Draft' : 'Set Active'}}"
+                  matTooltipClass="full-content-tooltip {{checkout['Active'] ? 'primary-tooltip':'accent-tooltip'}}"
                   matTooltipPosition="left"
-                  matTooltipClass="full-content-tooltip {{checkout['Active'] ? 'primary-tooltip':'accent-tooltip'}}">
+                  style="box-shadow: none; margin-right: 10px">
             <mat-icon>{{checkout['Active'] ? 'rocket_launch' : 'rocket'}}</mat-icon>
           </button>
           <button (click)="editCheckoutPage(this.MerchantFilter.value.MercId, checkout)" color="primary"

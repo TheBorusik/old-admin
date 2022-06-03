@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { CheckoutPagesComponent } from './checkout-pages.component';
+import {CheckoutPagesComponent} from './checkout-pages.component';
 
 describe('CheckoutPagesComponent', () => {
   let component: CheckoutPagesComponent;
@@ -8,9 +8,9 @@ describe('CheckoutPagesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ CheckoutPagesComponent ]
+      declarations: [CheckoutPagesComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

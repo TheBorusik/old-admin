@@ -5,15 +5,7 @@ import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {SelectionModel} from '@angular/cdk/collections';
-import {
-  ProcessFilter,
-  FilterInfo,
-  ProcessTypes,
-  StageData,
-  ViewProcess,
-  WfmService
-} from "../../../../_services/wfm/wfm.service";
-import {ErrorOperation} from "../../../../_services/observer/observer.service";
+import {FilterInfo, ProcessFilter, ProcessTypes, StageData, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-viewer',
@@ -258,11 +250,11 @@ export class ViewerComponent implements OnInit, AfterViewInit {
                 Name: p.ProcessId.toString(),
                 Childes: p.Stages
               }) as StageData)
-            }
-            this.wfm2.ProcessChildViews = [previous] as StageData[]
+            };
+            this.wfm2.ProcessChildViews = [previous] as StageData[];
           }
           this.app.navigate('/home/wfm/viewer', id);
-        })
+        });
       }
     });
   }

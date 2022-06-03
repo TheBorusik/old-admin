@@ -10,9 +10,11 @@ $mat-theme-ignore-duplication-warnings: true;
   font-family: Manrope;
   src: url(assets/Manrope/Manrope-VariableFont_wght.ttf);
 }
+
 :root {
   --logoUrl: url('assets/SVG/logo.svg');
 }
+
 // region Typography
 $custom-typography: mat.define-typography-config(
   $font-family: Manrope,

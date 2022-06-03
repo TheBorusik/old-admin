@@ -9,7 +9,7 @@ import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 import CustomLanguage from './monaco-editor-conf/custom-lang.js';
 import {rules} from './monaco-editor-conf/custom-rules';
 import {getKeyWords, getSnippet, getSnippets} from './monaco-editor-conf/custom-snippets';
-import {Process, WfmService} from "../../../../../../_services/wfm/wfm.service";
+import {Process, WfmService} from '../../../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-stage',
@@ -197,7 +197,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     monaco.languages.setMonarchTokensProvider(language, CustomLanguage);
     const hints = this.dictionary;
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
-      provideCompletionItems: function (model, position) {
+      provideCompletionItems: function(model, position) {
         const word = model.getWordUntilPosition(position);
         const range = {
           startLineNumber: position.lineNumber,

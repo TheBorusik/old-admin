@@ -94,8 +94,8 @@ export interface TransformStage extends StageData {
 }
 
 export interface SubStage extends StageData {
-  Sub: object
-  Result: object
+  Sub: object;
+  Result: object;
   ResultIndex: number;
 }
 
@@ -104,7 +104,7 @@ export interface EventStage extends StageData {
 }
 
 export interface FinalStage extends StageData {
-  Result: object
+  Result: object;
 }
 
 export interface CommandStage extends StageData {
@@ -605,7 +605,7 @@ export class WfmService {
           Data: process.ProcessConfig
         };
 
-        this.ws.Command("WFM.HasProcessChanges", Payload)
+        this.ws.Command('WFM.HasProcessChanges', Payload)
           .then(result => {
             resolve(result.HasChanges);
           })

@@ -24,20 +24,20 @@ export class CheckoutPagesComponent implements AfterViewInit {
   checkoutPaginator: MatPaginator;
   checkoutPageSize: number;
 
-  @ViewChild('checkoutPaginator', {static: false}) set CheckoutPaginator(paginator: MatPaginator) {
-    this.checkoutPaginator = paginator;
-    if (this.checkoutPaginator) {
-      this.checkoutPageSize = this.checkoutPaginator.pageSize;
-      this.app.setStorage('CheckoutPageSize', this.checkoutPaginator.pageSize);
-    }
-  }
-
   constructor(public app: AppService, public admin: AdminAreaService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'checkout_pages';
     this.app.getStorage('CheckoutPageSize').then(result => {
       this.checkoutPageSize = result ? Number(result) : 5;
     });
+  }
+
+  @ViewChild('checkoutPaginator', {static: false}) set CheckoutPaginator(paginator: MatPaginator) {
+    this.checkoutPaginator = paginator;
+    if (this.checkoutPaginator) {
+      this.checkoutPageSize = this.checkoutPaginator.pageSize;
+      this.app.setStorage('CheckoutPageSize', this.checkoutPaginator.pageSize);
+    }
   }
 
   ngAfterViewInit() {
@@ -369,8 +369,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
           Theme: 'accent',
           Submit: 'Save'
         });
-      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({});
       dialog.componentInstance.FormFields = [];
       this.CheckoutData.CustomInputs.forEach(Field => {
         const Input = CheckoutPage.CustomInputs.find(Input => Input.Name === Field.Name);

@@ -1,6 +1,6 @@
 import {Component, Inject, OnDestroy, OnInit} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
-import {Process, ProcessInfo, StageData, WfmService} from '../../../../../_services/wfm/wfm.service';
+import {Process, StageData, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {ViewerComponent} from '../viewer.component';
 import {NestedTreeControl} from '@angular/cdk/tree';

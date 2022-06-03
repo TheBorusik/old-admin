@@ -20,9 +20,7 @@ import {FeeTypesComponent} from './_components/root/references/fee-types/fee-typ
 import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
 import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
 import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
-import {
-  PaymentSystemTypesComponent
-} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/finance/accounts/accounts.component';
@@ -46,15 +44,14 @@ import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-te
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 import {HistoryComponent} from './_components/root/system/history/history.component';
-import {
-  PaymentMethodTypesComponent
-} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
 import {
   PaymentRoutesDetailComponent
 } from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
 import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
+import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 // endregion
 
 const routes: Routes = [
@@ -78,6 +75,9 @@ const routes: Routes = [
           },
           {
             path: 'tester', component: AutoTesterComponent,
+          },
+          {
+            path: 'indicators', component: IndicatorsComponent,
           },
           {
             path: 'scheduler', component: SchedulerComponent,

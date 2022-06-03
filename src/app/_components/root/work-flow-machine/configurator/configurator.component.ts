@@ -8,7 +8,7 @@ import {Observable} from 'rxjs';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {SelectionModel} from '@angular/cdk/collections';
 import {MatAutocompleteTrigger} from '@angular/material/autocomplete';
-import {Process, ProcessTypes, ProcessVersion, StageData, WfmService} from "../../../../_services/wfm/wfm.service";
+import {Process, ProcessTypes, ProcessVersion, StageData, WfmService} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-configurator',
@@ -64,7 +64,7 @@ export class ConfiguratorComponent implements OnInit {
   ngOnInit(): void {
     this.search = this.formBuilder.group({
       ProcessName: [this.wfm.SearchValue],
-      DataFilter :[]
+      DataFilter: []
     });
     if (!this.wfm.ProcessConfigureName) {
       this.app.navigate('home/wfm/configurator');
@@ -77,7 +77,7 @@ export class ConfiguratorComponent implements OnInit {
     }, 100);
   }
 
-  getProcesses = (update: boolean,dataFilter?:string) => {
+  getProcesses = (update: boolean, dataFilter?: string) => {
     if (update) {
       this.message = 'Getting Processes...';
       this.wfm.getWfmProcesses(dataFilter).then((result: Process[]) => {
