@@ -5,7 +5,6 @@ import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
 import {FormGroup} from '@angular/forms';
-import {IndicatorsComponent} from '../../_components/root/system/indicators/indicators.component';
 
 export interface Merchant {
   Id: number;
