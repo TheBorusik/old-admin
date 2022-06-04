@@ -130,6 +130,7 @@
         </div>
       </div>
     </mat-tab>
+
     <mat-tab *ngIf="app.AuthId === 1 || app.Permissions.includes(365)" label="Configuration">
       <div class="secondary-router">
         <div class="tab-action">
@@ -734,22 +735,22 @@
           <table [dataSource]="tableDataSource" mat-table>
             <ng-container>
               <ng-container *ngFor="let property of SelectTableMeta">
-                <ng-container [ngSwitch]="property.FieldType">
-                  <ng-container *ngSwitchCase="'Object'" matColumnDef="{{property.FieldName}}">
-                    <th *matHeaderCellDef mat-header-cell>{{property.FieldName}}</th>
+                <ng-container [ngSwitch]="property.FieldName? property.FieldName :  property.ColumnName">
+                  <ng-container *ngSwitchCase="'Object'" matColumnDef="{{property.FieldName? property.FieldName :  property.ColumnName}}">
+                    <th *matHeaderCellDef mat-header-cell>{{property.FieldName? property.FieldName :  property.ColumnName}}</th>
                     <td *matCellDef="let element" mat-cell>
                       <button
-                        (click)="app.showContext(toJson(element[property.FieldName]))"
+                        (click)="app.showContext(toJson(element[property.FieldName? property.FieldName :  property.ColumnName]))"
                         class="border-button" mat-button
                         style="width: 100%">
                         <mat-icon>settings_ethernet</mat-icon>
                       </button>
                     </td>
                   </ng-container>
-                  <ng-container *ngSwitchDefault matColumnDef="{{property.FieldName}}">
-                    <th *matHeaderCellDef mat-header-cell> {{property.FieldName}} </th>
+                  <ng-container *ngSwitchDefault matColumnDef="{{property.FieldName? property.FieldName :  property.ColumnName}}">
+                    <th *matHeaderCellDef mat-header-cell> {{property.FieldName? property.FieldName :  property.ColumnName}} </th>
                     <td *matCellDef="let element" mat-cell>
-                      {{element[property.FieldName] ? element[property.FieldName] : '------'}}
+                      {{element[property.FieldName? property.FieldName :  property.ColumnName]}}
                     </td>
                   </ng-container>
                 </ng-container>

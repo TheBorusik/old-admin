@@ -153,7 +153,7 @@ export class ErrorMappingComponent implements OnInit {
       map ? `Edit Auth Error Mapping` : 'Create Auth Error Mapping', null, null, {
         width: '40%',
         Theme: 'accent',
-        Submit: map ? 'Update' : 'Create'
+        Submit: map ? 'Save' : 'Create'
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       InternalCode: [map?.InternalCode, Validators.required],
@@ -232,7 +232,7 @@ export class ErrorMappingComponent implements OnInit {
       map ? `Edit Gate Error Mapping` : 'Create Gate Error Mapping', null, null, {
         width: '40%',
         Theme: 'accent',
-        Submit: map ? 'Update' : 'Create'
+        Submit: map ? 'Save' : 'Create'
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Gate: [{value: this.GateFilter.get('Gate').value, disabled: true}],

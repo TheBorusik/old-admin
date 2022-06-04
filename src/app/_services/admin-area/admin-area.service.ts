@@ -5,6 +5,7 @@ import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
 import {FormGroup} from '@angular/forms';
+import {IndicatorsComponent} from '../../_components/root/system/indicators/indicators.component';
 
 export interface Merchant {
   Id: number;
@@ -982,6 +983,31 @@ export interface CheckoutPage {
 
   Active: boolean;
   MenuTrigger?: boolean;
+}
+
+export interface IndicatorType {
+  CounterType: string;
+  DatasetType: string;
+  IndicatorType: string;
+  Conditions: string;
+  Span: string;
+  Configured: boolean;
+  Fields: any;
+  Groups: any;
+  Counters: any;
+}
+
+export interface IndicatorCounter {
+  Id: number;
+  CounterType: string;
+  Name: string;
+  Enabled: boolean;
+  DateTime: string;
+  MercId: number;
+  RouteId: number;
+  RuleId: number;
+  IsGlobal: boolean;
+  ViewDateTime?: string;
 }
 
 @Injectable({
@@ -2971,6 +2997,50 @@ export class AdminAreaService {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.CheckoutPageDelete, {MercId, CheckoutPageId: CheckoutPage.Id}).then(result => {
         resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // endregion
+
+  // region Indicators
+
+  getAllIndicatorsTypes(): Promise<IndicatorType[]> {
+    return new Promise<IndicatorType[]>((resolve, reject) => {
+      this.ws.Command(Command.IndicatorsTypesGetAll, {}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  upsertIndicatorsTypes(IndicatorType: IndicatorType): Promise<IndicatorType> {
+    return new Promise<IndicatorType>((resolve, reject) => {
+      this.ws.Command(Command.IndicatorsTypesUpsert, IndicatorType).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getAllIndicatorsCounters(IncludeDisabled): Promise<IndicatorCounter[]> {
+    return new Promise<IndicatorCounter[]>((resolve, reject) => {
+      this.ws.Command(Command.IndicatorsCountersGetAll, {IncludeDisabled}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  upsertIndicatorsCounters(IndicatorCounter: IndicatorCounter): Promise<IndicatorCounter> {
+    return new Promise<IndicatorCounter>((resolve, reject) => {
+      this.ws.Command(Command.IndicatorsCountersUpsert, IndicatorCounter).then(result => {
+        resolve(result.Model);
       }).catch(error => {
         reject(error);
       });

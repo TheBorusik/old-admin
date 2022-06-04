@@ -265,6 +265,14 @@ export enum Command {
 
   // endregion
 
+  // region Indicators
+
+  IndicatorsTypesGetAll = 'AdminArea.Indicators.Types.GetAll',
+  IndicatorsTypesUpsert = 'AdminArea.Indicators.Types.Upsert',
+  IndicatorsCountersGetAll = 'AdminArea.Indicators.Counters.GetAll',
+  IndicatorsCountersUpsert = 'AdminArea.Indicators.Counters.Upsert',
+
+  // endregion
   // endregion
 
   // region GateProcessing
