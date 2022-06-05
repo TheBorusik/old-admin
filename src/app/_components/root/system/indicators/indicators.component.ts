@@ -215,12 +215,12 @@ export class IndicatorsComponent implements AfterViewInit {
       Name: [counter ? counter.Name : null, Validators.required],
       CounterType: [counter ? counter.CounterType : null, Validators.required],
 
-      MercId: [counter ? counter.MercId : null],
+      MercId: [counter ? counter.MercId : null, Validators.required],
       RouteId: [counter ? counter.RouteId : null],
       RuleId: [counter ? counter.RuleId : null],
 
-      Enabled: [counter ? counter.Enabled : null, Validators.required],
-      IsGlobal: [counter ? counter.IsGlobal : null, Validators.required]
+      Enabled: [counter ? counter.Enabled : true, Validators.required],
+      IsGlobal: [counter ? counter.IsGlobal : true, Validators.required]
     });
     dialog.componentInstance.FormFields = [
       [
@@ -230,9 +230,10 @@ export class IndicatorsComponent implements AfterViewInit {
           control: 'Name'
         },
         {
-          type: 'input',
+          type: 'select',
           label: 'Counter',
-          control: 'CounterType'
+          control: 'CounterType',
+          options: this.typesSource.data.map(item => item.CounterType)
         }
       ],
       [
