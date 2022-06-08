@@ -100,7 +100,8 @@
     </button>
   </ng-template>
 
-  <ng-template #restartButton let-color="color" let-disabled="disabled" let-icon="icon" let-index="index" let-onclick="onclick"
+  <ng-template #restartButton let-color="color" let-disabled="disabled" let-icon="icon" let-index="index"
+               let-onclick="onclick"
                let-stage let-tooltip="tooltip">
     <button (click)="viewer.restartProcess(index)"
             *ngIf="(app.AuthId === 1 || app.Permissions.includes(43) )"
@@ -157,11 +158,19 @@
         [ngTemplateOutlet]="jsonViewButton">
       </ng-container>
       <ng-container
-        [ngTemplateOutletContext]="{title:'Context',name:stage['Name'],value:stage['ContextDiff']}"
+        [ngTemplateOutletContext]="{title:'Context',name:stage['Name'],value:stage['Context']}"
         [ngTemplateOutlet]="jsonViewButton">
       </ng-container>
       <ng-container
-        [ngTemplateOutletContext]="{title:'Session',name:stage['Name'],value:stage['SessionDiff']}"
+        [ngTemplateOutletContext]="{title:'ContextDiff',name:stage['Name'],value:stage['ContextDiff']}"
+        [ngTemplateOutlet]="jsonViewButton">
+      </ng-container>
+      <ng-container
+        [ngTemplateOutletContext]="{title:'Session',name:stage['Name'],value:stage['Session']}"
+        [ngTemplateOutlet]="jsonViewButton">
+      </ng-container>
+      <ng-container
+        [ngTemplateOutletContext]="{title:'SessionDiff',name:stage['Name'],value:stage['SessionDiff']}"
         [ngTemplateOutlet]="jsonViewButton">
       </ng-container>
 
