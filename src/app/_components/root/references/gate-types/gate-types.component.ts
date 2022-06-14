@@ -105,6 +105,13 @@ export class GateTypesComponent implements AfterViewInit {
           GateProtocolFields?.forEach((GateFiled, index) => {
             this.Fields.push({Id: index, ...GateFiled});
           });
+          this.Fields.sort((a, b) => {
+            if (a.Order > b.Order) {
+              return 1;
+            } else {
+              return -1;
+            }
+          });
         });
       });
       this.references.getPaymentMethodBindingsByGate(gate.Name).then(PaymentMethodBindings => {
@@ -152,7 +159,6 @@ export class GateTypesComponent implements AfterViewInit {
                 propName: 'Name'
               }
             ],
-
           ];
           dialog.afterClosed().subscribe(() => {
             if (dialog.componentInstance.Submit) {
@@ -194,7 +200,7 @@ export class GateTypesComponent implements AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const newField = {
-          Id: this.Fields.length,
+          Id: this.Fields.length + 1,
           ...dialog.componentInstance.FormGroup.value
         };
         this.references.updateGateProtocolFields(this.expandedGate.Name, [...this.Fields, newField]).then(() => {
