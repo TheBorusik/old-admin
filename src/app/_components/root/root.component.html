@@ -49,7 +49,7 @@
               [class.active]="app.MenuActiveItem === 'indicators'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'indicators'" class="marker"></span>
-        <mat-icon>app_registration</mat-icon>
+        <mat-icon>drag_indicator</mat-icon>
         <span *ngIf="!app.collapsedMenu">Indicators</span>
       </button>
       <button (click)="navigation('/home/system/scheduler', 'system', 'scheduler')"
