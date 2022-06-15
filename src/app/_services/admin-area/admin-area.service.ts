@@ -986,14 +986,19 @@ export interface CheckoutPage {
 
 export interface IndicatorType {
   CounterType: string;
-  DatasetType: string;
-  IndicatorType: string;
+  DatasetType: 'Orders' | 'AccountRest';
+  IndicatorType: 'Counter' | 'Keeper';
   Conditions: string;
-  Span: string;
+  Span: 'Hour' | 'Day' | 'Month' | 'Year';
   Configured: boolean;
-  Fields: any;
-  Groups: any;
-  Counters: any;
+  Fields: {
+    Name: string;
+    Type: string;
+    Method: 'JPath' | 'C#';
+    Script: string;
+  }[];
+  Groups: string[];
+  Counters: string[];
 }
 
 export interface IndicatorCounter {
@@ -3016,6 +3021,48 @@ export class AdminAreaService {
     });
   }
 
+  getRelatedDataIndicatorsTypes(): Promise<{
+    DatasetType: string[];
+    SpanType: string[];
+    IndicatorType: string[];
+    FieldMethodType: string[];
+    FieldType: string[];
+  }> {
+    return new Promise<{
+      DatasetType: string[];
+      SpanType: string[];
+      IndicatorType: string[];
+      FieldMethodType: string[];
+      FieldType: string[];
+    }>((resolve, reject) => {
+      this.ws.Command(Command.IndicatorsTypesGetRelatedData, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  validateIndicatorsTypes(CounterType: string): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) => {
+      this.ws.Command(Command.IndicatorsTypesValidate, {CounterType}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  changeActivityIndicatorsTypes(CounterType: string): Promise<IndicatorType> {
+    return new Promise<IndicatorType>((resolve, reject) => {
+      this.ws.Command(Command.IndicatorsTypesChangeActivity, {CounterType}).then(result => {
+        resolve(result.Model);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   upsertIndicatorsTypes(IndicatorType: IndicatorType): Promise<IndicatorType> {
     return new Promise<IndicatorType>((resolve, reject) => {
       this.ws.Command(Command.IndicatorsTypesUpsert, IndicatorType).then(result => {
@@ -3030,6 +3077,34 @@ export class AdminAreaService {
     return new Promise<IndicatorCounter[]>((resolve, reject) => {
       this.ws.Command(Command.IndicatorsCountersGetAll, {IncludeDisabled}).then(result => {
         resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getRelatedDataIndicatorsCounters(): Promise<{ CounterTypes: { CounterType: string, Span: string }[], Merchants: { Id: number, Name: string }[] }> {
+    return new Promise<{ CounterTypes: { CounterType: string, Span: string }[], Merchants: { Id: number, Name: string }[] }>((resolve, reject) => {
+      this.ws.Command(Command.IndicatorsCountersGetRelatedData, {}).then(result => {
+        result.Merchants.sort((a, b) => {
+          if (a.Id > b.Id) {
+            return -1;
+          }
+          if (a.Id < b.Id) {
+            return 1;
+          }
+        });
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  changeActivityIndicatorsCounters(Id: number): Promise<IndicatorCounter> {
+    return new Promise<IndicatorCounter>((resolve, reject) => {
+      this.ws.Command(Command.IndicatorsCountersChangeActivity, {Id}).then(result => {
+        resolve(result.Model);
       }).catch(error => {
         reject(error);
       });

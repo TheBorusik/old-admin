@@ -33,17 +33,17 @@
     <span class="delimiter"></span>
     <div style="display: flex;">
       <button (click)="Route.State = 'Active'; paymentRoutes.setRoutState(Route)"
-              *ngIf="Route.State === 'Blocked'"
+              *ngIf="Route.State === 'Blocked' || Route.State === 'NotConfigured'"
               [disabled]="!Route.IsConfigured"
               color="accent" mat-flat-button
               style="padding: 0 16px;">
         Activate
       </button>
       <button (click)="Route.State = 'Blocked'; paymentRoutes.setRoutState(Route)"
-              *ngIf="Route.State === 'Active'"
+              *ngIf="Route.State === 'Active' || Route.State === 'NotConfigured'"
               [disabled]="!Route.IsConfigured"
               color="warn" mat-flat-button
-              style="padding: 0 16px;">
+              style="padding: 0 16px; margin-left: 5px">
         Block
       </button>
     </div>

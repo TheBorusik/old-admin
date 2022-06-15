@@ -269,8 +269,14 @@ export enum Command {
 
   IndicatorsTypesGetAll = 'AdminArea.Indicators.Types.GetAll',
   IndicatorsTypesUpsert = 'AdminArea.Indicators.Types.Upsert',
+  IndicatorsTypesGetRelatedData = 'AdminArea.Indicators.Types.GetRelatedData',
+  IndicatorsTypesValidate = 'AdminArea.Indicators.Types.Validate',
+  IndicatorsTypesChangeActivity = 'AdminArea.Indicators.Types.ChangeActivity',
+
   IndicatorsCountersGetAll = 'AdminArea.Indicators.Counters.GetAll',
   IndicatorsCountersUpsert = 'AdminArea.Indicators.Counters.Upsert',
+  IndicatorsCountersGetRelatedData = 'AdminArea.Indicators.Counters.GetRelatedData',
+  IndicatorsCountersChangeActivity = 'AdminArea.Indicators.Counters.ChangeActivity',
 
   // endregion
   // endregion

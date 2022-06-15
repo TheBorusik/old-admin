@@ -1061,6 +1061,9 @@ $BroAdmin-dark: mat.define-dark-theme((
               border: 1px solid $primary;
               box-sizing: border-box;
               font-weight: 600;
+              &:disabled {
+                opacity: 0.5;
+              }
             }
 
             .mat-checkbox-checked.mat-accent.mat-checkbox-disabled .mat-checkbox-background, .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {

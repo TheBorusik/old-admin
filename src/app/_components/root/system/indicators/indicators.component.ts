@@ -4,7 +4,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService, IndicatorCounter, IndicatorType} from '../../../../_services/admin-area/admin-area.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
-import {Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
 
@@ -25,8 +25,8 @@ export class IndicatorsComponent implements AfterViewInit {
 
   message: string;
 
-  typesColumns: string[] = ['CounterType', 'DatasetType', 'IndicatorType', 'Conditions', 'Span', 'Configured', 'Fields', 'Groups', 'Counters', 'Action'];
-  countersColumns: string[] = ['Id', 'Name', 'CounterType', 'MercId', 'RouteId', 'RuleId', 'DateTime', 'Action'];
+  typesColumns: string[] = ['CounterType', 'Span', 'DatasetType', 'IndicatorType', 'Conditions', 'Fields', 'Groups', 'Counters', 'Action'];
+  countersColumns: string[] = ['Id', 'Name', 'CounterType', 'MercId', 'DateTime', 'Action'];
 
   typesSource = new MatTableDataSource<IndicatorType>([]);
   countersSource = new MatTableDataSource<IndicatorCounter>([]);
@@ -99,89 +99,271 @@ export class IndicatorsComponent implements AfterViewInit {
   }
 
   upsertType(type?: IndicatorType) {
-    const dialog = this.app.dialogue('Templates', type ? 'edit_note' : 'add_circle',
-      type ? `Edit Indicator Type` : `Create Indicator Type`, null, null, {
+    this.admin.getRelatedDataIndicatorsTypes().then(result => {
+      const dialog = this.app.dialogue('Templates', type ? 'edit_note' : 'add_circle',
+        type ? `Edit Indicator Type` : `Create Indicator Type`, null, null, {
+          width: '60%',
+          Theme: 'accent',
+          Submit: type ? 'Save' : 'Create'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        CounterType: [type ? type.CounterType : null, Validators.required],
+        DatasetType: [type ? type.DatasetType : null],
+        IndicatorType: [type ? type.IndicatorType : null],
+        Conditions: [type ? type.Conditions : null],
+        Span: [type ? type.Span : null],
+        Configured: [type ? type.Configured : false],
+        Fields: [type ? type.Fields : [{Name: 'DateTime', Type: 'datetime', Method: 'JPath', Script: '$.DateTime'}]],
+        Groups: [type ? type.Groups : ['DateTime']],
+        Counters: [type ? type.Counters : []]
+      });
+      if (type) {
+        dialog.componentInstance.FormGroup.get('CounterType').disable();
+      }
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'input',
+            label: 'Counter',
+            control: 'CounterType'
+          },
+          {
+            type: 'select',
+            label: 'Span',
+            control: 'Span',
+            options: result.SpanType
+          }
+        ],
+        [
+          {
+            type: 'select',
+            label: 'Dataset',
+            control: 'DatasetType',
+            options: result.DatasetType
+          },
+          {
+            type: 'select',
+            label: 'Indicator',
+            control: 'IndicatorType',
+            options: result.IndicatorType
+          }
+        ],
+        [
+          {
+            type: 'monaco',
+            label: 'Conditions:',
+            control: 'Conditions',
+            options: {
+              theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+              language: 'csharp',
+              readOnly: false,
+              height: '120px'
+            }
+          }
+        ]
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const UpsertType = {
+            CounterType: type ? type.CounterType : null,
+            ...dialog.componentInstance.FormGroup.value
+          };
+          this.admin.upsertIndicatorsTypes(UpsertType).then(result => {
+            if (type) {
+              Object.assign(type, result);
+            } else {
+              this.typesSource = new MatTableDataSource<IndicatorType>(this.typesSource.data.concat(result));
+              this.typesSource.paginator = this.typesPaginator;
+            }
+          });
+        }
+      });
+    });
+  }
+
+  validateType(type: IndicatorType) {
+    this.admin.validateIndicatorsTypes(type.CounterType).then(result => {
+      if (result.length > 0) {
+        this.app.say('warn', result[0].Code + ': ' + result[0].Description, 100, null, null, 'OK');
+        type.Configured = false;
+      } else {
+        this.app.say('accent', 'Validate Success');
+      }
+    })
+      .catch(error => {
+        this.message = error;
+      });
+  }
+
+  activateType(type: IndicatorType) {
+    const Configured = type.Configured;
+    this.admin.changeActivityIndicatorsTypes(type.CounterType)
+      .then(result => {
+        type.Configured = result.Configured;
+      })
+      .catch(() => {
+        type.Configured = Configured;
+      });
+  }
+
+  editFields(type: IndicatorType) {
+    this.admin.getRelatedDataIndicatorsTypes().then(result => {
+      const dialog = this.app.dialogue('GroupTemplates', type ? 'edit_note' : 'add_circle', `Fields of Type "${type.CounterType}"`, null, null, {
         width: '60%',
         Theme: 'accent',
-        Submit: type ? 'Save' : 'Create'
+        Action: addField,
+        ActionLabel: 'Add Filed',
+        Submit: 'Save'
       });
+      const FormGroups = this.app.formBuilder.group({});
+      dialog.componentInstance.FormFields = [];
+      type.Fields.forEach((filed, index) => {
+        const group = this.app.formBuilder.group(({
+          Type: [filed.Type, Validators.required],
+          Name: [filed.Name, Validators.required],
+          Method: [filed.Method, Validators.required],
+          Script: [filed.Script, Validators.required]
+        }));
+        if (filed.Type === 'datetime' && filed.Name === 'DateTime') {
+          group.get('Type').disable();
+          group.get('Name').disable();
+        }
+        FormGroups.registerControl(String(index), group);
+      });
+      dialog.componentInstance.FormFields.push([
+          {
+            type: 'select',
+            label: 'Type',
+            control: 'Type',
+            options: result.FieldType
+          },
+          {
+            type: 'input',
+            label: 'Name',
+            control: 'Name'
+          },
+          {
+            type: 'select',
+            label: 'Method',
+            control: 'Method',
+            options: result.FieldMethodType
+          },
+          {
+            type: 'button',
+            label: 'clear',
+            control: 'Name',
+            action: removeField
+          }
+        ],
+        [
+          {
+            type: 'monaco',
+            label: 'Script:',
+            control: 'Script',
+            options: {
+              theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+              language: 'csharp',
+              readOnly: false,
+              height: '120px'
+            }
+          }
+        ]);
+      dialog.componentInstance.FormGroups = Object.keys(FormGroups.controls).map(value => FormGroups.controls[value]);
+
+      function removeField(group: FormGroup, index: number): void {
+        dialog.componentInstance.FormGroups.forEach((item, i) => {
+          if (i === index && dialog.componentInstance.FormGroups.length > 1 && group.get('Name').value !== 'DateTime') {
+            dialog.componentInstance.FormGroups.splice(i, 1);
+          }
+        });
+      }
+
+      function addField(formBuilder: FormBuilder): void {
+        dialog.componentInstance.FormGroups.push(formBuilder.group({
+          Name: [null, Validators.required],
+          Type: [null, Validators.required],
+          Method: [null, Validators.required],
+          Script: [null, Validators.required]
+        }));
+      }
+
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          type.Fields = dialog.componentInstance.FormGroups.map(item => item.value);
+          this.admin.upsertIndicatorsTypes(type).then(result => {
+            if (type) {
+              Object.assign(type, result);
+            } else {
+              this.typesSource = new MatTableDataSource<IndicatorType>(this.typesSource.data.concat(result));
+              this.typesSource.paginator = this.typesPaginator;
+            }
+          });
+        }
+      });
+    });
+  }
+
+  editGroups(type: IndicatorType) {
+    const dialog = this.app.dialogue('Templates', type ? 'edit_note' : 'add_circle', `Groups of Type "${type.CounterType}"`, null, null, {
+      width: '60%',
+      Theme: 'accent',
+      Submit: 'Save'
+    });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      CounterType: [type ? type.CounterType : null, Validators.required],
-      DatasetType: [type ? type.DatasetType : null],
-      IndicatorType: [type ? type.IndicatorType : null],
-      Conditions: [type ? type.Conditions : null],
-      Span: [type ? type.Span : null],
-      Configured: [type ? type.Configured : null],
-      Fields: [type ? JSON.stringify(type.Fields, null, 2) : '[]'],
-      Groups: [type ? JSON.stringify(type.Groups, null, 2) : '[]'],
-      Counters: [type ? JSON.stringify(type.Counters, null, 2) : '[]']
+      Groups: [type.Groups]
     });
     dialog.componentInstance.FormFields = [
       [
         {
-          type: 'input',
-          label: 'Counter',
-          control: 'CounterType'
-        },
-        {
-          type: 'input',
-          label: 'Dataset',
-          control: 'DatasetType'
-        },
-        {
-          type: 'input',
-          label: 'Indicator',
-          control: 'IndicatorType'
-        },
-        {
-          type: 'input',
-          label: 'Conditions',
-          control: 'Conditions'
-        },
-        {
-          type: 'input',
-          label: 'Span',
-          control: 'Span'
-        },
-      ],
-      [
-        {
-          type: 'boolean',
-          label: 'Configured',
-          control: 'Configured',
-        }
-      ],
-      [
-        {
-          type: 'monaco',
-          label: 'Fields:',
-          control: 'Fields'
-        }
-      ],
-      [
-        {
-          type: 'monaco',
-          label: 'Groups:',
-          control: 'Groups'
-        }
-      ],
-      [
-        {
-          type: 'monaco',
-          label: 'Counters:',
-          control: 'Counters'
+          type: 'select',
+          label: 'Groups',
+          control: 'Groups',
+          multiple: true,
+          options: type.Fields,
+          prop: 'Name'
         }
       ]
     ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const UpsertType = {
-          ...dialog.componentInstance.FormGroup.value
-        } as IndicatorType;
-        UpsertType.Fields = JSON.parse(UpsertType.Fields);
-        UpsertType.Groups = JSON.parse(UpsertType.Groups);
-        UpsertType.Counters = JSON.parse(UpsertType.Counters);
-        this.admin.upsertIndicatorsTypes(UpsertType).then(result => {
+        type.Groups = dialog.componentInstance.FormGroup.value.Groups;
+        this.admin.upsertIndicatorsTypes(type).then(result => {
+          if (type) {
+            Object.assign(type, result);
+          } else {
+            this.typesSource = new MatTableDataSource<IndicatorType>(this.typesSource.data.concat(result));
+            this.typesSource.paginator = this.typesPaginator;
+          }
+        });
+      }
+    });
+  }
+
+  editCounters(type: IndicatorType) {
+    const dialog = this.app.dialogue('Templates', type ? 'edit_note' : 'add_circle', `Counters of Type "${type.CounterType}"`, null, null, {
+      width: '60%',
+      Theme: 'accent',
+      Submit: 'Save'
+    });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Counters: [type.Counters]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Counters',
+          control: 'Counters',
+          multiple: true,
+          options: type.Fields,
+          prop: 'Name'
+        }
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        type.Groups = dialog.componentInstance.FormGroup.value.Groups;
+        this.admin.upsertIndicatorsTypes(type).then(result => {
           if (type) {
             Object.assign(type, result);
           } else {
@@ -204,86 +386,111 @@ export class IndicatorsComponent implements AfterViewInit {
   }
 
   upsertCounter(counter?: IndicatorCounter) {
-    const dialog = this.app.dialogue('Templates', counter ? 'edit_note' : 'add_circle',
-      counter ? `Edit Indicator Counter` : `Create Indicator Counter`, null, null, {
-        width: '60%',
-        Theme: 'accent',
-        Submit: counter ? 'Save' : 'Create'
-      });
-    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      Id: [counter ? counter.Id : null],
-      Name: [counter ? counter.Name : null, Validators.required],
-      CounterType: [counter ? counter.CounterType : null, Validators.required],
-
-      MercId: [counter ? counter.MercId : null, Validators.required],
-      RouteId: [counter ? counter.RouteId : null],
-      RuleId: [counter ? counter.RuleId : null],
-
-      Enabled: [counter ? counter.Enabled : true, Validators.required],
-      IsGlobal: [counter ? counter.IsGlobal : true, Validators.required]
-    });
-    dialog.componentInstance.FormFields = [
-      [
-        {
-          type: 'input',
-          label: 'Name',
-          control: 'Name'
-        },
-        {
-          type: 'select',
-          label: 'Counter',
-          control: 'CounterType',
-          options: this.typesSource.data.map(item => item.CounterType)
-        }
-      ],
-      [
-        {
-          type: 'number',
-          label: 'Merchant ID',
-          control: 'MercId'
-        },
-        {
-          type: 'number',
-          label: 'Route ID',
-          control: 'RouteId'
-        },
-        {
-          type: 'number',
-          label: 'Rule ID',
-          control: 'RuleId'
-        },
-      ],
-      [
-        {
-          type: 'select',
-          label: 'Enabled',
-          control: 'Enabled',
-          options: [true, false]
-        },
-        {
-          type: 'select',
-          label: 'Is Global',
-          control: 'IsGlobal',
-          options: [true, false]
-        },
-      ],
-    ];
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        const UpsertCounter = {
-          ...dialog.componentInstance.FormGroup.value
-        } as IndicatorCounter;
-        this.admin.upsertIndicatorsCounters(UpsertCounter).then(result => {
-          result.DateTime = new Date(result.DateTime).toLocaleString('RU');
-          if (counter) {
-            Object.assign(counter, result);
-          } else {
-            this.countersSource = new MatTableDataSource<IndicatorCounter>(this.countersSource.data.concat(result));
-            this.countersSource.paginator = this.countersPaginator;
-          }
+    this.admin.getRelatedDataIndicatorsCounters().then(result => {
+      const dialog = this.app.dialogue('Templates', counter ? 'edit_note' : 'add_circle',
+        counter ? `Edit Indicator Counter` : `Create Indicator Counter`, null, null, {
+          width: '60%',
+          Theme: 'accent',
+          Submit: counter ? 'Save' : 'Create'
         });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Id: [counter ? counter.Id : null],
+        Name: [counter ? counter.Name : null, Validators.required],
+        CounterType: [counter ? counter.CounterType : null, Validators.required],
+        IsGlobal: [counter ? counter.IsGlobal : true, Validators.required]
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'input',
+            label: 'Name',
+            control: 'Name'
+          },
+          {
+            type: 'select',
+            label: 'Counter',
+            control: 'CounterType',
+            options: result.CounterTypes,
+            prop: 'CounterType',
+            propName: 'Span'
+          }
+        ],
+        [
+          {
+            type: 'select',
+            label: 'Is Global',
+            control: 'IsGlobal',
+            options: [true, false],
+            action: setMerch
+          },
+        ]
+      ];
+      if (counter) {
+        if (!counter.IsGlobal) {
+          dialog.componentInstance.FormGroup.registerControl('MercId', new FormControl(counter.MercId, Validators.required));
+          dialog.componentInstance.FormFields[1].push({
+            type: 'select',
+            label: 'Merchant',
+            control: 'MercId',
+            options: result.Merchants,
+            prop: 'Id',
+            propName: 'Name'
+          });
+          dialog.componentInstance.FormGroup.get('MercId').disable();
+        }
+        dialog.componentInstance.FormGroup.get('CounterType').disable();
+        dialog.componentInstance.FormGroup.get('IsGlobal').disable();
       }
+
+      function setMerch(Checked): void {
+        if (!Checked) {
+          dialog.componentInstance.FormGroup.registerControl('MercId', new FormControl(null, Validators.required));
+          dialog.componentInstance.FormFields[1].push({
+            type: 'select',
+            label: 'Merchant',
+            control: 'MercId',
+            options: result.Merchants,
+            prop: 'Id',
+            propName: 'Name'
+          });
+        } else {
+          dialog.componentInstance.FormGroup.removeControl('MercId');
+          dialog.componentInstance.FormFields[1].forEach((item, i) => {
+            if (item.control === 'MercId') {
+              dialog.componentInstance.FormFields[1].splice(i, 1);
+            }
+          });
+        }
+      }
+
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const UpsertCounter = {
+            ...dialog.componentInstance.FormGroup.value
+          } as IndicatorCounter;
+          this.admin.upsertIndicatorsCounters(UpsertCounter).then(result => {
+            result.DateTime = new Date(result.DateTime).toLocaleString('RU');
+            if (counter) {
+              Object.assign(counter, result);
+            } else {
+              this.countersSource = new MatTableDataSource<IndicatorCounter>(this.countersSource.data.concat(result));
+              this.countersSource.paginator = this.countersPaginator;
+            }
+          });
+        }
+      });
     });
+  }
+
+  activateCounter(counter: IndicatorCounter) {
+    const Enabled = counter.Enabled;
+    this.admin.changeActivityIndicatorsCounters(counter.Id)
+      .then(result => {
+        counter.Enabled = result.Enabled;
+      })
+      .catch(() => {
+        counter.Enabled = Enabled;
+      });
   }
 
   applyFilter(event: Event, source) {

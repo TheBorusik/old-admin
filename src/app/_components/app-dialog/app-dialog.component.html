@@ -144,7 +144,7 @@
   </span>
   <div class="code-mirror">
     <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
-                       [options]="monacoOption"
+                       [options]="additional.options? additional.options: monacoOption"
                        style="height: 100%; width: 100%">
     </ngx-monaco-editor>
   </div>
@@ -1536,10 +1536,10 @@
                         color="accent">
           <mat-label>Gate</mat-label>
           <mat-select formControlName="Gate">
-            <mat-option *ngFor="let gate of GateTypes" [value]="gate.Name"
-                        matTooltip="{{gate.Name}}"
+            <mat-option *ngFor="let gate of GateTypes" [value]="gate"
+                        matTooltip="{{gate}}"
                         matTooltipClass="full-content-tooltip primary-tooltip"
-                        matTooltipPosition="right">{{gate.Name}}</mat-option>
+                        matTooltipPosition="right">{{gate}}</mat-option>
           </mat-select>
           <mat-error *ngIf="ProviderForm.get('Gate').hasError('required')">
             Field is <strong>required</strong>
@@ -3785,6 +3785,316 @@
   </div>
 </form>
 
+<div *ngIf="type === 'GroupTemplates'" class="form">
+  <h2 class="form-title">
+    <mat-icon [color]="additional['Theme']" class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <p *ngIf="subtitle" [class.accent-color]="additional['Theme'] === 'accent'"
+     [class.warn-color]="additional['Theme'] === 'warn'">{{subtitle}}</p>
+  <form *ngFor="let group of FormGroups; let index = index" [formGroup]="group" style="padding: 5px; margin: 5px; border: 1px dashed #555555">
+    <ng-template #input let-control='control' let-label='label' let-pattern='pattern'>
+      <mat-form-field class="field" color="accent">
+        <mat-label>{{label}}</mat-label>
+        <input formControlName="{{control}}" matInput pattern="{{pattern}}">
+        <mat-error *ngIf="group.get(control).hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="group.get(control).hasError('invalid')">
+          {{group.get(control).errors['invalid']}}
+        </mat-error>
+        <mat-error *ngIf="group.get(control).hasError('pattern')">
+          {{group.get(control).errors['pattern']['requiredPattern']}}
+        </mat-error>
+      </mat-form-field>
+    </ng-template>
+
+    <ng-template #fileInput let-accept='accept' let-control='control' let-label='label'>
+      <mat-form-field class="field">
+        <mat-label>{{label}}</mat-label>
+        <input hidden matInput value=" ">
+        <button (click)="file = null; files = null" *ngIf="file" aria-label="Clear"
+                mat-icon-button matSuffix>
+          <mat-icon>close</mat-icon>
+        </button>
+        <button (click)="fileInput.click()" color="primary" mat-icon-button>
+          <mat-icon svgIcon="attach_file"></mat-icon>
+        </button>
+        <input #fileInput (change)="addFile($event)" accept="{{accept}}" hidden type="file">
+        <img *ngIf="file" [src]="file" alt="" style="max-height: 38px; max-width: 100px">
+        <span *ngIf="files && files[0]" style="margin-left: 10px">{{files[0]['name']}}</span>
+      </mat-form-field>
+    </ng-template>
+
+    <ng-template #fileControl let-accept='accept' let-control='control' let-label='label'>
+      <mat-form-field class="field">
+        <mat-label>{{label}}</mat-label>
+        <input hidden matInput value=" ">
+        <button (click)="group.get(control).setValue(''); files = null" *ngIf="group.get(control).value"
+                aria-label="Clear"
+                mat-icon-button matSuffix>
+          <mat-icon>close</mat-icon>
+        </button>
+        <button (click)="fileInput.click()" color="primary" mat-icon-button>
+          <mat-icon svgIcon="attach_file"></mat-icon>
+        </button>
+        <input #fileInput (change)="addFile($event, control)" accept="{{accept}}" hidden type="file">
+        <img *ngIf="group.get(control).value" [src]="group.get(control).value"
+             style="max-height: 38px; max-width: 100px">
+      </mat-form-field>
+    </ng-template>
+
+    <ng-template #autocompleteInput let-control='control' let-label='label' let-options='options' let-prop='prop'
+                 let-propName='propName'>
+      <mat-form-field class="field" color="accent">
+        <mat-label>{{label}}</mat-label>
+        <input [matAutocomplete]="autocomplete" formControlName="{{control}}" matInput>
+        <mat-autocomplete #autocomplete="matAutocomplete">
+          <mat-option *ngFor="let option of options | async" [value]="prop ? option[prop] : option">
+            {{prop ? option[prop] : option}}
+            {{propName ? ' - ' + option[propName] : null}}
+          </mat-option>
+        </mat-autocomplete>
+        <mat-error *ngIf="group.get(control).hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="group.get(control).hasError('invalid')">
+          {{group.get(control).errors['invalid']}}
+        </mat-error>
+      </mat-form-field>
+    </ng-template>
+
+    <ng-template #number let-control='control' let-label='label' let-max='max' let-min='min'
+                 let-pattern='pattern' let-placeholder='placeholder'>
+      <mat-form-field class="field" color="accent">
+        <mat-label>{{label}}</mat-label>
+        <input [max]="max" [min]="min" [placeholder]="placeholder" formControlName="{{control}}" matInput
+               pattern="{{pattern}}" type="number">
+        <mat-error *ngIf="group.get(control).hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="group.get(control).hasError('invalid')">
+          {{group.get(control).errors['invalid']}}
+        </mat-error>
+        <mat-error *ngIf="group.get(control).hasError('pattern')">
+          {{group.get(control).errors['pattern']['requiredPattern']}}
+        </mat-error>
+      </mat-form-field>
+    </ng-template>
+
+    <ng-template #select let-async='async' let-control='control' let-fullValue='fullValue' let-label='label'
+                 let-multiple='multiple'
+                 let-options='options'
+                 let-prop='prop'
+                 let-propName='propName'
+                 let-tooltip='tooltip'>
+      <mat-form-field class="field" color="accent">
+        <mat-label>{{label}}</mat-label>
+        <mat-select *ngIf="async" formControlName="{{control}}">
+          <mat-option *ngFor="let option of options | async"
+                      [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                      [value]="fullValue ? option : (prop ? option[prop] : option)"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="after">
+            {{prop ? option[prop] : option === null ? '------' : option}}
+            {{propName ? ' - ' + option[propName] : null}}
+          </mat-option>
+        </mat-select>
+        <mat-select *ngIf="!multiple && !async" formControlName="{{control}}">
+          <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                      [value]="fullValue ? option : (prop ? option[prop] : option)"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="after">
+            {{prop ? option[prop] : option === null ? '------' : option}}
+            {{propName ? ' - ' + option[propName] : null}}
+          </mat-option>
+        </mat-select>
+        <mat-select #matSelect *ngIf="multiple && async" [multiple]="multiple" formControlName="{{control}}">
+          <mat-select-trigger>
+            <mat-chip-list>
+              <mat-chip (removed)="onChipRemove(chip, control)"
+                        *ngFor="let chip of group.get(control).value" [removable]="true">
+              <span *ngFor="let option of options">
+                {{(fullValue ? option : option[prop]) === chip ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
+              </span>
+                <mat-icon matChipRemove>cancel</mat-icon>
+              </mat-chip>
+            </mat-chip-list>
+          </mat-select-trigger>
+          <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+            <button (click)="toggleAllSelection(matSelect, false)"
+                    *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length"
+                    mat-flat-button
+                    style="flex: 1;">
+              <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+              Select All
+            </button>
+            <button (click)="toggleAllSelection(matSelect, true)"
+                    *ngIf="matSelect.selected.length > 0" mat-flat-button
+                    style="flex: 1;">
+              <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+              Deselect All
+            </button>
+          </div>
+          <mat-option *ngFor="let option of options | async"
+                      [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                      [value]="fullValue ? option : (prop ? option[prop] : option)"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="after">
+            {{prop ? option[prop] : option}}
+            {{propName ? ' - ' + option[propName] : null}}
+          </mat-option>
+        </mat-select>
+        <mat-select #matSelect *ngIf="multiple && !async" [multiple]="multiple" formControlName="{{control}}">
+          <mat-select-trigger>
+            <mat-chip-list>
+              <mat-chip (removed)="onChipRemove(chip, control)"
+                        *ngFor="let chip of group.get(control).value" [removable]="true">
+              <span *ngFor="let option of options">
+                {{(fullValue ? option : option[prop]) === chip ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
+              </span>
+                <mat-icon matChipRemove>cancel</mat-icon>
+              </mat-chip>
+            </mat-chip-list>
+          </mat-select-trigger>
+          <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+            <button (click)="toggleAllSelection(matSelect, false)"
+                    *ngIf="matSelect.selected.length <= 0 || matSelect.selected.length < matSelect.options.length"
+                    mat-flat-button
+                    style="flex: 1;">
+              <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+              Select All
+            </button>
+            <button (click)="toggleAllSelection(matSelect, true)"
+                    *ngIf="matSelect.selected.length > 0" mat-flat-button
+                    style="flex: 1;">
+              <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+              Deselect All
+            </button>
+          </div>
+          <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                      [value]="fullValue ? option : (prop ? option[prop] : option)"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="after">
+            {{prop ? option[prop] : option}}
+            {{propName ? ' - ' + option[propName] : null}}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </ng-template>
+
+    <ng-template #date let-control='control' let-label='label'>
+      <mat-form-field class="field" color="accent">
+        <mat-label>{{label}}</mat-label>
+        <input [matDatepicker]="datepicker" formControlName="{{control}}" matInput>
+        <mat-error *ngIf="group.get(control).hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+        <mat-error *ngIf="group.get(control).hasError('invalid')">
+          {{group.get(control).errors['invalid']}}
+        </mat-error>
+        <mat-datepicker-toggle [for]="datepicker" matSuffix></mat-datepicker-toggle>
+        <mat-datepicker #datepicker></mat-datepicker>
+      </mat-form-field>
+    </ng-template>
+
+    <ng-template #period let-control='control' let-label='label'>
+      <mat-form-field class="field" color="accent">
+        <mat-label>{{label}}</mat-label>
+        <mat-date-range-input
+          [comparisonEnd]="group.get(control).value.end"
+          [comparisonStart]="group.get(control).value.start"
+          [formGroup]="group.get(control) //noinspection ValidateTypes"
+          [rangePicker]="PeriodDatePicker">
+          <input formControlName="start" matStartDate placeholder="Start date">
+          <input formControlName="end" matEndDate placeholder="End date">
+        </mat-date-range-input>
+        <mat-datepicker-toggle [for]="PeriodDatePicker" matSuffix></mat-datepicker-toggle>
+        <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
+      </mat-form-field>
+    </ng-template>
+
+    <ng-template #monaco let-control='control' let-label='label' let-options='options'>
+      <span class="code-title" style="width: 100%">{{label}}</span>
+      <div class="code-mirror" style="width: 100%;"
+           [style]="options? 'height: ' + options.height : 'height: 250px'">
+        <ngx-monaco-editor [options]="options? options: monacoOption"
+                           formControlName="{{control}}" style="height: 100%; width: 100%">
+        </ngx-monaco-editor>
+      </div>
+    </ng-template>
+
+    <ng-template #boolean let-control='control' let-label='label' let-pattern='pattern'>
+      <mat-checkbox class="checkbox" formControlName="{{control}}" style="width: 100%">{{label}}</mat-checkbox>
+    </ng-template>
+
+    <ng-template #button let-action='action' let-label='label' let-control='control'>
+      <button (click)="action(group, index)" mat-icon-button type="button" style="align-self: center;"
+              [disabled]="FormGroups.length <= 1 || group.get(control).disabled">
+        <span class="material-icons">{{label}}</span>
+      </button>
+    </ng-template>
+
+    <div *ngFor="let fieldGroup of FormFields" class="field-container" style="padding-top: 0">
+      <ng-container *ngFor="let field of fieldGroup"
+                    [ngTemplateOutletContext]="{
+                  label: field.label,
+                  placeholder: field.placeholder,
+                  control: field.control,
+                  fullValue: field.fullValue,
+                  prop: field.prop,
+                  propName: field.propName,
+                  tooltip: field.tooltip,
+                  options: field.options,
+                  async: field.async,
+                  accept: field.accept,
+                  multiple: field.multiple,
+                  min: field.min,
+                  max: field.max,
+                  action: field.action,
+                  pattern: field.pattern}"
+                    [ngTemplateOutlet]="
+                  field.type === 'input' ? input : (
+                  field.type === 'string' ? input : (
+                  field.type === 'boolean' ? boolean : (
+                  field.type === 'button' ? button : (
+                  field.type === 'select' ? select : (
+                  field.type === 'date'? date : (
+                  field.type === 'period'? period: (
+                  field.type === 'number'? number : (
+                  field.type === 'long'? number : (
+                  field.type === 'file'? fileInput : (
+                  field.type === 'fileControl'? fileControl : (
+                  field.type === 'autocomplete'? autocompleteInput :(
+                  field.type === 'monaco'? monaco : null))))))))))))">
+      </ng-container>
+    </div>
+  </form>
+
+  <div class="form-action">
+    <mat-checkbox *ngIf="additional['AskAgain']" [(ngModel)]="DontAskAgain"
+                  [ngModelOptions]="{standalone: true}"
+                  class="checkbox">
+      Don't ask again
+    </mat-checkbox>
+    <button *ngIf="additional['Action']" (click)="additional['Action'](app.formBuilder)" class="cancel-button"
+            mat-button
+            type="button" style="margin: 0">
+      {{additional['ActionLabel']}}
+    </button>
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button type="button">Cancel
+    </button>
+    <button (click)="submit()" [class.accent-button]="additional['Theme'] === 'accent'"
+            [class.warn-button]="additional['Theme'] === 'warn'"
+            mat-button
+            type="submit">
+      {{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</div>
+
 <form *ngIf="type === 'Templates'" [formGroup]="FormGroup" class="form">
   <h2 class="form-title">
     <mat-icon [color]="additional['Theme']" class="icon">{{icon}}</mat-icon>
@@ -3888,7 +4198,8 @@
                let-options='options'
                let-prop='prop'
                let-propName='propName'
-               let-tooltip='tooltip'>
+               let-tooltip='tooltip'
+               let-action='action'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
       <mat-select *ngIf="async" formControlName="{{control}}">
@@ -3900,7 +4211,7 @@
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>
-      <mat-select *ngIf="!multiple && !async" formControlName="{{control}}">
+      <mat-select *ngIf="!multiple && !async" formControlName="{{control}}" (selectionChange)="action? action($event.value): null">
         <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
                     [value]="fullValue ? option : (prop ? option[prop] : option)"
                     matTooltipClass="full-content-tooltip primary-tooltip"
@@ -4038,6 +4349,7 @@
                   tooltip: field.tooltip,
                   options: field.options,
                   async: field.async,
+                  action: field.action,
                   accept: field.accept,
                   multiple: field.multiple,
                   min: field.min,

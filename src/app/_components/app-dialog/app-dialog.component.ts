@@ -53,6 +53,7 @@ export interface Filed {
   propName: string,
   min: number,
   max: number,
+  action: void,
   tooltip: string,
   options: any;
   pattern: string;
@@ -68,6 +69,7 @@ export interface Filed {
 })
 export class AppDialogComponent implements OnInit, AfterViewInit {
   FormGroup: FormGroup;
+  FormGroups: FormGroup[];
   FormFields: [Filed[]];
 
   type: string;
@@ -785,10 +787,16 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
-
-
       case 'Rules': {
         if (!this.FormGroup.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'GroupTemplates': {
+        console.log(this.FormGroups.map(value => value.invalid).includes(true));
+        if (!this.FormGroups.map(value => value.invalid).includes(true)) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
         }

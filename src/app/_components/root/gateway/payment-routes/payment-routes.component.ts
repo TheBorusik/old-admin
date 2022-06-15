@@ -307,8 +307,7 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
           const NewRoute = {
             MercId,
             ...dialog.componentInstance.FormGroup.value,
-            Name: '',
-            State: 'NotConfigured'
+            Name: ''
           };
           const nowDate = new Date().toLocaleDateString('RU');
           let DayCount = 1;
