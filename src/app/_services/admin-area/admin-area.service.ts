@@ -1021,7 +1021,6 @@ export class AdminAreaService {
   public GATEWAY_FRAUD_DATA: Fraud[] = [];
   public GATEWAY_ACCOUNTS_DATA: Account[] = [];
   public GATEWAY_CHARGEBACKS_DATA: Chargeback[] = [];
-  public SYSTEM_USERS_DATA: Operator[] = [];
 
   public MerchantDetail: Merchant;
   public UserDetail: Auth;
@@ -1666,6 +1665,46 @@ export class AdminAreaService {
         .then(() => resolve('Success'))
         .catch(error => reject(error))
     );
+  }
+
+  // endregion
+
+  // region Managers
+
+  // AdminArea.ManagerAdmins.GetAll
+  getManagerAdmins(): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) => {
+      this.ws.Command(Command.ManagerAdminsGetAll, {})
+        .then(result => resolve(result.ManagerAdmins))
+        .catch(error => reject(error));
+    });
+  }
+
+  // AdminArea.ManagerAdmins.Add
+  addManagerAdmins(operator: Operator): Promise<Operator> {
+    return new Promise<Operator>((resolve, reject) => {
+      this.ws.Command(Command.ManagerAdminsAdd, operator)
+        .then(result => resolve(result.ManagerAdmin))
+        .catch(error => reject(error));
+    });
+  }
+
+  // AdminArea.ManagerAdmins.ResetPassword
+  resetPasswordManagerAdmins(AuthId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ManagerAdminsResetPassword, {AuthId})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // AdminArea.ManagerAdmins.ChangeActivity
+  changeActivityManagerAdmins(AuthId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ManagerAdminsChangeActivity, {AuthId})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
   }
 
   // endregion

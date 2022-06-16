@@ -4,6 +4,7 @@ import {AdminAreaService, Operator} from '../../../../_services/admin-area/admin
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-users',
@@ -11,8 +12,10 @@ import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapte
   styleUrls: ['./users.component.scss']
 })
 export class UsersComponent implements OnInit, AfterViewInit {
+  SYSTEM_USERS_DATA: Operator[] = [];
+  MANAGER_USERS_DATA: Operator[] = [];
   displayedColumns: string[] = ['AuthId', 'Name', 'PhoneNumber', 'Email', 'Action'];
-  dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
+  dataSource = new MatTableDataSource<Operator>([]);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
@@ -29,7 +32,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/system/users');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getUsers();
+        this.getUsers('Operators');
         this.sort.direction = 'desc';
         this.sort.active = 'AuthId';
         this.dataSource.sort = this.sort;
@@ -38,27 +41,51 @@ export class UsersComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  getUsers(): void {
-    this.message = 'Getting Users...';
-    this.admin.getSystemOperators().then(resolve => {
-      resolve.forEach(item => {
-        if (!item.AdditionalData) {
-          item.AdditionalData = JSON.stringify({}, null, 2);
-        } else {
-          item.AdditionalData = JSON.stringify(item.AdditionalData, null, 2);
-        }
-        item.Created = new Date(item.Created).toLocaleString('RU');
-        item.Updated = new Date(item.Updated).toLocaleString('RU');
-      });
-      this.admin.SYSTEM_USERS_DATA = resolve;
-      this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
-      this.sort.direction = 'desc';
-      this.sort.active = 'AuthId';
-      this.dataSource.sort = this.sort;
-      this.message = null;
-    }).catch(reject => {
-      this.message = reject;
-    });
+  getUsers(Type: string): void {
+    switch (Type) {
+      case 'Operators' : {
+        this.message = 'Getting Operators...';
+        this.admin.getSystemOperators().then(resolve => {
+          resolve.forEach(item => {
+            if (!item.AdditionalData) {
+              item.AdditionalData = JSON.stringify({}, null, 2);
+            } else {
+              item.AdditionalData = JSON.stringify(item.AdditionalData, null, 2);
+            }
+          });
+          this.SYSTEM_USERS_DATA = resolve;
+          this.dataSource = new MatTableDataSource<Operator>(this.SYSTEM_USERS_DATA);
+          this.sort.direction = 'desc';
+          this.sort.active = 'AuthId';
+          this.dataSource.sort = this.sort;
+          this.message = null;
+        }).catch(reject => {
+          this.message = reject;
+        });
+        break;
+      }
+      case 'Managers' : {
+        this.message = 'Getting Managers...';
+        this.admin.getManagerAdmins().then(resolve => {
+          resolve.forEach(item => {
+            if (!item.AdditionalData) {
+              item.AdditionalData = JSON.stringify({}, null, 2);
+            } else {
+              item.AdditionalData = JSON.stringify(item.AdditionalData, null, 2);
+            }
+          });
+          this.MANAGER_USERS_DATA = resolve;
+          this.dataSource = new MatTableDataSource<Operator>(this.MANAGER_USERS_DATA);
+          this.sort.direction = 'desc';
+          this.sort.active = 'AuthId';
+          this.dataSource.sort = this.sort;
+          this.message = null;
+        }).catch(reject => {
+          this.message = reject;
+        });
+        break;
+      }
+    }
   }
 
   addUser(SystemOperator?): void {
@@ -114,8 +141,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
             }
             resolve.Created = new Date(resolve.Created).toLocaleString('RU');
             resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
-            this.admin.SYSTEM_USERS_DATA.push(resolve);
-            this.dataSource = new MatTableDataSource<Operator>(this.admin.SYSTEM_USERS_DATA);
+            this.SYSTEM_USERS_DATA.push(resolve);
+            this.dataSource = new MatTableDataSource<Operator>(this.SYSTEM_USERS_DATA);
             this.sort.direction = 'desc';
             this.sort.active = 'AuthId';
             this.dataSource.sort = this.sort;
@@ -179,6 +206,135 @@ export class UsersComponent implements OnInit, AfterViewInit {
       }
     });
   }
+
+  resetOperatorPassword(operator: Operator): void {
+    const dialog = this.app.dialogue('SubmitWarn', 'password',
+      'Reset password to Operator ' + operator.AuthId + ' (' + operator.Name + ') ?', null, null, {Submit: 'Reset password'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.systemOperatorsResetPassword(operator.AuthId).then(result => {
+          this.app.say('accent', 'Password reset ' + result);
+        }).catch(() => {
+        });
+      }
+    });
+  }
+
+  userChangeActivity(operator: Operator): void {
+    const enabled = operator.Enabled;
+    this.admin.systemOperatorChangeActivity(operator.AuthId).then(resolve => {
+      operator.Enabled = resolve.Enabled;
+    }).catch(() => {
+      operator.Enabled = enabled;
+    });
+  }
+
+
+  addManager(Manager?): void {
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      'Create Manager', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Create'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [Manager? Manager.Name : null, Validators.required],
+      Surname: [Manager? Manager.Surname : null],
+      Email: [Manager? Manager.Email : null, Validators.required],
+      Phone: [Manager? Manager.Phone : null, Validators.required],
+      Password: [Manager? Manager.Password : null, Validators.required],
+      AdditionalData: [Manager? JSON.stringify(Manager.AdditionalData, null, 2) : '{}'],
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Name',
+          control: 'Name'
+        },
+        {
+          type: 'input',
+          label: 'Surname',
+          control: 'Surname'
+        },
+      ],
+      [
+        {
+          type: 'input',
+          label: 'Email',
+          control: 'Email',
+          pattern: '\\w+([\\.-]?[\\.+]?\\w+)*@\\w+([\\.-]?\\w+)*(\\.\\w{2,})+$',
+          patternMessage: 'Invalid Email'
+        },
+        {
+          type: 'input',
+          label: 'Phone',
+          control: 'Phone',
+          pattern: '^[0-9\\-\\+]{9,15}$',
+          patternMessage: 'Invalid Phone'
+        },
+      ],
+      [
+        {
+          type: 'input',
+          label: 'Password',
+          control: 'Password',
+          pattern: '^(?=.*[a-z]+)(?=.*[A-Z]+)(?=.*[!@#$%^&*]*)(?=.*[0-9]+).{8,32}$',
+          patternMessage: '8 - 32 characters long and include uppercase letter (A-Z), lowercase letter (a-z), digit number (0-9)'
+        }
+      ],
+      [
+        {
+          type: 'monaco',
+          label: 'AdditionalData',
+          control: 'AdditionalData'
+        }
+      ]
+    ];
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const NewManager = {
+            ...dialog.componentInstance.FormGroup.value
+          };
+          NewManager.AdditionalData = JSON.parse(NewManager.AdditionalData);
+          this.admin.addManagerAdmins(NewManager).then(result => {
+            result.Enabled = true;
+            this.MANAGER_USERS_DATA.push(result);
+            this.dataSource = new MatTableDataSource<Operator>(this.MANAGER_USERS_DATA);
+            this.sort.direction = 'desc';
+            this.sort.active = 'AuthId';
+            this.dataSource.sort = this.sort;
+            this.message = null;
+          });
+        }
+      });
+  }
+
+  managerChangeActivity(operator: Operator): void {
+    const enabled = operator.Enabled;
+    this.admin.changeActivityManagerAdmins(operator.AuthId).then(resolve => {
+      operator.Enabled = resolve.Enabled;
+    }).catch(() => {
+      operator.Enabled = enabled;
+    });
+  }
+
+  resetManagerPassword(operator: Operator): void {
+    const dialog = this.app.dialogue('SubmitWarn', 'password',
+      'Reset password to Manager ' + operator.AuthId + ' (' + operator.Name + ') ?', null, null, {Submit: 'Reset password'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.resetPasswordManagerAdmins(operator.AuthId)
+          .then(() => {
+            this.app.say('accent', 'Password reset success');
+          })
+          .catch(() => {
+          });
+      }
+    });
+  }
+
 
   getRoles(operator: Operator): void {
     this.auth.getRoles().then(allRoles => {
@@ -292,28 +448,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  resetOperatorPassword(operator: Operator): void {
-    const dialog = this.app.dialogue('SubmitWarn', 'password',
-      'Reset password to System User ' + operator.AuthId + ' (' + operator.Name + ') ?', null, null, {Submit: 'Reset password'});
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        this.admin.systemOperatorsResetPassword(operator.AuthId).then(result => {
-          this.app.say('accent', 'Password reset ' + result);
-        }).catch(() => {
-        });
-      }
-    });
-  }
-
-  userChangeActivity(operator: Operator): void {
-    const enabled = operator.Enabled;
-    this.admin.systemOperatorChangeActivity(operator.AuthId).then(resolve => {
-      operator.Enabled = resolve.Enabled;
-    }).catch(() => {
-      operator.Enabled = enabled;
-    });
-  }
-
   applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
@@ -322,5 +456,4 @@ export class UsersComponent implements OnInit, AfterViewInit {
     }
   }
 
-//
 }

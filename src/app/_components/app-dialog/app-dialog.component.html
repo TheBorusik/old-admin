@@ -4104,7 +4104,7 @@
   <p *ngIf="subtitle" [class.accent-color]="additional['Theme'] === 'accent'"
      [class.warn-color]="additional['Theme'] === 'warn'">{{subtitle}}</p>
 
-  <ng-template #input let-control='control' let-label='label' let-pattern='pattern'>
+  <ng-template #input let-control='control' let-label='label' let-pattern='pattern' let-patternMessage='patternMessage'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
       <input formControlName="{{control}}" matInput pattern="{{pattern}}">
@@ -4115,7 +4115,7 @@
         {{FormGroup.get(control).errors['invalid']}}
       </mat-error>
       <mat-error *ngIf="FormGroup.get(control).hasError('pattern')">
-        {{FormGroup.get(control).errors['pattern']['requiredPattern']}}
+        {{patternMessage? patternMessage : FormGroup.get(control).errors['pattern']['requiredPattern']}}
       </mat-error>
     </mat-form-field>
   </ng-template>
@@ -4354,7 +4354,9 @@
                   multiple: field.multiple,
                   min: field.min,
                   max: field.max,
-                  pattern: field.pattern}"
+                  pattern: field.pattern,
+                  patternMessage: field.patternMessage
+                  }"
                   [ngTemplateOutlet]="
                   field.type === 'input' ? input : (
                   field.type === 'string' ? input : (

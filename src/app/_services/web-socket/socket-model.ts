@@ -142,6 +142,13 @@ export enum Command {
   Disable2FA = 'AdminArea.User.Disable2FA',
   // endregion
 
+  // region Managers
+  ManagerAdminsGetAll = 'AdminArea.ManagerAdmins.GetAll',
+  ManagerAdminsAdd = 'AdminArea.ManagerAdmins.Add',
+  ManagerAdminsResetPassword = 'AdminArea.ManagerAdmins.ResetPassword',
+  ManagerAdminsChangeActivity = 'AdminArea.ManagerAdmins.ChangeActivity',
+  // endregion
+
   // region System Operators
   SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
   SystemOperatorsResetPassword = 'System.Operators.ResetPassword',

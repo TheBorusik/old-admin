@@ -57,6 +57,7 @@ export interface Filed {
   tooltip: string,
   options: any;
   pattern: string;
+  patternMessage: string;
   accept: string;
   multiple: boolean;
   async: boolean;
