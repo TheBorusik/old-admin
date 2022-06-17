@@ -289,7 +289,14 @@ export class IndicatorsComponent implements AfterViewInit {
 
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          type.Fields = dialog.componentInstance.FormGroups.map(item => item.value);
+          type.Fields = dialog.componentInstance.FormGroups.map(item => {
+            return {
+              Type: item.get('Type').value,
+              Name: item.get('Name').value,
+              Method: item.get('Method').value,
+              Script: item.get('Script').value
+            };
+          });
           this.admin.upsertIndicatorsTypes(type).then(result => {
             if (type) {
               Object.assign(type, result);
