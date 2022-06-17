@@ -112,7 +112,7 @@ const snippets = [
   },
   {
     name: 'qbc',
-    text: 'QB.Condition("${1:type}" , ${2:name} ,"${3:compare}",${4:value});',
+    text: 'QB.Condition("${1:type}" , "${2:name}" ,"${3:compare}",${4:value});',
     doc: 'QB.Condition'
   },
   {
