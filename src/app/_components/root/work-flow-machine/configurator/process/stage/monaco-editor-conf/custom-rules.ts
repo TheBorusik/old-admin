@@ -37,6 +37,7 @@ export const rules = [
   {token: 'Sub', foreground: colors.Init},
   {token: 'JObject', foreground: colors.Type},
   {token: 'JArray', foreground: colors.Type},
+  {token: 'QB', foreground: colors.Type},
   {token: 'Session', foreground: colors.Type},
   {token: 'Event', foreground: colors.Result},
   {token: 'Result', foreground: colors.Result},
