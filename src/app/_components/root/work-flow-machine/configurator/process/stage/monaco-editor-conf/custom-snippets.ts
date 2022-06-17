@@ -112,14 +112,14 @@ const snippets = [
   },
   {
     name: 'qbc',
-    text: 'QB.Condition("${1:type}" , "${2:name}" ,"${3:compare}",${4:value});',
+    text: 'QB.Condition("${1:type}" , "${2:name}" ,"${3:compare}",${4:value}),',
     doc: 'QB.Condition'
   },
   {
     name: 'qbg',
     text: 'QB.Group("${1:compare}" , new [] {\n' +
       '\t${2:value}\n' +
-      '});\n',
+      '}),\n',
     doc: 'QB.Group'
   },
   {
