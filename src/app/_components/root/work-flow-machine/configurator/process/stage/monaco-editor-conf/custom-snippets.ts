@@ -256,6 +256,8 @@ const keyWords = [
   'NotBetween',
   'IsNull',
   'IsNotNull',
+  'JsonIn',
+  'JsonNotIn',
   'And',
   'Or',
   'FeeGroup',
