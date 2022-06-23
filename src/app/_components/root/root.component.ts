@@ -14,7 +14,6 @@ import {WfmService} from '../../_services/wfm/wfm.service';
 export class RootComponent implements OnDestroy {
   UserMenuTrigger: boolean;
   drawer: MatDrawer;
-
   @ViewChild(MatMenu, {static: false}) UserMenu: MatMenu;
 
   constructor(public app: AppService, public wfm: WfmService, public authAdapter: AuthAdapterService, public ws: WebSocketService) {
