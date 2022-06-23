@@ -290,6 +290,18 @@ export class GateTypesComponent implements AfterViewInit {
 
   }
 
+  showAllowedName() {
+    const Fruits = [...this.app.Fruits.map((value: any) => value.replaceAll(' ', '_').toUpperCase())];
+    this.references.GATE_TYPE_DATA.map(value => value.Name).forEach(item => {
+      Fruits.forEach((fruit: any, i) => {
+        if (fruit === item) {
+          Fruits.splice(i, 1);
+        }
+      });
+    });
+    this.app.showContext(Fruits, 'Allowed Gate Names', Fruits.length + ' items');
+  }
+
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();

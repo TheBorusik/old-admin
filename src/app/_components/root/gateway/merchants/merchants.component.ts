@@ -251,7 +251,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         merchants.forEach(merchant => {
           merchant.Created = new Date(merchant.Created).toLocaleString('RU');
           merchant.Updated = new Date(merchant.Updated).toLocaleString('RU');
-          merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
+          // merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
           merchant.UnreadMessage = 0;
           merchant.TicketSource = new MatTableDataSource<Ticket>([]);
           merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
@@ -776,7 +776,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           Company: dialog.componentInstance.Merchant.get('Company').value,
           CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,
           AgreementNumber: dialog.componentInstance.Merchant.get('AgreementNumber').value,
-          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value,
+          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value.toJSON(),
           INN: dialog.componentInstance.Merchant.get('INN').value,
           OKPP: dialog.componentInstance.Merchant.get('OKPP').value,
           OGRN: dialog.componentInstance.Merchant.get('OGRN').value,
@@ -1173,7 +1173,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           const operator = event.Payload.Payload.Operator as Operator;
           merchant.Created = new Date(merchant.Created).toLocaleString('RU');
           merchant.Updated = new Date(merchant.Updated).toLocaleString('RU');
-          merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
+          // merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
           merchant.TicketSource = new MatTableDataSource<Ticket>([]);
           merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
           operator.Updated = new Date(operator.Updated).toLocaleString('RU');

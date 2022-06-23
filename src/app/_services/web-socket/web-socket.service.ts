@@ -179,6 +179,18 @@ export class WebSocketService {
       document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
       this.getPermissions();
       this.eventSubscribe();
+      // this.Command('References.GateTypes.GetAll', {}).then(result => {
+      //   result.Views.map(value => value.Name).forEach(item => {
+      //     this.app.Fruits.forEach((fruit: any, i) => {
+      //       if (fruit.replaceAll(' ', '').toUpperCase() === item) {
+      //         this.app.Fruits.splice(i, 1);
+      //         console.log(fruit);
+      //         console.log(item);
+      //       }
+      //     });
+      //   });
+      //   console.log(this.app.Fruits);
+      // });
       this.app.Authorized = true;
       if (this.router.url === '/') {
         this.app.navigate('/home');

@@ -274,20 +274,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Merchant': {
         this.Merchant = this.formBuilder.group({
-          Name: ['', Validators.required],
-          Company: [''],
-          CompanyEng: [''],
-          AgreementNumber: [''],
+          Name: [null, Validators.required],
+          Phone: [null, Validators.required],
+          Email: [null, Validators.required],
+          EmailForReporting: [null],
+          Company: [null],
+          CompanyEng: [null],
+          AgreementNumber: [null],
           AgreementDate: [new Date()],
-          INN: [''],
-          OKPP: [''],
-          OGRN: [''],
-          License: [''],
-          DirectorName: [''],
-          DirectorSurname: [''],
-          Phone: ['', Validators.required],
-          Email: ['', Validators.required],
-          EmailForReporting: [''],
+          INN: [null],
+          OKPP: [null],
+          OGRN: [null],
+          License: [null],
+          DirectorName: [null],
+          DirectorSurname: [null],
         });
         break;
       }
