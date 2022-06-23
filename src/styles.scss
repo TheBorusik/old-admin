@@ -13,6 +13,8 @@ $mat-theme-ignore-duplication-warnings: true;
 
 :root {
   --logoUrl: url('assets/SVG/logo.svg');
+  --logoColor: #306CE4;
+  --logoFontSize: 36px;
 }
 
 // region Typography
@@ -793,7 +795,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         background-size: auto;
 
         .side-bar-title {
-          background-image: var(--logoUrl);
+          //background-image: var(--logoUrl);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
@@ -802,6 +804,16 @@ $BroAdmin-dark: mat.define-dark-theme((
           text-align: center;
           background-color: black;
           color: white;
+
+          .app-name {
+            color: var(--logoColor);
+            font-size: var(--logoFontSize);
+            font-weight: bolder;
+            white-space: nowrap;
+            overflow-x: hidden;
+            text-overflow: ellipsis;
+            line-height: 30px;
+          }
         }
       }
 
@@ -816,14 +828,25 @@ $BroAdmin-dark: mat.define-dark-theme((
         border-right-color: black;
 
         .side-menu-title {
-          background-image: var(--logoUrl);
+          //background-image: var(--logoUrl);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
-          height: 25px;
+          width: 185px;
+          height: 30px;
           margin: 15px;
           background-color: black;
           color: white;
+
+          .app-name {
+            color: var(--logoColor);
+            font-size: var(--logoFontSize);
+            font-weight: bolder;
+            white-space: nowrap;
+            overflow-x: hidden;
+            text-overflow: ellipsis;
+            line-height: 30px;
+          }
 
           &:hover {
             cursor: pointer;
