@@ -23,7 +23,10 @@ export const customTokens = [
   'Event',
   'Success',
   'ErrorResult',
-  'Error'
+  'Error',
+  'QB',
+  'Session',
+  'DateTime '
 ].map(x => ([x, x]));
 
 export const rules = [
@@ -37,13 +40,14 @@ export const rules = [
   {token: 'Sub', foreground: colors.Init},
   {token: 'JObject', foreground: colors.Type},
   {token: 'JArray', foreground: colors.Type},
+  {token: 'QB', foreground: colors.Type},
+  {token: 'DateTime', foreground: colors.Type},
   {token: 'Session', foreground: colors.Type},
   {token: 'Event', foreground: colors.Result},
   {token: 'Result', foreground: colors.Result},
   {token: 'ResultCode', foreground: colors.Enum},
   {token: 'ResultCodes', foreground: colors.Enum},
   {token: 'CommandResult', foreground: colors.Result},
-  // {token: 'CommandResult', foreground: colors.Result}, // Дубликат
 ];
 
 

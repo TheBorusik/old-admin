@@ -110,6 +110,30 @@ const snippets = [
       '});\n',
     doc: 'return properties'
   },
+  {
+    name: 'qbc',
+    text: 'QB.Condition("${1:type}" , "${2:name}" ,"${3:compare}",${4:value}),',
+    doc: 'QB.Condition'
+  },
+  {
+    name: 'qbg',
+    text: 'QB.Group("${1:compare}" , new [] {\n' +
+      '\t${2:value}\n' +
+      '}),\n',
+    doc: 'QB.Group'
+  },
+  {
+    name: 'qbf',
+    text: 'QB.Filter("${1:compare}" , new [] {\n' +
+      '\t${2:value}\n' +
+      '});\n',
+    doc: 'QB.Filter'
+  },
+  {
+    name: 'qbo',
+    text: 'QB.OrderBy("${1:name}" , ${2:desc});',
+    doc: 'QB.OrderBy'
+  },
 ];
 const keyWords = [
   'ReturnProperties',
@@ -210,6 +234,43 @@ const keyWords = [
   'Enabled',
   'BindingId',
   'Card',
+  'Equal',
+  'NotEqual',
+  'LessThan',
+  'LessThanOrEqual',
+  'GreaterThan',
+  'GreaterThanOrEqual',
+  'StartsWith',
+  'Contains',
+  'EndsWith',
+  'Regex',
+  'RegexCase',
+  'NotStartsWith',
+  'NotContains',
+  'NotEndsWith',
+  'NotRegex',
+  'NotRegexCase',
+  'In',
+  'NotIn',
+  'Between',
+  'NotBetween',
+  'IsNull',
+  'IsNotNull',
+  'JsonIn',
+  'JsonNotIn',
+  'And',
+  'Or',
+  'FeeGroup',
+  'FeeRate',
+  'Fee',
+  'PaymentLink',
+  'PaymentLinks',
+  'Manager',
+  'Managers',
+  'Manager',
+  'Managers',
+  'ManagersMerchantsRelation',
+  'ManagersMerchantsRelations',
   ...csharp.keywords,
   // ...csharp.parenFollows, // вызывает дубли в посказках.
   // ...csharp.operators // не дает подсказок при начальном значении ввода, возможно излишни.
