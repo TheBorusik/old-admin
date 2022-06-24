@@ -4,7 +4,7 @@ import {CheckoutPage, CheckoutPageField, PaymentMethod, ReferencesService} from 
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
-import {Validators} from '@angular/forms';
+import {FormControl, Validators} from '@angular/forms';
 import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 import {DomSanitizer} from '@angular/platform-browser';
 import {animate, state, style, transition, trigger} from '@angular/animations';
@@ -533,7 +533,8 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'select',
           label: 'Type',
           control: 'Type',
-          options: ['string', 'number', 'date', 'password']
+          options: ['string', 'number', 'date', 'select', 'password'],
+          action: setSelectors,
         },
         {
           type: 'input',
@@ -574,6 +575,23 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         }
       ],
     ];
+    function setSelectors(type): void {
+      if (type === 'select') {
+        dialog.componentInstance.FormGroup.registerControl('SelectorId', new FormControl(null, Validators.required));
+        dialog.componentInstance.FormFields[0].push({
+          type: 'number',
+          label: 'Selector ID',
+          control: 'SelectorId'
+        });
+      } else {
+        dialog.componentInstance.FormFields[0].forEach((item, i) => {
+          if (item.control === 'SelectorId') {
+            dialog.componentInstance.FormFields[0].splice(i, 1);
+          }
+        });
+        dialog.componentInstance.FormGroup.removeControl('SelectorId');
+      }
+    }
     dialog.afterClosed()
       .subscribe(() => {
         if (dialog.componentInstance.Submit) {
@@ -628,7 +646,8 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'select',
           label: 'Type',
           control: 'Type',
-          options: ['string', 'number', 'date', 'password']
+          options: ['string', 'number', 'date', 'select', 'password'],
+          action: setSelectors,
         },
         {
           type: 'input',
@@ -669,6 +688,24 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         }
       ],
     ];
+    setSelectors(Field.Type);
+    function setSelectors(type): void {
+      if (type === 'select') {
+        dialog.componentInstance.FormGroup.registerControl('SelectorId', new FormControl(Field.SelectorId, Validators.required));
+        dialog.componentInstance.FormFields[0].push({
+          type: 'number',
+          label: 'Selector ID',
+          control: 'SelectorId'
+        });
+      } else {
+        dialog.componentInstance.FormFields[0].forEach((item, i) => {
+          if (item.control === 'SelectorId') {
+            dialog.componentInstance.FormFields[0].splice(i, 1);
+          }
+        });
+        dialog.componentInstance.FormGroup.removeControl('SelectorId');
+      }
+    }
     dialog.afterClosed()
       .subscribe(() => {
         if (dialog.componentInstance.Submit) {
@@ -778,7 +815,6 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         });
     });
   }
-
 
   removeTemplatePageFiled(Page: CheckoutPage, FieldGroupIndex: number, FieldIndex: number) {
     const dialog = this.app.dialogue('Templates', 'delete_forever',
