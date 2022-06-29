@@ -66,14 +66,14 @@
   </div>
 
   <div class="component-action">
-    <button (click)="viewer.restartProcess(null)"
-            *ngIf="app.AuthId === 1 && wfm.viewerSelectTab === 'Manual' ||
-                  app.Permissions.includes(70) && wfm.viewerSelectTab === 'Manual'"
-            mat-icon-button
-            matTooltip="Restart process"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>settings_backup_restore</mat-icon>
-    </button>
+<!--    <button (click)="viewer.restartProcess(null)"-->
+<!--            *ngIf="app.AuthId === 1 && wfm.viewerSelectTab === 'Manual' ||-->
+<!--                  app.Permissions.includes(70) && wfm.viewerSelectTab === 'Manual'"-->
+<!--            mat-icon-button-->
+<!--            matTooltip="Restart process"-->
+<!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+<!--      <mat-icon>settings_backup_restore</mat-icon>-->
+<!--    </button>-->
     <span class="delimiter"></span>
     <button (click)="treeControl.expandAll()"
             mat-icon-button
