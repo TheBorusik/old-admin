@@ -314,8 +314,8 @@ export class FeesComponent implements OnInit {
             recalculateData['DateFrom'] = new Date(recalculateData.Date.start.getFullYear(), recalculateData.Date.start.getMonth(), recalculateData.Date.start.getDate(), timeZone).toJSON();
             recalculateData['DateTo'] = new Date(recalculateData.Date.end.getFullYear(), recalculateData.Date.end.getMonth(), recalculateData.Date.end.getDate() + 1, 2, 59, 59, timeZone).toJSON();
             delete recalculateData.Date;
-            this.admin.recalculateFees(recalculateData).then(result => {
-              console.log(result);
+            this.admin.recalculateFees(recalculateData).then(() => {
+              this.app.say('accent', 'Process started');
             });
           }
         });
