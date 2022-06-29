@@ -239,7 +239,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [Manager? Manager.Name : null, Validators.required],
-      Surname: [Manager? Manager.Surname : null],
+      Surname: [Manager? Manager.Surname : null, Validators.required],
       Email: [Manager? Manager.Email : null, Validators.required],
       Phone: [Manager? Manager.Phone : null, Validators.required],
       Password: [Manager? Manager.Password : null, Validators.required],

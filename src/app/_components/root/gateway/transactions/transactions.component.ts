@@ -160,7 +160,7 @@ export class TransactionsComponent implements OnInit {
 
   exportRegistry() {
     const registry = [];
-    this.TransactionSource.data.forEach(item => {
+    this.TransactionSource.filteredData.forEach(item => {
       const transaction = {
         ...item, ...{
           Amount: item.Amount.Value * Math.pow(10, item.Amount.MinorUnits),
