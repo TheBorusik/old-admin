@@ -1380,7 +1380,7 @@ export class AdminAreaService {
 
   // endregion
 
-  // region Rates
+  // region Fees
 
   // Создать новую общую комиссию
   addCommonFee(data: any): Promise<CommonFee> {
@@ -1517,6 +1517,34 @@ export class AdminAreaService {
     );
   }
 
+  recalculateFeesGetRelatedData(): Promise<{
+    Merchants: { Id: string, Name: string }[],
+    TerminalAccesses: { Id: number, Name: string, MercId: number, }[],
+    FeeTypes: { Name: string }[]
+  }> {
+    return new Promise<{
+      Merchants: { Id: string, Name: string }[],
+      TerminalAccesses: { Id: number, Name: string, MercId: number, }[],
+      FeeTypes: { Name: string }[]
+    }>((resolve, reject) =>
+      this.ws.Command(Command.RecalculateFeesGetRelatedData, {})
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
+  }
+
+  recalculateFees(data: {DateTo: string, DateFrom: string, MercId: number, FeeNames: [], TerminalIds: []}): Promise<any> {
+    return new Promise<any>((resolve, reject) =>
+      this.ws.Command(Command.RecalculateFees, data)
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
+  }
+
+  // RecalculateFees = 'AdminArea.Fees.Recalculate',
+  //
+  // RecalculateFeesGetRelatedData = 'AdminArea.Fees.Recalculate.GetRelatedData',
+  //
   // endregion
 
   // region AuthMethods

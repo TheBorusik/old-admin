@@ -1,5 +1,14 @@
 <div class="route-component">
-  <h1 class="component-title">Finance - Terminal Fees</h1>
+  <div class="component-action">
+    <h1 class="component-title">Finance - Terminal Fees</h1>
+    <span class="delimiter"></span>
+    <button (click)="recalculateFees()" color="accent"
+            mat-flat-button style="margin: 0 5px;">
+      <mat-icon>currency_exchange</mat-icon>
+      Recalculate Fees
+    </button>
+  </div>
+
   <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search</mat-label>

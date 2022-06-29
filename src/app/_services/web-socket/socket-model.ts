@@ -235,7 +235,8 @@ export enum Command {
   UpdateBprTemplate = 'AdminArea.BprTemplate.Update',
   ValidateBprTemplate = 'AdminArea.BprTemplate.Validate',
   ChangeActivityBprTemplate = 'AdminArea.BprTemplate.ChangeActivity',
-
+  RecalculateFees = 'AdminArea.Fees.Recalculate',
+  RecalculateFeesGetRelatedData = 'AdminArea.Fees.Recalculate.GetRelatedData',
 
   // region PaymentRoutes
 
