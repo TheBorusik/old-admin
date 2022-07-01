@@ -396,7 +396,7 @@ export class AutoTesterComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [null, Validators.required],
       Description: [null, Validators.required],
-      StepByStep: [true, Validators.required],
+      StepByStep: [false, Validators.required],
       Enabled: [true, Validators.required]
     });
     dialog.componentInstance.FormFields = [
