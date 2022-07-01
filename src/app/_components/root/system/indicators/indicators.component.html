@@ -131,6 +131,14 @@
           <ng-container matColumnDef="Action">
             <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
             <td *matCellDef="let type" mat-cell>
+              <button (click)="$event.stopPropagation(); cloneType(type)"
+                      style="color: #28a789!important"
+                      mat-icon-button
+                      matTooltip="Clone"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
+                <mat-icon>content_copy</mat-icon>
+              </button>
               <button (click)="$event.stopPropagation(); upsertType(type)" [disabled]="type['Configured']"
                       color="primary"
                       mat-icon-button

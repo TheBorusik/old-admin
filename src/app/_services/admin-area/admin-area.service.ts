@@ -619,6 +619,7 @@ export interface Test {
   Name: string;
   Description: string;
   Cases?: Case[];
+  StepByStep: boolean;
   Enabled: boolean;
   Edited?: boolean;
   CasesSource?: MatTableDataSource<Case>;

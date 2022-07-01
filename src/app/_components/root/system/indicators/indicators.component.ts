@@ -181,6 +181,39 @@ export class IndicatorsComponent implements AfterViewInit {
     });
   }
 
+  cloneType(type: IndicatorType) {
+    const dialog = this.app.dialogue('Templates', 'content_copy',
+      `Clone Indicator Type`, null, null, {
+        width: '60%',
+        Theme: 'accent',
+        Submit: 'Clone'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      CounterType: [type.CounterType, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Counter',
+          control: 'CounterType'
+        },
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const UpsertType = {
+          ...type,
+          CounterType: dialog.componentInstance.FormGroup.value.CounterType
+        };
+        this.admin.upsertIndicatorsTypes(UpsertType).then(result => {
+          this.typesSource = new MatTableDataSource<IndicatorType>(this.typesSource.data.concat(result));
+          this.typesSource.paginator = this.typesPaginator;
+        });
+      }
+    });
+  }
+
   validateType(type: IndicatorType) {
     this.admin.validateIndicatorsTypes(type.CounterType).then(result => {
       if (result.length > 0) {
@@ -369,7 +402,7 @@ export class IndicatorsComponent implements AfterViewInit {
     ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        type.Groups = dialog.componentInstance.FormGroup.value.Groups;
+        type.Counters = dialog.componentInstance.FormGroup.value.Counters;
         this.admin.upsertIndicatorsTypes(type).then(result => {
           if (type) {
             Object.assign(type, result);

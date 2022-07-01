@@ -396,6 +396,7 @@ export class AutoTesterComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [null, Validators.required],
       Description: [null, Validators.required],
+      StepByStep: [true, Validators.required],
       Enabled: [true, Validators.required]
     });
     dialog.componentInstance.FormFields = [
@@ -409,6 +410,14 @@ export class AutoTesterComponent implements AfterViewInit {
           type: 'input',
           label: 'Description',
           control: 'Description'
+        }
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Step By Step',
+          control: 'StepByStep',
+          options: [true, false]
         },
         {
           type: 'select',
@@ -423,6 +432,7 @@ export class AutoTesterComponent implements AfterViewInit {
         const NewTest = {
           Name: dialog.componentInstance.FormGroup.get('Name').value,
           Description: dialog.componentInstance.FormGroup.get('Description').value,
+          StepByStep: dialog.componentInstance.FormGroup.get('StepByStep').value,
           Enabled: dialog.componentInstance.FormGroup.get('Enabled').value
         } as Test;
         this.admin.upsertTest(NewTest)
@@ -517,6 +527,7 @@ export class AutoTesterComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [test.Name, Validators.required],
       Description: [test.Description, Validators.required],
+      StepByStep: [test.StepByStep, Validators.required],
       Enabled: [test.Enabled, Validators.required]
     });
     dialog.componentInstance.FormFields = [
@@ -530,6 +541,14 @@ export class AutoTesterComponent implements AfterViewInit {
           type: 'input',
           label: 'Description',
           control: 'Description'
+        }
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Step By Step',
+          control: 'StepByStep',
+          options: [true, false]
         },
         {
           type: 'select',
@@ -545,6 +564,7 @@ export class AutoTesterComponent implements AfterViewInit {
           ...test,
           Name: dialog.componentInstance.FormGroup.get('Name').value,
           Description: dialog.componentInstance.FormGroup.get('Description').value,
+          StepByStep: dialog.componentInstance.FormGroup.get('StepByStep').value,
           Enabled: dialog.componentInstance.FormGroup.get('Enabled').value
         } as Test;
         delete NewTest.CasesSource;
