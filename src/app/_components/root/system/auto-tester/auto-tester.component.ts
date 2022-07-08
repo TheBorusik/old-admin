@@ -567,6 +567,7 @@ export class AutoTesterComponent implements AfterViewInit {
           StepByStep: dialog.componentInstance.FormGroup.get('StepByStep').value,
           Enabled: dialog.componentInstance.FormGroup.get('Enabled').value
         } as Test;
+        delete NewTest.Cases;
         delete NewTest.CasesSource;
         delete NewTest.Edited;
         this.admin.upsertTest(NewTest)
@@ -612,7 +613,6 @@ export class AutoTesterComponent implements AfterViewInit {
     delete UpsertTest.Cases;
     delete UpsertTest.CasesSource;
     delete UpsertTest.Edited;
-    console.log(UpsertTest);
     this.admin.upsertTest(UpsertTest)
       .then(result => {
         Object.assign(test, result);
