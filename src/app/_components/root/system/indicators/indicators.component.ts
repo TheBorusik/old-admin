@@ -112,10 +112,10 @@ export class IndicatorsComponent implements AfterViewInit {
         });
       dialog.componentInstance.FormGroup = this.app.formBuilder.group({
         CounterType: [type ? type.CounterType : null, Validators.required],
-        DatasetType: [type ? type.DatasetType : null],
-        IndicatorType: [type ? type.IndicatorType : null],
-        Conditions: [type ? type.Conditions : null],
-        Span: [type ? type.Span : null],
+        DatasetType: [type ? type.DatasetType : result.DatasetType[0]],
+        IndicatorType: [type ? type.IndicatorType : result.IndicatorType[0]],
+        Conditions: [type ? type.Conditions : 'return true;'],
+        Span: [type ? type.Span : result.SpanType[0]],
         Configured: [type ? type.Configured : false],
         Fields: [type ? [type.Fields] : [{Name: 'DateTime', Type: 'datetime', Method: 'JPath', Script: '$.DateTime'}]],
         Groups: [type ? type.Groups : ['DateTime']],
