@@ -68,7 +68,7 @@
             <th *matHeaderCellDef mat-header-cell>Conditions</th>
             <td *matCellDef="let type" mat-cell>
               <div style="display:flex;">
-                <button (click)="app.showContext(type.Conditions, 'Conditions', null, {
+                <button (click)="app.showContext(type.Conditions, 'Conditions', type.CounterType, {
                 theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
                 language: 'csharp',
                 readOnly: true
@@ -84,7 +84,7 @@
             <th *matHeaderCellDef mat-header-cell>Default Fields</th>
             <td *matCellDef="let type" mat-cell>
               <div style="display:flex;">
-                <button (click)="app.showContext(type.DefaultFields, 'Conditions')"
+                <button (click)="app.showContext(type.DefaultFields, 'Default Fields', type.CounterType)"
                         class="border-button" mat-button>
                   <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
                 </button>
@@ -96,7 +96,7 @@
             <th *matHeaderCellDef mat-header-cell>Fields</th>
             <td *matCellDef="let type" mat-cell>
               <div style="display:flex;">
-                <button (click)="app.showContext(type.Fields, 'Fields')"
+                <button (click)="app.showContext(type.Fields, 'Fields', type.CounterType)"
                         class="border-button" mat-button>
                   <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
                 </button>
@@ -112,7 +112,7 @@
             <th *matHeaderCellDef mat-header-cell>Groups</th>
             <td *matCellDef="let type" mat-cell>
               <div style="display:flex;">
-                <button (click)="app.showContext(type.Groups, 'Groups')"
+                <button (click)="app.showContext(type.Groups, 'Groups', type.CounterType)"
                         class="border-button" mat-button>
                   <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
                 </button>
@@ -128,7 +128,7 @@
             <th *matHeaderCellDef mat-header-cell>Counters</th>
             <td *matCellDef="let type" mat-cell>
               <div style="display:flex;">
-                <button (click)="app.showContext(type.Counters, 'Counters')"
+                <button (click)="app.showContext(type.Counters, 'Counters', type.CounterType)"
                         class="border-button" mat-button>
                   <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
                 </button>
