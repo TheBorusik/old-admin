@@ -998,6 +998,18 @@ export interface IndicatorType {
     Method: 'JPath' | 'C#';
     Script: string;
   }[];
+  DefaultFields: {
+    Name: string;
+    Type: string;
+    Method: 'JPath' | 'C#';
+    Script: string;
+  }[];
+  AllFields: {
+    Name: string;
+    Type: string;
+    Method: 'JPath' | 'C#';
+    Script: string;
+  }[];
   Groups: string[];
   Counters: string[];
 }

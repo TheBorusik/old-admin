@@ -79,6 +79,18 @@
               </div>
             </td>
           </ng-container>
+          <!-- DefaultFields Column -->
+          <ng-container matColumnDef="DefaultFields">
+            <th *matHeaderCellDef mat-header-cell>Default Fields</th>
+            <td *matCellDef="let type" mat-cell>
+              <div style="display:flex;">
+                <button (click)="app.showContext(type.DefaultFields, 'Conditions')"
+                        class="border-button" mat-button>
+                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
           <!-- Fields Column -->
           <ng-container matColumnDef="Fields">
             <th *matHeaderCellDef mat-header-cell>Fields</th>
@@ -207,7 +219,7 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
               <div style="display: flex; margin-left: 10px; user-select: text">
-                <mat-icon matTooltip="{{counter['IsGlobal']? 'Global': 'Not Global'}}"  style="margin-right: 10px"
+                <mat-icon matTooltip="{{counter['IsGlobal']? 'Global': 'Not Global'}}" style="margin-right: 10px"
                           matTooltipClass="full-content-tooltip {{!counter['IsGlobal']? 'warn-tooltip': 'accent-tooltip'}}"
                           [color]="!counter['IsGlobal']? 'warn': 'accent'"
                           matTooltipPosition="left">{{counter['IsGlobal'] ? 'public' : 'public_off'}}</mat-icon>
@@ -280,12 +292,12 @@
     </mat-tab>
   </mat-tab-group>
 
-  <mat-paginator #typesPaginator *ngIf="TabGroup.selectedIndex === 0"
+  <mat-paginator #typesPaginator *ngIf="TabGroup.selectedIndex === 0" (page)="setPage($event)"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;">
   </mat-paginator>
-  <mat-paginator #countersPaginator *ngIf="TabGroup.selectedIndex === 1"
+  <mat-paginator #countersPaginator *ngIf="TabGroup.selectedIndex === 1" (page)="setPage($event)"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;">

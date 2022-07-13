@@ -25,7 +25,7 @@ export class IndicatorsComponent implements AfterViewInit {
 
   message: string;
 
-  typesColumns: string[] = ['CounterType', 'Span', 'DatasetType', 'IndicatorType', 'Conditions', 'Fields', 'Groups', 'Counters', 'Action'];
+  typesColumns: string[] = ['CounterType', 'Span', 'DatasetType', 'IndicatorType', 'Conditions', 'DefaultFields', 'Fields', 'Groups', 'Counters', 'Action'];
   countersColumns: string[] = ['Id', 'Name', 'CounterType', 'MercId', 'DateTime', 'Action'];
 
   typesSource = new MatTableDataSource<IndicatorType>([]);
@@ -78,6 +78,10 @@ export class IndicatorsComponent implements AfterViewInit {
     }
   }
 
+  setPage(event) {
+    this.app.setStorage('IndicatorsPageSize', event.pageSize);
+  }
+
   ngAfterViewInit() {
     this.app.navigate('home/system/indicators');
     const interval = setInterval(() => {
@@ -113,7 +117,7 @@ export class IndicatorsComponent implements AfterViewInit {
         Conditions: [type ? type.Conditions : null],
         Span: [type ? type.Span : null],
         Configured: [type ? type.Configured : false],
-        Fields: [type ? type.Fields : [{Name: 'DateTime', Type: 'datetime', Method: 'JPath', Script: '$.DateTime'}]],
+        Fields: [type ? [type.Fields] : [{Name: 'DateTime', Type: 'datetime', Method: 'JPath', Script: '$.DateTime'}]],
         Groups: [type ? type.Groups : ['DateTime']],
         Counters: [type ? type.Counters : []]
       });
@@ -257,10 +261,6 @@ export class IndicatorsComponent implements AfterViewInit {
           Method: [filed.Method, Validators.required],
           Script: [filed.Script, Validators.required]
         }));
-        if (filed.Type === 'datetime' && filed.Name === 'DateTime') {
-          group.get('Type').disable();
-          group.get('Name').disable();
-        }
         FormGroups.registerControl(String(index), group);
       });
       dialog.componentInstance.FormFields.push([
@@ -359,7 +359,7 @@ export class IndicatorsComponent implements AfterViewInit {
           label: 'Groups',
           control: 'Groups',
           multiple: true,
-          options: type.Fields,
+          options: type.AllFields,
           prop: 'Name'
         }
       ]
@@ -395,7 +395,7 @@ export class IndicatorsComponent implements AfterViewInit {
           label: 'Counters',
           control: 'Counters',
           multiple: true,
-          options: type.Fields,
+          options: type.AllFields,
           prop: 'Name'
         }
       ]
