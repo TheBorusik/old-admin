@@ -806,21 +806,7 @@
                   <mat-panel-description>
                     Payment Routes for Merchant
                     <span class="delimiter"></span>
-                    <mat-button-toggle-group *ngIf="routes.expanded" [(ngModel)]="RoutesCard" appearance="legacy">
-                      <mat-button-toggle (change)="setCardView($event);" (click)="$event.stopPropagation();"
-                                         [value]="true"
-                                         matTooltip="Card View"
-                                         matTooltipClass="full-content-tooltip primary-tooltip">
-                        <mat-icon style="margin: 0">view_agenda</mat-icon>
-                      </mat-button-toggle>
-                      <mat-button-toggle (change)="setCardView($event);" (click)="$event.stopPropagation();"
-                                         [value]="false"
-                                         matTooltip="Table View"
-                                         matTooltipClass="full-content-tooltip primary-tooltip">
-                        <mat-icon style="margin: 0">table_rows</mat-icon>
-                      </mat-button-toggle>
-                    </mat-button-toggle-group>
-                    <button (click)="$event.stopPropagation();" color="accent" mat-flat-button
+                    <button (click)="$event.stopPropagation(); addRoute()" color="accent" mat-flat-button
                             style="margin: 0 5px">
                       <mat-icon style="padding-right: 5px">alt_route</mat-icon>
                       New
@@ -913,94 +899,7 @@
                     </button>
                   </mat-form-field>
                 </div>
-                <div *ngIf="routes.expanded && RoutesCard" class="card-wrapper">
-                  <div *ngFor="let Route of expandedMerchant.RouteSource.filteredData" class="card-container"
-                       style="padding: 20px; flex-wrap: wrap">
-                    <div style="width: 100%; display: flex; align-items: flex-start;">
-                      <div
-                        style="display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; flex: 1">
-                        <div
-                          style="display: flex; justify-content: center; align-items: flex-start; margin-bottom: 5px">
-                          <div
-                            style="display: flex; justify-content: center; align-items: center; min-width: 42px; height: 42px; border-radius: 25px; background: #FFFFFF">
-                            <img [src]="Route.PaymentMethod?.Logo" alt="" draggable="false"
-                                 width="30">
-                          </div>
-                          <span [style]="Route['Conflict']? 'color: #de0000': ''"
-                                style="margin-left: 5px; font-weight: 600; font-size: 14px; line-height: 19px;">
-              {{Route.Id}} - {{Route.Name}}
-                            <p style="opacity: 0.4">
-                {{Route.Website.Name}} - {{Route.Direction === 'IN' ? 'Payin' : 'Payout'}}
-              </p>
-            </span>
-                        </div>
-                        <div *ngIf="Route.IsConfigured"
-                             [style]="Route.State === 'Blocked'? 'background: #F55A3B': 'background: #00D797'"
-                             class="chips">{{Route.State}}</div>
-                        <div *ngIf="!Route.IsConfigured"
-                             [style]="app.AppMode === 'dark-theme'? 'background: #404040' : 'background: #000000'"
-                             class="chips">Not configured
-                        </div>
-                        <div *ngIf="Route['Conflict']"
-                             class="chips"
-                             style="margin-top: 5px; background: #de0000">Conflict of priority
-                        </div>
-                      </div>
-                      <div
-                        style="display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: column; flex: 3">
-                        <div
-                          style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">
-                          <div *ngFor="let Rule of Route.Rules" style="margin: 0 10px 20px 10px">
-                            <div *ngIf="Rule.TerminalAccess"
-                                 style="border-bottom: 2px solid;">{{Rule.TerminalAccess.Id}}
-                              - {{Rule.TerminalAccess.Name}}</div>
-                            <div [style]="Rule['Conflict']? 'color: #de0000': ''"
-                                 style="display: flex; justify-content: flex-start; align-items: center; margin-top: 10px;">
-                              <mat-icon matTooltip="Priority: {{Rule.Priority}}"
-                                        matTooltipClass="full-content-tooltip primary-tooltip"
-                                        matTooltipPosition="after"
-                                        style="cursor: help;">layers
-                              </mat-icon>
-                              <span style="margin-left: 15px">{{Rule.Priority}}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <button (click)="routeMenu(Route);" [class.active]="Route['MenuTrigger']"
-                              class="round-menu-trigger" mat-icon-button>
-                        <mat-icon>more_vert</mat-icon>
-                        <div *ngIf="Route['MenuTrigger']" class="popover-menu" style="right: -72px;">
-                          <div class="focus-element"></div>
-                          <div class="popover-menu-items">
-                            <!--                            <button (click)="getRoutDetail(Route)" class="popover-menu-item" mat-button>Edit</button>-->
-                            <button (click)="copyRoute(Route)" class="popover-menu-item" mat-button>Copy</button>
-                            <button (click)="deleteRoute(Route)" class="popover-menu-item" color="warn" mat-button>
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                      </button>
-                    </div>
-                    <div [style]="Route['Conflict']? 'color: #de0000': ''"
-                         style="display: flex; justify-content: flex-start; align-items: center; margin-top: 10px;">
-                      <mat-icon matTooltip="Priority: {{Route.Priority}}"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                matTooltipPosition="after"
-                                style="cursor: help;">layers
-                      </mat-icon>
-                      <button (click)="setRoutPriority(Route, 'Up')"
-                              [disabled]="Route.Priority >= 100" mat-icon-button>
-                        <mat-icon>keyboard_arrow_up</mat-icon>
-                      </button>
-                      <span style="margin-left: 15px">{{Route.Priority}}</span>
-                      <button (click)="setRoutPriority(Route, 'Down')"
-                              [disabled]="Route.Priority <= 1" mat-icon-button>
-                        <mat-icon>keyboard_arrow_down</mat-icon>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div *ngIf="routes.expanded && !RoutesCard" class="table-wrapper">
+                <div *ngIf="routes.expanded" class="table-wrapper">
                   <table [dataSource]="expandedMerchant.RouteSource" mat-table multiTemplateDataRows>
                     <!-- Id Column -->
                     <ng-container matColumnDef="Id">
@@ -1230,80 +1129,87 @@
                                       <td *matCellDef="let element"
                                           style="flex: 6; display: flex; font-weight: 500; font-size: 14px; line-height: 19px;">
                                         <mat-chip-list style="margin: 10px; z-index: 9">
-                                          <mat-chip
-                                            *ngIf="element['PaymentSystems'] && element['PaymentSystems'].length > 0"
-                                            class="chips"
-                                            style="background: #00D797">
+                                          <mat-chip *ngIf="element['PaymentSystems'] && element['PaymentSystems'].length > 0" class="chips"
+                                                    style="background: #00D797">
                                             <span class="chips-item">Payment Systems ·</span>
                                             {{element['PaymentSystems'].length > 3 ?
                                             (element['PaymentSystems'][0] + ', ' + element['PaymentSystems'][1] + ', ' + element['PaymentSystems'][2] + '... + ' + (element['PaymentSystems'].length - 3))
                                             : element['PaymentSystems'].join(',').replaceAll(',', ', ')}}
                                           </mat-chip>
-                                          <mat-chip *ngIf="element['CardTypes'] && element['CardTypes'].length > 0"
-                                                    class="chips"
+                                          <mat-chip *ngIf="element['CardTypes'] && element['CardTypes'].length > 0" class="chips"
                                                     style="background: #00D797;">
                                             <span class="chips-item">Card Types ·</span>
                                             {{element['CardTypes'].length > 3 ?
                                             (element['CardTypes'][0] + ', ' + element['CardTypes'][1] + ', ' + element['CardTypes'][2] + '... + ' + (element['CardTypes'].length - 3))
                                             : element['CardTypes'].join(',').replaceAll(',', ', ')}}
                                           </mat-chip>
-                                          <mat-chip
-                                            *ngIf="element['IPCountriesView'] && element['IPCountriesView'].length > 0"
-                                            class="chips"
-                                            style="background: #00D797">
+                                          <mat-chip *ngIf="element['IPCountriesView'] && element['IPCountriesView'].length > 0" class="chips"
+                                                    style="background: #00D797">
                                             <span class="chips-item">IP Countries ·</span>
                                             {{element['IPCountriesView'].length > 3 ?
                                             (element['IPCountriesView'][0] + ', ' + element['IPCountriesView'][1] + ', ' + element['IPCountriesView'][2] + '... + ' + (element['IPCountriesView'].length - 3))
                                             : element['IPCountriesView'].join(',').replaceAll(',', ', ')}}
                                           </mat-chip>
-                                          <mat-chip
-                                            *ngIf="element['BinCountriesView'] && element['BinCountriesView'].length > 0"
-                                            class="chips"
-                                            style="background: #00D797">
+                                          <mat-chip *ngIf="element['BinCountriesView'] && element['BinCountriesView'].length > 0" class="chips"
+                                                    style="background: #00D797">
                                             <span class="chips-item">BIN Countries ·</span>
                                             {{element['BinCountriesView'].length > 3 ?
                                             (element['BinCountriesView'][0] + ', ' + element['BinCountriesView'][1] + ', ' + element['BinCountriesView'][2] + '... + ' + (element['BinCountriesView'].length - 3))
                                             : element['BinCountriesView'].join(',').replaceAll(',', ', ')}}
                                           </mat-chip>
-                                          <mat-chip
-                                            *ngIf="element['CardCategories'] && element['CardCategories'].length > 0"
-                                            class="chips"
-                                            style="background: #00D797">
+                                          <mat-chip *ngIf="element['CardCategories'] && element['CardCategories'].length > 0" class="chips"
+                                                    style="background: #00D797">
                                             <span class="chips-item">Card Categories ·</span>
                                             {{element['CardCategories'].length > 3 ?
                                             (element['CardCategories'][0] + ', ' + element['CardCategories'][1] + ', ' + element['CardCategories'][2] + '... + ' + (element['CardCategories'].length - 3))
                                             : element['CardCategories'].join(',').replaceAll(',', ', ')}}
                                           </mat-chip>
-                                          <mat-chip *ngIf="element['BinList'] && element['BinList'].length > 0"
-                                                    class="chips"
+                                          <mat-chip *ngIf="element['BinList'] && element['BinList'].length > 0" class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Bin List ·</span>
                                             {{element['BinList'].length > 3 ?
                                             (element['BinList'][0] + ', ' + element['BinList'][1] + ', ' + element['BinList'][2] + '... + ' + (element['BinList'].length - 3))
                                             : element['BinList'].join(',').replaceAll(',', ', ')}}
                                           </mat-chip>
-                                          <mat-chip *ngIf="element['CardBanks'] && element['CardBanks'].length > 0"
-                                                    class="chips"
+                                          <mat-chip *ngIf="element['CardBanks'] && element['CardBanks'].length > 0" class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Card Banks ·</span>
                                             {{element['CardBanks'].length > 3 ?
                                             (element['CardBanks'][0] + ', ' + element['CardBanks'][1] + ', ' + element['CardBanks'][2] + '... + ' + (element['CardBanks'].length - 3))
                                             : element['CardBanks'].join(',').replaceAll(',', ', ')}}
                                           </mat-chip>
-                                          <mat-chip *ngIf="element['MinAmount']" class="chips"
-                                                    style="background: #00D797">
-                                          <span
-                                            class="chips-item">Min Amount ·</span> {{element['MinAmount']}} {{Route.Currency}}
+                                          <mat-chip *ngIf="element['MinAmount']" class="chips" style="background: #00D797">
+                                            <span class="chips-item">Min Amount ·</span> {{element['MinAmount']}} {{Route.Currency}}
                                           </mat-chip>
-                                          <mat-chip *ngIf="element['MaxAmount']" class="chips"
-                                                    style="background: #00D797">
-                                          <span
-                                            class="chips-item">Max Amount ·</span> {{element['MaxAmount']}} {{Route.Currency}}
+                                          <mat-chip *ngIf="element['MaxAmount']" class="chips" style="background: #00D797">
+                                            <span class="chips-item">Max Amount ·</span> {{element['MaxAmount']}} {{Route.Currency}}
                                           </mat-chip>
-                                          <mat-chip *ngIf="element['FixAmount']" class="chips"
-                                                    style="background: #00D797">
-                                          <span
-                                            class="chips-item">Fix Amount ·</span> {{element['FixAmount']}} {{Route.Currency}}
+                                          <mat-chip *ngIf="element['FixAmount']" class="chips" style="background: #00D797">
+                                            <span class="chips-item">Fix Amount ·</span> {{element['FixAmount']}} {{Route.Currency}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['CardCount']?.Success" class="chips" style="background: #00D797">
+                                            <span class="chips-item">Success Card Count · </span>
+                                            {{element['CardCount'].Success}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['CardCount']?.Failed" class="chips" style="background: #00D797">
+                                            <span class="chips-item">Failed Card Count · </span>
+                                            {{element['CardCount'].Failed}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['CardCount']?.Period" class="chips" style="background: #00D797">
+                                            <span class="chips-item">Card Count Period · </span>
+                                            {{element['CardCount'].Period}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['TerminalCount']?.Success" class="chips" style="background: #00D797">
+                                            <span class="chips-item">Success Terminal Count · </span>
+                                            {{element['TerminalCount'].Success}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['TerminalCount']?.Failed" class="chips" style="background: #00D797">
+                                            <span class="chips-item">Failed Terminal Count · </span>
+                                            {{element['TerminalCount'].Failed}}
+                                          </mat-chip>
+                                          <mat-chip *ngIf="element['TerminalCount']?.Period" class="chips" style="background: #00D797">
+                                            <span class="chips-item">Terminal Count Period · </span>
+                                            {{element['TerminalCount'].Period}}
                                           </mat-chip>
                                           <mat-chip *ngIf="element['PaymentSystems']?.length <= 0
             && element['CardTypes']?.length <= 0
@@ -1314,7 +1220,13 @@
             && element['CardBanks']?.length <= 0
             && !element['MinAmount']
             && !element['MaxAmount']
-            && !element['FixAmount']" class="chips" style="background: #00D797">
+            && !element['FixAmount']
+            && !element['CardCount']?.Success
+            && !element['CardCount']?.Failed
+            && !element['CardCount']?.Period
+            && !element['TerminalCount']?.Success
+            && !element['TerminalCount']?.Failed
+            && !element['TerminalCount']?.Period" class="chips" style="background: #00D797">
                                             No Rules
                                           </mat-chip>
                                         </mat-chip-list>

@@ -173,21 +173,27 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
     dialog.componentInstance.CardTypes = this.paymentRoutes.CardTypes;
     dialog.componentInstance.FormGroup = this.formBuilder.group({
       PaymentSystems: [Rule.PaymentSystems],
-      BinList: [Rule.BinList],
-
-      IPCountries: [Rule.IPCountries],
-      BinCountries: [Rule.BinCountries],
-
       CardTypes: [Rule.CardTypes],
       CardCategories: [Rule.CardCategories],
       CardBanks: [Rule.CardBanks],
+      IPCountries: [Rule.IPCountries],
+      BinCountries: [Rule.BinCountries],
+      BinList: [Rule.BinList],
 
       MinAmount: [Rule.MinAmount],
       MaxAmount: [Rule.MaxAmount],
+      FixAmount: [Rule.FixAmount],
 
-      FixAmount: [Rule.FixAmount]
+      SuccessCardCount: [Rule.CardCount?.Success],
+      FailedCardCount: [Rule.CardCount?.Failed],
+      PeriodCardCount: [Rule.CardCount?.Period],
+
+      SuccessTerminalCount: [Rule.TerminalCount?.Success],
+      FailedTerminalCount: [Rule.TerminalCount?.Failed],
+      PeriodTerminalCount: [Rule.TerminalCount?.Period]
     });
     dialog.componentInstance.setAmountRules(dialog.componentInstance.FormGroup);
+    dialog.componentInstance.setCountRules(dialog.componentInstance.FormGroup);
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const updateRule = {
@@ -195,6 +201,47 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
           ...Rule,
           ...dialog.componentInstance.FormGroup.value,
         };
+
+        updateRule.CardCount = updateRule.PeriodCardCount && updateRule.SuccessCardCount && updateRule.FailedCardCount ? {
+          Success: updateRule.SuccessCardCount,
+          Failed: updateRule.FailedCardCount,
+          Period: updateRule.PeriodCardCount
+        } : updateRule.PeriodCardCount && updateRule.SuccessCardCount && !updateRule.FailedCardCount ? {
+          Success: updateRule.SuccessCardCount,
+          Period: updateRule.PeriodCardCount,
+          FailedCounterId: updateRule.CardCount?.FailedCounterId
+        } : updateRule.PeriodCardCount && !updateRule.SuccessCardCount && updateRule.FailedCardCount ? {
+          Failed: updateRule.FailedCardCount,
+          Period: updateRule.PeriodCardCount,
+          SuccessCounterId: updateRule.CardCount?.SuccessCounterId,
+        } : !updateRule.PeriodCardCount && !updateRule.SuccessCardCount && !updateRule.FailedCardCount && updateRule.CardCount?.SuccessCounterId && updateRule.CardCount?.FailedCounterId ? {
+          SuccessCounterId: updateRule.CardCount?.SuccessCounterId,
+          FailedCounterId: updateRule.CardCount?.FailedCounterId
+        } : null;
+        delete updateRule.SuccessCardCount;
+        delete updateRule.FailedCardCount;
+        delete updateRule.PeriodCardCount;
+
+        updateRule.TerminalCount = updateRule.PeriodTerminalCount && updateRule.SuccessTerminalCount && updateRule.FailedTerminalCount ? {
+          Success: updateRule.SuccessTerminalCount,
+          Failed: updateRule.FailedTerminalCount,
+          Period: updateRule.PeriodTerminalCount
+        } : updateRule.PeriodTerminalCount && updateRule.SuccessTerminalCount && !updateRule.FailedTerminalCount ? {
+          Success: updateRule.SuccessTerminalCount,
+          Period: updateRule.PeriodTerminalCount,
+          FailedCounterId: updateRule.TerminalCount?.FailedCounterId
+        } : updateRule.PeriodTerminalCount && !updateRule.SuccessTerminalCount && updateRule.FailedTerminalCount ? {
+          Failed: updateRule.FailedTerminalCount,
+          Period: updateRule.PeriodTerminalCount,
+          SuccessCounterId: updateRule.TerminalCount?.SuccessCounterId,
+        } : !updateRule.PeriodTerminalCount && !updateRule.SuccessTerminalCount && !updateRule.FailedTerminalCount && updateRule.TerminalCount?.SuccessCounterId && updateRule.TerminalCount?.FailedCounterId ? {
+          SuccessCounterId: updateRule.TerminalCount?.SuccessCounterId,
+          FailedCounterId: updateRule.TerminalCount?.FailedCounterId
+        } : null;
+        delete updateRule.SuccessTerminalCount;
+        delete updateRule.FailedTerminalCount;
+        delete updateRule.PeriodTerminalCount;
+
         delete updateRule.TerminalAccess;
         delete updateRule.BinCountriesView;
         delete updateRule.IPCountriesView;

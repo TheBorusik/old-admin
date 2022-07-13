@@ -3776,6 +3776,107 @@
       </mat-error>
     </mat-form-field>
   </div>
+  <div class="field-container">
+    <mat-form-field class="field" color="accent">
+      <mat-label>Success Card Count</mat-label>
+      <input (input)="setCountRules(FormGroup)" autocapitalize="off"
+             autocomplete="off"
+             formControlName="SuccessCardCount"
+             matInput
+             type="number">
+      <mat-error *ngIf="FormGroup.get('SuccessCardCount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('SuccessCardCount').hasError('invalid')">
+        {{FormGroup.get('SuccessCardCount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field class="field" color="accent">
+      <mat-label>Failed Card Count</mat-label>
+      <input (input)="setCountRules(FormGroup)" autocapitalize="off"
+             autocomplete="off"
+             formControlName="FailedCardCount"
+             matInput
+             type="number">
+      <mat-error *ngIf="FormGroup.get('FailedCardCount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('FailedCardCount').hasError('invalid')">
+        {{FormGroup.get('FailedCardCount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field class="field" color="accent">
+      <mat-label>Card Count Period</mat-label>
+      <mat-select formControlName="PeriodCardCount" (selectionChange)="setCountRules(FormGroup)">
+        <mat-option value="Hour">
+          Hour
+        </mat-option>
+        <mat-option value="Day">
+          Day
+        </mat-option>
+        <mat-option value="Month">
+          Month
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="FormGroup.get('PeriodCardCount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('PeriodCardCount').hasError('invalid')">
+        {{FormGroup.get('PeriodCardCount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <div class="field-container">
+    <mat-form-field class="field" color="accent">
+      <mat-label>Success Terminal Count</mat-label>
+      <input (input)="setCountRules(FormGroup)" autocapitalize="off"
+             autocomplete="off"
+             formControlName="SuccessTerminalCount"
+             matInput
+             type="number">
+      <mat-error *ngIf="FormGroup.get('SuccessTerminalCount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('SuccessTerminalCount').hasError('invalid')">
+        {{FormGroup.get('SuccessTerminalCount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field class="field" color="accent">
+      <mat-label>Failed Terminal Count</mat-label>
+      <input (input)="setCountRules(FormGroup)" autocapitalize="off"
+             autocomplete="off"
+             formControlName="FailedTerminalCount"
+             matInput
+             type="number">
+      <mat-error *ngIf="FormGroup.get('FailedTerminalCount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('FailedTerminalCount').hasError('invalid')">
+        {{FormGroup.get('FailedTerminalCount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field class="field" color="accent">
+      <mat-label>Terminal Count Period</mat-label>
+      <mat-select formControlName="PeriodTerminalCount" (selectionChange)="setCountRules(FormGroup)">
+        <mat-option value="Hour">
+          Hour
+        </mat-option>
+        <mat-option value="Day">
+          Day
+        </mat-option>
+        <mat-option value="Month">
+          Month
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="FormGroup.get('PeriodTerminalCount').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('PeriodTerminalCount').hasError('invalid')">
+        {{FormGroup.get('PeriodTerminalCount').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+  </div>
+
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>

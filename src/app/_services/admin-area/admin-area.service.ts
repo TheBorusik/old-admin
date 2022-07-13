@@ -734,6 +734,20 @@ export interface PaymentRouteRule {
   MaxAmount: number;
   FixAmount: number;
 
+  CardCount: {
+    Failed: number;
+    Success: number;
+    Period: 'Hour' | 'Day' | 'Month';
+    FailedCounterId: number;
+    SuccessCounterId: number;
+  };
+  TerminalCount: {
+    Failed: number;
+    Success: number;
+    Period: 'Hour' | 'Day' | 'Month';
+    FailedCounterId: number;
+    SuccessCounterId: number;
+  };
 
   Conflict?: boolean;
   TerminalAccess?: {

@@ -73,7 +73,7 @@
                     mat-icon-button>
               <mat-icon>keyboard_arrow_up</mat-icon>
             </button>
-            <span style="margin-left: 15px">
+            <span>
               {{element['Priority']}}
             </span>
             <button (click)="setRulePriority(element, 'Down')" [disabled]="element['Priority'] <= 1"
@@ -88,7 +88,9 @@
         <th *matHeaderCellDef mat-header-cell>Provider</th>
         <td *matCellDef="let element" [style]="element['Conflict']? 'color: #de0000': null"
             style="font-weight: 500; font-size: 14px; line-height: 19px;">
+          <div style="display: flex; justify-content: flex-start; align-items: center; margin: 10px">
           {{element['TerminalAccess'] ? element['TerminalAccess']['Provider'] : '-'}}
+          </div>
         </td>
       </ng-container>
       <!-- TerminalAccessId Column -->
@@ -96,26 +98,28 @@
         <th *matHeaderCellDef mat-header-cell>Terminal</th>
         <td *matCellDef="let element" [style]="element['Conflict']? 'color: #de0000': null"
             style="font-weight: 500; font-size: 14px; line-height: 19px;">
-          {{element['TerminalAccessId'] ? element['TerminalAccessId'] : '-'}}
-          - {{element['TerminalAccess'] ? element['TerminalAccess']['Name'] : '-'}}
-          <span *ngIf="!element['TerminalAccess']['IsActive']"
-                class="chips"
-                style="margin-top: 5px; background: #de0000">Blocked
+          <div style="display: flex; justify-content: flex-start; align-items: center; margin: 10px">
+            {{element['TerminalAccessId'] ? element['TerminalAccessId'] : '-'}}
+            - {{element['TerminalAccess'] ? element['TerminalAccess']['Name'] : '-'}}
+            <span *ngIf="!element['TerminalAccess']['IsActive']"
+                  class="chips"
+                  style="margin-top: 5px; background: #de0000">Blocked
             </span>
-          <span *ngIf="element['TerminalAccess']['IsActive'] && element['TerminalAccess']['Enabled']"
-                class="chips"
-                style="background: #00D797">Active</span>
-          <span *ngIf="element['TerminalAccess']['IsActive'] && !element['TerminalAccess']['Enabled']"
-                class="chips"
-                style="background: #F55A3B">Stopped
+            <span *ngIf="element['TerminalAccess']['IsActive'] && element['TerminalAccess']['Enabled']"
+                  class="chips"
+                  style="background: #00D797">Active</span>
+            <span *ngIf="element['TerminalAccess']['IsActive'] && !element['TerminalAccess']['Enabled']"
+                  class="chips"
+                  style="background: #F55A3B">Stopped
           </span>
+          </div>
         </td>
       </ng-container>
       <!-- Rules Column -->
       <ng-container matColumnDef="Rules">
-        <th *matHeaderCellDef mat-header-cell style="flex: 6;">Rules</th>
+        <th *matHeaderCellDef mat-header-cell>Rules</th>
         <td *matCellDef="let element"
-            style="flex: 6; display: flex; font-weight: 500; font-size: 14px; line-height: 19px;">
+            style="display: flex; font-weight: 500; font-size: 14px; line-height: 19px;">
           <mat-chip-list style="margin: 10px; z-index: 9">
             <mat-chip *ngIf="element['PaymentSystems'] && element['PaymentSystems'].length > 0" class="chips"
                       style="background: #00D797">
@@ -175,6 +179,30 @@
             <mat-chip *ngIf="element['FixAmount']" class="chips" style="background: #00D797">
               <span class="chips-item">Fix Amount ·</span> {{element['FixAmount']}} {{Route.Currency}}
             </mat-chip>
+            <mat-chip *ngIf="element['CardCount']?.Success" class="chips" style="background: #00D797">
+              <span class="chips-item">Success Card Count · </span>
+              {{element['CardCount'].Success}}
+            </mat-chip>
+            <mat-chip *ngIf="element['CardCount']?.Failed" class="chips" style="background: #00D797">
+              <span class="chips-item">Failed Card Count · </span>
+              {{element['CardCount'].Failed}}
+            </mat-chip>
+            <mat-chip *ngIf="element['CardCount']?.Period" class="chips" style="background: #00D797">
+              <span class="chips-item">Card Count Period · </span>
+              {{element['CardCount'].Period}}
+            </mat-chip>
+            <mat-chip *ngIf="element['TerminalCount']?.Success" class="chips" style="background: #00D797">
+              <span class="chips-item">Success Terminal Count · </span>
+              {{element['TerminalCount'].Success}}
+            </mat-chip>
+            <mat-chip *ngIf="element['TerminalCount']?.Failed" class="chips" style="background: #00D797">
+              <span class="chips-item">Failed Terminal Count · </span>
+              {{element['TerminalCount'].Failed}}
+            </mat-chip>
+            <mat-chip *ngIf="element['TerminalCount']?.Period" class="chips" style="background: #00D797">
+              <span class="chips-item">Terminal Count Period · </span>
+              {{element['TerminalCount'].Period}}
+            </mat-chip>
             <mat-chip *ngIf="element['PaymentSystems']?.length <= 0
             && element['CardTypes']?.length <= 0
             && element['IPCountriesView']?.length <= 0
@@ -184,7 +212,13 @@
             && element['CardBanks']?.length <= 0
             && !element['MinAmount']
             && !element['MaxAmount']
-            && !element['FixAmount']" class="chips" style="background: #00D797">
+            && !element['FixAmount']
+            && !element['CardCount']?.Success
+            && !element['CardCount']?.Failed
+            && !element['CardCount']?.Period
+            && !element['TerminalCount']?.Success
+            && !element['TerminalCount']?.Failed
+            && !element['TerminalCount']?.Period" class="chips" style="background: #00D797">
               No Rules
             </mat-chip>
           </mat-chip-list>

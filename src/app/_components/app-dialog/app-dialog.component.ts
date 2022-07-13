@@ -1625,6 +1625,46 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
+  setCountRules(Form) {
+    if (Form.get('SuccessCardCount').value) {
+      Form.get('PeriodCardCount').enable();
+      if (!Form.get('PeriodCardCount').value) {
+        Form.get('PeriodCardCount').setValue('Day');
+      }
+    } else if (!Form.get('FailedCardCount').value) {
+      Form.get('PeriodCardCount').setValue(null);
+      Form.get('PeriodCardCount').disable();
+    }
+    if (Form.get('FailedCardCount').value) {
+      Form.get('PeriodCardCount').enable();
+      if (!Form.get('PeriodCardCount').value) {
+        Form.get('PeriodCardCount').setValue('Day');
+      }
+    } else if (!Form.get('SuccessCardCount').value) {
+      Form.get('PeriodCardCount').setValue(null);
+      Form.get('PeriodCardCount').disable();
+    }
+    if (Form.get('SuccessTerminalCount').value) {
+      Form.get('PeriodTerminalCount').enable();
+      if (!Form.get('PeriodTerminalCount').value) {
+        Form.get('PeriodTerminalCount').setValue('Day');
+      }
+    } else if (!Form.get('FailedTerminalCount').value) {
+      Form.get('PeriodTerminalCount').setValue(null);
+      Form.get('PeriodTerminalCount').disable();
+    }
+    if (Form.get('FailedTerminalCount').value) {
+      Form.get('PeriodTerminalCount').enable();
+      if (!Form.get('PeriodTerminalCount').value) {
+        Form.get('PeriodTerminalCount').setValue('Day');
+      }
+    } else if (!Form.get('SuccessTerminalCount').value) {
+      Form.get('PeriodTerminalCount').setValue(null);
+      Form.get('PeriodTerminalCount').disable();
+    }
+  }
+
+
   // endregion
 
   // region Rules
