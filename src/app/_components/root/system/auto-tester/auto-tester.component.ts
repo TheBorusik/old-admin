@@ -1077,7 +1077,7 @@ export class AutoTesterComponent implements AfterViewInit {
           type: 'select',
           label: 'Compare',
           control: 'Compare',
-          options: ['Unknown', 'Equal', 'NotEqual', 'IsNullOrEmpty', 'IsNotNullOrEmpty']
+          options: ['Unknown', 'In', 'NotIn', 'Equal', 'NotEqual', 'IsNullOrEmpty', 'IsNotNullOrEmpty']
         },
         {
           type: 'input',
