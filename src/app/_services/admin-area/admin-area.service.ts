@@ -1041,6 +1041,14 @@ export interface IndicatorCounter {
   ViewDateTime?: string;
 }
 
+export interface Release {
+  Version: string;
+  TimeStamp: string;
+  AuthId: number;
+  FileId: string;
+  IsBlocked: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -1560,7 +1568,7 @@ export class AdminAreaService {
     );
   }
 
-  recalculateFees(data: {DateTo: string, DateFrom: string, MercId: number, FeeNames: [], TerminalIds: []}): Promise<any> {
+  recalculateFees(data: { DateTo: string, DateFrom: string, MercId: number, FeeNames: [], TerminalIds: [] }): Promise<any> {
     return new Promise<any>((resolve, reject) =>
       this.ws.Command(Command.RecalculateFees, data)
         .then(result => resolve(result))
@@ -3295,6 +3303,64 @@ export class AdminAreaService {
     });
   }
 
+  // endregion
+
+  // region Releases
+
+  getAllRelease(Count?: number, Version?: string): Promise<Release[]> {
+    return new Promise<Release[]>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesGetAll, {
+        Count: Count ? Count : 10,
+        Version
+      }).then(result => {
+        resolve(result.Releases);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  createRelease(IsPatch: boolean, WFMProcesses: { Enabled: boolean, Processes: [] }, AdapterConfiguration: { Enabled: boolean }, Scheduler: { Enabled: boolean }, Permissions: { Enabled: boolean }, References: { Enabled: boolean }, Indicators: { Enabled: boolean }): Promise<Release> {
+    return new Promise<Release>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesCreate, {
+        IsPatch,
+        WFMProcesses,
+        AdapterConfiguration,
+        Scheduler,
+        Permissions,
+        References,
+        Indicators,
+      }).then(result => {
+        resolve(result.Release);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  blockRelease(Version: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesBlock, {
+        Version
+      }).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  deleteRelease(Version: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesDelete, {
+        Version
+      }).then(result => {
+        resolve(result.Releases);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
   // endregion
 
   // region Other

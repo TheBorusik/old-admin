@@ -287,6 +287,14 @@ export enum Command {
   IndicatorsCountersChangeActivity = 'AdminArea.Indicators.Counters.ChangeActivity',
 
   // endregion
+
+  // region Releases
+  ReleasesGetAll = 'AdminArea.Releases.GetAll',
+  ReleasesCreate = 'AdminArea.Releases.Create',
+  ReleasesBlock = 'AdminArea.Releases.Block',
+  ReleasesDelete = 'AdminArea.Releases.Delete',
+  // endregion
+
   // endregion
 
   // region GateProcessing

@@ -54,6 +54,14 @@
         <mat-icon>drag_indicator</mat-icon>
         <span *ngIf="!app.collapsedMenu">Indicators</span>
       </button>
+      <button (click)="navigation('/home/system/releases', 'system', 'releases')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(943)"
+              [class.active]="app.MenuActiveItem === 'releases'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'releases'" class="marker"></span>
+        <mat-icon>new_releases</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Releases</span>
+      </button>
       <button (click)="navigation('/home/system/scheduler', 'system', 'scheduler')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(572)"
               [class.active]="app.MenuActiveItem === 'scheduler'" color="accent"

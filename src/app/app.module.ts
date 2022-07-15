@@ -110,6 +110,7 @@ import {GateTransactionsComponent} from './_components/root/gateway/transactions
 import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import { IndicatorsComponent } from './_components/root/system/indicators/indicators.component';
+import { ReleasesComponent } from './_components/root/system/releases/releases.component';
 
 @NgModule({
   declarations: [
@@ -180,7 +181,8 @@ import { IndicatorsComponent } from './_components/root/system/indicators/indica
     GateTransactionsComponent,
     CheckoutPagesComponent,
     PaymentLinksComponent,
-    IndicatorsComponent
+    IndicatorsComponent,
+    ReleasesComponent
   ],
   imports: [
     BrowserModule,

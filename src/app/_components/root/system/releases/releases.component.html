@@ -1,0 +1,90 @@
+<div class="route-component">
+  <h1 class="component-title">System - Releases</h1>
+  <div class="tab-action" style="width: 100%">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Release</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input #searchRelease (keyup)="applyDataSourceFilter($event.target['value'], dataSource)"
+             autocapitalize="off"
+             autocomplete="searchSetting"
+             matInput>
+      <button (click)="searchRelease.value = ''; applyDataSourceFilter(null, dataSource)"
+              *ngIf="searchRelease.value" aria-label="Clear"
+              mat-icon-button
+              matSuffix>
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getReleases(false, 10)" [disabled]="message === 'Getting Releases...'"
+            mat-button
+            matTooltip="Get Releases"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addRelease()"
+            [disabled]="message !== null"
+            mat-button
+            matTooltip="Add New Release"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+  </div>
+  <div class="table-wrapper">
+    <table [dataSource]="dataSource" mat-table>
+      <!-- Version Column -->
+      <ng-container matColumnDef="Version">
+        <th *matHeaderCellDef mat-header-cell>Version</th>
+        <td *matCellDef="let release" mat-cell matTooltip="{{release['Version']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left">
+          {{release['Version'] ? release['Version'] : '------'}}
+        </td>
+      </ng-container>
+      <!-- TimeStamp Column -->
+      <ng-container matColumnDef="TimeStamp">
+        <th *matHeaderCellDef mat-header-cell>Time Stamp</th>
+        <td *matCellDef="let release" mat-cell matTooltip="{{release['TimeStamp']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left">
+          {{release['TimeStamp'] ? release['TimeStamp'] : '------'}}
+        </td>
+      </ng-container>
+      <!-- AuthId Column -->
+      <ng-container matColumnDef="AuthId">
+        <th *matHeaderCellDef mat-header-cell>Auth ID</th>
+        <td *matCellDef="let release" mat-cell matTooltip="{{release['AuthId']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left">
+          {{release['AuthId'] ? release['AuthId'] : '------'}}
+        </td>
+      </ng-container>
+      <!-- Action -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+        <td *matCellDef="let release" mat-cell>
+          <button (click)="$event.stopPropagation(); admin.getFile('/files/' + release['FileId'])"
+                  mat-icon-button
+                  matTooltip="Get File"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left">
+            <mat-icon>inventory</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <tr *matHeaderRowDef="dataColumns" mat-header-row></tr>
+      <tr *matRowDef="let release; columns: dataColumns;" mat-row [style]="release['IsBlocked']? '':'background: #195c874a'"></tr>
+    </table>
+    <div class="tab-content-action">
+      <button (click)="getReleases(true, 10)"
+              [disabled]="message !== null || dataSource.data.length <= 0" class="border-button"
+              mat-button>
+        Show more
+      </button>
+    </div>
+  </div>
+</div>
+

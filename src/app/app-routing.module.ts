@@ -52,6 +52,7 @@ import {
 import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
+import {ReleasesComponent} from './_components/root/system/releases/releases.component';
 // endregion
 
 const routes: Routes = [
@@ -78,6 +79,9 @@ const routes: Routes = [
           },
           {
             path: 'indicators', component: IndicatorsComponent,
+          },
+          {
+            path: 'releases', component: ReleasesComponent,
           },
           {
             path: 'scheduler', component: SchedulerComponent,
