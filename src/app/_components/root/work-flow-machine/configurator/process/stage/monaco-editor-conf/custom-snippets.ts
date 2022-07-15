@@ -134,6 +134,42 @@ const snippets = [
     text: 'QB.OrderBy("${1:name}" , ${2:desc});',
     doc: 'QB.OrderBy'
   },
+  {
+    name: 'dqbc',
+    text: 'DQB.Condition("${1:name}" ,"${2:compare}",${3:value}),',
+    doc: 'DQB.Condition'
+  },
+  {
+    name: 'dqbcl',
+    text: 'DQB.Condition("${1:logical}" , "${2:name}" ,"${3:compare}",${4:value}),',
+    doc: 'DQB.ConditionLogical'
+  },
+  {
+    name: 'dqbg',
+    text: 'DQB.Group(new [] {\n' +
+      '\t${1:value}\n' +
+      '}),\n',
+    doc: 'DQB.Group'
+  },
+  {
+    name: 'dqbgl',
+    text: 'DQB.Group("${1:logical}" , new [] {\n' +
+      '\t${2:value}\n' +
+      '}),\n',
+    doc: 'DQB.GroupLogical'
+  },
+  {
+    name: 'dqbf',
+    text: 'DQB.Filters( new [] {\n' +
+      '\t${1:value}\n' +
+      '});\n',
+    doc: 'DQB.Filters'
+  },
+  {
+    name: 'dqbo',
+    text: 'DQB.OrderData("${1:name}" , ${2:desc});',
+    doc: 'DQB.OrderData'
+  },
 ];
 const keyWords = [
   'ReturnProperties',
