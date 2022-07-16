@@ -34,7 +34,7 @@ export class ReleasesComponent implements AfterViewInit {
   }
 
   getReleases(More: boolean, Count: number) {
-    this.message = 'Getting Releases...';
+    this.message = 'Getting Data...';
     let Version = null;
     if (More) {
       Version = this.RELEASES[this.RELEASES.length - 1]?.Version;
@@ -69,7 +69,7 @@ export class ReleasesComponent implements AfterViewInit {
   addRelease() {
     this.WFM.getWfmProcesses().then(processes => {
       const dialog = this.app.dialogue('Templates', 'construction',
-        'Create new Release', null, null, {
+        'Create Release', null, null, {
           width: '40%',
           Theme: 'accent',
           Submit: 'Release'
@@ -191,7 +191,7 @@ export class ReleasesComponent implements AfterViewInit {
   addReleasePatch() {
     this.WFM.getWfmProcesses().then(processes => {
       const dialog = this.app.dialogue('Templates', 'auto_fix_high',
-        'Create new Release Patch', null, null, {
+        'Create Patch', null, null, {
           width: '40%',
           Theme: 'accent',
           Submit: 'Patch'
