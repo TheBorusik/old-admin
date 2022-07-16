@@ -213,7 +213,6 @@ export enum Command {
   FeeGroupFeeRatesRelatedData = 'AdminArea.FeeGroup.FeeRate.GetRelatedData',
 
   CardsReferencesBin = 'AdminArea.Cards.References.Bin',
-  CardsReferencesBank = 'AdminArea.Cards.References.Bank',
 
   CloneRelatedData = 'AdminArea.Auths.Clone.GetRelatedData',
   CloneSettings = 'AdminArea.Auths.Clone',

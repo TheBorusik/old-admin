@@ -55,7 +55,7 @@
         <span *ngIf="!app.collapsedMenu">Indicators</span>
       </button>
       <button (click)="navigation('/home/system/releases', 'system', 'releases')"
-              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(943)"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(993)"
               [class.active]="app.MenuActiveItem === 'releases'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'releases'" class="marker"></span>

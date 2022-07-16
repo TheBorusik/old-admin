@@ -1539,19 +1539,6 @@ export class AdminAreaService {
     );
   }
 
-  // Получить справочники для комиссий
-  searchBanks(data): Promise<any> {
-    return new Promise<any>((resolve, reject) =>
-      this.ws.Command(Command.CardsReferencesBank, {
-        Filters: [
-          {Values: data, ColumnName: 'name', ComparisonOperator: 'Regex'}
-        ]
-      })
-        .then(result => resolve(result.Models))
-        .catch(error => reject(error))
-    );
-  }
-
   recalculateFeesGetRelatedData(): Promise<{
     Merchants: { Id: string, Name: string }[],
     TerminalAccesses: { Id: number, Name: string, MercId: number, }[],
@@ -3320,16 +3307,29 @@ export class AdminAreaService {
     });
   }
 
-  createRelease(IsPatch: boolean, WFMProcesses: { Enabled: boolean, Processes: [] }, AdapterConfiguration: { Enabled: boolean }, Scheduler: { Enabled: boolean }, Permissions: { Enabled: boolean }, References: { Enabled: boolean }, Indicators: { Enabled: boolean }): Promise<Release> {
+  createRelease(Release: {
+    IsPatch: boolean,
+    WFMProcesses: { Enabled: boolean, Processes: [] },
+    AdapterConfiguration: { Enabled: boolean },
+    Scheduler: { Enabled: boolean },
+    Permissions: { Enabled: boolean },
+    References: { Enabled: boolean },
+    Indicators: { Enabled: boolean }
+    System: { Enabled: boolean }
+  }): Promise<Release> {
     return new Promise<Release>((resolve, reject) => {
-      this.ws.Command(Command.ReleasesCreate, {
-        IsPatch,
-        WFMProcesses,
-        AdapterConfiguration,
-        Scheduler,
-        Permissions,
-        References,
-        Indicators,
+      this.ws.Command(Command.ReleasesCreate, Release).then(result => {
+        resolve(result.Release);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  blockRelease(Version: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesBlock, {
+        Version
       }).then(result => {
         resolve(result.Release);
       }).catch(error => {
@@ -3338,19 +3338,7 @@ export class AdminAreaService {
     });
   }
 
-  blockRelease(Version: number): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.ReleasesBlock, {
-        Version
-      }).then(result => {
-        resolve(result);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  deleteRelease(Version: number): Promise<any> {
+  deleteRelease(Version: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.ReleasesDelete, {
         Version
@@ -3361,6 +3349,7 @@ export class AdminAreaService {
       });
     });
   }
+
   // endregion
 
   // region Other
@@ -3387,9 +3376,9 @@ export class AdminAreaService {
     return new Promise<{ Name: string }[]>((resolve, reject) => {
       this.ws.Command(Command.GetBankInfo, {
         Filters: [{
-          ColumnName: 'name',
+          Name: 'name',
           ComparisonOperator: 'Regex',
-          Values: [Bank]
+          Value: Bank
         }]
       }).then(result => {
         resolve(result.Models);

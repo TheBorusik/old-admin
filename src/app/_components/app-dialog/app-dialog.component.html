@@ -4356,15 +4356,44 @@
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>
-      <mat-select #matSelect *ngIf="multiple && !async" [multiple]="multiple" formControlName="{{control}}">
+      <mat-select #matSelect *ngIf="multiple && !async" [multiple]="multiple" (closed)="SelectSearch.value = ''"
+                  [panelClass]="'full-select-options'" formControlName="{{control}}">
         <mat-select-trigger>
-          <mat-chip-list>
+          <mat-chip-list *ngIf="FormGroup.get(control).value?.length <= 3">
             <mat-chip (removed)="onChipRemove(chip, control)"
                       *ngFor="let chip of FormGroup.get(control).value" [removable]="true">
               <span *ngFor="let option of options">
                 {{(fullValue ? option : option[prop]) === chip ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
               </span>
               <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </mat-chip-list>
+          <mat-chip-list *ngIf="FormGroup.get(control).value?.length > 3">
+            <mat-chip (removed)="onChipRemove(FormGroup.get(control).value[0], control)"
+                      [removable]="true">
+              <span *ngFor="let option of options">
+                {{(fullValue ? option : option[prop]) === FormGroup.get(control).value[0] ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
+              </span>
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+            <mat-chip (removed)="onChipRemove(FormGroup.get(control).value[1], control)"
+                      [removable]="true">
+              <span *ngFor="let option of options">
+                {{(fullValue ? option : option[prop]) === FormGroup.get(control).value[1] ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
+              </span>
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+            <mat-chip (removed)="onChipRemove(FormGroup.get(control).value[2], control)"
+                      [removable]="true">
+              <span *ngFor="let option of options">
+                {{(fullValue ? option : option[prop]) === FormGroup.get(control).value[2] ? propName ? option[prop] + ' - ' + option[propName] : option[prop] : null}}
+              </span>
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+            <mat-chip>
+                <span>
+                  + {{FormGroup.get(control).value.length - 3}}
+                </span>
             </mat-chip>
           </mat-chip-list>
         </mat-select-trigger>
@@ -4383,8 +4412,13 @@
             Deselect All
           </button>
         </div>
+        <mat-form-field class="field" color="accent"
+                        style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+          <input #SelectSearch matInput placeholder="Search">
+        </mat-form-field>
         <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
                     [value]="fullValue ? option : (prop ? option[prop] : option)"
+                    [style.display]="propName ? (option[propName].includes(SelectSearch.value)? '': 'none') : prop? (option[prop].includes(SelectSearch.value)? '': 'none') : option.includes(SelectSearch.value)? '': 'none'"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
           {{prop ? option[prop] : option}}
