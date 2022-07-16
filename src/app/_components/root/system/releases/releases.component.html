@@ -77,7 +77,7 @@
         <th *matHeaderCellDef mat-header-cell style="text-align: center;">Adapter Configuration</th>
         <td *matCellDef="let release" mat-cell style="text-align: center;">
           <mat-icon style="padding-right: 5px">
-            {{release['ReleaseData']?.AdapterConfiguration.Enabled ? 'radio_button_checked' : 'radio_button_unchecked' }}
+            {{release['ReleaseData']?.AdapterConfiguration.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.AdapterConfiguration.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
           </mat-icon>
         </td>
       </ng-container>
@@ -86,7 +86,7 @@
         <th *matHeaderCellDef mat-header-cell style="text-align: center;">Indicators</th>
         <td *matCellDef="let release" mat-cell style="text-align: center;">
           <mat-icon style="padding-right: 5px">
-            {{release['ReleaseData']?.Indicators.Enabled ? 'radio_button_checked' : 'radio_button_unchecked' }}
+            {{release['ReleaseData']?.Indicators.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.Indicators.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
           </mat-icon>
         </td>
       </ng-container>
@@ -95,7 +95,7 @@
         <th *matHeaderCellDef mat-header-cell style="text-align: center;">Permissions</th>
         <td *matCellDef="let release" mat-cell style="text-align: center;">
           <mat-icon style="padding-right: 5px">
-            {{release['ReleaseData']?.Permissions.Enabled ? 'radio_button_checked' : 'radio_button_unchecked' }}
+            {{release['ReleaseData']?.Permissions.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.Permissions.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
           </mat-icon>
         </td>
       </ng-container>
@@ -104,7 +104,7 @@
         <th *matHeaderCellDef mat-header-cell style="text-align: center;">References</th>
         <td *matCellDef="let release" mat-cell style="text-align: center;">
           <mat-icon style="padding-right: 5px">
-            {{release['ReleaseData']?.References.Enabled ? 'radio_button_checked' : 'radio_button_unchecked' }}
+            {{release['ReleaseData']?.References.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.References.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
           </mat-icon>
         </td>
       </ng-container>
@@ -113,7 +113,7 @@
         <th *matHeaderCellDef mat-header-cell style="text-align: center;">Scheduler</th>
         <td *matCellDef="let release" mat-cell style="text-align: center;">
           <mat-icon style="padding-right: 5px">
-            {{release['ReleaseData']?.Scheduler.Enabled ? 'radio_button_checked' : 'radio_button_unchecked' }}
+            {{release['ReleaseData']?.Scheduler.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.Scheduler.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
           </mat-icon>
         </td>
       </ng-container>
@@ -122,7 +122,7 @@
         <th *matHeaderCellDef mat-header-cell style="text-align: center;">System</th>
         <td *matCellDef="let release" mat-cell style="text-align: center;">
           <mat-icon style="padding-right: 5px">
-            {{release['ReleaseData']?.System.Enabled ? 'radio_button_checked' : 'radio_button_unchecked' }}
+            {{release['ReleaseData']?.System.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.System.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
           </mat-icon>
         </td>
       </ng-container>
@@ -131,7 +131,7 @@
         <th *matHeaderCellDef mat-header-cell style="text-align: center;">Processes</th>
         <td *matCellDef="let release" mat-cell style="text-align: center;">
           <mat-icon style="padding-right: 5px" *ngIf="!release['ReleaseData']?.WFMProcesses.Enabled">
-            radio_button_unchecked
+            {{release['ReleaseData']?.WFMProcesses.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
           </mat-icon>
           <button *ngIf="release['ReleaseData']?.WFMProcesses.Enabled"
                   (click)="$event.stopPropagation(); app.showContext(release['ReleaseData']?.WFMProcesses.Processes, 'Version - ' + release['Version'], 'Include Processes - ' + release['ReleaseData']?.WFMProcesses.Processes.length)"
