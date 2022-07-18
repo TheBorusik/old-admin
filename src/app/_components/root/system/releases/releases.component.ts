@@ -13,7 +13,7 @@ import {WfmService} from '../../../../_services/wfm/wfm.service';
 
 export class ReleasesComponent implements AfterViewInit {
   RELEASES: Release[] = [];
-  dataColumns = ['Version', 'AuthId', 'TimeStamp', 'AdapterConfiguration', 'Indicators', 'Permissions', 'References', 'References', 'Scheduler', 'WFMProcesses', 'Action'];
+  dataColumns = ['Version', 'AuthId', 'TimeStamp', 'AdapterConfiguration', 'Indicators', 'Permissions', 'References', 'References', 'Scheduler', 'System', 'WFMProcesses', 'Action'];
   dataSource = new MatTableDataSource<Release>(this.RELEASES);
 
   message: string;
