@@ -466,7 +466,6 @@
                               </div>
                             </div>
                           </mat-tab>
-
                           <mat-tab [disabled]="!expandedCase.LastResult" label="Last Result">
                             <ng-template matTabLabel>
                               <mat-icon style="margin-right: 10px">emoji_events</mat-icon>
@@ -477,9 +476,9 @@
                                 <div [style.color]="expandedCase.LastResult.Result !== 'Success'? '#ff0000': '#00ffb0'"
                                      class="code-title">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  {{expandedCase.LastResult.Result}} -
                                   {{expandedCase.LastResult.Contour}} -
-                                  {{expandedCase.LastResult.DateTime}}
+                                  {{expandedCase.LastResult.DateTime}} -
+                                  {{expandedCase.LastResult.Result}}
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                                 </div>
                                 <div class="code-mirror" style="display: flex; height: 500px">
@@ -784,7 +783,6 @@
           <mat-datepicker-toggle [for]="ResultsPicker" matSuffix></mat-datepicker-toggle>
           <mat-date-range-picker #ResultsPicker></mat-date-range-picker>
         </mat-form-field>
-
         <button (click)="getResults(false)"
                 [disabled]="ResultsFilter.invalid || ResultsDate.invalid"
                 mat-flat-button
@@ -815,7 +813,7 @@
               <div style="display: flex; margin-left: 10px; user-select: text">
                 <mat-icon [style]="result === expandedResult? 'transform: rotate(270deg)' : ''"
                           style="margin-right: 10px">
-                  {{result === expandedResult ? 'reply' : 'emoji_events'}}
+                  {{result === expandedResult ? 'reply' : 'adb'}}
                 </mat-icon>
                 {{result['Id'] ? result['Id'] : '------' }}
               </div>
@@ -996,9 +994,10 @@
           <ng-container matColumnDef="Action">
             <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
             <td *matCellDef="let result" mat-cell>
-              <button (click)="$event.stopPropagation(); expandGroupResult(expandedGroupResult === result ? null : result);"
-                      [disabled]="!result['Index']"
-                      mat-icon-button>
+              <button
+                (click)="$event.stopPropagation(); expandGroupResult(expandedGroupResult === result ? null : result);"
+                [disabled]="!result['Index']"
+                mat-icon-button>
                 <mat-icon>{{result == expandedGroupResult ? 'expand_less' : 'expand_more'}}</mat-icon>
               </button>
             </td>
@@ -1010,19 +1009,120 @@
               <div [@detailExpand]="result === expandedGroupResult? 'expanded' : 'collapsed'"
                    class="element-detail">
                 <div *ngIf="result === expandedGroupResult" style="display: flex; width: 100%;">
-                  <div class="code-container" style="flex: 1">
-                        <span class="code-title">
-                          <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                          {{result['GroupId']}}
-                          <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                        </span>
-                    <div class="code-mirror" style="display: flex; height: 500px">
-                      <ngx-monaco-editor [(ngModel)]="expandedGroupResult.Tests"
-                                         [options]="monacoReadOnly"
-                                         style="height: 100%; width: 100%">
-                      </ngx-monaco-editor>
-                    </div>
-                  </div>
+                  <table [dataSource]="expandedGroupResult.TestsSource"
+                         mat-table matSort multiTemplateDataRows>
+                    <!-- Id Column -->
+                    <ng-container matColumnDef="Id">
+                      <th *matHeaderCellDef mat-header-cell>Test ID</th>
+                      <td *matCellDef="let result" mat-cell>
+                        <div style="display: flex; margin-left: 10px; user-select: text">
+                          <mat-icon [style]="result === expandedGroupTestResult? 'transform: rotate(270deg)' : ''"
+                                    style="margin-right: 10px">
+                            {{result === expandedGroupTestResult ? 'reply' : 'architecture'}}
+                          </mat-icon>
+                          {{result['Id'] ? result['Id'] : '------' }}
+                        </div>
+                      </td>
+                    </ng-container>
+                    <!-- Name Column -->
+                    <ng-container matColumnDef="Name">
+                      <th *matHeaderCellDef mat-header-cell>Name</th>
+                      <td *matCellDef="let result" mat-cell matTooltip="{{result['Name']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left">
+                        {{result['Name']}}
+                      </td>
+                    </ng-container>
+                    <!-- Description Column -->
+                    <ng-container matColumnDef="Description">
+                      <th *matHeaderCellDef mat-header-cell>Description</th>
+                      <td *matCellDef="let result" mat-cell matTooltip="{{result['Description']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left">
+                        {{result['Description']}}
+                      </td>
+                    </ng-container>
+                    <!-- DateExecute Column -->
+                    <ng-container matColumnDef="DateExecute">
+                      <th *matHeaderCellDef mat-header-cell>Date Execute</th>
+                      <td *matCellDef="let result" mat-cell matTooltip="{{result['DateExecute']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left">
+                        {{result['DateExecute']}}
+                      </td>
+                    </ng-container>
+                    <!-- Result Column -->
+                    <ng-container matColumnDef="Result">
+                      <th *matHeaderCellDef mat-header-cell>Result</th>
+                      <td *matCellDef="let result" mat-cell matTooltip="{{result['Result']}}"
+                          matTooltipClass="full-content-tooltip primary-tooltip"
+                          matTooltipPosition="left">
+                        {{result['Result']}}
+                      </td>
+                    </ng-container>
+                    <!-- Action -->
+                    <ng-container matColumnDef="Action">
+                      <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+                      <td *matCellDef="let result" mat-cell>
+                        <button
+                          (click)="$event.stopPropagation(); expandTestResult(expandedGroupTestResult === result ? null : result);"
+                          [disabled]="!result['Id']"
+                          mat-icon-button>
+                          <mat-icon>{{result == expandedGroupTestResult ? 'expand_less' : 'expand_more'}}</mat-icon>
+                        </button>
+                      </td>
+                    </ng-container>
+
+                    <!-- Expanded Content Column -->
+                    <ng-container matColumnDef="expandedDetail">
+                      <td *matCellDef="let result"
+                          [attr.colspan]="['Id', 'Name', 'Description', 'DateExecute', 'Result', 'Action'].length"
+                          mat-cell>
+                        <div [@detailExpand]="result === expandedGroupTestResult? 'expanded' : 'collapsed'"
+                             class="element-detail">
+                          <div *ngIf="result === expandedGroupTestResult" style="display: flex; width: 100%;">
+                            <mat-tab-group animationDuration="500ms" color="primary" style="width: 100%">
+                              <mat-tab *ngFor="let Case of expandedGroupTestResult.Cases">
+                                <ng-template mat-tab-label>
+                                  <mat-icon>adb</mat-icon>
+                                  <span style="margin-right: 5px">{{Case.Id}}</span>
+                                  <span style="margin-right: 3px">{{Case.Name}} - </span>
+                                  <span [style.color]="Case.Result !== 'Success'? '#ff0000': '#00ffb0'">
+                                     {{Case.Result}}
+                                  </span>
+                                </ng-template>
+                                <div class="code-container" style="flex: 1">
+                                  <div [style.color]="Case.Result !== 'Success'? '#ff0000': '#00ffb0'"
+                                       class="code-title">
+                                    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                    {{Case.Method}}
+                                    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                                  </div>
+                                  <div class="code-mirror" style="display: flex; height: 500px">
+                                    <ngx-monaco-editor [(ngModel)]="Case.Data"
+                                                       [options]="monacoReadOnly"
+                                                       style="height: 100%; width: 100%">
+                                    </ngx-monaco-editor>
+                                  </div>
+                                </div>
+                              </mat-tab>
+                            </mat-tab-group>
+                          </div>
+                        </div>
+                      </td>
+                    </ng-container>
+
+                    <tr *matHeaderRowDef="['Id', 'Name', 'Description', 'DateExecute', 'Result', 'Action']"
+                        mat-header-row></tr>
+                    <tr (click)="expandTestResult(expandedGroupTestResult === result ? null : result)"
+                        *matRowDef="let result; columns: ['Id', 'Name', 'Description', 'DateExecute', 'Result', 'Action'];"
+                        [class.expand-element]="result === expandedGroupTestResult"
+                        [style.background]="result['Result'] !== 'Success'? '#ff000040': '#00ffb040'" class="element"
+                        mat-row></tr>
+                    <tr *matRowDef="let result; columns: ['expandedDetail']"
+                        [class.expand-element]="result === expandedGroupTestResult"
+                        class="detail-row" mat-row style="height: 0"></tr>
+                  </table>
                 </div>
               </div>
             </td>

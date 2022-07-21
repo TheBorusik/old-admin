@@ -73,6 +73,7 @@ export class AutoTesterComponent implements AfterViewInit {
   groupResultsColumns: string[] = ['GroupId', 'DateTime', 'Status', 'Action'];
   groupResultsSource = new MatTableDataSource<AutoTesterGroupResult>(this.GroupResults);
   expandedGroupResult: AutoTesterGroupResult | null;
+  expandedGroupTestResult: Test | null;
 
   paginator: MatPaginator;
   methodsPaginator: MatPaginator;
@@ -1357,14 +1358,23 @@ export class AutoTesterComponent implements AfterViewInit {
     this.expandedGroupResult = result;
     if (this.expandedGroupResult) {
       this.admin.getDetailAutoTesterGroupResults(this.expandedGroupResult.GroupId).then(result => {
-        result.Tests = JSON.stringify(result.Tests, null, 2);
+        result.Tests.forEach(test => {
+          test.DateExecute = new Date(test.DateExecute).toLocaleString('RU');
+          test.Cases.map(value => {
+            value.Data = JSON.stringify(value.Data, null, 2);
+            value.DateExecute = new Date(value.DateExecute).toLocaleString('RU');
+          });
+        });
+        result.TestsSource = new MatTableDataSource<Test>(result.Tests);
         result.DateTime = new Date(result.DateTime).toLocaleString('RU');
-        result.DateExecute = new Date(result.DateExecute).toLocaleString('RU');
         Object.assign(this.expandedGroupResult, result);
       });
     }
   }
 
+  expandTestResult(result: any | null) {
+    this.expandedGroupTestResult = result;
+  }
 
   applyFilter(event: Event, source) {
     const filterValue = (event.target as HTMLInputElement).value;

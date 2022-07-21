@@ -618,10 +618,12 @@ export interface Test {
   Id?: number;
   Name: string;
   Description: string;
-  Cases?: Case[];
   StepByStep: boolean;
   Enabled: boolean;
   Edited?: boolean;
+
+  Cases?: Case[];
+  DateExecute?: string;
   CasesSource?: MatTableDataSource<Case>;
 }
 
@@ -642,6 +644,10 @@ export interface Case {
   };
   LastResult: AutoTesterResult;
   Enabled: boolean;
+
+  DateExecute?: string;
+  Result?: string;
+  Data?: string;
 }
 
 export interface CheckValue {
@@ -945,7 +951,8 @@ export interface AutoTesterGroupResult {
   DateTime: string;
   DateExecute: string;
   Status: string;
-  Tests: any;
+  Tests: Test[];
+  TestsSource?: MatTableDataSource<Test>;
 }
 
 export interface GateTransaction {
