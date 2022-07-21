@@ -808,12 +808,12 @@
                mat-table matSort multiTemplateDataRows>
           <!-- Id Column -->
           <ng-container matColumnDef="Id">
-            <th *matHeaderCellDef mat-header-cell>ID</th>
+            <th *matHeaderCellDef mat-header-cell>Result ID</th>
             <td *matCellDef="let result" mat-cell>
               <div style="display: flex; margin-left: 10px; user-select: text">
                 <mat-icon [style]="result === expandedResult? 'transform: rotate(270deg)' : ''"
                           style="margin-right: 10px">
-                  {{result === expandedResult ? 'reply' : 'adb'}}
+                  {{result === expandedResult ? 'reply' : 'emoji_events'}}
                 </mat-icon>
                 {{result['Id'] ? result['Id'] : '------' }}
               </div>
@@ -825,7 +825,10 @@
             <td *matCellDef="let result" mat-cell matTooltip="{{result['TestId']}} - {{result['TestName']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
-              {{result['TestId']}} - {{result['TestName']}}
+              <div style="display: flex; user-select: text">
+                <mat-icon style="margin-right: 10px">architecture</mat-icon>
+                {{result['TestId']}} - {{result['TestName']}}
+              </div>
             </td>
           </ng-container>
           <!-- CaseId Column -->
@@ -834,7 +837,10 @@
             <td *matCellDef="let result" mat-cell matTooltip="{{result['CaseId']}} - {{result['CaseName']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
-              {{result['CaseId']}} - {{result['CaseName']}}
+              <div style="display: flex; user-select: text">
+                <mat-icon style="margin-right: 10px">adb</mat-icon>
+                {{result['CaseId']}} - {{result['CaseName']}}
+              </div>
             </td>
           </ng-container>
           <!-- Contour Column -->
@@ -1084,9 +1090,10 @@
                             <mat-tab-group animationDuration="500ms" color="primary" style="width: 100%">
                               <mat-tab *ngFor="let Case of expandedGroupTestResult.Cases">
                                 <ng-template mat-tab-label>
-                                  <mat-icon>adb</mat-icon>
-                                  <span style="margin-right: 5px">{{Case.Id}}</span>
-                                  <span style="margin-right: 3px">{{Case.Name}} - </span>
+                                  <div style="display: flex; user-select: text; margin-right: 3px">
+                                    <mat-icon style="margin-right: 10px">adb</mat-icon>
+                                    {{Case.Id}} - {{Case.Name}} -
+                                  </div>
                                   <span [style.color]="Case.Result !== 'Success'? '#ff0000': '#00ffb0'">
                                      {{Case.Result}}
                                   </span>
