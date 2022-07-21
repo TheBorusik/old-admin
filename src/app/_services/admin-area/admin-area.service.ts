@@ -939,6 +939,15 @@ export interface AutoTesterResult {
   TestName: string;
 }
 
+export interface AutoTesterGroupResult {
+  Index: number;
+  GroupId: string;
+  DateTime: string;
+  DateExecute: string;
+  Status: string;
+  Tests: any;
+}
+
 export interface GateTransaction {
   OrderId: number;
   MercId: number;
@@ -2787,6 +2796,26 @@ export class AdminAreaService {
     return new Promise<AutoTesterResult[]>((resolve, reject) => {
       this.ws.Command(Command.GetAutoTesterResults, filter).then(result => {
         resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getAutoTesterGroupResults(filter: {DateFrom: string, DateTo: string, Count: number, Index: number}): Promise<AutoTesterGroupResult[]> {
+    return new Promise<AutoTesterGroupResult[]>((resolve, reject) => {
+      this.ws.Command(Command.GetAutoTesterGroupResults, filter).then(result => {
+        resolve(result.Groups);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getDetailAutoTesterGroupResults(GroupId: string): Promise<AutoTesterGroupResult> {
+    return new Promise<AutoTesterGroupResult>((resolve, reject) => {
+      this.ws.Command(Command.GetDetailAutoTesterGroupResults, {GroupId}).then(result => {
+        resolve(result.GroupResult);
       }).catch(error => {
         reject(error);
       });

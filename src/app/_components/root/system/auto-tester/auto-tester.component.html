@@ -28,6 +28,12 @@
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon style="padding-right: 5px">add_box</mat-icon>
         </button>
+        <button (click)="startGroupTest()" [disabled]="message !== null"
+                mat-button
+                matTooltip="Start Group Test"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">not_started</mat-icon>
+        </button>
         <span class="delimiter"></span>
       </div>
       <div class="table-wrapper">
@@ -908,6 +914,132 @@
         </table>
       </div>
     </mat-tab>
+    <mat-tab label="Group Results">
+      <form class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Date</mat-label>
+          <mat-date-range-input
+            [comparisonEnd]="ResultsDate.value.end"
+            [comparisonStart]="ResultsDate.value.start"
+            [formGroup]="ResultsDate"
+            [rangePicker]="GroupResultsPicker">
+            <input formControlName="start" matStartDate placeholder="Start date">
+            <input formControlName="end" matEndDate placeholder="End date">
+          </mat-date-range-input>
+          <mat-datepicker-toggle [for]="GroupResultsPicker" matSuffix></mat-datepicker-toggle>
+          <mat-date-range-picker #GroupResultsPicker></mat-date-range-picker>
+        </mat-form-field>
+        <button (click)="getGroupResults(false)"
+                [disabled]="ResultsDate.invalid"
+                mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Result</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event, groupResultsSource)" matInput>
+        </mat-form-field>
+      </div>
+      <div class="expand-action-buttons">
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <span class="delimiter"></span>
+      </div>
+      <div class="table-wrapper">
+        <table [dataSource]="groupResultsSource"
+               mat-table matSort multiTemplateDataRows>
+          <!-- GroupId Column -->
+          <ng-container matColumnDef="GroupId">
+            <th *matHeaderCellDef mat-header-cell>Group ID</th>
+            <td *matCellDef="let result" mat-cell>
+              <div style="display: flex; margin-left: 10px; user-select: text">
+                <mat-icon [style]="result === expandedGroupResult? 'transform: rotate(270deg)' : ''"
+                          style="margin-right: 10px">
+                  {{result === expandedGroupResult ? 'reply' : 'emoji_events'}}
+                </mat-icon>
+                {{result['GroupId'] ? result['GroupId'] : '------' }}
+              </div>
+            </td>
+          </ng-container>
+          <!-- DateTime Column -->
+          <ng-container matColumnDef="DateTime">
+            <th *matHeaderCellDef mat-header-cell>Date Time</th>
+            <td *matCellDef="let result" mat-cell matTooltip="{{result['DateTime']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{result['DateTime']}}
+            </td>
+          </ng-container>
+          <!-- DateExecute Column -->
+          <ng-container matColumnDef="DateExecute">
+            <th *matHeaderCellDef mat-header-cell>Date Execute</th>
+            <td *matCellDef="let result" mat-cell matTooltip="{{result['DateExecute']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{result['DateExecute']}}
+            </td>
+          </ng-container>
+          <!-- Status Column -->
+          <ng-container matColumnDef="Status">
+            <th *matHeaderCellDef mat-header-cell>Status</th>
+            <td *matCellDef="let result" mat-cell matTooltip="{{result['Status']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{result['Status']}}
+            </td>
+          </ng-container>
+          <!-- Action -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+            <td *matCellDef="let result" mat-cell>
+              <button (click)="$event.stopPropagation(); expandGroupResult(expandedGroupResult === result ? null : result);"
+                      [disabled]="!result['Index']"
+                      mat-icon-button>
+                <mat-icon>{{result == expandedGroupResult ? 'expand_less' : 'expand_more'}}</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <!-- Expanded Content Column -->
+          <ng-container matColumnDef="expandedDetail">
+            <td *matCellDef="let result" [attr.colspan]="groupResultsColumns.length" mat-cell>
+              <div [@detailExpand]="result === expandedGroupResult? 'expanded' : 'collapsed'"
+                   class="element-detail">
+                <div *ngIf="result === expandedGroupResult" style="display: flex; width: 100%;">
+                  <div class="code-container" style="flex: 1">
+                        <span class="code-title">
+                          <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                          {{result['GroupId']}}
+                          <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                        </span>
+                    <div class="code-mirror" style="display: flex; height: 500px">
+                      <ngx-monaco-editor [(ngModel)]="expandedGroupResult.Tests"
+                                         [options]="monacoReadOnly"
+                                         style="height: 100%; width: 100%">
+                      </ngx-monaco-editor>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr *matHeaderRowDef="groupResultsColumns" mat-header-row></tr>
+          <tr (click)="expandGroupResult(expandedGroupResult === result ? null : result)"
+              *matRowDef="let result; columns: groupResultsColumns;"
+              [class.expand-element]="result === expandedGroupResult"
+              [style.background]="result['Status'] !== 'Success'? '#ff000040': '#00ffb040'" class="element"
+              mat-row></tr>
+          <tr *matRowDef="let result; columns: ['expandedDetail']"
+              [class.expand-element]="result === expandedGroupResult"
+              class="detail-row" mat-row style="height: 0"></tr>
+        </table>
+      </div>
+    </mat-tab>
   </mat-tab-group>
   <mat-paginator #paginator *ngIf="TabGroup.selectedIndex === 0"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
@@ -923,6 +1055,11 @@
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
   <mat-paginator #resultPaginator (page)="!resultPaginator.hasNextPage()? getResults(true): null"
                  *ngIf="TabGroup.selectedIndex === 3"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+  <mat-paginator #groupResultPaginator (page)="!groupResultPaginator.hasNextPage()? getGroupResults(true): null"
+                 *ngIf="TabGroup.selectedIndex === 4"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
