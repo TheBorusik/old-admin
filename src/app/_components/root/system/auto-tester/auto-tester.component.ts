@@ -506,7 +506,6 @@ export class AutoTesterComponent implements AfterViewInit {
           .then(result => {
             const sub = this.http.post('https://s3.di2p.ru/xyz/ws/execute', {Payload: result.Payload}).subscribe({
               next: data => {
-                console.log(data);
                 this.app.say('accent', JSON.stringify(data, null, 2), 100, null, null, 'OK');
                 if (this.expandedCase) {
                   setTimeout(() => {
@@ -516,7 +515,6 @@ export class AutoTesterComponent implements AfterViewInit {
                 sub.unsubscribe();
               },
               error: error => {
-                console.log(error);
                 if (error.status !== 0) {
                   this.app.say('warn', JSON.stringify(error.error, null, 2), 100, null, null, 'OK');
                 } else {
@@ -573,11 +571,7 @@ export class AutoTesterComponent implements AfterViewInit {
     ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const tests = dialog.componentInstance.FormGroup.value.Tests.map(value => {
-          return {
-            TestId: value
-          }
-        });
+        const tests = dialog.componentInstance.FormGroup.value.Tests;
         const StartTests = {
           ...dialog.componentInstance.FormGroup.value,
           PayloadArray: tests
@@ -585,9 +579,8 @@ export class AutoTesterComponent implements AfterViewInit {
         delete StartTests.Tests;
         this.admin.prepareAutoTesterPayload(StartTests)
           .then(result => {
-            const sub = this.http.post('https://s3.di2p.ru/xyz/ws/execute', {Payload: result.Payload}).subscribe({
+            const sub = this.http.post('https://s3.di2p.ru/xyz/ws/executelist', {Payload: result.Payload}).subscribe({
               next: data => {
-                console.log(data);
                 this.app.say('accent', JSON.stringify(data, null, 2), 100, null, null, 'OK');
                 if (this.expandedCase) {
                   setTimeout(() => {
@@ -597,7 +590,6 @@ export class AutoTesterComponent implements AfterViewInit {
                 sub.unsubscribe();
               },
               error: error => {
-                console.log(error);
                 if (error.status !== 0) {
                   this.app.say('warn', JSON.stringify(error.error, null, 2), 100, null, null, 'OK');
                 } else {
