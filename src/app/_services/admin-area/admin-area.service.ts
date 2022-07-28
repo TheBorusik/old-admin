@@ -1285,6 +1285,48 @@ export class AdminAreaService {
       .catch();
   }
 
+  // Создать корректировку транзакции
+  createTransactionsCorrection(OrderId: number, Description: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.CreateTransactionsCorrection,
+        {OrderId, Description})
+        .then(result => resolve(result.TransactionCorrection))
+        .catch(error => reject(error));
+    });
+  }
+
+  // AdminArea.Transactions.CreateCorrection
+  //     "TransactionCorrection": {
+  //       "RootTransactionId": 2451450,
+  //       "TransactionId": 2451673,
+  //       "OrderId": 1373123,
+  //       "ExtId": "8eed7987eb18420e8bdb7b4911f0f3a8",
+  //       "MercId": 44,
+  //       "DateTime": "2022-07-26T13:53:24.889667Z",
+  //       "ExecDateTime": "2022-07-26T13:53:30.508651Z",
+  //       "Amount": 500,
+  //       "FeeAmount": 2,
+  //       "State": "Canceled",
+  //       "StateDescription": "Manual correction 2",
+  //       "Rrn": "23456789",
+  //       "Gate": "MOCKGATE",
+  //       "Currency": "RUB",
+  //       "TerminalAccessId": 406,
+  //       "Mps": "MASTER",
+  //       "Method": "CREDIT",
+  //       "CardNumber": "639002********0003",
+  //       "CardCountry": "RUSSIAN FEDERATION",
+  //       "CardCountryIso": "RUS",
+  //       "CardHolder": "TEST MC",
+  //       "CardIssuingBank": "SBERBANK OF RUSSIA",
+  //       "GateOrderId": "45f992dc2a3b40fd9f688e6e74de0e43",
+  //       "AuthId": 219,
+  //       "UpdateDateTime": "2022-07-26T14:36:32.2879533Z",
+  //       "Ip": "172.22.0.1",
+  //       "FeeRateId": 135,
+  //       "AdditionalInfo": {}
+  // }
+
   // endregion
 
   // region Gate Transactions

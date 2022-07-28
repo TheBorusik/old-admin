@@ -139,6 +139,36 @@ export class TransactionsComponent implements OnInit {
     this.expandedTransaction = transactions;
   }
 
+  createTransactionsCorrection(transactions: Transaction) {
+    const dialog = this.app.dialogue('Templates', 'published_with_changes',
+      'Correct Transactions Status', null, null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Correct'
+      });
+    dialog.componentInstance.FormGroup = this.formBuilder.group({
+      Description: [null, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Description',
+          control: 'Description'
+        }
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const description = dialog.componentInstance.FormGroup.value.Description;
+        this.admin.createTransactionsCorrection(transactions.ToolzoId, description).then(result => {
+          Object.assign(transactions, result);
+          console.log(result);
+        });
+      }
+    });
+  }
+
   applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
     dataSource.filterPredicate =
       (data: AuthMethod, filters: string) => {
