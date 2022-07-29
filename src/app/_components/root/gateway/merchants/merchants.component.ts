@@ -1575,9 +1575,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const description = dialog.componentInstance.FormGroup.value.Description;
-        this.admin.createTransactionsCorrection(transactions.ToolzoId, description).then(result => {
-          Object.assign(transactions, result);
-          console.log(result);
+        this.admin.createTransactionsCorrection(transactions.ToolzoId, description).then(() => {
+          this.getTransactions(this.expandedMerchant);
+          this.app.say('accent', 'Correct Transactions Success');
         });
       }
     });
