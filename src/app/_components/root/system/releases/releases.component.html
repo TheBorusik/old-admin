@@ -50,8 +50,8 @@
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left">
           <div style="display: flex; margin-left: 10px; user-select: text">
-            <mat-icon style="margin-right: 10px"
-                      [style.color]="release['ReleaseData']?.IsPatch === true? '#15a9c0!important' : release['ReleaseData']?.IsPatch === false? '#ff5722!important' : ''">
+            <mat-icon [style.color]="release['ReleaseData']?.IsPatch === true? '#15a9c0!important' : release['ReleaseData']?.IsPatch === false? '#ff5722!important' : ''"
+                      style="margin-right: 10px">
               {{release['ReleaseData']?.IsPatch === true ? 'auto_fix_high' : release['ReleaseData']?.IsPatch === false ? 'construction' : 'question_mark'}}
             </mat-icon>
             {{release['Version'] ? release['Version'] : '------'}}
@@ -130,11 +130,11 @@
       <ng-container matColumnDef="WFMProcesses">
         <th *matHeaderCellDef mat-header-cell style="text-align: center;">Processes</th>
         <td *matCellDef="let release" mat-cell style="text-align: center;">
-          <mat-icon style="padding-right: 5px" *ngIf="!release['ReleaseData']?.WFMProcesses.Enabled">
+          <mat-icon *ngIf="!release['ReleaseData']?.WFMProcesses.Enabled" style="padding-right: 5px">
             {{release['ReleaseData']?.WFMProcesses.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
           </mat-icon>
-          <button *ngIf="release['ReleaseData']?.WFMProcesses.Enabled"
-                  (click)="$event.stopPropagation(); app.showContext(release['ReleaseData']?.WFMProcesses.Processes, 'Version - ' + release['Version'], 'Include Processes - ' + release['ReleaseData']?.WFMProcesses.Processes.length)"
+          <button (click)="$event.stopPropagation(); app.showContext(release['ReleaseData']?.WFMProcesses.Processes, 'Version - ' + release['Version'], 'Include Processes - ' + release['ReleaseData']?.WFMProcesses.Processes.length)"
+                  *ngIf="release['ReleaseData']?.WFMProcesses.Enabled"
                   class="border-button" mat-button
                   style="width: 100%">
             <mat-icon>settings_ethernet</mat-icon>
@@ -146,24 +146,24 @@
         <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
         <td *matCellDef="let release" mat-cell>
           <button (click)="$event.stopPropagation(); admin.getFile('/files/' + release['FileId'])"
-                  mat-icon-button
                   color="primary"
+                  mat-icon-button
                   matTooltip="Get File"
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="left">
             <mat-icon>save_alt</mat-icon>
           </button>
-          <button *ngIf="!release['IsBlocked']" (click)="$event.stopPropagation(); blockRelease(release)"
-                  mat-icon-button
+          <button (click)="$event.stopPropagation(); blockRelease(release)" *ngIf="!release['IsBlocked']"
                   color="accent"
+                  mat-icon-button
                   matTooltip="Verified {{release['ReleaseData']?.IsPatch === true ? 'Patch' : 'Release'}}"
                   matTooltipClass="full-content-tooltip accent-tooltip"
                   matTooltipPosition="left">
             <mat-icon>verified</mat-icon>
           </button>
-          <button *ngIf="!release['IsBlocked']" (click)="$event.stopPropagation(); deleteRelease(release)"
-                  mat-icon-button
+          <button (click)="$event.stopPropagation(); deleteRelease(release)" *ngIf="!release['IsBlocked']"
                   color="warn"
+                  mat-icon-button
                   matTooltip="Delete {{release['ReleaseData']?.IsPatch === true ? 'Patch' : 'Release'}}"
                   matTooltipClass="full-content-tooltip warn-tooltip"
                   matTooltipPosition="left">
@@ -172,8 +172,8 @@
         </td>
       </ng-container>
       <tr *matHeaderRowDef="dataColumns" mat-header-row></tr>
-      <tr *matRowDef="let release; columns: dataColumns;" mat-row
-          [style]="release['IsBlocked']? '':'background: #195c874a'"></tr>
+      <tr *matRowDef="let release; columns: dataColumns;" [style]="release['IsBlocked']? '':'background: #195c874a'"
+          mat-row></tr>
     </table>
     <div class="tab-content-action">
       <button (click)="getReleases(true, 10)"

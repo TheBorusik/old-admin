@@ -1084,6 +1084,7 @@ $BroAdmin-dark: mat.define-dark-theme((
               border: 1px solid $primary;
               box-sizing: border-box;
               font-weight: 600;
+
               &:disabled {
                 opacity: 0.5;
               }

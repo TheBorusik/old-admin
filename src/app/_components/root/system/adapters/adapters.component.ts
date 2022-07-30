@@ -566,7 +566,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       .then(value => {
         this.SelectTableMeta = value;
         this.SelectTableMeta.forEach(item => {
-          this.tableDisplayedColumn.push(item.FieldName? item.FieldName :  item.ColumnName);
+          this.tableDisplayedColumn.push(item.FieldName ? item.FieldName : item.ColumnName);
         });
         this.tableDisplayedColumn.push('Action');
         this.getTableData(table);
@@ -643,9 +643,12 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   getForm = (data = {}): FormGroup => (this.app.formBuilder.group({
     ...this.SelectTableMeta.reduce((obj, property) => ({
       ...obj,
-      [property.FieldName? property.FieldName :  property.ColumnName]: [property.FieldType.toLowerCase() === 'object' ?
-        JSON.stringify(data[property.FieldName? property.FieldName :  property.ColumnName], null, 2) :
-        ({value: data[property.FieldName? property.FieldName :  property.ColumnName], disabled: property.IsPrimaryKey && data[property.FieldName? property.FieldName :  property.ColumnName]} ?? null), property.IsPrimaryKey ?
+      [property.FieldName ? property.FieldName : property.ColumnName]: [property.FieldType.toLowerCase() === 'object' ?
+        JSON.stringify(data[property.FieldName ? property.FieldName : property.ColumnName], null, 2) :
+        ({
+          value: data[property.FieldName ? property.FieldName : property.ColumnName],
+          disabled: property.IsPrimaryKey && data[property.FieldName ? property.FieldName : property.ColumnName]
+        } ?? null), property.IsPrimaryKey ?
         Validators.required : null]
     }), {})
   }));
@@ -655,8 +658,8 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       ...obj, ...[{
         type: property.FieldType.toLowerCase() === 'boolean' ? 'select' : (
           property.FieldType.toLowerCase() === 'object' ? 'monaco' : property.FieldType.toLowerCase()),
-        label: property.FieldName? property.FieldName :  property.ColumnName ?? null,
-        control: property.FieldName? property.FieldName :  property.ColumnName ?? null,
+        label: property.FieldName ? property.FieldName : property.ColumnName ?? null,
+        control: property.FieldName ? property.FieldName : property.ColumnName ?? null,
         options: property.FieldType.toLowerCase() === 'boolean' ? [true, false] : null
       }]
     ]), [])

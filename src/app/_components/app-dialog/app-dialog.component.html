@@ -3807,7 +3807,7 @@
     </mat-form-field>
     <mat-form-field class="field" color="accent">
       <mat-label>Card Count Period</mat-label>
-      <mat-select formControlName="PeriodCardCount" (selectionChange)="setCountRules(FormGroup)">
+      <mat-select (selectionChange)="setCountRules(FormGroup)" formControlName="PeriodCardCount">
         <mat-option value="Hour">
           Hour
         </mat-option>
@@ -3857,7 +3857,7 @@
     </mat-form-field>
     <mat-form-field class="field" color="accent">
       <mat-label>Terminal Count Period</mat-label>
-      <mat-select formControlName="PeriodTerminalCount" (selectionChange)="setCountRules(FormGroup)">
+      <mat-select (selectionChange)="setCountRules(FormGroup)" formControlName="PeriodTerminalCount">
         <mat-option value="Hour">
           Hour
         </mat-option>
@@ -4118,8 +4118,8 @@
 
     <ng-template #monaco let-control='control' let-label='label' let-options='options'>
       <span class="code-title" style="width: 100%">{{label}}</span>
-      <div class="code-mirror" style="width: 100%;"
-           [style]="options? 'height: ' + options.height : 'height: 250px'">
+      <div [style]="options? 'height: ' + options.height : 'height: 250px'" class="code-mirror"
+           style="width: 100%;">
         <ngx-monaco-editor [options]="options? options: monacoOption"
                            formControlName="{{control}}" style="height: 100%; width: 100%">
         </ngx-monaco-editor>
@@ -4130,9 +4130,9 @@
       <mat-checkbox class="checkbox" formControlName="{{control}}" style="width: 100%">{{label}}</mat-checkbox>
     </ng-template>
 
-    <ng-template #button let-action='action' let-label='label' let-control='control'>
-      <button (click)="action(group, index)" mat-icon-button type="button" style="align-self: center;"
-              [disabled]="FormGroups.length <= 1 || group.get(control).disabled">
+    <ng-template #button let-action='action' let-control='control' let-label='label'>
+      <button (click)="action(group, index)" [disabled]="FormGroups.length <= 1 || group.get(control).disabled" mat-icon-button style="align-self: center;"
+              type="button">
         <span class="material-icons">{{label}}</span>
       </button>
     </ng-template>
@@ -4179,9 +4179,9 @@
                   class="checkbox">
       Don't ask again
     </mat-checkbox>
-    <button *ngIf="additional['Action']" (click)="additional['Action'](app.formBuilder)" class="cancel-button"
+    <button (click)="additional['Action'](app.formBuilder)" *ngIf="additional['Action']" class="cancel-button"
             mat-button
-            type="button" style="margin: 0">
+            style="margin: 0" type="button">
       {{additional['ActionLabel']}}
     </button>
     <span class="delimiter"></span>
@@ -4295,13 +4295,13 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #select let-async='async' let-control='control' let-fullValue='fullValue' let-label='label'
+  <ng-template #select let-action='action' let-async='async' let-control='control' let-fullValue='fullValue'
+               let-label='label'
                let-multiple='multiple'
                let-options='options'
                let-prop='prop'
                let-propName='propName'
-               let-tooltip='tooltip'
-               let-action='action'>
+               let-tooltip='tooltip'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
       <mat-select *ngIf="!multiple && async" formControlName="{{control}}">
@@ -4313,8 +4313,8 @@
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>
-      <mat-select *ngIf="!multiple && !async" formControlName="{{control}}"
-                  (selectionChange)="action? action($event.value): null">
+      <mat-select (selectionChange)="action? action($event.value): null" *ngIf="!multiple && !async"
+                  formControlName="{{control}}">
         <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
                     [value]="fullValue ? option : (prop ? option[prop] : option)"
                     matTooltipClass="full-content-tooltip primary-tooltip"
@@ -4356,7 +4356,7 @@
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>
-      <mat-select #matSelect *ngIf="multiple && !async" [multiple]="multiple" (closed)="SelectSearch.value = ''"
+      <mat-select #matSelect (closed)="SelectSearch.value = ''" *ngIf="multiple && !async" [multiple]="multiple"
                   [panelClass]="'full-select-options'" formControlName="{{control}}">
         <mat-select-trigger>
           <mat-chip-list *ngIf="FormGroup.get(control).value?.length <= 3">
@@ -4417,8 +4417,8 @@
           <input #SelectSearch matInput placeholder="Search">
         </mat-form-field>
         <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
-                    [value]="fullValue ? option : (prop ? option[prop] : option)"
                     [style.display]="propName ? (option[propName].includes(SelectSearch.value)? '': 'none') : prop? (option[prop].includes(SelectSearch.value)? '': 'none') : option.includes(SelectSearch.value)? '': 'none'"
+                    [value]="fullValue ? option : (prop ? option[prop] : option)"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
           {{prop ? option[prop] : option}}

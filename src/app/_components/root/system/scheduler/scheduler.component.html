@@ -116,12 +116,14 @@
               <!-- PrevRun Column -->
               <ng-container matColumnDef="PrevRun">
                 <th *matHeaderCellDef mat-header-cell>Prev Run</th>
-                <td *matCellDef="let schedule" mat-cell>{{schedule['PrevRunView'] ? schedule['PrevRunView'] : '------'}}</td>
+                <td *matCellDef="let schedule"
+                    mat-cell>{{schedule['PrevRunView'] ? schedule['PrevRunView'] : '------'}}</td>
               </ng-container>
               <!-- NextRun Column -->
               <ng-container matColumnDef="NextRun">
                 <th *matHeaderCellDef mat-header-cell>Next Run</th>
-                <td *matCellDef="let schedule" mat-cell>{{schedule['NextRunView'] ? schedule['NextRunView'] : '------'}}</td>
+                <td *matCellDef="let schedule"
+                    mat-cell>{{schedule['NextRunView'] ? schedule['NextRunView'] : '------'}}</td>
               </ng-container>
               <!-- TTL Column -->
               <ng-container matColumnDef="TTL">

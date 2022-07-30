@@ -736,8 +736,10 @@
             <ng-container>
               <ng-container *ngFor="let property of SelectTableMeta">
                 <ng-container [ngSwitch]="property.FieldName? property.FieldName :  property.ColumnName">
-                  <ng-container *ngSwitchCase="'Object'" matColumnDef="{{property.FieldName? property.FieldName :  property.ColumnName}}">
-                    <th *matHeaderCellDef mat-header-cell>{{property.FieldName? property.FieldName :  property.ColumnName}}</th>
+                  <ng-container *ngSwitchCase="'Object'"
+                                matColumnDef="{{property.FieldName? property.FieldName :  property.ColumnName}}">
+                    <th *matHeaderCellDef
+                        mat-header-cell>{{property.FieldName ? property.FieldName : property.ColumnName}}</th>
                     <td *matCellDef="let element" mat-cell>
                       <button
                         (click)="app.showContext(toJson(element[property.FieldName? property.FieldName :  property.ColumnName]))"
@@ -747,10 +749,12 @@
                       </button>
                     </td>
                   </ng-container>
-                  <ng-container *ngSwitchDefault matColumnDef="{{property.FieldName? property.FieldName :  property.ColumnName}}">
-                    <th *matHeaderCellDef mat-header-cell> {{property.FieldName? property.FieldName :  property.ColumnName}} </th>
+                  <ng-container *ngSwitchDefault
+                                matColumnDef="{{property.FieldName? property.FieldName :  property.ColumnName}}">
+                    <th *matHeaderCellDef
+                        mat-header-cell> {{property.FieldName ? property.FieldName : property.ColumnName}} </th>
                     <td *matCellDef="let element" mat-cell>
-                      {{element[property.FieldName? property.FieldName :  property.ColumnName]}}
+                      {{element[property.FieldName ? property.FieldName : property.ColumnName]}}
                     </td>
                   </ng-container>
                 </ng-container>

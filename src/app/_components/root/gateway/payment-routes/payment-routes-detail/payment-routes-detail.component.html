@@ -89,7 +89,7 @@
         <td *matCellDef="let element" [style]="element['Conflict']? 'color: #de0000': null"
             style="font-weight: 500; font-size: 14px; line-height: 19px;">
           <div style="display: flex; justify-content: flex-start; align-items: center; margin: 10px">
-          {{element['TerminalAccess'] ? element['TerminalAccess']['Provider'] : '------'}}
+            {{element['TerminalAccess'] ? element['TerminalAccess']['Provider'] : '------'}}
           </div>
         </td>
       </ng-container>

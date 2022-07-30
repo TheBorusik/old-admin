@@ -100,8 +100,8 @@
                         class="border-button" mat-button>
                   <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
                 </button>
-                <button [disabled]="type['Configured']" (click)="editFields(type)" style="margin-left: 5px;"
-                        class="border-button" mat-button>
+                <button (click)="editFields(type)" [disabled]="type['Configured']" class="border-button"
+                        mat-button style="margin-left: 5px;">
                   <mat-icon style="margin: 0 5px;">edit</mat-icon>
                 </button>
               </div>
@@ -116,8 +116,8 @@
                         class="border-button" mat-button>
                   <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
                 </button>
-                <button [disabled]="type['Configured']" (click)="editGroups(type)" style="margin-left: 5px;"
-                        class="border-button" mat-button>
+                <button (click)="editGroups(type)" [disabled]="type['Configured']" class="border-button"
+                        mat-button style="margin-left: 5px;">
                   <mat-icon style="margin: 0 5px;">edit</mat-icon>
                 </button>
               </div>
@@ -132,8 +132,8 @@
                         class="border-button" mat-button>
                   <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
                 </button>
-                <button [disabled]="type['Configured']" (click)="editCounters(type)" style="margin-left: 5px;"
-                        class="border-button" mat-button>
+                <button (click)="editCounters(type)" [disabled]="type['Configured']" class="border-button"
+                        mat-button style="margin-left: 5px;">
                   <mat-icon style="margin: 0 5px;">edit</mat-icon>
                 </button>
               </div>
@@ -144,11 +144,11 @@
             <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
             <td *matCellDef="let type" mat-cell>
               <button (click)="$event.stopPropagation(); cloneType(type)"
-                      style="color: #28a789!important"
                       mat-icon-button
                       matTooltip="Clone"
                       matTooltipClass="full-content-tooltip primary-tooltip"
-                      matTooltipPosition="left">
+                      matTooltipPosition="left"
+                      style="color: #28a789!important">
                 <mat-icon>content_copy</mat-icon>
               </button>
               <button (click)="$event.stopPropagation(); upsertType(type)" [disabled]="type['Configured']"
@@ -159,8 +159,8 @@
                       matTooltipPosition="left">
                 <mat-icon>edit_note</mat-icon>
               </button>
-              <button (click)="$event.stopPropagation(); validateType(type)" color="primary"
-                      mat-icon-button [disabled]="type['Configured']"
+              <button (click)="$event.stopPropagation(); validateType(type)" [disabled]="type['Configured']"
+                      color="primary" mat-icon-button
                       matTooltip="Validate"
                       matTooltipClass="full-content-tooltip primary-tooltip"
                       matTooltipPosition="before">
@@ -203,8 +203,8 @@
           Include Disabled
         </mat-checkbox>
         <button (click)="upsertCounter()"
-                mat-button
-                matTooltip="Add New Counter" [disabled]="message !== null"
+                [disabled]="message !== null"
+                mat-button matTooltip="Add New Counter"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon style="padding-right: 5px">add_box</mat-icon>
         </button>
@@ -219,10 +219,10 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
               <div style="display: flex; margin-left: 10px; user-select: text">
-                <mat-icon matTooltip="{{counter['IsGlobal']? 'Global': 'Not Global'}}" style="margin-right: 10px"
+                <mat-icon [color]="!counter['IsGlobal']? 'warn': 'accent'" matTooltip="{{counter['IsGlobal']? 'Global': 'Not Global'}}"
                           matTooltipClass="full-content-tooltip {{!counter['IsGlobal']? 'warn-tooltip': 'accent-tooltip'}}"
-                          [color]="!counter['IsGlobal']? 'warn': 'accent'"
-                          matTooltipPosition="left">{{counter['IsGlobal'] ? 'public' : 'public_off'}}</mat-icon>
+                          matTooltipPosition="left"
+                          style="margin-right: 10px">{{counter['IsGlobal'] ? 'public' : 'public_off'}}</mat-icon>
                 {{counter['Id']}}
               </div>
             </td>
@@ -292,12 +292,12 @@
     </mat-tab>
   </mat-tab-group>
 
-  <mat-paginator #typesPaginator *ngIf="TabGroup.selectedIndex === 0" (page)="setPage($event)"
+  <mat-paginator #typesPaginator (page)="setPage($event)" *ngIf="TabGroup.selectedIndex === 0"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;">
   </mat-paginator>
-  <mat-paginator #countersPaginator *ngIf="TabGroup.selectedIndex === 1" (page)="setPage($event)"
+  <mat-paginator #countersPaginator (page)="setPage($event)" *ngIf="TabGroup.selectedIndex === 1"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;">

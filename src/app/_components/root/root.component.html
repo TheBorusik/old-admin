@@ -1,7 +1,8 @@
 <mat-drawer-container class="content">
   <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" [opened]="true" class="side-menu" mode="side"
               style="min-width: 210px;">
-    <div (click)="navigation('/home', null, null);" (contextmenu)="$event.preventDefault(); app.appName(true)" class="side-menu-title">
+    <div (click)="navigation('/home', null, null);" (contextmenu)="$event.preventDefault(); app.appName(true)"
+         class="side-menu-title">
       <span class="app-name">{{app.AppName}}</span>
     </div>
     <!-- region System  -->

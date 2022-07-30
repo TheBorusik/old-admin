@@ -1306,7 +1306,7 @@ export class AdminAreaService {
 
   getTransactionRelatedData(): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.GetTransactionRelatedData,{})
+      this.ws.Command(Command.GetTransactionRelatedData, {})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
@@ -2914,7 +2914,7 @@ export class AdminAreaService {
     });
   }
 
-  getAutoTesterGroupResults(filter: {DateFrom: string, DateTo: string, Count: number, Index: number}): Promise<AutoTesterGroupResult[]> {
+  getAutoTesterGroupResults(filter: { DateFrom: string, DateTo: string, Count: number, Index: number }): Promise<AutoTesterGroupResult[]> {
     return new Promise<AutoTesterGroupResult[]>((resolve, reject) => {
       this.ws.Command(Command.GetAutoTesterGroupResults, filter).then(result => {
         resolve(result.Groups);

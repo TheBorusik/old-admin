@@ -575,6 +575,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         }
       ],
     ];
+
     function setSelectors(type): void {
       if (type === 'select') {
         dialog.componentInstance.FormGroup.registerControl('SelectorId', new FormControl(null, Validators.required));
@@ -592,6 +593,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         dialog.componentInstance.FormGroup.removeControl('SelectorId');
       }
     }
+
     dialog.afterClosed()
       .subscribe(() => {
         if (dialog.componentInstance.Submit) {
@@ -689,6 +691,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       ],
     ];
     setSelectors(Field.Type);
+
     function setSelectors(type): void {
       if (type === 'select') {
         dialog.componentInstance.FormGroup.registerControl('SelectorId', new FormControl(Field.SelectorId, Validators.required));
@@ -706,6 +709,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         dialog.componentInstance.FormGroup.removeControl('SelectorId');
       }
     }
+
     dialog.afterClosed()
       .subscribe(() => {
         if (dialog.componentInstance.Submit) {

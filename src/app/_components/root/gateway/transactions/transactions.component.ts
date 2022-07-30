@@ -1,10 +1,10 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService, AuthMethod, Merchant, Terminal, Transaction} from '../../../../_services/admin-area/admin-area.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
-import {Currency, GateType, ReferencesService} from '../../../../_services/references/references.service';
+import {Currency, GateType} from '../../../../_services/references/references.service';
 
 @Component({
   selector: 'app-transactions',

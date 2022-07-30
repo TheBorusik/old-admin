@@ -4,7 +4,7 @@
   </div>
   <mat-tab-group (selectedTabChange)="getUsers($event.tab.textLabel)" animationDuration="500ms"
                  color="primary">
-    <mat-tab label="Operators" >
+    <mat-tab label="Operators">
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
           <mat-label>Search Operator</mat-label>
@@ -132,8 +132,8 @@
                 </button>
                 <section style="margin: 10px;">
                   <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="userChangeActivity(element)"
-                                    [disabled]="app.AuthId !== 1 && !app.Permissions.includes(464)"
                                     [(ngModel)]="element['Enabled']"
+                                    [disabled]="app.AuthId !== 1 && !app.Permissions.includes(464)"
                                     [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
                                     color="accent"
                                     matTooltipClass="full-content-tooltip primary-tooltip">
@@ -151,7 +151,7 @@
         </div>
       </div>
     </mat-tab>
-    <mat-tab label="Managers" [disabled]="app.AuthId !== 1 && !app.Permissions.includes(960)">
+    <mat-tab [disabled]="app.AuthId !== 1 && !app.Permissions.includes(960)" label="Managers">
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
           <mat-label>Search Manager</mat-label>
@@ -255,8 +255,8 @@
                 </button>
                 <section style="margin: 10px;">
                   <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="managerChangeActivity(element)"
-                                    [disabled]="app.AuthId !== 1 && !app.Permissions.includes(963)"
                                     [(ngModel)]="element['Enabled']"
+                                    [disabled]="app.AuthId !== 1 && !app.Permissions.includes(963)"
                                     [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
                                     color="accent"
                                     matTooltipClass="full-content-tooltip primary-tooltip">

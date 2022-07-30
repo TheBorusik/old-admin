@@ -170,7 +170,9 @@ export class ReleasesComponent implements AfterViewInit {
               }
             };
             this.admin.createRelease(Release).then(result => {
-              this.RELEASES = this.RELEASES.map(release => { return {...release, IsBlocked: true}});
+              this.RELEASES = this.RELEASES.map(release => {
+                return {...release, IsBlocked: true};
+              });
               result.TimeStamp = new Date(result.TimeStamp).toLocaleString('RU');
               this.RELEASES.push(result);
               this.RELEASES.sort((a, b) => {
@@ -292,7 +294,9 @@ export class ReleasesComponent implements AfterViewInit {
               }
             };
             this.admin.createRelease(Release).then(result => {
-              this.RELEASES = this.RELEASES.map(release => { return {...release, IsBlocked: true}});
+              this.RELEASES = this.RELEASES.map(release => {
+                return {...release, IsBlocked: true};
+              });
               result.TimeStamp = new Date(result.TimeStamp).toLocaleString('RU');
               this.RELEASES.push(result);
               this.RELEASES.sort((a, b) => {

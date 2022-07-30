@@ -213,7 +213,7 @@
     <!-- Gate Column -->
     <ng-container matColumnDef="Gate">
       <th *matHeaderCellDef mat-header-cell>Gate</th>
-       <td *matCellDef="let transaction" mat-cell>
+      <td *matCellDef="let transaction" mat-cell>
         <div style="display: flex; margin-left: 10px; user-select: text">
           <mat-icon
             [style]="transaction === expandedTransaction? 'transform: rotate(270deg)' : ''"
@@ -229,32 +229,35 @@
     <!-- UId Column -->
     <ng-container matColumnDef="UId">
       <th *matHeaderCellDef mat-header-cell>UID</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['UId'] ? transaction['UId'] : '------'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['UId'] ? transaction['UId'] : '------'}}</td>
     </ng-container>
     <!-- OperationId Column -->
     <ng-container matColumnDef="OperationId">
       <th *matHeaderCellDef mat-header-cell>Operation ID</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['OperationId'] ? transaction['OperationId'] : '------'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['OperationId'] ? transaction['OperationId'] : '------'}}</td>
     </ng-container>
     <!-- MercId Column -->
     <ng-container matColumnDef="MercId">
       <th *matHeaderCellDef mat-header-cell>Merchant ID</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['MercId'] ? transaction['MercId'] : '------'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['MercId'] ? transaction['MercId'] : '------'}}</td>
     </ng-container>
     <!-- TerminalId Column -->
     <ng-container matColumnDef="TerminalId">
       <th *matHeaderCellDef mat-header-cell>Terminal ID</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['TerminalId'] ? transaction['TerminalId'] : '------'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['TerminalId'] ? transaction['TerminalId'] : '------'}}</td>
     </ng-container>
     <!-- OrderId Column -->
     <ng-container matColumnDef="OrderId">
       <th *matHeaderCellDef mat-header-cell>Order ID</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['OrderId'] ? transaction['OrderId'] : '------'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['OrderId'] ? transaction['OrderId'] : '------'}}</td>
     </ng-container>
     <!-- ProcessId Column -->
     <ng-container matColumnDef="ProcessId">
       <th *matHeaderCellDef mat-header-cell>Process ID</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['ProcessId'] ? transaction['ProcessId'] : '------'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['ProcessId'] ? transaction['ProcessId'] : '------'}}</td>
     </ng-container>
     <!-- ContinueProcessId Column -->
     <ng-container matColumnDef="ContinueProcessId">
@@ -265,27 +268,29 @@
     <!-- MethodName Column -->
     <ng-container matColumnDef="MethodName">
       <th *matHeaderCellDef mat-header-cell>Method Name</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['MethodName'] ? transaction['MethodName'] : '------'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['MethodName'] ? transaction['MethodName'] : '------'}}</td>
     </ng-container>
     <!-- Type Column -->
     <ng-container matColumnDef="Type">
       <th *matHeaderCellDef mat-header-cell>Type</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['Type'] ? transaction['Type'] : '------'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['Type'] ? transaction['Type'] : '------'}}</td>
     </ng-container>
     <!-- TimeStamp Column -->
     <ng-container matColumnDef="TimeStamp">
       <th *matHeaderCellDef mat-header-cell>Time Stamp</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['TimeStamp'] ? transaction['TimeStamp'] : '------'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['TimeStamp'] ? transaction['TimeStamp'] : '------'}}</td>
     </ng-container>
     <!-- Status Column -->
     <ng-container matColumnDef="Status">
       <th *matHeaderCellDef mat-header-cell>Status</th>
-       <td *matCellDef="let transaction" mat-cell> {{transaction['Status'] ? transaction['Status'] : '------'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['Status'] ? transaction['Status'] : '------'}}</td>
     </ng-container>
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
-       <td *matCellDef="let transaction" mat-cell>
+      <td *matCellDef="let transaction" mat-cell>
         <button
           (click)="$event.stopPropagation(); expandTransaction(expandedTransaction === transaction ? null : transaction)"
           mat-icon-button>

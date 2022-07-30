@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { IndicatorsComponent } from './indicators.component';
+import {IndicatorsComponent} from './indicators.component';
 
 describe('IndicatorsComponent', () => {
   let component: IndicatorsComponent;
@@ -8,9 +8,9 @@ describe('IndicatorsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ IndicatorsComponent ]
+      declarations: [IndicatorsComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
