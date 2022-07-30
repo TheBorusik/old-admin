@@ -86,6 +86,7 @@ export class TransactionsComponent implements AfterViewInit {
   getTransactions() {
     const MercId = this.TransactionsFilter.get('MercId').value;
     const DataBase = this.TransactionsFilter.get('DataBase').value;
+    const Direction = this.TransactionsFilter.get('Direction').value;
     const Count = Number(this.TransactionsFilter.get('Count').value);
     const timeZone = -this.TransactionsDate.get('start').value.getTimezoneOffset() / 60;
     const DateFrom = new Date(this.TransactionsDate.get('start').value.getFullYear(), this.TransactionsDate.get('start').value.getMonth(), this.TransactionsDate.get('start').value.getDate(), timeZone).toJSON();
@@ -98,7 +99,8 @@ export class TransactionsComponent implements AfterViewInit {
     this.TransactionsFilter.get('Currency').value ? Filter['Currency'] = this.TransactionsFilter.get('Currency').value : null;
     this.TransactionsFilter.get('OperationType').value ? Filter['OperType'] = this.TransactionsFilter.get('OperationType').value : null;
     this.TransactionsFilter.get('State').value ? Filter['State'] = this.TransactionsFilter.get('State').value : null;
-    this.admin.getTransactionList(MercId, DateFrom, DateTo, DataBase, Count, Filter).then(result => {
+
+    this.admin.getTransactionList(MercId, DateFrom, DateTo, DataBase, Direction, Count, Filter).then(result => {
       this.updateTransaction(result);
       this.TransactionSource = new MatTableDataSource<Transaction>(result);
       this.app.say('accent', 'Received ' + result.length + ' Transactions');

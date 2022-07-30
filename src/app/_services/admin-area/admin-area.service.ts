@@ -1295,10 +1295,10 @@ export class AdminAreaService {
   }
 
   // Получить список операций
-  getTransactionList(MercId: number, DateFrom: string, DateTo: string, Place: string, Count: number, Filter?, OrderId?: number): Promise<Transaction[]> {
+  getTransactionList(MercId: number, DateFrom: string, DateTo: string, Place: string, Direction: string, Count: number, Filter?, OrderId?: number): Promise<Transaction[]> {
     return new Promise<Transaction[]>((resolve, reject) => {
       this.ws.Command(Command.GetTransactionList,
-        {MercId, DateFrom, DateTo, Place, Count, OrderId, Filter})
+        {MercId, DateFrom, DateTo, Place, Direction, Count, OrderId, Filter})
         .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });

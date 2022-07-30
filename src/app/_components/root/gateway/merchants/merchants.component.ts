@@ -1528,6 +1528,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     const website = this.TransactionsFilter.get('Website').value !== 'All' ? this.TransactionsFilter.get('Website').value : null;
     const DataBase = this.TransactionsFilter.get('DataBase').value;
     const Count = Number(this.TransactionsFilter.get('Count').value);
+    const Direction = this.TransactionsFilter.get('Direction').value;
     const timeZone = -this.TransactionsDate.get('start').value.getTimezoneOffset() / 60;
     const DateFrom = new Date(this.TransactionsDate.get('start').value.getFullYear(), this.TransactionsDate.get('start').value.getMonth(), this.TransactionsDate.get('start').value.getDate(), timeZone).toJSON();
     const DateTo = new Date(this.TransactionsDate.get('end').value.getFullYear(), this.TransactionsDate.get('end').value.getMonth(), this.TransactionsDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
@@ -1539,7 +1540,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.TransactionsFilter.get('Currency').value ? Filter['Currency'] = this.TransactionsFilter.get('Currency').value : null;
     this.TransactionsFilter.get('OperationType').value ? Filter['OperType'] = this.TransactionsFilter.get('OperationType').value : null;
     this.TransactionsFilter.get('State').value ? Filter['State'] = this.TransactionsFilter.get('State').value : null;
-    this.admin.getTransactionList(merchant.Id, DateFrom, DateTo, DataBase, Count, {Website: website, ...Filter}).then(result => {
+
+    this.admin.getTransactionList(merchant.Id, DateFrom, DateTo, DataBase, Direction, Count, {Website: website, ...Filter}).then(result => {
       this.updateTransaction(result);
       merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
       this.app.say('accent', 'Received ' + result.length + ' Transactions');
