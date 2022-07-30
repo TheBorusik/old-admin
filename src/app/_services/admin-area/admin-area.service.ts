@@ -383,6 +383,24 @@ export interface Transaction {
     Currency: string;
     MinorUnits: number;
   };
+
+
+  OrderId: number;
+  CreationDate: string;
+  // Website: string;
+  // ExtId: string;
+  // PaymentMethod: string;
+  // CardNumber: string;
+  // Amount: {
+  //   Value: any;
+  //   Currency: string;
+  //   MinorUnits: number;
+  // };
+  Status: string;
+  Direction: string;
+  Place: string;
+  Purpose: string;
+  Details: { Order: number, Name: string, Type: string, Value: any }[];
 }
 
 export interface Indicator {
@@ -1273,6 +1291,51 @@ export class AdminAreaService {
         {MercId, DateFrom, DateTo, Type, Count, OrderId: LastOrderId, Filter})
         .then(result => resolve(result.Orders))
         .catch(error => reject(error));
+    });
+  }
+
+  // Получить список операций
+  getTransactionList(MercId: number, DateFrom: string, DateTo: string, Place: string, Count: number, Filter?, OrderId?: number): Promise<Transaction[]> {
+    return new Promise<Transaction[]>((resolve, reject) => {
+      this.ws.Command(Command.GetTransactionList,
+        {MercId, DateFrom, DateTo, Place, Count, OrderId, Filter})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  getTransactionRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetTransactionRelatedData,{})
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Получить детали операции
+  GetOrderDetails(OrderId: number, Place: string): Promise<{
+    Corrected: boolean;
+    Details: {
+      Order: number;
+      Name: string;
+      Type: string;
+      Value: any;
+    }[];
+  }> {
+    return new Promise<{
+      Corrected: boolean;
+      Details: {
+        Order: number;
+        Name: string;
+        Type: string;
+        Value: any;
+      }[];
+    }>((resolve, reject) => {
+      this.ws.Command(Command.GetOrderDetails, {OrderId, Place}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
     });
   }
 

@@ -35,53 +35,53 @@
         <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
         <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left"> {{element['Id'] ? element['Id'] : '-'}} </td>
+            matTooltipPosition="left"> {{element['Id'] ? element['Id'] : '------'}} </td>
       </ng-container>
       <!-- MerchantName Column -->
       <ng-container matColumnDef="MerchantName">
         <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant</th>
         <td *matCellDef="let element" mat-cell matTooltip="{{element['MerchantName']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left"> {{element['MerchantName'] ? element['MerchantName'] : '-'}} </td>
+            matTooltipPosition="left"> {{element['MerchantName'] ? element['MerchantName'] : '------'}} </td>
       </ng-container>
       <!-- Name Column -->
       <ng-container matColumnDef="Name">
         <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
         <td *matCellDef="let element" mat-cell
-            matTooltip="{{element['Settings']['FileName'] ? element['Settings']['FileName'] : '-'}}"
+            matTooltip="{{element['Settings']['FileName'] ? element['Settings']['FileName'] : '------'}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left"> {{element['Settings']['FileName'] ? element['Settings']['FileName'] : '-'}} </td>
+            matTooltipPosition="left"> {{element['Settings']['FileName'] ? element['Settings']['FileName'] : '------'}} </td>
       </ng-container>
       <!-- ReportType Column -->
       <ng-container matColumnDef="ReportType">
         <th *matHeaderCellDef mat-header-cell mat-sort-header>Report Type</th>
         <td *matCellDef="let element" mat-cell matTooltip="{{element['ReportType']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left"> {{element['ReportType'] ? element['ReportType'] : '-'}} </td>
+            matTooltipPosition="left"> {{element['ReportType'] ? element['ReportType'] : '------'}} </td>
       </ng-container>
       <!-- DateTime Column -->
       <ng-container matColumnDef="DateTime">
         <th *matHeaderCellDef mat-header-cell mat-sort-header>Created At</th>
         <td *matCellDef="let element" mat-cell matTooltip="{{element['DateTime']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left"> {{element['DateTime'] ? element['DateTime'] : '-'}} </td>
+            matTooltipPosition="left"> {{element['DateTime'] ? element['DateTime'] : '------'}} </td>
       </ng-container>
       <!-- OperatorName Column -->
       <ng-container matColumnDef="OperatorName">
         <th *matHeaderCellDef mat-header-cell mat-sort-header>Created By</th>
         <td *matCellDef="let element" mat-cell matTooltip="{{element['OperatorName']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left"> {{element['OperatorName'] ? element['OperatorName'] : '-'}} </td>
+            matTooltipPosition="left"> {{element['OperatorName'] ? element['OperatorName'] : '------'}} </td>
       </ng-container>
       <!-- Period Column -->
       <ng-container matColumnDef="Period">
         <th *matHeaderCellDef mat-header-cell mat-sort-header>Period</th>
         <td *matCellDef="let element" mat-cell
-            matTooltip="{{element['Settings']['PeriodStart'] ? element['Settings']['PeriodStart'] : '-'}}
-          - {{element['Settings']['PeriodEnd'] ? element['Settings']['PeriodEnd'] : '-'}}"
+            matTooltip="{{element['Settings']['PeriodStart'] ? element['Settings']['PeriodStart'] : '------'}}
+          - {{element['Settings']['PeriodEnd'] ? element['Settings']['PeriodEnd'] : '------'}}"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left"> {{element['Settings']['PeriodStart'] ? element['Settings']['PeriodStart'] : '-'}}
-          - {{element['Settings']['PeriodEnd'] ? element['Settings']['PeriodEnd'] : '-'}} </td>
+            matTooltipPosition="left"> {{element['Settings']['PeriodStart'] ? element['Settings']['PeriodStart'] : '------'}}
+          - {{element['Settings']['PeriodEnd'] ? element['Settings']['PeriodEnd'] : '------'}} </td>
       </ng-container>
       <!-- Websites Column -->
       <ng-container matColumnDef="Websites">

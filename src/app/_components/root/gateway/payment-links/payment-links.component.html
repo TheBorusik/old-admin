@@ -178,7 +178,7 @@
                           {{transaction === expandedLink.expandedTransaction ? 'reply' : 'receipt_long'}}
                         </mat-icon>
                         <span>
-                        {{transaction['DateTime'] ? transaction['DateTime'] : '-'}}
+                        {{transaction['DateTime'] ? transaction['DateTime'] : '------'}}
                         </span>
                       </div>
                     </td>
@@ -187,57 +187,57 @@
                   <ng-container matColumnDef="TransactionId">
                     <th *matHeaderCellDef mat-header-cell>Transaction ID</th>
                     <td
-                      *matCellDef="let transaction">{{transaction['TransactionId'] ? transaction['TransactionId'] : '-'}}</td>
+                      *matCellDef="let transaction">{{transaction['TransactionId'] ? transaction['TransactionId'] : '------'}}</td>
                   </ng-container>
                   <!-- ExtId Column -->
                   <ng-container matColumnDef="ExtId">
                     <th *matHeaderCellDef mat-header-cell>Order ID</th>
-                     <td *matCellDef="let transaction" mat-cell> {{transaction['ExtId'] ? transaction['ExtId'] : '-'}}</td>
+                     <td *matCellDef="let transaction" mat-cell> {{transaction['ExtId'] ? transaction['ExtId'] : '------'}}</td>
                   </ng-container>
                   <!-- Website Column -->
                   <ng-container matColumnDef="Website">
                     <th *matHeaderCellDef mat-header-cell>Website</th>
-                     <td *matCellDef="let transaction" mat-cell> {{transaction['Website'] ? transaction['Website'] : '-'}}</td>
+                     <td *matCellDef="let transaction" mat-cell> {{transaction['Website'] ? transaction['Website'] : '------'}}</td>
                   </ng-container>
                   <!-- TransactionMethod Column -->
                   <ng-container matColumnDef="TransactionMethod">
                     <th *matHeaderCellDef mat-header-cell>Type</th>
                     <td
-                      *matCellDef="let transaction">{{transaction['TransactionMethod'] ? transaction['TransactionMethod'] : '-'}}</td>
+                      *matCellDef="let transaction">{{transaction['TransactionMethod'] ? transaction['TransactionMethod'] : '------'}}</td>
                   </ng-container>
                   <!-- State Column -->
                   <ng-container matColumnDef="State">
                     <th *matHeaderCellDef mat-header-cell>State</th>
-                     <td *matCellDef="let transaction" mat-cell> {{transaction['State'] ? transaction['State'] : '-'}}</td>
+                     <td *matCellDef="let transaction" mat-cell> {{transaction['State'] ? transaction['State'] : '------'}}</td>
                   </ng-container>
                   <!-- Method Column -->
                   <ng-container matColumnDef="PaymentSystem">
                     <th *matHeaderCellDef mat-header-cell>Payment System</th>
                     <td
-                      *matCellDef="let transaction">{{transaction['PaymentSystem'] ? transaction['PaymentSystem'] : '-'}}</td>
+                      *matCellDef="let transaction">{{transaction['PaymentSystem'] ? transaction['PaymentSystem'] : '------'}}</td>
                   </ng-container>
                   <!-- CardNumber Column -->
                   <ng-container matColumnDef="CardNumber">
                     <th *matHeaderCellDef mat-header-cell>Card Number</th>
                     <td
-                      *matCellDef="let transaction">{{transaction['CardNumber'] ? transaction['CardNumber'] : '-'}}</td>
+                      *matCellDef="let transaction">{{transaction['CardNumber'] ? transaction['CardNumber'] : '------'}}</td>
                   </ng-container>
                   <!-- Amount Column -->
                   <ng-container matColumnDef="Amount">
                     <th *matHeaderCellDef mat-header-cell>Amount</th>
                     <td
-                      *matCellDef="let transaction">{{transaction['Amount']['Value'] ? transaction['Amount']['Value'] : '-'}}</td>
+                      *matCellDef="let transaction">{{transaction['Amount']['Value'] ? transaction['Amount']['Value'] : '------'}}</td>
                   </ng-container>
                   <!-- Currency Column -->
                   <ng-container matColumnDef="Currency">
                     <th *matHeaderCellDef mat-header-cell>Currency</th>
                     <td
-                      *matCellDef="let transaction">{{transaction['Amount']['Currency'] ? transaction['Amount']['Currency'] : '-'}}</td>
+                      *matCellDef="let transaction">{{transaction['Amount']['Currency'] ? transaction['Amount']['Currency'] : '------'}}</td>
                   </ng-container>
                   <!-- 3DS Column -->
                   <ng-container matColumnDef="Eci">
                     <th *matHeaderCellDef mat-header-cell>3DS</th>
-                     <td *matCellDef="let transaction" mat-cell> {{transaction['Eci'] ? transaction['Eci'] : '-'}}</td>
+                     <td *matCellDef="let transaction" mat-cell> {{transaction['Eci'] ? transaction['Eci'] : '------'}}</td>
                   </ng-container>
                   <!-- Action Column -->
                   <ng-container matColumnDef="Action">

@@ -46,7 +46,7 @@
                       style="margin-right: 10px">
               {{schedule === expandedSchedule ? 'reply' : (schedule['Group'] === 'Commands' ? 'developer_board' : 'account_tree')}}
             </mat-icon>
-            {{schedule['Group'] ? schedule['Group'] : '-'}}
+            {{schedule['Group'] ? schedule['Group'] : '------'}}
           </div>
         </td>
       </ng-container>
@@ -58,7 +58,7 @@
       <!-- JobAction Column -->
       <ng-container matColumnDef="JobAction">
         <th *matHeaderCellDef mat-header-cell>Job Action</th>
-        <td *matCellDef="let schedule" mat-cell>{{schedule['JobAction'] ? schedule['JobAction'] : '-'}}</td>
+        <td *matCellDef="let schedule" mat-cell>{{schedule['JobAction'] ? schedule['JobAction'] : '------'}}</td>
       </ng-container>
       <!-- Action Column -->
       <ng-container matColumnDef="Action">
@@ -109,30 +109,30 @@
                     <mat-icon [style]="schedule === expandedSchedule? 'transform: rotate(270deg)' : ''"
                               style="margin-right: 10px">notifications_active
                     </mat-icon>
-                    {{schedule['TriggerName'] ? schedule['TriggerName'] : '-'}}
+                    {{schedule['TriggerName'] ? schedule['TriggerName'] : '------'}}
                   </div>
                 </td>
               </ng-container>
               <!-- PrevRun Column -->
               <ng-container matColumnDef="PrevRun">
                 <th *matHeaderCellDef mat-header-cell>Prev Run</th>
-                <td *matCellDef="let schedule" mat-cell>{{schedule['PrevRunView'] ? schedule['PrevRunView'] : '-'}}</td>
+                <td *matCellDef="let schedule" mat-cell>{{schedule['PrevRunView'] ? schedule['PrevRunView'] : '------'}}</td>
               </ng-container>
               <!-- NextRun Column -->
               <ng-container matColumnDef="NextRun">
                 <th *matHeaderCellDef mat-header-cell>Next Run</th>
-                <td *matCellDef="let schedule" mat-cell>{{schedule['NextRunView'] ? schedule['NextRunView'] : '-'}}</td>
+                <td *matCellDef="let schedule" mat-cell>{{schedule['NextRunView'] ? schedule['NextRunView'] : '------'}}</td>
               </ng-container>
               <!-- TTL Column -->
               <ng-container matColumnDef="TTL">
                 <th *matHeaderCellDef mat-header-cell>TTL</th>
                 <td *matCellDef="let schedule" mat-cell
-                    style="width: 100px;">{{schedule['TTL'] ? schedule['TTL'] : '-'}}</td>
+                    style="width: 100px;">{{schedule['TTL'] ? schedule['TTL'] : '------'}}</td>
               </ng-container>
               <!-- State Column -->
               <ng-container matColumnDef="State">
                 <th *matHeaderCellDef mat-header-cell>State</th>
-                <td *matCellDef="let schedule" mat-cell>{{schedule['State'] ? schedule['State'] : '-'}}</td>
+                <td *matCellDef="let schedule" mat-cell>{{schedule['State'] ? schedule['State'] : '------'}}</td>
               </ng-container>
               <!-- JobContext Column -->
               <ng-container matColumnDef="JobContext">

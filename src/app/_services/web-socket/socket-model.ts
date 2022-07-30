@@ -180,8 +180,13 @@ export enum Command {
   LimitsChangeActivity = 'AdminArea.Limits.ChangeActivity',
   OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
   OrdersList = 'AdminArea.Orders.List',
+
+  GetTransactionList = 'AdminArea.Transaction.List',
+  GetTransactionRelatedData = 'AdminArea.Transaction.GetRelatedData',
+  GetOrderDetails = 'AdminArea.Transaction.GetDetails',
+  CreateTransactionsCorrection = 'AdminArea.Transaction.CreateCorrection',
+
   ResendCallback = 'AdminArea.ResendCallback',
-  CreateTransactionsCorrection = 'AdminArea.Transactions.CreateCorrection',
   DeliverySmsGet = 'AdminArea.Delivery.GetSmsMessages',
   GetCountries = 'AdminArea.References.Country.GetAll',
 

@@ -213,7 +213,7 @@
               {{route === expandedRoute ? 'reply' : 'route'}}
             </mat-icon>
             <span>
-              {{route['Id'] ? route['Id'] : '-'}}
+              {{route['Id'] ? route['Id'] : '------'}}
             </span>
           </div>
         </td>
@@ -249,27 +249,27 @@
       <ng-container matColumnDef="Name">
         <th *matHeaderCellDef mat-header-cell>Name</th>
         <td *matCellDef="let route" [style]="route['Conflict']? 'color: #de0000': ''"
-            mat-cell>{{route['Name'] ? route['Name'] : '-'}}</td>
+            mat-cell>{{route['Name'] ? route['Name'] : '------'}}</td>
       </ng-container>
       <!-- Website Column -->
       <ng-container matColumnDef="Website">
         <th *matHeaderCellDef mat-header-cell>Website</th>
         <td *matCellDef="let route" mat-cell>
-          {{route['Website'] ? route['Website']['AuthId'] + ' - ' + route['Website']['Name'] : '-'}}
+          {{route['Website'] ? route['Website']['AuthId'] + ' - ' + route['Website']['Name'] : '------'}}
         </td>
       </ng-container>
       <!-- Currency Column -->
       <ng-container matColumnDef="Currency">
         <th *matHeaderCellDef mat-header-cell>Currency</th>
         <td *matCellDef="let route" mat-cell>
-          {{route['Currency'] ? route['Currency'] : '-'}}
+          {{route['Currency'] ? route['Currency'] : '------'}}
         </td>
       </ng-container>
       <!-- PaymentMethod Column -->
       <ng-container matColumnDef="PaymentMethod">
         <th *matHeaderCellDef mat-header-cell>PaymentMethod</th>
         <td *matCellDef="let route" mat-cell>
-          {{route['PaymentMethod'] ? route['PaymentMethod']['Name'] : '-'}}
+          {{route['PaymentMethod'] ? route['PaymentMethod']['Name'] : '------'}}
         </td>
       </ng-container>
       <!-- Action Column -->
