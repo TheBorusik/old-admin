@@ -1,12 +1,12 @@
-<div *ngIf="!wfm2.ProcessViewName" class="route-component">
+<div *ngIf="!wfm.ProcessViewName" class="route-component">
   <h1 class="component-title">Work Flow Machine - Viewer</h1>
-  <mat-tab-group (selectedIndexChange)="wfm2.viewerTabIndex = $event" (selectedTabChange)="wfm2.viewerSelectTab = $event.tab.textLabel;
-                 getProcesses($event.tab.textLabel, false, 101)" [(selectedIndex)]="wfm2.viewerTabIndex"
+  <mat-tab-group (selectedIndexChange)="wfm.viewerTabIndex = $event" (selectedTabChange)="wfm.viewerSelectTab = $event.tab.textLabel;
+                 getProcesses($event.tab.textLabel, false, 101)" [(selectedIndex)]="wfm.viewerTabIndex"
                  animationDuration="500ms"
                  color="primary">
     <mat-tab label="Completed">
       <ng-template matTabLabel>
-        <span matTooltip="Total Count: {{wfm2.CompletedCount}}" matTooltipPosition="above">Completed</span>
+        <span matTooltip="Total Count: {{wfm.CompletedCount}}" matTooltipPosition="above">Completed</span>
       </ng-template>
       <div class="secondary-router">
         <div class="tab-action">
@@ -24,14 +24,14 @@
         </div>
         <div class="expand-action-buttons">
           <button (click)="getProcesses('Completed', false, 101)"
-                  *ngIf="wfm2.ProcessFilters.length <= 0"
+                  *ngIf="wfm.ProcessFilters.length <= 0"
                   [disabled]="message != null"
                   mat-button
                   matTooltip="Get Processes"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
           </button>
-          <button (click)="clear()" *ngIf="wfm2.ProcessFilters.length > 0"
+          <button (click)="clear()" *ngIf="wfm.ProcessFilters.length > 0"
                   mat-button
                   matTooltip="Clear filter"
                   matTooltipClass="full-content-tooltip primary-tooltip">
@@ -142,7 +142,7 @@
     </mat-tab>
     <mat-tab label="Manual">
       <ng-template matTabLabel>
-        <span matBadge="{{wfm2.ManualCount > 0? wfm2.ManualCount : null}}" matBadgeColor="warn" matBadgeOverlap="false">Manual</span>
+        <span matBadge="{{wfm.ManualCount > 0? wfm.ManualCount : null}}" matBadgeColor="warn" matBadgeOverlap="false">Manual</span>
       </ng-template>
       <div class="secondary-router">
         <div class="tab-action">
@@ -160,14 +160,14 @@
         </div>
         <div class="expand-action-buttons">
           <button (click)="getProcesses('Manual', false, 101)"
-                  *ngIf="wfm2.ProcessFilters.length <= 0"
+                  *ngIf="wfm.ProcessFilters.length <= 0"
                   [disabled]="message != null"
                   mat-button
                   matTooltip="Get Processes"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
           </button>
-          <button (click)="clear()" *ngIf="wfm2.ProcessFilters.length > 0"
+          <button (click)="clear()" *ngIf="wfm.ProcessFilters.length > 0"
                   mat-button
                   matTooltip="Clear filter"
                   matTooltipClass="full-content-tooltip primary-tooltip">
@@ -253,7 +253,7 @@
     </mat-tab>
     <mat-tab label="Idle">
       <ng-template matTabLabel>
-        <span matBadge="{{wfm2.IdleCount > 0? wfm2.IdleCount : null}}" matBadgeColor="primary" matBadgeOverlap="false">Idle</span>
+        <span matBadge="{{wfm.IdleCount > 0? wfm.IdleCount : null}}" matBadgeColor="primary" matBadgeOverlap="false">Idle</span>
       </ng-template>
       <div class="secondary-router">
         <div class="tab-action">
@@ -271,14 +271,14 @@
         </div>
         <div class="expand-action-buttons">
           <button (click)="getProcesses('Idle', false, 101)"
-                  *ngIf="wfm2.ProcessFilters.length <= 0"
+                  *ngIf="wfm.ProcessFilters.length <= 0"
                   [disabled]="message != null"
                   mat-button
                   matTooltip="Get Processes"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
           </button>
-          <button (click)="clear()" *ngIf="wfm2.ProcessFilters.length > 0"
+          <button (click)="clear()" *ngIf="wfm.ProcessFilters.length > 0"
                   mat-button
                   matTooltip="Clear filter"
                   matTooltipClass="full-content-tooltip primary-tooltip">
@@ -373,13 +373,13 @@
 
   </mat-tab-group>
   <mat-paginator #paginator
-                 (page)="!paginator.hasNextPage()? getProcesses(wfm2.viewerSelectTab, true, paginator.pageSize): null"
+                 (page)="!paginator.hasNextPage()? getProcesses(wfm.viewerSelectTab, true, paginator.pageSize): null"
                  [length]="paginatorLength"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]"
                  [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 50px; z-index: 1;"></mat-paginator>
-  <app-view-filter *ngIf="!wfm2.ProcessViewName && wfm2.viewerSelectTab !== 'Corrupted'"></app-view-filter>
+  <app-view-filter *ngIf="!wfm.ProcessViewName && wfm.viewerSelectTab !== 'Corrupted'"></app-view-filter>
 </div>
 
 <router-outlet></router-outlet>
