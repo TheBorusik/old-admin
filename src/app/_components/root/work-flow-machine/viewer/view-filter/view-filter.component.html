@@ -1,7 +1,7 @@
 <div [class]="viewer.showFilters? 'slideInUp' : 'slideOutDown'" class="filter-menu">
   <div (click)="viewer.getFilters();"
        class="filter-title">
-    <span matBadge="{{viewer.wfm2.ProcessFilters.length <= 0 ? null : viewer.wfm2.ProcessFilters.length}}"
+    <span matBadge="{{viewer.wfm.ProcessFilters.length <= 0 ? null : viewer.wfm.ProcessFilters.length}}"
           matBadgeColor="primary"
           matBadgeOverlap="false">Filters</span>
     <span class="delimiter"></span>

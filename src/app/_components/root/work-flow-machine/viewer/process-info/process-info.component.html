@@ -100,10 +100,13 @@
     </button>
   </ng-template>
 
-  <ng-template #restartButton let-color="color" let-disabled="disabled" let-icon="icon" let-index="index"
-               let-onclick="onclick"
-               let-stage let-tooltip="tooltip">
-    <button (click)="viewer.restartProcess(index)"
+  <ng-template #restartButton
+               let-color="color"
+               let-disabled="disabled"
+               let-icon="icon"
+               let-stage = "stage"
+               let-tooltip="tooltip">
+    <button (click)="viewer.restartProcess(stage)"
             *ngIf="(app.AuthId === 1 || app.Permissions.includes(43) )"
             [disabled]="disabled"
             [style.color]="disabled ? '': color"
@@ -117,9 +120,13 @@
     </button>
   </ng-template>
 
-  <ng-template #restartWithNewButton let-color="color" let-disabled="disabled" let-icon="icon" let-index="index"
-               let-onclick="onclick"
-               let-tooltip="tooltip" let-value="value">
+  <ng-template #restartWithNewButton
+               let-color="color"
+               let-disabled="disabled"
+               let-icon="icon"
+               let-tooltip="tooltip"
+               let-index = "index"
+               let-value="value">
     <button (click)="viewer.restartProcessWithNewData(value,index)"
             *ngIf="(app.AuthId === 1 || app.Permissions.includes(43) )"
             [disabled]="disabled"
@@ -135,7 +142,7 @@
   </ng-template>
 
 
-  <ng-template #stageContent let-repeatable="repeatable" let-stage="stage">
+  <ng-template #stageContent let-repeatable="repeatable" let-stage="stage" let-stagesCount="stagesCount">
     <div class="stage-type stage-{{stage['Type']}}" matTooltip="Stage type: {{stage['Type']}}"
          matTooltipClass="full-content-tooltip primary-tooltip"
          matTooltipPosition="left">
@@ -227,7 +234,7 @@
       <!--TRANSFORM-->
       <ng-container *ngIf="stage['Type']==='Transform'">
         <ng-container
-          [ngTemplateOutletContext]="{tooltip:'Restart stage',name:stage['ProcessName'],index:stage['StageIndex'],icon:'replay'}"
+          [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
           [ngTemplateOutlet]="restartButton">
         </ng-container>
       </ng-container>
@@ -235,7 +242,7 @@
       <!--EVENT-->
       <ng-container *ngIf="stage['Type']==='Event'">
         <ng-container
-          [ngTemplateOutletContext]="{ tooltip:'Restart stage',name:stage['ProcessName'],index:stage['StageIndex'],icon:'replay'}"
+          [ngTemplateOutletContext]="{stage:stage, tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
           [ngTemplateOutlet]="restartButton">
         </ng-container>
       </ng-container>
@@ -243,15 +250,15 @@
       <!--COMMAND-->
       <ng-container *ngIf="stage['Type']==='Command'">
         <ng-container
-          [ngTemplateOutletContext]="{tooltip:'Restart command with new data',name:stage['ProcessName'],index:stage['StageIndex'],value: stage['Command']['Command'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart command with new data',name:stage['ProcessName'],value: stage['Command']['Command'] ,icon:'send',color:'#0FD334'}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
-          [ngTemplateOutletContext]="{tooltip:'Restart result with new data',name:stage['ProcessName'],index:stage['ResultIndex'],value: stage['Result']  ,icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
+          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart result with new data',name:stage['ProcessName'],value: stage['Result']  ,icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
-          [ngTemplateOutletContext]="{tooltip:'Restart stage',name:stage['ProcessName'],index:stage['ResultIndex'] ?? stage['StageIndex'],icon:'replay'}"
+          [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],resultIndex: stage['ResultIndex'] ,stagesCount: stagesCount  ,icon:'replay'}"
           [ngTemplateOutlet]="restartButton">
         </ng-container>
       </ng-container>
@@ -259,15 +266,15 @@
       <!--SUB-->
       <ng-container *ngIf="stage['Type']==='SubStart'">
         <ng-container
-          [ngTemplateOutletContext]="{tooltip:'Restart sub with new data',name:stage['ProcessName'],index:stage['StageIndex'],value: stage['Sub']['Sub'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart sub with new data',name:stage['ProcessName'],value: stage['Sub']['Sub'] ,icon:'send',color:'#0FD334'}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
-          [ngTemplateOutletContext]="{tooltip:'Restart sub result with new data',name:stage['ProcessName'],index:stage['ResultIndex'],value: stage['Result'],icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
+          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart sub result with new data',name:stage['ProcessName'],value: stage['Result'],icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
-          [ngTemplateOutletContext]="{tooltip:'Restart stage',name:stage['ProcessName'],index:stage['ResultIndex'] ?? stage['StageIndex'],icon:'replay'}"
+          [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
           [ngTemplateOutlet]="restartButton">
         </ng-container>
       </ng-container>
@@ -275,7 +282,7 @@
       <!--FINAL-->
       <ng-container *ngIf="stage['Type']==='Final'">
         <ng-container
-          [ngTemplateOutletContext]="{tooltip:'Restart stage',name:stage['ProcessName'],index:stage['StageIndex'],icon:'replay'}"
+          [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
           [ngTemplateOutlet]="restartButton">
         </ng-container>
       </ng-container>
@@ -328,7 +335,7 @@
     <mat-tree-node *matTreeNodeDef="let stage" class="tree-node" matTreeNodeToggle>
       <li class="mat-tree-node">
         <ng-container
-          [ngTemplateOutletContext]="{stage:stage ?? {},repeatable:wfm.viewerSelectTab === 'Manual'}"
+          [ngTemplateOutletContext]="{stage:stage ?? {},repeatable:wfm.viewerSelectTab === 'Manual',stagesCount : stageDataSource.data.length}"
           [ngTemplateOutlet]="stageContent">
         </ng-container>
       </li>

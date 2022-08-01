@@ -120,6 +120,7 @@ export interface ProcessInfo {
   Version: string,
   Priority: number,
   Stages: StageData[],
+  LastStageIndex : number,
   Status: string,
   StatusTimestamp: string,
   RegisterTimestamp: string,
