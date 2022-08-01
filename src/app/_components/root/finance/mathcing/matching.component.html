@@ -2013,7 +2013,10 @@
                               </mat-form-field>
                               <mat-form-field class="field" color="accent">
                                 <mat-label>Order Id</mat-label>
-                                <input formControlName="OrderId" matInput type="number">
+                                <input autocapitalize="off"
+                                       formControlName="OrderId"
+                                       matInput
+                                       type="number">
                                 <mat-error *ngIf="operationForm.get('OrderId').hasError('required')">
                                   Field is <strong>required</strong>
                                 </mat-error>
