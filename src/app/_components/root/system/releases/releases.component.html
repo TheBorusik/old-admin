@@ -50,7 +50,7 @@
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left">
           <div style="display: flex; margin-left: 10px; user-select: text">
-            <mat-icon [style.color]="release['ReleaseData']?.IsPatch === true? '#15a9c0!important' : release['ReleaseData']?.IsPatch === false? '#ff5722!important' : ''"
+            <mat-icon [style.color]="release['IsBlocked']? '#15c050!important' : (release['ReleaseData']?.IsPatch === true? '#15a9c0!important' : release['ReleaseData']?.IsPatch === false? '#ff5722!important' : '')"
                       style="margin-right: 10px">
               {{release['ReleaseData']?.IsPatch === true ? 'auto_fix_high' : release['ReleaseData']?.IsPatch === false ? 'construction' : 'question_mark'}}
             </mat-icon>
@@ -172,7 +172,7 @@
         </td>
       </ng-container>
       <tr *matHeaderRowDef="dataColumns" mat-header-row></tr>
-      <tr *matRowDef="let release; columns: dataColumns;" [style]="release['IsBlocked']? '':'background: #195c874a'"
+      <tr *matRowDef="let release; columns: dataColumns;" [style]="release['IsBlocked']? 'background: #19877c4a':'background: #195c874a'"
           mat-row></tr>
     </table>
     <div class="tab-content-action">

@@ -13,7 +13,7 @@ import {WfmService} from '../../../../_services/wfm/wfm.service';
 
 export class ReleasesComponent implements AfterViewInit {
   RELEASES: Release[] = [];
-  dataColumns = ['Version', 'AuthId', 'TimeStamp', 'AdapterConfiguration', 'Indicators', 'Permissions', 'References', 'References', 'Scheduler', 'System', 'WFMProcesses', 'Action'];
+  dataColumns = ['Version', 'AuthId', 'TimeStamp', 'AdapterConfiguration', 'Indicators', 'Permissions', 'References', 'Scheduler', 'System', 'WFMProcesses', 'Action'];
   dataSource = new MatTableDataSource<Release>(this.RELEASES);
 
   message: string;
@@ -44,9 +44,6 @@ export class ReleasesComponent implements AfterViewInit {
         this.app.say('accent', 'No more entries');
         this.message = null;
       } else {
-        result.forEach(item => {
-          item.TimeStamp = new Date(item.TimeStamp).toLocaleString('RU');
-        });
         if (More) {
           this.RELEASES = this.RELEASES.concat(result);
         } else {
@@ -59,6 +56,9 @@ export class ReleasesComponent implements AfterViewInit {
           if (a.TimeStamp < b.TimeStamp) {
             return 1;
           }
+        });
+        this.RELEASES.forEach(item => {
+          item.TimeStamp = new Date(item.TimeStamp).toLocaleString('RU');
         });
         this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
         this.message = null;
