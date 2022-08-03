@@ -2307,21 +2307,17 @@
     </div>
     <div (cdkDropListDropped)="addTerminal($event)" [cdkDropListData]="TerminalsAccess" cdkDropList class="list">
       <div *ngFor="let item of filterGateTerminalsAccess()"
-           [matTooltipClass]="item['OriginalEnabled']?  'full-content-tooltip primary-tooltip' : 'full-content-tooltip warn-tooltip'"
-           [matTooltip]="item['OriginalEnabled']? 'Original Terminal ID: ' + item['TerminalId'] : 'Original Terminal ID: ' + item['TerminalId'] + ' DISABLED'"
            [style]="!item['OriginalEnabled']? 'color: red':''"
            cdkDrag
            class="box"
-           id="Access_{{item.Id}}"
-           matTooltipClass="full-content-tooltip primary-tooltip"
-           matTooltipPosition="after">
+           id="Access_{{item.Id}}">
         <button (click)="removeTerminal(null, item)" color="warn" mat-icon-button>
           <mat-icon style="transform: rotate(180deg)">double_arrow</mat-icon>
         </button>
-        <span matTooltip="{{item.Id}} - {{item.Name}}"
+        <span matTooltip="ID: {{item.Id}} Name: {{item.Name}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-          {{item.Id}} - {{item.Name}}
+          Terminal Access: {{item.Id}} - {{item.Name}}
         </span>
         <section style="margin: 5px;">
           <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="terminalAccessChangeActivity(item)"
@@ -2333,6 +2329,10 @@
           </mat-slide-toggle>
         </section>
         <div style="width: 100%;">
+          <span [style]="!item['OriginalEnabled']? 'color: #de0000!important':'color: #28a745!important'"
+                style="flex: 1; margin: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex;">
+            Terminal ID: {{item['TerminalId']}} {{item['OriginalEnabled'] ? '' : ' !!! DISABLED !!!'}}
+          </span>
           <form style="font-size: 10px; height: 46px; margin: 5px; display: flex">
             <mat-form-field appearance="outline" class="field"
                             color="accent">
@@ -4131,7 +4131,8 @@
     </ng-template>
 
     <ng-template #button let-action='action' let-control='control' let-label='label'>
-      <button (click)="action(group, index)" [disabled]="FormGroups.length <= 1 || group.get(control).disabled" mat-icon-button style="align-self: center;"
+      <button (click)="action(group, index)" [disabled]="FormGroups.length <= 1 || group.get(control).disabled"
+              mat-icon-button style="align-self: center;"
               type="button">
         <span class="material-icons">{{label}}</span>
       </button>
