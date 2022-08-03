@@ -181,6 +181,7 @@ enum Command {
   ReferencesCheckoutPageTemplatesUpsert = 'References.CheckoutPageTemplates.Upsert',
 
   ReferencesPaymentMethodBindingsAdd = 'References.PaymentMethodBindings.Add',
+  ReferencesPaymentMethodBindingsAddGetRelatedData = 'References.PaymentMethodBindings.Add.GetRelatedData',
   ReferencesPaymentMethodBindingsGetByGate = 'References.PaymentMethodBindings.GetByGate',
   ReferencesPaymentMethodBindingsDelete = 'References.PaymentMethodBindings.Delete',
 
@@ -559,6 +560,19 @@ export class ReferencesService {
       this.ws.Command(Command.ReferencesPaymentMethodBindingsGetByGate, {Gate})
         .then(result => {
           resolve(result.PaymentMethodViews);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // ReferencesPaymentMethodBindingsAddGetRelatedData = 'References.PaymentMethodBindings.Add.GetRelatedData',
+  getRelatedDataPaymentMethodBinding(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodBindingsAddGetRelatedData, {})
+        .then(result => {
+          resolve(result);
         })
         .catch(error => {
           reject(error);
