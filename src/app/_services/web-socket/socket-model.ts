@@ -178,8 +178,6 @@ export enum Command {
   LimitsDelete = 'AdminArea.Limits.Delete',
   LimitsAdd = 'AdminArea.Limits.Add',
   LimitsChangeActivity = 'AdminArea.Limits.ChangeActivity',
-  OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
-  OrdersList = 'AdminArea.Orders.List',
 
   GetTransactionList = 'AdminArea.Transaction.List',
   GetTransactionRelatedData = 'AdminArea.Transaction.GetRelatedData',
