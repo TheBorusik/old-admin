@@ -16,6 +16,13 @@ export interface GateType {
   Description: string;
 }
 
+export interface OperationType {
+  Id: number;
+  Name: string;
+  Direction: string;
+  Description: string;
+}
+
 export interface ErrorReference {
   Code: string;
   Message: string;
@@ -144,6 +151,9 @@ export interface CheckoutPageField {
 enum Command {
   GetFeeTypes = 'References.FeeTypes.GetAll',
   GetOperTypes = 'References.OperTypes.GetAll',
+  AddOperTypesGetRelatedData = 'References.OperTypes.Add.GetRelatedData',
+  AddOperTypes = 'References.OperTypes.Add',
+  UpdateOperTypes = 'References.OperTypes.Update', // На беке я реализовал этот метод , понадобиться в интерфейсе - добавить
   GetChannelType = 'References.ChannelTypes.GetAll',
   GetGateType = 'References.GateTypes.GetAll',
   UpdateGateTypes = 'References.GateTypes.Update',
@@ -225,8 +235,31 @@ export class ReferencesService {
     return new Promise<Type[]>((resolve, reject) => {
       this.ws.Command(Command.GetOperTypes,
         {}).then(result => {
-        resolve(result.Views);
+        resolve(result.Operations);
       }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Добавить связанных данных для тип операции
+  addOperationTypeRelatedData(): Promise<any> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.ws.Command(Command.AddOperTypesGetRelatedData,
+        {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Добавить тип операции
+  addOperationType(operation: OperationType): Promise<{ Model: OperationType }> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AddOperTypes, operation).then(result => {
+        resolve(result.Views);
+      }).catch(error => {0
         reject(error);
       });
     });
