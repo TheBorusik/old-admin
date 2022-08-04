@@ -20,6 +20,7 @@ export interface Merchant {
   License: string;
   DirectorName: string;
   DirectorSurname: string;
+  Domain: string;
   Phone: string;
   Email: string;
   EmailForReporting: string;
