@@ -409,6 +409,15 @@
         <mat-icon>donut_small</mat-icon>
         <span *ngIf="!app.collapsedMenu">Payment Method Type</span>
       </button>
+      <button (click)="navigation('/home/references/translate', 'references', 'translate')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(742)"
+              [class.active]="app.MenuActiveItem === 'translate'"
+              [disabled]="app.MenuActiveItem === 'translate'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'translate'" class="marker"></span>
+        <mat-icon>translate</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Translate</span>
+      </button>
     </div>
     <!--  endregion  -->
     <!-- region CRUD  -->

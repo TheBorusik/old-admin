@@ -112,6 +112,7 @@ import {PaymentLinksComponent} from './_components/root/gateway/payment-links/pa
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {TranslateComponent} from './_components/root/references/translate/translate.component';
 
 @NgModule({
   declarations: [
@@ -183,7 +184,8 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
     CheckoutPagesComponent,
     PaymentLinksComponent,
     IndicatorsComponent,
-    ReleasesComponent
+    ReleasesComponent,
+    TranslateComponent
   ],
   imports: [
     BrowserModule,

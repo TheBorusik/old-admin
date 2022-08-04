@@ -277,7 +277,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Name: [null, Validators.required],
           Phone: [null, Validators.required],
           Email: [null, Validators.required],
-          EmailForReporting: [null],
+          EmailForReporting: [null, Validators.required],
+          Domain: [null, Validators.required],
           Company: [null],
           CompanyEng: [null],
           AgreementNumber: [null],
@@ -286,8 +287,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           OKPP: [null],
           OGRN: [null],
           License: [null],
-          DirectorName: [null],
-          DirectorSurname: [null],
+          DirectorName: [null, Validators.required],
+          DirectorSurname: [null, Validators.required],
         });
         break;
       }
@@ -1664,7 +1665,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
+    const index = array.indexOf(toRemove);
+    if (index !== -1) {
+      array.splice(index, 1);
+    }
+  };
   // endregion
 
   // region Rules
@@ -1689,12 +1695,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  private removeFirst = <T>(array: T[], toRemove: T): void => {
-    const index = array.indexOf(toRemove);
-    if (index !== -1) {
-      array.splice(index, 1);
-    }
-  };
+
 
   // endregion
 }

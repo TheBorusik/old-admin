@@ -512,20 +512,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const NewMerchant = {
-          Name: dialog.componentInstance.Merchant.get('Name').value,
-          Company: dialog.componentInstance.Merchant.get('Company').value,
-          CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,
-          AgreementNumber: dialog.componentInstance.Merchant.get('AgreementNumber').value,
+          ...dialog.componentInstance.Merchant.value,
           AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value.toJSON(),
-          INN: dialog.componentInstance.Merchant.get('INN').value,
-          OKPP: dialog.componentInstance.Merchant.get('OKPP').value,
-          OGRN: dialog.componentInstance.Merchant.get('OGRN').value,
-          License: dialog.componentInstance.Merchant.get('License').value,
-          DirectorName: dialog.componentInstance.Merchant.get('DirectorName').value,
-          DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
-          Phone: dialog.componentInstance.Merchant.get('Phone').value,
-          Email: dialog.componentInstance.Merchant.get('Email').value,
-          EmailForReporting: dialog.componentInstance.Merchant.get('EmailForReporting').value
         } as Merchant;
         this.admin.createMerchant(NewMerchant).then(() => {
           this.message = null;
@@ -756,6 +744,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       dialog.componentInstance.Merchant.get('License').setValue(merchant.License);
       dialog.componentInstance.Merchant.get('DirectorName').setValue(merchant.DirectorName);
       dialog.componentInstance.Merchant.get('DirectorSurname').setValue(merchant.DirectorSurname);
+      dialog.componentInstance.Merchant.get('Domain').setValue(merchant.Domain);
       dialog.componentInstance.Merchant.get('Phone').setValue(merchant.Phone);
       dialog.componentInstance.Merchant.get('Email').setValue(merchant.Email);
       dialog.componentInstance.Merchant.get('EmailForReporting').setValue(merchant.EmailForReporting);
@@ -763,22 +752,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const updateMerchant = {
+          ...dialog.componentInstance.Merchant.value,
           Id: merchant.Id,
           AdminId: merchant.AdminId,
-          Name: dialog.componentInstance.Merchant.get('Name').value,
-          Company: dialog.componentInstance.Merchant.get('Company').value,
-          CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,
-          AgreementNumber: dialog.componentInstance.Merchant.get('AgreementNumber').value,
-          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value.toJSON(),
-          INN: dialog.componentInstance.Merchant.get('INN').value,
-          OKPP: dialog.componentInstance.Merchant.get('OKPP').value,
-          OGRN: dialog.componentInstance.Merchant.get('OGRN').value,
-          License: dialog.componentInstance.Merchant.get('License').value,
-          DirectorName: dialog.componentInstance.Merchant.get('DirectorName').value,
-          DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
-          Phone: dialog.componentInstance.Merchant.get('Phone').value,
-          Email: dialog.componentInstance.Merchant.get('Email').value,
-          EmailForReporting: dialog.componentInstance.Merchant.get('EmailForReporting').value
+          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value.toJSON()
         } as Merchant;
         this.admin.updateMerchant(updateMerchant).then(() => {
           Object.assign(merchant, updateMerchant);
