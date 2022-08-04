@@ -1,5 +1,10 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
-import {GateType, PaymentMethodBinding, ReferencesService, Type} from '../../../../_services/references/references.service';
+import {
+  GateType,
+  PaymentMethodBinding,
+  ReferencesService,
+  Type
+} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
@@ -121,58 +126,55 @@ export class GateTypesComponent implements AfterViewInit {
   }
 
   addPaymentMethodBinding() {
-    this.references.getAllPaymentMethodTypes()
-      .then(PaymentMethods => {
-        this.references.getOperationType().then(Operations => {
-          const dialog = this.app.dialogue('Templates', 'add_circle',
-            'Create new Payment Method Binding', null, null, {
-              width: '40%',
-              Theme: 'accent',
-              Submit: 'Create'
-            });
-          dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-            Operation: ['', Validators.required],
-            Direction: ['IN', Validators.required],
-            PaymentMethodId: ['', Validators.required],
-          });
-          dialog.componentInstance.FormFields = [
-            [
-              {
-                type: 'select',
-                label: 'Operation Type',
-                control: 'Operation',
-                options: Operations,
-                prop: 'Name'
-              },
-              {
-                type: 'select',
-                label: 'Direction',
-                control: 'Direction',
-                options: ['IN', 'OUT']
-              },
-              {
-                type: 'select',
-                label: 'Payment Method',
-                control: 'PaymentMethodId',
-                options: PaymentMethods,
-                prop: 'Id',
-                propName: 'Name'
-              }
-            ],
-          ];
-          dialog.afterClosed().subscribe(() => {
-            if (dialog.componentInstance.Submit) {
-              const newBinding = {
-                ...dialog.componentInstance.FormGroup.value,
-                Gate: this.expandedGate.Name
-              };
-              this.references.addPaymentMethodBinding(newBinding).then(result => {
-                this.Bindings.push(result);
-              });
-            }
-          });
+
+    this.references.getRelatedDataPaymentMethodBinding().then(({Operations, Directions, PaymentMethods}) => {
+      const dialog = this.app.dialogue('Templates', 'add_circle',
+        'Create new Payment Method Binding', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Create'
         });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Operation: ['', Validators.required],
+        Direction: ['', Validators.required],
+        PaymentMethodId: ['', Validators.required],
       });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'select',
+            label: 'Operation Type',
+            control: 'Operation',
+            options: Operations,
+          },
+          {
+            type: 'select',
+            label: 'Direction',
+            control: 'Direction',
+            options: Directions
+          },
+          {
+            type: 'select',
+            label: 'Payment Method',
+            control: 'PaymentMethodId',
+            options: PaymentMethods,
+            prop: 'Id',
+            propName: 'Name'
+          }
+        ],
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const newBinding = {
+            ...dialog.componentInstance.FormGroup.value,
+            Gate: this.expandedGate.Name
+          };
+          this.references.addPaymentMethodBinding(newBinding).then(result => {
+            this.Bindings.push(result);
+          });
+        }
+      });
+    });
   }
 
   addFiled() {
