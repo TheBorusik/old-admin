@@ -1664,7 +1664,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
+    const index = array.indexOf(toRemove);
+    if (index !== -1) {
+      array.splice(index, 1);
+    }
+  };
   // endregion
 
   // region Rules
@@ -1689,12 +1694,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  private removeFirst = <T>(array: T[], toRemove: T): void => {
-    const index = array.indexOf(toRemove);
-    if (index !== -1) {
-      array.splice(index, 1);
-    }
-  };
+
 
   // endregion
 }
