@@ -109,7 +109,7 @@ export class TransactionsComponent implements AfterViewInit {
 
   updateTransaction(transactions: Transaction[]) {
     transactions.forEach(item => {
-      item['CreationDate'] = new Date(item['CreationDate']).toLocaleString('RU');
+      item.CreationDate = item.CreationDate ? new Date(item.CreationDate).toLocaleString('RU') : '------';
       if (item.Amount) {
         item.Amount.Value = item.Amount.Value ? (item.Amount.Value / Math.pow(10, item.Amount.MinorUnits)).toFixed(2) : null;
       }
