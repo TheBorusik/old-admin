@@ -3161,21 +3161,6 @@
       </mat-error>
     </mat-form-field>
     <mat-form-field appearance="standard" class="field" color="accent">
-      <mat-label>Channel</mat-label>
-      <mat-select formControlName="Channel">
-        <mat-option [value]="null">
-          - - -
-        </mat-option>
-        <mat-option *ngFor="let channel of ChannelTypes" [value]="channel">{{channel}}</mat-option>
-      </mat-select>
-      <mat-error *ngIf="Limit.get('Channel').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="Limit.get('Channel').hasError('invalid')">
-        {{Limit.get('Channel').errors['invalid']}}
-      </mat-error>
-    </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent">
       <mat-label>Card Number</mat-label>
       <input autocapitalize="off"
              autocomplete="CardNumber"

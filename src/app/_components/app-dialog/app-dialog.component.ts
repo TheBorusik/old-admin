@@ -441,7 +441,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           OperType: [null],
           Gate: [null],
           PaymentSystem: [null],
-          Channel: [null],
           Currency: [null],
           CardNumber: [null],
 

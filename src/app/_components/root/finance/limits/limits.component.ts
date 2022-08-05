@@ -14,7 +14,7 @@ export class LimitsComponent implements OnInit {
   INDICATORS: Indicator[] = [];
   dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
   limitsColumns = ['Id', 'MercId', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
-    'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
+    'OperType', 'PaymentSystem',  'CardNumber', 'Action'];
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;
@@ -105,7 +105,6 @@ export class LimitsComponent implements OnInit {
               dialog.afterOpened().subscribe(() => {
                 dialog.componentInstance.Limit.get('MercId').setValue(mercId);
                 dialog.componentInstance.Limit.get('MercId').disable();
-                dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
                 dialog.componentInstance.PaymentsSystems = relatedData.PaymentSystems;
                 dialog.componentInstance.OperationTypes = relatedData.OperationTypes;
                 dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
@@ -119,7 +118,6 @@ export class LimitsComponent implements OnInit {
                     Terminal: dialog.componentInstance.Limit.get('Terminal').value ? dialog.componentInstance.Limit.get('Terminal').value : null,
                     Gate: dialog.componentInstance.Limit.get('Gate').value ? dialog.componentInstance.Limit.get('Gate').value : null,
                     OperType: dialog.componentInstance.Limit.get('OperType').value ? dialog.componentInstance.Limit.get('OperType').value : null,
-                    Channel: dialog.componentInstance.Limit.get('Channel').value ? dialog.componentInstance.Limit.get('Channel').value : null,
                     Currency: dialog.componentInstance.Limit.get('Currency').value ? dialog.componentInstance.Limit.get('Currency').value : null,
                     PaymentSystem: dialog.componentInstance.Limit.get('PaymentSystem').value ? dialog.componentInstance.Limit.get('PaymentSystem').value : null,
                     CardNumber: dialog.componentInstance.Limit.get('CardNumber').value ? dialog.componentInstance.Limit.get('CardNumber').value : null,
