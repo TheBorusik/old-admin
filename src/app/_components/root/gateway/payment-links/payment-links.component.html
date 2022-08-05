@@ -389,14 +389,6 @@
                                 <span class="value"> {{transaction['LinkId'] ? transaction['LinkId'] : '-' }} </span>
                               </div>
                               <div class="detail-action">
-                                <button
-                                  (click)="admin.resendCallback(transaction['ToolzoId'], transaction['MerchantId'])"
-                                  mat-stroked-button style="color: #ff5722!important;">
-                                  <mat-icon class="icon">settings_backup_restore</mat-icon>
-                                  Resend Callback
-                                </button>
-                              </div>
-                              <div class="detail-action">
                                 <button (click)="app.showContext(transaction['AdditionalInfo'], 'AdditionalInfo')"
                                         class="border-button" mat-button style="height: 36px;">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>

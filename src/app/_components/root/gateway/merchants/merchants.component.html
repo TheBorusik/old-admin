@@ -1836,7 +1836,7 @@
                               matTooltipPosition="before">
                         <mat-icon>published_with_changes</mat-icon>
                       </button>
-                      <button (click)="$event.stopPropagation(); admin.resendCallback(transaction['OrderId'], transaction['MerchantId'])"
+                      <button (click)="$event.stopPropagation(); admin.resendCallback(transaction['OrderId'], merchant['Id'])"
                               color="primary"
                               mat-icon-button
                               matTooltip="Resend Callback"
