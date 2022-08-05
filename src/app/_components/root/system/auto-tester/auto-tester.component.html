@@ -566,7 +566,6 @@
             <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
             <td *matCellDef="let command" mat-cell>
               <button (click)="$event.stopPropagation(); expandCommand(expandedMethod === command ? null : command);"
-                      [disabled]="!command['Id']"
                       mat-icon-button>
                 <mat-icon>{{command == expandedMethod ? 'expand_less' : 'expand_more'}}</mat-icon>
               </button>
