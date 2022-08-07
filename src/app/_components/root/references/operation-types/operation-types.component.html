@@ -58,6 +58,13 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Name']}} </td>
         </ng-container>
+        <!-- PaymentMethod Column -->
+        <ng-container matColumnDef="PaymentMethod">
+          <th *matHeaderCellDef mat-header-cell>PaymentMethod</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['PaymentMethod']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['PaymentMethod']}} </td>
+        </ng-container>
         <!-- Direction Column -->
         <ng-container matColumnDef="Direction">
           <th *matHeaderCellDef mat-header-cell>Direction</th>

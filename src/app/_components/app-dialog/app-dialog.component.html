@@ -4363,7 +4363,7 @@
           {{propName ? ' - ' + option[propName] : null}}
         </mat-option>
       </mat-select>
-      <mat-select #matSelect (closed)="SelectSearch.value = ''" *ngIf="multiple && !async" [multiple]="multiple"
+      <mat-select #matSelect (closed)="SelectSearch.value = ''" *ngIf="multiple && !async" [multiple]="multiple "
                   [panelClass]="'full-select-options'" formControlName="{{control}}">
         <mat-select-trigger>
           <mat-chip-list *ngIf="FormGroup.get(control).value?.length <= 3">

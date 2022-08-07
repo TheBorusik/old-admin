@@ -135,8 +135,6 @@ export class GateTypesComponent implements AfterViewInit {
         });
       dialog.componentInstance.FormGroup = this.app.formBuilder.group({
         Operation: ['', Validators.required],
-        Direction: ['', Validators.required],
-        PaymentMethodId: ['', Validators.required],
       });
       dialog.componentInstance.FormFields = [
         [
@@ -145,20 +143,8 @@ export class GateTypesComponent implements AfterViewInit {
             label: 'Operation Type',
             control: 'Operation',
             options: Operations,
-          },
-          {
-            type: 'select',
-            label: 'Direction',
-            control: 'Direction',
-            options: Directions
-          },
-          {
-            type: 'select',
-            label: 'Payment Method',
-            control: 'PaymentMethodId',
-            options: PaymentMethods,
-            prop: 'Id',
-            propName: 'Name'
+            prop: 'Name',
+            propName: 'Description'
           }
         ],
       ];
@@ -169,7 +155,9 @@ export class GateTypesComponent implements AfterViewInit {
             Gate: this.expandedGate.Name
           };
           this.references.addPaymentMethodBinding(newBinding).then(result => {
-            this.Bindings.push(result);
+            this.references.getPaymentMethodBindingsByGate(this.expandedGate.Name).then(PaymentMethodBindings => {
+              this.Bindings = PaymentMethodBindings;
+            });
           });
         }
       });

@@ -11,7 +11,7 @@ import {Validators} from "@angular/forms";
   styleUrls: ['./operation-types.component.scss']
 })
 export class OperationTypesComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Name', 'Direction', 'Description', 'Action'];
+  displayedColumns: string[] = ['Name', 'PaymentMethod', 'Direction', 'Description', 'Action'];
   dataSource = new MatTableDataSource<Type>(this.references.OPERATION_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -56,7 +56,7 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
   }
 
   addOperationType() {
-    this.references.addOperationTypeRelatedData().then(({Directions}) => {
+    this.references.addOperationTypeRelatedData().then(({Directions, PaymentMethods}) => {
       const dialog = this.app.dialogue('Templates', 'add_circle',
         'Create new Operation Type', null, null, {
           width: '40%',
@@ -65,6 +65,7 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
         });
       dialog.componentInstance.FormGroup = this.app.formBuilder.group({
         Name: ['', Validators.required],
+        PaymentMethod: ['', Validators.required],
         Direction: ['', Validators.required],
         Description: ['', Validators.required],
       });
@@ -74,6 +75,12 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
             type: 'input',
             label: 'Name',
             control: 'Name'
+          },
+          {
+            type: 'select',
+            label: 'Payment Method',
+            control: 'PaymentMethod',
+            options: PaymentMethods,
           },
           {
             type: 'select',
