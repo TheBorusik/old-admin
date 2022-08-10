@@ -1670,6 +1670,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       array.splice(index, 1);
     }
   };
+
+  visible(Option, Prop, PropName, SearchValue) {
+    const Value = PropName ? Option[PropName] : Prop ? Option[Prop] : Option;
+    return Value.toLowerCase().includes(SearchValue.toLowerCase()) ? '' : 'none';
+  }
+
   // endregion
 
   // region Rules
@@ -1693,7 +1699,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       });
     }
   }
-
 
 
   // endregion

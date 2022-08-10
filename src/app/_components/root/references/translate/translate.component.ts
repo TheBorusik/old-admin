@@ -1,25 +1,47 @@
-import {AfterViewInit, Component, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {ReferencesService, Type} from '../../../../_services/references/references.service';
-import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
-import {FormBuilder, Validators} from '@angular/forms';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
 import {map, startWith} from 'rxjs/operators';
+import {AdminAreaService, Merchant, PaymentLink} from '../../../../_services/admin-area/admin-area.service';
+import {MatPaginator} from '@angular/material/paginator';
+import {animate, state, style, transition, trigger} from '@angular/animations';
+import {PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
 
 @Component({
   selector: 'app-translate',
   templateUrl: './translate.component.html',
-  styleUrls: ['./translate.component.scss']
+  styleUrls: ['./translate.component.scss'],
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ],
 })
-export class TranslateComponent implements AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Application', 'Language', 'Key', 'Context', 'Value', 'DefaultValue', 'Action'];
+export class TranslateComponent implements OnInit, AfterViewInit {
 
-  dataSource = new MatTableDataSource<Type>();
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
 
-  message: string;
+  message: string = 'Please enter the values and click the "Get" button';
+
+  SelectedTab: string = 'Keys';
+  displayedColumns: string[] = ['Id', 'Application', 'Key', 'Context', 'DefaultValue', 'Action'];
+  dataSource = new MatTableDataSource<any>();
+  paginator: MatPaginator;
+  paginatorPageIndex: number = 0;
+  pageSize: number;
+
+  ListKeys: {
+    Application: string;
+    Context: string;
+    DefaultValue: string;
+    Id: number;
+    Key: string;
+  }[] = [];
+
 
   FormGroup = this.formBuilder.group({
     Id: [null],
@@ -31,53 +53,96 @@ export class TranslateComponent implements AfterViewInit {
     DefaultValue: [null],
   });
 
-  Applications: string[] = ['CheckoutPage', 'PersonalArea', 'ManagerArea'];
-  Languages: string[] = ['English', 'German', 'Russian'];
-  Contexts: string[] = ['Common', 'Form', 'Auth', 'Other'];
+  Applications: string[] = [];
+  Languages: string[] = [];
+  Contexts: string[] = [];
+  Keys: string[] = [];
+  DefaultValues: string[] = [];
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public references: ReferencesService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'translate';
+    this.app.getStorage('LocalizationKeysPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
   }
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('LocalizationKeysPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      this.dataSource.paginator = this.paginator;
+    }
+  }
+
+  ngOnInit(): void {
+  }
+
 
   ngAfterViewInit() {
     this.app.navigate('home/references/translate');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getTranslations();
-        this.sort.direction = 'asc';
-        this.sort.active = 'Id';
-        this.dataSource.sort = this.sort;
+        this.getReferences();
+        this.getKeys();
         clearInterval(interval);
       }
     }, 100);
   }
 
   getReferences() {
-    // this.references.getOperationType().then(result => {
-    //   this.Applications = result.Applications;
-    //   this.Languages = result.Languages;
-    //   this.Contexts = result.Contexts;
-    // });
+    this.admin.getLocalizationFilterRelatedData().then(result => {
+      this.Applications = result.Applications;
+      this.Languages = result.Languages;
+      this.Contexts = result.Contexts;
+      this.Keys = result.Keys;
+      this.DefaultValues = result.DefaultValues;
+    });
   }
 
+  selectTab(type: string) {
+    this.dataSource = new MatTableDataSource<any>([]);
+    this.SelectedTab = type;
+    switch (type) {
+      case 'Keys': {
+        this.getKeys(false);
+        break;
+      }
+      default : {
+        break;
+      }
+    }
+  }
 
-  getTranslations() {
-    // this.message = 'Getting Data...';
-    console.log(this.FormGroup.value);
-    // this.references.getOperationType().then(resolve => {
-    //   this.references.OPERATION_TYPE_DATA = resolve;
-    //   this.dataSource = new MatTableDataSource<Type>(this.references.OPERATION_TYPE_DATA);
-    //   this.sort.direction = 'asc';
-    //   this.sort.active = 'Id';
-    //   this.dataSource.sort = this.sort;
-    //   this.message = null;
-    // }).catch(reject => {
-    //   this.message = 'Error';
-    //   if (reject) {
-    //     this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
-    //   }
-    // });
+  getKeys(More?: boolean) {
+    const Count = this.pageSize + 1;
+    let Id = null;
+    if (More) {
+      if (this.ListKeys.length > 0) {
+        Id = this.ListKeys[this.ListKeys.length - 1].Id;
+      }
+    } else {
+      this.paginatorPageIndex = 0;
+    }
+    const Filter = {...this.FormGroup.value};
+    this.admin.getLocalizationKeys(Filter, Count, Id).then(result => {
+      if (result.length <= 0) {
+        this.app.say('accent', 'No more entries');
+      }
+      if (More) {
+        this.message = null;
+        this.ListKeys = this.ListKeys.concat(result);
+      } else {
+        this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
+        this.ListKeys = result;
+      }
+      this.dataSource = new MatTableDataSource<any>(this.ListKeys);
+      this.dataSource.paginator = this.paginator;
+    });
   }
 
   addTranslate() {
@@ -157,44 +222,6 @@ export class TranslateComponent implements AfterViewInit {
     });
   }
 
-  // {
-  //   "COMMON": {
-  //     "PaymentSystems": "Verfügbare Zahlungssysteme",
-  //     "PayWith": "Zahlen Sie mit",
-  //     "NotAvailable": "Methode vorübergehend nicht verfügbar",
-  //     "Settings": "Einstellungen",
-  //     "Temporarily": "Vorübergehend",
-  //     "Accept": "Akzeptieren",
-  //     "Reset": "Zurücksetzen",
-  //     "Error": "Ooops...",
-  //     "Pay": "Zahlen",
-  //     "Submit": "Absenden",
-  //     "Copy": "Kopieren",
-  //     "NextStep": "Nächster Schritt",
-  //     "Success": "Erfolg",
-  //     "404": "404 - Seite nicht gefunden"
-  //   },
-  //   "FORMS": {
-  //     "PhoneNumber": "Phone Number",
-  //     "FirstName": "First Name",
-  //     "LastName": "Last Name",
-  //     "Birth": "Birth",
-  //     "TaxId": "Tax ID",
-  //     "CardNumber": "Kartennummer",
-  //     "CVC": "CVC/CVV",
-  //     "CardHolder": "Name auf der Karte",
-  //     "Month": "Monat",
-  //     "Year": "Jahr",
-  //     "Required": "Erforderlich",
-  //     "Incorrect": "Falsch"
-  //   },
-  //   "LANGUAGES": {
-  //     "EN": "Englisch",
-  //     "RU": "Russisch",
-  //     "GE": "Deutsch",
-  //     "TITLE": "Sprache"
-  //   }
-  // }
 
   toggleAllSelection(control: MatSelect, select: boolean) {
     control.options.forEach((item: MatOption) => select ? item.deselect() : item.select());
@@ -224,7 +251,6 @@ export class TranslateComponent implements AfterViewInit {
     }
   }
 
-
   private _Applications(value): string[] {
     const filterValue = value.toLowerCase();
     return this.Applications.filter(value => value.toLowerCase().includes(filterValue));
@@ -237,6 +263,7 @@ export class TranslateComponent implements AfterViewInit {
 
   private _Contexts(value): string[] {
     const filterValue = value.toLowerCase();
-    return this.Contexts.filter(value => value.toLowerCase().includes(filterValue));
+    console.log(filterValue);
+    return this.Contexts.filter(item => item.toLowerCase().includes(filterValue));
   }
 }

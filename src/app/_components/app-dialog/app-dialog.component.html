@@ -3287,7 +3287,7 @@
                placeholder="Search">
       </mat-form-field>
       <mat-option *ngFor="let PaymentSystem of CardBrands"
-                  [style.display]="PaymentSystem.Name.includes(PaymentSystemSearch.value)? '': 'none'"
+                  [style.display]="PaymentSystem.Name.toLowerCase().includes(PaymentSystemSearch.value.toLowerCase())? '': 'none'"
                   [value]="PaymentSystem.Name">
         {{PaymentSystem.Name}}
       </mat-option>
@@ -3348,7 +3348,7 @@
                type="number">
       </mat-form-field>
       <mat-option *ngFor="let Bin of FormGroup.get('BinList').value"
-                  [style.display]="Bin.includes(BinListSearch.value)? '': 'none'"
+                  [style.display]="Bin.toLowerCase().includes(BinListSearch.value.toLowerCase())? '': 'none'"
                   [value]="Bin">
         {{Bin}}
       </mat-option>
@@ -3581,7 +3581,7 @@
                placeholder="Search">
       </mat-form-field>
       <mat-option *ngFor="let CardType of CardTypes"
-                  [style.display]="CardType.Name.includes(CardTypesSearch.value)? '': 'none'"
+                  [style.display]="CardType.Name.toLowerCase().includes(CardTypesSearch.value.toLowerCase())? '': 'none'"
                   [value]="CardType.Name">
         {{CardType.Name}}
       </mat-option>
@@ -3660,7 +3660,7 @@
                placeholder="Search">
       </mat-form-field>
       <mat-option *ngFor="let CardCategory of CardCategories"
-                  [style.display]="CardCategory.Name.includes(CardCategoriesSearch.value)? '': 'none'"
+                  [style.display]="CardCategory.Name.toLowerCase().includes(CardCategoriesSearch.value.toLowerCase())? '': 'none'"
                   [value]="CardCategory.Name">
         {{CardCategory.Name}}
       </mat-option>
@@ -3725,7 +3725,7 @@
         {{CardBank}}
       </mat-option>
       <mat-option *ngFor="let CardBank of CardBanksInfo"
-                  [style.display]="CardBanksInfo?.length > 0 && !FormGroup.get('CardBanks').value?.includes(CardBank.Name) ? '' : 'none'"
+                  [style.display]="CardBanksInfo?.length > 0 && !FormGroup.get('CardBanks').value.toLowerCase()?.includes(CardBank.Name.toLowerCase()) ? '' : 'none'"
                   [value]="CardBank.Name">
         {{CardBank.Name}}
       </mat-option>
@@ -4424,7 +4424,7 @@
           <input #SelectSearch matInput placeholder="Search">
         </mat-form-field>
         <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
-                    [style.display]="propName ? (option[propName].includes(SelectSearch.value)? '': 'none') : prop? (option[prop].includes(SelectSearch.value)? '': 'none') : option.includes(SelectSearch.value)? '': 'none'"
+                    [style.display]="visible(option,prop,propName,SelectSearch.value)"
                     [value]="fullValue ? option : (prop ? option[prop] : option)"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">

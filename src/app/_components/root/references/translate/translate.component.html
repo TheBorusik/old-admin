@@ -1,5 +1,8 @@
 <div class="route-component">
-  <h1 class="component-title">References - Translate</h1>
+  <div class="component-action">
+    <h1 class="component-title">References - Translate</h1>
+    <span class="delimiter"></span>
+  </div>
   <form [formGroup]="FormGroup" class="form"
         style="display: flex; flex-wrap: wrap; align-items: flex-end; margin: 0">
     <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
@@ -62,7 +65,7 @@
           <input #ApplicationSearch matInput placeholder="Search">
         </mat-form-field>
         <mat-option *ngFor="let option of Applications"
-                    [style.display]="option.includes(ApplicationSearch.value)? '': 'none'"
+                    [style.display]="option.toLowerCase().includes(ApplicationSearch.value.toLowerCase())? '': 'none'"
                     [value]="option">
           {{option}}
         </mat-option>
@@ -121,7 +124,7 @@
           <input #LanguagesSearch matInput placeholder="Search">
         </mat-form-field>
         <mat-option *ngFor="let option of Languages"
-                    [style.display]="option.includes(LanguagesSearch.value)? '': 'none'"
+                    [style.display]="option.toLowerCase().includes(LanguagesSearch.value.toLowerCase())? '': 'none'"
                     [value]="option">
           {{option}}
         </mat-option>
@@ -180,7 +183,7 @@
           <input #ContextsSearch matInput placeholder="Search">
         </mat-form-field>
         <mat-option *ngFor="let option of Contexts"
-                    [style.display]="option.includes(ContextsSearch.value)? '': 'none'"
+                    [style.display]="option.toLowerCase().includes(ContextsSearch.value.toLowerCase())? '': 'none'"
                     [value]="option">
           {{option}}
         </mat-option>
@@ -208,14 +211,14 @@
              type="text">
     </mat-form-field>
     <div style="display: flex; width: 100%">
-      <button (click)="getTranslations()"
+      <button (click)="getKeys()"
               [disabled]="FormGroup.invalid"
               mat-flat-button
               style="margin: 0 5px; flex: 1; min-width: 95px;">
         <mat-icon style="padding-right: 5px">filter_alt</mat-icon>
         Reset Filter
       </button>
-      <button (click)="getTranslations()"
+      <button (click)="getKeys()"
               [disabled]="FormGroup.invalid"
               mat-flat-button color="accent"
               style="margin: 0 5px; flex: 1; min-width: 95px;">
@@ -224,115 +227,104 @@
       </button>
     </div>
   </form>
-  <div class="tab-action">
+  <div class="tab-action" style="width: 100%">
     <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search Translation</mat-label>
-      <label for="search"></label>
+      <mat-label>Search Link</mat-label>
       <mat-icon matPrefix>search</mat-icon>
-      <input (keyup)="applyFilter($event)"
+      <input #searchLink
+             (keyup)="applyFilter($event)"
              autocapitalize="off"
-             autocomplete="search"
-             id="search"
+             autocomplete="searchLink"
              matInput>
+      <button
+        (click)="searchLink.value = ''; applyFilter(null)"
+        *ngIf="searchLink.value" aria-label="Clear"
+        mat-icon-button
+        matSuffix>
+        <mat-icon>close</mat-icon>
+      </button>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Translations')"
-            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Data...'"
-            class="export-button"
-            mat-button>
-      <img alt="" src="assets/icons/export.svg">
-      Export data
-    </button>
   </div>
-  <div class="expand-action-buttons">
-    <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <button (click)="addTranslate()"
-            mat-button
-            matTooltip="Add Translate"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon style="padding-right: 5px">add_box</mat-icon>
-    </button>
+  <div class="table-wrapper">
+    <table [dataSource]="dataSource" mat-table>
+      <!-- Id Column -->
+      <ng-container matColumnDef="Id">
+        <th *matHeaderCellDef mat-header-cell>ID</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Id']}} </td>
+      </ng-container>
+      <!-- Application Column -->
+      <ng-container matColumnDef="Application">
+        <th *matHeaderCellDef mat-header-cell>Application</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Application']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Application']}} </td>
+      </ng-container>
+      <!-- Language Column -->
+      <ng-container matColumnDef="Language">
+        <th *matHeaderCellDef mat-header-cell>Language</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Language']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Language']}} </td>
+      </ng-container>
+      <!-- Key Column -->
+      <ng-container matColumnDef="Key">
+        <th *matHeaderCellDef mat-header-cell>Key</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Key']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Key']}} </td>
+      </ng-container>
+      <!-- Context Column -->
+      <ng-container matColumnDef="Context">
+        <th *matHeaderCellDef mat-header-cell>Context</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Context']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Context']}} </td>
+      </ng-container>
+      <!-- Value Column -->
+      <ng-container matColumnDef="Value">
+        <th *matHeaderCellDef mat-header-cell>Value</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['Value']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['Value']}} </td>
+      </ng-container>
+      <!-- DefaultValue Column -->
+      <ng-container matColumnDef="DefaultValue">
+        <th *matHeaderCellDef mat-header-cell>Default Value</th>
+        <td *matCellDef="let element" mat-cell matTooltip="{{element['DefaultValue']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{element['DefaultValue']}} </td>
+      </ng-container>
+      <!-- Action Column -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell></th>
+        <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+          <!--            <button color="primary"-->
+          <!--                    mat-icon-button-->
+          <!--                    matTooltip="Edit"-->
+          <!--                    matTooltipClass="full-content-tooltip primary-tooltip">-->
+          <!--              <mat-icon>build</mat-icon>-->
+          <!--            </button>-->
+          <!--            <section>-->
+          <!--              <mat-slide-toggle-->
+          <!--                [(ngModel)]="element['Blocked']"-->
+          <!--                color="accent">-->
+          <!--              </mat-slide-toggle>-->
+          <!--            </section>-->
+        </td>
+      </ng-container>
+      <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+      <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+      </tr>
+    </table>
+    <h1 *ngIf="message">{{message}}</h1>
+    <mat-paginator #paginator (page)="!paginator.hasNextPage()? getKeys(true): null"
+                   [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                   [showFirstLastButtons]="true"
+                   style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+  </div>
+  <div class="tab-content-action">
     <span class="delimiter"></span>
-  </div>
-  <div>
-    <div class="table-wrapper">
-      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
-                     [showFirstLastButtons]="true"
-                     style="height: 0; display: none;">
-      </mat-paginator>
-      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
-        <!-- Id Column -->
-        <ng-container matColumnDef="Id">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header="Id">ID</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Id']}} </td>
-        </ng-container>
-        <!-- Application Column -->
-        <ng-container matColumnDef="Application">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header="Application">Application</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Application']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Application']}} </td>
-        </ng-container>
-        <!-- Language Column -->
-        <ng-container matColumnDef="Language">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header="Language">Language</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Language']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Language']}} </td>
-        </ng-container>
-        <!-- Key Column -->
-        <ng-container matColumnDef="Key">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header="Key">Key</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Key']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Key']}} </td>
-        </ng-container>
-        <!-- Context Column -->
-        <ng-container matColumnDef="Context">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header="Context">Context</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Context']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Context']}} </td>
-        </ng-container>
-        <!-- Value Column -->
-        <ng-container matColumnDef="Value">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header="Value">Value</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Value']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Value']}} </td>
-        </ng-container>
-        <!-- DefaultValue Column -->
-        <ng-container matColumnDef="DefaultValue">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header="DefaultValue">Default Value</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['DefaultValue']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['DefaultValue']}} </td>
-        </ng-container>
-        <!-- Action Column -->
-        <ng-container matColumnDef="Action">
-          <th *matHeaderCellDef mat-header-cell></th>
-          <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-            <!--            <button color="primary"-->
-            <!--                    mat-icon-button-->
-            <!--                    matTooltip="Edit"-->
-            <!--                    matTooltipClass="full-content-tooltip primary-tooltip">-->
-            <!--              <mat-icon>build</mat-icon>-->
-            <!--            </button>-->
-            <!--            <section>-->
-            <!--              <mat-slide-toggle-->
-            <!--                [(ngModel)]="element['Blocked']"-->
-            <!--                color="accent">-->
-            <!--              </mat-slide-toggle>-->
-            <!--            </section>-->
-          </td>
-        </ng-container>
-        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
-        </tr>
-      </table>
-      <div class="tab-content-action">
-      </div>
-    </div>
   </div>
 </div>

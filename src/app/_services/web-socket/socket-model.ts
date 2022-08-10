@@ -298,6 +298,11 @@ export enum Command {
   ReleasesDelete = 'AdminArea.Releases.Delete',
   // endregion
 
+  // region Translate
+  LocalizationFilterGetRelatedData = 'AdminArea.Localization.Key.GetListFiltered.GetRelatedData',
+  LocalizationKeyGetListFiltered = 'AdminArea.Localization.Key.GetListFiltered',
+  // endregion
+
   // endregion
 
   // region GateProcessing

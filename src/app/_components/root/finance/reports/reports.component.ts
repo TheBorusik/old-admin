@@ -19,7 +19,6 @@ export class ReportsComponent implements AfterViewInit {
   paginator: MatPaginator;
   pageIndex: number = 0;
   pageSize: number;
-  paginatorLength: number;
 
   message: string;
 
@@ -102,19 +101,7 @@ export class ReportsComponent implements AfterViewInit {
             this.Reports = this.Reports.concat(result.Models);
           } else {
             this.Reports = result.Models;
-            this.paginatorLength = result.TotalCount;
             this.paginator.firstPage();
-            this.paginator._intl.getRangeLabel = (page: number, pageSize: number, length: number) => {
-              if (length == 0 || pageSize == 0) {
-                return `0 of ${this.paginatorLength}`;
-              }
-              length = Math.max(length, 0);
-              const startIndex = page * pageSize;
-              const endIndex = startIndex < length ?
-                Math.min(startIndex + pageSize, length) :
-                startIndex + pageSize;
-              return `${startIndex + 1} - ${endIndex} of ${this.paginatorLength}`;
-            };
           }
           this.dataSource = new MatTableDataSource<Report>(this.Reports);
           setTimeout(() => {

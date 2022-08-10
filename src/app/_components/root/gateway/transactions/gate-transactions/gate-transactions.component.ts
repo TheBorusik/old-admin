@@ -48,7 +48,6 @@ export class GateTransactionsComponent {
 
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
-  paginatorLength: number = 0;
   pageSize: number;
 
   constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, public transactions: TransactionsComponent) {

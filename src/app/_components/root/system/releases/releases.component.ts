@@ -136,7 +136,7 @@ export class ReleasesComponent implements AfterViewInit {
             multiple: true,
             prop: 'Name'
           }
-        ],
+        ]
       ];
       dialog.afterClosed()
         .subscribe(() => {
@@ -174,15 +174,7 @@ export class ReleasesComponent implements AfterViewInit {
                 return {...release, IsBlocked: true};
               });
               result.TimeStamp = new Date(result.TimeStamp).toLocaleString('RU');
-              this.RELEASES.push(result);
-              this.RELEASES.sort((a, b) => {
-                if (a.TimeStamp > b.TimeStamp) {
-                  return -1;
-                }
-                if (a.TimeStamp < b.TimeStamp) {
-                  return 1;
-                }
-              });
+              this.RELEASES.unshift(result);
               this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
             });
           }
@@ -298,15 +290,7 @@ export class ReleasesComponent implements AfterViewInit {
                 return {...release, IsBlocked: true};
               });
               result.TimeStamp = new Date(result.TimeStamp).toLocaleString('RU');
-              this.RELEASES.push(result);
-              this.RELEASES.sort((a, b) => {
-                if (a.TimeStamp > b.TimeStamp) {
-                  return -1;
-                }
-                if (a.TimeStamp < b.TimeStamp) {
-                  return 1;
-                }
-              });
+              this.RELEASES.unshift(result);
               this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
             });
           }

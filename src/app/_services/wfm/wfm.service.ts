@@ -915,7 +915,7 @@ export class WfmService {
   // Создать линию
   lineCreate() {
     this.lineRemove();
-    if (this.ProcessConfigure) {
+    if (this.ProcessConfigure)  {
       LeaderLine.positionByWindowResize = true;
       Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
         if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {

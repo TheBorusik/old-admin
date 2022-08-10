@@ -431,7 +431,6 @@
 </div>
 <mat-paginator #paginator
                (page)="!paginator.hasNextPage()? getTransactions(true): null"
-               [length]="paginatorLength"
                [pageSizeOptions]="[5, 10, 15, 25, 100]"
                [pageSize]="pageSize"
                [showFirstLastButtons]="true"

@@ -113,7 +113,7 @@
   </div>
   <mat-paginator #paginator
                  (page)="!paginator.hasNextPage()? getReports(true, paginator.pageSize + 1): null"
-                 [length]="paginatorLength" [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
                  [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>

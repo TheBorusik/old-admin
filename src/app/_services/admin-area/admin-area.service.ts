@@ -3474,6 +3474,52 @@ export class AdminAreaService {
 
   // endregion
 
+  // region Translate
+
+
+  getLocalizationFilterRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.LocalizationFilterGetRelatedData, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getLocalizationKeys(Filter: { Key: string, DefaultValue: string, Applications: string[], Contexts: string[] }, Count?: number, StartIndex?: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.LocalizationKeyGetListFiltered, {
+        Key: Filter.Key,
+        DefaultValue: Filter.DefaultValue,
+        Applications: Filter.Applications,
+        Contexts: Filter.Contexts,
+        Count: Count ? Count : 10,
+        StartIndex
+      }).then(result => {
+        resolve(result.LocalizationKeys);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+//   AdminArea.Localization.Key.GetListFiltered.GetRelatedData
+//   AdminArea.Localization.Key.GetListFiltered
+// {
+//   "Key": "string",
+//   "Count": 0,
+//   "Contexts": [
+//   ],
+//   "StartIndex": 0,
+//   "Applications": [
+//   ],
+//   "DefaultValue": "string"
+// }
+
+
+  // endregion
+
   // region Other
   // Получить справочники стран
   getCountries(quiet?: boolean): Promise<Country[]> {

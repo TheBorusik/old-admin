@@ -53,7 +53,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
 
   paginator: MatPaginator;
   pageIndex: number = 0;
-  paginatorLength: number;
   pageSize: number;
 
   message = null;

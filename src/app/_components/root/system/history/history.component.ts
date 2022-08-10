@@ -58,7 +58,6 @@ export class HistoryComponent implements AfterViewInit {
   sort: MatSort;
   paginator: MatPaginator;
   pageIndex: number = 0;
-  paginatorLength: number;
   pageSize: number;
 
   message: string = 'Please enter the values and click the "Get" button';

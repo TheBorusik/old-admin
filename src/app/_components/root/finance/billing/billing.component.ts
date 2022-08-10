@@ -33,7 +33,6 @@ export class BillingComponent implements AfterViewInit {
   sort: MatSort;
   paginator: MatPaginator;
   pageIndex: number = 0;
-  paginatorLength: number;
   pageSize: number;
 
   MerchantFilter: FormGroup = this.formBuilder.group({
