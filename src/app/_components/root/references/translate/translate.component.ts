@@ -1,14 +1,14 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {AppService} from '../../../../_services/app/app.service';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, Validators} from '@angular/forms';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
 import {map, startWith} from 'rxjs/operators';
-import {AdminAreaService, Merchant, PaymentLink} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {animate, state, style, transition, trigger} from '@angular/animations';
-import {PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
+import {ReferencesService} from '../../../../_services/references/references.service';
 
 @Component({
   selector: 'app-translate',
@@ -59,6 +59,8 @@ export class TranslateComponent implements OnInit, AfterViewInit {
   Keys: string[] = [];
   DefaultValues: string[] = [];
 
+  FilteredDefaultValues;
+
   constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'translate';
@@ -82,7 +84,6 @@ export class TranslateComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
   }
 
-
   ngAfterViewInit() {
     this.app.navigate('home/references/translate');
     const interval = setInterval(() => {
@@ -94,6 +95,21 @@ export class TranslateComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
+  onPage(paginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('LocalizationKeysPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      this.dataSource.paginator = this.paginator;
+    }
+    if (!paginator.hasNextPage()) {
+      this.getKeys(true);
+    }
+  }
+
   getReferences() {
     this.admin.getLocalizationFilterRelatedData().then(result => {
       this.Applications = result.Applications;
@@ -101,6 +117,11 @@ export class TranslateComponent implements OnInit, AfterViewInit {
       this.Contexts = result.Contexts;
       this.Keys = result.Keys;
       this.DefaultValues = result.DefaultValues;
+      this.FilteredDefaultValues = this.FormGroup.get('DefaultValue').valueChanges
+        .pipe(
+          startWith(''),
+          map(value => value ? this._DefaultValues(value) : this.DefaultValues.slice())
+        );
     });
   }
 
@@ -174,6 +195,11 @@ export class TranslateComponent implements OnInit, AfterViewInit {
       .pipe(
         startWith(''),
         map(value => value ? this._Contexts(value) : this.Contexts.slice())
+      );
+    const filteredCDefaultValues = dialog.componentInstance.FormGroup.get('DefaultValue').valueChanges
+      .pipe(
+        startWith(''),
+        map(value => value ? this._DefaultValues(value) : this.DefaultValues.slice())
       );
 
     dialog.componentInstance.FormFields = [
@@ -263,7 +289,11 @@ export class TranslateComponent implements OnInit, AfterViewInit {
 
   private _Contexts(value): string[] {
     const filterValue = value.toLowerCase();
-    console.log(filterValue);
     return this.Contexts.filter(item => item.toLowerCase().includes(filterValue));
+  }
+
+  private _DefaultValues(value): string[] {
+    const filterValue = value.toLowerCase();
+    return this.DefaultValues.filter(item => item.toLowerCase().includes(filterValue));
   }
 }

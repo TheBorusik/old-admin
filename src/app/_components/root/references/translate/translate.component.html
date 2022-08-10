@@ -3,6 +3,7 @@
     <h1 class="component-title">References - Translate</h1>
     <span class="delimiter"></span>
   </div>
+
   <form [formGroup]="FormGroup" class="form"
         style="display: flex; flex-wrap: wrap; align-items: flex-end; margin: 0">
     <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
@@ -71,65 +72,23 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
+
     <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
-      <mat-label>Languages</mat-label>
-      <mat-select #LanguagesSelect (closed)="LanguagesSearch.value = ''" multiple
-                  [panelClass]="'full-select-options'" formControlName="Languages">
-        <mat-select-trigger>
-          <mat-chip-list *ngIf="FormGroup.get('Languages').value?.length <= 3">
-            <mat-chip (removed)="onChipRemove(chip, 'Languages')"
-                      *ngFor="let chip of FormGroup.get('Languages').value" [removable]="true">
-              {{chip}}
-              <mat-icon matChipRemove>cancel</mat-icon>
-            </mat-chip>
-          </mat-chip-list>
-          <mat-chip-list *ngIf="FormGroup.get('Languages').value?.length > 3">
-            <mat-chip (removed)="onChipRemove(FormGroup.get('Languages').value[0], 'Languages')"
-                      [removable]="true">
-              {{FormGroup.get('Languages').value[0]}}
-              <mat-icon matChipRemove>cancel</mat-icon>
-            </mat-chip>
-            <mat-chip (removed)="onChipRemove(FormGroup.get('Languages').value[1], 'Languages')"
-                      [removable]="true">
-              {{FormGroup.get('Languages').value[1]}}
-              <mat-icon matChipRemove>cancel</mat-icon>
-            </mat-chip>
-            <mat-chip (removed)="onChipRemove(FormGroup.get('Languages').value[2], 'Languages')"
-                      [removable]="true">
-              {{FormGroup.get('Languages').value[2]}}
-              <mat-icon matChipRemove>cancel</mat-icon>
-            </mat-chip>
-            <mat-chip>
-              + {{FormGroup.get('Languages').value.length - 3}}
-            </mat-chip>
-          </mat-chip-list>
-        </mat-select-trigger>
-        <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
-          <button (click)="toggleAllSelection(LanguagesSelect, false)"
-                  *ngIf="LanguagesSelect.selected.length <= 0 || LanguagesSelect.selected.length < LanguagesSelect.options.length"
-                  mat-flat-button
-                  style="flex: 1;">
-            <mat-icon style="margin: 0 5px;">done_all</mat-icon>
-            Select All
-          </button>
-          <button (click)="toggleAllSelection(LanguagesSelect, true)"
-                  *ngIf="LanguagesSelect.selected.length > 0" mat-flat-button
-                  style="flex: 1;">
-            <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
-            Deselect All
-          </button>
-        </div>
-        <mat-form-field class="field" color="accent"
-                        style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
-          <input #LanguagesSearch matInput placeholder="Search">
-        </mat-form-field>
-        <mat-option *ngFor="let option of Languages"
-                    [style.display]="option.toLowerCase().includes(LanguagesSearch.value.toLowerCase())? '': 'none'"
-                    [value]="option">
+      <mat-label>DefaultValue</mat-label>
+      <input [matAutocomplete]="autocomplete" formControlName="DefaultValue" matInput>
+      <mat-autocomplete #autocomplete="matAutocomplete">
+        <mat-option *ngFor="let option of FilteredDefaultValues | async" [value]="option">
           {{option}}
         </mat-option>
-      </mat-select>
+      </mat-autocomplete>
+      <mat-error *ngIf="FormGroup.get('DefaultValue').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="FormGroup.get('DefaultValue').hasError('invalid')">
+        {{FormGroup.get('DefaultValue').errors['invalid']}}
+      </mat-error>
     </mat-form-field>
+
     <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Contexts</mat-label>
       <mat-select #ContextsSelect (closed)="ContextsSearch.value = ''" multiple
@@ -193,20 +152,6 @@
       <mat-label>Key</mat-label>
       <input autocapitalize="off"
              formControlName="Key"
-             matInput
-             type="text">
-    </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
-      <mat-label>Value</mat-label>
-      <input autocapitalize="off"
-             formControlName="Value"
-             matInput
-             type="text">
-    </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
-      <mat-label>Default Value</mat-label>
-      <input autocapitalize="off"
-             formControlName="DefaultValue"
              matInput
              type="text">
     </mat-form-field>
@@ -319,7 +264,8 @@
       </tr>
     </table>
     <h1 *ngIf="message">{{message}}</h1>
-    <mat-paginator #paginator (page)="!paginator.hasNextPage()? getKeys(true): null"
+    <mat-paginator #paginator (page)="onPage(paginator)"
+                   [pageIndex]="paginatorPageIndex"
                    [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
                    [showFirstLastButtons]="true"
                    style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
@@ -327,4 +273,5 @@
   <div class="tab-content-action">
     <span class="delimiter"></span>
   </div>
+
 </div>

@@ -3487,11 +3487,11 @@ export class AdminAreaService {
     });
   }
 
-  getLocalizationKeys(Filter: { Key: string, DefaultValue: string, Applications: string[], Contexts: string[] }, Count?: number, StartIndex?: number): Promise<any> {
+  getLocalizationKeys(Filter: { Key: string, DefaultValues: string, Applications: string[], Contexts: string[] }, Count?: number, StartIndex?: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.LocalizationKeyGetListFiltered, {
         Key: Filter.Key,
-        DefaultValue: Filter.DefaultValue,
+        DefaultValue: Filter.DefaultValues,
         Applications: Filter.Applications,
         Contexts: Filter.Contexts,
         Count: Count ? Count : 10,
