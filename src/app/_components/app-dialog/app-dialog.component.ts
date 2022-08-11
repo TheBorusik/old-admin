@@ -61,6 +61,7 @@ export interface Filed {
   accept: string;
   multiple: boolean;
   async: boolean;
+  upperCase: boolean;
 }
 
 @Component({
@@ -1664,21 +1665,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
-  private removeFirst = <T>(array: T[], toRemove: T): void => {
-    const index = array.indexOf(toRemove);
-    if (index !== -1) {
-      array.splice(index, 1);
-    }
-  };
-
   visible(Option, Prop, PropName, SearchValue) {
     const Value = PropName ? Option[PropName] : Prop ? Option[Prop] : Option;
     return Value.toLowerCase().includes(SearchValue.toLowerCase()) ? '' : 'none';
   }
-
-  // endregion
-
-  // region Rules
 
   getBinInfo(bin: string) {
     if (bin.match(RegExp('^([0-9]{2}){3,4}$'))) {
@@ -1690,6 +1680,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   }
 
+  // endregion
+
+  // region Rules
+
   getCardBanksInfo(value: string) {
     if (value.match(RegExp('^([a-zA-Z]{3,})$'))) {
       this.admin.getBankInfo(value).then(result => {
@@ -1699,6 +1693,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       });
     }
   }
+
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
+    const index = array.indexOf(toRemove);
+    if (index !== -1) {
+      array.splice(index, 1);
+    }
+  };
 
 
   // endregion

@@ -219,7 +219,8 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
               <div style="display: flex; margin-left: 10px; user-select: text">
-                <mat-icon [color]="!counter['IsGlobal']? 'warn': 'accent'" matTooltip="{{counter['IsGlobal']? 'Global': 'Not Global'}}"
+                <mat-icon [color]="!counter['IsGlobal']? 'warn': 'accent'"
+                          matTooltip="{{counter['IsGlobal']? 'Global': 'Not Global'}}"
                           matTooltipClass="full-content-tooltip {{!counter['IsGlobal']? 'warn-tooltip': 'accent-tooltip'}}"
                           matTooltipPosition="left"
                           style="margin-right: 10px">{{counter['IsGlobal'] ? 'public' : 'public_off'}}</mat-icon>

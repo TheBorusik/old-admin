@@ -53,7 +53,7 @@ import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
-import {TranslateComponent} from './_components/root/references/translate/translate.component';
+import {LocalizationComponent} from './_components/root/references/localization/localization.component';
 // endregion
 
 const routes: Routes = [
@@ -232,7 +232,7 @@ const routes: Routes = [
             path: 'payment-method-type', component: PaymentMethodTypesComponent,
           },
           {
-            path: 'translate', component: TranslateComponent,
+            path: 'localization', component: LocalizationComponent,
           }
         ]
       },

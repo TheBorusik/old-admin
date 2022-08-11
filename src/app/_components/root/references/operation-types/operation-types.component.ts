@@ -3,7 +3,7 @@ import {ReferencesService, Type} from '../../../../_services/references/referenc
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {Validators} from "@angular/forms";
+import {Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-operation-types',

@@ -1,10 +1,5 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
-import {
-  GateType,
-  PaymentMethodBinding,
-  ReferencesService,
-  Type
-} from '../../../../_services/references/references.service';
+import {GateType, PaymentMethodBinding, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';

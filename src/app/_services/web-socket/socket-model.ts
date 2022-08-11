@@ -299,8 +299,15 @@ export enum Command {
   // endregion
 
   // region Translate
-  LocalizationFilterGetRelatedData = 'AdminArea.Localization.Key.GetListFiltered.GetRelatedData',
-  LocalizationKeyGetListFiltered = 'AdminArea.Localization.Key.GetListFiltered',
+  KeyFilterRelatedData = 'AdminArea.Localization.Key.GetListFiltered.GetRelatedData',
+  KeyGetListFiltered = 'AdminArea.Localization.Key.GetListFiltered',
+  KeyAddRelatedData = 'AdminArea.Localization.Key.Add.GetRelatedData',
+  KeyAdd = 'AdminArea.Localization.Key.Add',
+
+  TranslateFilterGetRelatedData = 'AdminArea.Localization.Translate.GetListFiltered.GetRelatedData',
+  TranslateGetListFiltered = 'AdminArea.Localization.Translate.GetListFiltered',
+  TranslateAddRelatedData = 'AdminArea.Localization.Translate.Add.GetRelatedData',
+  TranslateAdd = 'AdminArea.Localization.Translate.Add',
   // endregion
 
   // endregion

@@ -4265,10 +4265,11 @@
   </ng-template>
 
   <ng-template #autocompleteInput let-control='control' let-label='label' let-options='options' let-prop='prop'
-               let-propName='propName'>
+               let-propName='propName' let-upper='upper'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <input [matAutocomplete]="autocomplete" formControlName="{{control}}" matInput>
+      <input #inputValue (input)="upper? inputValue.value = inputValue.value.toUpperCase(): null" [matAutocomplete]="autocomplete"
+             formControlName="{{control}}" matInput>
       <mat-autocomplete #autocomplete="matAutocomplete">
         <mat-option *ngFor="let option of options | async" [value]="prop ? option[prop] : option">
           {{prop ? option[prop] : option}}
@@ -4491,6 +4492,7 @@
                   tooltip: field.tooltip,
                   options: field.options,
                   async: field.async,
+                  upper: field.upperCase,
                   action: field.action,
                   accept: field.accept,
                   multiple: field.multiple,
