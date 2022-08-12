@@ -240,9 +240,18 @@
             {{TranslateFormGroup.get('Value').errors['invalid']}}
           </mat-error>
         </mat-form-field>
+        <button (click)="TranslateFormGroup.reset(); getTranslations()"
+                color="accent" mat-icon-button
+                matTooltip="Reset filter"
+                matTooltipPosition="left"
+                matTooltipClass="full-content-tooltip accent-tooltip"
+                style="margin: 0 5px; align-self: center;">
+          <mat-icon style="padding-right: 5px">filter_alt_off</mat-icon>
+        </button>
         <button (click)="getTranslations()"
                 [disabled]="TranslateFormGroup.invalid"
                 color="accent" mat-flat-button
+
                 style="margin: 0 5px; flex: 1; min-width: 95px;align-self: center;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
           Get
@@ -506,6 +515,14 @@
             {{KeyFormGroup.get('DefaultValue').errors['invalid']}}
           </mat-error>
         </mat-form-field>
+        <button (click)="KeyFormGroup.reset(); getKeys()"
+                color="accent" mat-icon-button
+                matTooltip="Reset filter"
+                matTooltipPosition="left"
+                matTooltipClass="full-content-tooltip accent-tooltip"
+                style="margin: 0 5px; align-self: center;">
+          <mat-icon style="padding-right: 5px">filter_alt_off</mat-icon>
+        </button>
         <button (click)="getKeys()"
                 [disabled]="KeyFormGroup.invalid"
                 color="accent" mat-flat-button

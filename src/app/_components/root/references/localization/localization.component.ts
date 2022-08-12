@@ -682,6 +682,10 @@ export class LocalizationComponent implements AfterViewInit {
     });
   }
 
+  resetTranslationFilter() {
+    this.TranslateFormGroup.reset();
+  }
+
   toggleAllSelection(control: MatSelect, select: boolean) {
     control.options.forEach((item: MatOption) => select ? item.deselect() : item.select());
     if (!select) {
