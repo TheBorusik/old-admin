@@ -9,6 +9,24 @@ import {AdminAreaService} from '../../../../_services/admin-area/admin-area.serv
 import {MatPaginator} from '@angular/material/paginator';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 
+export interface Translate {
+  Application: 'TranslateService';
+  Context: 'COMMON';
+  DefaultValue: 'App Translate Service';
+  Id: 24;
+  Key: 'Name';
+  KeyId: 11;
+  Language: 'ru';
+  Value: 'Служба перевода приложений';
+}
+
+export interface Key {
+  Application: 'TranslateService';
+  Context: 'COMMON';
+  DefaultValue: 'App Translate Service';
+  Id: 24;
+  Key: 'Name';
+}
 
 @Component({
   selector: 'app-localization',
@@ -273,8 +291,8 @@ export class LocalizationComponent implements AfterViewInit {
     });
   }
 
-  editKey(key) {
-    this.admin.getKeyAddRelatedData().then(result => {
+  editKey(key: Key) {
+    this.admin.getKeyUpdateRelatedData().then(result => {
       const dialog = this.app.dialogue('Templates', 'edit_note',
         'Edit Localization Key', null, null, {
           width: '40%',
@@ -282,6 +300,7 @@ export class LocalizationComponent implements AfterViewInit {
           Submit: 'Save'
         });
       dialog.componentInstance.FormGroup = this.formBuilder.group({
+        Id: [null, Validators.required],
         Application: [null, Validators.required],
         Context: [null, Validators.required],
         Key: [null, Validators.required],
@@ -339,21 +358,47 @@ export class LocalizationComponent implements AfterViewInit {
           }
         ]
       ];
+      dialog.componentInstance.FormGroup.get('Id').setValue(key.Id);
       dialog.componentInstance.FormGroup.get('Application').setValue(key.Application);
       dialog.componentInstance.FormGroup.get('Context').setValue(key.Context);
       dialog.componentInstance.FormGroup.get('Key').setValue(key.Key);
       dialog.componentInstance.FormGroup.get('DefaultValue').setValue(key.DefaultValue);
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          const key = {...dialog.componentInstance.FormGroup.value};
-          console.log(key.Application, key.Key, key.Context, key.DefaultValue);
-          // this.admin.addLocalizationKey(key.Application, key.Key, key.Context, key.DefaultValue).then(() => {
-          //   this.getKeyReferences();
-          //   this.getKeys();
-          //   this.app.say('accent', 'Localization Key Created');
-          // });
+          const form = {...dialog.componentInstance.FormGroup.value};
+          this.admin.updateLocalizationKey(key.Id, form.Application, form.Key, form.Context, form.DefaultValue).then(result => {
+            Object.assign(key, result);
+            this.app.say('accent', 'Localization Key Updated');
+          });
         }
       });
+    });
+  }
+
+  deleteKey(key: Key) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to delete a Key "${key.Application}.${key.Context}.${key.Key}" ?`, 'ATTENTION! All linked Translations will be deleted!',
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.deleteLocalizationKey(key.Id)
+          .then(() => {
+            this.ListKeys.forEach((item, i) => {
+              if (item.Id === key.Id) {
+                this.ListKeys.splice(i, 1);
+              }
+            });
+            this.dataSource = new MatTableDataSource<any>(this.ListKeys);
+            this.dataSource.paginator = this.paginator;
+            this.app.say('accent', ` Key Deleted`);
+          })
+          .catch(() => {
+          });
+      }
     });
   }
 
@@ -506,8 +551,8 @@ export class LocalizationComponent implements AfterViewInit {
     });
   }
 
-  editTranslate(translate) {
-    this.admin.getTranslateAddRelatedData().then(result => {
+  editTranslate(translate: Translate) {
+    this.admin.getTranslateUpdateRelatedData().then(result => {
       const dialog = this.app.dialogue('Templates', 'edit_note',
         'Edit Translate', null, null, {
           width: '40%',
@@ -555,7 +600,6 @@ export class LocalizationComponent implements AfterViewInit {
       dialog.componentInstance.FormGroup.get('Language').valueChanges.subscribe(value => {
         Language = this.Languages.find(x => x.Name === value)?.Alpha2;
       });
-
       dialog.componentInstance.FormFields = [
         [
           {
@@ -593,7 +637,6 @@ export class LocalizationComponent implements AfterViewInit {
           },
         ]
       ];
-
       dialog.componentInstance.FormGroup.get('Application').setValue(translate.Application);
       dialog.componentInstance.FormGroup.get('Context').setValue(translate.Context);
       dialog.componentInstance.FormGroup.get('Key').setValue(translate.Key);
@@ -601,14 +644,41 @@ export class LocalizationComponent implements AfterViewInit {
       dialog.componentInstance.FormGroup.get('Value').setValue(translate.Value);
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          console.log(KeyId, Language, dialog.componentInstance.FormGroup.get('Value').value);
-          // this.admin.addLocalizationTranslate(KeyId, Language, dialog.componentInstance.FormGroup.get('Value').value).then(() => {
-          //   this.getTranslateReferences();
-          //   this.getTranslations();
-          //   this.app.say('accent', 'Localization Translate Created');
-          // });
+          const form = {...dialog.componentInstance.FormGroup.value};
+          this.admin.updateLocalizationTranslate(translate.Id, KeyId, Language, form.Value).then(result => {
+            result.Language = this.Languages.find(value => value.Alpha2 === result.Language).Name;
+            Object.assign(translate, result);
+            this.app.say('accent', 'Localization Translate Updated');
+          });
         }
       });
+    });
+  }
+
+  deleteTranslate(translate: Translate) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to delete a Translate "${translate.Application}.${translate.Context}.${translate.Key}" - ${translate.Language}: ${translate.Value} ?`, null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.deleteLocalizationTranslate(translate.Id)
+          .then(() => {
+            this.ListTranslations.forEach((item, i) => {
+              if (item.Id === translate.Id) {
+                this.ListTranslations.splice(i, 1);
+              }
+            });
+            this.dataSource = new MatTableDataSource<any>(this.ListTranslations);
+            this.dataSource.paginator = this.paginator;
+            this.app.say('accent', ` Translate Deleted`);
+          })
+          .catch(() => {
+          });
+      }
     });
   }
 

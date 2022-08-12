@@ -331,7 +331,7 @@
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon>edit_note</mat-icon>
               </button>
-              <button color="warn"
+              <button (click)="deleteTranslate(element)" color="warn"
                       mat-icon-button
                       matTooltip="Delete"
                       matTooltipPosition="left"
@@ -583,7 +583,7 @@
                       matTooltipClass="full-content-tooltip primary-tooltip">
                 <mat-icon>edit_note</mat-icon>
               </button>
-              <button color="warn"
+              <button (click)="deleteKey(element)" color="warn"
                       mat-icon-button
                       matTooltip="Delete"
                       matTooltipPosition="left"

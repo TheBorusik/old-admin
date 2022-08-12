@@ -303,11 +303,18 @@ export enum Command {
   KeyGetListFiltered = 'AdminArea.Localization.Key.GetListFiltered',
   KeyAddRelatedData = 'AdminArea.Localization.Key.Add.GetRelatedData',
   KeyAdd = 'AdminArea.Localization.Key.Add',
+  KeyUpdateGetRelatedData = 'AdminArea.Localization.Key.Update.GetRelatedData',
+  KeyUpdate = 'AdminArea.Localization.Key.Update',
+  KeyDelete = 'AdminArea.Localization.Key.Delete',
 
   TranslateFilterGetRelatedData = 'AdminArea.Localization.Translate.GetListFiltered.GetRelatedData',
   TranslateGetListFiltered = 'AdminArea.Localization.Translate.GetListFiltered',
   TranslateAddRelatedData = 'AdminArea.Localization.Translate.Add.GetRelatedData',
   TranslateAdd = 'AdminArea.Localization.Translate.Add',
+  TranslateUpdateGetRelatedData = 'AdminArea.Localization.Translate.Update.GetRelatedData',
+  TranslateUpdate = 'AdminArea.Localization.Translate.Update',
+  TranslateDelete = 'AdminArea.Localization.Translate.Delete',
+
   // endregion
 
   // endregion
