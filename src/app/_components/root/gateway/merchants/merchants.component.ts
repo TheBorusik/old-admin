@@ -1009,7 +1009,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
               break;
             }
             case 'amount' : {
-              item.Value = (item.Value / Math.pow(10, transactions.Amount.MinorUnits)).toFixed(2);
+              item.Value = (item.Value / Math.pow(10, transactions.Amount.MinorUnits));
               break;
             }
             default : {
@@ -1527,7 +1527,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     transactions.forEach(item => {
       item.CreationDate = item.CreationDate ? new Date(item.CreationDate).toLocaleString('RU') : '------';
       if (item.Amount) {
-        item.Amount.Value = item.Amount.Value ? (item.Amount.Value / Math.pow(10, item.Amount.MinorUnits)).toFixed(2) : null;
+        item.Amount.Value = item.Amount.Value ? (item.Amount.Value / Math.pow(10, item.Amount.MinorUnits)) : null;
       }
     });
   }

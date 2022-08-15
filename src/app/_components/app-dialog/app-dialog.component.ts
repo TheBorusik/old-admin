@@ -1403,7 +1403,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     for (let i = 0; i < 15; i++) {
       const chargeback = {
         CaseId: (Math.floor(Math.random() * 10000)).toString(),
-        Amount: Number((Math.random() * (1000)).toFixed(2)),
+        Amount: Number((Math.random() * (1000))),
         ClaimType: ClaimType[Math.floor(Math.random() * ClaimType.length)],
         Code: Code[Math.floor(Math.random() * Code.length)],
         CreationDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString('RU'),
