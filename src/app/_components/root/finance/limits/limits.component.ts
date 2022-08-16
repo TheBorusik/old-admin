@@ -14,7 +14,7 @@ export class LimitsComponent implements OnInit {
   INDICATORS: Indicator[] = [];
   dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
   limitsColumns = ['Id', 'MercId', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
-    'OperType', 'PaymentSystem',  'CardNumber', 'Action'];
+    'OperType', 'PaymentSystem', 'CardNumber', 'Action'];
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;

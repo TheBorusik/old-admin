@@ -20,9 +20,7 @@ import {FeeTypesComponent} from './_components/root/references/fee-types/fee-typ
 import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
 import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
 import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
-import {
-  PaymentSystemTypesComponent
-} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/finance/accounts/accounts.component';
@@ -46,9 +44,7 @@ import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-te
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 import {HistoryComponent} from './_components/root/system/history/history.component';
-import {
-  PaymentMethodTypesComponent
-} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
 import {
   PaymentRoutesDetailComponent
@@ -57,7 +53,7 @@ import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
-import {TranslateComponent} from './_components/root/references/translate/translate.component';
+import {LocalizationComponent} from './_components/root/references/localization/localization.component';
 import {CatalogsComponent} from "./_components/root/system/catalogs/catalogs.component";
 // endregion
 
@@ -240,7 +236,7 @@ const routes: Routes = [
             path: 'payment-method-type', component: PaymentMethodTypesComponent,
           },
           {
-            path: 'translate', component: TranslateComponent,
+            path: 'localization', component: LocalizationComponent,
           }
         ]
       },

@@ -3476,10 +3476,9 @@ export class AdminAreaService {
 
   // region Translate
 
-
-  getLocalizationFilterRelatedData(): Promise<any> {
+  getKeyFilterRelatedData(): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.LocalizationFilterGetRelatedData, {}).then(result => {
+      this.ws.Command(Command.KeyFilterRelatedData, {}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -3487,13 +3486,13 @@ export class AdminAreaService {
     });
   }
 
-  getLocalizationKeys(Filter: { Key: string, DefaultValues: string, Applications: string[], Contexts: string[] }, Count?: number, StartIndex?: number): Promise<any> {
+  getLocalizationKeys(Filter: { Key: string, DefaultValue: string, Applications: string[], Contexts: string[] }, Count?: number, StartIndex?: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.LocalizationKeyGetListFiltered, {
-        Key: Filter.Key,
-        DefaultValue: Filter.DefaultValues,
-        Applications: Filter.Applications,
-        Contexts: Filter.Contexts,
+      this.ws.Command(Command.KeyGetListFiltered, {
+        Key: Filter.Key ? Filter.Key : null,
+        DefaultValue: Filter.DefaultValue ? Filter.DefaultValue : null,
+        Applications: Filter.Applications ? Filter.Applications : null,
+        Contexts: Filter.Contexts ? Filter.Contexts : null,
         Count: Count ? Count : 10,
         StartIndex
       }).then(result => {
@@ -3504,19 +3503,158 @@ export class AdminAreaService {
     });
   }
 
-//   AdminArea.Localization.Key.GetListFiltered.GetRelatedData
-//   AdminArea.Localization.Key.GetListFiltered
-// {
-//   "Key": "string",
-//   "Count": 0,
-//   "Contexts": [
-//   ],
-//   "StartIndex": 0,
-//   "Applications": [
-//   ],
-//   "DefaultValue": "string"
-// }
+  getKeyAddRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.KeyAddRelatedData, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 
+  getKeyUpdateRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.KeyUpdateGetRelatedData, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  addLocalizationKey(Application: string, Key: string, Context: string, DefaultValue: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.KeyAdd, {
+        Key,
+        DefaultValue,
+        Application,
+        Context
+      }).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  updateLocalizationKey(Id: number, Application: string, Key: string, Context: string, DefaultValue: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.KeyUpdate, {
+        Id,
+        Key,
+        DefaultValue,
+        Application,
+        Context
+      }).then(result => {
+        resolve(result.LocalizationKey);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  deleteLocalizationKey(Id: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.KeyDelete, {
+        Id
+      }).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getTranslateFilterRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TranslateFilterGetRelatedData, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getLocalizationTranslate(Filter: { Key: string, Value: string, DefaultValue: string, Applications: string[], Contexts: string[], Languages: string[] }, Count?: number, StartIndex?: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TranslateGetListFiltered, {
+        Key: Filter.Key ? Filter.Key : null,
+        Value: Filter.Value ? Filter.Value : null,
+        DefaultValue: Filter.DefaultValue ? Filter.DefaultValue : null,
+        Applications: Filter.Applications ? Filter.Applications : null,
+        Contexts: Filter.Contexts ? Filter.Contexts : null,
+        Languages: Filter.Languages ? Filter.Languages : null,
+        Count: Count ? Count : 10,
+        StartIndex
+      }).then(result => {
+        resolve(result.LocalizationTranslates);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getTranslateAddRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TranslateAddRelatedData, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getTranslateUpdateRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TranslateUpdateGetRelatedData, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  addLocalizationTranslate(KeyId: number, Language: string, Value: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TranslateAdd, {
+        KeyId,
+        Language,
+        Value
+      }).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  updateLocalizationTranslate(Id: number, KeyId: number, Language: string, Value: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TranslateUpdate, {
+        Id,
+        KeyId,
+        Language,
+        Value
+      }).then(result => {
+        resolve(result.LocalizationTranslate);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  deleteLocalizationTranslate(Id: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TranslateDelete, {
+        Id
+      }).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
 
   // endregion
 

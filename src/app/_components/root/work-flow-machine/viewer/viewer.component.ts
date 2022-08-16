@@ -5,14 +5,7 @@ import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {SelectionModel} from '@angular/cdk/collections';
-import {
-  FilterInfo,
-  ProcessFilter,
-  ProcessTypes,
-  StageData,
-  ViewProcess,
-  WfmService
-} from '../../../../_services/wfm/wfm.service';
+import {FilterInfo, ProcessFilter, ProcessTypes, StageData, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-viewer',
@@ -269,11 +262,11 @@ export class ViewerComponent implements OnInit, AfterViewInit {
 
     let stageIndex = undefined;
 
-    switch (stage["Type"]) {
+    switch (stage['Type']) {
       case 'Command':
       case 'SubStart': {
-        let resultIndex = stage["ResultIndex"]
-        let commandIndex = stage["StageIndex"]
+        let resultIndex = stage['ResultIndex'];
+        let commandIndex = stage['StageIndex'];
 
         if (resultIndex && resultIndex >= this.wfm.ProcessView.LastStageIndex) {
           stageIndex = resultIndex;
@@ -286,7 +279,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       case 'Final':
       case 'Event':
       case 'Transform': {
-        stageIndex = stage["StageIndex"];
+        stageIndex = stage['StageIndex'];
       }
     }
 

@@ -61,7 +61,9 @@ import {ChannelTypesComponent} from './_components/root/references/channel-types
 import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
 import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
 import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
-import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {
+  PaymentSystemTypesComponent
+} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {RateConfigureComponent} from './_components/root/references/rate-configure/rate-configure.component';
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
@@ -98,23 +100,31 @@ import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-te
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 import {HistoryComponent} from './_components/root/system/history/history.component';
-import {AddFeeGroupDialogComponent} from './_components/root/finance/fees/add-feegroup-dialog/add-fee-group-dialog.component';
+import {
+  AddFeeGroupDialogComponent
+} from './_components/root/finance/fees/add-feegroup-dialog/add-fee-group-dialog.component';
 import {MatListModule} from '@angular/material/list';
 import {
   PaymentRoutesDetailComponent
 } from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
 import {CloneFeeDialogComponent} from './_components/root/finance/fees/clone-fee-dialog/clone-fee-dialog.component';
-import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {
+  PaymentMethodTypesComponent
+} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
-import {GateTransactionsComponent} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
+import {
+  GateTransactionsComponent
+} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
 import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
-import {TranslateComponent} from './_components/root/references/translate/translate.component';
-import { CatalogsComponent } from './_components/root/system/catalogs/catalogs.component';
-import { AddCatalogContentDialogComponent } from './_components/root/system/catalogs/add-catalog-content-dialog/add-catalog-content-dialog.component';
+import {LocalizationComponent} from './_components/root/references/localization/localization.component';
+import {CatalogsComponent} from './_components/root/system/catalogs/catalogs.component';
+import {
+  AddCatalogContentDialogComponent
+} from './_components/root/system/catalogs/add-catalog-content-dialog/add-catalog-content-dialog.component';
 
 @NgModule({
   declarations: [
@@ -187,9 +197,9 @@ import { AddCatalogContentDialogComponent } from './_components/root/system/cata
     PaymentLinksComponent,
     IndicatorsComponent,
     ReleasesComponent,
-    TranslateComponent,
     CatalogsComponent,
-    AddCatalogContentDialogComponent
+    AddCatalogContentDialogComponent,
+    LocalizationComponent
   ],
   imports: [
     BrowserModule,

@@ -259,7 +259,8 @@ export class ReferencesService {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.AddOperTypes, operation).then(result => {
         resolve(result.Views);
-      }).catch(error => {0
+      }).catch(error => {
+        0;
         reject(error);
       });
     });

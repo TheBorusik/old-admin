@@ -46,10 +46,10 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
         item.Chargeback.Deadline = new Date(item.Chargeback.Deadline).toLocaleString('RU');
         item.Transaction.DateTime = new Date(item.Transaction.DateTime).toLocaleString('RU');
         if (item.Chargeback.Amount) {
-          item.Chargeback.Amount = (item.Chargeback.Amount / 100).toFixed(2);
+          item.Chargeback.Amount = (item.Chargeback.Amount / 100);
         }
         if (item.Chargeback.Fee) {
-          item.Chargeback.Fee = (item.Chargeback.Fee / 100).toFixed(2);
+          item.Chargeback.Fee = (item.Chargeback.Fee / 100);
         }
 
         const Chargeback = item.Chargeback;

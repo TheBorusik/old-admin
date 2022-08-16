@@ -120,7 +120,7 @@ export interface ProcessInfo {
   Version: string,
   Priority: number,
   Stages: StageData[],
-  LastStageIndex : number,
+  LastStageIndex: number,
   Status: string,
   StatusTimestamp: string,
   RegisterTimestamp: string,
@@ -915,7 +915,7 @@ export class WfmService {
   // Создать линию
   lineCreate() {
     this.lineRemove();
-    if (this.ProcessConfigure)  {
+    if (this.ProcessConfigure) {
       LeaderLine.positionByWindowResize = true;
       Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
         if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {

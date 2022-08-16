@@ -45,8 +45,8 @@
     <mat-label>Order Id</mat-label>
     <input autocapitalize="off"
            formControlName="OrderId"
-           type="number"
-           matInput>
+           matInput
+           type="number">
     <mat-error *ngIf="TransactionsFilter.get('OrderId').hasError('required')">
       Field is <strong>required</strong>
     </mat-error>
