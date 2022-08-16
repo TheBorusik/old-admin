@@ -113,6 +113,8 @@ import {IndicatorsComponent} from './_components/root/system/indicators/indicato
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {TranslateComponent} from './_components/root/references/translate/translate.component';
+import { CatalogsComponent } from './_components/root/system/catalogs/catalogs.component';
+import { AddCatalogContentDialogComponent } from './_components/root/system/catalogs/add-catalog-content-dialog/add-catalog-content-dialog.component';
 
 @NgModule({
   declarations: [
@@ -185,7 +187,9 @@ import {TranslateComponent} from './_components/root/references/translate/transl
     PaymentLinksComponent,
     IndicatorsComponent,
     ReleasesComponent,
-    TranslateComponent
+    TranslateComponent,
+    CatalogsComponent,
+    AddCatalogContentDialogComponent
   ],
   imports: [
     BrowserModule,
