@@ -1,0 +1,100 @@
+<form class="form">
+  <div class="tab-action" style="display: flex">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Select model</mat-label>
+      <mat-select (selectionChange)="model=$event.value; getProcesses()" panelClass="crud-models-select">
+        <mat-option [value]="'Procesess'">Procesess</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Select content key</mat-label>
+      <mat-select (selectionChange)="contentKey=$event.value;" panelClass="crud-models-select">
+        <mat-option *ngFor="let property of displayedColumns" [value]="property">{{property}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Select content key type</mat-label>
+      <mat-select (selectionChange)="contentType=$event.value;" panelClass="crud-models-select">
+        <mat-option [value]="'String'">String</mat-option>
+        <mat-option [value]="'Number'">Number</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+  </div>
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 my-table">
+
+      <!-- Checkbox Column -->
+      <ng-container matColumnDef="select">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-checkbox (change)="$event ? toggleAllRows() : null"
+                        [checked]="selection.hasValue() && isAllSelected()"
+                        [indeterminate]="selection.hasValue() && !isAllSelected()"
+                        [aria-label]="checkboxLabel()">
+          </mat-checkbox>
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <mat-checkbox (click)="$event.stopPropagation()"
+                        (change)="$event ? selection.toggle(row) : null"
+                        [checked]="selection.isSelected(row)"
+                        [aria-label]="checkboxLabel(row)">
+          </mat-checkbox>
+        </td>
+      </ng-container>
+
+      <ng-container [matColumnDef]="column" *ngFor="let column of displayedColumns">
+        <th mat-header-cell *matHeaderCellDef> {{column}} </th>
+        <td mat-cell *matCellDef="let element">
+          <div *ngIf="getType(element[column])=== 'object'">
+            <button (click)="showJsonEditor(element[column],column,'',  column)"
+                    class="border-button" color="primary" mat-button
+                    style="width: 100%;background: #424242; text-align:start">
+              <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+              <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+            </button>
+          </div>
+
+          <div *ngIf="getType(element[column]) === 'string'">
+            {{ element[column]}}
+          </div>
+          <div *ngIf="getType(element[column]) === 'number'">
+            {{ element[column]}}
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnsToDisplay"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnsToDisplay;"></tr>
+    </table>
+
+    <mat-paginator [pageSizeOptions]="[5, 10, 15,20]"
+                   [pageSize]="10"
+                   showFirstLastButtons
+                   aria-label="Select page of periodic elements">
+    </mat-paginator>
+  </div>
+
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button>{{'Submit'}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>
+
+
+
+
+

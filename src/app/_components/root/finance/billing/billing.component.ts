@@ -163,7 +163,7 @@ export class BillingComponent implements AfterViewInit {
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       MercId: [Invoice ? Invoice.MercId : '', Validators.required],
-      Amount: [Invoice ? (Invoice.Amount / Math.pow(10, Invoice.MinorUnits)).toFixed(2) : '', Validators.required],
+      Amount: [Invoice ? (Invoice.Amount / Math.pow(10, Invoice.MinorUnits)) : '', Validators.required],
       Currency: [Invoice ? Invoice.Currency : '', Validators.required],
       Ttl: [Invoice ? Invoice.Ttl : '', Validators.required],
       Description: [Invoice ? Invoice.Description : '']

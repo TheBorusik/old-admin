@@ -88,6 +88,14 @@
         <mat-icon>menu_book</mat-icon>
         <span *ngIf="!app.collapsedMenu">Error Mapping</span>
       </button>
+      <button (click)="navigation('/home/system/catalogs', 'system', 'catalogs')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(489)"
+              [class.active]="app.MenuActiveItem === 'catalogs'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'catalogs'" class="marker"></span>
+        <mat-icon>admin_panel_settings</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Catalogs</span>
+      </button>
       <button (click)="navigation('/home/system/permissions', 'system', 'permissions')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(489)"
               [class.active]="app.MenuActiveItem === 'permissions'" color="accent"

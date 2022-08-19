@@ -1,0 +1,164 @@
+<div class="route-component">
+  <div class="component-action">
+    <h1 class="component-title">System - Catalogs</h1>
+  </div>
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getTree()" [disabled]="message === 'Getting...'"
+            mat-button
+            matTooltip="Get All Catalogs"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addCatalog()" [disabled]="message === 'Getting...'"
+            mat-button
+            matTooltip="Add New Catalog"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">create_new_folder</mat-icon>
+      <!--      New catalog-->
+    </button>
+    <span class="delimiter"></span>
+    <button (click)="treeControl.expandAll();" [disabled]="dataSource.data.length <= 0"
+            mat-button>
+      <mat-icon>expand_more</mat-icon>
+      Expand All
+    </button>
+    <button (click)="treeControl.collapseAll();" [disabled]="dataSource.data.length <= 0"
+            mat-button>
+      <mat-icon>expand_less</mat-icon>
+      Collapse All
+    </button>
+  </div>
+
+  <ng-template #tree_node let-node="node" let-icon="icon">
+    <ng-container *ngIf="node['Type']==='Catalog'"
+                  [ngTemplateOutletContext]="{node:node,icon:icon}"
+                  [ngTemplateOutlet]="catalog">
+    </ng-container>
+    <ng-container *ngIf="node['Type']==='Content'"
+                  [ngTemplateOutletContext]="{node:node}"
+                  [ngTemplateOutlet]="catalog_content">
+    </ng-container>
+  </ng-template>
+
+  <ng-template #catalog let-node="node" let-icon="icon">
+    <button [attr.aria-label]="'Toggle ' + node['Name']" disabled mat-icon-button>
+      <mat-icon style="color:white">
+        {{icon ?? 'folder_open'}}
+      </mat-icon>
+    </button>
+    <span>{{node['CatalogId']}}</span>
+    <span>-</span>
+    <span>{{node['Name']}}&nbsp;</span>
+    <span *ngIf="node['Description']">({{node['Description']}})</span>
+    <span class="delimiter"></span>
+    <div class="node-action">
+      <button (click)="$event.stopPropagation(); addCatalog(node)" mat-icon-button
+              matTooltip="Add New Catalog"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon>create_new_folder</mat-icon>
+      </button>
+      <button (click)="$event.stopPropagation(); addCatalogContent(node)" mat-icon-button
+              matTooltip="Add New Content"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon>note_add</mat-icon>
+      </button>
+      <button (click)="$event.stopPropagation(); addCatalogContents(node)" mat-icon-button
+              matTooltip="Add New Contents"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon>note_add</mat-icon>
+      </button>
+    </div>
+    <div class="node-action">
+      <button (click)="$event.stopPropagation(); editCatalog(node)" mat-icon-button
+              matTooltip="Edit Catalog"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon color="primary">edit_note</mat-icon>
+      </button>
+      <button (click)="$event.stopPropagation(); deleteCatalog(node)" mat-icon-button
+              matTooltip="Delete Catalog"
+              matTooltipClass="full-content-tooltip warn-tooltip"
+              matTooltipPosition="before">
+        <mat-icon color="warn">delete_forever</mat-icon>
+      </button>
+    </div>
+  </ng-template>
+
+  <ng-template #catalog_content let-node="node" let-icon="icon">
+    <button [attr.aria-label]="'Toggle ' + node['Data']['Model']" disabled mat-icon-button>
+      <mat-icon>
+        {{icon ?? 'description'}}
+      </mat-icon>
+    </button>
+    <span>{{node['Data']['ContentId']}}</span>
+    <span>-</span>
+    <span>{{node['Data']['Title']}}</span>
+    <span class="delimiter"></span>
+    <div class="node-action">
+      <button (click)="$event.stopPropagation(); deleteCatalogContent(node)" mat-icon-button
+              matTooltip="Delete Catalog Content"
+              matTooltipClass="full-content-tooltip warn-tooltip"
+              matTooltipPosition="before">
+        <mat-icon color="warn">delete_forever</mat-icon>
+      </button>
+    </div>
+  </ng-template>
+
+
+  <mat-tree class="tree-node"
+            [dataSource]="dataSource"
+            [treeControl]="treeControl"
+            cdkDropList
+            cdkDropListSortingDisabled>
+    <mat-tree-node
+      *matTreeNodeDef="let node"
+      (click)="$event.stopPropagation()"
+      matTreeNodePadding="true"
+      (cdkDragReleased)="dragEnd(node)"
+      (cdkDragStarted)="dragStart(node)"
+      (mouseenter)="dragHover(node)"
+      (mouseleave)="dragHoverEnd(node)"
+      [cdkDragData]="node"
+      cdkDrag
+    >
+      <ng-container
+        [ngTemplateOutletContext]="{node:node}"
+        [ngTemplateOutlet]="tree_node">
+      </ng-container>
+    </mat-tree-node>
+
+    <mat-tree-node class="tree-node"
+                   *matTreeNodeDef="let node;when: hasChild"
+                   matTreeNodePadding="true"
+                   matTreeNodeToggle
+                   (cdkDragReleased)="dragEnd(node)"
+                   (cdkDragStarted)="dragStart(node)"
+                   (mouseenter)="dragHover(node)"
+                   (mouseleave)="dragHoverEnd(node)"
+                   [cdkDragData]="node"
+                   cdkDrag
+
+    >
+      <ng-container
+        [ngTemplateOutletContext]="{node:node,icon: treeControl.isExpanded(node) ? 'folder_open' : 'folder'}"
+        [ngTemplateOutlet]="tree_node">
+      </ng-container>
+    </mat-tree-node>
+  </mat-tree>
+
+  <div class="tab-content-action">
+    <span class="delimiter"></span>
+  </div>
+</div>

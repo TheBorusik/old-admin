@@ -49,6 +49,14 @@ export enum Command {
   AuthsChangeActivity = 'Auths.ChangeActivity',
   AuthsMerchantGet = 'Auths.GetMerchantAuths',
 
+  AdminAreaCatalogsTreeGetAll = 'AdminArea.Catalogs.Tree.GetAll',
+  AdminAreaCatalogsAdd = 'AdminArea.Catalogs.Add',
+  AdminAreaCatalogsDelete = 'AdminArea.Catalogs.Delete',
+  AdminAreaCatalogsMove = 'AdminArea.Catalogs.Move',
+  AdminAreaCatalogsContentAdd = 'AdminArea.Catalogs.Content.Add',
+  AdminAreaCatalogsContentDelete = 'AdminArea.Catalogs.Content.Delete',
+  AdminAreaCatalogsContentMove = 'AdminArea.Catalogs.Content.Move',
+
   AuthsResetCache = 'AuthServer.ResetCache',
   AuthsGetPermissionId = 'Auth.GetPermissionId',
   AuthsGetPermissionTree = 'Auth.GetPermissionTree',

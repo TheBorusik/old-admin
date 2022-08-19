@@ -54,6 +54,7 @@ import {PaymentLinksComponent} from './_components/root/gateway/payment-links/pa
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
 import {LocalizationComponent} from './_components/root/references/localization/localization.component';
+import {CatalogsComponent} from "./_components/root/system/catalogs/catalogs.component";
 // endregion
 
 const routes: Routes = [
@@ -71,6 +72,9 @@ const routes: Routes = [
         children: [
           {
             path: 'adapters', component: AdaptersComponent,
+          },
+          {
+            path: 'catalogs', component: CatalogsComponent,
           },
           {
             path: 'errors', component: ErrorsComponent,
