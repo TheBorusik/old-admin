@@ -383,7 +383,9 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     }
     if (!PaymentMethod.Templates.Pages.find(item => item.Type === 'Barcode')
       && !PaymentMethod.Templates.Pages.find(item => item.Type === 'Qrcode')
+      && !PaymentMethod.Templates.Pages.find(item => item.Type === 'Status')
       && !PaymentMethod.Templates.Pages.find(item => item.Type === 'Result')) {
+      options.push('Status');
       options.push('Barcode');
       options.push('Qrcode');
       options.push('Result');
@@ -417,8 +419,11 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
               Command: 'Anonymous.CheckoutPage.Form.Process'
             };
           }
-          if (page.Type === 'Result') {
+          if (page.Type === 'Status') {
             page.StatusCommand = 'Anonymous.CheckoutPage.Form.Status';
+          }
+          if (page.Type === 'Result') {
+            page.StatusCommand = 'Anonymous.CheckoutPage.Form.Process';
           }
           PaymentMethod.Templates.Pages.push(page);
           this.upsertTemplate(PaymentMethod);

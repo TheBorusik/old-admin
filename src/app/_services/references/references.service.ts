@@ -126,7 +126,7 @@ export interface CheckoutPageTemplate {
 export interface CheckoutPage {
   Order: number,
   Name: string;
-  Type: 'Form' | 'Redirect' | 'Barcode' | 'Qrcode' | 'Result';
+  Type: 'Form' | 'Redirect' | 'Barcode' | 'Qrcode' | 'Status' | 'Result';
   FieldGroups: CheckoutPageField[][];
   StatusCommand?: string;
   Submit?: {
