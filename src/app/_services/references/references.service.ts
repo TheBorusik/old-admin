@@ -103,6 +103,7 @@ export interface ErrorMapping {
 export interface PaymentMethod {
   Id: number;
   Name?: string;
+  GroupName?: string;
   Description?: string;
   Logo?: string;
   Attributes?: object;
@@ -184,6 +185,7 @@ enum Command {
 
   ReferencesPaymentMethodTypesGetAll = 'References.PaymentMethodTypes.GetAll',
   ReferencesPaymentMethodTypesAdd = 'References.PaymentMethodTypes.Add',
+  ReferencesPaymentMethodTypesGetRelatedData = 'References.PaymentMethodTypes.GetRelatedData',
   ReferencesPaymentMethodTypesUpdate = 'References.PaymentMethodTypes.Update',
   ReferencesPaymentMethodTypesDelete = 'References.PaymentMethodTypes.Delete',
 
@@ -523,12 +525,25 @@ export class ReferencesService {
     });
   }
 
-  // Добавить Способ оплаты
+  // Способ оплаты связанные данные
   addPaymentMethodTypes(PaymentMethod: PaymentMethod): Promise<PaymentMethod> {
     return new Promise<PaymentMethod>((resolve, reject) => {
       this.ws.Command(Command.ReferencesPaymentMethodTypesAdd, PaymentMethod)
         .then(result => {
           resolve(result.PaymentMethodType);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Добавить Способ оплаты
+  getPaymentMethodTypesRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesGetRelatedData, {})
+        .then(result => {
+          resolve(result);
         })
         .catch(error => {
           reject(error);

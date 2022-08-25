@@ -1,6 +1,11 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {CheckoutPage, CheckoutPageField, PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
+import {
+  CheckoutPage,
+  CheckoutPageField,
+  PaymentMethod,
+  ReferencesService
+} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
@@ -25,7 +30,7 @@ import {CommandInfo, ObserverService} from '../../../../_services/observer/obser
   ]
 })
 export class PaymentMethodTypesComponent implements AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Logo', 'Name', 'Description', 'Action'];
+  displayedColumns: string[] = ['Id', 'Logo', 'Name', 'GroupName', 'Description', 'Action'];
   dataSource = new MatTableDataSource<PaymentMethod>(this.references.PAYMENT_METHOD_TYPE_DATA);
 
   paginator: MatPaginator;
@@ -125,209 +130,231 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   }
 
   addPaymentMethodType(PaymentMethod?: PaymentMethod, files?) {
-    const dialog = this.app.dialogue('Templates', 'add_circle',
-      'Create new Payment Method', null, null, {
-        width: '40%',
-        Theme: 'accent',
-        Submit: 'Create'
+    this.references.getPaymentMethodTypesRelatedData().then(result => {
+      const dialog = this.app.dialogue('Templates', 'add_circle',
+        'Create new Payment Method', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Create'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Name: [PaymentMethod ? PaymentMethod.Name : '', Validators.required],
+        GroupName: [PaymentMethod ? PaymentMethod.GroupName : '', Validators.required],
+        Description: [PaymentMethod ? PaymentMethod.Description : ''],
+        Logo: [PaymentMethod ? PaymentMethod.Logo : ''],
+        Attributes: [PaymentMethod ? JSON.stringify(PaymentMethod.Attributes, null, 2) : '{}'],
       });
-    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      Name: [PaymentMethod ? PaymentMethod.Name : '', Validators.required],
-      Description: [PaymentMethod ? PaymentMethod.Description : ''],
-      Logo: [PaymentMethod ? PaymentMethod.Logo : ''],
-      Attributes: [PaymentMethod ? JSON.stringify(PaymentMethod.Attributes, null, 2) : '{}'],
-    });
-    dialog.componentInstance.FormFields = [
-      [
-        {
-          type: 'input',
-          label: 'Name',
-          control: 'Name'
-        },
-        {
-          type: 'input',
-          label: 'Description',
-          control: 'Description'
-        }
-      ],
-      [
-        {
-          type: 'file',
-          label: 'Logo',
-          control: 'Logo',
-          accept: 'image/*'
-        }
-      ],
-      [
-        {
-          type: 'monaco',
-          label: 'Attributes:',
-          control: 'Attributes'
-        }
-      ]
-    ];
-    if (files) {
-      dialog.componentInstance.files = files;
-      const file = files[0];
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        dialog.componentInstance.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
-      };
-    }
-    dialog.afterClosed()
-      .subscribe(() => {
-        const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
-        if (dialog.componentInstance.Submit) {
-          const newPaymentMethod = {
-            ...dialog.componentInstance.FormGroup.value
-          };
-          newPaymentMethod.Attributes = JSON.parse(newPaymentMethod.Attributes);
-          if (files.length > 0) {
-            this.admin.registerUploadFile(files[0].name)
-              .then(fileId => {
-                this.admin.sendFile(fileId, files)
-                  .then(() => {
-                    newPaymentMethod.Logo = '/files/' + fileId;
-                    this.references.addPaymentMethodTypes(newPaymentMethod)
-                      .then(result => {
-                        this.upsertTemplate(result);
-                        this.getPaymentMethodType();
-                      })
-                      .catch(() => {
-                        this.addPaymentMethodType(newPaymentMethod, files);
-                      });
-                  })
-                  .catch(() => {
-                    this.app.say('warn', 'Error: Logo not attached',
-                      100, null, null, 'OK');
-                    newPaymentMethod.Logo = '/files/null';
-                    this.references.addPaymentMethodTypes(newPaymentMethod)
-                      .then(result => {
-                        this.upsertTemplate(result);
-                        this.getPaymentMethodType();
-                      })
-                      .catch(() => {
-                        this.addPaymentMethodType(newPaymentMethod, files);
-                      });
-                  });
-              });
-          } else {
-            newPaymentMethod.Logo = '/files/null';
-            this.references.addPaymentMethodTypes(newPaymentMethod)
-              .then(result => {
-                this.upsertTemplate(result);
-                this.getPaymentMethodType();
-              })
-              .catch(() => {
-                this.addPaymentMethodType(newPaymentMethod, files);
-              });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'input',
+            label: 'Name',
+            control: 'Name'
+          },
+          {
+            type: 'select',
+            label: 'GroupName',
+            control: 'GroupName',
+            options: result.PaymentMethodGroups,
+          },
+          {
+            type: 'input',
+            label: 'Description',
+            control: 'Description'
           }
-        }
-      });
+        ],
+        [
+          {
+            type: 'file',
+            label: 'Logo',
+            control: 'Logo',
+            accept: 'image/*'
+          }
+        ],
+        [
+          {
+            type: 'monaco',
+            label: 'Attributes:',
+            control: 'Attributes'
+          }
+        ]
+      ];
+      if (files) {
+        dialog.componentInstance.files = files;
+        const file = files[0];
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => {
+          dialog.componentInstance.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
+        };
+      }
+      dialog.afterClosed()
+        .subscribe(() => {
+          const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
+          if (dialog.componentInstance.Submit) {
+            const newPaymentMethod = {
+              ...dialog.componentInstance.FormGroup.value
+            };
+            newPaymentMethod.Attributes = JSON.parse(newPaymentMethod.Attributes);
+            if (files.length > 0) {
+              this.admin.registerUploadFile(files[0].name)
+                .then(fileId => {
+                  this.admin.sendFile(fileId, files)
+                    .then(() => {
+                      newPaymentMethod.Logo = '/files/' + fileId;
+                      this.references.addPaymentMethodTypes(newPaymentMethod)
+                        .then(result => {
+                          this.upsertTemplate(result);
+                          this.getPaymentMethodType();
+                        })
+                        .catch(() => {
+                          this.addPaymentMethodType(newPaymentMethod, files);
+                        });
+                    })
+                    .catch(() => {
+                      this.app.say('warn', 'Error: Logo not attached',
+                        100, null, null, 'OK');
+                      newPaymentMethod.Logo = '/files/null';
+                      this.references.addPaymentMethodTypes(newPaymentMethod)
+                        .then(result => {
+                          this.upsertTemplate(result);
+                          this.getPaymentMethodType();
+                        })
+                        .catch(() => {
+                          this.addPaymentMethodType(newPaymentMethod, files);
+                        });
+                    });
+                });
+            } else {
+              newPaymentMethod.Logo = '/files/null';
+              this.references.addPaymentMethodTypes(newPaymentMethod)
+                .then(result => {
+                  this.upsertTemplate(result);
+                  this.getPaymentMethodType();
+                })
+                .catch(() => {
+                  this.addPaymentMethodType(newPaymentMethod, files);
+                });
+            }
+          }
+        });
+    }).catch(_ => {
+    });
   }
 
   editPaymentMethodType(PaymentMethod: PaymentMethod, files?) {
-    const dialog = this.app.dialogue('Templates', 'edit_note',
-      `Edit Payment Method - ${PaymentMethod.Id}`, null, null, {
-        width: '40%',
-        Theme: 'accent',
-        Submit: 'Save'
+
+    this.references.getPaymentMethodTypesRelatedData().then(result => {
+      const dialog = this.app.dialogue('Templates', 'edit_note',
+        `Edit Payment Method - ${PaymentMethod.Id}`, null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Save'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Name: [{value: PaymentMethod.Name, disabled: true}, Validators.required],
+        GroupName: [PaymentMethod.GroupName, Validators.required],
+        Description: [PaymentMethod.Description],
+        Logo: [PaymentMethod.Logo],
+        Attributes: [JSON.stringify(PaymentMethod.Attributes, null, 2)],
       });
-    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      Name: [PaymentMethod.Name, Validators.required],
-      Description: [PaymentMethod.Description],
-      Logo: [PaymentMethod.Logo],
-      Attributes: [JSON.stringify(PaymentMethod.Attributes, null, 2)],
-    });
-    dialog.componentInstance.file = PaymentMethod.Logo;
-    dialog.componentInstance.FormFields = [
-      [
-        {
-          type: 'input',
-          label: 'Name',
-          control: 'Name'
-        },
-        {
-          type: 'input',
-          label: 'Description',
-          control: 'Description'
-        }
-      ],
-      [
-        {
-          type: 'file',
-          label: 'Logo',
-          control: 'Logo',
-          accept: 'image/*'
-        }
-      ],
-      [
-        {
-          type: 'monaco',
-          label: 'Attributes:',
-          control: 'Attributes'
-        }
-      ]
-    ];
-    if (files) {
-      dialog.componentInstance.files = files;
-      const file = files[0];
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        dialog.componentInstance.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
-      };
-    }
-    dialog.afterClosed()
-      .subscribe(() => {
-        const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
-        if (dialog.componentInstance.Submit) {
-          const editedPaymentMethod = {
-            Id: PaymentMethod.Id,
-            ...dialog.componentInstance.FormGroup.value
-          };
-          editedPaymentMethod.Attributes = JSON.parse(editedPaymentMethod.Attributes);
-          if (files.length > 0) {
-            this.admin.registerUploadFile(files[0].name)
-              .then(fileId => {
-                this.admin.sendFile(fileId, files)
-                  .then(() => {
-                    editedPaymentMethod.Logo = '/files/' + fileId;
-                    this.references.updatePaymentMethodTypes(editedPaymentMethod)
-                      .then(() => {
-                        this.getPaymentMethodType();
-                      })
-                      .catch(() => {
-                        this.editPaymentMethodType(editedPaymentMethod, files);
-                      });
-                  })
-                  .catch(() => {
-                    this.app.say('warn', 'Error: Logo not attached',
-                      100, null, null, 'OK');
-                    editedPaymentMethod.Logo = '/files/null';
-                    this.references.updatePaymentMethodTypes(editedPaymentMethod)
-                      .then(() => {
-                        this.getPaymentMethodType();
-                      })
-                      .catch(() => {
-                        this.editPaymentMethodType(editedPaymentMethod, files);
-                      });
-                  });
-              });
-          } else {
-            editedPaymentMethod.Logo = PaymentMethod.Logo;
-            this.references.updatePaymentMethodTypes(editedPaymentMethod)
-              .then(() => {
-                this.getPaymentMethodType();
-              })
-              .catch(() => {
-                this.editPaymentMethodType(editedPaymentMethod);
-              });
+      dialog.componentInstance.file = PaymentMethod.Logo;
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'input',
+            label: 'Name',
+            control: 'Name'
+          },
+          {
+            type: 'select',
+            label: 'GroupName',
+            control: 'GroupName',
+            options: result.PaymentMethodGroups,
+          },
+          {
+            type: 'input',
+            label: 'Description',
+            control: 'Description'
           }
-        }
-      });
+        ],
+        [
+          {
+            type: 'file',
+            label: 'Logo',
+            control: 'Logo',
+            accept: 'image/*'
+          }
+        ],
+        [
+          {
+            type: 'monaco',
+            label: 'Attributes:',
+            control: 'Attributes'
+          }
+        ]
+      ];
+      if (files) {
+        dialog.componentInstance.files = files;
+        const file = files[0];
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => {
+          dialog.componentInstance.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
+        };
+      }
+      dialog.afterClosed()
+        .subscribe(() => {
+          const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
+          if (dialog.componentInstance.Submit) {
+            const editedPaymentMethod = {
+              Id: PaymentMethod.Id,
+              ...dialog.componentInstance.FormGroup.value
+            };
+            editedPaymentMethod.Attributes = JSON.parse(editedPaymentMethod.Attributes);
+            if (files.length > 0) {
+              this.admin.registerUploadFile(files[0].name)
+                .then(fileId => {
+                  this.admin.sendFile(fileId, files)
+                    .then(() => {
+                      editedPaymentMethod.Logo = '/files/' + fileId;
+                      this.references.updatePaymentMethodTypes(editedPaymentMethod)
+                        .then(() => {
+                          this.getPaymentMethodType();
+                        })
+                        .catch(() => {
+                          this.editPaymentMethodType(editedPaymentMethod, files);
+                        });
+                    })
+                    .catch(() => {
+                      this.app.say('warn', 'Error: Logo not attached',
+                        100, null, null, 'OK');
+                      editedPaymentMethod.Logo = '/files/null';
+                      this.references.updatePaymentMethodTypes(editedPaymentMethod)
+                        .then(() => {
+                          this.getPaymentMethodType();
+                        })
+                        .catch(() => {
+                          this.editPaymentMethodType(editedPaymentMethod, files);
+                        });
+                    });
+                });
+            } else {
+              editedPaymentMethod.Logo = PaymentMethod.Logo;
+              this.references.updatePaymentMethodTypes(editedPaymentMethod)
+                .then(() => {
+                  this.getPaymentMethodType();
+                })
+                .catch(() => {
+                  this.editPaymentMethodType(editedPaymentMethod);
+                });
+            }
+          }
+        });
+    }).catch(e => {
+    })
   }
+
 
   deletePaymentMethodType(PaymentMethod: PaymentMethod) {
     const dialog = this.app.dialogue('Templates', 'delete_forever',
