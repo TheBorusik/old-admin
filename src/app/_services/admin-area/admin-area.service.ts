@@ -2532,13 +2532,13 @@ export class AdminAreaService {
   }
 
   // Загрузка файла квитовки
-  addLoadersFiles(Gate: string, DeepDays: number, RegistryDate: string, Files: File[]): Promise<any> {
+  addLoadersFiles(TemplateId: number, StoreId: string, RegistryDate: string, FileName: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.AdminAreaMatchingLoadFileAndMatch, {
-        Gate,
-        DeepDays,
+        TemplateId,
+        StoreId,
         RegistryDate,
-        Files
+        FileName
       })
         .then(result => resolve(result))
         .catch(error => reject(error));

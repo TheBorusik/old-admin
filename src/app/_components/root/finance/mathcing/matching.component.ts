@@ -426,7 +426,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
 
   sendFile(): void {
     this.adminArea.addLoadersFilesRelatedData()
-      .then((gates) => {
+      .then((templates) => {
         const dialog = this.app.dialogue('Templates', 'attach_file', `Add matching file "${this.files[0].name}" ?`,
           null,
           null,
@@ -436,7 +436,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
             Submit: 'Add'
           });
         dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-          Gate: ['', Validators.required],
+          Template: ['', Validators.required],
           DeepDays: ['', Validators.required],
           RegistryDate: ['', Validators.required]
         });
@@ -444,9 +444,11 @@ export class MatchingComponent implements OnInit, AfterViewInit {
           [
             {
               type: 'select',
-              label: 'Gate',
-              control: 'Gate',
-              options: gates.map(value => value.Gate)
+              label: 'Template',
+              control: 'Template',
+              options: templates,
+              prop: 'Description',
+              fullValue: true,
             },
             {
               type: 'select',
@@ -463,7 +465,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
         ];
         dialog.afterClosed().subscribe(() => {
           if (dialog.componentInstance.Submit) {
-            const Gate = dialog.componentInstance.FormGroup.get('Gate').value;
+            const Template = dialog.componentInstance.FormGroup.get('Template').value;
             const DeepDays = dialog.componentInstance.FormGroup.get('DeepDays').value;
             const date = dialog.componentInstance.FormGroup.get('RegistryDate').value;
             const timeZone = -date.getTimezoneOffset() / 60;
@@ -472,13 +474,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
               .then(fileId => {
                 this.adminArea.sendFile(fileId, this.files)
                   .then(() => {
-                    const file = {
-                      StoreId: fileId,
-                      FileName: this.files[0].name,
-                      FileType: this.files[0].name.slice(this.files[0].name.indexOf('.') + 1),
-                      Description: null
-                    };
-                    this.adminArea.addLoadersFiles(Gate, DeepDays, RegistryDate, [file])
+                    this.adminArea.addLoadersFiles(Template.TemplateId, fileId, RegistryDate, this.files[0].name)
                       .then(() => {
                         this.app.say('accent', 'File loaded', 10);
                         this.files = null;
@@ -544,7 +540,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
         const date = dialog.componentInstance.FormGroup.get('RegistryDate').value;
         const timeZone = -date.getTimezoneOffset() / 60;
         const RegistryDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), timeZone).toJSON();
-        this.adminArea.gateMatch(Gate,DeepDays, RegistryDate)
+        this.adminArea.gateMatch(Gate, DeepDays, RegistryDate)
           .then(() => {
             this.app.say('accent', 'Success', 10);
           })
