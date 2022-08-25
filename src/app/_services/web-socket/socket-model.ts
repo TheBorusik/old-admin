@@ -335,8 +335,10 @@ export enum Command {
   // endregion
 
   // region Matching
-  MatchingLoadersFiles = 'Matching.Loaders.ProcessFiles',
-  MatchingLoadersCheckResource = 'Matching.Loaders.CheckResource',
+  AdminAreaMatchingLoadFileAndMatch = 'AdminArea.Matching.LoadFileAndMatch',
+  AdminAreaMatchingLoadFileAndMatchGetRelatedData = 'AdminArea.Matching.LoadFileAndMatch.GetRelatedData',
+  AdminAreaMatchingCheckResourcesAndMatch = 'AdminArea.Matching.CheckResourcesAndMatch',
+  AdminAreaMatchingGateMatch  = 'AdminArea.Matching.GateMatch',
   MatchingLoadersProtocolByDate = 'Matching.Loaders.ProtocolByDate',
   MatchingLoadersProtocolByRegistryDate = 'Matching.Loaders.ProtocolByRegistryDate',
   MatchingMerchantsRegistryProtocol = 'Matching.Merchants.RegistryProtocol',
@@ -347,7 +349,7 @@ export enum Command {
   MatchingMerchantsAllData = 'Matching.Merchants.AllData',
   MatchingMerchantsUnmatched = 'Matching.Merchants.Unmatched',
   MatchingMerchantsClearMatched = 'Matching.Merchants.ClearMatched',
-  MatchingSummaryTransactions = 'Matching.Summary.Transactions',
+  AdminAreaMatchingSummaryTransactions = 'AdminArea.Matching.SummaryTransactions',
   // endregion
 
   // region FileAccessServer

@@ -26,7 +26,10 @@ import {MatOption} from '@angular/material/core';
 import {filter, take} from 'rxjs/operators';
 import {rules} from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-rules';
 import CustomLanguage from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-lang';
-import {getKeyWords, getSnippets} from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-snippets';
+import {
+  getKeyWords,
+  getSnippets
+} from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-snippets';
 import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 
 @Component({
@@ -350,7 +353,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   updateMonaco(language) {
     monaco.languages.setMonarchTokensProvider(language, CustomLanguage);
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
-      provideCompletionItems: function(model, position) {
+      provideCompletionItems: function (model, position) {
         const word = model.getWordUntilPosition(position);
         const range = {
           startLineNumber: position.lineNumber,
@@ -422,13 +425,91 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   }
 
   sendFile(): void {
-    const dialog = this.app.dialogue('Templates', 'attach_file', `Add matching file "${this.files[0].name}" ?`,
+    this.adminArea.addLoadersFilesRelatedData()
+      .then((gates) => {
+        const dialog = this.app.dialogue('Templates', 'attach_file', `Add matching file "${this.files[0].name}" ?`,
+          null,
+          null,
+          {
+            width: '40%',
+            Theme: 'accent',
+            Submit: 'Add'
+          });
+        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+          Gate: ['', Validators.required],
+          DeepDays: ['', Validators.required],
+          RegistryDate: ['', Validators.required]
+        });
+        dialog.componentInstance.FormFields = [
+          [
+            {
+              type: 'select',
+              label: 'Gate',
+              control: 'Gate',
+              options: gates.map(value => value.Gate)
+            },
+            {
+              type: 'select',
+              label: 'Deep Days',
+              control: 'DeepDays',
+              options: this.DeepDays
+            },
+            {
+              type: 'date',
+              label: 'Registry Date',
+              control: 'RegistryDate',
+            },
+          ]
+        ];
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const Gate = dialog.componentInstance.FormGroup.get('Gate').value;
+            const DeepDays = dialog.componentInstance.FormGroup.get('DeepDays').value;
+            const date = dialog.componentInstance.FormGroup.get('RegistryDate').value;
+            const timeZone = -date.getTimezoneOffset() / 60;
+            const RegistryDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), timeZone).toJSON();
+            this.adminArea.registerUploadFile(this.files[0].name)
+              .then(fileId => {
+                this.adminArea.sendFile(fileId, this.files)
+                  .then(() => {
+                    const file = {
+                      StoreId: fileId,
+                      FileName: this.files[0].name,
+                      FileType: this.files[0].name.slice(this.files[0].name.indexOf('.') + 1),
+                      Description: null
+                    };
+                    this.adminArea.addLoadersFiles(Gate, DeepDays, RegistryDate, [file])
+                      .then(() => {
+                        this.app.say('accent', 'File loaded', 10);
+                        this.files = null;
+                      })
+                      .catch();
+                  })
+                  .catch(error => {
+                    this.app.say('warn', 'Error: ' + error.message,
+                      100, null, null, 'OK');
+                  });
+              })
+              .catch();
+          } else {
+            this.files = null;
+          }
+        });
+      })
+      .catch(() => {
+      });
+
+
+  }
+
+  gateMatch() {
+    const dialog = this.app.dialogue('Templates', 'published_with_changes', `Force launch matching" ?`,
       null,
       null,
       {
         width: '40%',
         Theme: 'accent',
-        Submit: 'Add'
+        Submit: 'Check'
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Gate: ['', Validators.required],
@@ -441,7 +522,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
           type: 'select',
           label: 'Gate',
           control: 'Gate',
-          options: this.Gates.map(value => value.Name)
+          options: this.Gates.map(x => x.Name)
         },
         {
           type: 'select',
@@ -463,34 +544,16 @@ export class MatchingComponent implements OnInit, AfterViewInit {
         const date = dialog.componentInstance.FormGroup.get('RegistryDate').value;
         const timeZone = -date.getTimezoneOffset() / 60;
         const RegistryDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), timeZone).toJSON();
-        this.adminArea.registerUploadFile(this.files[0].name)
-          .then(fileId => {
-            this.adminArea.sendFile(fileId, this.files)
-              .then(() => {
-                const file = {
-                  StoreId: fileId,
-                  FileName: this.files[0].name,
-                  FileType: this.files[0].name.slice(this.files[0].name.indexOf('.') + 1),
-                  Description: null
-                };
-                this.adminArea.addLoadersFiles(Gate, DeepDays, RegistryDate, [file])
-                  .then(() => {
-                    this.app.say('accent', 'File loaded', 10);
-                    this.files = null;
-                  })
-                  .catch();
-              })
-              .catch(error => {
-                this.app.say('warn', 'Error: ' + error.message,
-                  100, null, null, 'OK');
-              });
+        this.adminArea.gateMatch(Gate,DeepDays, RegistryDate)
+          .then(() => {
+            this.app.say('accent', 'Success', 10);
           })
-          .catch();
-      } else {
-        this.files = null;
+          .catch(() => {
+          });
       }
     });
   }
+
 
   checkResource() {
     const dialog = this.app.dialogue('Templates', 'published_with_changes', `Check resources for files and run matching" ?`,

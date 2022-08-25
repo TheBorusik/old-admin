@@ -2523,9 +2523,18 @@ export class AdminAreaService {
   // region Matching
 
   // Загрузка файла квитовки
+  addLoadersFilesRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AdminAreaMatchingLoadFileAndMatchGetRelatedData, {})
+        .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Загрузка файла квитовки
   addLoadersFiles(Gate: string, DeepDays: number, RegistryDate: string, Files: File[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.MatchingLoadersFiles, {
+      this.ws.Command(Command.AdminAreaMatchingLoadFileAndMatch, {
         Gate,
         DeepDays,
         RegistryDate,
@@ -2536,10 +2545,24 @@ export class AdminAreaService {
     });
   }
 
+
+  //  принудительный запуск квитовки по шлюзу
+  gateMatch(Gate: string, DeepDays: number, RegistryDate: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AdminAreaMatchingGateMatch, {
+        Gate,
+        DeepDays,
+        RegistryDate
+      })
+        .then(result => resolve(result))
+        .catch(error => reject(error));
+    });
+  }
+
   // Проверка файлов на ресурсах и квитовка по ним
   checkResourceLoaders(DeepDays: number, RegistryDate: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.MatchingLoadersCheckResource, {
+      this.ws.Command(Command.AdminAreaMatchingCheckResourcesAndMatch, {
         DeepDays,
         RegistryDate
       })
@@ -2605,7 +2628,7 @@ export class AdminAreaService {
   // Выгрузка данных для квитовки
   getSummaryTransactions(RegistryDate: string, Gate: string, Currency: string): Promise<SummaryTransaction[]> {
     return new Promise<SummaryTransaction[]>((resolve, reject) => {
-      this.ws.Command(Command.MatchingSummaryTransactions, {RegistryDate, Gate, Currency})
+      this.ws.Command(Command.AdminAreaMatchingSummaryTransactions, {RegistryDate, Gate, Currency})
         .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });
@@ -3016,7 +3039,11 @@ export class AdminAreaService {
   // Установить приоритет роута
   setPriorityPaymentRoutes(MercId: number, Route: PaymentRoute): Promise<{ Id: number, Priority: number }> {
     return new Promise<{ Id: number, Priority: number }>((resolve, reject) => {
-      this.ws.Command(Command.SetPriorityPaymentRoutes, {MercId, PaymentRouteId: Route.Id, Priority: Route.Priority}).then(result => {
+      this.ws.Command(Command.SetPriorityPaymentRoutes, {
+        MercId,
+        PaymentRouteId: Route.Id,
+        Priority: Route.Priority
+      }).then(result => {
         resolve(result.PaymentRoute);
       }).catch(error => {
         reject(error);
@@ -3027,7 +3054,11 @@ export class AdminAreaService {
   // Установить статус роута
   setStatePaymentRoutes(MercId: number, Route: PaymentRoute): Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }> {
     return new Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }>((resolve, reject) => {
-      this.ws.Command(Command.ChangeStatePaymentRoutes, {MercId, PaymentRouteId: Route.Id, State: Route.State}).then(result => {
+      this.ws.Command(Command.ChangeStatePaymentRoutes, {
+        MercId,
+        PaymentRouteId: Route.Id,
+        State: Route.State
+      }).then(result => {
         resolve(result.PaymentRoute);
       }).catch(error => {
         reject(error);
