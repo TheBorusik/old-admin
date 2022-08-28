@@ -85,6 +85,7 @@ export enum Command {
   WFMProcessesGet = 'WFM.GetProcesses',
   WFMRestartProcess = 'WFM.RestartProcess',
   WFMRestartProcess2 = 'WFM.RestartProcess2',
+  WFMRestartProcessWithNewData = 'WFM.RestartProcessWithNewData',
   WFMProcessVersionStore = 'WFM.StoreProcessVersion',
   WFMGetProcessConfiguration = 'WFM.GetProcessConfiguration',
   WFMSetProcessDefaultVersion = 'WFM.SetProcessDefaultVersion',
