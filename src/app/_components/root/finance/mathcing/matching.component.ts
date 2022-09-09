@@ -1152,6 +1152,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
                 Type: '',
                 AmountUnits: 'Minor',
                 TimeZone: '',
+                IsPartial: false,
                 PreprocessRowSkipScript: '',
                 BreakProcessScript: '',
                 PostprocessRowSkipScript: ''
@@ -1364,6 +1365,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
         Type: [this.expandedTemplate.RegistryConfigure.Type],
         AmountUnits: [this.expandedTemplate.RegistryConfigure.AmountUnits, Validators.required],
         TimeZone: [this.expandedTemplate.RegistryConfigure.TimeZone],
+        IsPartial: [this.expandedTemplate.RegistryConfigure.IsPartial, Validators.required],
         PreprocessRowSkipScript: [this.expandedTemplate.RegistryConfigure.PreprocessRowSkipScript],
         BreakProcessScript: [this.expandedTemplate.RegistryConfigure.BreakProcessScript],
         PostprocessRowSkipScript: [this.expandedTemplate.RegistryConfigure.PostprocessRowSkipScript]

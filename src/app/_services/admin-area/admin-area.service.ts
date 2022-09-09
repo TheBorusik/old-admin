@@ -881,6 +881,7 @@ export interface BprTemplate {
   RegistryConfigure: {
     Type: string;
     TimeZone?: string;
+    IsPartial: boolean;
     AmountUnits: 'Major' | 'Minor';
     BreakProcessScript: string;
     PreprocessRowSkipScript: string;
