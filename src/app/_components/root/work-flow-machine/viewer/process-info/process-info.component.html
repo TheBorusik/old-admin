@@ -212,6 +212,7 @@
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
         <ng-container
+          *ngIf="stage['Result']"
           [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],value:stage['Result']}"
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
@@ -250,7 +251,7 @@
       <!--COMMAND-->
       <ng-container *ngIf="stage['Type']==='Command'">
         <ng-container
-          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart command with new data',name:stage['ProcessName'],value: stage['Command']['Command'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart command with new data',name:stage['ProcessName'],value: stage['Command'] ,icon:'send',color:'#0FD334'}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
@@ -266,7 +267,7 @@
       <!--SUB-->
       <ng-container *ngIf="stage['Type']==='SubStart'">
         <ng-container
-          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart sub with new data',name:stage['ProcessName'],value: stage['Sub']['Sub'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart sub with new data',name:stage['ProcessName'],value: stage['Sub'] ,icon:'send',color:'#0FD334'}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container

@@ -268,7 +268,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const CommandResult = dialog.componentInstance.codeEditor;
+        const CommandResult = dialog.componentInstance.additional['CodeMirror'];
         this.app.prettyJson(CommandResult).then(() => {
           this.observer.sendCommandResult(element.CorrelationId, JSON.parse(CommandResult)).then(result => {
             if (result === 'Success') {

@@ -59,6 +59,13 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Name']}} </td>
         </ng-container>
+        <!-- GroupName Column -->
+        <ng-container matColumnDef="GroupName">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>GroupName</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['GroupName']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['GroupName']}} </td>
+        </ng-container>
         <!-- Description Column -->
         <ng-container matColumnDef="Description">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>

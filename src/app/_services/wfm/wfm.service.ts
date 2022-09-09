@@ -1278,6 +1278,16 @@ export class WfmService {
     });
   }
 
+  RestartProcessWithNewData(ProcessId: number, StageIndex: number, Data: object): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command(Command.WFMRestartProcessWithNewData, {ProcessId, StageIndex, Data}).then(() => {
+        resolve('Success');
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   elapse(elapsed): string {
     let d, h, m, s;
     s = Math.floor(elapsed / 1000);

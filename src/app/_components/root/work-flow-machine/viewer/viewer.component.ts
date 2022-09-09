@@ -5,7 +5,14 @@ import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {SelectionModel} from '@angular/cdk/collections';
-import {FilterInfo, ProcessFilter, ProcessTypes, StageData, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
+import {
+  FilterInfo,
+  ProcessFilter,
+  ProcessTypes,
+  StageData,
+  ViewProcess,
+  WfmService
+} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-viewer',
@@ -309,27 +316,22 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       });
 
     dialog.afterClosed().subscribe(() => {
-      // if (dialog.componentInstance.Submit) {
-      //   const Payload = dialog.componentInstance.codeEditor;
-      //   this.app.prettyJson(Payload).then(() => {
-      //     this.observer.resendOperationWithNewData(element.CorrelationId, JSON.parse(Payload)).then(result => {
-      //       if (result === 'Success') {
-      //         dataElements.forEach((item, i) => {
-      //           if (item.CorrelationId === element.CorrelationId) {
-      //             dataElements.splice(i, 1);
-      //           }
-      //         });
-      //         source.data = dataElements;
-      //       }
-      //     }).catch(() => {
-      //       element['ResendNew'] = false;
-      //     });
-      //   }).catch(() => {
-      //     this.resendWithNewData(element, source, dataElements, Payload);
-      //   });
-      // } else {
-      //   element['ResendNew'] = false;
-      // }
+      if (dialog.componentInstance.Submit) {
+        const Data =  JSON.parse(dialog.componentInstance.additional['CodeMirror']);
+        this.wfm.RestartProcessWithNewData(this.wfm.ProcessView.ProcessId, stageIndex, Data).then(result => {
+          if (result === 'Success') {
+            switch (this.wfm.viewerSelectTab) {
+              case 'Manual' : {
+                this.getProcesses('Manual', false, 101);
+                this.app.navigate('/home/wfm/viewer/');
+                this.wfm.ProcessView = null;
+                this.wfm.ProcessViewName = null;
+              }
+            }
+          }
+        }).catch(() => {
+        });
+      }
     });
   }
 
