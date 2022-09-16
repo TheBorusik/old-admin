@@ -46,6 +46,7 @@ import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 })
 
 export class MatchingComponent implements OnInit, AfterViewInit {
+  ObjectKeys = Object.keys;
   SelectedTab: string;
   gateProtocolColumns: string[] = ['Id', 'Gate', 'Source', 'FileName', 'DateTime', 'Status', 'Action'];
   gateTransactionColumns: string[] = [
@@ -55,7 +56,7 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   merchantProtocolColumns: string[] = ['Id', 'RegistryDate', 'DateTime', 'Number', 'Status', 'LastActionId', 'Action'];
   merchantTransactionColumns: string[] = ['Select', 'TransactionId', 'Gate', 'Method', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
-  summaryTransactionColumns: string[] = ['Gate', 'OperType', 'Amount', 'FeeAmount', 'Currency', 'RegistryDate', 'Action'];
+  summaryTransactionColumns: string[] = ['Gate', 'OperType', 'Currency', 'RegistryDate', 'Amount', 'FeeAmount', 'Action'];
   merchantActionColumns: string[] = ['Id', 'Working', 'DateTime', 'Status', 'Action'];
   manualGateColumns: string[] = ['BprDataId', 'Method', 'GateOrderId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];

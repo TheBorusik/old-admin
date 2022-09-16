@@ -558,18 +558,8 @@ export interface SummaryTransaction {
   MinorUnits: number;
   Amount: any;
   FeeAmount: any;
-  Provider: {
-    TerminalId: number;
-    AccountId: number;
-    Amount: any;
-    FeeAmount: any;
-  }[];
-  Our: {
-    TerminalId: number;
-    AccountId: number;
-    Amount: any;
-    FeeAmount: any;
-  }[];
+  Provider: any[];
+  Our: any[];
 }
 
 export interface Report {
