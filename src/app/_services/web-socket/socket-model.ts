@@ -176,6 +176,11 @@ export enum Command {
   // endregion
 
   // region AdminArea
+
+  MerchantsTransactionFinancialGroupByRelatedData = 'AdminArea.Merchants.Transaction.Financial.GroupBy.GetRelatedData',
+  MerchantsTransactionFinancialGroupBy = 'AdminArea.Merchants.Transaction.Financial.GroupBy',
+
+
   TicketsAnswerAttachFiles = 'AdminArea.Supports.Tickets.Answer.AttachFiles',
   TicketMessagesDelete = 'AdminArea.Supports.TicketMessages.Delete',
   SettingsAddList = 'AdminArea.Settings.AddList',

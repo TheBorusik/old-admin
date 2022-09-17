@@ -55,6 +55,7 @@ import {IndicatorsComponent} from './_components/root/system/indicators/indicato
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
 import {LocalizationComponent} from './_components/root/references/localization/localization.component';
 import {CatalogsComponent} from "./_components/root/system/catalogs/catalogs.component";
+import {TurnoversComponent} from "./_components/root/finance/turnovers/turnovers.component";
 // endregion
 
 const routes: Routes = [
@@ -164,6 +165,9 @@ const routes: Routes = [
           },
           {
             path: 'fees', component: FeesComponent,
+          },
+          {
+            path: 'turnovers', component: TurnoversComponent,
           },
           {
             path: 'limits', component: LimitsComponent,

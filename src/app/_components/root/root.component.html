@@ -274,6 +274,14 @@
         <mat-icon>trending_up</mat-icon>
         <span *ngIf="!app.collapsedMenu">Fees</span>
       </button>
+      <button (click)="navigation('/home/finance/turnovers', 'finance', 'turnovers')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(712)"
+              [class.active]="app.MenuActiveItem === 'turnovers'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'turnovers'" class="marker"></span>
+        <mat-icon>query_stats</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Turnovers</span>
+      </button>
       <button (click)="navigation('/home/finance/chargebacks', 'finance', 'chargebacks')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(498)"
               [class.active]="app.MenuActiveItem === 'chargebacks'" color="accent"

@@ -1190,6 +1190,22 @@ export class AdminAreaService {
 
   // region Limits
 
+  turnOversGroupByRelatedData(): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) =>
+      this.ws.Command(Command.MerchantsTransactionFinancialGroupByRelatedData, {})
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
+  }
+
+  getTurnOversGroupBy(data: any): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) =>
+      this.ws.Command(Command.MerchantsTransactionFinancialGroupBy, data)
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    );
+  }
+
   createLimit(Operation: Indicator, Limit: Limit): Promise<Indicator> {
     return new Promise<Indicator>((resolve, reject) =>
       this.ws.Command(Command.LimitsAdd, {Operation, Limit})
