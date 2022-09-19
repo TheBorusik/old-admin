@@ -1160,9 +1160,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             Submit: 'Submit'
           });
         const Fields = [];
-        const Form = this.formBuilder.group({
-          Websites: [null, Validators.required]
-        });
+        const Form = this.formBuilder.group({});
+        Form.registerControl('Websites', new FormControl(null, Validators.required));
         Fields.push([{
           type: 'select',
           label: 'Websites',

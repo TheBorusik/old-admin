@@ -195,7 +195,7 @@ export class LocalizationComponent implements AfterViewInit {
     } else {
       this.paginatorPageIndex = 0;
     }
-    const Filter = {...this.KeyFormGroup.value};
+    const Filter = {...this.KeyFormGroup.value} as { Key: string, Value: string, DefaultValue: string, Applications: string[], Contexts: string[], Languages: string[] };
     this.admin.getLocalizationKeys(Filter, Count, Id).then(result => {
       if (result.length <= 0) {
         this.app.say('accent', 'No more entries');
@@ -432,7 +432,7 @@ export class LocalizationComponent implements AfterViewInit {
     } else {
       this.paginatorPageIndex = 0;
     }
-    const Filter = {...this.TranslateFormGroup.value};
+    const Filter = {...this.TranslateFormGroup.value} as { Key: string, Value: string, DefaultValue: string, Applications: string[], Contexts: string[], Languages: string[] };
     this.admin.getLocalizationTranslate(Filter, Count, Id).then(result => {
       if (result.length <= 0) {
         this.app.say('accent', 'No more entries');

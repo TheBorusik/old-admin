@@ -6,26 +6,26 @@
       /_/   \_\_| |_|\__, |\__,_|_|\__,_|_|       \____|_____|___|
                      |___/
 
-
-      Angular CLI: 13.0.4
+      Angular CLI: 14.2.3
       Node: 16.13.1
       Package Manager: npm 8.2.0
       OS: darwin x64
       
-      Angular: 13.0.3
+      Angular: 14.2.2
       ... animations, cdk, common, compiler, compiler-cli, core, forms
       ... material, platform-browser, platform-browser-dynamic, router
       
       Package                         Version
       ---------------------------------------------------------
-      @angular-devkit/architect       0.1300.4
-      @angular-devkit/build-angular   13.0.4
-      @angular-devkit/core            13.0.4
-      @angular-devkit/schematics      13.0.4
-      @angular/cli                    13.0.4
-      @schematics/angular             13.0.4
-      rxjs                            7.4.0
-      typescript                      4.4.4
+      @angular-devkit/architect       0.1402.3
+      @angular-devkit/build-angular   14.2.3
+      @angular-devkit/core            14.2.3
+      @angular-devkit/schematics      14.2.3
+      @angular/cli                    14.2.3
+      @schematics/angular             14.2.3
+      rxjs                            7.5.6
+      typescript                      4.8.3
+
 
 
 
