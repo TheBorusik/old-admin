@@ -117,7 +117,7 @@ export class IndicatorsComponent implements AfterViewInit {
         Conditions: [type ? type.Conditions : 'return true;'],
         Span: [type ? type.Span : result.SpanType[0]],
         Configured: [type ? type.Configured : false],
-        Fields: [type ? [type.Fields] : [{Name: 'DateTime', Type: 'datetime', Method: 'JPath', Script: '$.DateTime'}]],
+        Fields: [type ? type.Fields : [{Name: 'DateTime', Type: 'datetime', Method: 'JPath', Script: '$.DateTime'}]],
         Groups: [type ? type.Groups : ['DateTime']],
         Counters: [type ? type.Counters : []]
       });
