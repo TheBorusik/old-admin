@@ -2745,16 +2745,26 @@ export class AdminAreaService {
   }
 
   //
-  generateRegistry(MercId: number, ReportType: string, FileName: string, PeriodStart: string, PeriodEnd: string): Promise<any[]> {
+  generateRegistry(MercId: number, ReportType: string, TimeZoneId: string, FileName: string, PeriodStart: string, PeriodEnd: string): Promise<any[]> {
     return new Promise<any[]>((resolve, reject) => {
       this.ws.Command(Command.RegistryGenerate, {
         MercId,
         ReportType,
+        TimeZoneId,
         FileName,
         PeriodEnd,
         PeriodStart
       })
         .then(result => resolve(result.Models))
+        .catch(error => reject(error));
+    });
+  }
+
+  //
+  registryGetRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.RegistryGetRelatedData, {})
+        .then(result => resolve(result))
         .catch(error => reject(error));
     });
   }

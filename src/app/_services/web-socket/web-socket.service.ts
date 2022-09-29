@@ -320,7 +320,7 @@ export class WebSocketService {
       TimeStamp: new Date().toJSON(),
     };
     if (this.app.Authorized) {
-      this.sendMessage(PingMessage, true, true);
+      this.sendMessage(PingMessage, true, true, true);
     }
   }
 
@@ -668,7 +668,7 @@ export class WebSocketService {
     });
   }
 
-  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
+  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean, noLog?: boolean): void {
     const interval = setInterval(() => {
       if (this.isConnected && this.app.DeviceId) {
         clearInterval(interval);
@@ -693,7 +693,9 @@ export class WebSocketService {
                 };
                 this.timeOfSession(data.Type);
                 this.websocket.next(sendMessage);
-                this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+                if (!noLog) {
+                  this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+                }
                 if (!noLoader) {
                   this.app.isLoaded = true;
                 }

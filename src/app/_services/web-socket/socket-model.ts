@@ -240,6 +240,7 @@ export enum Command {
 
   RegistryGetList = 'AdminArea.Registry.GetList',
   RegistryGenerate = 'AdminArea.Registry.Generate',
+  RegistryGetRelatedData = 'AdminArea.Registry.Generate.GetRelatedData',
   RegistryGetFile = 'AdminArea.Registry.GetFile',
 
   ProvidersGetAll = 'AdminArea.Providers.GetAll',
