@@ -36,7 +36,6 @@ export class ReportsComponent implements AfterViewInit {
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
     if (this.paginator) {
-      console.log(paginator);
       this.pageSize = this.paginator.pageSize;
       this.app.setStorage('ReportsPageSize', this.paginator.pageSize);
       if (this.paginator.pageIndex > 0) {
@@ -116,7 +115,8 @@ export class ReportsComponent implements AfterViewInit {
   }
 
   addReport() {
-    this.adminArea.getMerchants().then(merchants => {
+    // AdminArea.Registry.Generate.GetRelatedData
+    this.adminArea.registryGetRelatedData().then(result => {
       const dialog = this.app.dialogue('Templates', 'add_circle',
         'Create Report', null, null, {
           width: '40%',
@@ -126,6 +126,7 @@ export class ReportsComponent implements AfterViewInit {
       dialog.componentInstance.FormGroup = this.app.formBuilder.group({
         MercId: [null, Validators.required],
         ReportType: [null, Validators.required],
+        TimeZoneId: [null, Validators.required],
         Date: this.app.formBuilder.group({
           start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
           end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
@@ -137,7 +138,7 @@ export class ReportsComponent implements AfterViewInit {
             type: 'select',
             label: 'Merchant',
             control: 'MercId',
-            options: merchants,
+            options: result.Merchants,
             prop: 'Id',
             propName: 'Name'
           },
@@ -145,7 +146,13 @@ export class ReportsComponent implements AfterViewInit {
             type: 'select',
             label: 'Report Type',
             control: 'ReportType',
-            options: ['Financial Transaction List', 'Transaction List', 'P2P']
+            options: result.ReportTypes
+          },
+          {
+            type: 'select',
+            label: 'Time Zone',
+            control: 'TimeZoneId',
+            options: result.TimeZoneIds
           },
           {
             type: 'period',
@@ -158,13 +165,14 @@ export class ReportsComponent implements AfterViewInit {
         if (dialog.componentInstance.Submit) {
           const MercId = dialog.componentInstance.FormGroup.get('MercId').value;
           const ReportType = dialog.componentInstance.FormGroup.get('ReportType').value;
+          const TimeZoneId = dialog.componentInstance.FormGroup.get('TimeZoneId').value;
           const start = dialog.componentInstance.FormGroup.get('Date').value.start;
           const end = dialog.componentInstance.FormGroup.get('Date').value.end;
           const timeZone = -start.getTimezoneOffset() / 60;
           const PeriodStart = new Date(start.getFullYear(), start.getMonth(), start.getDate(), timeZone).toJSON();
           const PeriodEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate(), timeZone).toJSON();
           const FileName = `Report on the merchant ${MercId} (${new Date(PeriodStart).toLocaleDateString('RU')} - ${new Date(PeriodEnd).toLocaleDateString('RU')})`;
-          this.adminArea.generateRegistry(MercId, ReportType, FileName, PeriodStart, PeriodEnd).then(() => {
+          this.adminArea.generateRegistry(MercId, ReportType, TimeZoneId, FileName, PeriodStart, PeriodEnd).then(() => {
             this.getReports(false, this.paginator.pageSize + 1);
             this.message = null;
           }).catch(error => {
