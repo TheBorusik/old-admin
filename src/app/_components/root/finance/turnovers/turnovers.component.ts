@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {AppService} from "../../../../_services/app/app.service";
-import {AdminAreaService, AuthMethod, Transaction} from "../../../../_services/admin-area/admin-area.service";
+import {AdminAreaService, AuthMethod} from "../../../../_services/admin-area/admin-area.service";
 import {MatSelect} from "@angular/material/select";
 import {MatOption} from "@angular/material/core";
 import {MatTableDataSource} from "@angular/material/table";
@@ -203,7 +203,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
         MerchantFee: x['MerchantFee'],
         ProcessingFee: x['ProcessingFee'],
         ChargebackFee: x['ChargebackFee'],
-        RollingReserveFe: x['RollingReserveFe'],
+        RollingReserveFee: x['RollingReserveFee'],
       }
 
       registry.push(turnover);

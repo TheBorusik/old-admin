@@ -3694,6 +3694,27 @@ export class AdminAreaService {
     });
   }
 
+  exportLocalizationTranslates(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TranslateExport, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  importLocalizationTranslates(Localizations: any[]): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.TranslateImport, {Localizations}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+
   // endregion
 
   // region Other

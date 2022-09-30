@@ -8,6 +8,9 @@ import {map, startWith} from 'rxjs/operators';
 import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {animate, state, style, transition, trigger} from '@angular/animations';
+import {MatDialog} from "@angular/material/dialog";
+import {LocalizationExportDialogComponent} from "./localization-export-dialog/localization-export-dialog.component";
+import {LocalizationImportDialogComponent} from "./localization-import-dialog/localization-import-dialog.component";
 
 export interface Translate {
   Application: 'TranslateService';
@@ -89,7 +92,7 @@ export class LocalizationComponent implements AfterViewInit {
   FilteredDefaultValues;
   FilteredKeys;
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, public dialog: MatDialog) {
     this.app.MenuActive = 'references';
     this.app.MenuActiveItem = 'localization';
     this.app.getStorage('LocalizationKeysPageSize').then(result => {
@@ -717,6 +720,34 @@ export class LocalizationComponent implements AfterViewInit {
   private _Values(value: any, array: any[]): string[] {
     const filterValue = value.toLowerCase();
     return array.filter(item => item.toLowerCase().includes(filterValue));
+  }
+
+  showExportDialog() {
+    this.dialog.open(LocalizationExportDialogComponent, {
+      width: '70vw',
+      height: '90vh',
+      panelClass: 'dialog',
+      data: {
+        Languages: this.Languages,
+        Applications: this.Applications,
+        Contexts: this.Contexts,
+        Keys: this.Keys
+      }
+    });
+  }
+
+  showImportDialog() {
+    this.dialog.open(LocalizationImportDialogComponent, {
+      width: '70vw',
+      height: '90vh',
+      panelClass: 'dialog',
+      data: {
+        Languages: this.Languages,
+        Applications: this.Applications,
+        Contexts: this.Contexts,
+        Keys: this.Keys
+      }
+    });
   }
 
 }

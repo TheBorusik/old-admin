@@ -2,6 +2,18 @@
   <div class="component-action">
     <h1 class="component-title">References - Localization</h1>
     <span class="delimiter"></span>
+    <form name="form">
+      <button (click)="showExportDialog()" color="accent"
+              mat-flat-button style="margin: 0 5px; background: #28a745!important">
+        <mat-icon>attach_file</mat-icon>
+        Export
+      </button>
+      <button (click)="showImportDialog()" color="accent"
+              mat-flat-button style="margin: 0 5px; background: #28a745!important">
+        <mat-icon>attach_file</mat-icon>
+        Import
+      </button>
+    </form>
   </div>
   <mat-tab-group #TabGroup (selectedIndexChange)="selectTab($event)" animationDuration="500ms" color="primary">
     <mat-tab label="Translations">
@@ -287,19 +299,19 @@
       </div>
       <div class="table-wrapper">
         <table [dataSource]="dataSource" mat-table>
-          <!-- Application Column -->
-          <ng-container matColumnDef="Application">
-            <th *matHeaderCellDef mat-header-cell>Application</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Application']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Application']}} </td>
-          </ng-container>
           <!-- Language Column -->
           <ng-container matColumnDef="Language">
             <th *matHeaderCellDef mat-header-cell>Language</th>
             <td *matCellDef="let element" mat-cell matTooltip="{{element['Language']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left"> {{element['Language']}} </td>
+          </ng-container>
+          <!-- Application Column -->
+          <ng-container matColumnDef="Application">
+            <th *matHeaderCellDef mat-header-cell>Application</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Application']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Application']}} </td>
           </ng-container>
           <!-- Key Column -->
           <ng-container matColumnDef="Key">
@@ -349,10 +361,10 @@
               </button>
             </td>
           </ng-container>
-          <tr *matHeaderRowDef="['Application', 'Language', 'Context', 'Key', 'DefaultValue', 'Value', 'Action']"
+          <tr *matHeaderRowDef="['Language','Application',  'Context', 'Key', 'DefaultValue', 'Value', 'Action']"
               mat-header-row></tr>
           <tr
-            *matRowDef="let row; columns: ['Application', 'Language', 'Context', 'Key', 'DefaultValue', 'Value', 'Action']"
+            *matRowDef="let row; columns: ['Language','Application',  'Context', 'Key', 'DefaultValue', 'Value', 'Action']"
             mat-row>
           </tr>
         </table>
@@ -616,9 +628,12 @@
       </div>
     </mat-tab>
   </mat-tab-group>
-  <mat-paginator #paginator (page)="onPage(paginator)" *ngIf="TabGroup.selectedIndex === selectIndex"
+  <mat-paginator #paginator
+                 *ngIf="TabGroup.selectedIndex === selectIndex"
+                 (page)="onPage(paginator)"
                  [pageIndex]="paginatorPageIndex"
-                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
 </div>
