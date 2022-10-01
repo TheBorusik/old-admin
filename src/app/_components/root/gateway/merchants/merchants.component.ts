@@ -746,6 +746,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       dialog.componentInstance.Merchant.get('Phone').setValue(merchant.Phone);
       dialog.componentInstance.Merchant.get('Email').setValue(merchant.Email);
       dialog.componentInstance.Merchant.get('EmailForReporting').setValue(merchant.EmailForReporting);
+      dialog.componentInstance.Merchant.get('IgnoreBalancesControl').setValue(merchant.IgnoreBalancesControl);
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {

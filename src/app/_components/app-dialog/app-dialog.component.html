@@ -650,6 +650,11 @@
   </div>
 
   <div class="form-action">
+    <div class="field-container">
+      <mat-checkbox formControlName="IgnoreBalancesControl"
+                    class="checkbox">Ignore Balances Control
+      </mat-checkbox>
+    </div>
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
     <button (click)="submit()" mat-button>{{additional['Submit']}}

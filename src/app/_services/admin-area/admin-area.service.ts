@@ -24,6 +24,7 @@ export interface Merchant {
   Phone: string;
   Email: string;
   EmailForReporting: string;
+  IgnoreBalancesControl: boolean;
   Enabled: boolean;
   AdditionalInfo: string;
   Created: string;
