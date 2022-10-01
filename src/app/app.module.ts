@@ -61,9 +61,7 @@ import {ChannelTypesComponent} from './_components/root/references/channel-types
 import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
 import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
 import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
-import {
-  PaymentSystemTypesComponent
-} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {RateConfigureComponent} from './_components/root/references/rate-configure/rate-configure.component';
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
@@ -77,12 +75,8 @@ import {SupportTicketComponent} from './_components/root/gateway/support/support
 import {CoursesComponent} from './_components/root/references/courses/courses.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {CrudComponent} from './_components/root/crud/crud.component';
-import {
-  JsonEditorDialogComponent
-} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
-import {
-  AddUpdateDeleteDialogComponent
-} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
+import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
+import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 import {MatDividerModule} from '@angular/material/divider';
 import {MatStepperModule} from '@angular/material/stepper';
 import {LimitsComponent} from './_components/root/finance/limits/limits.component';
@@ -100,21 +94,13 @@ import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-te
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 import {HistoryComponent} from './_components/root/system/history/history.component';
-import {
-  AddFeeGroupDialogComponent
-} from './_components/root/finance/fees/add-feegroup-dialog/add-fee-group-dialog.component';
+import {AddFeeGroupDialogComponent} from './_components/root/finance/fees/add-feegroup-dialog/add-fee-group-dialog.component';
 import {MatListModule} from '@angular/material/list';
-import {
-  PaymentRoutesDetailComponent
-} from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
+import {PaymentRoutesDetailComponent} from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
 import {CloneFeeDialogComponent} from './_components/root/finance/fees/clone-fee-dialog/clone-fee-dialog.component';
-import {
-  PaymentMethodTypesComponent
-} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
-import {
-  GateTransactionsComponent
-} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
+import {GateTransactionsComponent} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
 import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
@@ -122,10 +108,10 @@ import {ReleasesComponent} from './_components/root/system/releases/releases.com
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {LocalizationComponent} from './_components/root/references/localization/localization.component';
 import {CatalogsComponent} from './_components/root/system/catalogs/catalogs.component';
-import {
-  AddCatalogContentDialogComponent
-} from './_components/root/system/catalogs/add-catalog-content-dialog/add-catalog-content-dialog.component';
-import { TurnoversComponent } from './_components/root/finance/turnovers/turnovers.component';
+import {AddCatalogContentDialogComponent} from './_components/root/system/catalogs/add-catalog-content-dialog/add-catalog-content-dialog.component';
+import {TurnoversComponent} from './_components/root/finance/turnovers/turnovers.component';
+import {LocalizationExportDialogComponent} from './_components/root/references/localization/localization-export-dialog/localization-export-dialog.component';
+import {LocalizationImportDialogComponent} from './_components/root/references/localization/localization-import-dialog/localization-import-dialog.component';
 
 @NgModule({
   declarations: [
@@ -201,50 +187,52 @@ import { TurnoversComponent } from './_components/root/finance/turnovers/turnove
     CatalogsComponent,
     AddCatalogContentDialogComponent,
     LocalizationComponent,
-    TurnoversComponent
+    TurnoversComponent,
+    LocalizationExportDialogComponent,
+    LocalizationImportDialogComponent
   ],
-    imports: [
-        BrowserModule,
-        HttpClientModule,
-        AppRoutingModule,
-        BrowserAnimationsModule,
-        MatToolbarModule,
-        MatIconModule,
-        MatSidenavModule,
-        MatInputModule,
-        ReactiveFormsModule,
-        MatButtonModule,
-        MatTabsModule,
-        MatCheckboxModule,
-        MatChipsModule,
-        MatTableModule,
-        MatPaginatorModule,
-        MatSortModule,
-        MatMenuModule,
-        MatExpansionModule,
-        MatTooltipModule,
-        MatDialogModule,
-        MatSnackBarModule,
-        MatSlideToggleModule,
-        DragDropModule,
-        MatSelectModule,
-        MatButtonToggleModule,
-        FormsModule,
-        MatCardModule,
-        MatAutocompleteModule,
-        MatProgressSpinnerModule,
-        MatBadgeModule,
-        MatRadioModule,
-        MatTreeModule,
-        MatDatepickerModule,
-        MatNativeDateModule,
-        MonacoEditorModule,
-        MatRippleModule,
-        MatDividerModule,
-        MatStepperModule,
-        MatListModule,
-        MatProgressBarModule,
-    ],
+  imports: [
+    BrowserModule,
+    HttpClientModule,
+    AppRoutingModule,
+    BrowserAnimationsModule,
+    MatToolbarModule,
+    MatIconModule,
+    MatSidenavModule,
+    MatInputModule,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatTabsModule,
+    MatCheckboxModule,
+    MatChipsModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule,
+    MatMenuModule,
+    MatExpansionModule,
+    MatTooltipModule,
+    MatDialogModule,
+    MatSnackBarModule,
+    MatSlideToggleModule,
+    DragDropModule,
+    MatSelectModule,
+    MatButtonToggleModule,
+    FormsModule,
+    MatCardModule,
+    MatAutocompleteModule,
+    MatProgressSpinnerModule,
+    MatBadgeModule,
+    MatRadioModule,
+    MatTreeModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MonacoEditorModule,
+    MatRippleModule,
+    MatDividerModule,
+    MatStepperModule,
+    MatListModule,
+    MatProgressBarModule,
+  ],
   providers: [
     {provide: MAT_DATE_LOCALE, useValue: 'ru-RU'}
   ],

@@ -1,0 +1,228 @@
+<form class="form"
+      style="display: grid; margin: 0;padding: 10px; height: 100%; grid-template-rows: min-content min-content  1fr min-content min-content">
+  <ng-template #chipTemplate
+               let-label="label"
+               let-form="form"
+               let-control="control"
+               let-displayNames="displayNames"
+               let-selectNames="selectNames"
+               let-models="models">
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <mat-select #chipSelect (closed)="search.value = ''" [panelClass]="'full-select-options'"
+                  [formControl]="form.get(control)"
+                  multiple>
+        <mat-select-trigger>
+          <mat-chip-list *ngIf="form.get(control).value?.length <= 3">
+            <mat-chip *ngFor="let chip of form.get(control).value"
+                      (removed)="onChipRemove(chip, control, form)"
+                      [removable]="true">
+                  <span>
+                    {{display(chip, selectNames)}}
+                  </span>
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </mat-chip-list>
+          <mat-chip-list *ngIf="form.get(control).value?.length > 3">
+            <mat-chip *ngFor="let chip of form.get(control).value.slice(0,3)"
+                      (removed)="onChipRemove(chip, control, form)"
+                      [removable]="true">
+                  <span>
+                   {{display(chip, selectNames)}}
+                  </span>
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+            <mat-chip>
+                <span>
+                  + {{form.get(control).value.length - 3}}
+                </span>
+            </mat-chip>
+          </mat-chip-list>
+        </mat-select-trigger>
+        <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+          <button (click)="toggleAllSelection(chipSelect, false)"
+                  *ngIf="chipSelect.selected.length <= 0 || chipSelect.selected.length < chipSelect.options.length"
+                  mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+            Select All
+          </button>
+          <button (click)="toggleAllSelection(chipSelect, true)"
+                  *ngIf="chipSelect.selected.length > 0" mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+            Deselect All
+          </button>
+        </div>
+        <mat-form-field class="field" color="accent"
+                        style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+          <input #search matInput placeholder="Search">
+        </mat-form-field>
+        <mat-option
+          *ngFor="let model of models"
+          [style.display]="display(model, displayNames).toLowerCase().includes(search.value.toLowerCase())? '': 'none'"
+          [value]="model">
+          {{display(model, displayNames)}}
+        </mat-option>
+        <div style="width: 100%; display: flex; position: sticky; bottom: 0; z-index: 1">
+          <button (click)="chipSelect.close()"
+                  mat-flat-button
+                  style="flex: 1;">
+            Ok
+          </button>
+        </div>
+      </mat-select>
+      <mat-error *ngIf="form.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+    </mat-form-field>
+
+  </ng-template>
+
+  <h2>Localization export to file</h2>
+
+  <form [formGroup]="FilterForm" class="form"
+        style="display: flex; flex-wrap: wrap; align-items: center; margin: 0;column-gap: 5px">
+    <mat-button-toggle-group formControlName="View">
+      <mat-button-toggle value="All">All</mat-button-toggle>
+      <mat-button-toggle value="Translated">Translated</mat-button-toggle>
+      <mat-button-toggle value="NotTranslated">Not Translated</mat-button-toggle>
+    </mat-button-toggle-group>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Languages',form:FilterForm,control:'Languages',displayNames:['Name'],selectNames:['Alpha2'],models:data.Languages}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Applications',form:FilterForm,control:'Applications',models:data?.Applications}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Contexts',form:FilterForm,control:'Contexts',models:data?.Contexts}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Keys',form:FilterForm,control:'Keys',models:data?.Keys}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+
+    <button (click)="FilterForm.reset();FilterForm.get('View').setValue('All')" color="accent" mat-icon-button
+            matTooltip="Reset filter"
+            matTooltipPosition="left"
+            matTooltipClass="full-content-tooltip accent-tooltip"
+            style="margin: 0 5px; align-self: center;">
+      <mat-icon style="padding-right: 5px">filter_alt_off</mat-icon>
+    </button>
+  </form>
+
+  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
+
+  <div class="table-wrapper" style="height: 100%;overflow-y: scroll">
+    <table [dataSource]="LanguageSource" mat-table multiTemplateDataRows style="width: 100%;">
+      <!-- Language Column -->
+      <ng-container matColumnDef="Language">
+        <th *matHeaderCellDef mat-header-cell>Language</th>
+        <td *matCellDef="let element" mat-cell> {{ getLanguage(element['Language'])}} </td>
+      </ng-container>
+      <!-- Translated Column -->
+      <ng-container matColumnDef="Translated">
+        <th *matHeaderCellDef mat-header-cell>Translated</th>
+        <td *matCellDef="let element" mat-cell style="color: #0FD334"> {{element['Translated']}} </td>
+      </ng-container>
+      <!-- NotTranslated Column -->
+      <ng-container matColumnDef="NotTranslated">
+        <th *matHeaderCellDef mat-header-cell>NotTranslated</th>
+        <td *matCellDef="let element" mat-cell style="color: #dc3545"> {{element['NotTranslated']}} </td>
+      </ng-container>
+      <!-- Expanded Content Column -->
+      <ng-container matColumnDef="expandedDetail">
+        <td *matCellDef="let language" [attr.colspan]="LanguageColumns.length" mat-cell>
+          <div [@detailExpand]="language === ExpandedLanguage ? 'expanded' : 'collapsed'" class="element-detail">
+            <div *ngIf="ExpandedLanguage === language" style="width: 100%;">
+              <div class="detail-container">
+                <div class="detail-content"
+                     style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; box-shadow: none; margin: 10px; width: 100%;">
+                  <table [dataSource]="LocalizationSource" mat-table style="width: 100%">
+                    <!-- Application Column -->
+                    <ng-container matColumnDef="Application">
+                      <th *matHeaderCellDef mat-header-cell>Application</th>
+                      <td *matCellDef="let element" mat-cell> {{element['Application']}} </td>
+                    </ng-container>
+                    <!-- Context Column -->
+                    <ng-container matColumnDef="Context">
+                      <th *matHeaderCellDef mat-header-cell>Context</th>
+                      <td *matCellDef="let element" mat-cell> {{element['Context']}} </td>
+                    </ng-container>
+                    <!-- KeyId Column -->
+                    <ng-container matColumnDef="KeyId">
+                      <th *matHeaderCellDef mat-header-cell>KeyId</th>
+                      <td *matCellDef="let element" mat-cell> {{element['KeyId']}} </td>
+                    </ng-container>
+                    <!-- Key Column -->
+                    <ng-container matColumnDef="Key">
+                      <th *matHeaderCellDef mat-header-cell>Key</th>
+                      <td *matCellDef="let element" mat-cell> {{element['Key']}} </td>
+                    </ng-container>
+                    <!-- Translation Column -->
+                    <ng-container matColumnDef="Translation">
+                      <th *matHeaderCellDef mat-header-cell style="flex-grow:1;">Translation</th>
+                      <td *matCellDef="let element" mat-cell style="flex-grow:1;"> {{element['Translation']}} </td>
+                    </ng-container>
+                    <!-- Translated Column -->
+                    <ng-container matColumnDef="Translated">
+                      <th *matHeaderCellDef mat-header-cell style="flex-grow:1;">Translated</th>
+                      <td *matCellDef="let element" mat-cell style="flex-grow:1;"> {{element['Translated']}} </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="LocalizationColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: LocalizationColumns"></tr>
+
+                  </table>
+                  <mat-paginator #localization_paginator
+                                 (page)="setPageSize()"
+                                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                                 [pageSize]="localizationPageSize"
+                                 [showFirstLastButtons]="true"
+                                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+                </div>
+              </div>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="LanguageColumns" mat-header-row></tr>
+      <tr (click)="expandLanguage(ExpandedLanguage === language ? null : language)"
+          *matRowDef="let language; columns: LanguageColumns;"
+          [class.expand-element]="language === ExpandedLanguage"
+          class="element"
+          mat-row>
+
+      </tr>
+      <tr *matRowDef="let language; columns: ['expandedDetail']"
+          [class.expand-element]="language === ExpandedLanguage"
+          class="detail-row"
+          mat-row
+          style="height: 0">
+
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator #language_paginator
+                 (page)="setPageSize()"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="languagePageSize"
+                 [showFirstLastButtons]="true"></mat-paginator>
+
+
+  <div class="form-action" style="padding: 10px 0">
+    <span class="delimiter"></span>
+    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button class="create" (click)="export()" mat-button type="submit"> {{'Export'}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+
+</form>
+
+

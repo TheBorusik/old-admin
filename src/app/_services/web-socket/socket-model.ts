@@ -329,6 +329,8 @@ export enum Command {
   TranslateUpdateGetRelatedData = 'AdminArea.Localization.Translate.Update.GetRelatedData',
   TranslateUpdate = 'AdminArea.Localization.Translate.Update',
   TranslateDelete = 'AdminArea.Localization.Translate.Delete',
+  TranslateExport = 'AdminArea.Localization.Export',
+  TranslateImport = 'AdminArea.Localization.Import',
 
   // endregion
 
