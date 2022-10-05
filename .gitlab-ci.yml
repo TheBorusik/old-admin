@@ -30,6 +30,9 @@ build-app:
 
 build-imgae:
   stage: build-image
+  only:
+    refs:
+      - master
   image: docker
   tags:
     - docker
