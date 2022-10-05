@@ -3,6 +3,11 @@
     <h1 class="component-title">Finance - Matching</h1>
     <span class="delimiter"></span>
     <form name="form">
+      <button (click)="gateMatch()" color="accent"
+              mat-flat-button style="margin: 0 5px;">
+        <mat-icon>published_with_changes</mat-icon>
+        Gate Match
+      </button>
       <button (click)="checkResource()" color="accent"
               mat-flat-button style="margin: 0 5px;">
         <mat-icon>published_with_changes</mat-icon>
@@ -69,7 +74,7 @@
           </mat-error>
         </mat-form-field>
         <button (click)="getSummaryTransaction()"
-                [disabled]="SummaryTransactionFilter.invalid" color="accent" mat-flat-button
+                [disabled]="SummaryTransactionFilter.invalid" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
           Get
@@ -160,20 +165,15 @@
                                 style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
                           <mat-card-title>Provider</mat-card-title>
-                          <mat-card-subtitle>
-                            <span *ngIf="provider.TerminalId"> Terminal ID: {{provider.TerminalId}} </span>
-                            <span *ngIf="provider.AccountId"> Account ID: {{provider.AccountId}} </span>
-                          </mat-card-subtitle>
+                          <!--                          <mat-card-subtitle>-->
+                          <!--                            <span *ngIf="provider.TerminalId"> Terminal ID: {{provider.TerminalId}} </span>-->
+                          <!--                            <span *ngIf="provider.AccountId"> Account ID: {{provider.AccountId}} </span>-->
+                          <!--                          </mat-card-subtitle>-->
                         </mat-card-header>
-                        <div *ngIf="provider.Amount" class="detail-item">
-                          <span class="name"> Amount </span>
+                        <div *ngFor="let key Of ObjectKeys(provider)" class="detail-item">
+                          <span class="name"> {{key}} </span>
                           <span
-                            class="value"> {{provider.Amount}} </span>
-                        </div>
-                        <div *ngIf="provider.FeeAmount" class="detail-item">
-                          <span class="name"> Fee Amount </span>
-                          <span
-                            class="value"> {{provider.FeeAmount}} </span>
+                            class="value"> {{provider[key] ? provider[key] : '------' }} </span>
                         </div>
                         <div class="detail-action"></div>
                       </mat-card>
@@ -181,20 +181,15 @@
                                 style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
                           <mat-card-title>Our</mat-card-title>
-                          <mat-card-subtitle>
-                            <span *ngIf="our.TerminalId"> Terminal ID: {{our.TerminalId}} </span>
-                            <span *ngIf="our.AccountId"> Account ID: {{our.AccountId}} </span>
-                          </mat-card-subtitle>
+                          <!--                          <mat-card-subtitle>-->
+                          <!--                            <span *ngIf="our.TerminalId"> Terminal ID: {{our.TerminalId}} </span>-->
+                          <!--                            <span *ngIf="our.AccountId"> Account ID: {{our.AccountId}} </span>-->
+                          <!--                          </mat-card-subtitle>-->
                         </mat-card-header>
-                        <div *ngIf="our.Amount" class="detail-item">
-                          <span class="name"> Amount </span>
+                        <div *ngFor="let key Of ObjectKeys(our)" class="detail-item">
+                          <span class="name"> {{key}} </span>
                           <span
-                            class="value"> {{our.Amount}} </span>
-                        </div>
-                        <div *ngIf="our.FeeAmount" class="detail-item">
-                          <span class="name"> Fee Amount </span>
-                          <span
-                            class="value"> {{our.FeeAmount}} </span>
+                            class="value"> {{our[key] ? our[key] : '------' }} </span>
                         </div>
                         <div class="detail-action"></div>
                       </mat-card>
@@ -284,7 +279,7 @@
           </mat-error>
         </mat-form-field>
         <button (click)="getGateProtocols()"
-                [disabled]="PeriodDate.invalid || GateFilter.invalid" color="accent" mat-flat-button
+                [disabled]="PeriodDate.invalid || GateFilter.invalid" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
           Get
@@ -525,7 +520,7 @@
           </mat-error>
         </mat-form-field>
         <button (click)="getGateTransactions()"
-                [disabled]="GateTransactionFilter.invalid" color="accent" mat-flat-button
+                [disabled]="GateTransactionFilter.invalid" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
           Get
@@ -717,7 +712,7 @@
           <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
         </mat-form-field>
         <button (click)="getMerchantProtocols()"
-                [disabled]="PeriodDate.invalid || MerchantFilter.invalid" color="accent" mat-flat-button
+                [disabled]="PeriodDate.invalid || MerchantFilter.invalid" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
           Get
@@ -1019,7 +1014,7 @@
           </mat-error>
         </mat-form-field>
         <button (click)="getMerchantsTransaction()"
-                [disabled]="MerchantTransactionFilter.invalid" color="accent" mat-flat-button
+                [disabled]="MerchantTransactionFilter.invalid" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
           Get
@@ -1237,7 +1232,7 @@
           </mat-error>
         </mat-form-field>
         <button (click)="getManualTransactions()"
-                [disabled]="ManualMatchingFilter.invalid" color="accent" mat-flat-button
+                [disabled]="ManualMatchingFilter.invalid" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
           Get
@@ -1815,7 +1810,7 @@
                       </ng-template>
                       <form (ngSubmit)="updateTemplate(expandedTemplate)" [formGroup]="RegistryConfigureForm"
                             class="form">
-                        <div class="field-container">
+                        <div class="field-container" style="justify-content: center; align-items: center">
                           <mat-form-field class="field" color="accent">
                             <mat-label>Type</mat-label>
                             <input formControlName="Type" matInput>
@@ -1853,6 +1848,7 @@
                               {{RegistryConfigureForm.get('TimeZone').errors['invalid']}}
                             </mat-error>
                           </mat-form-field>
+                          <mat-checkbox class="checkbox" formControlName="IsPartial">Is Partial</mat-checkbox>
                         </div>
                         <div class="scripts">
                           <div class="code-mirror-container">
@@ -2013,7 +2009,10 @@
                               </mat-form-field>
                               <mat-form-field class="field" color="accent">
                                 <mat-label>Order Id</mat-label>
-                                <input formControlName="OrderId" matInput type="number">
+                                <input autocapitalize="off"
+                                       formControlName="OrderId"
+                                       matInput
+                                       type="number">
                                 <mat-error *ngIf="operationForm.get('OrderId').hasError('required')">
                                   Field is <strong>required</strong>
                                 </mat-error>

@@ -1,11 +1,18 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {FilterInfo, ProcessFilter, ProcessTypes, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {SelectionModel} from '@angular/cdk/collections';
+import {
+  FilterInfo,
+  ProcessFilter,
+  ProcessTypes,
+  StageData,
+  ViewProcess,
+  WfmService
+} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-viewer',
@@ -46,7 +53,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
 
   paginator: MatPaginator;
   pageIndex: number = 0;
-  paginatorLength: number;
   pageSize: number;
 
   message = null;
@@ -137,7 +143,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
           this.getProcesses('Completed', false, 101);
           this.getProcesses('Manual', false, 101);
           this.getProcesses('Idle', false, 101);
-          this.getProcesses('Corrupted', false, 101);
           clearInterval(interval);
         }
       }, 100);
@@ -218,17 +223,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
             this.message = null;
             break;
           }
-          case 'Corrupted': {
-            if (More) {
-              this.wfm.CORRUPTED_PROCESS_DATA = this.wfm.CORRUPTED_PROCESS_DATA.concat(result.Processes);
-            } else {
-              this.wfm.CORRUPTED_PROCESS_DATA = result.Processes;
-              this.paginator.firstPage();
-            }
-            this.updateTable();
-            this.message = null;
-            break;
-          }
+
         }
       }
       if (this.wfm.ProcessFilters.length > 0) {
@@ -245,17 +240,58 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     this.pageIndex = this.paginator.pageIndex;
     this.wfm.GetProcessDetail(type, id, timeStamp).then(result => {
       if (!this.wfm.ProcessViewName) {
-        this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+        this.wfm.ProcessViewName = result.Name + ' - ' + result.ProcessId;
         this.wfm.ProcessView = result;
         this.wfm.ProcessView.TimeStamp = timeStamp;
         this.wfm.ProcessType = type;
-        this.app.navigate('/home/wfm/viewer', id);
+        this.wfm.GetChildsProcessDetail(type, result.ProcessId).then(result => {
+          if (result.length > 0) {
+            let previous = {
+              Type: 'Obsolete',
+              Name: 'Previous',
+              Index: result.length,
+              Childes: result.map((p, i) => ({
+                Type: 'Obsolete',
+                Index: i + 1,
+                Name: p.ProcessId.toString(),
+                Childes: p.Stages
+              }) as StageData)
+            };
+            this.wfm.ProcessChildViews = [previous] as StageData[];
+          }
+          this.app.navigate('/home/wfm/viewer', id);
+        });
       }
     });
   }
 
-  restartProcess(index) {
-    this.wfm.RestartProcess(this.wfm.ProcessView.ProcessId, index).then(result => {
+  restartProcess(stage) {
+
+    let stageIndex = undefined;
+
+    switch (stage['Type']) {
+      case 'Command':
+      case 'SubStart': {
+        let resultIndex = stage['ResultIndex'];
+        let commandIndex = stage['StageIndex'];
+
+        if (resultIndex && resultIndex >= this.wfm.ProcessView.LastStageIndex) {
+          stageIndex = resultIndex;
+        } else {
+          stageIndex = commandIndex;
+        }
+
+        break;
+      }
+      case 'Final':
+      case 'Event':
+      case 'Transform': {
+        stageIndex = stage['StageIndex'];
+      }
+    }
+
+
+    this.wfm.RestartProcess(this.wfm.ProcessView.ProcessId, stageIndex).then(result => {
       if (result === 'Success') {
         switch (this.wfm.viewerSelectTab) {
           case 'Manual' : {
@@ -267,6 +303,35 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         }
       }
     }).catch(() => {
+    });
+  }
+
+  restartProcessWithNewData(data, stageIndex) {
+    const dialog = this.app.dialogue('EditCodeMirror', 'launch',
+      'BAG', 'Payload', null, {
+        CodeMirror: JSON.stringify(data, null, 2),
+        width: '70%',
+        height: '70%',
+        Submit: 'Resend Data'
+      });
+
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const Data =  JSON.parse(dialog.componentInstance.additional['CodeMirror']);
+        this.wfm.RestartProcessWithNewData(this.wfm.ProcessView.ProcessId, stageIndex, Data).then(result => {
+          if (result === 'Success') {
+            switch (this.wfm.viewerSelectTab) {
+              case 'Manual' : {
+                this.getProcesses('Manual', false, 101);
+                this.app.navigate('/home/wfm/viewer/');
+                this.wfm.ProcessView = null;
+                this.wfm.ProcessViewName = null;
+              }
+            }
+          }
+        }).catch(() => {
+        });
+      }
     });
   }
 
@@ -413,7 +478,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       this.getProcesses('Completed', false, 101);
       this.getProcesses('Manual', false, 101);
       this.getProcesses('Idle', false, 101);
-      this.getProcesses('Corrupted', false, 101);
     });
   }
 
@@ -426,7 +490,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       this.getProcesses('Completed', false, 101);
       this.getProcesses('Manual', false, 101);
       this.getProcesses('Idle', false, 101);
-      this.getProcesses('Corrupted', false, 101);
     });
   }
 
@@ -439,7 +502,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       this.getProcesses('Completed', false, 101);
       this.getProcesses('Manual', false, 101);
       this.getProcesses('Idle', false, 101);
-      this.getProcesses('Corrupted', false, 101);
     });
   }
 

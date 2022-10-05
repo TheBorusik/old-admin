@@ -179,6 +179,18 @@ export class WebSocketService {
       document.cookie = 'FileAccessCookie' + '=' + (data.Payload.FileAccessCookie || '') + '; path=/';
       this.getPermissions();
       this.eventSubscribe();
+      // this.Command('References.GateTypes.GetAll', {}).then(result => {
+      //   result.Views.map(value => value.Name).forEach(item => {
+      //     this.app.Fruits.forEach((fruit: any, i) => {
+      //       if (fruit.replaceAll(' ', '').toUpperCase() === item) {
+      //         this.app.Fruits.splice(i, 1);
+      //         console.log(fruit);
+      //         console.log(item);
+      //       }
+      //     });
+      //   });
+      //   console.log(this.app.Fruits);
+      // });
       this.app.Authorized = true;
       if (this.router.url === '/') {
         this.app.navigate('/home');
@@ -308,7 +320,7 @@ export class WebSocketService {
       TimeStamp: new Date().toJSON(),
     };
     if (this.app.Authorized) {
-      this.sendMessage(PingMessage, true, true);
+      this.sendMessage(PingMessage, true, true, true);
     }
   }
 
@@ -656,7 +668,7 @@ export class WebSocketService {
     });
   }
 
-  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean): void {
+  public sendMessage(data: Request | Payload, encrypted: boolean, noLoader?: boolean, noLog?: boolean): void {
     const interval = setInterval(() => {
       if (this.isConnected && this.app.DeviceId) {
         clearInterval(interval);
@@ -681,7 +693,9 @@ export class WebSocketService {
                 };
                 this.timeOfSession(data.Type);
                 this.websocket.next(sendMessage);
-                this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+                if (!noLog) {
+                  this.app.log('req', `${data.Type.toUpperCase()} ${data.CorrelationId} (${messageCount.Count})`, data);
+                }
                 if (!noLoader) {
                   this.app.isLoaded = true;
                 }

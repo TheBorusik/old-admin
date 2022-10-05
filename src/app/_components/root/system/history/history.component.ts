@@ -10,6 +10,7 @@ import {map, startWith} from 'rxjs/operators';
 import {Observable} from 'rxjs';
 import {WfmService} from '../../../../_services/wfm/wfm.service';
 
+
 @Component({
   selector: 'app-history',
   templateUrl: './history.component.html',
@@ -57,7 +58,6 @@ export class HistoryComponent implements AfterViewInit {
   sort: MatSort;
   paginator: MatPaginator;
   pageIndex: number = 0;
-  paginatorLength: number;
   pageSize: number;
 
   message: string = 'Please enter the values and click the "Get" button';
@@ -240,7 +240,7 @@ export class HistoryComponent implements AfterViewInit {
       if (result === 'true') {
         this.wfm.GetProcessDetail('Completed', processId).then(result => {
           if (!this.wfm.ProcessViewName) {
-            this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+            this.wfm.ProcessViewName = result.Name + ' - ' + result.ProcessId;
             this.wfm.ProcessView = result;
             this.wfm.ProcessType = 'Completed';
             this.app.navigate('/home/wfm/viewer', processId);
@@ -261,7 +261,7 @@ export class HistoryComponent implements AfterViewInit {
             this.app.setStorage('DontAskAgain(history>process)', dialog.componentInstance.DontAskAgain);
             this.wfm.GetProcessDetail('Completed', processId).then(result => {
               if (!this.wfm.ProcessViewName) {
-                this.wfm.ProcessViewName = result.ProcessName + ' - ' + result.ProcessId;
+                this.wfm.ProcessViewName = result.Name + ' - ' + result.ProcessId;
                 this.wfm.ProcessView = result;
                 this.wfm.ProcessType = 'Completed';
                 this.app.navigate('/home/wfm/viewer', processId);

@@ -3,13 +3,13 @@ import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {Observable, Subscription} from 'rxjs';
 import {filter, map, startWith, take} from 'rxjs/operators';
-import {Process, ProcessVersion, WfmService} from '../../../../../../_services/wfm/wfm.service';
 import {AdapterCommand, AdapterInfoService, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
 import {ConfiguratorComponent} from '../../configurator.component';
 import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 import CustomLanguage from './monaco-editor-conf/custom-lang.js';
 import {rules} from './monaco-editor-conf/custom-rules';
 import {getKeyWords, getSnippet, getSnippets} from './monaco-editor-conf/custom-snippets';
+import {Process, WfmService} from '../../../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-stage',
@@ -34,8 +34,12 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   viewUpdateSub: Subscription;
 
-  constructor(public app: AppService, public wfm: WfmService, public configurator: ConfiguratorComponent, private adapterInfo: AdapterInfoService,
-              private formBuilder: FormBuilder, private monacoLoaderService: MonacoEditorLoaderService) {
+  constructor(public app: AppService,
+              public wfm: WfmService,
+              public configurator: ConfiguratorComponent,
+              private adapterInfo: AdapterInfoService,
+              private formBuilder: FormBuilder,
+              private monacoLoaderService: MonacoEditorLoaderService) {
     this.viewUpdateSub = this.wfm.update.subscribe(() => {
       this.viewUpdate();
     });
@@ -265,7 +269,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         script += '\t' + object + ' = ,\n';
       }
     });
-    script += '\n}\n';
+    script += '\n});\n';
     return script;
   }
 

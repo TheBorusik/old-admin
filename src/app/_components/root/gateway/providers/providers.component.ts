@@ -87,9 +87,12 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
         });
       dialog.afterOpened().subscribe(() => {
         dialog.componentInstance.GateTypes = RelatedData.GateTypes;
+        dialog.componentInstance.Currencies = RelatedData.Currencies;
+        dialog.componentInstance.PaymentMethods = RelatedData.PaymentMethodTypes;
         dialog.componentInstance.ProviderForm.get('Name').setValue(Provider.Name);
         dialog.componentInstance.ProviderForm.get('Gate').setValue(Provider.Gate);
         dialog.componentInstance.ProviderForm.get('Description').setValue(Provider.Description);
+        dialog.componentInstance.ProviderForm.get('Settlements').setValue(Provider.Settlements);
         dialog.componentInstance.ProviderForm.get('Documentation').setValue(Provider.AdditionalData ? Provider.AdditionalData.Documentation : '');
         dialog.componentInstance.ProviderForm.get('AcquiringSystems').setValue(Provider.AcquiringSystems);
         dialog.componentInstance.ProviderForm.get('PayoutSystems').setValue(Provider.PayoutSystems);
@@ -166,6 +169,8 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
           Submit: 'Create'
         });
       dialog.componentInstance.GateTypes = RelatedData.GateTypes;
+      dialog.componentInstance.Currencies = RelatedData.Currencies;
+      dialog.componentInstance.PaymentMethods = RelatedData.PaymentMethodTypes;
       dialog.afterClosed().subscribe(() => {
         const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
         if (dialog.componentInstance.Submit) {

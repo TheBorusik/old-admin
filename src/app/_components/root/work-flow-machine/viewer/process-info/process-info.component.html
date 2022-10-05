@@ -4,7 +4,7 @@
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - Viewer
     </button>
-    <button (click)="showProcessConfigure(wfm.ProcessView)"
+    <button (click)="showProcessConfigure(wfm.ProcessView.Name,wfm.ProcessView.Version)"
             *ngIf="app.AuthId === 1 || app.Permissions.includes(43)"
             mat-button>
       Configure process
@@ -17,77 +17,63 @@
     </h1>
     <span class="delimiter"></span>
     <div class="component-action" style="flex-wrap: wrap; justify-content: flex-end">
-      <button (click)="showContext(wfm.ProcessView.Data.Context, wfm.ProcessView.Data.ProcessName, 'Context')"
-              *ngIf="wfm.ProcessView.Data.Context" class="border-button"
+      <button (click)="showContext(wfm.ProcessView.Context, wfm.ProcessView.Name, 'Context')"
+              *ngIf="wfm.ProcessView.Context" class="border-button"
               mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
         Context
+
         <mat-icon class="icon">keyboard_arrow_right</mat-icon>
       </button>
-      <button (click)="showContext(wfm.ProcessView.Data.InitObject, wfm.ProcessView.Data.ProcessName, 'Init Object')"
-              *ngIf="wfm.ProcessView.Data.InitObject" class="border-button"
+      <button (click)="showContext(wfm.ProcessView.InitObject, wfm.ProcessView.Name, 'Init Object')"
+              *ngIf="wfm.ProcessView.InitObject" class="border-button"
               mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
         Init Object
         <mat-icon class="icon">keyboard_arrow_right</mat-icon>
       </button>
-      <button (click)="showContext(wfm.ProcessView.Data.InitSession, wfm.ProcessView.Data.ProcessName, 'Init Session')"
-              *ngIf="wfm.ProcessView.Data.InitSession" class="border-button"
+      <button (click)="showContext(wfm.ProcessView.InitSession, wfm.ProcessView.Name, 'Init Session')"
+              *ngIf="wfm.ProcessView.InitSession" class="border-button"
               mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
         Init Session
         <mat-icon class="icon">keyboard_arrow_right</mat-icon>
       </button>
-      <button (click)="showContext(wfm.ProcessView.Data.Session, wfm.ProcessView.Data.ProcessName, 'Session')"
-              *ngIf="wfm.ProcessView.Data.Session" class="border-button"
+      <button (click)="showContext(wfm.ProcessView.Session, wfm.ProcessView.Name, 'Session')"
+              *ngIf="wfm.ProcessView.Session" class="border-button"
               mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
         Session
         <mat-icon class="icon">keyboard_arrow_right</mat-icon>
       </button>
       <button
-        (click)="showContext(wfm.ProcessView.ManualControlCause, wfm.ProcessView.Data.ProcessName, 'Manual Control Cause')"
+        (click)="showContext(wfm.ProcessView.ManualControlCause, wfm.ProcessView.Name, 'Manual Control Cause')"
         *ngIf="wfm.ProcessView.ManualControlCause" class="border-button"
         mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
         Manual Control Cause
         <mat-icon class="icon">keyboard_arrow_right</mat-icon>
       </button>
-      <button
-        (click)="showContext(wfm.ProcessView.Data.ParentProcess, wfm.ProcessView.Data.ProcessName, 'ParentProcess')"
-        *ngIf="wfm.ProcessView.Data.ParentProcess" class="border-button"
-        mat-button>
-        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-        Parent Process
-        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-      </button>
-      <button
-        (click)="showContext(wfm.ProcessView.ResultRecipient, wfm.ProcessView.Data.ProcessName, 'ResultRecipient')"
-        *ngIf="wfm.ProcessView.ResultRecipient" class="border-button"
-        mat-button>
-        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-        Result Recipient
-        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-      </button>
     </div>
   </div>
   <div class="component-action">
-    <span>Version: {{wfm.ProcessView.ProcessVersion}}</span>
+    <span>Version: {{wfm.ProcessView.Version}}</span>
     <span>Register time: {{wfm.ProcessView.RegisterTimestamp}}</span>
   </div>
   <div class="component-action">
     <span class="delimiter"></span>
     <span *ngIf="wfm.ProcessView.WfmElapsed">Elapsed: {{wfm.ProcessView.WfmElapsed}}</span>
   </div>
+
   <div class="component-action">
-    <button (click)="viewer.restartProcess(null)"
-            *ngIf="app.AuthId === 1 && wfm.viewerSelectTab === 'Manual' ||
-                  app.Permissions.includes(70) && wfm.viewerSelectTab === 'Manual'"
-            mat-icon-button
-            matTooltip="Restart process"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>settings_backup_restore</mat-icon>
-    </button>
+    <!--    <button (click)="viewer.restartProcess(null)"-->
+    <!--            *ngIf="app.AuthId === 1 && wfm.viewerSelectTab === 'Manual' ||-->
+    <!--                  app.Permissions.includes(70) && wfm.viewerSelectTab === 'Manual'"-->
+    <!--            mat-icon-button-->
+    <!--            matTooltip="Restart process"-->
+    <!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--      <mat-icon>settings_backup_restore</mat-icon>-->
+    <!--    </button>-->
     <span class="delimiter"></span>
     <button (click)="treeControl.expandAll()"
             mat-icon-button
@@ -102,221 +88,280 @@
       <mat-icon>expand_less</mat-icon>
     </button>
   </div>
-  <mat-tree [dataSource]="stageDataSource" [treeControl]="treeControl">
-    <mat-tree-node *matTreeNodeDef="let nodes" class="tree-node" matTreeNodeToggle>
+
+  <ng-template #jsonViewButton let-background="background" let-name="name" let-title="title" let-value="value">
+    <button (click)="showContext(value, name, title)"
+            [style.background-color]="background ? background : ''"
+            class="border-button"
+            mat-button>
+      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+      {{title}}
+      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+    </button>
+  </ng-template>
+
+  <ng-template #restartButton
+               let-color="color"
+               let-disabled="disabled"
+               let-icon="icon"
+               let-stage="stage"
+               let-tooltip="tooltip">
+    <button (click)="viewer.restartProcess(stage)"
+            *ngIf="(app.AuthId === 1 || app.Permissions.includes(43) )"
+            [disabled]="disabled"
+            [style.color]="disabled ? '': color"
+            [style.opacity]="disabled ? '0.5':'1'"
+            mat-icon-button
+            matTooltip="{{tooltip}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>
+        {{icon}}
+      </mat-icon>
+    </button>
+  </ng-template>
+
+  <ng-template #restartWithNewButton
+               let-color="color"
+               let-disabled="disabled"
+               let-icon="icon"
+               let-index="index"
+               let-tooltip="tooltip"
+               let-value="value">
+    <button (click)="viewer.restartProcessWithNewData(value,index)"
+            *ngIf="(app.AuthId === 1 || app.Permissions.includes(43) )"
+            [disabled]="disabled"
+            [style.color]="disabled ? '': color"
+            [style.opacity]="disabled ? '0.5':'1'"
+            mat-icon-button
+            matTooltip="{{tooltip}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>
+        {{icon}}
+      </mat-icon>
+    </button>
+  </ng-template>
+
+
+  <ng-template #stageContent let-repeatable="repeatable" let-stage="stage" let-stagesCount="stagesCount">
+    <div class="stage-type stage-{{stage['Type']}}" matTooltip="Stage type: {{stage['Type']}}"
+         matTooltipClass="full-content-tooltip primary-tooltip"
+         matTooltipPosition="left">
+      {{stage['Index']}}
+    </div>
+    <div class="tree-content" style="min-width: 350px">
+        <span class="text" matTooltip="Stage name: {{stage['Name']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">{{stage['Name']}}
+        </span>
+      <span class="text" matTooltip="Stage elapsed: {{stage['Elapsed']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left">{{stage['Elapsed']}}
+        </span>
+    </div>
+    <div class="tree-content" style="flex: 1">
+      <!--COMMON-->
+      <ng-container
+        [ngTemplateOutletContext]="{title:'Stage',name:'Stage',value:stage}"
+        [ngTemplateOutlet]="jsonViewButton">
+      </ng-container>
+      <ng-container
+        [ngTemplateOutletContext]="{title:'Context',name:stage['Name'],value:stage['Context']}"
+        [ngTemplateOutlet]="jsonViewButton">
+      </ng-container>
+      <ng-container
+        [ngTemplateOutletContext]="{title:'ContextDiff',name:stage['Name'],value:stage['ContextDiff']}"
+        [ngTemplateOutlet]="jsonViewButton">
+      </ng-container>
+      <ng-container
+        [ngTemplateOutletContext]="{title:'Session',name:stage['Name'],value:stage['Session']}"
+        [ngTemplateOutlet]="jsonViewButton">
+      </ng-container>
+      <ng-container
+        [ngTemplateOutletContext]="{title:'SessionDiff',name:stage['Name'],value:stage['SessionDiff']}"
+        [ngTemplateOutlet]="jsonViewButton">
+      </ng-container>
+
+      <!--TRANSFORM-->
+      <ng-container *ngIf="stage['Type']==='Transform'"></ng-container>
+
+      <!--EVENT-->
+      <ng-container *ngIf="stage['Type']==='Event'">
+        <ng-container
+          [ngTemplateOutletContext]="{title:'Event',name:stage['Name'],value:stage['Event']}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+      </ng-container>
+
+      <!--COMMAND-->
+      <ng-container *ngIf="stage['Type']==='Command'">
+        <ng-container
+          [ngTemplateOutletContext]="{title:'Command',name:stage['Name'],value:stage['Command']}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          *ngIf="stage['Result']"
+          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],value:stage['Result']}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+      </ng-container>
+
+      <!--SUB-->
+      <ng-container *ngIf="stage['Type']==='SubStart'">
+        <ng-container
+          [ngTemplateOutletContext]="{title:'InitObject',name:stage['Name'],value:stage['Sub']}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          *ngIf="stage['Result']"
+          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],value:stage['Result']}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+      </ng-container>
+
+      <!--FINAL-->
+      <ng-container *ngIf="stage['Type']==='Final'">
+        <ng-container
+          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],value:stage['Result']}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+      </ng-container>
+
+      <ng-container *ngIf="stage['ManualControlCause']"
+                    [ngTemplateOutletContext]="{title:'Manual Control Cause',name:stage['Name'],value:stage['ManualControlCause'],background:'red'}"
+                    [ngTemplateOutlet]="jsonViewButton">
+      </ng-container>
+    </div>
+    <div *ngIf="repeatable" class="tree-content">
+      <!--TRANSFORM-->
+      <ng-container *ngIf="stage['Type']==='Transform'">
+        <ng-container
+          [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
+          [ngTemplateOutlet]="restartButton">
+        </ng-container>
+      </ng-container>
+
+      <!--EVENT-->
+      <ng-container *ngIf="stage['Type']==='Event'">
+        <ng-container
+          [ngTemplateOutletContext]="{stage:stage, tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
+          [ngTemplateOutlet]="restartButton">
+        </ng-container>
+      </ng-container>
+
+      <!--COMMAND-->
+      <ng-container *ngIf="stage['Type']==='Command'">
+        <ng-container
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart command with new data',name:stage['ProcessName'],value: stage['Command'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutlet]="restartWithNewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart result with new data',name:stage['ProcessName'],value: stage['Result']  ,icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
+          [ngTemplateOutlet]="restartWithNewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],resultIndex: stage['ResultIndex'] ,stagesCount: stagesCount  ,icon:'replay'}"
+          [ngTemplateOutlet]="restartButton">
+        </ng-container>
+      </ng-container>
+
+      <!--SUB-->
+      <ng-container *ngIf="stage['Type']==='SubStart'">
+        <ng-container
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart sub with new data',name:stage['ProcessName'],value: stage['Sub'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutlet]="restartWithNewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart sub result with new data',name:stage['ProcessName'],value: stage['Result'],icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
+          [ngTemplateOutlet]="restartWithNewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
+          [ngTemplateOutlet]="restartButton">
+        </ng-container>
+      </ng-container>
+
+      <!--FINAL-->
+      <ng-container *ngIf="stage['Type']==='Final'">
+        <ng-container
+          [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
+          [ngTemplateOutlet]="restartButton">
+        </ng-container>
+      </ng-container>
+
+    </div>
+    <div class="tree-content">
+      <button
+        (click)="showProcessConfigure(stage['ProcessName'],stage['ProcessVersion'])"
+        *ngIf="(app.AuthId === 1 || app.Permissions.includes(43)) && stage['ProcessName'] !== wfm.ProcessView.Name"
+        mat-icon-button
+        matTooltip="Configure process {{stage['ProcessName']}} - {{stage['ProcessVersion']}}"
+        matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon>account_tree</mat-icon>
+      </button>
+    </div>
+  </ng-template>
+
+  <mat-tree *ngIf="wfm.ProcessChildViews" [dataSource]="stageRepeatsDataSource"
+            [treeControl]="treeRepeatsControl">
+    <mat-tree-node *matTreeNodeDef="let stage" class="tree-node" matTreeNodeToggle>
       <li class="mat-tree-node">
-        <div class="stage-type stage-{{nodes['Type']}}" matTooltip="Stage type: {{nodes['Type']}}"
-             matTooltipClass="full-content-tooltip primary-tooltip"
-             matTooltipPosition="left">
-          {{nodes['Index']}}
-        </div>
-        <div class="tree-content" style="min-width: 350px">
-          <span class="text" matTooltip="Stage name: {{nodes['Name']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">{{nodes['Name']}}</span>
-          <span class="text" matTooltip="Stage elapsed: {{nodes['Elapsed']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">{{nodes['Elapsed']}}</span>
-        </div>
-        <div class="tree-content" style="flex: 1">
-          <button (click)="showContext(nodes['ContextDiff'], nodes['Name'], 'Context')" *ngIf="nodes['ContextDiff']"
-                  class="border-button"
-                  mat-button>
-            <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-            Context
-            <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-          </button>
-          <button (click)="showContext(nodes['SessionDiff'], nodes['Name'], 'Session')" *ngIf="nodes['SessionDiff']"
-                  class="border-button"
-                  mat-button>
-            <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-            Session
-            <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-          </button>
-          <button (click)="showContext(nodes['PreProcessingData'], nodes['Name'], 'Pre Processing Data')"
-                  *ngIf="nodes['PreProcessingData']" class="border-button"
-                  mat-button>
-            <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-            Pre Processing Data
-            <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-          </button>
-          <button (click)="showContext(nodes['PostProcessingData'], nodes['Name'], 'Post Processing Data')"
-                  *ngIf="nodes['PostProcessingData']" class="border-button"
-                  mat-button>
-            <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-            Post Processing Data
-            <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-          </button>
-          <button (click)="showContext(nodes['ManualControlCause'], nodes['Name'], 'Manual Control Cause')"
-                  *ngIf="nodes['ManualControlCause']" class="border-button"
-                  mat-button>
-            <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-            Manual Control Cause
-            <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-          </button>
-        </div>
-        <div class="tree-content">
-          <div class="tree-content">
-            <div class="tree-content" matTooltip="StagePre: {{nodes['StagePre']}}"
-                 matTooltipClass="full-content-tooltip primary-tooltip"
-                 matTooltipPosition="left">
-              <mat-icon *ngIf="nodes['StagePre'] === 'Completed'" style="color: #0086e9">check_circle</mat-icon>
-              <mat-icon *ngIf="nodes['StagePre'] === 'Unknown'" style="color: #888888cf">lens</mat-icon>
-              <mat-icon *ngIf="nodes['StagePre'] === 'NotProcessing'" style="color: #888888cf">cancel</mat-icon>
-              <mat-icon *ngIf="nodes['StagePre'] === 'Waiting'" color="accent">not_started</mat-icon>
-              <mat-icon *ngIf="nodes['StagePre'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
-            </div>
-            <div class="tree-content" matTooltip="StageWaiting: {{nodes['StageWaiting']}}"
-                 matTooltipClass="full-content-tooltip primary-tooltip"
-                 matTooltipPosition="left">
-              <mat-icon *ngIf="nodes['StageWaiting'] === 'Completed'" style="color: #0086e9">check_circle</mat-icon>
-              <mat-icon *ngIf="nodes['StageWaiting'] === 'Unknown'" style="color: #888888cf">lens</mat-icon>
-              <mat-icon *ngIf="nodes['StageWaiting'] === 'NotProcessing'" style="color: #888888cf">cancel</mat-icon>
-              <mat-icon *ngIf="nodes['StageWaiting'] === 'Waiting'" color="accent">not_started</mat-icon>
-              <mat-icon *ngIf="nodes['StageWaiting'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
-            </div>
-            <div class="tree-content" matTooltip="StagePost: {{nodes['StagePost']}}"
-                 matTooltipClass="full-content-tooltip primary-tooltip"
-                 matTooltipPosition="left">
-              <mat-icon *ngIf="nodes['StagePost'] === 'Completed'" style="color: #0086e9">check_circle</mat-icon>
-              <mat-icon *ngIf="nodes['StagePost'] === 'Unknown'" style="color: #888888cf">lens</mat-icon>
-              <mat-icon *ngIf="nodes['StagePost'] === 'NotProcessing'" style="color: #888888cf">cancel</mat-icon>
-              <mat-icon *ngIf="nodes['StagePost'] === 'Waiting'" color="accent">not_started</mat-icon>
-              <mat-icon *ngIf="nodes['StagePost'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
-            </div>
-          </div>
-          <button (click)="viewer.restartProcess(nodes['Index'])"
-                  *ngIf="app.AuthId === 1 && !nodes['Older'] && wfm.viewerSelectTab === 'Manual' ||
-                  app.Permissions.includes(70) && !nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
-                  mat-icon-button
-                  matTooltip="Restart stage"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>settings_backup_restore</mat-icon>
-          </button>
-          <button (click)="showProcessConfigure(nodes)"
-                  *ngIf="app.AuthId === 1 && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName ||
-                  app.Permissions.includes(43) && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
-                  mat-icon-button
-                  matTooltip="Configure process {{nodes['ProcessName']}} - {{nodes['ProcessVersion']}}"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>account_tree</mat-icon>
-          </button>
-        </div>
+        <ng-container
+          [ngTemplateOutletContext]="{stage:stage ?? {},repeatable:false}"
+          [ngTemplateOutlet]="stageContent">
+        </ng-container>
       </li>
     </mat-tree-node>
-    <mat-nested-tree-node *matTreeNodeDef="let nodes; when: hasChild">
+    <mat-nested-tree-node *matTreeNodeDef="let stage; when: hasChild">
       <li class="tree-list">
         <div class="mat-tree-node">
-          <button [attr.aria-label]="'Toggle ' + nodes['Index']" class="mat-tree-toggle" mat-icon-button
+          <button [attr.aria-label]="'Toggle ' + stage['Index']" class="mat-tree-toggle" mat-icon-button
                   matTreeNodeToggle>
             <mat-icon class="mat-icon-rtl-mirror">
-              {{treeControl.isExpanded(nodes) ? 'expand_more' : 'chevron_right'}}
+              {{treeControl.isExpanded(stage) ? 'expand_more' : 'chevron_right'}}
             </mat-icon>
           </button>
-          <div class="stage-type stage-{{nodes['Type']}}" matTooltip="Stage type: {{nodes['Type']}}"
-               matTooltipClass="full-content-tooltip primary-tooltip"
-               matTooltipPosition="left">
-            {{nodes['Index']}}
-          </div>
-          <div class="tree-content" style="min-width: 350px">
-          <span class="text" matTooltip="Stage name: {{nodes['Name']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">{{nodes['Name']}}</span>
-            <span class="text" matTooltip="Stage elapsed: {{nodes['Elapsed']}}"
-                  matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="left">{{nodes['Elapsed']}}</span>
-          </div>
-          <div class="tree-content" style="flex: 1">
-            <button (click)="showContext(nodes['ContextDiff'], nodes['Name'], 'Context')" *ngIf="nodes['ContextDiff']"
-                    class="border-button"
-                    mat-button>
-              <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-              Context
-              <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-            </button>
-            <button (click)="showContext(nodes['SessionDiff'], nodes['Name'], 'Session')" *ngIf="nodes['SessionDiff']"
-                    class="border-button"
-                    mat-button>
-              <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-              Session
-              <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-            </button>
-            <button (click)="showContext(nodes['PreProcessingData'], nodes['Name'], 'Pre Processing Data')"
-                    *ngIf="nodes['PreProcessingData']" class="border-button"
-                    mat-button>
-              <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-              Pre Processing Data
-              <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-            </button>
-            <button (click)="showContext(nodes['PostProcessingData'], nodes['Name'], 'Post Processing Data')"
-                    *ngIf="nodes['PostProcessingData']" class="border-button"
-                    mat-button>
-              <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-              Post Processing Data
-              <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-            </button>
-            <button (click)="showContext(nodes['ManualControlCause'], nodes['Name'], 'Manual Control Cause')"
-                    *ngIf="nodes['ManualControlCause']" class="border-button"
-                    mat-button>
-              <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-              Manual Control Cause
-              <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-            </button>
-          </div>
-          <div class="tree-content">
-            <div class="tree-content">
-              <div class="tree-content" matTooltip="StagePre: {{nodes['StagePre']}}"
-                   matTooltipClass="full-content-tooltip primary-tooltip"
-                   matTooltipPosition="left">
-                <mat-icon *ngIf="nodes['StagePre'] === 'Completed'" style="color: #0086e9">check_circle</mat-icon>
-                <mat-icon *ngIf="nodes['StagePre'] === 'Unknown'" style="color: #888888cf">lens</mat-icon>
-                <mat-icon *ngIf="nodes['StagePre'] === 'NotProcessing'" style="color: #888888cf">cancel</mat-icon>
-                <mat-icon *ngIf="nodes['StagePre'] === 'Waiting'" color="accent">not_started</mat-icon>
-                <mat-icon *ngIf="nodes['StagePre'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
-              </div>
-              <div class="tree-content" matTooltip="StageWaiting: {{nodes['StageWaiting']}}"
-                   matTooltipClass="full-content-tooltip primary-tooltip"
-                   matTooltipPosition="left">
-                <mat-icon *ngIf="nodes['StageWaiting'] === 'Completed'" style="color: #0086e9">check_circle</mat-icon>
-                <mat-icon *ngIf="nodes['StageWaiting'] === 'Unknown'" style="color: #888888cf">lens</mat-icon>
-                <mat-icon *ngIf="nodes['StageWaiting'] === 'NotProcessing'" style="color: #888888cf">cancel</mat-icon>
-                <mat-icon *ngIf="nodes['StageWaiting'] === 'Waiting'" color="accent">not_started</mat-icon>
-                <mat-icon *ngIf="nodes['StageWaiting'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
-              </div>
-              <div class="tree-content" matTooltip="StagePost: {{nodes['StagePost']}}"
-                   matTooltipClass="full-content-tooltip primary-tooltip"
-                   matTooltipPosition="left">
-                <mat-icon *ngIf="nodes['StagePost'] === 'Completed'" style="color: #0086e9">check_circle</mat-icon>
-                <mat-icon *ngIf="nodes['StagePost'] === 'Unknown'" style="color: #888888cf">lens</mat-icon>
-                <mat-icon *ngIf="nodes['StagePost'] === 'NotProcessing'" style="color: #888888cf">cancel</mat-icon>
-                <mat-icon *ngIf="nodes['StagePost'] === 'Waiting'" color="accent">not_started</mat-icon>
-                <mat-icon *ngIf="nodes['StagePost'] === 'ManualControl'" color="warn">offline_bolt</mat-icon>
-              </div>
-            </div>
-            <button (click)="viewer.restartProcess(nodes['Index'])"
-                    *ngIf="app.AuthId === 1 && !nodes['Older'] && wfm.viewerSelectTab === 'Manual' ||
-                  app.Permissions.includes(70) && !nodes['Older'] && wfm.viewerSelectTab === 'Manual'"
-                    mat-icon-button
-                    matTooltip="Restart stage"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>settings_backup_restore</mat-icon>
-            </button>
-            <button (click)="showProcessConfigure(nodes)"
-                    *ngIf="app.AuthId === 1 && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName ||
-                  app.Permissions.includes(43) && !nodes['Older'] && nodes['ProcessName'] !== wfm.ProcessView.ProcessName"
-                    mat-icon-button
-                    matTooltip="Configure process {{nodes['ProcessName']}} - {{nodes['ProcessVersion']}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip">
-              <mat-icon>account_tree</mat-icon>
-            </button>
-          </div>
+          <ng-container
+            [ngTemplateOutletContext]="{stage:stage ?? {},repeatable:false}"
+            [ngTemplateOutlet]="stageContent">
+          </ng-container>
         </div>
-        <ul [class.tree-invisible]="!treeControl.isExpanded(nodes)">
+        <ul [class.tree-invisible]="!treeRepeatsControl.isExpanded(stage)">
           <ng-container matTreeNodeOutlet></ng-container>
         </ul>
       </li>
     </mat-nested-tree-node>
   </mat-tree>
+
+  <mat-tree [dataSource]="stageDataSource" [treeControl]="treeControl">
+    <mat-tree-node *matTreeNodeDef="let stage" class="tree-node" matTreeNodeToggle>
+      <li class="mat-tree-node">
+        <ng-container
+          [ngTemplateOutletContext]="{stage:stage ?? {},repeatable:wfm.viewerSelectTab === 'Manual',stagesCount : stageDataSource.data.length}"
+          [ngTemplateOutlet]="stageContent">
+        </ng-container>
+      </li>
+    </mat-tree-node>
+    <mat-nested-tree-node *matTreeNodeDef="let stage; when: hasChild">
+      <li class="tree-list">
+        <div class="mat-tree-node">
+          <button [attr.aria-label]="'Toggle ' + stage['Index']" class="mat-tree-toggle" mat-icon-button
+                  matTreeNodeToggle>
+            <mat-icon class="mat-icon-rtl-mirror">
+              {{treeControl.isExpanded(stage) ? 'expand_more' : 'chevron_right'}}
+            </mat-icon>
+          </button>
+          <ng-container
+            [ngTemplateOutletContext]="{stage:stage ?? {},repeatable:wfm.viewerSelectTab === 'Manual'}"
+            [ngTemplateOutlet]="stageContent">
+          </ng-container>
+        </div>
+        <ul [class.tree-invisible]="!treeControl.isExpanded(stage)">
+          <ng-container matTreeNodeOutlet></ng-container>
+        </ul>
+      </li>
+    </mat-nested-tree-node>
+  </mat-tree>
+
   <h4 *ngIf="stageDataSource.data.length <= 0" class="data-message">No data on stages</h4>
   <div class="tab-content-action">
   </div>

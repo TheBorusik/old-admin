@@ -27,8 +27,16 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addOperationType()" [disabled]="message !== null"
+            mat-button
+            matTooltip="Add New Operation Type"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
     <span class="delimiter"></span>
   </div>
+
+
   <div>
     <div class="table-wrapper">
       <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
@@ -38,21 +46,35 @@
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
         <!-- Id Column -->
         <ng-container matColumnDef="Id">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+          <th *matHeaderCellDef mat-header-cell>ID</th>
           <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Id']}} </td>
         </ng-container>
         <!-- Name Column -->
         <ng-container matColumnDef="Name">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
+          <th *matHeaderCellDef mat-header-cell>Name</th>
           <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Name']}} </td>
         </ng-container>
+        <!-- PaymentMethod Column -->
+        <ng-container matColumnDef="PaymentMethod">
+          <th *matHeaderCellDef mat-header-cell>PaymentMethod</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['PaymentMethod']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['PaymentMethod']}} </td>
+        </ng-container>
+        <!-- Direction Column -->
+        <ng-container matColumnDef="Direction">
+          <th *matHeaderCellDef mat-header-cell>Direction</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['Direction']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['Direction']}} </td>
+        </ng-container>
         <!-- Description Column -->
         <ng-container matColumnDef="Description">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
+          <th *matHeaderCellDef mat-header-cell>Description</th>
           <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Description']}} </td>

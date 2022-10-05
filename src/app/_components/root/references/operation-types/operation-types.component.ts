@@ -3,6 +3,7 @@ import {ReferencesService, Type} from '../../../../_services/references/referenc
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
+import {Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-operation-types',
@@ -10,7 +11,7 @@ import {MatTableDataSource} from '@angular/material/table';
   styleUrls: ['./operation-types.component.scss']
 })
 export class OperationTypesComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['Name', 'Description', 'Action'];
+  displayedColumns: string[] = ['Name', 'PaymentMethod', 'Direction', 'Description', 'Action'];
   dataSource = new MatTableDataSource<Type>(this.references.OPERATION_TYPE_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
@@ -51,6 +52,59 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
       if (reject) {
         this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
       }
+    });
+  }
+
+  addOperationType() {
+    this.references.addOperationTypeRelatedData().then(({Directions, PaymentMethods}) => {
+      const dialog = this.app.dialogue('Templates', 'add_circle',
+        'Create new Operation Type', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Create'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Name: ['', Validators.required],
+        PaymentMethod: ['', Validators.required],
+        Direction: ['', Validators.required],
+        Description: ['', Validators.required],
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'input',
+            label: 'Name',
+            control: 'Name'
+          },
+          {
+            type: 'select',
+            label: 'Payment Method',
+            control: 'PaymentMethod',
+            options: PaymentMethods,
+          },
+          {
+            type: 'select',
+            label: 'Direction',
+            control: 'Direction',
+            options: Directions,
+          },
+          {
+            type: 'input',
+            label: 'Description',
+            control: 'Description',
+          }
+        ],
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const operation = {
+            ...dialog.componentInstance.FormGroup.value,
+          };
+          this.references.addOperationType(operation).then(_ => {
+            this.getOperationType();
+          });
+        }
+      });
     });
   }
 

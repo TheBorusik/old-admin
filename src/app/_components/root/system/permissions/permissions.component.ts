@@ -70,7 +70,6 @@ export class PermissionsComponent implements OnInit, AfterViewInit {
       this.treeControl = new NestedTreeControl<PermissionTree>(
         node => node.PermissionTree);
       this.dataSource = new MatTableDataSource<PermissionTree>(this.authAdapter.PermissionTree);
-
       this.treeControl.dataNodes = this.authAdapter.PermissionTree;
     });
   }

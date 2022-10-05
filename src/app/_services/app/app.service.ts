@@ -59,7 +59,156 @@ export class AppService implements OnDestroy {
   AuthId: number;
   Permissions: number[] = [];
   Roles: number[] = [];
+  AppName: any;
+  Fruits: string[] = [
+    'Abiu',
+    'Açaí',
+    'Acerola',
+    'Akebi',
+    'Ackee',
+    'American Mayapple',
+    'Apple',
+    'Apricot',
+    'Araza',
+    'Avocado',
+    'Banana',
+    'Bilberry',
+    'Blackberry',
+    'Blackcurrant',
+    'Black sapote',
+    'Blueberry',
+    'Boysenberry',
+    'Breadfruit',
+    'Buddha\'s hand',
+    'Cactus pear',
+    'Canistel',
+    'Cashew',
+    'Cempedak',
+    'Cherimoya',
+    'Cherry',
+    'Chico fruit',
+    'Cloudberry',
+    'Coco De Mer',
+    'Coconut',
+    'Crab apple',
+    'Cranberry',
+    'Currant',
+    'Damson',
+    'Date',
+    'Dragonfruit',
+    'Durian',
+    'Egg Fruit',
+    'Elderberry',
+    'Feijoa',
+    'Fig',
+    'Finger Lime',
+    'Goji berry',
+    'Gooseberry',
+    'Grape',
+    'Raisin',
+    'Grapefruit',
+    'Grewia asiatica',
+    'Guava',
+    'Hala Fruit',
+    'Honeyberry',
+    'Huckleberry',
+    'Jabuticaba',
+    'Jackfruit',
+    'Jambul',
+    'Japanese plum',
+    'Jostaberry',
+    'Jujube',
+    'Juniper berry',
+    'Kaffir Lime',
+    'Kiwano',
+    'Kiwifruit',
+    'Kumquat',
+    'Lemon',
+    'Lime',
+    'Loganberry',
+    'Longan',
+    'Loquat',
+    'Lulo',
+    'Lychee',
+    'Magellan Barberry',
+    'Mamey Apple',
+    'Mamey Sapote',
+    'Mango',
+    'Mangosteen',
+    'Marionberry',
+    'Melon',
+    'Cantaloupe',
+    'Galia melon',
+    'Honeydew',
+    'Mouse melon',
+    'Musk melon',
+    'Watermelon',
+    'Miracle fruit',
+    'Momordica fruit',
+    'Monstera deliciosa',
+    'Mulberry',
+    'Nance',
+    'Nectarine',
+    'Orange',
+    'Blood orange',
+    'Clementine',
+    'Mandarine',
+    'Tangerine',
+    'Papaya',
+    'Passionfruit',
+    'Pawpaw',
+    'Peach',
+    'Pear',
+    'Persimmon',
+    'Plantain',
+    'Plum',
+    'Prune',
+    'Pineapple',
+    'Pineberry',
+    'Plumcot',
+    'Pomegranate',
+    'Pomelo',
+    'Purple mangosteen',
+    'Quince',
+    'Raspberry',
+    'Salmonberry',
+    'Rambutan',
+    'Redcurrant',
+    'Rose apple',
+    'Salal berry',
+    'Salak',
+    'Sapodilla',
+    'Sapote',
+    'Satsuma',
+    'Soursop',
+    'Star apple',
+    'Star fruit',
+    'Strawberry',
+    'Surinam cherry',
+    'Tamarillo',
+    'Tamarind',
+    'Tangelo',
+    'Tayberry',
+    'Ugli fruit',
+    'White currant',
+    'White sapote',
+    'Ximenia',
+    'Yuzu',
+    'Bell pepper',
+    'Chile pepper',
+    'Corn kernel',
+    'Cucumber',
+    'Eggplant',
+    'Jalapeño',
+    'Olive',
+    'Pea',
+    'Pumpkin',
+    'Squash',
+    'Tomato',
+    'Zucchini'
+  ];
 
+  root = document.documentElement;
   consoleStyles = {
     h1: 'font: 2em/1 Arial; color: #1976d2;',
     h2: 'font: 1.5em/1 Arial; color: #ff9900;',
@@ -114,10 +263,24 @@ export class AppService implements OnDestroy {
         this.log('warn', 'App setting: ', this.settings);
         const icon = document.querySelector('link[rel~=\'icon\']') as HTMLLinkElement;
         if (this.settings.ws_config.url.includes('s3')) {
-          icon.href = 'assets/logo.ico';
+          icon.href = 'assets/SVG/icon_gr.svg';
+          this.root.style.setProperty('--logoUrl', `url('assets/SVG/icon_gr.svg')`);
+          this.root.style.setProperty('--logoColor', `#3fff10`);
         }
-        if (this.settings.ws_config.url.includes('preprod') || this.settings.ws_config.url.includes('test')) {
-          icon.href = 'assets/logo-yellow.ico';
+        if (this.settings.ws_config.url.includes('test')) {
+          icon.href = 'assets/SVG/icon_rp.svg';
+          this.root.style.setProperty('--logoUrl', `url('assets/SVG/icon_rp.svg')`);
+          this.root.style.setProperty('--logoColor', `#06ffcf`);
+        }
+        if (this.settings.ws_config.url.includes('preprod')) {
+          icon.href = 'assets/SVG/icon_or.svg';
+          this.root.style.setProperty('--logoUrl', `url('assets/SVG/icon_or.svg')`);
+          this.root.style.setProperty('--logoColor', `#ff7503`);
+        }
+        if (this.settings.ws_config.url.includes('b3')) {
+          icon.href = 'assets/SVG/icon_df.svg';
+          this.root.style.setProperty('--logoUrl', `url('assets/SVG/icon_df.svg')`);
+          this.root.style.setProperty('--logoColor', `#e00bff`);
         }
         if (!this.settings.console_log) {
           console.clear();
@@ -126,6 +289,7 @@ export class AppService implements OnDestroy {
             ' allowing attackers to act on your behalf and gain access to your data. ' +
             'Do not enter or paste code that you do not understand.');
         }
+        this.appName();
         console.log = this.settings.console_log ? console.log : () => {
         };
         console.warn = this.settings.console_warn ? console.warn : () => {
@@ -136,6 +300,18 @@ export class AppService implements OnDestroy {
         sub.unsubscribe();
       });
     });
+  }
+
+  appName(copy?) {
+    this.AppName = this.Fruits[Math.floor(Math.random() * this.Fruits.length)];
+    document.getElementsByTagName('title').item(0).innerHTML = this.AppName;
+    const getFontSize = () => {
+      return `${(50 - (this.AppName.length * 2))}px`;
+    };
+    this.root.style.setProperty('--logoFontSize', getFontSize());
+    if (copy) {
+      this.copyStringToClipboard(this.AppName.replaceAll(' ', '_').toUpperCase(), this.AppName.replaceAll(' ', '_').toUpperCase());
+    }
   }
 
   // Получение идентификатора устройства
@@ -246,7 +422,7 @@ export class AppService implements OnDestroy {
   }
 
   // Копирование в буфер
-  copyStringToClipboard(copyData: string) {
+  copyStringToClipboard(copyData: string, show?) {
     const el = document.createElement('textarea');
     el.value = copyData;
     el.setAttribute('readonly', '');
@@ -254,7 +430,7 @@ export class AppService implements OnDestroy {
     el.select();
     try {
       document.execCommand('copy');
-      this.say('accent', 'Copied to clipboard');
+      this.say('accent', show + ' Copied to clipboard');
     } catch (err) {
       this.say('warn', 'Error: Not copied to clipboard');
     }
@@ -356,12 +532,13 @@ export class AppService implements OnDestroy {
   }
 
   // Открыть окно редактора кода
-  showContext(context: any, title?: string, subtitle?: string): void {
+  showContext(context: any, title?: string, subtitle?: string, options?: any): void {
     this.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
         CodeMirror: typeof context === 'string' ? context : JSON.stringify(context, null, 2),
         width: '70%',
         height: '70%',
+        options: options,
         disableClose: false
       });
   }

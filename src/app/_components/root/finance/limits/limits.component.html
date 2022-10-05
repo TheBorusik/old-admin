@@ -74,11 +74,6 @@
       <td *matCellDef="let limit"
           mat-cell> {{limit['PaymentSystem'] ? limit['PaymentSystem'] : 'Any'}} </td>
     </ng-container>
-    <!-- Channel Column -->
-    <ng-container matColumnDef="Channel">
-      <th *matHeaderCellDef mat-header-cell> Channel</th>
-      <td *matCellDef="let limit" mat-cell> {{limit['Channel'] ? limit['Channel'] : 'Any'}} </td>
-    </ng-container>
     <!-- Currency Column -->
     <ng-container matColumnDef="Currency">
       <th *matHeaderCellDef mat-header-cell> Currency</th>

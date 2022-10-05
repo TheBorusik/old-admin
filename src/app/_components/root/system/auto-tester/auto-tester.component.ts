@@ -1,6 +1,7 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {
   AdminAreaService,
+  AutoTesterGroupResult,
   AutoTesterResult,
   AutoTesterSetting,
   Case,
@@ -38,6 +39,7 @@ export class AutoTesterComponent implements AfterViewInit {
   Commands: CommandInfo[] = [];
   Settings: AutoTesterSetting[] = [];
   Results: AutoTesterResult[] = [];
+  GroupResults: AutoTesterGroupResult[] = [];
 
   testsColumns: string[] = ['Id', 'Name', 'Description', 'Action'];
   casesColumns: string[] = ['Id', 'Method', 'Name', 'Description', 'CaseType', 'OrderId', 'Action'];
@@ -68,10 +70,16 @@ export class AutoTesterComponent implements AfterViewInit {
   resultsSource = new MatTableDataSource<AutoTesterResult>(this.Results);
   expandedResult: AutoTesterResult | null;
 
+  groupResultsColumns: string[] = ['GroupId', 'DateTime', 'Status', 'Action'];
+  groupResultsSource = new MatTableDataSource<AutoTesterGroupResult>(this.GroupResults);
+  expandedGroupResult: AutoTesterGroupResult | null;
+  expandedGroupTestResult: Test | null;
+
   paginator: MatPaginator;
   methodsPaginator: MatPaginator;
   settingsPaginator: MatPaginator;
   resultsPaginator: MatPaginator;
+  groupResultPaginator: MatPaginator;
   paginatorPageIndex: number = 0;
   pageSize: number;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
@@ -153,6 +161,18 @@ export class AutoTesterComponent implements AfterViewInit {
     }
   }
 
+  @ViewChild('groupResultPaginator', {static: false}) set GroupResultsPaginator(paginator: MatPaginator) {
+    this.groupResultPaginator = paginator;
+    if (this.groupResultPaginator) {
+      this.pageSize = this.groupResultPaginator.pageSize;
+      this.app.setStorage('TesterPageSize', this.groupResultPaginator.pageSize);
+      if (this.groupResultPaginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.groupResultPaginator.pageIndex;
+      }
+      this.groupResultsSource.paginator = this.groupResultPaginator;
+    }
+  }
+
   ngAfterViewInit() {
     this.app.navigate('home/system/tester');
     const interval = setInterval(() => {
@@ -161,6 +181,7 @@ export class AutoTesterComponent implements AfterViewInit {
         this.getCommands();
         this.getSettings();
         this.getResults(false);
+        this.getGroupResults(false);
         clearInterval(interval);
       }
     }, 100);
@@ -396,6 +417,7 @@ export class AutoTesterComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [null, Validators.required],
       Description: [null, Validators.required],
+      StepByStep: [false, Validators.required],
       Enabled: [true, Validators.required]
     });
     dialog.componentInstance.FormFields = [
@@ -409,6 +431,14 @@ export class AutoTesterComponent implements AfterViewInit {
           type: 'input',
           label: 'Description',
           control: 'Description'
+        }
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Step By Step',
+          control: 'StepByStep',
+          options: [true, false]
         },
         {
           type: 'select',
@@ -423,6 +453,7 @@ export class AutoTesterComponent implements AfterViewInit {
         const NewTest = {
           Name: dialog.componentInstance.FormGroup.get('Name').value,
           Description: dialog.componentInstance.FormGroup.get('Description').value,
+          StepByStep: dialog.componentInstance.FormGroup.get('StepByStep').value,
           Enabled: dialog.componentInstance.FormGroup.get('Enabled').value
         } as Test;
         this.admin.upsertTest(NewTest)
@@ -476,7 +507,6 @@ export class AutoTesterComponent implements AfterViewInit {
           .then(result => {
             const sub = this.http.post('https://s3.di2p.ru/xyz/ws/execute', {Payload: result.Payload}).subscribe({
               next: data => {
-                console.log(data);
                 this.app.say('accent', JSON.stringify(data, null, 2), 100, null, null, 'OK');
                 if (this.expandedCase) {
                   setTimeout(() => {
@@ -486,7 +516,81 @@ export class AutoTesterComponent implements AfterViewInit {
                 sub.unsubscribe();
               },
               error: error => {
-                console.log(error);
+                if (error.status !== 0) {
+                  this.app.say('warn', JSON.stringify(error.error, null, 2), 100, null, null, 'OK');
+                } else {
+                  this.app.say('warn', error.name + ': ' + error.message, 100, null, null, 'OK');
+                  if (this.expandedCase) {
+                    setTimeout(() => {
+                      this.getLastResult(this.expandedCase);
+                    }, 500);
+                  }
+                }
+                sub.unsubscribe();
+              }
+            });
+          })
+          .catch(() => {
+          });
+      }
+    });
+  }
+
+  startGroupTest() {
+    const dialog = this.app.dialogue('Templates', 'not_started',
+      'Start Group Test', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Start'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      SettingId: [null, Validators.required],
+      Tests: [null, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Setting',
+          control: 'SettingId',
+          options: this.Settings,
+          prop: 'Id',
+          propName: 'Name'
+        },
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Tests',
+          control: 'Tests',
+          options: this.Tests,
+          multiple: true,
+          prop: 'Id',
+          propName: 'Name'
+        },
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const tests = dialog.componentInstance.FormGroup.value.Tests;
+        const StartTests = {
+          ...dialog.componentInstance.FormGroup.value,
+          PayloadArray: tests
+        };
+        delete StartTests.Tests;
+        this.admin.prepareAutoTesterPayload(StartTests)
+          .then(result => {
+            const sub = this.http.post('https://s3.di2p.ru/xyz/ws/executelist', {Payload: result.Payload}).subscribe({
+              next: data => {
+                this.app.say('accent', JSON.stringify(data, null, 2), 100, null, null, 'OK');
+                if (this.expandedCase) {
+                  setTimeout(() => {
+                    this.getLastResult(this.expandedCase);
+                  }, 500);
+                }
+                sub.unsubscribe();
+              },
+              error: error => {
                 if (error.status !== 0) {
                   this.app.say('warn', JSON.stringify(error.error, null, 2), 100, null, null, 'OK');
                 } else {
@@ -517,6 +621,7 @@ export class AutoTesterComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [test.Name, Validators.required],
       Description: [test.Description, Validators.required],
+      StepByStep: [test.StepByStep, Validators.required],
       Enabled: [test.Enabled, Validators.required]
     });
     dialog.componentInstance.FormFields = [
@@ -530,6 +635,14 @@ export class AutoTesterComponent implements AfterViewInit {
           type: 'input',
           label: 'Description',
           control: 'Description'
+        }
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Step By Step',
+          control: 'StepByStep',
+          options: [true, false]
         },
         {
           type: 'select',
@@ -545,8 +658,10 @@ export class AutoTesterComponent implements AfterViewInit {
           ...test,
           Name: dialog.componentInstance.FormGroup.get('Name').value,
           Description: dialog.componentInstance.FormGroup.get('Description').value,
+          StepByStep: dialog.componentInstance.FormGroup.get('StepByStep').value,
           Enabled: dialog.componentInstance.FormGroup.get('Enabled').value
         } as Test;
+        delete NewTest.Cases;
         delete NewTest.CasesSource;
         delete NewTest.Edited;
         this.admin.upsertTest(NewTest)
@@ -592,7 +707,6 @@ export class AutoTesterComponent implements AfterViewInit {
     delete UpsertTest.Cases;
     delete UpsertTest.CasesSource;
     delete UpsertTest.Edited;
-    console.log(UpsertTest);
     this.admin.upsertTest(UpsertTest)
       .then(result => {
         Object.assign(test, result);
@@ -970,7 +1084,7 @@ export class AutoTesterComponent implements AfterViewInit {
           type: 'select',
           label: 'Compare',
           control: 'Compare',
-          options: ['Unknown', 'Equal', 'NotEqual', 'IsNullOrEmpty', 'IsNotNullOrEmpty']
+          options: ['Unknown', 'In', 'NotIn', 'Equal', 'NotEqual', 'IsNullOrEmpty', 'IsNotNullOrEmpty']
         },
         {
           type: 'input',
@@ -1057,7 +1171,7 @@ export class AutoTesterComponent implements AfterViewInit {
           type: 'select',
           label: 'Compare',
           control: 'Compare',
-          options: ['Unknown', 'Equal', 'NotEqual', 'IsNullOrEmpty', 'IsNotNullOrEmpty']
+          options: ['Unknown', 'In', 'NotIn', 'Equal', 'NotEqual', 'IsNullOrEmpty', 'IsNotNullOrEmpty']
         },
         {
           type: 'input',
@@ -1202,6 +1316,65 @@ export class AutoTesterComponent implements AfterViewInit {
     this.expandedResult = result;
   }
 
+
+  getGroupResults(More: boolean) {
+    const timeZone = -this.ResultsDate.get('start').value.getTimezoneOffset() / 60;
+    const DateFrom = new Date(this.ResultsDate.get('start').value.getFullYear(), this.ResultsDate.get('start').value.getMonth(), this.ResultsDate.get('start').value.getDate(), timeZone).toJSON();
+    const DateTo = new Date(this.ResultsDate.get('end').value.getFullYear(), this.ResultsDate.get('end').value.getMonth(), this.ResultsDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
+    let Index = null;
+    if (More) {
+      if (this.GroupResults.length > 0) {
+        Index = this.GroupResults[this.GroupResults.length - 1].Index;
+      }
+    } else {
+      this.paginatorPageIndex = 0;
+    }
+    const filter = {
+      DateFrom: DateFrom,
+      DateTo: DateTo,
+      Count: this.pageSize + 1,
+      Index
+    };
+    this.admin.getAutoTesterGroupResults(filter).then(result => {
+      result.forEach(item => {
+        item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+        item.DateExecute = new Date(item.DateExecute).toLocaleString('RU');
+      });
+      if (More && result.length <= 0) {
+        this.app.say('accent', 'No more entries');
+        this.message = null;
+      } else {
+        if (More) {
+          this.GroupResults = this.GroupResults.concat(result);
+        } else {
+          this.GroupResults = result;
+        }
+      }
+      this.groupResultsSource = new MatTableDataSource<AutoTesterGroupResult>(this.GroupResults);
+    });
+  }
+
+  expandGroupResult(result: AutoTesterGroupResult | null) {
+    this.expandedGroupResult = result;
+    if (this.expandedGroupResult) {
+      this.admin.getDetailAutoTesterGroupResults(this.expandedGroupResult.GroupId).then(result => {
+        result.Tests.forEach(test => {
+          test.DateExecute = new Date(test.DateExecute).toLocaleString('RU');
+          test.Cases.map(value => {
+            value.Data = JSON.stringify(value.Data, null, 2);
+            value.DateExecute = new Date(value.DateExecute).toLocaleString('RU');
+          });
+        });
+        result.TestsSource = new MatTableDataSource<Test>(result.Tests);
+        result.DateTime = new Date(result.DateTime).toLocaleString('RU');
+        Object.assign(this.expandedGroupResult, result);
+      });
+    }
+  }
+
+  expandTestResult(result: any | null) {
+    this.expandedGroupTestResult = result;
+  }
 
   applyFilter(event: Event, source) {
     const filterValue = (event.target as HTMLInputElement).value;

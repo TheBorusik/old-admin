@@ -1,7 +1,6 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {AppService} from '../../../../_services/app/app.service';
-import {Process, ProcessTypes, ProcessVersion, StageData, WfmService} from '../../../../_services/wfm/wfm.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {map, startWith} from 'rxjs/operators';
@@ -9,6 +8,7 @@ import {Observable} from 'rxjs';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {SelectionModel} from '@angular/cdk/collections';
 import {MatAutocompleteTrigger} from '@angular/material/autocomplete';
+import {Process, ProcessTypes, ProcessVersion, StageData, WfmService} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-configurator',
@@ -63,7 +63,8 @@ export class ConfiguratorComponent implements OnInit {
 
   ngOnInit(): void {
     this.search = this.formBuilder.group({
-      ProcessName: [this.wfm.SearchValue]
+      ProcessName: [this.wfm.SearchValue],
+      DataFilter: []
     });
     if (!this.wfm.ProcessConfigureName) {
       this.app.navigate('home/wfm/configurator');
@@ -76,10 +77,10 @@ export class ConfiguratorComponent implements OnInit {
     }, 100);
   }
 
-  getProcesses = (update: boolean) => {
+  getProcesses = (update: boolean, dataFilter?: string) => {
     if (update) {
       this.message = 'Getting Processes...';
-      this.wfm.getWfmProcesses().then((result: Process[]) => {
+      this.wfm.getWfmProcesses(dataFilter).then((result: Process[]) => {
         this.wfm.PROCESSES_DATA = result;
         this.Names = new Array<string>();
         this.message = null;
@@ -111,11 +112,12 @@ export class ConfiguratorComponent implements OnInit {
   };
 
   dataUpdate = () => {
-    this.filteredProcessName = this.search.get('ProcessName').valueChanges.pipe(
-      startWith(''),
-      map(value => typeof value === 'string' ? value : value.Name),
-      map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
-    );
+    this.filteredProcessName = this.search.get('ProcessName').valueChanges
+      .pipe(
+        startWith(''),
+        map(value => typeof value === 'string' ? value : value.Name),
+        map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
+      );
     this.applyFilter();
     this.app.getStorage('ConfiguratorPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
@@ -145,17 +147,36 @@ export class ConfiguratorComponent implements OnInit {
   };
 
   subProcessConfigure = Stage => {
-    if (!this.wfm.ProcessConfigure.Saved && !this.wfm.ProcessConfigure.Locked) {
-      const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
-        'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
+    if (!this.wfm.ProcessConfigure.Locked) {
+      this.wfm.hasProcessChanges(this.wfm.ProcessConfigure).then((hasChanges) => {
+        if (hasChanges) {
+          const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+            'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+          dialog.afterClosed().subscribe(() => {
+            if (dialog.componentInstance.Submit) {
+              this.goConfigure(Stage);
+            }
+          });
+        } else {
           this.goConfigure(Stage);
         }
       });
     } else {
       this.goConfigure(Stage);
     }
+
+
+    // if (!this.wfm.ProcessConfigure.Saved && !this.wfm.ProcessConfigure.Locked) {
+    //   const dialog = this.app.dialogue('SubmitWarn', 'new_releases',
+    //     'Have unsaved changes, go away?', null, null, {Submit: 'Go away'});
+    //   dialog.afterClosed().subscribe(() => {
+    //     if (dialog.componentInstance.Submit) {
+    //       this.goConfigure(Stage);
+    //     }
+    //   });
+    // } else {
+    //   this.goConfigure(Stage);
+    // }
   };
 
   goConfigure = (Stage: StageData) => {

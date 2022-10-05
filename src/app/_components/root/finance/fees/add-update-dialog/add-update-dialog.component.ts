@@ -300,7 +300,7 @@ export class AddUpdateDialogComponent implements OnInit {
   };
 
   searchBanks = (value: string) => {
-    this.admin.searchBanks([value]).then((banks: any) => {
+    this.admin.getBankInfo(value).then((banks: any) => {
       this.RelatedData.CardBanks = banks;
     });
   };

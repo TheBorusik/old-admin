@@ -1,6 +1,6 @@
 <mat-drawer-container class="content">
   <mat-drawer #authDrawer [opened]="true" class="side-bar" id="side-bar" mode="side">
-    <div class="side-bar-title"></div>
+    <div class="side-bar-title"><span class="app-name">{{app.AppName}}</span></div>
   </mat-drawer>
   <mat-drawer-content class="side-drawer">
     <form [formGroup]="AuthForm" class="form">

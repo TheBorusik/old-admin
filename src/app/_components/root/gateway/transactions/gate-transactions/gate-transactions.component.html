@@ -1,12 +1,10 @@
-<!--<div class="route-component">-->
-<!--  <h1 class="component-title">Payment Gateway - Gate Transactions</h1>-->
 <form [formGroup]="TransactionsFilter" class="form"
       style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
   <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Gate</mat-label>
     <mat-select formControlName="Gate">
       <mat-option [value]="null">------</mat-option>
-      <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
+      <mat-option *ngFor="let gate of transactions.Gates" [value]="gate">{{gate}}</mat-option>
     </mat-select>
     <mat-error *ngIf="TransactionsFilter.get('Gate').hasError('required')">
       Field is <strong>required</strong>
@@ -19,7 +17,7 @@
     <mat-label>Merchant</mat-label>
     <mat-select formControlName="MercId">
       <mat-option [value]="null">------</mat-option>
-      <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
+      <mat-option *ngFor="let merchant of transactions.Merchants" [value]="merchant.Id">{{merchant.Id}}
         - {{merchant.Name}}</mat-option>
     </mat-select>
     <mat-error *ngIf="TransactionsFilter.get('MercId').hasError('required')">
@@ -33,7 +31,7 @@
     <mat-label>Terminal</mat-label>
     <mat-select formControlName="TerminalId">
       <mat-option [value]="null">------</mat-option>
-      <mat-option *ngFor="let terminal of Terminals" [value]="terminal.Id">{{terminal.Id}}
+      <mat-option *ngFor="let terminal of transactions.Terminals" [value]="terminal.Id">{{terminal.Id}}
         - {{terminal.Name}}</mat-option>
     </mat-select>
     <mat-error *ngIf="TransactionsFilter.get('TerminalId').hasError('required')">
@@ -47,7 +45,8 @@
     <mat-label>Order Id</mat-label>
     <input autocapitalize="off"
            formControlName="OrderId"
-           matInput>
+           matInput
+           type="number">
     <mat-error *ngIf="TransactionsFilter.get('OrderId').hasError('required')">
       Field is <strong>required</strong>
     </mat-error>
@@ -215,7 +214,7 @@
     <!-- Gate Column -->
     <ng-container matColumnDef="Gate">
       <th *matHeaderCellDef mat-header-cell>Gate</th>
-      <td *matCellDef="let transaction">
+      <td *matCellDef="let transaction" mat-cell>
         <div style="display: flex; margin-left: 10px; user-select: text">
           <mat-icon
             [style]="transaction === expandedTransaction? 'transform: rotate(270deg)' : ''"
@@ -223,7 +222,7 @@
             {{transaction === expandedTransaction ? 'reply' : 'receipt_long'}}
           </mat-icon>
           <span>
-          {{transaction['Gate'] ? transaction['Gate'] : '-'}}
+          {{transaction['Gate'] ? transaction['Gate'] : '------'}}
         </span>
         </div>
       </td>
@@ -231,63 +230,68 @@
     <!-- UId Column -->
     <ng-container matColumnDef="UId">
       <th *matHeaderCellDef mat-header-cell>UID</th>
-      <td *matCellDef="let transaction">{{transaction['UId'] ? transaction['UId'] : '-'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['UId'] ? transaction['UId'] : '------'}}</td>
     </ng-container>
     <!-- OperationId Column -->
     <ng-container matColumnDef="OperationId">
       <th *matHeaderCellDef mat-header-cell>Operation ID</th>
-      <td *matCellDef="let transaction">{{transaction['OperationId'] ? transaction['OperationId'] : '-'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['OperationId'] ? transaction['OperationId'] : '------'}}</td>
     </ng-container>
     <!-- MercId Column -->
     <ng-container matColumnDef="MercId">
       <th *matHeaderCellDef mat-header-cell>Merchant ID</th>
-      <td *matCellDef="let transaction">{{transaction['MercId'] ? transaction['MercId'] : '-'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['MercId'] ? transaction['MercId'] : '------'}}</td>
     </ng-container>
     <!-- TerminalId Column -->
     <ng-container matColumnDef="TerminalId">
       <th *matHeaderCellDef mat-header-cell>Terminal ID</th>
-      <td *matCellDef="let transaction">{{transaction['TerminalId'] ? transaction['TerminalId'] : '-'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['TerminalId'] ? transaction['TerminalId'] : '------'}}</td>
     </ng-container>
     <!-- OrderId Column -->
     <ng-container matColumnDef="OrderId">
       <th *matHeaderCellDef mat-header-cell>Order ID</th>
-      <td *matCellDef="let transaction">{{transaction['OrderId'] ? transaction['OrderId'] : '-'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['OrderId'] ? transaction['OrderId'] : '------'}}</td>
     </ng-container>
     <!-- ProcessId Column -->
     <ng-container matColumnDef="ProcessId">
       <th *matHeaderCellDef mat-header-cell>Process ID</th>
-      <td *matCellDef="let transaction">{{transaction['ProcessId'] ? transaction['ProcessId'] : '-'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['ProcessId'] ? transaction['ProcessId'] : '------'}}</td>
     </ng-container>
     <!-- ContinueProcessId Column -->
     <ng-container matColumnDef="ContinueProcessId">
       <th *matHeaderCellDef mat-header-cell>Continue Process ID</th>
       <td
-        *matCellDef="let transaction">{{transaction['ContinueProcessId'] ? transaction['ContinueProcessId'] : '-'}}</td>
+        *matCellDef="let transaction">{{transaction['ContinueProcessId'] ? transaction['ContinueProcessId'] : '------'}}</td>
     </ng-container>
     <!-- MethodName Column -->
     <ng-container matColumnDef="MethodName">
       <th *matHeaderCellDef mat-header-cell>Method Name</th>
-      <td *matCellDef="let transaction">{{transaction['MethodName'] ? transaction['MethodName'] : '-'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['MethodName'] ? transaction['MethodName'] : '------'}}</td>
     </ng-container>
     <!-- Type Column -->
     <ng-container matColumnDef="Type">
       <th *matHeaderCellDef mat-header-cell>Type</th>
-      <td *matCellDef="let transaction">{{transaction['Type'] ? transaction['Type'] : '-'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['Type'] ? transaction['Type'] : '------'}}</td>
     </ng-container>
     <!-- TimeStamp Column -->
     <ng-container matColumnDef="TimeStamp">
       <th *matHeaderCellDef mat-header-cell>Time Stamp</th>
-      <td *matCellDef="let transaction">{{transaction['TimeStamp'] ? transaction['TimeStamp'] : '-'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['TimeStamp'] ? transaction['TimeStamp'] : '------'}}</td>
     </ng-container>
     <!-- Status Column -->
     <ng-container matColumnDef="Status">
       <th *matHeaderCellDef mat-header-cell>Status</th>
-      <td *matCellDef="let transaction">{{transaction['Status'] ? transaction['Status'] : '-'}}</td>
+      <td *matCellDef="let transaction" mat-cell> {{transaction['Status'] ? transaction['Status'] : '------'}}</td>
     </ng-container>
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
-      <td *matCellDef="let transaction">
+      <td *matCellDef="let transaction" mat-cell>
         <button
           (click)="$event.stopPropagation(); expandTransaction(expandedTransaction === transaction ? null : transaction)"
           mat-icon-button>
@@ -427,10 +431,8 @@
 </div>
 <mat-paginator #paginator
                (page)="!paginator.hasNextPage()? getTransactions(true): null"
-               [length]="paginatorLength"
                [pageSizeOptions]="[5, 10, 15, 25, 100]"
                [pageSize]="pageSize"
                [showFirstLastButtons]="true"
                style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
-<!--</div>-->
 

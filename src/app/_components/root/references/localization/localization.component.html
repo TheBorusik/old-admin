@@ -1,0 +1,639 @@
+<div class="route-component">
+  <div class="component-action">
+    <h1 class="component-title">References - Localization</h1>
+    <span class="delimiter"></span>
+    <form name="form">
+      <button (click)="showExportDialog()" color="accent"
+              mat-flat-button style="margin: 0 5px; background: #28a745!important">
+        <mat-icon>attach_file</mat-icon>
+        Export
+      </button>
+      <button (click)="showImportDialog()" color="accent"
+              mat-flat-button style="margin: 0 5px; background: #28a745!important">
+        <mat-icon>attach_file</mat-icon>
+        Import
+      </button>
+    </form>
+  </div>
+  <mat-tab-group #TabGroup (selectedIndexChange)="selectTab($event)" animationDuration="500ms" color="primary">
+    <mat-tab label="Translations">
+      <ng-template matTabLabel>
+        Translations
+      </ng-template>
+      <form [formGroup]="TranslateFormGroup" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: flex-end; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Applications</mat-label>
+          <mat-select #TranslateApplicationsSelect (closed)="ApplicationSearch.value = ''"
+                      [panelClass]="'full-select-options'"
+                      formControlName="Applications" multiple>
+            <mat-select-trigger>
+              <mat-chip-list *ngIf="TranslateFormGroup.get('Applications').value?.length <= 3">
+                <mat-chip (removed)="onChipRemove(chip, 'Applications', TranslateFormGroup)"
+                          *ngFor="let chip of TranslateFormGroup.get('Applications').value" [removable]="true">
+                  {{chip}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+              </mat-chip-list>
+              <mat-chip-list *ngIf="TranslateFormGroup.get('Applications').value?.length > 3">
+                <mat-chip
+                  (removed)="onChipRemove(TranslateFormGroup.get('Applications').value[0], 'Applications', TranslateFormGroup)"
+                  [removable]="true">
+                  {{TranslateFormGroup.get('Applications').value[0]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip
+                  (removed)="onChipRemove(TranslateFormGroup.get('Applications').value[1], 'Applications', TranslateFormGroup)"
+                  [removable]="true">
+                  {{TranslateFormGroup.get('Applications').value[1]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip
+                  (removed)="onChipRemove(TranslateFormGroup.get('Applications').value[2], 'Applications', TranslateFormGroup)"
+                  [removable]="true">
+                  {{TranslateFormGroup.get('Applications').value[2]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip>
+                  + {{TranslateFormGroup.get('Applications').value.length - 3}}
+                </mat-chip>
+              </mat-chip-list>
+            </mat-select-trigger>
+            <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+              <button (click)="toggleAllSelection(TranslateApplicationsSelect, false)"
+                      *ngIf="TranslateApplicationsSelect.selected.length <= 0 || TranslateApplicationsSelect.selected.length < TranslateApplicationsSelect.options.length"
+                      mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+                Select All
+              </button>
+              <button (click)="toggleAllSelection(TranslateApplicationsSelect, true)"
+                      *ngIf="TranslateApplicationsSelect.selected.length > 0" mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+                Deselect All
+              </button>
+            </div>
+            <mat-form-field class="field" color="accent"
+                            style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+              <input #TranslateApplicationSearch matInput placeholder="Search">
+            </mat-form-field>
+            <mat-option *ngFor="let option of Applications"
+                        [style.display]="option.toLowerCase().includes(TranslateApplicationSearch.value.toLowerCase())? '': 'none'"
+                        [value]="option">
+              {{option}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Languages</mat-label>
+          <mat-select #TranslateLanguagesSelect (closed)="TranslateLanguagesSearch.value = ''"
+                      [panelClass]="'full-select-options'"
+                      formControlName="Languages" multiple>
+            <mat-select-trigger>
+              <mat-chip-list *ngIf="TranslateFormGroup.get('Languages').value?.length <= 3">
+                <mat-chip (removed)="onChipRemove(chip, 'Languages', TranslateFormGroup)"
+                          *ngFor="let chip of TranslateFormGroup.get('Languages').value" [removable]="true">
+                  <span *ngFor="let option of Languages">
+                    {{chip === option.Alpha2 ? option.Name : null}}
+                  </span>
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+              </mat-chip-list>
+              <mat-chip-list *ngIf="TranslateFormGroup.get('Languages').value?.length > 3">
+                <mat-chip
+                  (removed)="onChipRemove(TranslateFormGroup.get('Languages').value[0], 'Languages', TranslateFormGroup)"
+                  [removable]="true">
+                  {{TranslateFormGroup.get('Languages').value[0]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip
+                  (removed)="onChipRemove(TranslateFormGroup.get('Languages').value[1], 'Languages', TranslateFormGroup)"
+                  [removable]="true">
+                  {{TranslateFormGroup.get('Languages').value[1]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip
+                  (removed)="onChipRemove(TranslateFormGroup.get('Languages').value[2], 'Languages', TranslateFormGroup)"
+                  [removable]="true">
+                  {{TranslateFormGroup.get('Languages').value[2]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip>
+                  + {{TranslateFormGroup.get('Languages').value.length - 3}}
+                </mat-chip>
+              </mat-chip-list>
+            </mat-select-trigger>
+            <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+              <button (click)="toggleAllSelection(TranslateLanguagesSelect, false)"
+                      *ngIf="TranslateLanguagesSelect.selected.length <= 0 || TranslateLanguagesSelect.selected.length < TranslateLanguagesSelect.options.length"
+                      mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+                Select All
+              </button>
+              <button (click)="toggleAllSelection(TranslateLanguagesSelect, true)"
+                      *ngIf="TranslateLanguagesSelect.selected.length > 0" mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+                Deselect All
+              </button>
+            </div>
+            <mat-form-field class="field" color="accent"
+                            style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+              <input #TranslateLanguagesSearch matInput placeholder="Search">
+            </mat-form-field>
+            <mat-option *ngFor="let option of Languages"
+                        [style.display]="option.Name.toLowerCase().includes(TranslateLanguagesSearch.value.toLowerCase())? '': 'none'"
+                        [value]="option.Alpha2">
+              {{option.Name}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Contexts</mat-label>
+          <mat-select #TranslateContextsSelect (closed)="ContextsSearch.value = ''" [panelClass]="'full-select-options'"
+                      formControlName="Contexts" multiple>
+            <mat-select-trigger>
+              <mat-chip-list *ngIf="TranslateFormGroup.get('Contexts').value?.length <= 3">
+                <mat-chip (removed)="onChipRemove(chip, 'Contexts', TranslateFormGroup)"
+                          *ngFor="let chip of TranslateFormGroup.get('Contexts').value" [removable]="true">
+                  {{chip}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+              </mat-chip-list>
+              <mat-chip-list *ngIf="TranslateFormGroup.get('Contexts').value?.length > 3">
+                <mat-chip
+                  (removed)="onChipRemove(TranslateFormGroup.get('Contexts').value[0], 'Contexts', TranslateFormGroup)"
+                  [removable]="true">
+                  {{TranslateFormGroup.get('Contexts').value[0]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip
+                  (removed)="onChipRemove(TranslateFormGroup.get('Contexts').value[1], 'Contexts', TranslateFormGroup)"
+                  [removable]="true">
+                  {{TranslateFormGroup.get('Contexts').value[1]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip
+                  (removed)="onChipRemove(TranslateFormGroup.get('Contexts').value[2], 'Contexts', TranslateFormGroup)"
+                  [removable]="true">
+                  {{TranslateFormGroup.get('Contexts').value[2]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip>
+                  + {{TranslateFormGroup.get('Contexts').value.length - 3}}
+                </mat-chip>
+              </mat-chip-list>
+            </mat-select-trigger>
+            <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+              <button (click)="toggleAllSelection(TranslateContextsSelect, false)"
+                      *ngIf="TranslateContextsSelect.selected.length <= 0 || TranslateContextsSelect.selected.length < TranslateContextsSelect.options.length"
+                      mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+                Select All
+              </button>
+              <button (click)="toggleAllSelection(TranslateContextsSelect, true)"
+                      *ngIf="TranslateContextsSelect.selected.length > 0" mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+                Deselect All
+              </button>
+            </div>
+            <mat-form-field class="field" color="accent"
+                            style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+              <input #TranslateContextsSearch matInput placeholder="Search">
+            </mat-form-field>
+            <mat-option *ngFor="let option of Contexts"
+                        [style.display]="option.toLowerCase().includes(TranslateContextsSearch.value.toLowerCase())? '': 'none'"
+                        [value]="option">
+              {{option}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Key</mat-label>
+          <input [matAutocomplete]="TranslateAutocompleteKey" formControlName="Key" matInput>
+          <mat-autocomplete #TranslateAutocompleteKey="matAutocomplete">
+            <mat-option *ngFor="let option of FilteredKeys | async" [value]="option">
+              {{option}}
+            </mat-option>
+          </mat-autocomplete>
+          <mat-error *ngIf="TranslateFormGroup.get('Key').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="TranslateFormGroup.get('Key').hasError('invalid')">
+            {{TranslateFormGroup.get('Key').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>DefaultValue</mat-label>
+          <input [matAutocomplete]="TranslateAutocompleteDefaultValue" formControlName="DefaultValue" matInput>
+          <mat-autocomplete #TranslateAutocompleteDefaultValue="matAutocomplete">
+            <mat-option *ngFor="let option of FilteredDefaultValues | async" [value]="option">
+              {{option}}
+            </mat-option>
+          </mat-autocomplete>
+          <mat-error *ngIf="TranslateFormGroup.get('DefaultValue').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="TranslateFormGroup.get('DefaultValue').hasError('invalid')">
+            {{TranslateFormGroup.get('DefaultValue').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Value</mat-label>
+          <input formControlName="Value" matInput>
+          <mat-error *ngIf="TranslateFormGroup.get('Value').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="TranslateFormGroup.get('Value').hasError('invalid')">
+            {{TranslateFormGroup.get('Value').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <button (click)="TranslateFormGroup.reset(); getTranslations()"
+                color="accent" mat-icon-button
+                matTooltip="Reset filter"
+                matTooltipPosition="left"
+                matTooltipClass="full-content-tooltip accent-tooltip"
+                style="margin: 0 5px; align-self: center;">
+          <mat-icon style="padding-right: 5px">filter_alt_off</mat-icon>
+        </button>
+        <button (click)="getTranslations()"
+                [disabled]="TranslateFormGroup.invalid"
+                color="accent" mat-flat-button
+
+                style="margin: 0 5px; flex: 1; min-width: 95px;align-self: center;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div class="tab-action" style="width: 100%">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input #search
+                 (keyup)="applyFilter($event)"
+                 autocapitalize="off"
+                 autocomplete="search"
+                 matInput>
+          <button
+            (click)="search.value = ''; applyFilter(null)"
+            *ngIf="search.value" aria-label="Clear"
+            mat-icon-button
+            matSuffix>
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+      <div class="expand-action-buttons">
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <button (click)="addTranslate()" [disabled]="message !== null"
+                mat-button
+                matTooltip="Add New Translate"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+      <div class="table-wrapper">
+        <table [dataSource]="dataSource" mat-table>
+          <!-- Language Column -->
+          <ng-container matColumnDef="Language">
+            <th *matHeaderCellDef mat-header-cell>Language</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Language']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Language']}} </td>
+          </ng-container>
+          <!-- Application Column -->
+          <ng-container matColumnDef="Application">
+            <th *matHeaderCellDef mat-header-cell>Application</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Application']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Application']}} </td>
+          </ng-container>
+          <!-- Key Column -->
+          <ng-container matColumnDef="Key">
+            <th *matHeaderCellDef mat-header-cell>Key</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Key']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Key']}} </td>
+          </ng-container>
+          <!-- Context Column -->
+          <ng-container matColumnDef="Context">
+            <th *matHeaderCellDef mat-header-cell>Context</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Context']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Context']}} </td>
+          </ng-container>
+          <!-- DefaultValue Column -->
+          <ng-container matColumnDef="DefaultValue">
+            <th *matHeaderCellDef mat-header-cell>Default Value</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['DefaultValue']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['DefaultValue']}} </td>
+          </ng-container>
+          <!-- Value Column -->
+          <ng-container matColumnDef="Value">
+            <th *matHeaderCellDef mat-header-cell>Value</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Value']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Value']}} </td>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+              <button (click)="editTranslate(element)" color="primary"
+                      mat-icon-button
+                      matTooltip="Edit"
+                      matTooltipPosition="left"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+                <mat-icon>edit_note</mat-icon>
+              </button>
+              <button (click)="deleteTranslate(element)" color="warn"
+                      mat-icon-button
+                      matTooltip="Delete"
+                      matTooltipPosition="left"
+                      matTooltipClass="full-content-tooltip warn-tooltip">
+                <mat-icon>delete_forever</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="['Language','Application',  'Context', 'Key', 'DefaultValue', 'Value', 'Action']"
+              mat-header-row></tr>
+          <tr
+            *matRowDef="let row; columns: ['Language','Application',  'Context', 'Key', 'DefaultValue', 'Value', 'Action']"
+            mat-row>
+          </tr>
+        </table>
+      </div>
+    </mat-tab>
+    <mat-tab label="Keys">
+      <ng-template matTabLabel>
+        Key's
+      </ng-template>
+      <form [formGroup]="KeyFormGroup" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: flex-end; margin: 0">
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Applications</mat-label>
+          <mat-select #ApplicationsSelect (closed)="ApplicationSearch.value = ''" [panelClass]="'full-select-options'"
+                      formControlName="Applications" multiple>
+            <mat-select-trigger>
+              <mat-chip-list *ngIf="KeyFormGroup.get('Applications').value?.length <= 3">
+                <mat-chip (removed)="onChipRemove(chip, 'Applications', KeyFormGroup)"
+                          *ngFor="let chip of KeyFormGroup.get('Applications').value" [removable]="true">
+                  {{chip}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+              </mat-chip-list>
+              <mat-chip-list *ngIf="KeyFormGroup.get('Applications').value?.length > 3">
+                <mat-chip
+                  (removed)="onChipRemove(KeyFormGroup.get('Applications').value[0], 'Applications', KeyFormGroup)"
+                  [removable]="true">
+                  {{KeyFormGroup.get('Applications').value[0]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip
+                  (removed)="onChipRemove(KeyFormGroup.get('Applications').value[1], 'Applications', KeyFormGroup)"
+                  [removable]="true">
+                  {{KeyFormGroup.get('Applications').value[1]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip
+                  (removed)="onChipRemove(KeyFormGroup.get('Applications').value[2], 'Applications', KeyFormGroup)"
+                  [removable]="true">
+                  {{KeyFormGroup.get('Applications').value[2]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip>
+                  + {{KeyFormGroup.get('Applications').value.length - 3}}
+                </mat-chip>
+              </mat-chip-list>
+            </mat-select-trigger>
+            <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+              <button (click)="toggleAllSelection(ApplicationsSelect, false)"
+                      *ngIf="ApplicationsSelect.selected.length <= 0 || ApplicationsSelect.selected.length < ApplicationsSelect.options.length"
+                      mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+                Select All
+              </button>
+              <button (click)="toggleAllSelection(ApplicationsSelect, true)"
+                      *ngIf="ApplicationsSelect.selected.length > 0" mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+                Deselect All
+              </button>
+            </div>
+            <mat-form-field class="field" color="accent"
+                            style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+              <input #ApplicationSearch matInput placeholder="Search">
+            </mat-form-field>
+            <mat-option *ngFor="let option of Applications"
+                        [style.display]="option.toLowerCase().includes(ApplicationSearch.value.toLowerCase())? '': 'none'"
+                        [value]="option">
+              {{option}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Contexts</mat-label>
+          <mat-select #ContextsSelect (closed)="ContextsSearch.value = ''" [panelClass]="'full-select-options'"
+                      formControlName="Contexts" multiple>
+            <mat-select-trigger>
+              <mat-chip-list *ngIf="KeyFormGroup.get('Contexts').value?.length <= 3">
+                <mat-chip (removed)="onChipRemove(chip, 'Contexts', KeyFormGroup)"
+                          *ngFor="let chip of KeyFormGroup.get('Contexts').value" [removable]="true">
+                  {{chip}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+              </mat-chip-list>
+              <mat-chip-list *ngIf="KeyFormGroup.get('Contexts').value?.length > 3">
+                <mat-chip (removed)="onChipRemove(KeyFormGroup.get('Contexts').value[0], 'Contexts', KeyFormGroup)"
+                          [removable]="true">
+                  {{KeyFormGroup.get('Contexts').value[0]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip (removed)="onChipRemove(KeyFormGroup.get('Contexts').value[1], 'Contexts', KeyFormGroup)"
+                          [removable]="true">
+                  {{KeyFormGroup.get('Contexts').value[1]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip (removed)="onChipRemove(KeyFormGroup.get('Contexts').value[2], 'Contexts', KeyFormGroup)"
+                          [removable]="true">
+                  {{KeyFormGroup.get('Contexts').value[2]}}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+                <mat-chip>
+                  + {{KeyFormGroup.get('Contexts').value.length - 3}}
+                </mat-chip>
+              </mat-chip-list>
+            </mat-select-trigger>
+            <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+              <button (click)="toggleAllSelection(ContextsSelect, false)"
+                      *ngIf="ContextsSelect.selected.length <= 0 || ContextsSelect.selected.length < ContextsSelect.options.length"
+                      mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+                Select All
+              </button>
+              <button (click)="toggleAllSelection(ContextsSelect, true)"
+                      *ngIf="ContextsSelect.selected.length > 0" mat-flat-button
+                      style="flex: 1;">
+                <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+                Deselect All
+              </button>
+            </div>
+            <mat-form-field class="field" color="accent"
+                            style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+              <input #ContextsSearch matInput placeholder="Search">
+            </mat-form-field>
+            <mat-option *ngFor="let option of Contexts"
+                        [style.display]="option.toLowerCase().includes(ContextsSearch.value.toLowerCase())? '': 'none'"
+                        [value]="option">
+              {{option}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>Key</mat-label>
+          <input [matAutocomplete]="autocompleteKey" formControlName="Key" matInput>
+          <mat-autocomplete #autocompleteKey="matAutocomplete">
+            <mat-option *ngFor="let option of FilteredKeys | async" [value]="option">
+              {{option}}
+            </mat-option>
+          </mat-autocomplete>
+          <mat-error *ngIf="KeyFormGroup.get('Key').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="KeyFormGroup.get('Key').hasError('invalid')">
+            {{KeyFormGroup.get('Key').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+          <mat-label>DefaultValue</mat-label>
+          <input [matAutocomplete]="autocompleteDefaultValue" formControlName="DefaultValue" matInput>
+          <mat-autocomplete #autocompleteDefaultValue="matAutocomplete">
+            <mat-option *ngFor="let option of FilteredDefaultValues | async" [value]="option">
+              {{option}}
+            </mat-option>
+          </mat-autocomplete>
+          <mat-error *ngIf="KeyFormGroup.get('DefaultValue').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="KeyFormGroup.get('DefaultValue').hasError('invalid')">
+            {{KeyFormGroup.get('DefaultValue').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+        <button (click)="KeyFormGroup.reset(); getKeys()"
+                color="accent" mat-icon-button
+                matTooltip="Reset filter"
+                matTooltipPosition="left"
+                matTooltipClass="full-content-tooltip accent-tooltip"
+                style="margin: 0 5px; align-self: center;">
+          <mat-icon style="padding-right: 5px">filter_alt_off</mat-icon>
+        </button>
+        <button (click)="getKeys()"
+                [disabled]="KeyFormGroup.invalid"
+                color="accent" mat-flat-button
+                style="margin: 0 5px; flex: 1; min-width: 95px;align-self: center;">
+          <mat-icon style="padding-right: 5px">get_app</mat-icon>
+          Get
+        </button>
+      </form>
+      <div class="tab-action" style="width: 100%">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input #search
+                 (keyup)="applyFilter($event)"
+                 autocapitalize="off"
+                 autocomplete="search"
+                 matInput>
+          <button
+            (click)="search.value = ''; applyFilter(null)"
+            *ngIf="search.value" aria-label="Clear"
+            mat-icon-button
+            matSuffix>
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+      <div class="expand-action-buttons">
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <button (click)="addKey()" [disabled]="message !== null"
+                mat-button
+                matTooltip="Add New Key"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+      <div class="table-wrapper">
+        <table [dataSource]="dataSource" mat-table>
+          <!-- Application Column -->
+          <ng-container matColumnDef="Application">
+            <th *matHeaderCellDef mat-header-cell>Application</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Application']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Application']}} </td>
+          </ng-container>
+          <!-- Key Column -->
+          <ng-container matColumnDef="Key">
+            <th *matHeaderCellDef mat-header-cell>Key</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Key']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Key']}} </td>
+          </ng-container>
+          <!-- Context Column -->
+          <ng-container matColumnDef="Context">
+            <th *matHeaderCellDef mat-header-cell>Context</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Context']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['Context']}} </td>
+          </ng-container>
+          <!-- DefaultValue Column -->
+          <ng-container matColumnDef="DefaultValue">
+            <th *matHeaderCellDef mat-header-cell>Default Value</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['DefaultValue']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left"> {{element['DefaultValue']}} </td>
+          </ng-container>
+          <!-- Action Column -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+              <button (click)="editKey(element)" color="primary"
+                      mat-icon-button
+                      matTooltip="Edit"
+                      matTooltipPosition="left"
+                      matTooltipClass="full-content-tooltip primary-tooltip">
+                <mat-icon>edit_note</mat-icon>
+              </button>
+              <button (click)="deleteKey(element)" color="warn"
+                      mat-icon-button
+                      matTooltip="Delete"
+                      matTooltipPosition="left"
+                      matTooltipClass="full-content-tooltip warn-tooltip">
+                <mat-icon>delete_forever</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="['Application', 'Context', 'Key', 'DefaultValue','Action']" mat-header-row></tr>
+          <tr *matRowDef="let row; columns: ['Application', 'Context', 'Key', 'DefaultValue', 'Action'];" mat-row>
+          </tr>
+        </table>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+  <mat-paginator #paginator
+                 *ngIf="TabGroup.selectedIndex === selectIndex"
+                 (page)="onPage(paginator)"
+                 [pageIndex]="paginatorPageIndex"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+</div>

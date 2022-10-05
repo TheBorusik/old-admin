@@ -1,0 +1,306 @@
+<div class="route-component">
+  <h1 class="component-title">System - Indicators</h1>
+  <mat-tab-group #TabGroup (selectedTabChange)="CurrentTab = $event.index" animationDuration="500ms" color="primary">
+    <mat-tab label="Types">
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Type</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event, typesSource)" matInput>
+        </mat-form-field>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="getTypes()" [disabled]="message === 'Getting Data...'"
+                mat-button
+                matTooltip="Get Types"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <button (click)="upsertType()" [disabled]="message !== null"
+                mat-button
+                matTooltip="Add New Type"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+      <div class="table-wrapper">
+        <table [dataSource]="typesSource" mat-table>
+          <!-- CounterType Column -->
+          <ng-container matColumnDef="CounterType">
+            <th *matHeaderCellDef mat-header-cell>Counter</th>
+            <td *matCellDef="let type" mat-cell matTooltip="{{type['CounterType']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{type['CounterType'] ? type['CounterType'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Span Column -->
+          <ng-container matColumnDef="Span">
+            <th *matHeaderCellDef mat-header-cell>Span</th>
+            <td *matCellDef="let type" mat-cell matTooltip="{{type['Span']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{type['Span'] ? type['Span'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- CounterType Column -->
+          <ng-container matColumnDef="DatasetType">
+            <th *matHeaderCellDef mat-header-cell>Dataset</th>
+            <td *matCellDef="let type" mat-cell matTooltip="{{type['DatasetType']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{type['DatasetType'] ? type['DatasetType'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- IndicatorType Column -->
+          <ng-container matColumnDef="IndicatorType">
+            <th *matHeaderCellDef mat-header-cell>Indicator</th>
+            <td *matCellDef="let type" mat-cell matTooltip="{{type['IndicatorType']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{type['IndicatorType'] ? type['IndicatorType'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Conditions Column -->
+          <ng-container matColumnDef="Conditions">
+            <th *matHeaderCellDef mat-header-cell>Conditions</th>
+            <td *matCellDef="let type" mat-cell>
+              <div style="display:flex;">
+                <button (click)="app.showContext(type.Conditions, 'Conditions', type.CounterType, {
+                theme: app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+                language: 'csharp',
+                readOnly: true
+                })"
+                        class="border-button" mat-button>
+                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+          <!-- DefaultFields Column -->
+          <ng-container matColumnDef="DefaultFields">
+            <th *matHeaderCellDef mat-header-cell>Default Fields</th>
+            <td *matCellDef="let type" mat-cell>
+              <div style="display:flex;">
+                <button (click)="app.showContext(type.DefaultFields, 'Default Fields', type.CounterType)"
+                        class="border-button" mat-button>
+                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+          <!-- Fields Column -->
+          <ng-container matColumnDef="Fields">
+            <th *matHeaderCellDef mat-header-cell>Fields</th>
+            <td *matCellDef="let type" mat-cell>
+              <div style="display:flex;">
+                <button (click)="app.showContext(type.Fields, 'Fields', type.CounterType)"
+                        class="border-button" mat-button>
+                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+                </button>
+                <button (click)="editFields(type)" [disabled]="type['Configured']" class="border-button"
+                        mat-button style="margin-left: 5px;">
+                  <mat-icon style="margin: 0 5px;">edit</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+          <!-- Groups Column -->
+          <ng-container matColumnDef="Groups">
+            <th *matHeaderCellDef mat-header-cell>Groups</th>
+            <td *matCellDef="let type" mat-cell>
+              <div style="display:flex;">
+                <button (click)="app.showContext(type.Groups, 'Groups', type.CounterType)"
+                        class="border-button" mat-button>
+                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+                </button>
+                <button (click)="editGroups(type)" [disabled]="type['Configured']" class="border-button"
+                        mat-button style="margin-left: 5px;">
+                  <mat-icon style="margin: 0 5px;">edit</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+          <!-- Counters Column -->
+          <ng-container matColumnDef="Counters">
+            <th *matHeaderCellDef mat-header-cell>Counters</th>
+            <td *matCellDef="let type" mat-cell>
+              <div style="display:flex;">
+                <button (click)="app.showContext(type.Counters, 'Counters', type.CounterType)"
+                        class="border-button" mat-button>
+                  <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+                </button>
+                <button (click)="editCounters(type)" [disabled]="type['Configured']" class="border-button"
+                        mat-button style="margin-left: 5px;">
+                  <mat-icon style="margin: 0 5px;">edit</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+          <!-- Action -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+            <td *matCellDef="let type" mat-cell>
+              <button (click)="$event.stopPropagation(); cloneType(type)"
+                      mat-icon-button
+                      matTooltip="Clone"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left"
+                      style="color: #28a789!important">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+              <button (click)="$event.stopPropagation(); upsertType(type)" [disabled]="type['Configured']"
+                      color="primary"
+                      mat-icon-button
+                      matTooltip="Edit"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
+                <mat-icon>edit_note</mat-icon>
+              </button>
+              <button (click)="$event.stopPropagation(); validateType(type)" [disabled]="type['Configured']"
+                      color="primary" mat-icon-button
+                      matTooltip="Validate"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="before">
+                <mat-icon style="margin: 0 5px;">published_with_changes</mat-icon>
+              </button>
+              <button (click)="$event.stopPropagation(); activateType(type)"
+                      [color]="type['Configured']? 'accent' : 'warn'"
+                      [matTooltipClass]="type['Configured']? 'full-content-tooltip accent-tooltip' : 'full-content-tooltip warn-tooltip'"
+                      [matTooltip]="type['Configured']? 'Configured' : 'Not Configured'"
+                      mat-icon-button
+                      matTooltipPosition="before">
+                <mat-icon style="margin: 0 5px;">{{type['Configured'] ? 'flash_on' : 'flash_off'}}</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="typesColumns" mat-header-row></tr>
+          <tr *matRowDef="let type; columns: typesColumns;" mat-row></tr>
+        </table>
+      </div>
+    </mat-tab>
+    <mat-tab label="Counters">
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search Counter</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event, countersSource)" matInput>
+        </mat-form-field>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="getCounters()" [disabled]="message === 'Getting Data...'"
+                mat-button
+                matTooltip="Get Countres"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <mat-checkbox (change)="app.setStorage('IncludeDisabledCounters', $event.checked); getCounters()"
+                      *ngIf="message === null"
+                      [(ngModel)]="IncludeDisabledCounters">
+          Include Disabled
+        </mat-checkbox>
+        <button (click)="upsertCounter()"
+                [disabled]="message !== null"
+                mat-button matTooltip="Add New Counter"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon style="padding-right: 5px">add_box</mat-icon>
+        </button>
+        <span class="delimiter"></span>
+      </div>
+      <div class="table-wrapper">
+        <table [dataSource]="countersSource" mat-table>
+          <!-- Id Column -->
+          <ng-container matColumnDef="Id">
+            <th *matHeaderCellDef mat-header-cell>ID</th>
+            <td *matCellDef="let counter" mat-cell matTooltip="{{counter['Id']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              <div style="display: flex; margin-left: 10px; user-select: text">
+                <mat-icon [color]="!counter['IsGlobal']? 'warn': 'accent'"
+                          matTooltip="{{counter['IsGlobal']? 'Global': 'Not Global'}}"
+                          matTooltipClass="full-content-tooltip {{!counter['IsGlobal']? 'warn-tooltip': 'accent-tooltip'}}"
+                          matTooltipPosition="left"
+                          style="margin-right: 10px">{{counter['IsGlobal'] ? 'public' : 'public_off'}}</mat-icon>
+                {{counter['Id']}}
+              </div>
+            </td>
+          </ng-container>
+          <!-- Name Column -->
+          <ng-container matColumnDef="Name">
+            <th *matHeaderCellDef mat-header-cell>Name</th>
+            <td *matCellDef="let counter" mat-cell matTooltip="{{counter['Name']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{counter['Name'] ? counter['Name'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- CounterType Column -->
+          <ng-container matColumnDef="CounterType">
+            <th *matHeaderCellDef mat-header-cell>Counter</th>
+            <td *matCellDef="let counter" mat-cell matTooltip="{{counter['CounterType']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{counter['CounterType'] ? counter['CounterType'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- MercId Column -->
+          <ng-container matColumnDef="MercId">
+            <th *matHeaderCellDef mat-header-cell>Merchant ID</th>
+            <td *matCellDef="let counter" mat-cell matTooltip="{{counter['MercId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{counter['MercId'] ? counter['MercId'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- DateTime Column -->
+          <ng-container matColumnDef="DateTime">
+            <th *matHeaderCellDef mat-header-cell>Date Time</th>
+            <td *matCellDef="let counter" mat-cell matTooltip="{{counter['DateTime']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{counter['DateTime'] ? counter['DateTime'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Action -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+            <td *matCellDef="let counter" mat-cell>
+              <button (click)="$event.stopPropagation(); upsertCounter(counter)"
+                      color="primary"
+                      mat-icon-button
+                      matTooltip="Edit"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
+                <mat-icon>edit_note</mat-icon>
+              </button>
+              <button (click)="$event.stopPropagation(); activateCounter(counter)"
+                      [color]="counter['Enabled']? 'accent' : 'warn'"
+                      [matTooltipClass]="counter['Enabled']? 'full-content-tooltip accent-tooltip' : 'full-content-tooltip warn-tooltip'"
+                      [matTooltip]="counter['Enabled']? 'Active' : 'Not Active'"
+                      mat-icon-button
+                      matTooltipPosition="before">
+                <mat-icon style="margin: 0 5px;">{{counter['Enabled'] ? 'flash_on' : 'flash_off'}}</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="countersColumns" mat-header-row></tr>
+          <tr *matRowDef="let counter; columns: countersColumns;" mat-row></tr>
+        </table>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <mat-paginator #typesPaginator (page)="setPage($event)" *ngIf="TabGroup.selectedIndex === 0"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;">
+  </mat-paginator>
+  <mat-paginator #countersPaginator (page)="setPage($event)" *ngIf="TabGroup.selectedIndex === 1"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;">
+  </mat-paginator>
+</div>

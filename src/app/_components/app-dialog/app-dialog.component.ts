@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {FormArray, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Currency, GateType, ReferencesService, Type} from '../../_services/references/references.service';
@@ -11,9 +11,9 @@ import {
   Account,
   AdminAreaService,
   Auth,
+  BinInfo,
   Chargeback,
   Fraud,
-  GateAccess,
   Merchant,
   Provider,
   Terminal
@@ -23,11 +23,11 @@ import {Section} from '../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
 import {ReferenceModel} from '../../_services/courses/courses.service';
-import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {MatIconRegistry} from '@angular/material/icon';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
+import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -46,15 +46,22 @@ export interface ChargebackFields {
 export interface Filed {
   type: string;
   label: string,
+  placeholder: string,
   control: string,
   fullValue: boolean,
   prop: string,
   propName: string,
+  min: number,
+  max: number,
+  action: void,
   tooltip: string,
   options: any;
   pattern: string;
+  patternMessage: string;
   accept: string;
   multiple: boolean;
+  async: boolean;
+  upperCase: boolean;
 }
 
 @Component({
@@ -64,6 +71,7 @@ export interface Filed {
 })
 export class AppDialogComponent implements OnInit, AfterViewInit {
   FormGroup: FormGroup;
+  FormGroups: FormGroup[];
   FormFields: [Filed[]];
 
   type: string;
@@ -116,7 +124,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   content = '';
 
   Merchants: Merchant[] = [];
-  GateAccesses: GateAccess[] = [];
   Roles: Role[] = [];
   Permissions: Permission[] = [];
   PermissionIds = [];
@@ -126,8 +133,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   ChannelTypes: string[] = [];
   PaymentsSystems: string[] = [];
+  PaymentMethods: string[] = [];
   OperationTypes: string[] = [];
-  FeeTypes: string[] = [];
   Gate: string[];
   Currency: string[];
   DaysReserve: number[];
@@ -182,20 +189,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   ProviderPayouts: [{
     Id: number;
-    PaymentSystem: string;
-    Currencies: string;
+    PaymentSystem: string[];
+    Currencies: string[];
     SuccessRatio: number;
     Fee: string;
   }?] = [];
   ProviderAcquiring: [{
     Id: number;
-    PaymentSystem: string;
-    Currencies: string;
+    PaymentSystem: string[];
+    Currencies: string[];
     SuccessRatio: number;
     Fee: string;
   }?] = [];
-
-  FeeRatesData = new FormArray([]);
 
   chargebackDisplayedColumns: string[] = ['CaseId', 'CreationDate', 'ClaimType', 'Code', 'Amount', 'Currency',
     'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
@@ -208,6 +213,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   SelectItems: any[];
   SelectedItem: any;
 
+  CardCategories: { Name: string }[];
+  CardBrands: { Name: string }[];
+  CardCountries: { Alpha3: string; Name: string }[];
+  CardTypes: { Name: string }[];
+  BinInfo: BinInfo;
+  CardBanksInfo: { Name: string }[];
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer) {
@@ -264,20 +275,22 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       }
       case 'Merchant': {
         this.Merchant = this.formBuilder.group({
-          Name: ['', Validators.required],
-          Company: [''],
-          CompanyEng: [''],
-          AgreementNumber: [''],
+          Name: [null, Validators.required],
+          Phone: [null, Validators.required],
+          Email: [null, Validators.required],
+          EmailForReporting: [null, Validators.required],
+          Domain: [null, Validators.required],
+          Company: [null],
+          CompanyEng: [null],
+          AgreementNumber: [null],
           AgreementDate: [new Date()],
-          INN: [''],
-          OKPP: [''],
-          OGRN: [''],
-          License: [''],
-          DirectorName: [''],
-          DirectorSurname: [''],
-          Phone: ['', Validators.required],
-          Email: ['', Validators.required],
-          EmailForReporting: [''],
+          INN: [null],
+          OKPP: [null],
+          OGRN: [null],
+          License: [null],
+          DirectorName: [null, Validators.required],
+          DirectorSurname: [null, Validators.required],
+          IgnoreBalancesControl: [false, Validators.required],
         });
         break;
       }
@@ -352,6 +365,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           Name: [null, Validators.required],
           Gate: [null, Validators.required],
           Description: [null, Validators.required],
+          Settlements: [null],
           Documentation: [null],
           AcquiringSystems: [null],
           PayoutSystems: [null],
@@ -429,7 +443,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           OperType: [null],
           Gate: [null],
           PaymentSystem: [null],
-          Channel: [null],
           Currency: [null],
           CardNumber: [null],
 
@@ -561,7 +574,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     document.body.removeChild(el);
   }
 
-  addFile(event) {
+  addFile(event, control?: string) {
     if (event.target.files.length > 0) {
       this.files = event.target.files;
       const file = event.target.files[0];
@@ -569,6 +582,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       reader.readAsDataURL(file);
       reader.onload = () => {
         this.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
+        if (control) {
+          this.FormGroup.get(control).setValue(reader.result.toString());
+        }
       };
     }
   }
@@ -774,8 +790,21 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         }
         break;
       }
-
-
+      case 'Rules': {
+        if (!this.FormGroup.invalid) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'GroupTemplates': {
+        console.log(this.FormGroups.map(value => value.invalid).includes(true));
+        if (!this.FormGroups.map(value => value.invalid).includes(true)) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
       case 'Templates': {
         if (!this.FormGroup.invalid) {
           this.Submit = true;
@@ -1131,11 +1160,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
             Theme: 'accent',
             Submit: 'Submit'
           });
-
         const Fields = [];
-        const Form = this.formBuilder.group({
-          Websites: [null, Validators.required]
-        });
+        const Form = this.formBuilder.group({});
+        Form.registerControl('Websites', new FormControl(null, Validators.required));
         Fields.push([{
           type: 'select',
           label: 'Websites',
@@ -1193,9 +1220,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (!terminal.DaysReserve) {
       terminal.DaysReserve = 180;
     }
-    terminal.Attributes = JSON.parse(terminal.Attributes);
     this.admin.updateTerminalAccess(terminal).then(result => {
-      result.Attributes = JSON.stringify(result.Attributes, null, 2);
       Object.assign(terminal, result);
     });
   }
@@ -1378,7 +1403,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     for (let i = 0; i < 15; i++) {
       const chargeback = {
         CaseId: (Math.floor(Math.random() * 10000)).toString(),
-        Amount: Number((Math.random() * (1000)).toFixed(2)),
+        Amount: Number((Math.random() * (1000))),
         ClaimType: ClaimType[Math.floor(Math.random() * ClaimType.length)],
         Code: Code[Math.floor(Math.random() * Code.length)],
         CreationDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toLocaleString('RU'),
@@ -1582,6 +1607,93 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     this.FormGroup.controls[control].setValue(list);
   }
 
+  setAmountRules(Form) {
+    // if (Number(Form.get('MinAmount').value) > Number(Form.get('MaxAmount').value)) {
+    //   Form.get('MinAmount').setValue(Number(Form.get('MaxAmount').value) - 0.01);
+    // } else
+    if (Form.get('FixAmount').value) {
+      Form.get('MinAmount').setValue(null);
+      Form.get('MinAmount').disable();
+      Form.get('MaxAmount').setValue(null);
+      Form.get('MaxAmount').disable();
+    } else if (Form.get('MinAmount').value || Form.get('MaxAmount').value) {
+      Form.get('FixAmount').setValue(null);
+      Form.get('FixAmount').disable();
+    } else {
+      Form.get('FixAmount').enable();
+      Form.get('MinAmount').enable();
+      Form.get('MaxAmount').enable();
+    }
+  }
+
+  setCountRules(Form) {
+    if (Form.get('SuccessCardCount').value) {
+      Form.get('PeriodCardCount').enable();
+      if (!Form.get('PeriodCardCount').value) {
+        Form.get('PeriodCardCount').setValue('Day');
+      }
+    } else if (!Form.get('FailedCardCount').value) {
+      Form.get('PeriodCardCount').setValue(null);
+      Form.get('PeriodCardCount').disable();
+    }
+    if (Form.get('FailedCardCount').value) {
+      Form.get('PeriodCardCount').enable();
+      if (!Form.get('PeriodCardCount').value) {
+        Form.get('PeriodCardCount').setValue('Day');
+      }
+    } else if (!Form.get('SuccessCardCount').value) {
+      Form.get('PeriodCardCount').setValue(null);
+      Form.get('PeriodCardCount').disable();
+    }
+    if (Form.get('SuccessTerminalCount').value) {
+      Form.get('PeriodTerminalCount').enable();
+      if (!Form.get('PeriodTerminalCount').value) {
+        Form.get('PeriodTerminalCount').setValue('Day');
+      }
+    } else if (!Form.get('FailedTerminalCount').value) {
+      Form.get('PeriodTerminalCount').setValue(null);
+      Form.get('PeriodTerminalCount').disable();
+    }
+    if (Form.get('FailedTerminalCount').value) {
+      Form.get('PeriodTerminalCount').enable();
+      if (!Form.get('PeriodTerminalCount').value) {
+        Form.get('PeriodTerminalCount').setValue('Day');
+      }
+    } else if (!Form.get('SuccessTerminalCount').value) {
+      Form.get('PeriodTerminalCount').setValue(null);
+      Form.get('PeriodTerminalCount').disable();
+    }
+  }
+
+  visible(Option, Prop, PropName, SearchValue) {
+    const Value = PropName ? Option[PropName] : Prop ? Option[Prop] : Option;
+    return Value.toLowerCase().includes(SearchValue.toLowerCase()) ? '' : 'none';
+  }
+
+  getBinInfo(bin: string) {
+    if (bin.match(RegExp('^([0-9]{2}){3,4}$'))) {
+      this.admin.getBinInfo(bin).then(result => {
+        this.BinInfo = result;
+      }).catch(() => {
+        this.BinInfo = null;
+      });
+    }
+  }
+
+  // endregion
+
+  // region Rules
+
+  getCardBanksInfo(value: string) {
+    if (value.match(RegExp('^([a-zA-Z]{3,})$'))) {
+      this.admin.getBankInfo(value).then(result => {
+        this.CardBanksInfo = result;
+      }).catch(() => {
+        this.BinInfo = null;
+      });
+    }
+  }
+
   private removeFirst = <T>(array: T[], toRemove: T): void => {
     const index = array.indexOf(toRemove);
     if (index !== -1) {
@@ -1589,7 +1701,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     }
   };
 
-  // endregion
 
+  // endregion
 }
 

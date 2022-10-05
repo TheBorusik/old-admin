@@ -368,27 +368,33 @@ export class SupportComponent implements OnInit, AfterViewInit {
     }
     switch (Filter) {
       case 'InProgress' : {
-        this.processTicketSort.direction = 'desc';
-        this.processTicketSort.active = 'UnreadedCount';
-        this.dataSource.sort = this.processTicketSort;
-        this.processTicketPaginator.pageIndex = this.pageIndex;
-        this.dataSource.paginator = this.processTicketPaginator;
+        if (this.processTicketSort) {
+          this.processTicketSort.direction = 'desc';
+          this.processTicketSort.active = 'UnreadedCount';
+          this.dataSource.sort = this.processTicketSort;
+          this.processTicketPaginator.pageIndex = this.pageIndex;
+          this.dataSource.paginator = this.processTicketPaginator;
+        }
         break;
       }
       case 'Complete' : {
-        this.completeTicketSort.direction = 'desc';
-        this.completeTicketSort.active = 'UnreadedCount';
-        this.dataSource.sort = this.completeTicketSort;
-        this.completeTicketPaginator.pageIndex = this.pageIndex;
-        this.dataSource.paginator = this.completeTicketPaginator;
+        if (this.completeTicketSort) {
+          this.completeTicketSort.direction = 'desc';
+          this.completeTicketSort.active = 'UnreadedCount';
+          this.dataSource.sort = this.completeTicketSort;
+          this.completeTicketPaginator.pageIndex = this.pageIndex;
+          this.dataSource.paginator = this.completeTicketPaginator;
+        }
         break;
       }
       default : {
-        this.allTicketSort.direction = 'desc';
-        this.allTicketSort.active = 'UnreadedCount';
-        this.dataSource.sort = this.allTicketSort;
-        this.allTicketPaginator.pageIndex = this.pageIndex;
-        this.dataSource.paginator = this.allTicketPaginator;
+        if (this.allTicketSort) {
+          this.allTicketSort.direction = 'desc';
+          this.allTicketSort.active = 'UnreadedCount';
+          this.dataSource.sort = this.allTicketSort;
+          this.allTicketPaginator.pageIndex = this.pageIndex;
+          this.dataSource.paginator = this.allTicketPaginator;
+        }
         break;
       }
     }

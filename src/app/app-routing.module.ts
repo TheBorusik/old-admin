@@ -46,6 +46,16 @@ import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/
 import {HistoryComponent} from './_components/root/system/history/history.component';
 import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
+import {
+  PaymentRoutesDetailComponent
+} from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
+import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
+import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
+import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
+import {ReleasesComponent} from './_components/root/system/releases/releases.component';
+import {LocalizationComponent} from './_components/root/references/localization/localization.component';
+import {CatalogsComponent} from "./_components/root/system/catalogs/catalogs.component";
+import {TurnoversComponent} from "./_components/root/finance/turnovers/turnovers.component";
 // endregion
 
 const routes: Routes = [
@@ -65,10 +75,19 @@ const routes: Routes = [
             path: 'adapters', component: AdaptersComponent,
           },
           {
+            path: 'catalogs', component: CatalogsComponent,
+          },
+          {
             path: 'errors', component: ErrorsComponent,
           },
           {
             path: 'tester', component: AutoTesterComponent,
+          },
+          {
+            path: 'indicators', component: IndicatorsComponent,
+          },
+          {
+            path: 'releases', component: ReleasesComponent,
           },
           {
             path: 'scheduler', component: SchedulerComponent,
@@ -100,7 +119,18 @@ const routes: Routes = [
             path: 'transactions', component: TransactionsComponent,
           },
           {
-            path: 'routes', component: PaymentRoutesComponent,
+            path: 'payment_routes', component: PaymentRoutesComponent,
+            children: [
+              {
+                path: 'detail/:id', component: PaymentRoutesDetailComponent,
+              }
+            ]
+          },
+          {
+            path: 'payment_links', component: PaymentLinksComponent
+          },
+          {
+            path: 'checkout_pages', component: CheckoutPagesComponent,
           },
           {
             path: 'fraud', component: FraudComponent,
@@ -135,6 +165,9 @@ const routes: Routes = [
           },
           {
             path: 'fees', component: FeesComponent,
+          },
+          {
+            path: 'turnovers', component: TurnoversComponent,
           },
           {
             path: 'limits', component: LimitsComponent,
@@ -205,6 +238,9 @@ const routes: Routes = [
           },
           {
             path: 'payment-method-type', component: PaymentMethodTypesComponent,
+          },
+          {
+            path: 'localization', component: LocalizationComponent,
           }
         ]
       },

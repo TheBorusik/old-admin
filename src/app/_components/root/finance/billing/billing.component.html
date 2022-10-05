@@ -2,13 +2,11 @@
   <div class="component-action">
     <h1 class="component-title">Finance - Billing</h1>
     <span class="delimiter"></span>
-    <form name="form">
-      <button (click)="addInvoice()" color="accent"
-              mat-flat-button style="margin: 0 5px;">
-        <mat-icon>receipt</mat-icon>
-        Create Invoice
-      </button>
-    </form>
+    <button (click)="addInvoice()" color="accent"
+            mat-flat-button style="margin: 0 5px;">
+      <mat-icon>receipt</mat-icon>
+      Create Invoice
+    </button>
   </div>
   <mat-tab-group #TabGroup (selectedTabChange)="selectTab($event.tab.textLabel.replaceAll(' ', ''))"
                  animationDuration="500ms" color="primary">
@@ -46,7 +44,7 @@
           <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
         </mat-form-field>
         <button (click)="getInvoices(false, paginator.pageSize + 1)"
-                [disabled]="PeriodDate.invalid || MerchantFilter.invalid" color="accent" mat-flat-button
+                [disabled]="PeriodDate.invalid || MerchantFilter.invalid" mat-flat-button
                 style="margin: 0 5px; flex: 1; min-width: 95px;">
           <mat-icon style="padding-right: 5px">get_app</mat-icon>
           Get
@@ -67,33 +65,33 @@
           <!-- Id Column -->
           <ng-container matColumnDef="Id">
             <th *matHeaderCellDef mat-sort-header>Invoice ID</th>
-            <td *matCellDef="let element" mat-cell> {{element['Id'] ? element['Id'] : '-'}} </td>
+            <td *matCellDef="let element" mat-cell> {{element['Id'] ? element['Id'] : '------'}} </td>
           </ng-container>
           <!-- DateTime Column -->
           <ng-container matColumnDef="DateTime">
             <th *matHeaderCellDef mat-sort-header>Date of Creation</th>
-            <td *matCellDef="let element" mat-cell> {{element['DateTime'] ? element['DateTime'] : '-'}} </td>
+            <td *matCellDef="let element" mat-cell> {{element['DateTime'] ? element['DateTime'] : '------'}} </td>
           </ng-container>
           <!-- ExpiryDate Column -->
           <ng-container matColumnDef="ExpiryDate">
             <th *matHeaderCellDef mat-sort-header>To Be Paid Until</th>
-            <td *matCellDef="let element" mat-cell> {{element['TTL'] ? element['TTL'] : '-'}} </td>
+            <td *matCellDef="let element" mat-cell> {{element['TTL'] ? element['TTL'] : '------'}} </td>
           </ng-container>
           <!-- Amount Column -->
           <ng-container matColumnDef="Amount">
             <th *matHeaderCellDef mat-sort-header>Amount</th>
-            <td *matCellDef="let element" mat-cell> {{element['Amount'] ? element['Amount'] : '-'}} </td>
+            <td *matCellDef="let element" mat-cell> {{element['Amount'] ? element['Amount'] : '------'}} </td>
           </ng-container>
           <!-- Currency Column -->
           <ng-container matColumnDef="Currency">
             <th *matHeaderCellDef mat-sort-header>Currency</th>
-            <td *matCellDef="let element" mat-cell> {{element['Currency'] ? element['Currency'] : '-'}} </td>
+            <td *matCellDef="let element" mat-cell> {{element['Currency'] ? element['Currency'] : '------'}} </td>
           </ng-container>
           <!-- Status Column -->
           <ng-container matColumnDef="Status">
             <th *matHeaderCellDef mat-sort-header>Status</th>
             <td *matCellDef="let element" mat-cell>
-              <span style="width: 150px">{{element['Status'] ? element['Status'] : '-'}}</span>
+              <span style="width: 150px">{{element['Status'] ? element['Status'] : '------'}}</span>
               <mat-button-toggle-group (change)="setStatus(element, $event.value)"
                                        *ngIf="element['Status'] === 'New' || element['Status'] === 'Overdue'"
                                        [(ngModel)]="element['Status']"

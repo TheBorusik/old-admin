@@ -47,6 +47,7 @@ export class SchedulerComponent implements OnInit {
   getInfo() {
     this.message = 'Getting Info...';
     this.admin.getSchedulerInformation().then(result => {
+      this.SCHEDULER_DATA = [];
       result.forEach(schedule => {
         const Triggers = [];
         result.forEach(item => {

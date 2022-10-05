@@ -1,0 +1,9 @@
+
+.mat-button-toggle-checked {
+  background: var(--bs-success);
+}
+
+
+:host ::ng-deep .mat-form-field-appearance-standard .mat-form-field-flex {
+  padding: 0 !important;
+}

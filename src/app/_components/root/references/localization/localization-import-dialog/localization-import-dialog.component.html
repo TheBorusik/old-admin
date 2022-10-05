@@ -1,0 +1,81 @@
+<form class="form"
+      style="display: grid;margin: 0;padding: 10px; height: 100%;  grid-template-rows: min-content 1fr min-content">
+
+  <div>
+    <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">Import from file</h2>
+    <button *ngIf="FileName" class="create" (click)="FileName=null" mat-button type="submit"> {{FileName}}
+      <mat-icon style="color: #dc3545">close</mat-icon>
+    </button>
+  </div>
+
+  <div *ngIf="!FileName" class="on-file-button" #container>
+    <div (fileDropped)="loadFile('drop', $event)" class="on-file-title" drag-and-drop
+         (dragenter)="container.style.backgroundColor='#555555'"
+         (dragleave)="container.style.backgroundColor='transparent'">
+      <input (change)="loadFile('brows', $event)" accept=".csv,.xlsx"
+             type="file"/>
+      <span *ngIf="!FileName">Drop your file here <br> or <span style="margin: 0; color: #ff5722">choose file</span> to upload</span>
+    </div>
+  </div>
+
+  <div class="table-wrapper" style="height: 100%;overflow-y: scroll">
+    <table *ngIf="FileName" [dataSource]="DataSource" mat-table style="width: 100%">
+      <!-- Language Column -->
+      <ng-container matColumnDef="Language">
+        <th *matHeaderCellDef mat-header-cell>Language</th>
+        <td *matCellDef="let element" mat-cell> {{element['Language']}} </td>
+      </ng-container>
+      <!-- Application Column -->
+      <ng-container matColumnDef="Application">
+        <th *matHeaderCellDef mat-header-cell>Application</th>
+        <td *matCellDef="let element" mat-cell> {{element['Application']}} </td>
+      </ng-container>
+      <!-- Context Column -->
+      <ng-container matColumnDef="Context">
+        <th *matHeaderCellDef mat-header-cell>Context</th>
+        <td *matCellDef="let element" mat-cell> {{element['Context']}} </td>
+      </ng-container>
+      <!-- KeyId Column -->
+      <ng-container matColumnDef="KeyId">
+        <th *matHeaderCellDef mat-header-cell>KeyId</th>
+        <td *matCellDef="let element" mat-cell> {{element['KeyId']}} </td>
+      </ng-container>
+      <!-- Key Column -->
+      <ng-container matColumnDef="Key">
+        <th *matHeaderCellDef mat-header-cell>Key</th>
+        <td *matCellDef="let element" mat-cell> {{element['Key']}} </td>
+      </ng-container>
+      <!-- Translation Column -->
+      <ng-container matColumnDef="Translation">
+        <th *matHeaderCellDef mat-header-cell style="flex-grow:1;">Translation</th>
+        <td *matCellDef="let element" mat-cell style="flex-grow:1;"> {{element['Translation']}} </td>
+      </ng-container>
+      <!-- Translated Column -->
+      <ng-container matColumnDef="Translated">
+        <th *matHeaderCellDef mat-header-cell style="flex-grow:1;">Translated</th>
+        <td *matCellDef="let element" mat-cell style="flex-grow:1;"> {{element['Translated']}} </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="LocalizationColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: LocalizationColumns"
+          [style.background]=" !row['Translated'] ? '#dc3545' :'transparent'"></tr>
+
+    </table>
+    <mat-paginator #paginator
+                   (page)="setPageSize()"
+                   [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                   [pageSize]="pageSize"
+                   [showFirstLastButtons]="true"
+                   style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+  </div>
+
+
+  <div class="form-action" style="padding: 10px 0">
+    <span class="delimiter"></span>
+    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button class="create" [disabled]="!FileName" (click)="import()" mat-button type="submit"> {{'Import'}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+
+</form>

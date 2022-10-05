@@ -233,7 +233,7 @@ export class CoursesComponent implements OnInit {
       reference ? `Edit Source` : 'Create Source', null, null, {
         width: '40%',
         Theme: 'accent',
-        Submit: reference ? 'Update' : 'Create'
+        Submit: reference ? 'Save' : 'Create'
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       CourseType: [reference?.CourseType ? reference.CourseType : '', Validators.required],

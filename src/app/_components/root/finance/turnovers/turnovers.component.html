@@ -1,0 +1,214 @@
+<div class="route-component">
+  <h1 class="component-title">Finance - TurnOvers</h1>
+  <span class="delimiter"></span>
+
+  <ng-template #chipTemplate
+               let-label="label"
+               let-form="form"
+               let-control="control"
+               let-displayNames="displayNames"
+               let-selectNames="selectNames"
+               let-models="models">
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <mat-select #chipSelect (closed)="search.value = ''" [panelClass]="'full-select-options'"
+                  [formControl]="form.get(control)"
+                  multiple>
+        <mat-select-trigger>
+          <mat-chip-list *ngIf="form.get(control).value?.length <= 3">
+            <mat-chip *ngFor="let chip of form.get(control).value"
+                      (removed)="onChipRemove(chip, control, form)"
+                      [removable]="true">
+                  <span>
+                    {{display(chip, selectNames)}}
+                  </span>
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </mat-chip-list>
+          <mat-chip-list *ngIf="form.get(control).value?.length > 3">
+            <mat-chip *ngFor="let chip of form.get(control).value.slice(0,3)"
+                      (removed)="onChipRemove(chip, control, form)"
+                      [removable]="true">
+                  <span>
+                   {{display(chip, selectNames)}}
+                  </span>
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+            <mat-chip>
+                <span>
+                  + {{form.get(control).value.length - 3}}
+                </span>
+            </mat-chip>
+          </mat-chip-list>
+        </mat-select-trigger>
+        <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
+          <button (click)="toggleAllSelection(chipSelect, false)"
+                  *ngIf="chipSelect.selected.length <= 0 || chipSelect.selected.length < chipSelect.options.length"
+                  mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">done_all</mat-icon>
+            Select All
+          </button>
+          <button (click)="toggleAllSelection(chipSelect, true)"
+                  *ngIf="chipSelect.selected.length > 0" mat-flat-button
+                  style="flex: 1;">
+            <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
+            Deselect All
+          </button>
+        </div>
+        <mat-form-field class="field" color="accent"
+                        style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+          <input #search matInput placeholder="Search">
+        </mat-form-field>
+        <mat-option
+          *ngFor="let model of models"
+          [style.display]="display(model, displayNames).toLowerCase().includes(search.value.toLowerCase())? '': 'none'"
+          [value]="model">
+          {{display(model, displayNames)}}
+        </mat-option>
+        <div style="width: 100%; display: flex; position: sticky; bottom: 0; z-index: 1">
+          <button (click)="chipSelect.close()"
+                  mat-flat-button
+                  style="flex: 1;">
+            Ok
+          </button>
+        </div>
+      </mat-select>
+      <mat-error *ngIf="form.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+    </mat-form-field>
+
+  </ng-template>
+
+  <span>Grouping</span>
+  <mat-divider></mat-divider>
+
+  <form [formGroup]="GroupingForm" class="form"
+        style="display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px">
+
+    <mat-button-toggle-group (click)="dateTypeClick($event)" [value]="GroupingForm.get('DateType').value">
+      <mat-button-toggle value="day">Day</mat-button-toggle>
+      <mat-button-toggle value="month">Month</mat-button-toggle>
+      <mat-button-toggle value="year">Year</mat-button-toggle>
+    </mat-button-toggle-group>
+    <mat-button-toggle-group formControlName="GroupBy" multiple>
+      <mat-button-toggle value="Merchant">Merchant</mat-button-toggle>
+      <mat-button-toggle value="Website">Website</mat-button-toggle>
+      <mat-button-toggle value="Provider">Provider</mat-button-toggle>
+      <mat-button-toggle value="Terminal">Terminal</mat-button-toggle>
+      <mat-button-toggle value="Operation">Operation</mat-button-toggle>
+      <mat-button-toggle value="Currency">Currency</mat-button-toggle>
+      <mat-button-toggle value="Status">Status</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <div [formGroup]="DateRange">
+
+      <mat-form-field appearance="standard" color="accent" style="height:48px;width: 120px;flex: 0;text-align: center;">
+        <mat-label>From</mat-label>
+        <input matInput [matDatepickerFilter]="startFilter" [matDatepicker]="start" formControlName="start">
+        <mat-datepicker-toggle matSuffix [for]="start"></mat-datepicker-toggle>
+        <mat-datepicker #start></mat-datepicker>
+      </mat-form-field>
+
+      <span> - </span>
+
+      <mat-form-field appearance="standard" color="accent" style="height:48px;width: 120px;flex: 0;text-align: center;">
+        <mat-label>To</mat-label>
+        <input matInput [matDatepickerFilter]="endFilter" [matDatepicker]="end" formControlName="end">
+        <mat-datepicker-toggle matSuffix [for]="end"></mat-datepicker-toggle>
+        <mat-datepicker #end></mat-datepicker>
+      </mat-form-field>
+    </div>
+
+    <button (click)="getTurnOversGroupBy()"
+            mat-flat-button
+            color="accent"
+            style="flex: 1; align-self: stretch; justify-self: stretch">
+      Get
+    </button>
+  </form>
+
+  <span>Filtering</span>
+  <mat-divider></mat-divider>
+
+  <form [formGroup]="FilterForm" class="form"
+        style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px;margin-bottom: 0">
+
+
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Merchants',form:FilterForm,control:'Merchants',displayNames:['Id','Name'],selectNames:['Id'],models:RelatedData?.Merchants}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Websites',form:FilterForm,control:'Websites',displayNames:['AuthId','Name'],selectNames:['AuthId'],models:RelatedData?.Websites}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Providers',form:FilterForm,control:'Providers',displayNames:['Name'],selectNames:['Name'],models:RelatedData?.Providers}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Terminals',form:FilterForm,control:'Terminals',displayNames:['Id','Name'],selectNames:['Id'],models:RelatedData?.Terminals}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Operations',form:FilterForm,control:'Operations',displayNames:['Name'],selectNames:['Name'],models:RelatedData?.Operations}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Currencies',form:FilterForm,control:'Currencies',displayNames:['Code','Currency'],selectNames:['Code'],models:RelatedData?.Currencies}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Statuses',form:FilterForm,control:'Statuses',displayNames:null,models:RelatedData?.Statuses}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+
+  </form>
+
+  <div class="tab-action" style="width: 100%">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search Transaction</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input #searchSetting
+             (keyup)="applyDataSourceFilter($event.target['value'], TurnOversSource)"
+             autocapitalize="off"
+             autocomplete="searchSetting"
+             matInput>
+      <button
+        (click)="searchSetting.value = ''; applyDataSourceFilter(null, TurnOversSource)"
+        *ngIf="searchSetting.value" aria-label="Clear"
+        mat-icon-button
+        matSuffix>
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+    <button
+      (click)="exportRegistry()"
+      [disabled]="TurnOversSource.data.length <= 0"
+      class="export-button"
+      mat-button>
+      <img alt="" src="../../../../../assets/icons/export.svg">
+      Export data
+    </button>
+  </div>
+
+  <div class="table-wrapper">
+    <table [dataSource]="TurnOversSource" mat-table multiTemplateDataRows>
+
+      <ng-container *ngFor="let column of TurnOverColumns" matColumnDef="{{column}}">
+        <th *matHeaderCellDef mat-header-cell>{{column}}</th>
+        <td *matCellDef="let row">{{row[column] ? row[column] : '-'}}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="TurnOverColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: TurnOverColumns;"></tr>
+
+    </table>
+    <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                   [showFirstLastButtons]="true"
+                   style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+  </div>
+
+</div>

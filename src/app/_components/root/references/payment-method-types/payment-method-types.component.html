@@ -59,6 +59,13 @@
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Name']}} </td>
         </ng-container>
+        <!-- GroupName Column -->
+        <ng-container matColumnDef="GroupName">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>GroupName</th>
+          <td *matCellDef="let element" mat-cell matTooltip="{{element['GroupName']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left"> {{element['GroupName']}} </td>
+        </ng-container>
         <!-- Description Column -->
         <ng-container matColumnDef="Description">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
@@ -217,7 +224,7 @@
                       </h4>
                     </div>
 
-                    <div *ngIf="Page.Type === 'Result'"
+                    <div *ngIf="Page.Type === 'Status'"
                          style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
                       <h4 style="align-self: flex-start">
                         This step queries and displays the status of the operation.
@@ -230,6 +237,15 @@
                                   matTooltipClass="full-content-tooltip primary-tooltip">
                             <mat-icon>edit_note</mat-icon>
                           </button>
+                        </p>
+                      </h4>
+                    </div>
+
+                    <div *ngIf="Page.Type === 'Result'"
+                         style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
+                      <h4 style="align-self: flex-start">
+                        This step displays the result of the operation.
+                        <p> All displayed parameters are returned in the response to the command "{{Page.StatusCommand}}"
                         </p>
                       </h4>
                     </div>

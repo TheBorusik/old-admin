@@ -33,7 +33,8 @@
             ],
             "allowedCommonJsDependencies": [
               "xlsx",
-              "file-saver"
+              "file-saver",
+              "hmacsha1"
             ],
             "scripts": [],
             "vendorChunk": false,

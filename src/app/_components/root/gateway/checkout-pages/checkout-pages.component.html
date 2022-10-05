@@ -1,0 +1,127 @@
+<div class="route-component">
+  <div class="component-action">
+    <h1 class="component-title">Payment Gateway - Checkout Pages</h1>
+    <span class="delimiter"></span>
+    <button (click)="addCheckoutPage(this.MerchantFilter.value.MercId)" [disabled]="MerchantFilter.invalid"
+            color="accent"
+            mat-flat-button style="margin: 0 5px;">
+      <mat-icon>receipt</mat-icon>
+      New Checkout Page
+    </button>
+  </div>
+
+  <form [formGroup]="MerchantFilter" class="form"
+        style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Merchant</mat-label>
+      <mat-select (selectionChange)="getAllCheckoutPage(this.MerchantFilter.value.MercId)" formControlName="MercId">
+        <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
+          - {{merchant.Name}}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="MerchantFilter.get('MercId').hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+      <mat-error *ngIf="MerchantFilter.get('MercId').hasError('invalid')">
+        {{MerchantFilter.get('MercId').errors['invalid']}}
+      </mat-error>
+    </mat-form-field>
+    <button (click)="getAllCheckoutPage(this.MerchantFilter.value.MercId)"
+            [disabled]="MerchantFilter.invalid" mat-flat-button
+            style="margin: 0 5px; flex: 1; min-width: 95px;">
+      <mat-icon style="padding-right: 5px">get_app</mat-icon>
+      Get
+    </button>
+  </form>
+  <div *ngIf="!MerchantFilter.invalid && dataSource.data.length > 0">
+    <div class="tab-action">
+      <mat-form-field appearance="fill" class="field" color="accent">
+        <mat-label>Search</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input (keyup)="applyFilter($event)"
+               autocapitalize="off"
+               autocomplete="search"
+               matInput>
+      </mat-form-field>
+    </div>
+    <table #sort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+      <!-- Name Column -->
+      <ng-container matColumnDef="Name">
+        <th *matHeaderCellDef mat-header-cell>Checkout Name</th>
+        <td *matCellDef="let checkout" mat-cell>
+          <div style="display: flex; margin-left: 10px; user-select: text">
+            <mat-icon style="margin-right: 10px">web</mat-icon>
+            <span>{{checkout['Name'] ? checkout['Name'] : '------'}}</span>
+          </div>
+        </td>
+      </ng-container>
+      <!-- Website Column -->
+      <ng-container matColumnDef="Website">
+        <th *matHeaderCellDef mat-header-cell>Website</th>
+        <td *matCellDef="let checkout" mat-cell>
+          {{checkout['AuthId']}} - {{checkout['Website']}}
+        </td>
+      </ng-container>
+      <!-- PaymentMethods Column -->
+      <ng-container matColumnDef="PaymentMethods">
+        <th *matHeaderCellDef mat-header-cell>Payment Methods</th>
+        <td *matCellDef="let checkout" mat-cell>
+          <mat-chip-list>
+            <mat-chip *ngFor="let paymentMethods of checkout['PaymentMethods']" [removable]="false">
+              {{ paymentMethods['Name'] }}
+            </mat-chip>
+          </mat-chip-list>
+        </td>
+      </ng-container>
+      <!-- Action Column -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell></th>
+        <td *matCellDef="let checkout" mat-cell>
+          <button (click)="setActivityCheckoutPage(this.MerchantFilter.value.MercId, checkout)"
+                  color="{{checkout['Active'] ? 'accent' : 'primary'}}"
+                  mat-mini-fab matTooltip="{{checkout['Active'] ? 'Set Draft' : 'Set Active'}}"
+                  matTooltipClass="full-content-tooltip {{checkout['Active'] ? 'primary-tooltip':'accent-tooltip'}}"
+                  matTooltipPosition="left"
+                  style="box-shadow: none; margin-right: 10px">
+            <mat-icon>{{checkout['Active'] ? 'rocket_launch' : 'rocket'}}</mat-icon>
+          </button>
+          <button (click)="editCheckoutPage(this.MerchantFilter.value.MercId, checkout)" color="primary"
+                  mat-icon-button
+                  matTooltip="Edit"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>edit_note</mat-icon>
+          </button>
+          <button (click)="editCheckoutPageInputs(this.MerchantFilter.value.MercId, checkout)"
+                  mat-icon-button
+                  matTooltip="Custom Inputs"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>design_services</mat-icon>
+          </button>
+          <button (click)="copyCheckoutPage(this.MerchantFilter.value.MercId, checkout)"
+                  color="accent"
+                  mat-icon-button
+                  matTooltip="Copy"
+                  matTooltipClass="full-content-tooltip accent-tooltip">
+            <mat-icon>copy_all</mat-icon>
+          </button>
+          <button (click)="deleteCheckoutPage(this.MerchantFilter.value.MercId, checkout)" color="warn"
+                  mat-icon-button
+                  matTooltip="Delete"
+                  matTooltipClass="full-content-tooltip warn-tooltip">
+            <mat-icon>delete_forever</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns;" mat-header-row></tr>
+      <tr *matRowDef="let row; columns: displayedColumns;" class="element-row" mat-row></tr>
+    </table>
+  </div>
+  <!--  <h1 *ngIf="message">{{message}}</h1>-->
+
+  <mat-paginator #checkoutPaginator
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="checkoutPageSize"
+                 [showFirstLastButtons]="true"
+                 [style]="dataSource.data.length <= 0 ? 'visibility: hidden' : ''"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+</div>

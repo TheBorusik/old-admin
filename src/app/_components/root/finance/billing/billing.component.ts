@@ -33,7 +33,6 @@ export class BillingComponent implements AfterViewInit {
   sort: MatSort;
   paginator: MatPaginator;
   pageIndex: number = 0;
-  paginatorLength: number;
   pageSize: number;
 
   MerchantFilter: FormGroup = this.formBuilder.group({
@@ -164,7 +163,7 @@ export class BillingComponent implements AfterViewInit {
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       MercId: [Invoice ? Invoice.MercId : '', Validators.required],
-      Amount: [Invoice ? (Invoice.Amount / Math.pow(10, Invoice.MinorUnits)).toFixed(2) : '', Validators.required],
+      Amount: [Invoice ? (Invoice.Amount / Math.pow(10, Invoice.MinorUnits)) : '', Validators.required],
       Currency: [Invoice ? Invoice.Currency : '', Validators.required],
       Ttl: [Invoice ? Invoice.Ttl : '', Validators.required],
       Description: [Invoice ? Invoice.Description : '']
@@ -271,7 +270,11 @@ export class BillingComponent implements AfterViewInit {
 
   getInvoiceFile(Invoice: BillingInvoice) {
     this.adminArea.getBillingInvoiceFile(Invoice.Id).then(result => {
-      this.adminArea.getFile(result.FileLink);
+      if (result) {
+        this.adminArea.getFile(result.FileLink);
+      } else {
+        this.app.say('warn', 'File not found');
+      }
     });
   }
 

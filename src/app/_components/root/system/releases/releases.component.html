@@ -1,0 +1,190 @@
+<div class="route-component">
+  <h1 class="component-title">System - Releases</h1>
+  <div class="tab-action" style="width: 100%">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input #searchRelease (keyup)="applyDataSourceFilter($event.target['value'], dataSource)"
+             autocapitalize="off"
+             autocomplete="searchRelease"
+             matInput>
+      <button (click)="searchRelease.value = ''; applyDataSourceFilter(null, dataSource)"
+              *ngIf="searchRelease.value" aria-label="Clear"
+              mat-icon-button
+              matSuffix>
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="getReleases(false, 10)" [disabled]="message === 'Getting Data...'"
+            mat-button
+            matTooltip="Get Data"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addRelease()"
+            [disabled]="message !== null"
+            mat-button
+            matTooltip="Create Release"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">construction</mat-icon>
+    </button>
+    <button (click)="addReleasePatch()"
+            [disabled]="message !== null"
+            mat-button
+            matTooltip="Create Patch"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">auto_fix_high</mat-icon>
+    </button>
+    <span class="delimiter"></span>
+  </div>
+  <div class="table-wrapper">
+    <table [dataSource]="dataSource" mat-table>
+      <!-- Version Column -->
+      <ng-container matColumnDef="Version">
+        <th *matHeaderCellDef mat-header-cell>Version</th>
+        <td *matCellDef="let release" mat-cell
+            matTooltip="{{release['ReleaseData']?.IsPatch === true? 'Patch' : release['ReleaseData']?.IsPatch === false? 'Release' : 'Unknown'}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left">
+          <div style="display: flex; margin-left: 10px; user-select: text">
+            <mat-icon
+              [style.color]="release['IsBlocked']? '#15c050!important' : (release['ReleaseData']?.IsPatch === true? '#15a9c0!important' : release['ReleaseData']?.IsPatch === false? '#ff5722!important' : '')"
+              style="margin-right: 10px">
+              {{release['ReleaseData']?.IsPatch === true ? 'auto_fix_high' : release['ReleaseData']?.IsPatch === false ? 'construction' : 'question_mark'}}
+            </mat-icon>
+            {{release['Version'] ? release['Version'] : '------'}}
+          </div>
+        </td>
+      </ng-container>
+      <!-- TimeStamp Column -->
+      <ng-container matColumnDef="TimeStamp">
+        <th *matHeaderCellDef mat-header-cell>Time Stamp</th>
+        <td *matCellDef="let release" mat-cell>
+          {{release['TimeStamp'] ? release['TimeStamp'] : '------'}}
+        </td>
+      </ng-container>
+      <!-- AuthId Column -->
+      <ng-container matColumnDef="AuthId">
+        <th *matHeaderCellDef mat-header-cell>Auth ID</th>
+        <td *matCellDef="let release" mat-cell>
+          {{release['AuthId'] ? release['AuthId'] : '------'}}
+        </td>
+      </ng-container>
+      <!-- AdapterConfiguration Column -->
+      <ng-container matColumnDef="AdapterConfiguration">
+        <th *matHeaderCellDef mat-header-cell style="text-align: center;">Adapter Configuration</th>
+        <td *matCellDef="let release" mat-cell style="text-align: center;">
+          <mat-icon style="padding-right: 5px">
+            {{release['ReleaseData']?.AdapterConfiguration.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.AdapterConfiguration.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
+          </mat-icon>
+        </td>
+      </ng-container>
+      <!-- Indicators Column -->
+      <ng-container matColumnDef="Indicators">
+        <th *matHeaderCellDef mat-header-cell style="text-align: center;">Indicators</th>
+        <td *matCellDef="let release" mat-cell style="text-align: center;">
+          <mat-icon style="padding-right: 5px">
+            {{release['ReleaseData']?.Indicators.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.Indicators.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
+          </mat-icon>
+        </td>
+      </ng-container>
+      <!-- Permissions Column -->
+      <ng-container matColumnDef="Permissions">
+        <th *matHeaderCellDef mat-header-cell style="text-align: center;">Permissions</th>
+        <td *matCellDef="let release" mat-cell style="text-align: center;">
+          <mat-icon style="padding-right: 5px">
+            {{release['ReleaseData']?.Permissions.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.Permissions.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
+          </mat-icon>
+        </td>
+      </ng-container>
+      <!-- References Column -->
+      <ng-container matColumnDef="References">
+        <th *matHeaderCellDef mat-header-cell style="text-align: center;">References</th>
+        <td *matCellDef="let release" mat-cell style="text-align: center;">
+          <mat-icon style="padding-right: 5px">
+            {{release['ReleaseData']?.References.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.References.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
+          </mat-icon>
+        </td>
+      </ng-container>
+      <!-- Scheduler Column -->
+      <ng-container matColumnDef="Scheduler">
+        <th *matHeaderCellDef mat-header-cell style="text-align: center;">Scheduler</th>
+        <td *matCellDef="let release" mat-cell style="text-align: center;">
+          <mat-icon style="padding-right: 5px">
+            {{release['ReleaseData']?.Scheduler.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.Scheduler.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
+          </mat-icon>
+        </td>
+      </ng-container>
+      <!-- System Column -->
+      <ng-container matColumnDef="System">
+        <th *matHeaderCellDef mat-header-cell style="text-align: center;">System</th>
+        <td *matCellDef="let release" mat-cell style="text-align: center;">
+          <mat-icon style="padding-right: 5px">
+            {{release['ReleaseData']?.System.Enabled === true ? 'radio_button_checked' : release['ReleaseData']?.System.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
+          </mat-icon>
+        </td>
+      </ng-container>
+      <!-- WFMProcesses Column -->
+      <ng-container matColumnDef="WFMProcesses">
+        <th *matHeaderCellDef mat-header-cell style="text-align: center;">Processes</th>
+        <td *matCellDef="let release" mat-cell style="text-align: center;">
+          <mat-icon *ngIf="!release['ReleaseData']?.WFMProcesses.Enabled" style="padding-right: 5px">
+            {{release['ReleaseData']?.WFMProcesses.Enabled === false ? 'radio_button_unchecked' : 'question_mark'}}
+          </mat-icon>
+          <button
+            (click)="$event.stopPropagation(); app.showContext(release['ReleaseData']?.WFMProcesses.Processes, 'Version - ' + release['Version'], 'Include Processes - ' + release['ReleaseData']?.WFMProcesses.Processes.length)"
+            *ngIf="release['ReleaseData']?.WFMProcesses.Enabled"
+            class="border-button" mat-button
+            style="width: 100%">
+            <mat-icon>settings_ethernet</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <!-- Action -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+        <td *matCellDef="let release" mat-cell>
+          <button (click)="$event.stopPropagation(); admin.getFile('/files/' + release['FileId'])"
+                  color="primary"
+                  mat-icon-button
+                  matTooltip="Get File"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left">
+            <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="$event.stopPropagation(); blockRelease(release)" *ngIf="!release['IsBlocked']"
+                  color="accent"
+                  mat-icon-button
+                  matTooltip="Verified {{release['ReleaseData']?.IsPatch === true ? 'Patch' : 'Release'}}"
+                  matTooltipClass="full-content-tooltip accent-tooltip"
+                  matTooltipPosition="left">
+            <mat-icon>verified</mat-icon>
+          </button>
+          <button (click)="$event.stopPropagation(); deleteRelease(release)" *ngIf="!release['IsBlocked']"
+                  color="warn"
+                  mat-icon-button
+                  matTooltip="Delete {{release['ReleaseData']?.IsPatch === true ? 'Patch' : 'Release'}}"
+                  matTooltipClass="full-content-tooltip warn-tooltip"
+                  matTooltipPosition="left">
+            <mat-icon>delete_forever</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <tr *matHeaderRowDef="dataColumns" mat-header-row></tr>
+      <tr *matRowDef="let release; columns: dataColumns;"
+          [style]="release['IsBlocked']? 'background: #19877c4a':'background: #195c874a'"
+          mat-row></tr>
+    </table>
+    <div class="tab-content-action">
+      <button (click)="getReleases(true, 10)"
+              [disabled]="message !== null || dataSource.data.length <= 0" class="border-button"
+              mat-button>
+        Show more
+      </button>
+    </div>
+  </div>
+</div>
+

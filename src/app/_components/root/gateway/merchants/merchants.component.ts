@@ -4,12 +4,14 @@ import {
   AdminAreaService,
   Auth,
   AuthMethod,
+  CheckoutPage,
   Country,
   Indicator,
   Limit,
   Merchant,
   Operator,
   PaymentRoute,
+  PaymentRouteRule,
   Provider,
   Terminal,
   Ticket,
@@ -17,7 +19,7 @@ import {
   Transaction
 } from '../../../../_services/admin-area/admin-area.service';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatTableDataSource} from '@angular/material/table';
@@ -28,6 +30,7 @@ import {WebSocketService} from '../../../../_services/web-socket/web-socket.serv
 import {Currency, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {EventTypes} from '../../../../_services/web-socket/socket-model';
+import {map, startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'app-merchants',
@@ -43,6 +46,7 @@ import {EventTypes} from '../../../../_services/web-socket/socket-model';
   ],
 })
 export class MerchantsComponent implements OnInit, OnDestroy {
+  ClickListen;
   eventSub: SubscriptionLike;
 
   menuTopLeftPosition = {x: '0', y: '0'};
@@ -53,14 +57,13 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
   methodColumns = ['Id', 'FrontProcessHandlerId', 'Method', 'ApiUrl', 'Operation', 'Action'];
-  rateColumns = ['Id', 'Name', 'FeeType', 'Formula', 'BeginDate', 'EndDate', 'Action'];
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   limitsColumns = ['Id', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
     'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
-  transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
-    'CardNumber', 'Amount', 'Currency', 'Action'];
-  routeColumns = ['Id', 'Priority', 'Name', 'MercId', 'Website', 'Currency', 'PaymentSystem', 'Action'];
-  providerColumns = ['ProviderId', 'Name', 'FullName', 'Description', 'Action'];
+  transactionColumns = ['OrderId', 'CreationDate', 'Website', 'ExtId', 'PaymentMethod', 'OperType', 'CardNumber', 'Amount', 'Currency', 'Status', 'Action'];
+  routeColumns: string[] = ['Id', 'Priority', 'Name', 'Website', 'Currency', 'PaymentMethod', 'Action'];
+  ruleColumns = ['Priority', 'Name', 'TerminalAccessId', 'Rules'];
+  checkoutColumns = ['Name', 'Website', 'PaymentMethods', 'Action'];
 
   dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
   expandedMerchant: Merchant | null;
@@ -70,11 +73,13 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   paginator: MatPaginator;
   methodPaginator: MatPaginator;
   routePaginator: MatPaginator;
+  checkoutPaginator: MatPaginator;
   paginatorPageIndex: number = 0;
   methodPaginatorPageIndex: number = 0;
   pageSize: number;
   methodPageSize: number;
   routePageSize: number;
+  checkoutPageSize: number;
 
   message: string;
   FilterBy = 'Id';
@@ -82,27 +87,63 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   RoutesCard: boolean;
   files: any;
 
+  PaymentRoutes: PaymentRoute[] = [];
+
   Currencies: Currency[] = [];
   PaymentSystems: Type[] = [];
   Websites: Auth[] = [];
   Countries: Country[] = [];
+
+  PaymentMethods: {
+    Id: number;
+    Name: string;
+    Directions: string[];
+    Logo: string;
+  }[];
+  TerminalAccesses: {
+    Id: number;
+    Name: string;
+    Provider?: string;
+    Enabled: boolean;
+    IsActive: boolean;
+  }[];
+  Gates: {
+    Id: number;
+    Name: string;
+    Terminals: {
+      Id: number;
+      Name: string;
+      Enabled: boolean;
+    }[];
+  }[];
+  Directions: string[];
+  Places: string[];
+  OperTypes: string[];
+  States: string[];
+
+  CheckoutData;
+
+  CardCategories: { Name: string }[];
+  CardBrands: { Name: string }[];
+  CardCountries: { Alpha3: string; Name: string }[];
+  CardTypes: { Name: string }[];
 
   TransactionsDate: FormGroup = this.formBuilder.group({
     start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
     end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
   });
   TransactionsFilter: FormGroup = this.formBuilder.group({
-    Type: ['Acquiring', Validators.required],
-    Count: ['100', Validators.required],
-    Website: ['All'],
+    Direction: ['IN', Validators.required],
+    Count: ['10', Validators.required],
     DataBase: ['BackPay', Validators.required],
     MaskCard: [null],
-    TransactionId: [null],
+    GateOrderId: [null],
     OrderId: [null],
     Amount: [null],
     Currency: [null],
     OperationType: [null],
-    State: [null]
+    State: [null],
+    Website: ['All']
   });
   PaymentRoutesFilter: FormGroup = this.formBuilder.group({
     MercIdList: [[]],
@@ -126,6 +167,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     });
     this.app.getStorage('RoutePageSize').then(result => {
       this.routePageSize = result ? Number(result) : 5;
+    });
+    this.app.getStorage('CheckoutPageSize').then(result => {
+      this.checkoutPageSize = result ? Number(result) : 5;
     });
     this.app.getStorage('RouteCardView').then(result => {
       this.RoutesCard = result === 'true';
@@ -166,7 +210,14 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     if (this.routePaginator) {
       this.routePageSize = this.routePaginator.pageSize;
       this.app.setStorage('RoutePageSize', this.routePaginator.pageSize);
-      // this.expandedMerchant.RouteSource.paginator = this.routePaginator;
+    }
+  }
+
+  @ViewChild('checkoutPaginator', {static: false}) set CheckoutPaginator(paginator: MatPaginator) {
+    this.checkoutPaginator = paginator;
+    if (this.checkoutPaginator) {
+      this.checkoutPageSize = this.checkoutPaginator.pageSize;
+      this.app.setStorage('CheckoutPageSize', this.checkoutPaginator.pageSize);
     }
   }
 
@@ -193,7 +244,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         merchants.forEach(merchant => {
           merchant.Created = new Date(merchant.Created).toLocaleString('RU');
           merchant.Updated = new Date(merchant.Updated).toLocaleString('RU');
-          merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
+          // merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
           merchant.UnreadMessage = 0;
           merchant.TicketSource = new MatTableDataSource<Ticket>([]);
           merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
@@ -297,6 +348,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       merchant.TransactionSource = new MatTableDataSource<Transaction>([]);
       merchant.ProviderSource = new MatTableDataSource<Provider>([]);
       merchant.RouteSource = new MatTableDataSource<PaymentRoute>([]);
+      merchant.CheckoutSource = new MatTableDataSource<CheckoutPage>([]);
       delete result.Children;
       delete result.Entity;
     });
@@ -460,20 +512,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const NewMerchant = {
-          Name: dialog.componentInstance.Merchant.get('Name').value,
-          Company: dialog.componentInstance.Merchant.get('Company').value,
-          CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,
-          AgreementNumber: dialog.componentInstance.Merchant.get('AgreementNumber').value,
+          ...dialog.componentInstance.Merchant.value,
           AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value.toJSON(),
-          INN: dialog.componentInstance.Merchant.get('INN').value,
-          OKPP: dialog.componentInstance.Merchant.get('OKPP').value,
-          OGRN: dialog.componentInstance.Merchant.get('OGRN').value,
-          License: dialog.componentInstance.Merchant.get('License').value,
-          DirectorName: dialog.componentInstance.Merchant.get('DirectorName').value,
-          DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
-          Phone: dialog.componentInstance.Merchant.get('Phone').value,
-          Email: dialog.componentInstance.Merchant.get('Email').value,
-          EmailForReporting: dialog.componentInstance.Merchant.get('EmailForReporting').value
         } as Merchant;
         this.admin.createMerchant(NewMerchant).then(() => {
           this.message = null;
@@ -532,7 +572,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   addMethod(website: Auth) {
     this.admin.getAuthMethodRelatedData(website.AuthId).then(result => {
-      if(result.length > 0) {
+      if (result.length > 0) {
         const dialog = this.app.dialogue('Templates', 'add_circle',
           'Add Auth Methods', null, null, {
             width: '40%',
@@ -639,7 +679,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         dialog.afterOpened().subscribe(() => {
           dialog.componentInstance.Limit.get('MercId').setValue(merchant.Id);
           dialog.componentInstance.Limit.get('MercId').disable();
-          dialog.componentInstance.ChannelTypes = relatedData.ChannelTypes;
           dialog.componentInstance.PaymentsSystems = relatedData.PaymentSystems;
           dialog.componentInstance.OperationTypes = relatedData.OperationTypes;
           dialog.componentInstance.TerminalsAccess = relatedData.TerminalAccesses;
@@ -654,7 +693,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
               Terminal: dialog.componentInstance.Limit.get('Terminal').value ? dialog.componentInstance.Limit.get('Terminal').value : null,
               Gate: dialog.componentInstance.Limit.get('Gate').value ? dialog.componentInstance.Limit.get('Gate').value : null,
               OperType: dialog.componentInstance.Limit.get('OperType').value ? dialog.componentInstance.Limit.get('OperType').value : null,
-              Channel: dialog.componentInstance.Limit.get('Channel').value ? dialog.componentInstance.Limit.get('Channel').value : null,
               Currency: dialog.componentInstance.Limit.get('Currency').value ? dialog.componentInstance.Limit.get('Currency').value : null,
               PaymentSystem: dialog.componentInstance.Limit.get('PaymentSystem').value ? dialog.componentInstance.Limit.get('PaymentSystem').value : null,
               CardNumber: dialog.componentInstance.Limit.get('CardNumber').value ? dialog.componentInstance.Limit.get('CardNumber').value : null,
@@ -704,29 +742,19 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       dialog.componentInstance.Merchant.get('License').setValue(merchant.License);
       dialog.componentInstance.Merchant.get('DirectorName').setValue(merchant.DirectorName);
       dialog.componentInstance.Merchant.get('DirectorSurname').setValue(merchant.DirectorSurname);
+      dialog.componentInstance.Merchant.get('Domain').setValue(merchant.Domain);
       dialog.componentInstance.Merchant.get('Phone').setValue(merchant.Phone);
       dialog.componentInstance.Merchant.get('Email').setValue(merchant.Email);
       dialog.componentInstance.Merchant.get('EmailForReporting').setValue(merchant.EmailForReporting);
+      dialog.componentInstance.Merchant.get('IgnoreBalancesControl').setValue(merchant.IgnoreBalancesControl);
     });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const updateMerchant = {
+          ...dialog.componentInstance.Merchant.value,
           Id: merchant.Id,
           AdminId: merchant.AdminId,
-          Name: dialog.componentInstance.Merchant.get('Name').value,
-          Company: dialog.componentInstance.Merchant.get('Company').value,
-          CompanyEng: dialog.componentInstance.Merchant.get('CompanyEng').value,
-          AgreementNumber: dialog.componentInstance.Merchant.get('AgreementNumber').value,
-          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value,
-          INN: dialog.componentInstance.Merchant.get('INN').value,
-          OKPP: dialog.componentInstance.Merchant.get('OKPP').value,
-          OGRN: dialog.componentInstance.Merchant.get('OGRN').value,
-          License: dialog.componentInstance.Merchant.get('License').value,
-          DirectorName: dialog.componentInstance.Merchant.get('DirectorName').value,
-          DirectorSurname: dialog.componentInstance.Merchant.get('DirectorSurname').value,
-          Phone: dialog.componentInstance.Merchant.get('Phone').value,
-          Email: dialog.componentInstance.Merchant.get('Email').value,
-          EmailForReporting: dialog.componentInstance.Merchant.get('EmailForReporting').value
+          AgreementDate: dialog.componentInstance.Merchant.get('AgreementDate').value.toJSON()
         } as Merchant;
         this.admin.updateMerchant(updateMerchant).then(() => {
           Object.assign(merchant, updateMerchant);
@@ -971,10 +999,30 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   expandTransaction(transactions: Transaction | null) {
-    // if (this.expandedMerchant.expandedTransaction && this.expandedMerchant.expandedTransaction !== transactions) {
-    //   this.expandedMerchant.expandedTransaction = null;
-    // }
     this.expandedMerchant.expandedTransaction = transactions;
+    if (this.expandedMerchant.expandedTransaction) {
+      this.expandedMerchant.expandedTransaction.Details = null;
+      this.admin.GetOrderDetails(transactions.OrderId, transactions.Place).then(result => {
+        result.Details.forEach(item => {
+          switch (item.Type) {
+            case 'date' : {
+              item.Value = new Date(item.Value).toLocaleString('RU');
+              break;
+            }
+            case 'amount' : {
+              item.Value = (item.Value / Math.pow(10, transactions.Amount.MinorUnits));
+              break;
+            }
+            default : {
+              break;
+            }
+          }
+        });
+        transactions.Details = result.Details;
+      }).catch(() => {
+        transactions.Details = [];
+      });
+    }
   }
 
   // region Tickets
@@ -1114,7 +1162,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           const operator = event.Payload.Payload.Operator as Operator;
           merchant.Created = new Date(merchant.Created).toLocaleString('RU');
           merchant.Updated = new Date(merchant.Updated).toLocaleString('RU');
-          merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
+          // merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
           merchant.TicketSource = new MatTableDataSource<Ticket>([]);
           merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
           operator.Updated = new Date(operator.Updated).toLocaleString('RU');
@@ -1440,66 +1488,77 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   // region Transactions
 
+  getTransactionRelated() {
+    this.admin.getTransactionRelatedData().then(result => {
+      this.Gates = result.Gates;
+      this.TerminalAccesses = result.Terminals;
+      this.Currencies = result.Currencies;
+      this.Directions = result.Directions;
+      this.Places = result.Places;
+      this.OperTypes = result.OperTypes;
+      this.States = result.States;
+    });
+  }
+
   getTransactions(merchant: Merchant) {
-    const DataBase = this.TransactionsFilter.get('DataBase').value;
-    const Type = this.TransactionsFilter.get('Type').value;
-    const Count = Number(this.TransactionsFilter.get('Count').value);
     const website = this.TransactionsFilter.get('Website').value !== 'All' ? this.TransactionsFilter.get('Website').value : null;
+    const DataBase = this.TransactionsFilter.get('DataBase').value;
+    const Count = Number(this.TransactionsFilter.get('Count').value);
+    const Direction = this.TransactionsFilter.get('Direction').value;
     const timeZone = -this.TransactionsDate.get('start').value.getTimezoneOffset() / 60;
     const DateFrom = new Date(this.TransactionsDate.get('start').value.getFullYear(), this.TransactionsDate.get('start').value.getMonth(), this.TransactionsDate.get('start').value.getDate(), timeZone).toJSON();
     const DateTo = new Date(this.TransactionsDate.get('end').value.getFullYear(), this.TransactionsDate.get('end').value.getMonth(), this.TransactionsDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
     const Filter = {};
     this.TransactionsFilter.get('MaskCard').value ? Filter['MaskCard'] = this.TransactionsFilter.get('MaskCard').value : null;
-    this.TransactionsFilter.get('TransactionId').value ? Filter['TransactionId'] = this.TransactionsFilter.get('TransactionId').value : null;
+    this.TransactionsFilter.get('GateOrderId').value ? Filter['GateOrderId'] = this.TransactionsFilter.get('GateOrderId').value : null;
     this.TransactionsFilter.get('OrderId').value ? Filter['OrderId'] = this.TransactionsFilter.get('OrderId').value : null;
     this.TransactionsFilter.get('Amount').value ? Filter['Amount'] = this.TransactionsFilter.get('Amount').value : null;
     this.TransactionsFilter.get('Currency').value ? Filter['Currency'] = this.TransactionsFilter.get('Currency').value : null;
-    this.TransactionsFilter.get('OperationType').value ? Filter['OperationType'] = this.TransactionsFilter.get('OperationType').value : null;
+    this.TransactionsFilter.get('OperationType').value ? Filter['OperType'] = this.TransactionsFilter.get('OperationType').value : null;
     this.TransactionsFilter.get('State').value ? Filter['State'] = this.TransactionsFilter.get('State').value : null;
 
-    if (DataBase === 'FrontPay') {
-      this.admin.getOrdersActivities(merchant.Id, DateFrom, DateTo, Type, Count, {Website: website, ...Filter}).then(result => {
-        this.updateTransaction(result);
-        merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
-        this.app.say('accent', 'Received ' + result.length + ' Transactions');
-      });
-    } else {
-      this.admin.getOrderList(merchant.Id, DateFrom, DateTo, Type, Count, {Website: website, ...Filter}).then(result => {
-        this.updateTransaction(result);
-        merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
-        this.app.say('accent', 'Received ' + result.length + ' Transactions');
-      });
-    }
+    this.admin.getTransactionList(merchant.Id, DateFrom, DateTo, DataBase, Direction, Count, {Website: website, ...Filter}).then(result => {
+      this.updateTransaction(result);
+      merchant.TransactionSource = new MatTableDataSource<Transaction>(result);
+      this.app.say('accent', 'Received ' + result.length + ' Transactions');
+    });
   }
 
   updateTransaction(transactions: Transaction[]) {
     transactions.forEach(item => {
-      item['TableDateTime'] = item.DateTime ? new Date(item.DateTime) : '';
-      item['TableUpdateDateTime'] = item.UpdateDateTime ? new Date(item.UpdateDateTime) : '';
-      item['TableExecDateTime'] = item.ExecDateTime ? new Date(item.ExecDateTime) : '';
-      item.DateTime = new Date(item.DateTime).toLocaleString('RU');
-      item.UpdateDateTime = new Date(item.UpdateDateTime).toLocaleString('RU');
-      item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
-      item.AdditionalInfo = JSON.stringify(item.AdditionalInfo, null, 2);
-      if (item.Eci === '00' || item.Eci === '07') {
-        item.Eci = 'No';
-      } else if (item.Eci === '01' || item.Eci === '06') {
-        item.Eci = 'Fail';
-      } else if (item.Eci === '02' || item.Eci === '05') {
-        item.Eci = 'Yes';
-      } else {
-        item.Eci = null;
-      }
+      item.CreationDate = item.CreationDate ? new Date(item.CreationDate).toLocaleString('RU') : '------';
       if (item.Amount) {
-        item.Amount.Value = item.Amount.Value ? (item.Amount.Value / Math.pow(10, item.Amount.MinorUnits)).toFixed(2) : null;
+        item.Amount.Value = item.Amount.Value ? (item.Amount.Value / Math.pow(10, item.Amount.MinorUnits)) : null;
       }
-      if (item.TotalFee) {
-        item.TotalFee.Value = item.TotalFee.Value ? (item.TotalFee.Value / Math.pow(10, item.TotalFee.MinorUnits)).toFixed(2) : null;
-        item.FixFee = item.TotalFee.Fix;
-        item.PercentFee = item.TotalFee.Rate;
-      }
-      if (item.RollingReserve) {
-        item.RollingReserve.Value = item.RollingReserve.Value ? (item.RollingReserve.Value / Math.pow(10, item.RollingReserve.MinorUnits)).toFixed(2) : null;
+    });
+  }
+
+  createTransactionsCorrection(transactions: Transaction) {
+    const dialog = this.app.dialogue('Templates', 'published_with_changes',
+      'Correct Transactions Status', null, null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Correct'
+      });
+    dialog.componentInstance.FormGroup = this.formBuilder.group({
+      Description: [null, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Description',
+          control: 'Description'
+        }
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const description = dialog.componentInstance.FormGroup.value.Description;
+        this.admin.createTransactionsCorrection(transactions.OrderId, description).then(() => {
+          this.getTransactions(this.expandedMerchant);
+          this.app.say('accent', 'Correct Transactions Success');
+        });
       }
     });
   }
@@ -1508,98 +1567,143 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   // region PaymentRoutes
 
-  getRouteList(merchant: Merchant) {
-    const filter = this.PaymentRoutesFilter.value;
-    filter.MercIdList = [merchant.Id];
-    this.references.getCurrencies(true)
-      .then(result => {
-        this.Currencies = result;
-        this.references.getPaymentSystemType(true)
-          .then(result => {
-            this.PaymentSystems = result;
-            this.admin.getCountries(true)
-              .then(result => {
-                this.Countries = result;
-                this.admin.getPaymentRoutes(filter).then(result => {
-                  result.forEach(route => {
-                    this.updateRoute(merchant, route);
-                  });
-                  merchant.RouteSource = new MatTableDataSource<PaymentRoute>(result);
-                  merchant.RouteSource.paginator = this.routePaginator;
-                  this.updateRoutesView(merchant);
-                });
-              })
-              .catch(() => {
-              });
-          })
-          .catch(() => {
+  getRelatedData(MercId: number) {
+    this.admin.getPaymentRoutesRelatedData(MercId).then(result => {
+      this.Websites = result.Websites;
+      this.Currencies = result.Currencies;
+      this.PaymentMethods = result.PaymentMethods;
+      this.TerminalAccesses = result.TerminalAccesses;
+      this.getRoutes(MercId);
+    }).catch(() => {
+      this.Websites = [];
+      this.Currencies = [];
+      this.PaymentMethods = [];
+      this.TerminalAccesses = [];
+      this.getRoutes(MercId);
+    });
+  }
+
+  getRoutes(MercId: number) {
+    this.message = 'Getting Data...';
+    const Filter = {
+      ...this.PaymentRoutesFilter.value
+    };
+    delete Filter.MercId;
+    this.admin.getAllPaymentRoutes(MercId, Filter).then(result => {
+      if (result.length > 0) {
+        this.message = null;
+      } else {
+        this.message = 'No Data! Please enter other values and click the "Get" button or Add New Route';
+      }
+      result.forEach(route => {
+        this.updateRouteView(route);
+      });
+      this.PaymentRoutes = result;
+      this.updateView();
+    });
+  }
+
+  addRoute() {
+    const MercId = this.expandedMerchant.Id;
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      `Add Payment Route for the Merchant ID: ${MercId}`, null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Add'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      AuthId: [null, Validators.required],
+      PaymentMethodId: [null, Validators.required],
+      Currency: [null, Validators.required],
+      Direction: [null, Validators.required],
+      Priority: [100, Validators.required],
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Website',
+          control: 'AuthId',
+          options: this.Websites,
+          prop: 'AuthId',
+          propName: 'Name'
+        },
+        {
+          type: 'select',
+          label: 'Payment Method',
+          control: 'PaymentMethodId',
+          options: this.PaymentMethods,
+          prop: 'Id',
+          propName: 'Name'
+        },
+        {
+          type: 'select',
+          label: 'Currency',
+          control: 'Currency',
+          options: this.Currencies,
+          prop: 'Code',
+        },
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Direction',
+          control: 'Direction',
+          options: [{Name: 'Payin', Id: 'IN'}, {Name: 'Payout', Id: 'OUT'}],
+          prop: 'Id',
+          propName: 'Name'
+        },
+        {
+          type: 'number',
+          label: 'Priority',
+          control: 'Priority',
+          max: 100,
+          min: 1,
+          placeholder: 'Min 1, Max 100'
+        }
+      ],
+    ];
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const NewRoute = {
+            MercId,
+            ...dialog.componentInstance.FormGroup.value,
+            Name: ''
+          };
+          const nowDate = new Date().toLocaleDateString('RU');
+          let DayCount = 1;
+          this.PaymentRoutes.forEach(item => {
+            if (item.Name?.includes(nowDate)) {
+              DayCount++;
+            }
           });
-      })
-      .catch(() => {
+          NewRoute.Name = this.PaymentMethods.find(item => item.Id === NewRoute.PaymentMethodId).Name
+            + ' ' + NewRoute.Currency
+            + ' ' + nowDate + '-' + DayCount;
+          this.admin.addPaymentRoutes(NewRoute).then(result => {
+            this.Websites.forEach(Website => {
+              if (result.AuthId === Website.AuthId) {
+                result.Website = Website;
+              }
+            });
+            this.PaymentMethods.forEach(PaymentMethod => {
+              if (result.PaymentMethodId === PaymentMethod.Id) {
+                result.PaymentMethod = PaymentMethod;
+              }
+            });
+            this.PaymentRoutes.push(result);
+            this.updateView();
+            // this.closeRouteDrawer();
+            this.app.say('accent', `Route "${result.Id} - ${result.Name}" created.`);
+          }).catch(() => {
+          });
+        }
       });
   }
 
-  updateRoutesView(merchant: Merchant) {
-    let PaymentRoutes = merchant.RouteSource.data;
-    PaymentRoutes = this.app.MultipleSort(PaymentRoutes, [
-      {name: 'MercId', direction: 'desc'},
-      {name: 'Website', direction: 'asc', subName: 'Id'},
-      {name: 'PaymentSystem', direction: 'asc'},
-      {name: 'Currency', direction: 'asc'},
-      {name: 'Priority', direction: 'desc'}]);
-    PaymentRoutes.forEach(route => {
-      PaymentRoutes.forEach(item => {
-        if (item.Id !== route.Id) {
-          if (item.Priority === route.Priority &&
-            item.Website.Id === route.Website.Id &&
-            item.PaymentSystem === route.PaymentSystem &&
-            item.Currency === route.Currency) {
-            route.Conflict = true;
-            item.Conflict = true;
-          }
-        }
-      });
-    });
-    merchant.RouteSource = new MatTableDataSource<PaymentRoute>(PaymentRoutes);
-    merchant.RouteSource.paginator = this.routePaginator;
-  }
-
-  updateRoute(merchant: Merchant, route: PaymentRoute) {
-    this.Countries.forEach(country => {
-      route.Countries.forEach((item, i) => {
-        if (country.Alpha3 === item) {
-          route.Countries.splice(i, 1);
-          route.Countries.push(country.Name);
-        }
-      });
-    });
-    route.MercName = merchant.Name;
-    route.Terminals.sort((a, b) => {
-      if (a.Priority > b.Priority) {
-        return -1;
-      }
-      if (a.Priority < b.Priority) {
-        return 1;
-      }
-      return 0;
-    });
-    route.Terminals.forEach(terminal => {
-      terminal.Rules.sort((a, b) => {
-        if (a.Type > b.Type) {
-          return -1;
-        }
-        if (a.Type < b.Type) {
-          return 1;
-        }
-        return 0;
-      });
-      terminal.Rules.forEach(rule => {
-        rule.Amount = (rule.Amount / Math.pow(10, route.MinorUnits)).toFixed(2);
-      });
-    });
-  }
-
-  setRoutPriority(merchant: Merchant, route: PaymentRoute, direction: 'Up' | 'Down') {
+  setRoutPriority(route: PaymentRoute, direction: 'Up' | 'Down') {
+    const MercId = this.expandedMerchant.Id;
     const priority = route.Priority;
     route.Conflict = false;
     switch (direction) {
@@ -1612,16 +1716,149 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         break;
       }
     }
-    this.admin.setPriorityPaymentRoutes(route).then(result => {
+    this.admin.setPriorityPaymentRoutes(MercId, route).then(result => {
       route.Priority = result.Priority;
-      merchant.RouteSource.data.forEach(item => {
+      this.PaymentRoutes.forEach(item => {
         if (item.Id !== result.Id) {
           item.Conflict = false;
         }
       });
-      this.updateRoutesView(merchant);
+      this.updateView();
     }).catch(() => {
       route.Priority = priority;
+    });
+  }
+
+  copyRoute(route: PaymentRoute) {
+    const MercId = this.expandedMerchant.Id;
+    const nowDate = new Date().toLocaleDateString('RU');
+    let DayCount = 1;
+    this.PaymentRoutes.forEach(item => {
+      if (item.Name?.includes(nowDate)) {
+        DayCount++;
+      }
+    });
+    const Name = this.PaymentMethods.find(item => item.Id === route.PaymentMethodId).Name
+      + ' ' + route.Currency
+      + ' ' + nowDate + '-' + DayCount;
+    this.admin.copyPaymentRoutes(MercId, route.Id, Name)
+      .then(result => {
+        this.updateRouteView(result);
+        this.PaymentRoutes.push(result);
+        this.updateView();
+        this.app.say('accent', `Route copied with "${result.Id} - ${Name}".`, 5);
+      })
+      .catch(() => {
+      });
+  }
+
+  deleteRoute(route: PaymentRoute) {
+    const MercId = this.expandedMerchant.Id;
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to delete a Route "${route.Id} - ${route.Name}" ?`, null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.deletePaymentRoutes(MercId, route)
+          .then(() => {
+            this.PaymentRoutes.forEach((item, i) => {
+              item.Conflict = false;
+              if (item.Id === route.Id) {
+                this.PaymentRoutes.splice(i, 1);
+              }
+            });
+            this.updateView();
+            this.app.say('accent', `Route "${route.Id} - ${route.Name}" deleted.`);
+          })
+          .catch(() => {
+          });
+      }
+    });
+  }
+
+  updateView() {
+    this.PaymentRoutes = this.app.MultipleSort(this.PaymentRoutes, [
+      {name: 'AuthId', direction: 'asc'},
+      {name: 'Direction', direction: 'asc'},
+      {name: 'PaymentMethodId', direction: 'asc'},
+      {name: 'Currency', direction: 'asc'},
+      {name: 'Priority', direction: 'desc'}]);
+    this.PaymentRoutes.forEach(route => {
+      this.PaymentRoutes.forEach(item => {
+        if (item.Id !== route.Id) {
+          if (item.Priority === route.Priority &&
+            item.Direction === route.Direction &&
+            item.AuthId === route.AuthId &&
+            item.PaymentMethodId === route.PaymentMethodId &&
+            item.Currency === route.Currency) {
+            route.Conflict = true;
+            item.Conflict = true;
+          }
+        }
+      });
+    });
+    this.expandedMerchant.RouteSource = new MatTableDataSource<PaymentRoute>(this.PaymentRoutes);
+    this.expandedMerchant.RouteSource.paginator = this.routePaginator;
+  }
+
+  updateRouteView(route: PaymentRoute) {
+    this.Websites.forEach(Website => {
+      if (route.AuthId === Website.AuthId) {
+        route.Website = Website;
+      }
+    });
+    this.PaymentMethods.forEach(PaymentMethod => {
+      if (route.PaymentMethodId === PaymentMethod.Id) {
+        route.PaymentMethod = PaymentMethod;
+      }
+    });
+    route.Rules.sort((a, b) => {
+      if (a.Priority > b.Priority) {
+        return -1;
+      }
+      if (a.Priority < b.Priority) {
+        return 1;
+      }
+      return 0;
+    });
+    route.Rules.forEach(Rule => {
+      this.TerminalAccesses.forEach(TerminalAccess => {
+        if (Rule.TerminalAccessId === TerminalAccess.Id) {
+          if (this.Gates) {
+            this.Gates.forEach(provider => {
+              provider.Terminals.forEach(terminal => {
+                if (TerminalAccess.Id === terminal.Id) {
+                  Object.assign(TerminalAccess, terminal);
+                  TerminalAccess['Provider'] = provider.Name;
+                }
+              });
+            });
+          }
+          Rule.TerminalAccess = TerminalAccess;
+        }
+      });
+      const BinCountries = [];
+      Rule.BinCountries?.forEach(item => {
+        this.CardCountries?.forEach(country => {
+          if (item === country.Alpha3) {
+            BinCountries.push(country.Name);
+          }
+        });
+      });
+      Rule.BinCountriesView = BinCountries;
+      const IPCountries = [];
+      Rule.IPCountries?.forEach(item => {
+        this.CardCountries?.forEach(country => {
+          if (item === country.Alpha3) {
+            IPCountries.push(country.Name);
+          }
+        });
+      });
+      Rule.IPCountriesView = IPCountries;
     });
   }
 
@@ -1635,13 +1872,256 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   expandRoute(route: PaymentRoute | null) {
     this.expandedMerchant.expandedRoute = route;
+    if (route) {
+      this.admin.getPaymentRouteRuleRelatedData(this.expandedMerchant.Id, route)
+        .then(RelatedData => {
+          this.Gates = RelatedData.Providers;
+          this.CardCategories = RelatedData.CardCategories;
+          this.CardBrands = RelatedData.CardBrands;
+          this.CardCountries = RelatedData.CardCountries;
+          this.CardTypes = RelatedData.CardTypes;
+          this.admin.getPaymentRouteRules(this.expandedMerchant.Id, route)
+            .then(rules => {
+              route.Rules = rules;
+              this.updateRouteView(route);
+              route.Rules.forEach(item => {
+                route.Rules.forEach(rule => {
+                  if (item.Id !== rule.Id && item.Priority === rule.Priority && item.TerminalAccessId === rule.TerminalAccessId) {
+                    item.Conflict = true;
+                    rule.Conflict = true;
+                  }
+                });
+              });
+              route.rulesDataSource = new MatTableDataSource<PaymentRouteRule>(route.Rules);
+
+              this.expandedMerchant.expandedRoute = route;
+              // this.app.navigate('/home/gateway/payment_routes/detail/' + route.Id);
+            })
+            .catch(() => {
+            });
+        })
+        .catch(() => {
+        });
+    }
   }
 
-  RoutesCardView(select) {
-    this.expandedMerchant.expandedRoute = select.value;
-    this.app.setStorage('RouteCardView', select.value);
+  setRoutState(route: PaymentRoute) {
+    const MercId = this.expandedMerchant.Id;
+    this.admin.setStatePaymentRoutes(MercId, route).then(result => {
+      route.State = result.State;
+      this.expandedMerchant.expandedRoute.State = result.State;
+      this.PaymentRoutes.forEach(item => {
+        if (item.Id === result.Id) {
+          Object.assign(item, result);
+        }
+      });
+      this.updateView();
+    }).catch(() => {
+    });
+  }
+
+  setRulePriority(rule: PaymentRouteRule, direction: 'Up' | 'Down') {
+    const priority = rule.Priority;
+    rule.Conflict = false;
+    switch (direction) {
+      case 'Up': {
+        rule.Priority++;
+        break;
+      }
+      case 'Down': {
+        rule.Priority--;
+        break;
+      }
+    }
+    const MercId = this.expandedMerchant.Id;
+    this.admin.setPriorityPaymentRouteRule(MercId, rule).then(result => {
+      rule.Priority = result.Priority;
+      this.updateView();
+    }).catch(() => {
+      rule.Priority = priority;
+    });
+  }
+
+  editRules(Rule: PaymentRouteRule) {
+    const MercId = this.expandedMerchant.Id;
+    const dialog = this.app.dialogue('Rules', 'edit_note',
+      `Edit Rules for Terminal ${Rule.TerminalAccess.Id} - ${Rule.TerminalAccess.Name}`, null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Save'
+      });
+    dialog.componentInstance.CardCategories = this.CardCategories;
+    dialog.componentInstance.CardBrands = this.CardBrands;
+    dialog.componentInstance.CardCountries = this.CardCountries;
+    dialog.componentInstance.CardTypes = this.CardTypes;
+    dialog.componentInstance.FormGroup = this.formBuilder.group({
+      PaymentSystems: [Rule.PaymentSystems],
+      CardTypes: [Rule.CardTypes],
+      CardCategories: [Rule.CardCategories],
+      CardBanks: [Rule.CardBanks],
+      IPCountries: [Rule.IPCountries],
+      BinCountries: [Rule.BinCountries],
+      BinList: [Rule.BinList],
+
+      MinAmount: [Rule.MinAmount],
+      MaxAmount: [Rule.MaxAmount],
+      FixAmount: [Rule.FixAmount],
+
+      SuccessCardCount: [Rule.CardCount?.Success],
+      FailedCardCount: [Rule.CardCount?.Failed],
+      PeriodCardCount: [Rule.CardCount?.Period],
+
+      SuccessTerminalCount: [Rule.TerminalCount?.Success],
+      FailedTerminalCount: [Rule.TerminalCount?.Failed],
+      PeriodTerminalCount: [Rule.TerminalCount?.Period]
+    });
+    dialog.componentInstance.setAmountRules(dialog.componentInstance.FormGroup);
+    dialog.componentInstance.setCountRules(dialog.componentInstance.FormGroup);
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const updateRule = {
+          MercId,
+          ...Rule,
+          ...dialog.componentInstance.FormGroup.value,
+        };
+
+        updateRule.CardCount = updateRule.PeriodCardCount && updateRule.SuccessCardCount && updateRule.FailedCardCount ? {
+          Success: updateRule.SuccessCardCount,
+          Failed: updateRule.FailedCardCount,
+          Period: updateRule.PeriodCardCount
+        } : updateRule.PeriodCardCount && updateRule.SuccessCardCount && !updateRule.FailedCardCount ? {
+          Success: updateRule.SuccessCardCount,
+          Period: updateRule.PeriodCardCount,
+          FailedCounterId: updateRule.CardCount?.FailedCounterId
+        } : updateRule.PeriodCardCount && !updateRule.SuccessCardCount && updateRule.FailedCardCount ? {
+          Failed: updateRule.FailedCardCount,
+          Period: updateRule.PeriodCardCount,
+          SuccessCounterId: updateRule.CardCount?.SuccessCounterId,
+        } : !updateRule.PeriodCardCount && !updateRule.SuccessCardCount && !updateRule.FailedCardCount && updateRule.CardCount?.SuccessCounterId && updateRule.CardCount?.FailedCounterId ? {
+          SuccessCounterId: updateRule.CardCount?.SuccessCounterId,
+          FailedCounterId: updateRule.CardCount?.FailedCounterId
+        } : null;
+        delete updateRule.SuccessCardCount;
+        delete updateRule.FailedCardCount;
+        delete updateRule.PeriodCardCount;
+
+        updateRule.TerminalCount = updateRule.PeriodTerminalCount && updateRule.SuccessTerminalCount && updateRule.FailedTerminalCount ? {
+          Success: updateRule.SuccessTerminalCount,
+          Failed: updateRule.FailedTerminalCount,
+          Period: updateRule.PeriodTerminalCount
+        } : updateRule.PeriodTerminalCount && updateRule.SuccessTerminalCount && !updateRule.FailedTerminalCount ? {
+          Success: updateRule.SuccessTerminalCount,
+          Period: updateRule.PeriodTerminalCount,
+          FailedCounterId: updateRule.TerminalCount?.FailedCounterId
+        } : updateRule.PeriodTerminalCount && !updateRule.SuccessTerminalCount && updateRule.FailedTerminalCount ? {
+          Failed: updateRule.FailedTerminalCount,
+          Period: updateRule.PeriodTerminalCount,
+          SuccessCounterId: updateRule.TerminalCount?.SuccessCounterId,
+        } : !updateRule.PeriodTerminalCount && !updateRule.SuccessTerminalCount && !updateRule.FailedTerminalCount && updateRule.TerminalCount?.SuccessCounterId && updateRule.TerminalCount?.FailedCounterId ? {
+          SuccessCounterId: updateRule.TerminalCount?.SuccessCounterId,
+          FailedCounterId: updateRule.TerminalCount?.FailedCounterId
+        } : null;
+        delete updateRule.SuccessTerminalCount;
+        delete updateRule.FailedTerminalCount;
+        delete updateRule.PeriodTerminalCount;
+
+        delete updateRule.TerminalAccess;
+        delete updateRule.BinCountriesView;
+        delete updateRule.IPCountriesView;
+        delete updateRule.Conflict;
+        this.admin.updatePaymentRouteRule(updateRule).then(result => {
+          this.expandedMerchant.expandedRoute.Rules.forEach(rule => {
+            if (rule.Id === Rule.Id) {
+              Object.assign(rule, result);
+            }
+          });
+          this.updateView();
+        });
+      }
+    });
+  }
+
+  addTerminal() {
+    const MercId = this.expandedMerchant.Id;
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      `Add Terminal for Payment Rout: ${this.expandedMerchant.expandedRoute.Id}`, null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Add'
+      });
+    dialog.componentInstance.FormGroup = this.formBuilder.group({
+      Provider: [null, Validators.required],
+      TerminalAccessId: [null, Validators.required],
+      Priority: [100, Validators.required]
+    });
+    const filteredTerminals = dialog.componentInstance.FormGroup.get('Provider').valueChanges
+      .pipe(
+        startWith(''),
+        map(provider => provider ? this._filtrateTerminals(true, provider['Terminals'], 'Enabled') : [])
+      );
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Provider',
+          control: 'Provider',
+          options: this.Gates,
+          fullValue: true,
+          prop: 'Name'
+        },
+        {
+          type: 'select',
+          label: 'Terminal',
+          control: 'TerminalAccessId',
+          options: filteredTerminals,
+          async: true,
+          prop: 'Id',
+          propName: 'Name',
+        },
+        {
+          type: 'number',
+          label: 'Priority',
+          control: 'Priority',
+          max: 100,
+          min: 1,
+          placeholder: 'Min 1, Max 100'
+        }
+      ],
+    ];
     setTimeout(() => {
-      this.updateRoutesView(this.expandedMerchant);
+      dialog.componentInstance.FormGroup.get('Provider').setValue(this.Gates[0]);
+    });
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const newRule = {
+            MercId,
+            PaymentRouteId: this.expandedMerchant.expandedRoute.Id,
+            ...dialog.componentInstance.FormGroup.value,
+          };
+          delete newRule.Provider;
+          this.admin.addPaymentRouteRule(newRule).then(() => {
+            this.expandRoute(this.expandedMerchant.expandedRoute);
+          });
+        }
+      });
+  }
+
+  removeTerminal(Rule: PaymentRouteRule) {
+    const MercId = this.expandedMerchant.Id;
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to delete a Terminal "${Rule.TerminalAccessId} - ${Rule.TerminalAccess.Name}" ?`, null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.deletePaymentRouteRule(MercId, Rule).then(() => {
+          this.expandRoute(this.expandedMerchant.expandedRoute);
+        });
+      }
     });
   }
 
@@ -1686,6 +2166,409 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   // endregion
+
+  // region Checkout Page
+  getAllCheckoutPage(MercId: number) {
+    this.admin.getAllCheckoutPage(MercId).then(result => {
+      result.sort((a, b) => {
+        if (a.AuthId > b.AuthId) {
+          return 1;
+        }
+        if (a.AuthId < b.AuthId) {
+          return -1;
+        }
+      });
+      this.expandedMerchant.CheckoutSource = new MatTableDataSource<CheckoutPage>(result);
+      this.expandedMerchant.CheckoutSource.paginator = this.checkoutPaginator;
+    });
+  }
+
+  addCheckoutPage(MercId: number) {
+    this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
+      this.CheckoutData = result;
+      const dialog = this.app.dialogue('Templates', 'add_circle',
+        'Add Checkout Page', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Create'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Name: [null, Validators.required],
+        Website: [null, Validators.required],
+        PaymentMethods: [null, Validators.required],
+        Languages: [['En', 'Ge', 'Ru'], Validators.required],
+
+        Favicon: [null],
+        LogoUrl: [null],
+        FontUrl: [null],
+        BannerUrl: [null],
+
+        FontColor: ['#202020', Validators.required],
+        BackgroundColor: ['#FFFFFF', Validators.required],
+        BannerColor: ['#E1E1E17F', Validators.required],
+        ButtonColor: ['#000000', Validators.required],
+        ButtonFontColor: ['#FFFFFF', Validators.required]
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'input',
+            label: 'Name',
+            control: 'Name'
+          },
+          {
+            type: 'select',
+            label: 'Website',
+            control: 'Website',
+            options: this.CheckoutData.Websites,
+            fullValue: true,
+            prop: 'Id',
+            propName: 'Name'
+          },
+        ],
+        [
+          {
+            type: 'select',
+            label: 'Payment Methods',
+            control: 'PaymentMethods',
+            options: this.CheckoutData.PaymentMethods,
+            multiple: true,
+            prop: 'Id',
+            propName: 'Name'
+          }
+        ],
+        [
+          {
+            type: 'select',
+            label: 'Languages',
+            control: 'Languages',
+            options: [{Id: 'En', Label: 'English'}, {Id: 'Ge', Label: 'German'}, {Id: 'Ru', Label: 'Russian'}],
+            multiple: true,
+            prop: 'Id'
+          }
+        ],
+        [
+          {
+            type: 'input',
+            label: 'Font Color',
+            control: 'FontColor'
+          },
+          {
+            type: 'input',
+            label: 'Background Color',
+            control: 'BackgroundColor'
+          },
+          {
+            type: 'input',
+            label: 'Banner Color',
+            control: 'BannerColor'
+          },
+          {
+            type: 'input',
+            label: 'Button Color',
+            control: 'ButtonColor'
+          },
+          {
+            type: 'input',
+            label: 'Button Font Color',
+            control: 'ButtonFontColor'
+          },
+        ]
+      ];
+      dialog.afterClosed()
+        .subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const NewCheckoutPage = {
+              ...dialog.componentInstance.FormGroup.value
+            };
+            NewCheckoutPage.AuthId = NewCheckoutPage.Website.Id;
+            NewCheckoutPage.Website = NewCheckoutPage.Website.Name;
+            this.admin.addCheckoutPage(MercId, NewCheckoutPage).then(() => {
+              this.getAllCheckoutPage(MercId);
+            });
+          }
+        });
+    });
+  }
+
+  editCheckoutPage(MercId: number, CheckoutPage: CheckoutPage) {
+    this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
+      this.CheckoutData = result;
+      const dialog = this.app.dialogue('Templates', 'edit_note',
+        'Edit Checkout Page', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Save'
+        });
+      const website = this.CheckoutData.Websites.find(website => website.Id === CheckoutPage.AuthId);
+      const paymentMethods = CheckoutPage.PaymentMethods.map(method => {
+        return method.Id;
+      });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Id: [CheckoutPage.Id, Validators.required],
+        Name: [CheckoutPage.Name, Validators.required],
+        Website: [website, Validators.required],
+        PaymentMethods: [paymentMethods, Validators.required],
+        Languages: [CheckoutPage.Languages, Validators.required],
+
+        Favicon: [CheckoutPage.Favicon],
+        LogoUrl: [CheckoutPage.LogoUrl],
+        FontUrl: [CheckoutPage.FontUrl],
+        BannerUrl: [CheckoutPage.BannerUrl],
+
+        FontColor: [CheckoutPage.FontColor, Validators.required],
+        BackgroundColor: [CheckoutPage.BackgroundColor, Validators.required],
+        BannerColor: [CheckoutPage.BannerColor, Validators.required],
+        ButtonColor: [CheckoutPage.ButtonColor, Validators.required],
+        ButtonFontColor: [CheckoutPage.ButtonFontColor, Validators.required]
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'input',
+            label: 'Name',
+            control: 'Name'
+          },
+          {
+            type: 'select',
+            label: 'Website',
+            control: 'Website',
+            options: this.CheckoutData.Websites,
+            fullValue: true,
+            prop: 'Id',
+            propName: 'Name'
+          },
+        ],
+        [
+          {
+            type: 'select',
+            label: 'Payment Methods',
+            control: 'PaymentMethods',
+            options: this.CheckoutData.PaymentMethods,
+            multiple: true,
+            prop: 'Id',
+            propName: 'Name'
+          }
+        ],
+        [
+          {
+            type: 'select',
+            label: 'Languages',
+            control: 'Languages',
+            options: [{Id: 'En', Label: 'English'}, {Id: 'Ge', Label: 'German'}, {Id: 'Ru', Label: 'Russian'}],
+            multiple: true,
+            prop: 'Id'
+          }
+        ],
+        [
+          {
+            type: 'fileControl',
+            label: 'Favicon',
+            control: 'Favicon',
+            accept: 'image/*'
+          },
+          {
+            type: 'fileControl',
+            label: 'Logo',
+            control: 'LogoUrl',
+            accept: 'image/*'
+          },
+          {
+            type: 'fileControl',
+            label: 'Font',
+            control: 'FontUrl',
+          },
+          {
+            type: 'fileControl',
+            label: 'Banner',
+            control: 'BannerUrl',
+            accept: 'image/*'
+          },
+        ],
+        [
+          {
+            type: 'input',
+            label: 'Font Color',
+            control: 'FontColor'
+          },
+          {
+            type: 'input',
+            label: 'Background Color',
+            control: 'BackgroundColor'
+          },
+          {
+            type: 'input',
+            label: 'Banner Color',
+            control: 'BannerColor'
+          },
+          {
+            type: 'input',
+            label: 'Button Color',
+            control: 'ButtonColor'
+          },
+          {
+            type: 'input',
+            label: 'Button Font Color',
+            control: 'ButtonFontColor'
+          },
+        ]
+      ];
+      dialog.afterClosed()
+        .subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const UpdateCheckoutPage = {
+              ...dialog.componentInstance.FormGroup.value
+            };
+            UpdateCheckoutPage.AuthId = UpdateCheckoutPage.Website.Id;
+            UpdateCheckoutPage.Website = UpdateCheckoutPage.Website.Name;
+            this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+            if (CheckoutPage.Favicon !== UpdateCheckoutPage.Favicon && UpdateCheckoutPage.Favicon !== null) {
+              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'Favicon').then(fileId => {
+                this.admin.sendFile(fileId, UpdateCheckoutPage.Favicon).then(() => {
+                  UpdateCheckoutPage.Favicon = '/files/' + fileId;
+                  this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+                });
+              }).catch(() => {
+                UpdateCheckoutPage.Favicon = '';
+                this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+              });
+            }
+            if (CheckoutPage.LogoUrl !== UpdateCheckoutPage.LogoUrl && UpdateCheckoutPage.LogoUrl !== null) {
+              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'LogoUrl').then(fileId => {
+                this.admin.sendFile(fileId, UpdateCheckoutPage.LogoUrl).then(() => {
+                  UpdateCheckoutPage.LogoUrl = '/files/' + fileId;
+                  this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+                });
+              }).catch(() => {
+                UpdateCheckoutPage.LogoUrl = '';
+                this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+              });
+            }
+            if (CheckoutPage.BannerUrl !== UpdateCheckoutPage.BannerUrl && UpdateCheckoutPage.BannerUrl !== null) {
+              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'BannerUrl').then(fileId => {
+                this.admin.sendFile(fileId, UpdateCheckoutPage.BannerUrl).then(() => {
+                  UpdateCheckoutPage.BannerUrl = '/files/' + fileId;
+                  this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+                });
+              }).catch(() => {
+                UpdateCheckoutPage.BannerUrl = '';
+                this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+              });
+            }
+            if (CheckoutPage.FontUrl !== UpdateCheckoutPage.FontUrl && UpdateCheckoutPage.FontUrl !== null) {
+              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'FontUrl').then(fileId => {
+                this.admin.sendFile(fileId, UpdateCheckoutPage.FontUrl).then(() => {
+                  UpdateCheckoutPage.FontUrl = '/files/' + fileId;
+                  this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+                });
+              }).catch(() => {
+                UpdateCheckoutPage.FontUrl = '';
+                this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+              });
+            }
+          }
+        });
+    });
+  }
+
+
+  editCheckoutPageInputs(MercId: number, CheckoutPage: CheckoutPage) {
+    this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
+      this.CheckoutData = result;
+      const dialog = this.app.dialogue('Templates', 'design_services',
+        'Edit Custom Inputs', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Save'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({});
+      dialog.componentInstance.FormFields = [];
+      this.CheckoutData.CustomInputs.forEach(Field => {
+        const Input = CheckoutPage.CustomInputs.find(Input => Input.Name === Field.Name);
+        const value = Input ? Input.Required ? 'Is Required' : 'Is Optional' : 'Not Used';
+        dialog.componentInstance.FormGroup.registerControl(Field.Name, new FormControl(value, Validators.required));
+        dialog.componentInstance.FormFields.push([{
+          type: 'select',
+          label: Field.Name,
+          control: Field.Name,
+          options: ['Not Used', 'Is Required', 'Is Optional']
+        }]);
+      });
+      dialog.afterClosed()
+        .subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const paymentMethods = CheckoutPage.PaymentMethods.map(method => {
+              return method.Id;
+            });
+            const UpdateCheckoutPage = {
+              ...CheckoutPage,
+              PaymentMethods: paymentMethods
+            };
+            const customInputs = dialog.componentInstance.FormGroup.value;
+            UpdateCheckoutPage.CustomInputs = [];
+            this.CheckoutData.CustomInputs.find(item => {
+              if (customInputs[item.Name] !== 'Not Used') {
+                const input = {
+                  ...item,
+                  Required: customInputs[item.Name] === 'Is Required'
+                };
+                UpdateCheckoutPage.CustomInputs.push(input);
+              }
+            });
+            this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+          }
+        });
+    });
+  }
+
+  updateCheckoutPage(MercId: number, UpdateCheckoutPage: CheckoutPage, CheckoutPage?: CheckoutPage) {
+    this.admin.updateCheckoutPage(MercId, UpdateCheckoutPage).then(result => {
+      result.PaymentMethods = result.PaymentMethods.map(item => {
+        return this.CheckoutData.PaymentMethods.find(method => method.Id === item);
+      });
+      Object.assign(CheckoutPage, result);
+    });
+  }
+
+  setActivityCheckoutPage(MercId: number, CheckoutPage: CheckoutPage) {
+    this.admin.setActiveCheckoutPage(MercId, CheckoutPage).then(result => {
+      this.expandedMerchant.CheckoutSource.data.forEach(CheckoutPage => {
+        result.forEach(item => {
+          if (item.Id === CheckoutPage.Id) {
+            CheckoutPage.Active = item.Active;
+          }
+        });
+      });
+    });
+  }
+
+  deleteCheckoutPage(MercId: number, CheckoutPage: CheckoutPage) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to delete a Checkout Page "${CheckoutPage.Id} - ${CheckoutPage.Name}" ?`, null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.deleteCheckoutPage(MercId, CheckoutPage).then(() => {
+          this.getAllCheckoutPage(MercId);
+        });
+      }
+    });
+  }
+
+  applyCheckoutFilter(event?: Event) {
+    const filterValue = event ? (event.target as HTMLInputElement).value.toLowerCase() : '';
+    this.expandedMerchant.CheckoutSource.filter = filterValue.trim().toLowerCase();
+    if (this.expandedMerchant.CheckoutSource.paginator) {
+      this.expandedMerchant.CheckoutSource.paginator.firstPage();
+    }
+  }
+
+  // endregion
+
 
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.toLowerCase();
@@ -1744,6 +2627,11 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     if (this.eventSub) {
       this.eventSub.unsubscribe();
     }
+  }
+
+  private _filtrateTerminals(value, array, key): { Id: number; Name: string; }[] {
+    const filterValue = typeof value === 'string' ? value.toLowerCase() : value;
+    return array.filter(option => typeof value === 'string' ? option[key].toLowerCase().includes(filterValue) : option[key] === filterValue);
   }
 }
 

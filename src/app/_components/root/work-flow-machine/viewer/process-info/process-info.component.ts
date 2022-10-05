@@ -12,7 +12,9 @@ import {NestedTreeControl} from '@angular/cdk/tree';
 })
 export class ProcessInfoComponent implements OnInit, OnDestroy {
   treeControl = new NestedTreeControl<StageData>(node => node.Childes);
+  treeRepeatsControl = new NestedTreeControl<StageData>(node => node.Childes);
   stageDataSource = new MatTableDataSource<StageData>([]);
+  stageRepeatsDataSource = new MatTableDataSource<StageData>([]);
   displayedColumns: string[] = [
     'Index', 'Name',
     'Elapsed', 'Additional',
@@ -34,6 +36,10 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
       this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
       this.treeControl.dataNodes = this.wfm.ProcessView.Stages;
     }
+    if (this.wfm.ProcessChildViews) {
+      this.stageRepeatsDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessChildViews);
+      this.treeRepeatsControl.dataNodes = this.wfm.ProcessChildViews;
+    }
   }
 
   showContext(context: object, title?: string, subtitle?: string) {
@@ -46,15 +52,13 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
       });
   }
 
-  showProcessConfigure(Process) {
+  showProcessConfigure(name: string, version: string) {
     const self = this.wfm.ProcessView;
-    const process = {
-      Name: Process.ProcessName
-    } as Process;
-    this.wfm.getProcessConfiguration(process, Process.ProcessVersion).then(result => {
+    const process = {Name: name} as Process;
+    this.wfm.getProcessConfiguration(process, version).then(result => {
       this.wfm.SearchValue = result.Name;
-      const id = result.Name.replace(/\s/g, '') + '-' + Process.ProcessVersion;
-      this.wfm.ProcessConfigureName = result.Name + ' - ' + Process.ProcessVersion;
+      const id = result.Name.replace(/\s/g, '') + '-' + version;
+      this.wfm.ProcessConfigureName = result.Name + ' - ' + version;
       this.app.navigate('/home/wfm/configurator', id);
       setTimeout(() => {
         this.wfm.ProcessView = self;
@@ -76,5 +80,6 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.wfm.ProcessView = null;
     this.wfm.ProcessViewName = null;
+    this.wfm.ProcessChildViews = null;
   }
 }

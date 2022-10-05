@@ -49,6 +49,14 @@ export enum Command {
   AuthsChangeActivity = 'Auths.ChangeActivity',
   AuthsMerchantGet = 'Auths.GetMerchantAuths',
 
+  AdminAreaCatalogsTreeGetAll = 'AdminArea.Catalogs.Tree.GetAll',
+  AdminAreaCatalogsAdd = 'AdminArea.Catalogs.Add',
+  AdminAreaCatalogsDelete = 'AdminArea.Catalogs.Delete',
+  AdminAreaCatalogsMove = 'AdminArea.Catalogs.Move',
+  AdminAreaCatalogsContentAdd = 'AdminArea.Catalogs.Content.Add',
+  AdminAreaCatalogsContentDelete = 'AdminArea.Catalogs.Content.Delete',
+  AdminAreaCatalogsContentMove = 'AdminArea.Catalogs.Content.Move',
+
   AuthsResetCache = 'AuthServer.ResetCache',
   AuthsGetPermissionId = 'Auth.GetPermissionId',
   AuthsGetPermissionTree = 'Auth.GetPermissionTree',
@@ -76,6 +84,8 @@ export enum Command {
   // region WFM
   WFMProcessesGet = 'WFM.GetProcesses',
   WFMRestartProcess = 'WFM.RestartProcess',
+  WFMRestartProcess2 = 'WFM.RestartProcess2',
+  WFMRestartProcessWithNewData = 'WFM.RestartProcessWithNewData',
   WFMProcessVersionStore = 'WFM.StoreProcessVersion',
   WFMGetProcessConfiguration = 'WFM.GetProcessConfiguration',
   WFMSetProcessDefaultVersion = 'WFM.SetProcessDefaultVersion',
@@ -141,6 +151,13 @@ export enum Command {
   Disable2FA = 'AdminArea.User.Disable2FA',
   // endregion
 
+  // region Managers
+  ManagerAdminsGetAll = 'AdminArea.ManagerAdmins.GetAll',
+  ManagerAdminsAdd = 'AdminArea.ManagerAdmins.Add',
+  ManagerAdminsResetPassword = 'AdminArea.ManagerAdmins.ResetPassword',
+  ManagerAdminsChangeActivity = 'AdminArea.ManagerAdmins.ChangeActivity',
+  // endregion
+
   // region System Operators
   SystemOperatorsChangeActivity = 'System.Operators.ChangeActivity',
   SystemOperatorsResetPassword = 'System.Operators.ResetPassword',
@@ -159,6 +176,11 @@ export enum Command {
   // endregion
 
   // region AdminArea
+
+  MerchantsTransactionFinancialGroupByRelatedData = 'AdminArea.Merchants.Transaction.Financial.GroupBy.GetRelatedData',
+  MerchantsTransactionFinancialGroupBy = 'AdminArea.Merchants.Transaction.Financial.GroupBy',
+
+
   TicketsAnswerAttachFiles = 'AdminArea.Supports.Tickets.Answer.AttachFiles',
   TicketMessagesDelete = 'AdminArea.Supports.TicketMessages.Delete',
   SettingsAddList = 'AdminArea.Settings.AddList',
@@ -170,8 +192,12 @@ export enum Command {
   LimitsDelete = 'AdminArea.Limits.Delete',
   LimitsAdd = 'AdminArea.Limits.Add',
   LimitsChangeActivity = 'AdminArea.Limits.ChangeActivity',
-  OrdersCurrentActivities = 'AdminArea.Orders.CurrentActivities',
-  OrdersList = 'AdminArea.Orders.List',
+
+  GetTransactionList = 'AdminArea.Transaction.List',
+  GetTransactionRelatedData = 'AdminArea.Transaction.GetRelatedData',
+  GetOrderDetails = 'AdminArea.Transaction.GetDetails',
+  CreateTransactionsCorrection = 'AdminArea.Transaction.CreateCorrection',
+
   ResendCallback = 'AdminArea.ResendCallback',
   DeliverySmsGet = 'AdminArea.Delivery.GetSmsMessages',
   GetCountries = 'AdminArea.References.Country.GetAll',
@@ -205,7 +231,6 @@ export enum Command {
   FeeGroupFeeRatesRelatedData = 'AdminArea.FeeGroup.FeeRate.GetRelatedData',
 
   CardsReferencesBin = 'AdminArea.Cards.References.Bin',
-  CardsReferencesBank = 'AdminArea.Cards.References.Bank',
 
   CloneRelatedData = 'AdminArea.Auths.Clone.GetRelatedData',
   CloneSettings = 'AdminArea.Auths.Clone',
@@ -215,6 +240,7 @@ export enum Command {
 
   RegistryGetList = 'AdminArea.Registry.GetList',
   RegistryGenerate = 'AdminArea.Registry.Generate',
+  RegistryGetRelatedData = 'AdminArea.Registry.Generate.GetRelatedData',
   RegistryGetFile = 'AdminArea.Registry.GetFile',
 
   ProvidersGetAll = 'AdminArea.Providers.GetAll',
@@ -227,36 +253,85 @@ export enum Command {
   UpdateBprTemplate = 'AdminArea.BprTemplate.Update',
   ValidateBprTemplate = 'AdminArea.BprTemplate.Validate',
   ChangeActivityBprTemplate = 'AdminArea.BprTemplate.ChangeActivity',
-
+  RecalculateFees = 'AdminArea.Fees.Recalculate',
+  RecalculateFeesGetRelatedData = 'AdminArea.Fees.Recalculate.GetRelatedData',
 
   // region PaymentRoutes
-  // AdminArea.PaymentRoute.Add
-  // AdminArea.PaymentRoute.ChangeState
-  // AdminArea.PaymentRoute.Delete
-
-  // AdminArea.PaymentRoute.GetAll
-  // AdminArea.PaymentRoute.GetRelatedData
-
-  // AdminArea.PaymentRoute.Rule.Add
-  // AdminArea.PaymentRoute.Rule.Delete
-  // AdminArea.PaymentRoute.Rule.GetAll
-  // AdminArea.PaymentRoute.Rule.GetRelatedData
-  // AdminArea.PaymentRoute.Rule.Update
-
 
   GetAllPaymentRoutes = 'AdminArea.PaymentRoute.GetAll',
-
   GetRelatedDataPaymentRoutes = 'AdminArea.PaymentRoute.GetRelatedData',
-  GetPaymentRoutes = 'AdminArea.PaymentRoute.GetAll',
+  SetPriorityPaymentRoutes = 'AdminArea.PaymentRoute.SetPriority',
+  CopyPaymentRoutes = 'AdminArea.PaymentRoute.Copy',
+  AddPaymentRoutes = 'AdminArea.PaymentRoute.Add',
+  ChangeStatePaymentRoutes = 'AdminArea.PaymentRoute.ChangeState',
+  DeletePaymentRoutes = 'AdminArea.PaymentRoute.Delete',
 
-  TerminalsList = 'PersonalArea.Terminals.List',
-  GetPaymentRoute = 'PersonalArea.PaymentRoutes.Get',
-  AddPaymentRoutes = 'PersonalArea.PaymentRoutes.Add',
-  UpdatePaymentRoutes = 'PersonalArea.PaymentRoutes.Update',
-  ChangePriorityPaymentRoutes = 'PersonalArea.PaymentRoutes.ChangePriority',
-  ChangeStatePaymentRoutes = 'PersonalArea.PaymentRoutes.ChangeState',
-  DeletePaymentRoutes = 'PersonalArea.PaymentRoutes.Delete',
-  CopyPaymentRoutes = 'PersonalArea.PaymentRoutes.Copy',
+  GetPaymentRouteRules = 'AdminArea.PaymentRoute.Rule.GetAll',
+  GetPaymentRouteRuleRelatedData = 'AdminArea.PaymentRoute.Rule.GetRelatedData',
+  SetPriorityPaymentRouteRule = 'AdminArea.PaymentRoute.Rule.SetPriority',
+  AddPaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Add',
+  UpdatePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Update',
+  DeletePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Delete',
+
+  // endregion
+
+  // region PaymentLinks
+  GetAllPaymentLink = 'AdminArea.PaymentLink.GetAll',
+  GetTransactionsPaymentLink = 'AdminArea.PaymentLink.GetTransactions',
+  // endregion
+
+  // region Checkout Page
+
+  CheckoutPageGetAll = 'AdminArea.CheckoutPage.GetAll',
+  CheckoutPageAdd = 'AdminArea.CheckoutPage.Add',
+  CheckoutPageGetRelatedData = 'AdminArea.CheckoutPage.Add.GetRelatedData',
+  CheckoutPageSetActive = 'AdminArea.CheckoutPage.SetActive',
+  CheckoutPageUpdate = 'AdminArea.CheckoutPage.Update',
+  CheckoutPageDelete = 'AdminArea.CheckoutPage.Delete',
+
+  // endregion
+
+  // region Indicators
+
+  IndicatorsTypesGetAll = 'AdminArea.Indicators.Types.GetAll',
+  IndicatorsTypesUpsert = 'AdminArea.Indicators.Types.Upsert',
+  IndicatorsTypesGetRelatedData = 'AdminArea.Indicators.Types.GetRelatedData',
+  IndicatorsTypesValidate = 'AdminArea.Indicators.Types.Validate',
+  IndicatorsTypesChangeActivity = 'AdminArea.Indicators.Types.ChangeActivity',
+
+  IndicatorsCountersGetAll = 'AdminArea.Indicators.Counters.GetAll',
+  IndicatorsCountersUpsert = 'AdminArea.Indicators.Counters.Upsert',
+  IndicatorsCountersGetRelatedData = 'AdminArea.Indicators.Counters.GetRelatedData',
+  IndicatorsCountersChangeActivity = 'AdminArea.Indicators.Counters.ChangeActivity',
+
+  // endregion
+
+  // region Releases
+  ReleasesGetAll = 'AdminArea.Releases.GetAll',
+  ReleasesCreate = 'AdminArea.Releases.Create',
+  ReleasesBlock = 'AdminArea.Releases.Block',
+  ReleasesDelete = 'AdminArea.Releases.Delete',
+  // endregion
+
+  // region Translate
+  KeyFilterRelatedData = 'AdminArea.Localization.Key.GetListFiltered.GetRelatedData',
+  KeyGetListFiltered = 'AdminArea.Localization.Key.GetListFiltered',
+  KeyAddRelatedData = 'AdminArea.Localization.Key.Add.GetRelatedData',
+  KeyAdd = 'AdminArea.Localization.Key.Add',
+  KeyUpdateGetRelatedData = 'AdminArea.Localization.Key.Update.GetRelatedData',
+  KeyUpdate = 'AdminArea.Localization.Key.Update',
+  KeyDelete = 'AdminArea.Localization.Key.Delete',
+
+  TranslateFilterGetRelatedData = 'AdminArea.Localization.Translate.GetListFiltered.GetRelatedData',
+  TranslateGetListFiltered = 'AdminArea.Localization.Translate.GetListFiltered',
+  TranslateAddRelatedData = 'AdminArea.Localization.Translate.Add.GetRelatedData',
+  TranslateAdd = 'AdminArea.Localization.Translate.Add',
+  TranslateUpdateGetRelatedData = 'AdminArea.Localization.Translate.Update.GetRelatedData',
+  TranslateUpdate = 'AdminArea.Localization.Translate.Update',
+  TranslateDelete = 'AdminArea.Localization.Translate.Delete',
+  TranslateExport = 'AdminArea.Localization.Export',
+  TranslateImport = 'AdminArea.Localization.Import',
+
   // endregion
 
   // endregion
@@ -269,8 +344,10 @@ export enum Command {
   // endregion
 
   // region Matching
-  MatchingLoadersFiles = 'Matching.Loaders.ProcessFiles',
-  MatchingLoadersCheckResource = 'Matching.Loaders.CheckResource',
+  AdminAreaMatchingLoadFileAndMatch = 'AdminArea.Matching.LoadFileAndMatch',
+  AdminAreaMatchingLoadFileAndMatchGetRelatedData = 'AdminArea.Matching.LoadFileAndMatch.GetRelatedData',
+  AdminAreaMatchingCheckResourcesAndMatch = 'AdminArea.Matching.CheckResourcesAndMatch',
+  AdminAreaMatchingGateMatch  = 'AdminArea.Matching.GateMatch',
   MatchingLoadersProtocolByDate = 'Matching.Loaders.ProtocolByDate',
   MatchingLoadersProtocolByRegistryDate = 'Matching.Loaders.ProtocolByRegistryDate',
   MatchingMerchantsRegistryProtocol = 'Matching.Merchants.RegistryProtocol',
@@ -281,7 +358,7 @@ export enum Command {
   MatchingMerchantsAllData = 'Matching.Merchants.AllData',
   MatchingMerchantsUnmatched = 'Matching.Merchants.Unmatched',
   MatchingMerchantsClearMatched = 'Matching.Merchants.ClearMatched',
-  MatchingSummaryTransactions = 'Matching.Summary.Transactions',
+  AdminAreaMatchingSummaryTransactions = 'AdminArea.Matching.SummaryTransactions',
   // endregion
 
   // region FileAccessServer
@@ -345,6 +422,8 @@ export enum Command {
   UpsertAutoTesterSettings = 'AdminArea.AutoTester.Settings.Upsert',
   PrepareAutoTesterPayload = 'AdminArea.AutoTester.PreparePayload',
   GetAutoTesterResults = 'AdminArea.AutoTester.Results.GetFiltered',
+  GetAutoTesterGroupResults = 'AdminArea.AutoTester.GroupResults.GetFiltered',
+  GetDetailAutoTesterGroupResults = 'AdminArea.AutoTester.GroupResults.GetDetails',
 
   // endregion
 
@@ -363,6 +442,9 @@ export enum Command {
 
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
+
+  GetBinInfo = 'Front.Cards.BinInfo',
+  GetBankInfo = 'AdminArea.Cards.References.Bank',
   // endregion
 
 }

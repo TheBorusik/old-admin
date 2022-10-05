@@ -16,11 +16,26 @@ export interface GateType {
   Description: string;
 }
 
+export interface OperationType {
+  Id: number;
+  Name: string;
+  Direction: string;
+  Description: string;
+}
+
+export interface ErrorReference {
+  Code: string;
+  Message: string;
+  MapMessage: boolean;
+  Description: string;
+}
+
 export interface ProviderType {
   Id: number;
   Name: string;
   Gate: string;
   Description: string;
+  Settlements?: string;
 
   AcquiringSystems?: string;
   PayoutSystems?: string;
@@ -88,6 +103,7 @@ export interface ErrorMapping {
 export interface PaymentMethod {
   Id: number;
   Name?: string;
+  GroupName?: string;
   Description?: string;
   Logo?: string;
   Attributes?: object;
@@ -111,7 +127,7 @@ export interface CheckoutPageTemplate {
 export interface CheckoutPage {
   Order: number,
   Name: string;
-  Type: 'Form' | 'Redirect' | 'Barcode' | 'Qrcode' | 'Result';
+  Type: 'Form' | 'Redirect' | 'Barcode' | 'Qrcode' | 'Status' | 'Result';
   FieldGroups: CheckoutPageField[][];
   StatusCommand?: string;
   Submit?: {
@@ -123,6 +139,8 @@ export interface CheckoutPage {
 export interface CheckoutPageField {
   Name: string;
   Type: string;
+  SelectorId: number;
+  JPath: string;
   Pattern: RegExp;
   Autocomplete: string;
   Minlength: string;
@@ -134,6 +152,9 @@ export interface CheckoutPageField {
 enum Command {
   GetFeeTypes = 'References.FeeTypes.GetAll',
   GetOperTypes = 'References.OperTypes.GetAll',
+  AddOperTypesGetRelatedData = 'References.OperTypes.Add.GetRelatedData',
+  AddOperTypes = 'References.OperTypes.Add',
+  UpdateOperTypes = 'References.OperTypes.Update', // На беке я реализовал этот метод , понадобиться в интерфейсе - добавить
   GetChannelType = 'References.ChannelTypes.GetAll',
   GetGateType = 'References.GateTypes.GetAll',
   UpdateGateTypes = 'References.GateTypes.Update',
@@ -147,6 +168,7 @@ enum Command {
   DeleteGateErrorMapping = 'GateProcessing.ErrorMapping.Delete',
   UpsertErrorMapping = 'Auth.ErrorMapping.Upsert',
   UpsertGateErrorMapping = 'GateProcessing.ErrorMapping.Upsert',
+  GetErrorMapReferences = 'GateProcessing.ErrorMapping.GetErrorMapReferences',
 
   // region Providers
   ReferencesProviderGetAll = 'References.Provider.GetAll',
@@ -163,6 +185,7 @@ enum Command {
 
   ReferencesPaymentMethodTypesGetAll = 'References.PaymentMethodTypes.GetAll',
   ReferencesPaymentMethodTypesAdd = 'References.PaymentMethodTypes.Add',
+  ReferencesPaymentMethodTypesGetRelatedData = 'References.PaymentMethodTypes.GetRelatedData',
   ReferencesPaymentMethodTypesUpdate = 'References.PaymentMethodTypes.Update',
   ReferencesPaymentMethodTypesDelete = 'References.PaymentMethodTypes.Delete',
 
@@ -170,6 +193,7 @@ enum Command {
   ReferencesCheckoutPageTemplatesUpsert = 'References.CheckoutPageTemplates.Upsert',
 
   ReferencesPaymentMethodBindingsAdd = 'References.PaymentMethodBindings.Add',
+  ReferencesPaymentMethodBindingsAddGetRelatedData = 'References.PaymentMethodBindings.Add.GetRelatedData',
   ReferencesPaymentMethodBindingsGetByGate = 'References.PaymentMethodBindings.GetByGate',
   ReferencesPaymentMethodBindingsDelete = 'References.PaymentMethodBindings.Delete',
 
@@ -213,8 +237,32 @@ export class ReferencesService {
     return new Promise<Type[]>((resolve, reject) => {
       this.ws.Command(Command.GetOperTypes,
         {}).then(result => {
+        resolve(result.Operations);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Добавить связанных данных для тип операции
+  addOperationTypeRelatedData(): Promise<any> {
+    return new Promise<Type[]>((resolve, reject) => {
+      this.ws.Command(Command.AddOperTypesGetRelatedData,
+        {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Добавить тип операции
+  addOperationType(operation: OperationType): Promise<{ Model: OperationType }> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AddOperTypes, operation).then(result => {
         resolve(result.Views);
       }).catch(error => {
+        0;
         reject(error);
       });
     });
@@ -238,6 +286,17 @@ export class ReferencesService {
       this.ws.Command(Command.GetGateType,
         {}).then(result => {
         resolve(result.Views);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getErrorMapReferences(): Promise<ErrorReference[]> {
+    return new Promise<ErrorReference[]>((resolve, reject) => {
+      this.ws.Command(Command.GetErrorMapReferences,
+        {}).then(result => {
+        resolve(result.ErrorReference);
       }).catch(error => {
         reject(error);
       });
@@ -269,8 +328,8 @@ export class ReferencesService {
   }
 
   // Создать провайдера
-  getProviderRelatedData(): Promise<{ GateTypes: string[] }> {
-    return new Promise<{ GateTypes: string[] }>((resolve, reject) => {
+  getProviderRelatedData(): Promise<{ GateTypes: string[], Currencies: string[], PaymentMethodTypes: string[] }> {
+    return new Promise<{ GateTypes: string[], Currencies: string[], PaymentMethodTypes: string[] }>((resolve, reject) => {
       this.ws.Command(Command.ReferencesProviderGetRelatedData, {}).then(result => {
         resolve(result);
       }).catch(error => {
@@ -466,12 +525,25 @@ export class ReferencesService {
     });
   }
 
-  // Добавить Способ оплаты
+  // Способ оплаты связанные данные
   addPaymentMethodTypes(PaymentMethod: PaymentMethod): Promise<PaymentMethod> {
     return new Promise<PaymentMethod>((resolve, reject) => {
       this.ws.Command(Command.ReferencesPaymentMethodTypesAdd, PaymentMethod)
         .then(result => {
           resolve(result.PaymentMethodType);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // Добавить Способ оплаты
+  getPaymentMethodTypesRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodTypesGetRelatedData, {})
+        .then(result => {
+          resolve(result);
         })
         .catch(error => {
           reject(error);
@@ -537,6 +609,19 @@ export class ReferencesService {
       this.ws.Command(Command.ReferencesPaymentMethodBindingsGetByGate, {Gate})
         .then(result => {
           resolve(result.PaymentMethodViews);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // ReferencesPaymentMethodBindingsAddGetRelatedData = 'References.PaymentMethodBindings.Add.GetRelatedData',
+  getRelatedDataPaymentMethodBinding(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesPaymentMethodBindingsAddGetRelatedData, {})
+        .then(result => {
+          resolve(result);
         })
         .catch(error => {
           reject(error);

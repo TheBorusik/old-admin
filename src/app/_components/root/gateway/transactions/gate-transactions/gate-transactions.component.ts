@@ -1,11 +1,11 @@
 import {Component, ViewChild} from '@angular/core';
-import {AdminAreaService, AuthMethod, GateTransaction, Merchant, Terminal} from '../../../../../_services/admin-area/admin-area.service';
-import {GateType, ReferencesService} from '../../../../../_services/references/references.service';
+import {AdminAreaService, AuthMethod, GateTransaction} from '../../../../../_services/admin-area/admin-area.service';
 import {FormBuilder, FormGroup} from '@angular/forms';
 import {AppService} from '../../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
+import {TransactionsComponent} from '../transactions.component';
 
 @Component({
   selector: 'app-gate-transactions',
@@ -21,10 +21,6 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 })
 export class GateTransactionsComponent {
   message: string;
-  Gates: GateType[];
-  Merchants: Merchant[];
-  Terminals: Terminal[];
-
   Completed: boolean = true;
 
   GateTransactions: GateTransaction[] = [];
@@ -52,10 +48,9 @@ export class GateTransactionsComponent {
 
   paginator: MatPaginator;
   paginatorPageIndex: number = 0;
-  paginatorLength: number = 0;
   pageSize: number;
 
-  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
+  constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService, public transactions: TransactionsComponent) {
     this.app.getStorage('GateTransactionsPageSize').then(result => {
       this.pageSize = result ? Number(result) : 5;
     });
@@ -78,15 +73,6 @@ export class GateTransactionsComponent {
   ngAfterViewInit() {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.references.getGateType().then(result => {
-          this.Gates = result;
-        });
-        this.admin.getMerchants().then(result => {
-          this.Merchants = result;
-        });
-        this.admin.getTerminals().then(result => {
-          this.Terminals = result;
-        });
         this.getTransactions(false);
         clearInterval(interval);
       }

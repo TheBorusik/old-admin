@@ -3,6 +3,44 @@ import {WebSocketService} from '../web-socket/web-socket.service';
 import {Command} from '../web-socket/socket-model';
 import {AppService} from '../app/app.service';
 
+
+export interface Catalog {
+  CatalogId: number,
+  Name: string,
+}
+
+export interface CatalogContent {
+  Id: number
+  CatalogId: number
+  ContentId: number
+  Model: string
+  Title: string
+  Data?: object
+}
+
+export interface CatalogTree {
+  Type: string
+  Name: string
+  RootId: number
+  ParentId?: number
+  CatalogId: number
+  Data: CatalogContent | Catalog
+  Nodes: CatalogTree[]
+}
+
+export interface CatalogTreeNode extends CatalogTree {
+  level: number;
+  expandable: boolean;
+}
+
+// // export interface CatalogTreeNode {
+//   type: string;
+//   name: string;
+//   level: number;
+//   expandable: boolean;
+//   children: CatalogTreeNode[]
+// }
+
 export interface PermissionTree {
   Type: string;
   PermissionId?: number;
@@ -56,6 +94,7 @@ export interface Role {
   providedIn: 'root'
 })
 export class AuthAdapterService {
+  CatalogTree: CatalogTree[];
   PermissionTree: PermissionTree[];
   Roles: Role[];
 
@@ -77,6 +116,76 @@ export class AuthAdapterService {
         .catch(error => reject(error));
     });
   }
+
+
+  // Получить дерево каталогов
+  getCatalogsTree(): Promise<CatalogTree[]> {
+    return new Promise<CatalogTree[]>((resolve, reject) => {
+      this.ws.Command(Command.AdminAreaCatalogsTreeGetAll, {
+        Deep: true,
+        WithContents: true
+      })
+        .then(result => resolve(result.Trees))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Добавить каталог
+  addCatalog(Name: string, ParentId?: number): Promise<any> {
+    return new Promise<Permission[]>((resolve, reject) => {
+      this.ws.Command(Command.AdminAreaCatalogsAdd, {Name, ParentId})
+        .then(result => resolve(result.Catalog))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Добавить контент в каталог
+  addCatalogContent(Model: string, Title: string, CatalogId: number, ContentId: number): Promise<any> {
+    return new Promise<Permission[]>((resolve, reject) => {
+      this.ws.Command(Command.AdminAreaCatalogsContentAdd, {Model, Title, CatalogId, ContentId})
+        .then(result => resolve(result.Catalog))
+        .catch(error => reject(error));
+    });
+  }
+
+
+  // Удаление каталога
+  deleteCatalog(CatalogId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AdminAreaCatalogsDelete, {CatalogId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Удаление каталога
+  deleteCatalogContent(CatalogContentId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AdminAreaCatalogsContentDelete, {CatalogContentId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error));
+    });
+  }
+
+
+  // Удаление каталога
+  moveCatalog(TargetCatalogId: number, CatalogId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AdminAreaCatalogsMove, {TargetCatalogId, CatalogId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error));
+    });
+  }
+
+  // Удаление каталога
+  moveCatalogContent(TargetCatalogId: number, CatalogContentId): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AdminAreaCatalogsContentMove, {TargetCatalogId, CatalogContentId})
+        .then(() => resolve('Success'))
+        .catch(error => reject(error));
+    });
+  }
+
 
   // Получить дерево прав доступа
   getPermissionTree(): Promise<PermissionTree[]> {
@@ -162,7 +271,14 @@ export class AuthAdapterService {
   // Добавление или изменение права
   upsertPermission(PermissionId: number, StrId: string, Name: string, Description: string, PermissionSettings: { Type: any; ConfirmationRequired?: any; }, CatalogId?: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.AuthsUpsertPermission, {PermissionId, StrId, Name, Description, PermissionSettings, CatalogId})
+      this.ws.Command(Command.AuthsUpsertPermission, {
+        PermissionId,
+        StrId,
+        Name,
+        Description,
+        PermissionSettings,
+        CatalogId
+      })
         .then(() => resolve('Success'))
         .catch(error => reject(error));
     });

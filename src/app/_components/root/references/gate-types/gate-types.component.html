@@ -26,8 +26,15 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>get_app</mat-icon>
     </button>
+
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <span class="delimiter"></span>
+    <button (click)="showAllowedName()" [disabled]="message === 'Getting Gate Type...'"
+            mat-button
+            matTooltip="Name of choice"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>help</mat-icon>
+    </button>
   </div>
   <div>
     <div class="table-wrapper">

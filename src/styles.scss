@@ -11,6 +11,12 @@ $mat-theme-ignore-duplication-warnings: true;
   src: url(assets/Manrope/Manrope-VariableFont_wght.ttf);
 }
 
+:root {
+  --logoUrl: url('assets/SVG/logo.svg');
+  --logoColor: #306CE4;
+  --logoFontSize: 36px;
+}
+
 // region Typography
 $custom-typography: mat.define-typography-config(
   $font-family: Manrope,
@@ -103,6 +109,29 @@ $BroAdmin-dark: mat.define-dark-theme((
     -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0) inset;
     transition: background-color 5000s ease-in-out 0s;
   }
+  .full-select-options {
+    max-height: 400px !important;
+
+    input {
+      color: $text;
+    }
+
+  }
+
+  .mat-select-trigger {
+    height: 100%;
+  }
+  .mat-chip.mat-standard-chip {
+    background-color: $text;
+    color: $background;
+    min-height: 24px;
+
+    .mat-chip-remove {
+      color: $background;
+      opacity: 1;
+    }
+  }
+
 
   .primary-color {
     color: $primary;
@@ -766,7 +795,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         background-size: auto;
 
         .side-bar-title {
-          background-image: url(assets/SVG/logo.svg);
+          //background-image: var(--logoUrl);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
@@ -775,6 +804,16 @@ $BroAdmin-dark: mat.define-dark-theme((
           text-align: center;
           background-color: black;
           color: white;
+
+          .app-name {
+            color: var(--logoColor);
+            font-size: var(--logoFontSize);
+            font-weight: bolder;
+            white-space: nowrap;
+            overflow-x: hidden;
+            text-overflow: ellipsis;
+            line-height: 30px;
+          }
         }
       }
 
@@ -789,14 +828,25 @@ $BroAdmin-dark: mat.define-dark-theme((
         border-right-color: black;
 
         .side-menu-title {
-          background-image: url(assets/SVG/logo.svg);
+          //background-image: var(--logoUrl);
           background-position: unset;
           background-repeat: no-repeat;
           background-size: contain;
-          height: 25px;
+          width: 185px;
+          height: 30px;
           margin: 15px;
           background-color: black;
           color: white;
+
+          .app-name {
+            color: var(--logoColor);
+            font-size: var(--logoFontSize);
+            font-weight: bolder;
+            white-space: nowrap;
+            overflow-x: hidden;
+            text-overflow: ellipsis;
+            line-height: 30px;
+          }
 
           &:hover {
             cursor: pointer;
@@ -1034,6 +1084,10 @@ $BroAdmin-dark: mat.define-dark-theme((
               border: 1px solid $primary;
               box-sizing: border-box;
               font-weight: 600;
+
+              &:disabled {
+                opacity: 0.5;
+              }
             }
 
             .mat-checkbox-checked.mat-accent.mat-checkbox-disabled .mat-checkbox-background, .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {
@@ -1115,6 +1169,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
           .mat-button {
             border-radius: 0;
+            z-index: 5;
           }
 
           .mat-fab, .mat-mini-fab {
@@ -1463,7 +1518,7 @@ $BroAdmin-dark: mat.define-dark-theme((
           }
 
           .mat-select {
-            height: 15px;
+            //height: 15px;
           }
 
           .data-message {
@@ -2047,6 +2102,29 @@ $BroAdmin-dark: mat.define-dark-theme((
             border-radius: 50%
           }
 
+          .chips {
+            height: 23px;
+            padding: 4px 9px;
+            font-weight: 600;
+            font-size: 12px;
+            line-height: 15px;
+            color: white;
+            border-radius: 25px;
+            width: fit-content;
+            white-space: nowrap;
+
+            .chips-item {
+              color: #202020;
+              margin-right: 3px;
+            }
+          }
+
+          .chips-button {
+            cursor: pointer;
+            color: $text;
+            background: inherit;
+          }
+
           .hovered-item:hover {
             transition: 0.5s;
             cursor: pointer;
@@ -2387,7 +2465,6 @@ h1 {
     transform: translate(24px, 0);
   }
 }
-
 
 html, body {
   height: 100%;

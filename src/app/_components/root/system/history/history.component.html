@@ -128,7 +128,7 @@
     </mat-form-field>
     <button (click)="getHistory(false, paginator.pageSize + 1)"
             [disabled]="HistoryDate.invalid || HistoryFilter.invalid"
-            color="accent" mat-flat-button
+            mat-flat-button
             style="margin: 0 5px; flex: 1; min-width: 95px;">
       <mat-icon style="padding-right: 5px">get_app</mat-icon>
       Get
@@ -159,7 +159,7 @@
             {{element === expandedHistoryData ? 'reply' : 'change_history'}}
           </mat-icon>
           <span>
-              {{element['Id'] ? element['Id'] : '-'}}
+              {{element['Id'] ? element['Id'] : '------'}}
             </span>
         </div>
     </ng-container>
@@ -292,7 +292,7 @@
   <h1 *ngIf="message">{{message}}</h1>
   <mat-paginator #paginator
                  (page)="!paginator.hasNextPage()? getHistory(true, paginator.pageSize + 1): null"
-                 [length]="paginatorLength" [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
                  [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  [style]="HistoryData.length <= 0 ? 'visibility: hidden' : ''"

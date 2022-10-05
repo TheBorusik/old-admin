@@ -9,6 +9,8 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 import {AddFeeGroupDialogComponent} from './add-feegroup-dialog/add-fee-group-dialog.component';
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {CloneFeeDialogComponent} from './clone-fee-dialog/clone-fee-dialog.component';
+import {Validators} from '@angular/forms';
+import {map, startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'app-fees',
@@ -240,4 +242,89 @@ export class FeesComponent implements OnInit {
     }
   };
 
+  recalculateFees() {
+    this.admin.recalculateFeesGetRelatedData().then(result => {
+      const dialog = this.app.dialogue('Templates', 'currency_exchange',
+        'Recalculate Fees', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Accept'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        MercId: [null, Validators.required],
+        Date: this.app.formBuilder.group({
+          start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
+          end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
+        }),
+        TerminalIds: [[], Validators.required],
+        FeeNames: [[]],
+      });
+      const filteredTerminals = dialog.componentInstance.FormGroup.get('MercId').valueChanges
+        .pipe(
+          startWith(''),
+          map(MercId => MercId ? this._filtrateTerminals(MercId, result.TerminalAccesses, 'MercId') : [])
+        );
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'period',
+            label: 'Date',
+            control: 'Date'
+          },
+          {
+            type: 'select',
+            label: 'Merchant',
+            control: 'MercId',
+            options: result.Merchants,
+            prop: 'Id',
+            propName: 'Name'
+          }
+        ],
+        [
+          {
+            type: 'select',
+            label: 'Terminals',
+            control: 'TerminalIds',
+            options: filteredTerminals,
+            async: true,
+            multiple: true,
+            prop: 'Id',
+            propName: 'Name',
+          }
+        ],
+        [
+          {
+            type: 'select',
+            label: 'Fee Type',
+            control: 'FeeNames',
+            options: result.FeeTypes,
+            multiple: true,
+            prop: 'Name'
+          }
+        ]
+      ];
+
+      dialog.afterClosed()
+        .subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const recalculateData = {
+              ...dialog.componentInstance.FormGroup.value
+            };
+            const timeZone = -recalculateData.Date.start.getTimezoneOffset() / 60;
+            recalculateData['DateFrom'] = new Date(recalculateData.Date.start.getFullYear(), recalculateData.Date.start.getMonth(), recalculateData.Date.start.getDate(), timeZone).toJSON();
+            recalculateData['DateTo'] = new Date(recalculateData.Date.end.getFullYear(), recalculateData.Date.end.getMonth(), recalculateData.Date.end.getDate() + 1, 2, 59, 59, timeZone).toJSON();
+            delete recalculateData.Date;
+            this.admin.recalculateFees(recalculateData).then(() => {
+              this.app.say('accent', 'Process started');
+            });
+          }
+        });
+    });
+  }
+
+
+  private _filtrateTerminals(value, array, key): { Id: number; Name: string; }[] {
+    const filterValue = typeof value === 'string' ? value.toLowerCase() : value;
+    return array.filter(option => typeof value === 'string' ? option[key].toLowerCase().includes(filterValue) : option[key] === filterValue);
+  }
 }

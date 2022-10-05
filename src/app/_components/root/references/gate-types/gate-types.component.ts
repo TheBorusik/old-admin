@@ -105,6 +105,13 @@ export class GateTypesComponent implements AfterViewInit {
           GateProtocolFields?.forEach((GateFiled, index) => {
             this.Fields.push({Id: index, ...GateFiled});
           });
+          this.Fields.sort((a, b) => {
+            if (a.Order > b.Order) {
+              return 1;
+            } else {
+              return -1;
+            }
+          });
         });
       });
       this.references.getPaymentMethodBindingsByGate(gate.Name).then(PaymentMethodBindings => {
@@ -114,59 +121,42 @@ export class GateTypesComponent implements AfterViewInit {
   }
 
   addPaymentMethodBinding() {
-    this.references.getAllPaymentMethodTypes()
-      .then(PaymentMethods => {
-        this.references.getOperationType().then(Operations => {
-          const dialog = this.app.dialogue('Templates', 'add_circle',
-            'Create new Payment Method Binding', null, null, {
-              width: '40%',
-              Theme: 'accent',
-              Submit: 'Create'
-            });
-          dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-            Operation: ['', Validators.required],
-            Direction: ['IN', Validators.required],
-            PaymentMethodId: ['', Validators.required],
-          });
-          dialog.componentInstance.FormFields = [
-            [
-              {
-                type: 'select',
-                label: 'Operation Type',
-                control: 'Operation',
-                options: Operations,
-                prop: 'Name'
-              },
-              {
-                type: 'select',
-                label: 'Direction',
-                control: 'Direction',
-                options: ['IN', 'OUT']
-              },
-              {
-                type: 'select',
-                label: 'Payment Method',
-                control: 'PaymentMethodId',
-                options: PaymentMethods,
-                prop: 'Id',
-                propName: 'Name'
-              }
-            ],
-
-          ];
-          dialog.afterClosed().subscribe(() => {
-            if (dialog.componentInstance.Submit) {
-              const newBinding = {
-                ...dialog.componentInstance.FormGroup.value,
-                Gate: this.expandedGate.Name
-              };
-              this.references.addPaymentMethodBinding(newBinding).then(result => {
-                this.Bindings.push(result);
-              });
-            }
-          });
+    this.references.getRelatedDataPaymentMethodBinding().then(({Operations, Directions, PaymentMethods}) => {
+      const dialog = this.app.dialogue('Templates', 'add_circle',
+        'Create new Payment Method Binding', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Create'
         });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Operation: ['', Validators.required],
       });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'select',
+            label: 'Operation Type',
+            control: 'Operation',
+            options: Operations,
+            prop: 'Name',
+            propName: 'Description'
+          }
+        ],
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const newBinding = {
+            ...dialog.componentInstance.FormGroup.value,
+            Gate: this.expandedGate.Name
+          };
+          this.references.addPaymentMethodBinding(newBinding).then(result => {
+            this.references.getPaymentMethodBindingsByGate(this.expandedGate.Name).then(PaymentMethodBindings => {
+              this.Bindings = PaymentMethodBindings;
+            });
+          });
+        }
+      });
+    });
   }
 
   addFiled() {
@@ -194,7 +184,7 @@ export class GateTypesComponent implements AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const newField = {
-          Id: this.Fields.length,
+          Id: this.Fields.length + 1,
           ...dialog.componentInstance.FormGroup.value
         };
         this.references.updateGateProtocolFields(this.expandedGate.Name, [...this.Fields, newField]).then(() => {
@@ -282,6 +272,18 @@ export class GateTypesComponent implements AfterViewInit {
       }
     });
 
+  }
+
+  showAllowedName() {
+    const Fruits = [...this.app.Fruits.map((value: any) => value.replaceAll(' ', '_').toUpperCase())];
+    this.references.GATE_TYPE_DATA.map(value => value.Name).forEach(item => {
+      Fruits.forEach((fruit: any, i) => {
+        if (fruit === item) {
+          Fruits.splice(i, 1);
+        }
+      });
+    });
+    this.app.showContext(Fruits, 'Allowed Gate Names', Fruits.length + ' items');
   }
 
   applyFilter(event: Event) {
