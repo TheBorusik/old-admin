@@ -28,7 +28,7 @@ build-app:
     paths:
       - ./dist/
 
-build-imgae:
+build-image:
   stage: build-image
   only:
     refs:
