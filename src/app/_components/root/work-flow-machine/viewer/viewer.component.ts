@@ -34,7 +34,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     'TimeStamp'
   ];
   completedColumns: string[] = [
-    'select', 'Name',
+    'select', 'ProcessId', 'Name',
     'Version', 'Type',
     'RegisterTimestamp', 'EndTimestamp',
     'Elapsed', 'ResultCode'

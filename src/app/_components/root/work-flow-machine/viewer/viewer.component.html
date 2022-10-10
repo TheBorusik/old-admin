@@ -52,20 +52,27 @@
                matSort>
           <!-- select Column -->
           <ng-container matColumnDef="select">
-            <th *matHeaderCellDef mat-header-cell style="width: 200px">
+            <th *matHeaderCellDef mat-header-cell >
               <mat-checkbox (change)="$event ? masterToggle(completedDataSource): null; selectProcess()"
                             [checked]="selection.hasValue() && isAllSelected(completedDataSource)"
                             [indeterminate]="selection.hasValue() && !isAllSelected(completedDataSource)"
                             style="padding-left: 12px">
-                <span style="padding-left: 12px">Process Id</span>
               </mat-checkbox>
             </th>
-            <td *matCellDef="let element" mat-cell style="width: 200px">
+            <td *matCellDef="let element" mat-cell>
               <mat-checkbox (change)="$event ? selection.toggle(element) : null; selectProcess()"
                             (click)="$event.stopPropagation()"
                             [checked]="selection.isSelected(element)" style="padding-left: 12px">
-                <span style="padding-left: 12px; user-select: text">{{element['ProcessId']}}</span>
               </mat-checkbox>
+            </td>
+          </ng-container>
+          <!--culumn id -->
+          <ng-container matColumnDef="ProcessId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>
+                <span style="padding-left: 12px">Process Id</span>
+            </th>
+            <td *matCellDef="let element" mat-cell>
+                <span style="padding-left: 12px; user-select: text">{{element['ProcessId']}}</span>
             </td>
           </ng-container>
           <!-- Name Column -->
