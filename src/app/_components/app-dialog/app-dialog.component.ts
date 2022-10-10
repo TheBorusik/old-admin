@@ -203,7 +203,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }?] = [];
 
   chargebackDisplayedColumns: string[] = ['CaseId', 'CreationDate', 'ClaimType', 'Code', 'Amount', 'Currency',
-    'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
+    'TransactionId', 'TransactionId', 'MercId', 'AuthId', 'Deadline'];
   chargebackDataSource = new MatTableDataSource<Chargeback>();
   @ViewChild('chargebackSort', {static: false}) chargebackSort: MatSort;
   @ViewChild('ChargebackTabs', {static: false}) ChargebackTabs: MatTabGroup;

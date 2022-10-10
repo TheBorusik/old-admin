@@ -31,7 +31,7 @@ export interface ErrorOperation {
 
   ErrorType: string;
   WfmProcessId?: number;
-  OrderId?: number;
+  TransactionId?: number;
 }
 
 export interface AdapterConfiguration {

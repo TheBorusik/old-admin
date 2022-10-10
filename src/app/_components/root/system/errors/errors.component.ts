@@ -21,7 +21,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = [
     'Select', 'Contour', 'AdapterType',
     'ErrorType', 'RoutingKey', 'TimeStamp',
-    'CorrelationId', 'OrderId', 'WfmProcessId',
+    'CorrelationId', 'TransactionId', 'WfmProcessId',
     'Headers', 'Payload', 'Exception', 'Action'];
 
   @ViewChild('wfmSort', {static: true}) wfmSort: MatSort;

@@ -50,17 +50,17 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   SelectedTab: string;
   gateProtocolColumns: string[] = ['Id', 'Gate', 'Source', 'FileName', 'DateTime', 'Status', 'Action'];
   gateTransactionColumns: string[] = [
-    'Select', 'BprDataId', 'Method', 'DateTime', 'OrderDate', 'GateOrderId',
+    'Select', 'BprDataId', 'Method', 'DateTime', 'OrderDate', 'GateTransactionId',
     'TransactionId', 'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'
   ];
   merchantProtocolColumns: string[] = ['Id', 'RegistryDate', 'DateTime', 'Number', 'Status', 'LastActionId', 'Action'];
-  merchantTransactionColumns: string[] = ['Select', 'TransactionId', 'Gate', 'Method', 'RegistryDate', 'ExecDateTime', 'GateOrderId',
+  merchantTransactionColumns: string[] = ['Select', 'TransactionId', 'Gate', 'Method', 'RegistryDate', 'ExecDateTime', 'GateTransactionId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
   summaryTransactionColumns: string[] = ['Gate', 'OperType', 'Currency', 'RegistryDate', 'Amount', 'FeeAmount', 'Action'];
   merchantActionColumns: string[] = ['Id', 'Working', 'DateTime', 'Status', 'Action'];
-  manualGateColumns: string[] = ['BprDataId', 'Method', 'GateOrderId',
+  manualGateColumns: string[] = ['BprDataId', 'Method', 'GateTransactionId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
-  manualMerchantColumns: string[] = ['TransactionId', 'Method', 'GateOrderId',
+  manualMerchantColumns: string[] = ['TransactionId', 'Method', 'GateTransactionId',
     'CardNumber', 'Mps', 'Amount', 'FeeAmount', 'Currency', 'Action'];
   templatesColumns: string[] = ['Name', 'Gate', 'FileType', 'TerminalIds', 'Currencies', 'Action'];
 
@@ -1335,10 +1335,10 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   addTemplateOperation(Template: BprTemplate) {
     const operationForm = this.formBuilder.group({
       OperType: [null, Validators.required],
-      OrderId: [null, Validators.required],
+      TransactionId: [null, Validators.required],
       Script: [null],
       Mapping: this.formBuilder.group({
-        GateOrderId: [null, Validators.required],
+        GateTransactionId: [null, Validators.required],
         OrderDate: [null, Validators.required],
         ExecDate: [null, Validators.required],
         ExternalId: [null, Validators.required],
@@ -1480,10 +1480,10 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       Template.OperTypes.forEach(operation => {
         const operationForm = this.formBuilder.group({
           OperType: [operation.OperType, Validators.required],
-          OrderId: [operation.OrderId, Validators.required],
+          TransactionId: [operation.TransactionId, Validators.required],
           Script: [operation.Script],
           Mapping: this.formBuilder.group({
-            GateOrderId: [operation.Mapping.GateOrderId, Validators.required],
+            GateTransactionId: [operation.Mapping.GateTransactionId, Validators.required],
             OrderDate: [operation.Mapping.OrderDate, Validators.required],
             ExecDate: [operation.Mapping.ExecDate, Validators.required],
             ExternalId: [operation.Mapping.ExternalId, Validators.required],

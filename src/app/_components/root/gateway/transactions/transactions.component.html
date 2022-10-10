@@ -92,29 +92,29 @@
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
-          <mat-label>Gate Order Id</mat-label>
+          <mat-label>Gate Transaction Id</mat-label>
           <input autocapitalize="off"
-                 formControlName="GateOrderId"
+                 formControlName="GateTransactionId"
                  matInput
                  type="text">
-          <mat-error *ngIf="TransactionsFilter.get('GateOrderId').hasError('required')">
+          <mat-error *ngIf="TransactionsFilter.get('GateTransactionId').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="TransactionsFilter.get('GateOrderId').hasError('invalid')">
-            {{TransactionsFilter.get('GateOrderId').errors['invalid']}}
+          <mat-error *ngIf="TransactionsFilter.get('GateTransactionId').hasError('invalid')">
+            {{TransactionsFilter.get('GateTransactionId').errors['invalid']}}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
-          <mat-label>Order Id</mat-label>
+          <mat-label>Transaction Id</mat-label>
           <input autocapitalize="off"
-                 formControlName="OrderId"
+                 formControlName="TransactionId"
                  matInput
                  type="number">
-          <mat-error *ngIf="TransactionsFilter.get('OrderId').hasError('required')">
+          <mat-error *ngIf="TransactionsFilter.get('TransactionId').hasError('required')">
             Field is <strong>required</strong>
           </mat-error>
-          <mat-error *ngIf="TransactionsFilter.get('OrderId').hasError('invalid')">
-            {{TransactionsFilter.get('OrderId').errors['invalid']}}
+          <mat-error *ngIf="TransactionsFilter.get('TransactionId').hasError('invalid')">
+            {{TransactionsFilter.get('TransactionId').errors['invalid']}}
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
@@ -205,9 +205,9 @@
       </div>
       <div class="table-wrapper">
         <table [dataSource]="TransactionSource" mat-table multiTemplateDataRows>
-          <!-- OrderId Column -->
-          <ng-container matColumnDef="OrderId">
-            <th *matHeaderCellDef mat-header-cell>Order Id</th>
+          <!-- TransactionId Column -->
+          <ng-container matColumnDef="TransactionId">
+            <th *matHeaderCellDef mat-header-cell>Transaction Id</th>
             <td *matCellDef="let transaction" mat-cell>
               <div style="display: flex; margin-left: 10px; user-select: text">
                 <mat-icon *ngIf="!transaction['Corrected']"
@@ -222,7 +222,7 @@
                           style="margin-right: 10px; color: #FFC107FF!important">
                   {{transaction === expandedTransaction ? 'reply' : 'change_history'}}
                 </mat-icon>
-                <span>{{transaction['OrderId'] ? transaction['OrderId'] : '------'}}</span>
+                <span>{{transaction['TransactionId'] ? transaction['TransactionId'] : '------'}}</span>
               </div>
             </td>
           </ng-container>
@@ -237,10 +237,10 @@
             <th *matHeaderCellDef mat-header-cell>Website</th>
             <td *matCellDef="let transaction">{{transaction['Website'] ? transaction['Website'] : '------'}}</td>
           </ng-container>
-          <!-- ExtId Column -->
-          <ng-container matColumnDef="ExtId">
-            <th *matHeaderCellDef mat-header-cell>External Id</th>
-            <td *matCellDef="let transaction">{{transaction['ExtId'] ? transaction['ExtId'] : '------'}}</td>
+          <!-- OrderId Column -->
+          <ng-container matColumnDef="OrderId">
+            <th *matHeaderCellDef mat-header-cell>Order Id</th>
+            <td *matCellDef="let transaction">{{transaction['OrderId'] ? transaction['OrderId'] : '------'}}</td>
           </ng-container>
           <!-- PaymentMethod Column -->
           <ng-container matColumnDef="PaymentMethod">
@@ -289,7 +289,7 @@
                 <mat-icon>published_with_changes</mat-icon>
               </button>
               <button
-                (click)="$event.stopPropagation(); admin.resendCallback(transaction['OrderId'], TransactionsFilter.get('MercId').value)"
+                (click)="$event.stopPropagation(); admin.resendCallback(transaction['TransactionId'], TransactionsFilter.get('MercId').value)"
                 color="primary"
                 mat-icon-button
                 matTooltip="Resend Callback"
@@ -326,7 +326,7 @@
                         <span *ngIf="detail.Type !== 'object'"
                               class="value"
                               style="padding: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{detail.Value ? detail.Value : '------'}}</span>
-                        <button (click)="app.showContext(detail.Value, transaction['OrderId'], detail.Name)"
+                        <button (click)="app.showContext(detail.Value, transaction['TransactionId'], detail.Name)"
                                 *ngIf="detail.Type === 'object'"
                                 class="border-button"
                                 mat-button style="width: 100%">

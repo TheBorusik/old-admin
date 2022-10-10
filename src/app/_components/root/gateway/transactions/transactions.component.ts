@@ -28,7 +28,7 @@ export class TransactionsComponent implements AfterViewInit {
   OperTypes: string[];
   States: string[];
 
-  transactionColumns = ['OrderId', 'CreationDate', 'Website', 'ExtId', 'PaymentMethod', 'OperType', 'CardNumber', 'Amount', 'Currency', 'Status', 'Action'];
+  transactionColumns = ['TransactionId', 'CreationDate', 'Website', 'OrderId', 'PaymentMethod', 'OperType', 'CardNumber', 'Amount', 'Currency', 'Status', 'Action'];
   TransactionSource = new MatTableDataSource<Transaction>();
   expandedTransaction: Transaction | null;
 
@@ -43,8 +43,8 @@ export class TransactionsComponent implements AfterViewInit {
     Count: ['10', Validators.required],
     DataBase: ['BackPay', Validators.required],
     MaskCard: [null],
-    GateOrderId: [null],
-    OrderId: [null],
+    GateTransactionId: [null],
+    TransactionId: [null],
     Amount: [null],
     Currency: [null],
     OperationType: [null],
@@ -93,8 +93,8 @@ export class TransactionsComponent implements AfterViewInit {
     const DateTo = new Date(this.TransactionsDate.get('end').value.getFullYear(), this.TransactionsDate.get('end').value.getMonth(), this.TransactionsDate.get('end').value.getDate() + 1, 2, 59, 59, timeZone).toJSON();
     const Filter = {};
     this.TransactionsFilter.get('MaskCard').value ? Filter['MaskCard'] = this.TransactionsFilter.get('MaskCard').value : null;
-    this.TransactionsFilter.get('GateOrderId').value ? Filter['GateOrderId'] = this.TransactionsFilter.get('GateOrderId').value : null;
-    this.TransactionsFilter.get('OrderId').value ? Filter['OrderId'] = this.TransactionsFilter.get('OrderId').value : null;
+    this.TransactionsFilter.get('GateTransactionId').value ? Filter['GateTransactionId'] = this.TransactionsFilter.get('GateTransactionId').value : null;
+    this.TransactionsFilter.get('TransactionId').value ? Filter['TransactionId'] = this.TransactionsFilter.get('TransactionId').value : null;
     this.TransactionsFilter.get('Amount').value ? Filter['Amount'] = this.TransactionsFilter.get('Amount').value : null;
     this.TransactionsFilter.get('Currency').value ? Filter['Currency'] = this.TransactionsFilter.get('Currency').value : null;
     this.TransactionsFilter.get('OperationType').value ? Filter['OperType'] = this.TransactionsFilter.get('OperationType').value : null;
@@ -120,7 +120,7 @@ export class TransactionsComponent implements AfterViewInit {
     this.expandedTransaction = transactions;
     if (this.expandedTransaction) {
       this.expandedTransaction.Details = null;
-      this.admin.GetOrderDetails(transactions.OrderId, transactions.Place).then(result => {
+      this.admin.GetOrderDetails(transactions.TransactionId, transactions.Place).then(result => {
         result.Details.forEach(item => {
           switch (item.Type) {
             case 'date' : {
@@ -165,7 +165,7 @@ export class TransactionsComponent implements AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const description = dialog.componentInstance.FormGroup.value.Description;
-        this.admin.createTransactionsCorrection(transactions.OrderId, description).then(() => {
+        this.admin.createTransactionsCorrection(transactions.TransactionId, description).then(() => {
           this.getTransactions();
           this.app.say('accent', 'Correct Transactions Success');
         });

@@ -24,7 +24,7 @@ export class PaymentLinksComponent implements OnInit, AfterViewInit {
   dataSource = new MatTableDataSource<PaymentLink>(this.PaymentLinks);
   displayedColumns: string[] = ['Id', 'Name', 'Website', 'CreatedDate', 'ExpiryDate', 'Amount',
     'Currency', 'PaymentMethods', 'Status', 'Action'];
-  transactionColumns = ['DateTime', 'ExtId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
+  transactionColumns = ['DateTime', 'OrderId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
     'CardNumber', 'Amount', 'Currency', 'Action'];
   expandedLink: PaymentLink | null;
 

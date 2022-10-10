@@ -239,7 +239,7 @@ export interface Fraud {
 export interface Order {
   ToolzoId: number;
   TransactionId: string;
-  ExtId: string;
+  OrderId: string;
   Website: string;
   MerchantId: number;
   DateTime: string;
@@ -286,7 +286,6 @@ export interface Chargeback {
   FeeCurrency: string;
   MercId: number;
   AuthId: number;
-  OrderId: number;
   Order?: Order;
   Errors: [];
 }
@@ -339,7 +338,7 @@ export interface Transaction {
   DateTime: string;
   ExecDateTime: string;
   TransactionId: string;
-  ExtId: string;
+  OrderId: string;
   Website: string;
   TransactionMethod: string;
   State: string;
@@ -385,19 +384,7 @@ export interface Transaction {
     Currency: string;
     MinorUnits: number;
   };
-
-
-  OrderId: number;
   CreationDate: string;
-  // Website: string;
-  // ExtId: string;
-  // PaymentMethod: string;
-  // CardNumber: string;
-  // Amount: {
-  //   Value: any;
-  //   Currency: string;
-  //   MinorUnits: number;
-  // };
   Status: string;
   Direction: string;
   Place: string;
@@ -507,7 +494,7 @@ export interface LoaderTransaction {
   DetailId: number;
   RegistryDate: string;
   Gate: string;
-  GateOrderId: string;
+  GateTransactionId: string;
   Deleted: boolean;
   OrderDate: string;
   ExecDate: string;
@@ -523,16 +510,16 @@ export interface LoaderTransaction {
   MatchedInfo: object;
   DateTime: string;
   Source: string;
-  PayOrderId: number;
-  TransactionId: number;
+  PayTransactionId: number;
+  TransactionId: string;
   AccpTransactionId: number;
 }
 
 export interface MerchantTransaction {
-  TransactionId: number;
+  TransactionId: string;
   MercId: number;
   AuthId: number;
-  OrderId: number;
+  OrderIdId: string;
   Gate: string;
   Matched: true,
   RegistryDate: string;
@@ -545,7 +532,7 @@ export interface MerchantTransaction {
   AdditionalInfo: object;
   MatchedType: string;
   MatchedInfo: object;
-  GateOrderId: string;
+  GateTransactionId: string;
   AccountingDocumentId: number;
   RegistryId: number;
   ExecDateTime: string;
@@ -640,7 +627,7 @@ export interface Test {
 export interface Case {
   Id: number;
   TestId: number;
-  OrderId: number;
+  TransactionId: string;
   Name: string;
   Description: string;
   CaseType: 'Positive' | 'Negative';
@@ -672,7 +659,7 @@ export interface CheckValue {
 export interface AccountTransaction {
   AccountId: number;
   Name: string;
-  TransactionId: number;
+  TransactionId: string;
   DocumentId: number;
   Direction: string;
   Delta: any;
@@ -886,11 +873,11 @@ export interface BprTemplate {
     IsCalculate: boolean;
   }[];
   OperTypes: {
-    OrderId: number;
+    TransactionId: string;
     OperType: string;
     Script: string;
     Mapping: {
-      GateOrderId: string;
+      GateTransactionId: string;
       OrderDate: string;
       ExecDate: string;
       ExternalId: string;
@@ -967,7 +954,7 @@ export interface AutoTesterGroupResult {
 }
 
 export interface GateTransaction {
-  OrderId: number;
+  TransactionId: string;
   MercId: number;
   UId: string;
   OperationId: string;
@@ -1284,10 +1271,10 @@ export class AdminAreaService {
   // region Transactions
 
   // Получить список операций
-  getTransactionList(MercId: number, DateFrom: string, DateTo: string, Place: string, Direction: string, Count: number, Filter?, OrderId?: number): Promise<Transaction[]> {
+  getTransactionList(MercId: number, DateFrom: string, DateTo: string, Place: string, Direction: string, Count: number, Filter?, TransactionId?: number): Promise<Transaction[]> {
     return new Promise<Transaction[]>((resolve, reject) => {
       this.ws.Command(Command.GetTransactionList,
-        {MercId, DateFrom, DateTo, Place, Direction, Count, OrderId, Filter})
+        {MercId, DateFrom, DateTo, Place, Direction, Count, TransactionId, Filter})
         .then(result => resolve(result.Models))
         .catch(error => reject(error));
     });
@@ -1302,7 +1289,7 @@ export class AdminAreaService {
   }
 
   // Получить детали операции
-  GetOrderDetails(OrderId: number, Place: string): Promise<{
+  GetOrderDetails(TransactionId: string, Place: string): Promise<{
     Corrected: boolean;
     Details: {
       Order: number;
@@ -1320,7 +1307,7 @@ export class AdminAreaService {
         Value: any;
       }[];
     }>((resolve, reject) => {
-      this.ws.Command(Command.GetOrderDetails, {OrderId, Place}).then(result => {
+      this.ws.Command(Command.GetOrderDetails, {TransactionId, Place}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -1329,19 +1316,19 @@ export class AdminAreaService {
   }
 
   // Повторить отправку вебхука
-  resendCallback(OrderId: number, MercId: number) {
-    this.ws.Command(Command.ResendCallback, {OrderId, MercId})
+  resendCallback(TransactionId: string, MercId: number) {
+    this.ws.Command(Command.ResendCallback, {TransactionId, MercId})
       .then(() => {
-        this.app.say('accent', 'Callback by operation ' + OrderId + ' Resend', 10);
+        this.app.say('accent', 'Callback by operation ' + TransactionId + ' Resend', 10);
       })
       .catch();
   }
 
   // Создать корректировку транзакции
-  createTransactionsCorrection(OrderId: number, Description: string): Promise<any> {
+  createTransactionsCorrection(TransactionId: string, Description: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.CreateTransactionsCorrection,
-        {OrderId, Description})
+        {TransactionId, Description})
         .then(result => resolve(result.TransactionCorrection))
         .catch(error => reject(error));
     });
@@ -1351,8 +1338,8 @@ export class AdminAreaService {
   //     "TransactionCorrection": {
   //       "RootTransactionId": 2451450,
   //       "TransactionId": 2451673,
-  //       "OrderId": 1373123,
-  //       "ExtId": "8eed7987eb18420e8bdb7b4911f0f3a8",
+  //       "TransactionId": 1373123,
+  //       "OrderId": "8eed7987eb18420e8bdb7b4911f0f3a8",
   //       "MercId": 44,
   //       "DateTime": "2022-07-26T13:53:24.889667Z",
   //       "ExecDateTime": "2022-07-26T13:53:30.508651Z",
@@ -1371,7 +1358,7 @@ export class AdminAreaService {
   //       "CardCountryIso": "RUS",
   //       "CardHolder": "TEST MC",
   //       "CardIssuingBank": "SBERBANK OF RUSSIA",
-  //       "GateOrderId": "45f992dc2a3b40fd9f688e6e74de0e43",
+  //       "GateTransactionId": "45f992dc2a3b40fd9f688e6e74de0e43",
   //       "AuthId": 219,
   //       "UpdateDateTime": "2022-07-26T14:36:32.2879533Z",
   //       "Ip": "172.22.0.1",
@@ -2652,7 +2639,7 @@ export class AdminAreaService {
   }
 
   // Установить признак сквитованноси
-  setLoadersMatched(Gate: string, BprDataId: number, TransactionId: number): Promise<any> {
+  setLoadersMatched(Gate: string, BprDataId: number, TransactionId: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.MatchingLoadersSetMatched, {Gate, BprDataId, TransactionId})
         .then(result => resolve(result))

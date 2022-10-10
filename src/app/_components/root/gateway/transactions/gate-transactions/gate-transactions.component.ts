@@ -25,7 +25,7 @@ export class GateTransactionsComponent {
 
   GateTransactions: GateTransaction[] = [];
 
-  dataSourceColumns: string[] = ['Gate', 'MercId', 'TerminalId', 'OrderId', 'ProcessId', 'ContinueProcessId',
+  dataSourceColumns: string[] = ['Gate', 'MercId', 'TerminalId', 'TransactionId', 'ProcessId', 'ContinueProcessId',
     'MethodName', 'Type', 'TimeStamp', 'Status', 'Action'];
   dataSource = new MatTableDataSource<GateTransaction>(this.GateTransactions);
   expandedTransaction: GateTransaction | null;
@@ -34,7 +34,7 @@ export class GateTransactionsComponent {
     Gate: [null],
     MercId: [null],
     TerminalId: [null],
-    OrderId: [null],
+    TransactionId: [null],
     UId: [null],
     OperationId: [null],
     ProcessId: [null],

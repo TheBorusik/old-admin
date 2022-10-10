@@ -183,17 +183,17 @@
                       </div>
                     </td>
                   </ng-container>
-                  <!-- OrderId Column -->
+                  <!-- TransactionId Column -->
                   <ng-container matColumnDef="TransactionId">
                     <th *matHeaderCellDef mat-header-cell>Transaction ID</th>
                     <td
                       *matCellDef="let transaction">{{transaction['TransactionId'] ? transaction['TransactionId'] : '------'}}</td>
                   </ng-container>
-                  <!-- ExtId Column -->
-                  <ng-container matColumnDef="ExtId">
+                  <!-- OrderId Column -->
+                  <ng-container matColumnDef="OrderId">
                     <th *matHeaderCellDef mat-header-cell>Order ID</th>
                     <td *matCellDef="let transaction"
-                        mat-cell> {{transaction['ExtId'] ? transaction['ExtId'] : '------'}}</td>
+                        mat-cell> {{transaction['OrderId'] ? transaction['OrderId'] : '------'}}</td>
                   </ng-container>
                   <!-- Website Column -->
                   <ng-container matColumnDef="Website">

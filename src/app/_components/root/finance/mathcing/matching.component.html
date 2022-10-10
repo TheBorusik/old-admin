@@ -602,12 +602,12 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left"> {{element['OrderDate']}} </td>
           </ng-container>
-          <!-- GateOrderId Column -->
-          <ng-container matColumnDef="GateOrderId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Order ID</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['GateOrderId']}}"
+          <!-- GateTransactionId Column -->
+          <ng-container matColumnDef="GateTransactionId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Transaction Id</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['GateTransactionId']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['GateOrderId']}} </td>
+                matTooltipPosition="left"> {{element['GateTransactionId']}} </td>
           </ng-container>
           <!-- TransactionId Column -->
           <ng-container matColumnDef="TransactionId">
@@ -1102,12 +1102,12 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left"> {{element['ExecDateTime']}} </td>
           </ng-container>
-          <!-- GateOrderId Column -->
-          <ng-container matColumnDef="GateOrderId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Order ID</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['GateOrderId']}}"
+          <!-- GateTransactionId Column -->
+          <ng-container matColumnDef="GateTransactionId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Transaction Id</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['GateTransactionId']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['GateOrderId']}} </td>
+                matTooltipPosition="left"> {{element['GateTransactionId']}} </td>
           </ng-container>
           <!-- CardNumber Column -->
           <ng-container matColumnDef="CardNumber">
@@ -1277,12 +1277,12 @@
                       matTooltipClass="full-content-tooltip primary-tooltip"
                       matTooltipPosition="left"> {{element['Method']}} </td>
                 </ng-container>
-                <!-- GateOrderId Column -->
-                <ng-container matColumnDef="GateOrderId">
-                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Order ID</th>
-                  <td *matCellDef="let element" mat-cell matTooltip="{{element['GateOrderId']}}"
+                <!-- GateTransactionId Column -->
+                <ng-container matColumnDef="GateTransactionId">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Transaction Id</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['GateTransactionId']}}"
                       matTooltipClass="full-content-tooltip primary-tooltip"
-                      matTooltipPosition="left"> {{element['GateOrderId']}} </td>
+                      matTooltipPosition="left"> {{element['GateTransactionId']}} </td>
                 </ng-container>
                 <!-- CardNumber Column -->
                 <ng-container matColumnDef="CardNumber">
@@ -1393,12 +1393,12 @@
                       matTooltipClass="full-content-tooltip primary-tooltip"
                       matTooltipPosition="left"> {{element['Method']}} </td>
                 </ng-container>
-                <!-- GateOrderId Column -->
-                <ng-container matColumnDef="GateOrderId">
-                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Order ID</th>
-                  <td *matCellDef="let element" mat-cell matTooltip="{{element['GateOrderId']}}"
+                <!-- GateTransactionId Column -->
+                <ng-container matColumnDef="GateTransactionId">
+                  <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate Transaction Id</th>
+                  <td *matCellDef="let element" mat-cell matTooltip="{{element['GateTransactionId']}}"
                       matTooltipClass="full-content-tooltip primary-tooltip"
-                      matTooltipPosition="left"> {{element['GateOrderId']}} </td>
+                      matTooltipPosition="left"> {{element['GateTransactionId']}} </td>
                 </ng-container>
                 <!-- CardNumber Column -->
                 <ng-container matColumnDef="CardNumber">
@@ -2008,31 +2008,31 @@
                                 </mat-error>
                               </mat-form-field>
                               <mat-form-field class="field" color="accent">
-                                <mat-label>Order Id</mat-label>
+                                <mat-label>Transaction Id</mat-label>
                                 <input autocapitalize="off"
-                                       formControlName="OrderId"
+                                       formControlName="TransactionId"
                                        matInput
                                        type="number">
-                                <mat-error *ngIf="operationForm.get('OrderId').hasError('required')">
+                                <mat-error *ngIf="operationForm.get('TransactionId').hasError('required')">
                                   Field is <strong>required</strong>
                                 </mat-error>
-                                <mat-error *ngIf="operationForm.get('OrderId').hasError('invalid')">
-                                  {{operationForm.get('OrderId').errors['invalid']}}
+                                <mat-error *ngIf="operationForm.get('TransactionId').hasError('invalid')">
+                                  {{operationForm.get('TransactionId').errors['invalid']}}
                                 </mat-error>
                               </mat-form-field>
                             </div>
                             <div [formGroup]="operationForm.get('Mapping')" class="field-container">
                               <mat-form-field class="field" color="accent">
-                                <mat-label>Gate Order Id</mat-label>
-                                <mat-select formControlName="GateOrderId">
+                                <mat-label>Gate Transaction Id</mat-label>
+                                <mat-select formControlName="GateTransactionId">
                                   <mat-option *ngFor="let property of expandedTemplate.Properties"
                                               [value]="property.PropName">{{property.PropName}}</mat-option>
                                 </mat-select>
-                                <mat-error *ngIf="operationForm.get('Mapping').get('GateOrderId').hasError('required')">
+                                <mat-error *ngIf="operationForm.get('Mapping').get('GateTransactionId').hasError('required')">
                                   Field is <strong>required</strong>
                                 </mat-error>
-                                <mat-error *ngIf="operationForm.get('Mapping').get('GateOrderId').hasError('invalid')">
-                                  {{operationForm.get('Mapping').get('GateOrderId').errors['invalid']}}
+                                <mat-error *ngIf="operationForm.get('Mapping').get('GateTransactionId').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('GateTransactionId').errors['invalid']}}
                                 </mat-error>
                               </mat-form-field>
                               <mat-form-field class="field" color="accent">
@@ -2062,7 +2062,7 @@
                                 </mat-error>
                               </mat-form-field>
                               <mat-form-field class="field" color="accent">
-                                <mat-label>External Id</mat-label>
+                                <mat-label>Order Id</mat-label>
                                 <mat-select formControlName="ExternalId">
                                   <mat-option *ngFor="let property of expandedTemplate.Properties"
                                               [value]="property.PropName">{{property.PropName}}</mat-option>

@@ -10,7 +10,7 @@ import {AppService} from '../../../../_services/app/app.service';
   styleUrls: ['./chargebacks.component.scss']
 })
 export class ChargebacksComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['CaseId', 'CreationDate', 'Category', 'ClaimType', 'Code', 'Amount', 'Currency', 'TransactionDate', 'TransactionId', 'OrderId', 'MercId', 'AuthId', 'Deadline'];
+  displayedColumns: string[] = ['CaseId', 'CreationDate', 'Category', 'ClaimType', 'Code', 'Amount', 'Currency', 'TransactionDate', 'TransactionId', 'TransactionId', 'MercId', 'AuthId', 'Deadline'];
 
   dataSource = new MatTableDataSource<Chargeback>(this.admin.GATEWAY_CHARGEBACKS_DATA);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
