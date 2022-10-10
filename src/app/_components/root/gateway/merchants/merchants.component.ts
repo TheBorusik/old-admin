@@ -12,6 +12,7 @@ import {
   Operator,
   PaymentRoute,
   PaymentRouteRule,
+  PermissionRole,
   Provider,
   Terminal,
   Ticket,
@@ -57,6 +58,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
   methodColumns = ['Id', 'FrontProcessHandlerId', 'Method', 'ApiUrl', 'Operation', 'Action'];
+  permissionRolesColumns = ['Name', 'Action'];
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   limitsColumns = ['Id', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
     'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
@@ -74,12 +76,14 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   methodPaginator: MatPaginator;
   routePaginator: MatPaginator;
   checkoutPaginator: MatPaginator;
+  permissionRolesPaginator: MatPaginator;
   paginatorPageIndex: number = 0;
   methodPaginatorPageIndex: number = 0;
   pageSize: number;
   methodPageSize: number;
   routePageSize: number;
   checkoutPageSize: number;
+  permissionRolesPageSize: number;
 
   message: string;
   FilterBy = 'Id';
@@ -171,6 +175,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.app.getStorage('CheckoutPageSize').then(result => {
       this.checkoutPageSize = result ? Number(result) : 5;
     });
+    this.app.getStorage('PermissionRolesPageSize').then(result => {
+      this.permissionRolesPageSize = result ? Number(result) : 5;
+    });
     this.app.getStorage('RouteCardView').then(result => {
       this.RoutesCard = result === 'true';
     });
@@ -218,6 +225,14 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     if (this.checkoutPaginator) {
       this.checkoutPageSize = this.checkoutPaginator.pageSize;
       this.app.setStorage('CheckoutPageSize', this.checkoutPaginator.pageSize);
+    }
+  }
+
+  @ViewChild('permissionRolesPaginator', {static: false}) set PermissionRolesPaginator(paginator: MatPaginator) {
+    this.permissionRolesPaginator = paginator;
+    if (this.permissionRolesPaginator) {
+      this.permissionRolesPageSize = this.permissionRolesPaginator.pageSize;
+      this.app.setStorage('PermissionRolesPageSize', this.permissionRolesPaginator.pageSize);
     }
   }
 
@@ -873,6 +888,16 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     });
   }
 
+  permissionRolesChangeMassActivity(PermissionRoles: PermissionRole[], MercId: number, enabled: boolean) {
+    const PermissionRolesEnable = PermissionRoles;
+    this.admin.permissionRoleChangeActivity(PermissionRoles.map(item=>({name: item.name, value: enabled})), MercId).then(resolve => {
+      PermissionRoles.forEach(item => item.value = resolve.find(res=> res.name === item.name).value)
+    }).catch(reject => {
+      PermissionRoles.forEach(item => item.value = PermissionRolesEnable.find(res=> res.name === item.name).value);
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
   methodMassChangeActivity(methods: AuthMethod[], enabled: boolean) {
     let i = 0;
     methods.forEach((item) => {
@@ -891,6 +916,16 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       method.Enabled = resolve.Enabled;
     }).catch(reject => {
       method.Enabled = enabled;
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
+  }
+
+  permissionRolesChangeActivity(PermissionRoles: PermissionRole[], MercId: number) {
+    const allPermissionRoles = this.expandedMerchant.PermissionRolesSource.data;
+    this.admin.permissionRoleChangeActivity(allPermissionRoles.map(item=> item.name === PermissionRoles[0].name ? PermissionRoles[0] : item), MercId).then(resolve => {
+      PermissionRoles.forEach(item => item.value = resolve.find(res=> res.name === item.name).value)
+    }).catch(reject => {
+      PermissionRoles.forEach(item => item.value = allPermissionRoles.find(res=> res.name === item.name).value);
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
@@ -975,6 +1010,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   expandWebsite(website: Auth | null) {
+    console.log('test');
     this.expandedMerchant.expandedWebsite = website;
     if (website) {
       this.admin.getAuthMethods(website.AuthId).then(result => {
@@ -995,6 +1031,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           this.expandedMerchant.expandedWebsite.MethodSource.paginator = this.methodPaginator;
         }, 100);
       });
+      this.auth.getRoles().then(result=>{
+        console.log(result);
+      })
     }
   }
 
@@ -2181,6 +2220,13 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       this.expandedMerchant.CheckoutSource = new MatTableDataSource<CheckoutPage>(result);
       this.expandedMerchant.CheckoutSource.paginator = this.checkoutPaginator;
     });
+  }
+
+  getAllPermissionsRoles(MercId: number) {
+    this.admin.getAllPermissionRoles(MercId).then(result => {
+      this.expandedMerchant.PermissionRolesSource = new MatTableDataSource<PermissionRole>(result);
+      this.expandedMerchant.PermissionRolesSource.paginator = this.permissionRolesPaginator;
+    })
   }
 
   addCheckoutPage(MercId: number) {

@@ -41,6 +41,7 @@ export interface Merchant {
   CheckoutSource?: MatTableDataSource<CheckoutPage>;
   LimitsSource?: MatTableDataSource<Indicator>;
   ProviderSource?: MatTableDataSource<Provider>;
+  PermissionRolesSource?: MatTableDataSource<PermissionRole>;
 
   expandedWebsite?: Auth;
   expandedTicket?: Ticket;
@@ -611,6 +612,11 @@ export interface Provider {
   Disabled?: boolean;
 }
 
+export interface PermissionRole {
+  name: string;
+  value: boolean;
+}
+
 export interface Test {
   Id?: number;
   Name: string;
@@ -1012,6 +1018,8 @@ export interface CheckoutPage {
   Active: boolean;
   MenuTrigger?: boolean;
 }
+
+
 
 export interface IndicatorType {
   CounterType: string;
@@ -1710,6 +1718,14 @@ export class AdminAreaService {
     return new Promise<AuthMethod>((resolve, reject) => {
       this.ws.Command(Command.MerchantsAuthMethodsChangeActivity, {AuthMethodId})
         .then(result => resolve(result.AuthMethod))
+        .catch(error => reject(error));
+    });
+  }
+
+  permissionRoleChangeActivity( PermissionRoles: PermissionRole[], MercId: number ): Promise<PermissionRole[]> {
+    return new Promise<PermissionRole[]>((resolve, reject) => {
+      this.ws.Command(Command.PermissionRolesChangeActivity, { PermissionRoles, MercId })
+        .then(result => resolve(result.PermissionRoles))
         .catch(error => reject(error));
     });
   }
@@ -3188,6 +3204,16 @@ export class AdminAreaService {
     return new Promise<CheckoutPage[]>((resolve, reject) => {
       this.ws.Command(Command.CheckoutPageGetAll, {MercId}).then(result => {
         resolve(result.CheckoutPages);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getAllPermissionRoles(MercId: number): Promise<PermissionRole[]> {
+    return new Promise<PermissionRole[]>((resolve, reject) => {
+      this.ws.Command(Command.PermissionRolesGetAll, {MercId}).then(result => {
+        resolve(result.PermissionRoles);
       }).catch(error => {
         reject(error);
       });
