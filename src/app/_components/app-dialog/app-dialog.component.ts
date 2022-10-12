@@ -290,7 +290,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           License: [null],
           DirectorName: [null, Validators.required],
           DirectorSurname: [null, Validators.required],
-          IgnoreBalancesControl: [false, Validators.required],
+          IgnoreBalancesControl: [true, Validators.required],
         });
         break;
       }

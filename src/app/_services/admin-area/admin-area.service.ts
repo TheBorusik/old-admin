@@ -873,14 +873,14 @@ export interface BprTemplate {
     IsCalculate: boolean;
   }[];
   OperTypes: {
-    TransactionId: string;
+    Order: string;
     OperType: string;
     Script: string;
     Mapping: {
       GateTransactionId: string;
       OrderDate: string;
       ExecDate: string;
-      ExternalId: string;
+      OrderId: string;
       CardNumber: string;
       Mps: string;
       Amount: string;

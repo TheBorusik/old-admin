@@ -2008,16 +2008,16 @@
                                 </mat-error>
                               </mat-form-field>
                               <mat-form-field class="field" color="accent">
-                                <mat-label>Transaction Id</mat-label>
+                                <mat-label>Order</mat-label>
                                 <input autocapitalize="off"
-                                       formControlName="TransactionId"
+                                       formControlName="Order"
                                        matInput
                                        type="number">
-                                <mat-error *ngIf="operationForm.get('TransactionId').hasError('required')">
+                                <mat-error *ngIf="operationForm.get('Order').hasError('required')">
                                   Field is <strong>required</strong>
                                 </mat-error>
-                                <mat-error *ngIf="operationForm.get('TransactionId').hasError('invalid')">
-                                  {{operationForm.get('TransactionId').errors['invalid']}}
+                                <mat-error *ngIf="operationForm.get('Order').hasError('invalid')">
+                                  {{operationForm.get('Order').errors['invalid']}}
                                 </mat-error>
                               </mat-form-field>
                             </div>
@@ -2063,15 +2063,15 @@
                               </mat-form-field>
                               <mat-form-field class="field" color="accent">
                                 <mat-label>Order Id</mat-label>
-                                <mat-select formControlName="ExternalId">
+                                <mat-select formControlName="OrderId">
                                   <mat-option *ngFor="let property of expandedTemplate.Properties"
                                               [value]="property.PropName">{{property.PropName}}</mat-option>
                                 </mat-select>
-                                <mat-error *ngIf="operationForm.get('Mapping').get('ExternalId').hasError('required')">
+                                <mat-error *ngIf="operationForm.get('Mapping').get('OrderId').hasError('required')">
                                   Field is <strong>required</strong>
                                 </mat-error>
-                                <mat-error *ngIf="operationForm.get('Mapping').get('ExternalId').hasError('invalid')">
-                                  {{operationForm.get('Mapping').get('ExternalId').errors['invalid']}}
+                                <mat-error *ngIf="operationForm.get('Mapping').get('OrderId').hasError('invalid')">
+                                  {{operationForm.get('Mapping').get('OrderId').errors['invalid']}}
                                 </mat-error>
                               </mat-form-field>
                               <mat-form-field class="field" color="accent">

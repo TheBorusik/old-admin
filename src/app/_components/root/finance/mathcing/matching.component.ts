@@ -1335,13 +1335,13 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   addTemplateOperation(Template: BprTemplate) {
     const operationForm = this.formBuilder.group({
       OperType: [null, Validators.required],
-      TransactionId: [null, Validators.required],
+      Order: [null, Validators.required],
       Script: [null],
       Mapping: this.formBuilder.group({
         GateTransactionId: [null, Validators.required],
         OrderDate: [null, Validators.required],
         ExecDate: [null, Validators.required],
-        ExternalId: [null, Validators.required],
+        OrderId: [null, Validators.required],
         CardNumber: [null, Validators.required],
         Mps: [null, Validators.required],
         Amount: [null, Validators.required],
@@ -1480,13 +1480,13 @@ export class MatchingComponent implements OnInit, AfterViewInit {
       Template.OperTypes.forEach(operation => {
         const operationForm = this.formBuilder.group({
           OperType: [operation.OperType, Validators.required],
-          TransactionId: [operation.TransactionId, Validators.required],
+          Order: [operation.Order, Validators.required],
           Script: [operation.Script],
           Mapping: this.formBuilder.group({
             GateTransactionId: [operation.Mapping.GateTransactionId, Validators.required],
             OrderDate: [operation.Mapping.OrderDate, Validators.required],
             ExecDate: [operation.Mapping.ExecDate, Validators.required],
-            ExternalId: [operation.Mapping.ExternalId, Validators.required],
+            OrderId: [operation.Mapping.OrderId, Validators.required],
             CardNumber: [operation.Mapping.CardNumber, Validators.required],
             Mps: [operation.Mapping.Mps, Validators.required],
             Amount: [operation.Mapping.Amount, Validators.required],
