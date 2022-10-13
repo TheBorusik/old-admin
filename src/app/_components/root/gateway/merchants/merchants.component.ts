@@ -2196,7 +2196,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         Name: [null, Validators.required],
         Website: [null, Validators.required],
         PaymentMethods: [null, Validators.required],
-        Languages: [['En', 'Ge', 'Ru'], Validators.required],
+        Languages: [null, Validators.required],
 
         Favicon: [null],
         LogoUrl: [null],
@@ -2242,9 +2242,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
             type: 'select',
             label: 'Languages',
             control: 'Languages',
-            options: [{Id: 'En', Label: 'English'}, {Id: 'Ge', Label: 'German'}, {Id: 'Ru', Label: 'Russian'}],
+            options: this.CheckoutData.Languages,
+            fullValue: true,
             multiple: true,
-            prop: 'Id'
+            prop: 'Name'
           }
         ],
         [
@@ -2304,12 +2305,15 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       const paymentMethods = CheckoutPage.PaymentMethods.map(method => {
         return method.Id;
       });
+      const languages = this.CheckoutData.Languages.filter(lang =>
+        CheckoutPage.Languages.some(lan => lan.Alpha2 === lang.Alpha2)
+      );
       dialog.componentInstance.FormGroup = this.app.formBuilder.group({
         Id: [CheckoutPage.Id, Validators.required],
         Name: [CheckoutPage.Name, Validators.required],
         Website: [website, Validators.required],
         PaymentMethods: [paymentMethods, Validators.required],
-        Languages: [CheckoutPage.Languages, Validators.required],
+        Languages: [languages, Validators.required],
 
         Favicon: [CheckoutPage.Favicon],
         LogoUrl: [CheckoutPage.LogoUrl],
@@ -2355,9 +2359,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
             type: 'select',
             label: 'Languages',
             control: 'Languages',
-            options: [{Id: 'En', Label: 'English'}, {Id: 'Ge', Label: 'German'}, {Id: 'Ru', Label: 'Russian'}],
+            options: this.CheckoutData.Languages,
+            fullValue: true,
             multiple: true,
-            prop: 'Id'
+            prop: 'Name'
           }
         ],
         [

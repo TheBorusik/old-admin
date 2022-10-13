@@ -994,7 +994,7 @@ export interface CheckoutPage {
   Name: string;
   AuthId: number;
   Website: string;
-  Languages: string[];
+  Languages: { Alpha2: string, Name: string }[];
   PaymentMethods: any[];
   CustomInputs: any[];
 
@@ -3215,13 +3215,13 @@ export class AdminAreaService {
   }
 
   getRelatedDataCheckoutPage(MercId: number): Promise<{
-    Languages: string[];
+    Languages: { Alpha2: string, Name: string }[];
     PaymentMethods: { Id: number, Name: string, Logo: string }[];
     Websites: { Id: number, Name: string; PaymentMethods: { Id: number }[] }[];
     CustomInputs: { Name: string; Pattern: string; Type: string; JPath: string, Required: boolean }[];
   }> {
     return new Promise<{
-      Languages: string[];
+      Languages: { Alpha2: string, Name: string }[];
       PaymentMethods: { Id: number, Name: string, Logo: string }[];
       Websites: { Id: number, Name: string; PaymentMethods: { Id: number }[] }[];
       CustomInputs: { Name: string; Pattern: string; Type: string; JPath: string, Required: boolean }[];
