@@ -719,12 +719,17 @@ export class AutoTesterComponent implements AfterViewInit {
 
   getCases() {
     const TestId = this.ResultsFilter.get('TestId').value;
-    this.admin.getTestCases(TestId, this.IncludeDisabledTest)
-      .then(result => {
-        this.Cases = result;
-      })
-      .catch(() => {
-      });
+    if (TestId) {
+      this.admin.getTestCases(TestId, this.IncludeDisabledTest)
+        .then(result => {
+          this.Cases = result;
+        })
+        .catch(() => {
+        });
+    } else {
+      this.Cases = [];
+      this.ResultsFilter.get('CaseId').setValue(null);
+    }
   }
 
   addCase(test: Test) {

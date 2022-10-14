@@ -744,6 +744,9 @@
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Test</mat-label>
           <mat-select (selectionChange)="getCases()" formControlName="TestId">
+            <mat-option [value]="null">
+              ------
+            </mat-option>
             <mat-option *ngFor="let test of Tests" [value]="test.Id">
               {{test.Id}} - {{test.Name}}
             </mat-option>
@@ -758,6 +761,9 @@
         <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Case</mat-label>
           <mat-select formControlName="CaseId">
+            <mat-option [value]="null">
+              ------
+            </mat-option>
             <mat-option *ngFor="let case of Cases" [value]="case.Id">
               {{case.Id}} - {{case.Name}}
             </mat-option>
