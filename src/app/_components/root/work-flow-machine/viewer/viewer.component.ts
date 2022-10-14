@@ -25,7 +25,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
   completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
   displayedColumns: string[] = [
-    'select', 'Name',
+    'select','ProcessId', 'Name',
     'Version', 'Type', 'Priority',
     'StatusTimeStamp', 'Status'
   ];
