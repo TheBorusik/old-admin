@@ -36,496 +36,494 @@
         </button>
         <span class="delimiter"></span>
       </div>
-      <div class="table-wrapper">
-        <table [dataSource]="dataSource"
-               mat-table multiTemplateDataRows>
-          <!-- Id Column -->
-          <ng-container matColumnDef="Id">
-            <th *matHeaderCellDef mat-header-cell>Test ID</th>
-            <td *matCellDef="let test" mat-cell matTooltip="{{test['Id']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
-              <div style="display: flex; margin-left: 10px; user-select: text">
-                <mat-icon [style]="test === expandedTest? 'transform: rotate(270deg)' : ''"
-                          style="margin-right: 10px">
-                  {{test === expandedTest ? 'reply' : 'architecture'}}
-                </mat-icon>
-                {{test['Id'] ? test['Id'] : '------' }}
-              </div>
-            </td>
-          </ng-container>
-          <!-- Name Column -->
-          <ng-container matColumnDef="Name">
-            <th *matHeaderCellDef mat-header-cell>Name</th>
-            <td *matCellDef="let test" mat-cell matTooltip="{{test['Name']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
+      <table [dataSource]="dataSource"
+             mat-table multiTemplateDataRows>
+        <!-- Id Column -->
+        <ng-container matColumnDef="Id">
+          <th *matHeaderCellDef mat-header-cell>Test ID</th>
+          <td *matCellDef="let test" mat-cell matTooltip="{{test['Id']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            <div style="display: flex; margin-left: 10px; user-select: text">
+              <mat-icon [style]="test === expandedTest? 'transform: rotate(270deg)' : ''"
+                        style="margin-right: 10px">
+                {{test === expandedTest ? 'reply' : 'architecture'}}
+              </mat-icon>
+              {{test['Id'] ? test['Id'] : '------' }}
+            </div>
+          </td>
+        </ng-container>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell>Name</th>
+          <td *matCellDef="let test" mat-cell matTooltip="{{test['Name']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
               <span *ngIf="!test['Edited']"
                     style="height: 40px; width: 100%">{{test['Name'] ? test['Name'] : '------'}}</span>
-              <mat-form-field *ngIf="test['Edited']"
-                              style="position: relative; top: -10px; height: 40px; width: 100%">
-                <input (click)="$event.stopPropagation()"
-                       (keydown)="$event.stopPropagation()"
-                       (keypress)="$event.stopPropagation()"
-                       (keyup)="$event.stopPropagation()"
-                       [(ngModel)]="test['Name']"
-                       matInput>
-              </mat-form-field>
-            </td>
-          </ng-container>
-          <!-- Description Column -->
-          <ng-container matColumnDef="Description">
-            <th *matHeaderCellDef mat-header-cell>Description</th>
-            <td *matCellDef="let test" mat-cell matTooltip="{{test['Description']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
+            <mat-form-field *ngIf="test['Edited']"
+                            style="position: relative; top: -10px; height: 40px; width: 100%">
+              <input (click)="$event.stopPropagation()"
+                     (keydown)="$event.stopPropagation()"
+                     (keypress)="$event.stopPropagation()"
+                     (keyup)="$event.stopPropagation()"
+                     [(ngModel)]="test['Name']"
+                     matInput>
+            </mat-form-field>
+          </td>
+        </ng-container>
+        <!-- Description Column -->
+        <ng-container matColumnDef="Description">
+          <th *matHeaderCellDef mat-header-cell>Description</th>
+          <td *matCellDef="let test" mat-cell matTooltip="{{test['Description']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
               <span *ngIf="!test['Edited']"
                     style="height: 40px; width: 100%">{{test['Description'] ? test['Description'] : '------'}}</span>
-              <mat-form-field *ngIf="test['Edited']"
-                              style="position: relative; top: -10px; height: 40px; width: 100%">
-                <input (click)="$event.stopPropagation()"
-                       (keydown)="$event.stopPropagation()"
-                       (keypress)="$event.stopPropagation()"
-                       (keyup)="$event.stopPropagation()"
-                       [(ngModel)]="test['Description']"
-                       matInput>
-              </mat-form-field>
-            </td>
-          </ng-container>
-          <!-- Type Column -->
-          <ng-container matColumnDef="Type">
-            <th *matHeaderCellDef mat-header-cell>Type</th>
-            <td *matCellDef="let test" mat-cell matTooltip="{{test['Type']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
+            <mat-form-field *ngIf="test['Edited']"
+                            style="position: relative; top: -10px; height: 40px; width: 100%">
+              <input (click)="$event.stopPropagation()"
+                     (keydown)="$event.stopPropagation()"
+                     (keypress)="$event.stopPropagation()"
+                     (keyup)="$event.stopPropagation()"
+                     [(ngModel)]="test['Description']"
+                     matInput>
+            </mat-form-field>
+          </td>
+        </ng-container>
+        <!-- Type Column -->
+        <ng-container matColumnDef="Type">
+          <th *matHeaderCellDef mat-header-cell>Type</th>
+          <td *matCellDef="let test" mat-cell matTooltip="{{test['Type']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
               <span *ngIf="!test['Edited']"
                     style="height: 40px; width: 100%">{{test['Type'] ? test['Type'] : '------'}}</span>
-              <mat-form-field *ngIf="test['Edited']"
-                              style="position: relative; top: -10px; height: 40px; width: 100%">
-                <input (click)="$event.stopPropagation()"
-                       (keydown)="$event.stopPropagation()"
-                       (keypress)="$event.stopPropagation()"
-                       (keyup)="$event.stopPropagation()"
-                       [(ngModel)]="test['Type']"
-                       matInput>
-              </mat-form-field>
-            </td>
-          </ng-container>
-          <!-- Action -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
-            <td *matCellDef="let test" mat-cell>
-              <button (click)="$event.stopPropagation(); startTest(test)"
-                      [disabled]="!test['Enabled']"
-                      color="accent"
-                      mat-icon-button
-                      matTooltip="Start Test"
-                      matTooltipClass="full-content-tooltip accent-tooltip" matTooltipPosition="left">
-                <mat-icon>not_started</mat-icon>
-              </button>
-              <button
-                (click)="$event.stopPropagation(); editTest(test)"
-                color="primary"
-                mat-icon-button
-                matTooltip="Edit"
-                matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="left">
-                <mat-icon>edit_note</mat-icon>
-              </button>
-              <section style="margin: 10px">
-                <mat-slide-toggle (click)="$event.stopPropagation()" (toggleChange)="changeActivityTest(test)"
-                                  [(ngModel)]="test['Enabled']"
-                                  [disabled]="test['Edited']"
-                                  [matTooltip]="test['Enabled']? 'Enabled' : 'Disabled'"
-                                  color="accent"
-                                  matTooltipClass="full-content-tooltip primary-tooltip">
-                </mat-slide-toggle>
-              </section>
-              <button (click)="$event.stopPropagation(); addCase(test)" color="accent" mat-flat-button
-                      style="margin: 0 5px;">
-                <mat-icon style="margin: 0 5px;">adb</mat-icon>
-                New Case
-              </button>
-              <button (click)="$event.stopPropagation(); expandTest(expandedTest === test ? null : test);"
-                      [disabled]="!test['Id']"
-                      mat-icon-button>
-                <mat-icon>{{test == expandedTest ? 'expand_less' : 'expand_more'}}</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Expanded Content Column -->
-          <ng-container matColumnDef="expandedDetail">
-            <td *matCellDef="let test" [attr.colspan]="testsColumns.length" mat-cell>
-              <div [@detailExpand]="test === expandedTest? 'expanded' : 'collapsed'"
-                   class="element-detail">
-                <table *ngIf="test === expandedTest && expandedTest['CasesSource']"
-                       [dataSource]="expandedTest['CasesSource']"
-                       mat-table matSort multiTemplateDataRows>
-                  <!-- Id Column -->
-                  <ng-container matColumnDef="Id">
-                    <th *matHeaderCellDef mat-header-cell>Case ID</th>
-                    <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Id']}}"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        matTooltipPosition="left">
-                      <div style="display: flex; margin-left: 10px; user-select: text">
-                        <mat-icon [style]="testCase === expandedCase? 'transform: rotate(270deg)' : ''"
-                                  style="margin-right: 10px">
-                          {{testCase === expandedCase ? 'reply' : 'adb'}}
-                        </mat-icon>
-                        {{testCase['Id'] ? testCase['Id'] : '------' }}
-                      </div>
-                    </td>
-                  </ng-container>
-                  <!-- Method Column -->
-                  <ng-container matColumnDef="Method">
-                    <th *matHeaderCellDef mat-header-cell>Method</th>
-                    <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Method']}}"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        matTooltipPosition="left">
+            <mat-form-field *ngIf="test['Edited']"
+                            style="position: relative; top: -10px; height: 40px; width: 100%">
+              <input (click)="$event.stopPropagation()"
+                     (keydown)="$event.stopPropagation()"
+                     (keypress)="$event.stopPropagation()"
+                     (keyup)="$event.stopPropagation()"
+                     [(ngModel)]="test['Type']"
+                     matInput>
+            </mat-form-field>
+          </td>
+        </ng-container>
+        <!-- Action -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+          <td *matCellDef="let test" mat-cell>
+            <button (click)="$event.stopPropagation(); startTest(test)"
+                    [disabled]="!test['Enabled']"
+                    color="accent"
+                    mat-icon-button
+                    matTooltip="Start Test"
+                    matTooltipClass="full-content-tooltip accent-tooltip" matTooltipPosition="left">
+              <mat-icon>not_started</mat-icon>
+            </button>
+            <button
+              (click)="$event.stopPropagation(); editTest(test)"
+              color="primary"
+              mat-icon-button
+              matTooltip="Edit"
+              matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="left">
+              <mat-icon>edit_note</mat-icon>
+            </button>
+            <section style="margin: 10px">
+              <mat-slide-toggle (click)="$event.stopPropagation()" (toggleChange)="changeActivityTest(test)"
+                                [(ngModel)]="test['Enabled']"
+                                [disabled]="test['Edited']"
+                                [matTooltip]="test['Enabled']? 'Enabled' : 'Disabled'"
+                                color="accent"
+                                matTooltipClass="full-content-tooltip primary-tooltip">
+              </mat-slide-toggle>
+            </section>
+            <button (click)="$event.stopPropagation(); addCase(test)" color="accent" mat-flat-button
+                    style="margin: 0 5px;">
+              <mat-icon style="margin: 0 5px;">adb</mat-icon>
+              New Case
+            </button>
+            <button (click)="$event.stopPropagation(); expandTest(expandedTest === test ? null : test);"
+                    [disabled]="!test['Id']"
+                    mat-icon-button>
+              <mat-icon>{{test == expandedTest ? 'expand_less' : 'expand_more'}}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <!-- Expanded Content Column -->
+        <ng-container matColumnDef="expandedDetail">
+          <td *matCellDef="let test" [attr.colspan]="testsColumns.length" mat-cell>
+            <div [@detailExpand]="test === expandedTest? 'expanded' : 'collapsed'"
+                 class="element-detail">
+              <table *ngIf="test === expandedTest && expandedTest['CasesSource']"
+                     [dataSource]="expandedTest['CasesSource']"
+                     mat-table matSort multiTemplateDataRows>
+                <!-- Id Column -->
+                <ng-container matColumnDef="Id">
+                  <th *matHeaderCellDef mat-header-cell>Case ID</th>
+                  <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Id']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
+                    <div style="display: flex; margin-left: 10px; user-select: text">
+                      <mat-icon [style]="testCase === expandedCase? 'transform: rotate(270deg)' : ''"
+                                style="margin-right: 10px">
+                        {{testCase === expandedCase ? 'reply' : 'adb'}}
+                      </mat-icon>
+                      {{testCase['Id'] ? testCase['Id'] : '------' }}
+                    </div>
+                  </td>
+                </ng-container>
+                <!-- Method Column -->
+                <ng-container matColumnDef="Method">
+                  <th *matHeaderCellDef mat-header-cell>Method</th>
+                  <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Method']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
               <span *ngIf="!testCase['Edited']"
                     style="height: 40px; width: 100%">{{testCase['Method'] ? testCase['Method'] : '------'}}</span>
-                      <mat-form-field *ngIf="testCase['Edited']"
-                                      style="position: relative; top: -10px; height: 40px; width: 100%">
-                        <input (click)="$event.stopPropagation()"
-                               (keydown)="$event.stopPropagation()"
-                               (keypress)="$event.stopPropagation()"
-                               (keyup)="$event.stopPropagation()"
-                               [(ngModel)]="testCase['Method']"
-                               matInput>
-                      </mat-form-field>
-                    </td>
-                  </ng-container>
-                  <!-- Name Column -->
-                  <ng-container matColumnDef="Name">
-                    <th *matHeaderCellDef mat-header-cell>Name</th>
-                    <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Name']}}"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        matTooltipPosition="left">
+                    <mat-form-field *ngIf="testCase['Edited']"
+                                    style="position: relative; top: -10px; height: 40px; width: 100%">
+                      <input (click)="$event.stopPropagation()"
+                             (keydown)="$event.stopPropagation()"
+                             (keypress)="$event.stopPropagation()"
+                             (keyup)="$event.stopPropagation()"
+                             [(ngModel)]="testCase['Method']"
+                             matInput>
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+                <!-- Name Column -->
+                <ng-container matColumnDef="Name">
+                  <th *matHeaderCellDef mat-header-cell>Name</th>
+                  <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Name']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
               <span *ngIf="!testCase['Edited']"
                     style="height: 40px; width: 100%">{{testCase['Name'] ? testCase['Name'] : '------'}}</span>
-                      <mat-form-field *ngIf="testCase['Edited']"
-                                      style="position: relative; top: -10px; height: 40px; width: 100%">
-                        <input (click)="$event.stopPropagation()"
-                               (keydown)="$event.stopPropagation()"
-                               (keypress)="$event.stopPropagation()"
-                               (keyup)="$event.stopPropagation()"
-                               [(ngModel)]="testCase['Name']"
-                               matInput>
-                      </mat-form-field>
-                    </td>
-                  </ng-container>
-                  <!-- Description Column -->
-                  <ng-container matColumnDef="Description">
-                    <th *matHeaderCellDef mat-header-cell>Description</th>
-                    <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Description']}}"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        matTooltipPosition="left">
+                    <mat-form-field *ngIf="testCase['Edited']"
+                                    style="position: relative; top: -10px; height: 40px; width: 100%">
+                      <input (click)="$event.stopPropagation()"
+                             (keydown)="$event.stopPropagation()"
+                             (keypress)="$event.stopPropagation()"
+                             (keyup)="$event.stopPropagation()"
+                             [(ngModel)]="testCase['Name']"
+                             matInput>
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+                <!-- Description Column -->
+                <ng-container matColumnDef="Description">
+                  <th *matHeaderCellDef mat-header-cell>Description</th>
+                  <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['Description']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
               <span *ngIf="!testCase['Edited']"
                     style="height: 40px; width: 100%">{{testCase['Description'] ? testCase['Description'] : '------'}}</span>
-                      <mat-form-field *ngIf="testCase['Edited']"
-                                      style="position: relative; top: -10px; height: 40px; width: 100%">
-                        <input (click)="$event.stopPropagation()"
-                               (keydown)="$event.stopPropagation()"
-                               (keypress)="$event.stopPropagation()"
-                               (keyup)="$event.stopPropagation()"
-                               [(ngModel)]="testCase['Description']"
-                               matInput>
-                      </mat-form-field>
-                    </td>
-                  </ng-container>
-                  <!-- CaseType Column -->
-                  <ng-container matColumnDef="CaseType">
-                    <th *matHeaderCellDef mat-header-cell>CaseType</th>
-                    <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['CaseType']}}"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        matTooltipPosition="left">
+                    <mat-form-field *ngIf="testCase['Edited']"
+                                    style="position: relative; top: -10px; height: 40px; width: 100%">
+                      <input (click)="$event.stopPropagation()"
+                             (keydown)="$event.stopPropagation()"
+                             (keypress)="$event.stopPropagation()"
+                             (keyup)="$event.stopPropagation()"
+                             [(ngModel)]="testCase['Description']"
+                             matInput>
+                    </mat-form-field>
+                  </td>
+                </ng-container>
+                <!-- CaseType Column -->
+                <ng-container matColumnDef="CaseType">
+                  <th *matHeaderCellDef mat-header-cell>CaseType</th>
+                  <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['CaseType']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
                   <span
                     style="height: 40px; width: 100%">{{testCase['CaseType'] ? testCase['CaseType'] : '------'}}</span>
-                    </td>
-                  </ng-container>
-                  <!-- TransactionId Column -->
-                  <ng-container matColumnDef="TransactionId">
-                    <th *matHeaderCellDef mat-header-cell>Order</th>
-                    <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['TransactionId']}}"
-                        matTooltipClass="full-content-tooltip primary-tooltip"
-                        matTooltipPosition="left">
+                  </td>
+                </ng-container>
+                <!-- TransactionId Column -->
+                <ng-container matColumnDef="TransactionId">
+                  <th *matHeaderCellDef mat-header-cell>Order</th>
+                  <td *matCellDef="let testCase" mat-cell matTooltip="{{testCase['TransactionId']}}"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
                       <span
                         style="height: 40px; width: 100%">{{testCase['TransactionId']}}</span>
-                    </td>
-                  </ng-container>
-                  <!-- Action -->
-                  <ng-container matColumnDef="Action">
-                    <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
-                    <td *matCellDef="let testCase" mat-cell>
-                      <button (click)="$event.stopPropagation(); startTest(test, testCase)"
-                              [disabled]="!test['Enabled'] || !testCase['Enabled']"
-                              color="accent"
-                              mat-icon-button
-                              matTooltip="Start Case"
-                              matTooltipClass="full-content-tooltip accent-tooltip" matTooltipPosition="left">
-                        <mat-icon>not_started</mat-icon>
-                      </button>
-                      <button
-                        (click)="$event.stopPropagation(); editCase(testCase)"
-                        color="primary"
-                        mat-icon-button
-                        matTooltip="Edit"
-                        matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="left">
-                        <mat-icon>edit_note</mat-icon>
-                      </button>
-                      <section style="margin: 10px">
-                        <mat-slide-toggle (click)="$event.stopPropagation()"
-                                          (toggleChange)="changeActivityCase(testCase)"
-                                          [(ngModel)]="testCase['Enabled']"
-                                          [disabled]="testCase['Edited']"
-                                          [matTooltip]="testCase['Enabled']? 'Enabled' : 'Disabled'"
-                                          color="accent"
-                                          matTooltipClass="full-content-tooltip primary-tooltip">
-                        </mat-slide-toggle>
-                      </section>
-                      <button
-                        (click)="$event.stopPropagation(); expandCase(expandedCase === testCase ? null : testCase);"
-                        [disabled]="!testCase['Id']"
-                        mat-icon-button>
-                        <mat-icon>{{testCase == expandedCase ? 'expand_less' : 'expand_more'}}</mat-icon>
-                      </button>
-                    </td>
-                  </ng-container>
-                  <!-- Expanded Content Column -->
-                  <ng-container matColumnDef="expandedDetail">
-                    <td *matCellDef="let testCase" [attr.colspan]="casesColumns.length" mat-cell>
-                      <div [@detailExpand]="testCase === expandedCase? 'expanded' : 'collapsed'"
-                           class="element-detail">
-                        <mat-tab-group *ngIf="testCase === expandedCase" style="width: 100%;">
-                          <mat-tab label="Request">
-                            <ng-template matTabLabel>
-                              <mat-icon style="margin-right: 10px; transform: rotate(180deg)">reply</mat-icon>
-                              Request
-                            </ng-template>
-                            <div style="display: flex; width: 100%;">
-                              <div class="code-container" style="flex: 1">
-                                <div class="code-title">
-                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  Request Schema
-                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                </div>
-                                <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="testCase.RequestSchema"
-                                                     [options]="expandedCase['EditRequestSchema']? monacoWrite : monacoReadOnly"
-                                                     style="height: 100%; width: 100%">
-                                  </ngx-monaco-editor>
-                                </div>
-                                <div class="script-action">
-                                  <button disabled
-                                          mat-button style="margin-left: 0; width: 100%;">
-                                    Read Only
-                                  </button>
-                                </div>
+                  </td>
+                </ng-container>
+                <!-- Action -->
+                <ng-container matColumnDef="Action">
+                  <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+                  <td *matCellDef="let testCase" mat-cell>
+                    <button (click)="$event.stopPropagation(); startTest(test, testCase)"
+                            [disabled]="!test['Enabled'] || !testCase['Enabled']"
+                            color="accent"
+                            mat-icon-button
+                            matTooltip="Start Case"
+                            matTooltipClass="full-content-tooltip accent-tooltip" matTooltipPosition="left">
+                      <mat-icon>not_started</mat-icon>
+                    </button>
+                    <button
+                      (click)="$event.stopPropagation(); editCase(testCase)"
+                      color="primary"
+                      mat-icon-button
+                      matTooltip="Edit"
+                      matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="left">
+                      <mat-icon>edit_note</mat-icon>
+                    </button>
+                    <section style="margin: 10px">
+                      <mat-slide-toggle (click)="$event.stopPropagation()"
+                                        (toggleChange)="changeActivityCase(testCase)"
+                                        [(ngModel)]="testCase['Enabled']"
+                                        [disabled]="testCase['Edited']"
+                                        [matTooltip]="testCase['Enabled']? 'Enabled' : 'Disabled'"
+                                        color="accent"
+                                        matTooltipClass="full-content-tooltip primary-tooltip">
+                      </mat-slide-toggle>
+                    </section>
+                    <button
+                      (click)="$event.stopPropagation(); expandCase(expandedCase === testCase ? null : testCase);"
+                      [disabled]="!testCase['Id']"
+                      mat-icon-button>
+                      <mat-icon>{{testCase == expandedCase ? 'expand_less' : 'expand_more'}}</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+                <!-- Expanded Content Column -->
+                <ng-container matColumnDef="expandedDetail">
+                  <td *matCellDef="let testCase" [attr.colspan]="casesColumns.length" mat-cell>
+                    <div [@detailExpand]="testCase === expandedCase? 'expanded' : 'collapsed'"
+                         class="element-detail">
+                      <mat-tab-group *ngIf="testCase === expandedCase" style="width: 100%;">
+                        <mat-tab label="Request">
+                          <ng-template matTabLabel>
+                            <mat-icon style="margin-right: 10px; transform: rotate(180deg)">reply</mat-icon>
+                            Request
+                          </ng-template>
+                          <div style="display: flex; width: 100%;">
+                            <div class="code-container" style="flex: 1">
+                              <div class="code-title">
+                                <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                Request Schema
+                                <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                               </div>
-                              <div class="code-container" style="flex: 1">
-                                <div class="code-title">
-                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  Request
-                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                </div>
-                                <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="testCase.Request"
-                                                     [options]="expandedCase['EditRequest']? monacoWrite : monacoReadOnly"
-                                                     style="height: 100%; width: 100%">
-                                  </ngx-monaco-editor>
-                                </div>
-                                <div class="script-action">
-                                  <button (click)="upsertTestCase(testCase, 'EditRequest')"
-                                          mat-button style="margin-left: 0; width: 100%;">
-                                    {{expandedCase['EditRequest'] ? 'Save' : 'Edit'}}
-                                  </button>
-                                </div>
+                              <div class="code-mirror" style="display: flex; height: 500px">
+                                <ngx-monaco-editor [(ngModel)]="testCase.RequestSchema"
+                                                   [options]="expandedCase['EditRequestSchema']? monacoWrite : monacoReadOnly"
+                                                   style="height: 100%; width: 100%">
+                                </ngx-monaco-editor>
+                              </div>
+                              <div class="script-action">
+                                <button disabled
+                                        mat-button style="margin-left: 0; width: 100%;">
+                                  Read Only
+                                </button>
                               </div>
                             </div>
-                          </mat-tab>
-                          <mat-tab label="Response">
-                            <ng-template matTabLabel>
-                              <mat-icon style="margin-right: 10px">reply_all</mat-icon>
-                              Response
-                            </ng-template>
-                            <div style="display: flex; width: 100%;">
-                              <div class="code-container" style="flex: 1">
-                                <div class="code-title">
-                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  Response Schema
-                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                </div>
-                                <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="testCase.Response.JSchema"
-                                                     [options]="expandedCase['EditResponseSchema']? monacoWrite : monacoReadOnly"
-                                                     style="height: 100%; width: 100%">
-                                  </ngx-monaco-editor>
-                                </div>
-                                <div class="script-action">
-                                  <button (click)="upsertTestCase(testCase, 'EditResponseSchema')"
-                                          mat-button style="margin-left: 0; width: 100%;">
-                                    {{expandedCase['EditResponseSchema'] ? 'Save' : 'Edit'}}
-                                  </button>
-                                </div>
+                            <div class="code-container" style="flex: 1">
+                              <div class="code-title">
+                                <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                Request
+                                <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                               </div>
-                              <div class="code-container" style="flex: 1">
-                                <div class="code-title">
-                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  Check Values
-                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                </div>
-                                <div class="code-block" style="height: 500px; overflow: auto">
-                                  <table *ngIf="testCase === expandedCase && expandedCase.Response.ValuesSource"
-                                         [dataSource]="expandedCase.Response.ValuesSource"
-                                         mat-table matSort>
-                                    <!-- Name Column -->
-                                    <ng-container matColumnDef="Name">
-                                      <th *matHeaderCellDef mat-header-cell>Name</th>
-                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Name']}}"
-                                          matTooltipClass="full-content-tooltip primary-tooltip"
-                                          matTooltipPosition="left">
-                                        <div style="display: flex; margin-left: 10px; user-select: text">
-                                          <mat-icon style="margin-right: 10px">
-                                            beenhere
-                                          </mat-icon>
-                                          {{checkValue['Name'] ? checkValue['Name'] : '------' }}
-                                        </div>
-                                      </td>
-                                    </ng-container>
-                                    <!-- Path Column -->
-                                    <ng-container matColumnDef="Path">
-                                      <th *matHeaderCellDef mat-header-cell>Path</th>
-                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Path']}}"
-                                          matTooltipClass="full-content-tooltip primary-tooltip"
-                                          matTooltipPosition="left">
-                                        {{checkValue['Path'] ? checkValue['Path'] : '------'}}
-                                      </td>
-                                    </ng-container>
-                                    <!-- Type Column -->
-                                    <ng-container matColumnDef="Type">
-                                      <th *matHeaderCellDef mat-header-cell>Type</th>
-                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Type']}}"
-                                          matTooltipClass="full-content-tooltip primary-tooltip"
-                                          matTooltipPosition="left">
-                                        {{checkValue['Type'] ? checkValue['Type'] : '------'}}
-                                      </td>
-                                    </ng-container>
-                                    <!-- Compare Column -->
-                                    <ng-container matColumnDef="Compare">
-                                      <th *matHeaderCellDef mat-header-cell>Compare</th>
-                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Compare']}}"
-                                          matTooltipClass="full-content-tooltip primary-tooltip"
-                                          matTooltipPosition="left">
-                                        {{checkValue['Compare'] ? checkValue['Compare'] : '------'}}
-                                      </td>
-                                    </ng-container>
-                                    <!-- Value Column -->
-                                    <ng-container matColumnDef="Value">
-                                      <th *matHeaderCellDef mat-header-cell>Value</th>
-                                      <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Value']}}"
-                                          matTooltipClass="full-content-tooltip primary-tooltip"
-                                          matTooltipPosition="left">
-                                        {{checkValue['Value'] ? checkValue['Value'] : '------'}}
-                                      </td>
-                                    </ng-container>
-                                    <!-- Action -->
-                                    <ng-container matColumnDef="Action">
-                                      <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
-                                      <td *matCellDef="let checkValue" mat-cell>
-                                        <button
-                                          (click)="$event.stopPropagation(); editCheck(testCase, checkValue)"
-                                          color="primary"
-                                          mat-icon-button
-                                          matTooltip="Edit"
-                                          matTooltipClass="full-content-tooltip primary-tooltip"
-                                          matTooltipPosition="left">
-                                          <mat-icon>edit_note</mat-icon>
-                                        </button>
-                                        <button
-                                          (click)="$event.stopPropagation(); removeCheck(testCase, checkValue)"
-                                          color="warn"
-                                          mat-icon-button
-                                          matTooltip="Remove"
-                                          matTooltipClass="full-content-tooltip primary-tooltip"
-                                          matTooltipPosition="left">
-                                          <mat-icon>delete_sweep</mat-icon>
-                                        </button>
-                                      </td>
-                                    </ng-container>
-
-                                    <tr *matHeaderRowDef="valuesColumns" mat-header-row></tr>
-                                    <tr *matRowDef="let checkValue; columns: valuesColumns;"
-                                        mat-row></tr>
-                                  </table>
-                                </div>
-                                <div class="script-action">
-                                  <button (click)="addCheck(testCase)"
-                                          mat-button style="margin-left: 0; width: 100%;">
-                                    Add Check
-                                  </button>
-                                </div>
+                              <div class="code-mirror" style="display: flex; height: 500px">
+                                <ngx-monaco-editor [(ngModel)]="testCase.Request"
+                                                   [options]="expandedCase['EditRequest']? monacoWrite : monacoReadOnly"
+                                                   style="height: 100%; width: 100%">
+                                </ngx-monaco-editor>
+                              </div>
+                              <div class="script-action">
+                                <button (click)="upsertTestCase(testCase, 'EditRequest')"
+                                        mat-button style="margin-left: 0; width: 100%;">
+                                  {{expandedCase['EditRequest'] ? 'Save' : 'Edit'}}
+                                </button>
                               </div>
                             </div>
-                          </mat-tab>
-                          <mat-tab [disabled]="!expandedCase.LastResult" label="Last Result">
-                            <ng-template matTabLabel>
-                              <mat-icon style="margin-right: 10px">emoji_events</mat-icon>
-                              Last Result
-                            </ng-template>
-                            <div style="display: flex; width: 100%;">
-                              <div *ngIf="expandedCase.LastResult" class="code-container" style="flex: 1">
-                                <div [style.color]="expandedCase.LastResult.Result !== 'Success'? '#ff0000': '#00ffb0'"
-                                     class="code-title">
-                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  {{expandedCase.LastResult.Contour}} -
-                                  {{expandedCase.LastResult.DateTime}} -
-                                  {{expandedCase.LastResult.Result}}
-                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                </div>
-                                <div class="code-mirror" style="display: flex; height: 500px">
-                                  <ngx-monaco-editor [(ngModel)]="testCase.LastResult.Data"
-                                                     [options]="monacoReadOnly"
-                                                     style="height: 100%; width: 100%">
-                                  </ngx-monaco-editor>
-                                </div>
-                                <div class="script-action">
-                                  <button (click)="getLastResult(expandedCase)"
-                                          mat-button style="margin-left: 0; width: 100%;">
-                                    Get Last Result
-                                  </button>
-                                </div>
+                          </div>
+                        </mat-tab>
+                        <mat-tab label="Response">
+                          <ng-template matTabLabel>
+                            <mat-icon style="margin-right: 10px">reply_all</mat-icon>
+                            Response
+                          </ng-template>
+                          <div style="display: flex; width: 100%;">
+                            <div class="code-container" style="flex: 1">
+                              <div class="code-title">
+                                <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                Response Schema
+                                <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                              </div>
+                              <div class="code-mirror" style="display: flex; height: 500px">
+                                <ngx-monaco-editor [(ngModel)]="testCase.Response.JSchema"
+                                                   [options]="expandedCase['EditResponseSchema']? monacoWrite : monacoReadOnly"
+                                                   style="height: 100%; width: 100%">
+                                </ngx-monaco-editor>
+                              </div>
+                              <div class="script-action">
+                                <button (click)="upsertTestCase(testCase, 'EditResponseSchema')"
+                                        mat-button style="margin-left: 0; width: 100%;">
+                                  {{expandedCase['EditResponseSchema'] ? 'Save' : 'Edit'}}
+                                </button>
                               </div>
                             </div>
-                          </mat-tab>
-                        </mat-tab-group>
-                      </div>
-                    </td>
-                  </ng-container>
+                            <div class="code-container" style="flex: 1">
+                              <div class="code-title">
+                                <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                Check Values
+                                <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                              </div>
+                              <div class="code-block" style="height: 500px; overflow: auto">
+                                <table *ngIf="testCase === expandedCase && expandedCase.Response.ValuesSource"
+                                       [dataSource]="expandedCase.Response.ValuesSource"
+                                       mat-table matSort>
+                                  <!-- Name Column -->
+                                  <ng-container matColumnDef="Name">
+                                    <th *matHeaderCellDef mat-header-cell>Name</th>
+                                    <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Name']}}"
+                                        matTooltipClass="full-content-tooltip primary-tooltip"
+                                        matTooltipPosition="left">
+                                      <div style="display: flex; margin-left: 10px; user-select: text">
+                                        <mat-icon style="margin-right: 10px">
+                                          beenhere
+                                        </mat-icon>
+                                        {{checkValue['Name'] ? checkValue['Name'] : '------' }}
+                                      </div>
+                                    </td>
+                                  </ng-container>
+                                  <!-- Path Column -->
+                                  <ng-container matColumnDef="Path">
+                                    <th *matHeaderCellDef mat-header-cell>Path</th>
+                                    <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Path']}}"
+                                        matTooltipClass="full-content-tooltip primary-tooltip"
+                                        matTooltipPosition="left">
+                                      {{checkValue['Path'] ? checkValue['Path'] : '------'}}
+                                    </td>
+                                  </ng-container>
+                                  <!-- Type Column -->
+                                  <ng-container matColumnDef="Type">
+                                    <th *matHeaderCellDef mat-header-cell>Type</th>
+                                    <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Type']}}"
+                                        matTooltipClass="full-content-tooltip primary-tooltip"
+                                        matTooltipPosition="left">
+                                      {{checkValue['Type'] ? checkValue['Type'] : '------'}}
+                                    </td>
+                                  </ng-container>
+                                  <!-- Compare Column -->
+                                  <ng-container matColumnDef="Compare">
+                                    <th *matHeaderCellDef mat-header-cell>Compare</th>
+                                    <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Compare']}}"
+                                        matTooltipClass="full-content-tooltip primary-tooltip"
+                                        matTooltipPosition="left">
+                                      {{checkValue['Compare'] ? checkValue['Compare'] : '------'}}
+                                    </td>
+                                  </ng-container>
+                                  <!-- Value Column -->
+                                  <ng-container matColumnDef="Value">
+                                    <th *matHeaderCellDef mat-header-cell>Value</th>
+                                    <td *matCellDef="let checkValue" mat-cell matTooltip="{{checkValue['Value']}}"
+                                        matTooltipClass="full-content-tooltip primary-tooltip"
+                                        matTooltipPosition="left">
+                                      {{checkValue['Value'] ? checkValue['Value'] : '------'}}
+                                    </td>
+                                  </ng-container>
+                                  <!-- Action -->
+                                  <ng-container matColumnDef="Action">
+                                    <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+                                    <td *matCellDef="let checkValue" mat-cell>
+                                      <button
+                                        (click)="$event.stopPropagation(); editCheck(testCase, checkValue)"
+                                        color="primary"
+                                        mat-icon-button
+                                        matTooltip="Edit"
+                                        matTooltipClass="full-content-tooltip primary-tooltip"
+                                        matTooltipPosition="left">
+                                        <mat-icon>edit_note</mat-icon>
+                                      </button>
+                                      <button
+                                        (click)="$event.stopPropagation(); removeCheck(testCase, checkValue)"
+                                        color="warn"
+                                        mat-icon-button
+                                        matTooltip="Remove"
+                                        matTooltipClass="full-content-tooltip primary-tooltip"
+                                        matTooltipPosition="left">
+                                        <mat-icon>delete_sweep</mat-icon>
+                                      </button>
+                                    </td>
+                                  </ng-container>
 
-                  <tr *matHeaderRowDef="casesColumns" mat-header-row></tr>
-                  <tr (click)="expandCase(expandedCase === testCase ? null : testCase)"
-                      *matRowDef="let testCase; columns: casesColumns;"
-                      [class.expand-element]="testCase === expandedCase"
-                      class="element"
-                      mat-row></tr>
-                  <tr *matRowDef="let testCase; columns: ['expandedDetail']"
-                      [class.expand-element]="testCase === expandedCase"
-                      class="detail-row" mat-row style="height: 0"></tr>
-                </table>
-              </div>
-            </td>
-          </ng-container>
+                                  <tr *matHeaderRowDef="valuesColumns" mat-header-row></tr>
+                                  <tr *matRowDef="let checkValue; columns: valuesColumns;"
+                                      mat-row></tr>
+                                </table>
+                              </div>
+                              <div class="script-action">
+                                <button (click)="addCheck(testCase)"
+                                        mat-button style="margin-left: 0; width: 100%;">
+                                  Add Check
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </mat-tab>
+                        <mat-tab [disabled]="!expandedCase.LastResult" label="Last Result">
+                          <ng-template matTabLabel>
+                            <mat-icon style="margin-right: 10px">emoji_events</mat-icon>
+                            Last Result
+                          </ng-template>
+                          <div style="display: flex; width: 100%;">
+                            <div *ngIf="expandedCase.LastResult" class="code-container" style="flex: 1">
+                              <div [style.color]="expandedCase.LastResult.Result !== 'Success'? '#ff0000': '#00ffb0'"
+                                   class="code-title">
+                                <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                {{expandedCase.LastResult.Contour}} -
+                                {{expandedCase.LastResult.DateTime}} -
+                                {{expandedCase.LastResult.Result}}
+                                <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                              </div>
+                              <div class="code-mirror" style="display: flex; height: 500px">
+                                <ngx-monaco-editor [(ngModel)]="testCase.LastResult.Data"
+                                                   [options]="monacoReadOnly"
+                                                   style="height: 100%; width: 100%">
+                                </ngx-monaco-editor>
+                              </div>
+                              <div class="script-action">
+                                <button (click)="getLastResult(expandedCase)"
+                                        mat-button style="margin-left: 0; width: 100%;">
+                                  Get Last Result
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </mat-tab>
+                      </mat-tab-group>
+                    </div>
+                  </td>
+                </ng-container>
 
-          <tr *matHeaderRowDef="testsColumns" mat-header-row></tr>
-          <tr (click)="expandTest(expandedTest === test ? null : test)"
-              *matRowDef="let test; columns: testsColumns;"
-              [class.expand-element]="test === expandedTest"
-              class="element"
-              mat-row></tr>
-          <tr *matRowDef="let test; columns: ['expandedDetail']"
-              [class.expand-element]="test === expandedTest"
-              class="detail-row" mat-row style="height: 0"></tr>
-        </table>
-      </div>
+                <tr *matHeaderRowDef="casesColumns" mat-header-row></tr>
+                <tr (click)="expandCase(expandedCase === testCase ? null : testCase)"
+                    *matRowDef="let testCase; columns: casesColumns;"
+                    [class.expand-element]="testCase === expandedCase"
+                    class="element"
+                    mat-row></tr>
+                <tr *matRowDef="let testCase; columns: ['expandedDetail']"
+                    [class.expand-element]="testCase === expandedCase"
+                    class="detail-row" mat-row style="height: 0"></tr>
+              </table>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr *matHeaderRowDef="testsColumns" mat-header-row></tr>
+        <tr (click)="expandTest(expandedTest === test ? null : test)"
+            *matRowDef="let test; columns: testsColumns;"
+            [class.expand-element]="test === expandedTest"
+            class="element"
+            mat-row></tr>
+        <tr *matRowDef="let test; columns: ['expandedDetail']"
+            [class.expand-element]="test === expandedTest"
+            class="detail-row" mat-row style="height: 0"></tr>
+      </table>
     </mat-tab>
     <mat-tab label="Methods">
       <div class="tab-action">
@@ -545,114 +543,112 @@
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
         <span class="delimiter"></span>
       </div>
-      <div class="table-wrapper">
-        <table [dataSource]="methodsSource"
-               mat-table matSort multiTemplateDataRows>
-          <!-- Name Column -->
-          <ng-container matColumnDef="Name">
-            <th *matHeaderCellDef mat-header-cell>Name</th>
-            <td *matCellDef="let command" mat-cell>
-              <div style="display: flex; margin-left: 10px; user-select: text">
-                <mat-icon [style]="command === expandedMethod? 'transform: rotate(270deg)' : ''"
-                          style="margin-right: 10px">
-                  {{command === expandedMethod ? 'reply' : 'keyboard_command_key'}}
-                </mat-icon>
-                {{command['Name'] ? command['Name'] : '------' }}
-              </div>
-            </td>
-          </ng-container>
-          <!-- Action -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
-            <td *matCellDef="let command" mat-cell>
-              <button (click)="$event.stopPropagation(); expandCommand(expandedMethod === command ? null : command);"
-                      mat-icon-button>
-                <mat-icon>{{command == expandedMethod ? 'expand_less' : 'expand_more'}}</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Expanded Content Column -->
-          <ng-container matColumnDef="expandedDetail">
-            <td *matCellDef="let command" [attr.colspan]="methodsColumns.length" mat-cell>
-              <div [@detailExpand]="command === expandedMethod? 'expanded' : 'collapsed'"
-                   class="element-detail">
-                <mat-tab-group *ngIf="command === expandedMethod" style="width: 100%;">
-                  <mat-tab label="Request">
-                    <div style="display: flex; width: 100%;">
-                      <div class="code-container" style="flex: 1">
+      <table [dataSource]="methodsSource"
+             mat-table matSort multiTemplateDataRows>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell>Name</th>
+          <td *matCellDef="let command" mat-cell>
+            <div style="display: flex; margin-left: 10px; user-select: text">
+              <mat-icon [style]="command === expandedMethod? 'transform: rotate(270deg)' : ''"
+                        style="margin-right: 10px">
+                {{command === expandedMethod ? 'reply' : 'keyboard_command_key'}}
+              </mat-icon>
+              {{command['Name'] ? command['Name'] : '------' }}
+            </div>
+          </td>
+        </ng-container>
+        <!-- Action -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+          <td *matCellDef="let command" mat-cell>
+            <button (click)="$event.stopPropagation(); expandCommand(expandedMethod === command ? null : command);"
+                    mat-icon-button>
+              <mat-icon>{{command == expandedMethod ? 'expand_less' : 'expand_more'}}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <!-- Expanded Content Column -->
+        <ng-container matColumnDef="expandedDetail">
+          <td *matCellDef="let command" [attr.colspan]="methodsColumns.length" mat-cell>
+            <div [@detailExpand]="command === expandedMethod? 'expanded' : 'collapsed'"
+                 class="element-detail">
+              <mat-tab-group *ngIf="command === expandedMethod" style="width: 100%;">
+                <mat-tab label="Request">
+                  <div style="display: flex; width: 100%;">
+                    <div class="code-container" style="flex: 1">
                     <span class="code-title">
                           <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                           Schema
                           <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                         </span>
-                        <div class="code-mirror" style="display: flex; height: 500px">
-                          <ngx-monaco-editor [(ngModel)]="expandedMethod.CommandSchema"
-                                             [options]="monacoReadOnly"
-                                             style="height: 100%; width: 100%">
-                          </ngx-monaco-editor>
-                        </div>
+                      <div class="code-mirror" style="display: flex; height: 500px">
+                        <ngx-monaco-editor [(ngModel)]="expandedMethod.CommandSchema"
+                                           [options]="monacoReadOnly"
+                                           style="height: 100%; width: 100%">
+                        </ngx-monaco-editor>
                       </div>
-                      <div class="code-container" style="flex: 1">
+                    </div>
+                    <div class="code-container" style="flex: 1">
                     <span class="code-title">
                           <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                           Request
                           <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                         </span>
-                        <div class="code-mirror" style="display: flex; height: 500px">
-                          <ngx-monaco-editor [(ngModel)]="expandedMethod.Request"
-                                             [options]="monacoReadOnly"
-                                             style="height: 100%; width: 100%">
-                          </ngx-monaco-editor>
-                        </div>
+                      <div class="code-mirror" style="display: flex; height: 500px">
+                        <ngx-monaco-editor [(ngModel)]="expandedMethod.Request"
+                                           [options]="monacoReadOnly"
+                                           style="height: 100%; width: 100%">
+                        </ngx-monaco-editor>
                       </div>
                     </div>
-                  </mat-tab>
-                  <mat-tab label="Response">
-                    <div style="display: flex; width: 100%;">
-                      <div class="code-container" style="flex: 1">
+                  </div>
+                </mat-tab>
+                <mat-tab label="Response">
+                  <div style="display: flex; width: 100%;">
+                    <div class="code-container" style="flex: 1">
                     <span class="code-title">
                       <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                       Schema
                       <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                   </span>
-                        <div class="code-mirror" style="display: flex; height: 500px">
-                          <ngx-monaco-editor [(ngModel)]="expandedMethod.ResultSchema"
-                                             [options]="monacoReadOnly"
-                                             style="height: 100%; width: 100%">
-                          </ngx-monaco-editor>
-                        </div>
+                      <div class="code-mirror" style="display: flex; height: 500px">
+                        <ngx-monaco-editor [(ngModel)]="expandedMethod.ResultSchema"
+                                           [options]="monacoReadOnly"
+                                           style="height: 100%; width: 100%">
+                        </ngx-monaco-editor>
                       </div>
-                      <div class="code-container" style="flex: 1">
+                    </div>
+                    <div class="code-container" style="flex: 1">
                     <span class="code-title">
                           <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                           Response
                           <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                         </span>
-                        <div class="code-mirror" style="display: flex; height: 500px">
-                          <ngx-monaco-editor [(ngModel)]="expandedMethod.Response"
-                                             [options]="monacoReadOnly"
-                                             style="height: 100%; width: 100%">
-                          </ngx-monaco-editor>
-                        </div>
+                      <div class="code-mirror" style="display: flex; height: 500px">
+                        <ngx-monaco-editor [(ngModel)]="expandedMethod.Response"
+                                           [options]="monacoReadOnly"
+                                           style="height: 100%; width: 100%">
+                        </ngx-monaco-editor>
                       </div>
                     </div>
-                  </mat-tab>
-                </mat-tab-group>
-              </div>
-            </td>
-          </ng-container>
+                  </div>
+                </mat-tab>
+              </mat-tab-group>
+            </div>
+          </td>
+        </ng-container>
 
-          <tr *matHeaderRowDef="methodsColumns" mat-header-row></tr>
-          <tr (click)="expandCommand(expandedMethod === command ? null : command)"
-              *matRowDef="let command; columns: methodsColumns;"
-              [class.expand-element]="command === expandedMethod"
-              class="element"
-              mat-row></tr>
-          <tr *matRowDef="let command; columns: ['expandedDetail']"
-              [class.expand-element]="command === expandedMethod"
-              class="detail-row" mat-row style="height: 0"></tr>
-        </table>
-      </div>
+        <tr *matHeaderRowDef="methodsColumns" mat-header-row></tr>
+        <tr (click)="expandCommand(expandedMethod === command ? null : command)"
+            *matRowDef="let command; columns: methodsColumns;"
+            [class.expand-element]="command === expandedMethod"
+            class="element"
+            mat-row></tr>
+        <tr *matRowDef="let command; columns: ['expandedDetail']"
+            [class.expand-element]="command === expandedMethod"
+            class="detail-row" mat-row style="height: 0"></tr>
+      </table>
     </mat-tab>
     <mat-tab label="Settings">
       <div class="tab-action">
@@ -678,65 +674,63 @@
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
         <span class="delimiter"></span>
       </div>
-      <div class="table-wrapper">
-        <table [dataSource]="settingsSource"
-               mat-table matSort>
-          <!-- Id Column -->
-          <ng-container matColumnDef="Id">
-            <th *matHeaderCellDef mat-header-cell>Setting ID</th>
-            <td *matCellDef="let setting" mat-cell>
-              <div style="display: flex; margin-left: 10px; user-select: text">
-                <mat-icon style="margin-right: 10px">tune</mat-icon>
-                {{setting['Id']}}
-              </div>
-            </td>
-          </ng-container>
-          <!-- Name Column -->
-          <ng-container matColumnDef="Name">
-            <th *matHeaderCellDef mat-header-cell>Name</th>
-            <td *matCellDef="let setting" mat-cell>
-              {{setting['Name']}}
-            </td>
-          </ng-container>
-          <!-- Type Column -->
-          <ng-container matColumnDef="Type">
-            <th *matHeaderCellDef mat-header-cell>Type</th>
-            <td *matCellDef="let setting" mat-cell>
-              {{setting['Type']}}
-            </td>
-          </ng-container>
-          <!-- Description Column -->
-          <ng-container matColumnDef="Description">
-            <th *matHeaderCellDef mat-header-cell>Description</th>
-            <td *matCellDef="let setting" mat-cell>
-              {{setting['Description']}}
-            </td>
-          </ng-container>
-          <!-- Action -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
-            <td *matCellDef="let setting" mat-cell>
-              <button (click)="app.showContext(setting.Context, 'Se Access ID: ' + setting.Id, 'Context')"
-                      *ngIf="setting.Context"
-                      color="primary" mat-flat-button
-                      style="width: calc(100% - 10px); margin: 0 5px;">
-                <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
-                Show Context
-              </button>
-              <button
-                (click)="$event.stopPropagation(); upsertSetting(setting)"
-                color="primary"
-                mat-icon-button
-                matTooltip="Edit"
-                matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="left">
-                <mat-icon>edit_note</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <tr *matHeaderRowDef="settingsColumns" mat-header-row></tr>
-          <tr *matRowDef="let command; columns: settingsColumns;" mat-row></tr>
-        </table>
-      </div>
+      <table [dataSource]="settingsSource"
+             mat-table matSort>
+        <!-- Id Column -->
+        <ng-container matColumnDef="Id">
+          <th *matHeaderCellDef mat-header-cell>Setting ID</th>
+          <td *matCellDef="let setting" mat-cell>
+            <div style="display: flex; margin-left: 10px; user-select: text">
+              <mat-icon style="margin-right: 10px">tune</mat-icon>
+              {{setting['Id']}}
+            </div>
+          </td>
+        </ng-container>
+        <!-- Name Column -->
+        <ng-container matColumnDef="Name">
+          <th *matHeaderCellDef mat-header-cell>Name</th>
+          <td *matCellDef="let setting" mat-cell>
+            {{setting['Name']}}
+          </td>
+        </ng-container>
+        <!-- Type Column -->
+        <ng-container matColumnDef="Type">
+          <th *matHeaderCellDef mat-header-cell>Type</th>
+          <td *matCellDef="let setting" mat-cell>
+            {{setting['Type']}}
+          </td>
+        </ng-container>
+        <!-- Description Column -->
+        <ng-container matColumnDef="Description">
+          <th *matHeaderCellDef mat-header-cell>Description</th>
+          <td *matCellDef="let setting" mat-cell>
+            {{setting['Description']}}
+          </td>
+        </ng-container>
+        <!-- Action -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+          <td *matCellDef="let setting" mat-cell>
+            <button (click)="app.showContext(setting.Context, 'Se Access ID: ' + setting.Id, 'Context')"
+                    *ngIf="setting.Context"
+                    color="primary" mat-flat-button
+                    style="width: calc(100% - 10px); margin: 0 5px;">
+              <mat-icon style="margin: 0 5px;">settings_ethernet</mat-icon>
+              Show Context
+            </button>
+            <button
+              (click)="$event.stopPropagation(); upsertSetting(setting)"
+              color="primary"
+              mat-icon-button
+              matTooltip="Edit"
+              matTooltipClass="full-content-tooltip primary-tooltip" matTooltipPosition="left">
+              <mat-icon>edit_note</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <tr *matHeaderRowDef="settingsColumns" mat-header-row></tr>
+        <tr *matRowDef="let command; columns: settingsColumns;" mat-row></tr>
+      </table>
     </mat-tab>
     <mat-tab label="Results">
       <form [formGroup]="ResultsFilter" class="form"
@@ -808,120 +802,118 @@
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
         <span class="delimiter"></span>
       </div>
-      <div class="table-wrapper">
-        <table [dataSource]="resultsSource"
-               mat-table matSort multiTemplateDataRows>
-          <!-- Id Column -->
-          <ng-container matColumnDef="Id">
-            <th *matHeaderCellDef mat-header-cell>Result ID</th>
-            <td *matCellDef="let result" mat-cell>
-              <div style="display: flex; margin-left: 10px; user-select: text">
-                <mat-icon [style]="result === expandedResult? 'transform: rotate(270deg)' : ''"
-                          style="margin-right: 10px">
-                  {{result === expandedResult ? 'reply' : 'emoji_events'}}
-                </mat-icon>
-                {{result['Id'] ? result['Id'] : '------' }}
-              </div>
-            </td>
-          </ng-container>
-          <!-- TestId Column -->
-          <ng-container matColumnDef="TestId">
-            <th *matHeaderCellDef mat-header-cell>Test</th>
-            <td *matCellDef="let result" mat-cell matTooltip="{{result['TestId']}} - {{result['TestName']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
-              <div style="display: flex; user-select: text">
-                <mat-icon style="margin-right: 10px">architecture</mat-icon>
-                {{result['TestId']}} - {{result['TestName']}}
-              </div>
-            </td>
-          </ng-container>
-          <!-- CaseId Column -->
-          <ng-container matColumnDef="CaseId">
-            <th *matHeaderCellDef mat-header-cell>Case</th>
-            <td *matCellDef="let result" mat-cell matTooltip="{{result['CaseId']}} - {{result['CaseName']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
-              <div style="display: flex; user-select: text">
-                <mat-icon style="margin-right: 10px">adb</mat-icon>
-                {{result['CaseId']}} - {{result['CaseName']}}
-              </div>
-            </td>
-          </ng-container>
-          <!-- Contour Column -->
-          <ng-container matColumnDef="Contour">
-            <th *matHeaderCellDef mat-header-cell>Contour</th>
-            <td *matCellDef="let result" mat-cell matTooltip="{{result['Contour']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
-              {{result['Contour']}}
-            </td>
-          </ng-container>
-          <!-- DateTime Column -->
-          <ng-container matColumnDef="DateTime">
-            <th *matHeaderCellDef mat-header-cell>Date Time</th>
-            <td *matCellDef="let result" mat-cell matTooltip="{{result['DateTime']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
-              {{result['DateTime']}}
-            </td>
-          </ng-container>
-          <!-- Result Column -->
-          <ng-container matColumnDef="Result">
-            <th *matHeaderCellDef mat-header-cell>Result</th>
-            <td *matCellDef="let result" mat-cell matTooltip="{{result['Result']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
-              {{result['Result']}}
-            </td>
-          </ng-container>
-          <!-- Action -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
-            <td *matCellDef="let result" mat-cell>
-              <button (click)="$event.stopPropagation(); expandResult(expandedResult === result ? null : result);"
-                      [disabled]="!result['Id']"
-                      mat-icon-button>
-                <mat-icon>{{result == expandedResult ? 'expand_less' : 'expand_more'}}</mat-icon>
-              </button>
-            </td>
-          </ng-container>
+      <table [dataSource]="resultsSource"
+             mat-table matSort multiTemplateDataRows>
+        <!-- Id Column -->
+        <ng-container matColumnDef="Id">
+          <th *matHeaderCellDef mat-header-cell>Result ID</th>
+          <td *matCellDef="let result" mat-cell>
+            <div style="display: flex; margin-left: 10px; user-select: text">
+              <mat-icon [style]="result === expandedResult? 'transform: rotate(270deg)' : ''"
+                        style="margin-right: 10px">
+                {{result === expandedResult ? 'reply' : 'emoji_events'}}
+              </mat-icon>
+              {{result['Id'] ? result['Id'] : '------' }}
+            </div>
+          </td>
+        </ng-container>
+        <!-- TestId Column -->
+        <ng-container matColumnDef="TestId">
+          <th *matHeaderCellDef mat-header-cell>Test</th>
+          <td *matCellDef="let result" mat-cell matTooltip="{{result['TestId']}} - {{result['TestName']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            <div style="display: flex; user-select: text">
+              <mat-icon style="margin-right: 10px">architecture</mat-icon>
+              {{result['TestId']}} - {{result['TestName']}}
+            </div>
+          </td>
+        </ng-container>
+        <!-- CaseId Column -->
+        <ng-container matColumnDef="CaseId">
+          <th *matHeaderCellDef mat-header-cell>Case</th>
+          <td *matCellDef="let result" mat-cell matTooltip="{{result['CaseId']}} - {{result['CaseName']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            <div style="display: flex; user-select: text">
+              <mat-icon style="margin-right: 10px">adb</mat-icon>
+              {{result['CaseId']}} - {{result['CaseName']}}
+            </div>
+          </td>
+        </ng-container>
+        <!-- Contour Column -->
+        <ng-container matColumnDef="Contour">
+          <th *matHeaderCellDef mat-header-cell>Contour</th>
+          <td *matCellDef="let result" mat-cell matTooltip="{{result['Contour']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            {{result['Contour']}}
+          </td>
+        </ng-container>
+        <!-- DateTime Column -->
+        <ng-container matColumnDef="DateTime">
+          <th *matHeaderCellDef mat-header-cell>Date Time</th>
+          <td *matCellDef="let result" mat-cell matTooltip="{{result['DateTime']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            {{result['DateTime']}}
+          </td>
+        </ng-container>
+        <!-- Result Column -->
+        <ng-container matColumnDef="Result">
+          <th *matHeaderCellDef mat-header-cell>Result</th>
+          <td *matCellDef="let result" mat-cell matTooltip="{{result['Result']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            {{result['Result']}}
+          </td>
+        </ng-container>
+        <!-- Action -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+          <td *matCellDef="let result" mat-cell>
+            <button (click)="$event.stopPropagation(); expandResult(expandedResult === result ? null : result);"
+                    [disabled]="!result['Id']"
+                    mat-icon-button>
+              <mat-icon>{{result == expandedResult ? 'expand_less' : 'expand_more'}}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
 
-          <!-- Expanded Content Column -->
-          <ng-container matColumnDef="expandedDetail">
-            <td *matCellDef="let result" [attr.colspan]="resultsColumns.length" mat-cell>
-              <div [@detailExpand]="result === expandedResult? 'expanded' : 'collapsed'"
-                   class="element-detail">
-                <div *ngIf="result === expandedResult" style="display: flex; width: 100%;">
-                  <div class="code-container" style="flex: 1">
+        <!-- Expanded Content Column -->
+        <ng-container matColumnDef="expandedDetail">
+          <td *matCellDef="let result" [attr.colspan]="resultsColumns.length" mat-cell>
+            <div [@detailExpand]="result === expandedResult? 'expanded' : 'collapsed'"
+                 class="element-detail">
+              <div *ngIf="result === expandedResult" style="display: flex; width: 100%;">
+                <div class="code-container" style="flex: 1">
                         <span class="code-title">
                           <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                           {{result['GroupId']}}
                           <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                         </span>
-                    <div class="code-mirror" style="display: flex; height: 500px">
-                      <ngx-monaco-editor [(ngModel)]="expandedResult.Data"
-                                         [options]="monacoReadOnly"
-                                         style="height: 100%; width: 100%">
-                      </ngx-monaco-editor>
-                    </div>
+                  <div class="code-mirror" style="display: flex; height: 500px">
+                    <ngx-monaco-editor [(ngModel)]="expandedResult.Data"
+                                       [options]="monacoReadOnly"
+                                       style="height: 100%; width: 100%">
+                    </ngx-monaco-editor>
                   </div>
                 </div>
               </div>
-            </td>
-          </ng-container>
+            </div>
+          </td>
+        </ng-container>
 
-          <tr *matHeaderRowDef="resultsColumns" mat-header-row></tr>
-          <tr (click)="expandResult(expandedResult === result ? null : result)"
-              *matRowDef="let result; columns: resultsColumns;"
-              [class.expand-element]="result === expandedResult"
-              [style.background]="result['Result'] !== 'Success'? '#ff000040': '#00ffb040'" class="element"
-              mat-row></tr>
-          <tr *matRowDef="let result; columns: ['expandedDetail']"
-              [class.expand-element]="result === expandedResult"
-              class="detail-row" mat-row style="height: 0"></tr>
-        </table>
-      </div>
+        <tr *matHeaderRowDef="resultsColumns" mat-header-row></tr>
+        <tr (click)="expandResult(expandedResult === result ? null : result)"
+            *matRowDef="let result; columns: resultsColumns;"
+            [class.expand-element]="result === expandedResult"
+            [style.background]="result['Result'] !== 'Success'? '#ff000040': '#00ffb040'" class="element"
+            mat-row></tr>
+        <tr *matRowDef="let result; columns: ['expandedDetail']"
+            [class.expand-element]="result === expandedResult"
+            class="detail-row" mat-row style="height: 0"></tr>
+      </table>
     </mat-tab>
     <mat-tab label="Group Results">
       <form class="form"
@@ -958,199 +950,197 @@
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
         <span class="delimiter"></span>
       </div>
-      <div class="table-wrapper">
-        <table [dataSource]="groupResultsSource"
-               mat-table matSort multiTemplateDataRows>
-          <!-- GroupId Column -->
-          <ng-container matColumnDef="GroupId">
-            <th *matHeaderCellDef mat-header-cell>Group ID</th>
-            <td *matCellDef="let result" mat-cell>
-              <div style="display: flex; margin-left: 10px; user-select: text">
-                <mat-icon [style]="result === expandedGroupResult? 'transform: rotate(270deg)' : ''"
-                          style="margin-right: 10px">
-                  {{result === expandedGroupResult ? 'reply' : 'emoji_events'}}
-                </mat-icon>
-                {{result['GroupId'] ? result['GroupId'] : '------' }}
-              </div>
-            </td>
-          </ng-container>
-          <!-- DateTime Column -->
-          <ng-container matColumnDef="DateTime">
-            <th *matHeaderCellDef mat-header-cell>Date Time</th>
-            <td *matCellDef="let result" mat-cell matTooltip="{{result['DateTime']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
-              {{result['DateTime']}}
-            </td>
-          </ng-container>
-          <!-- DateExecute Column -->
-          <ng-container matColumnDef="DateExecute">
-            <th *matHeaderCellDef mat-header-cell>Date Execute</th>
-            <td *matCellDef="let result" mat-cell matTooltip="{{result['DateExecute']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
-              {{result['DateExecute']}}
-            </td>
-          </ng-container>
-          <!-- Status Column -->
-          <ng-container matColumnDef="Status">
-            <th *matHeaderCellDef mat-header-cell>Status</th>
-            <td *matCellDef="let result" mat-cell matTooltip="{{result['Status']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left">
-              {{result['Status']}}
-            </td>
-          </ng-container>
-          <!-- Action -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
-            <td *matCellDef="let result" mat-cell>
-              <button
-                (click)="$event.stopPropagation(); expandGroupResult(expandedGroupResult === result ? null : result);"
-                [disabled]="!result['Index']"
-                mat-icon-button>
-                <mat-icon>{{result == expandedGroupResult ? 'expand_less' : 'expand_more'}}</mat-icon>
-              </button>
-            </td>
-          </ng-container>
+      <table [dataSource]="groupResultsSource"
+             mat-table matSort multiTemplateDataRows>
+        <!-- GroupId Column -->
+        <ng-container matColumnDef="GroupId">
+          <th *matHeaderCellDef mat-header-cell>Group ID</th>
+          <td *matCellDef="let result" mat-cell>
+            <div style="display: flex; margin-left: 10px; user-select: text">
+              <mat-icon [style]="result === expandedGroupResult? 'transform: rotate(270deg)' : ''"
+                        style="margin-right: 10px">
+                {{result === expandedGroupResult ? 'reply' : 'emoji_events'}}
+              </mat-icon>
+              {{result['GroupId'] ? result['GroupId'] : '------' }}
+            </div>
+          </td>
+        </ng-container>
+        <!-- DateTime Column -->
+        <ng-container matColumnDef="DateTime">
+          <th *matHeaderCellDef mat-header-cell>Date Time</th>
+          <td *matCellDef="let result" mat-cell matTooltip="{{result['DateTime']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            {{result['DateTime']}}
+          </td>
+        </ng-container>
+        <!-- DateExecute Column -->
+        <ng-container matColumnDef="DateExecute">
+          <th *matHeaderCellDef mat-header-cell>Date Execute</th>
+          <td *matCellDef="let result" mat-cell matTooltip="{{result['DateExecute']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            {{result['DateExecute']}}
+          </td>
+        </ng-container>
+        <!-- Status Column -->
+        <ng-container matColumnDef="Status">
+          <th *matHeaderCellDef mat-header-cell>Status</th>
+          <td *matCellDef="let result" mat-cell matTooltip="{{result['Status']}}"
+              matTooltipClass="full-content-tooltip primary-tooltip"
+              matTooltipPosition="left">
+            {{result['Status']}}
+          </td>
+        </ng-container>
+        <!-- Action -->
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+          <td *matCellDef="let result" mat-cell>
+            <button
+              (click)="$event.stopPropagation(); expandGroupResult(expandedGroupResult === result ? null : result);"
+              [disabled]="!result['Index']"
+              mat-icon-button>
+              <mat-icon>{{result == expandedGroupResult ? 'expand_less' : 'expand_more'}}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
 
-          <!-- Expanded Content Column -->
-          <ng-container matColumnDef="expandedDetail">
-            <td *matCellDef="let result" [attr.colspan]="groupResultsColumns.length" mat-cell>
-              <div [@detailExpand]="result === expandedGroupResult? 'expanded' : 'collapsed'"
-                   class="element-detail">
-                <div *ngIf="result === expandedGroupResult" style="display: flex; width: 100%;">
-                  <table [dataSource]="expandedGroupResult.TestsSource"
-                         mat-table matSort multiTemplateDataRows>
-                    <!-- Id Column -->
-                    <ng-container matColumnDef="Id">
-                      <th *matHeaderCellDef mat-header-cell>Test ID</th>
-                      <td *matCellDef="let result" mat-cell>
-                        <div style="display: flex; margin-left: 10px; user-select: text">
-                          <mat-icon [style]="result === expandedGroupTestResult? 'transform: rotate(270deg)' : ''"
-                                    style="margin-right: 10px">
-                            {{result === expandedGroupTestResult ? 'reply' : 'architecture'}}
-                          </mat-icon>
-                          {{result['Id'] ? result['Id'] : '------' }}
-                        </div>
-                      </td>
-                    </ng-container>
-                    <!-- Name Column -->
-                    <ng-container matColumnDef="Name">
-                      <th *matHeaderCellDef mat-header-cell>Name</th>
-                      <td *matCellDef="let result" mat-cell matTooltip="{{result['Name']}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="left">
-                        {{result['Name']}}
-                      </td>
-                    </ng-container>
-                    <!-- Description Column -->
-                    <ng-container matColumnDef="Description">
-                      <th *matHeaderCellDef mat-header-cell>Description</th>
-                      <td *matCellDef="let result" mat-cell matTooltip="{{result['Description']}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="left">
-                        {{result['Description']}}
-                      </td>
-                    </ng-container>
-                    <!-- DateExecute Column -->
-                    <ng-container matColumnDef="DateExecute">
-                      <th *matHeaderCellDef mat-header-cell>Date Execute</th>
-                      <td *matCellDef="let result" mat-cell matTooltip="{{result['DateExecute']}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="left">
-                        {{result['DateExecute']}}
-                      </td>
-                    </ng-container>
-                    <!-- Result Column -->
-                    <ng-container matColumnDef="Result">
-                      <th *matHeaderCellDef mat-header-cell>Result</th>
-                      <td *matCellDef="let result" mat-cell matTooltip="{{result['Result']}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="left">
-                        {{result['Result']}}
-                      </td>
-                    </ng-container>
-                    <!-- Action -->
-                    <ng-container matColumnDef="Action">
-                      <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
-                      <td *matCellDef="let result" mat-cell>
-                        <button
-                          (click)="$event.stopPropagation(); expandTestResult(expandedGroupTestResult === result ? null : result);"
-                          [disabled]="!result['Id']"
-                          mat-icon-button>
-                          <mat-icon>{{result == expandedGroupTestResult ? 'expand_less' : 'expand_more'}}</mat-icon>
-                        </button>
-                      </td>
-                    </ng-container>
+        <!-- Expanded Content Column -->
+        <ng-container matColumnDef="expandedDetail">
+          <td *matCellDef="let result" [attr.colspan]="groupResultsColumns.length" mat-cell>
+            <div [@detailExpand]="result === expandedGroupResult? 'expanded' : 'collapsed'"
+                 class="element-detail">
+              <div *ngIf="result === expandedGroupResult" style="display: flex; width: 100%;">
+                <table [dataSource]="expandedGroupResult.TestsSource"
+                       mat-table matSort multiTemplateDataRows>
+                  <!-- Id Column -->
+                  <ng-container matColumnDef="Id">
+                    <th *matHeaderCellDef mat-header-cell>Test ID</th>
+                    <td *matCellDef="let result" mat-cell>
+                      <div style="display: flex; margin-left: 10px; user-select: text">
+                        <mat-icon [style]="result === expandedGroupTestResult? 'transform: rotate(270deg)' : ''"
+                                  style="margin-right: 10px">
+                          {{result === expandedGroupTestResult ? 'reply' : 'architecture'}}
+                        </mat-icon>
+                        {{result['Id'] ? result['Id'] : '------' }}
+                      </div>
+                    </td>
+                  </ng-container>
+                  <!-- Name Column -->
+                  <ng-container matColumnDef="Name">
+                    <th *matHeaderCellDef mat-header-cell>Name</th>
+                    <td *matCellDef="let result" mat-cell matTooltip="{{result['Name']}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        matTooltipPosition="left">
+                      {{result['Name']}}
+                    </td>
+                  </ng-container>
+                  <!-- Description Column -->
+                  <ng-container matColumnDef="Description">
+                    <th *matHeaderCellDef mat-header-cell>Description</th>
+                    <td *matCellDef="let result" mat-cell matTooltip="{{result['Description']}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        matTooltipPosition="left">
+                      {{result['Description']}}
+                    </td>
+                  </ng-container>
+                  <!-- DateExecute Column -->
+                  <ng-container matColumnDef="DateExecute">
+                    <th *matHeaderCellDef mat-header-cell>Date Execute</th>
+                    <td *matCellDef="let result" mat-cell matTooltip="{{result['DateExecute']}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        matTooltipPosition="left">
+                      {{result['DateExecute']}}
+                    </td>
+                  </ng-container>
+                  <!-- Result Column -->
+                  <ng-container matColumnDef="Result">
+                    <th *matHeaderCellDef mat-header-cell>Result</th>
+                    <td *matCellDef="let result" mat-cell matTooltip="{{result['Result']}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip"
+                        matTooltipPosition="left">
+                      {{result['Result']}}
+                    </td>
+                  </ng-container>
+                  <!-- Action -->
+                  <ng-container matColumnDef="Action">
+                    <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+                    <td *matCellDef="let result" mat-cell>
+                      <button
+                        (click)="$event.stopPropagation(); expandTestResult(expandedGroupTestResult === result ? null : result);"
+                        [disabled]="!result['Id']"
+                        mat-icon-button>
+                        <mat-icon>{{result == expandedGroupTestResult ? 'expand_less' : 'expand_more'}}</mat-icon>
+                      </button>
+                    </td>
+                  </ng-container>
 
-                    <!-- Expanded Content Column -->
-                    <ng-container matColumnDef="expandedDetail">
-                      <td *matCellDef="let result"
-                          [attr.colspan]="['Id', 'Name', 'Description', 'DateExecute', 'Result', 'Action'].length"
-                          mat-cell>
-                        <div [@detailExpand]="result === expandedGroupTestResult? 'expanded' : 'collapsed'"
-                             class="element-detail">
-                          <div *ngIf="result === expandedGroupTestResult" style="display: flex; width: 100%;">
-                            <mat-tab-group animationDuration="500ms" color="primary" style="width: 100%">
-                              <mat-tab *ngFor="let Case of expandedGroupTestResult.Cases">
-                                <ng-template mat-tab-label>
-                                  <div style="display: flex; user-select: text; margin-right: 3px">
-                                    <mat-icon style="margin-right: 10px">adb</mat-icon>
-                                    {{Case.Id}} - {{Case.Name}} -
-                                  </div>
-                                  <span [style.color]="Case.Result !== 'Success'? '#ff0000': '#00ffb0'">
+                  <!-- Expanded Content Column -->
+                  <ng-container matColumnDef="expandedDetail">
+                    <td *matCellDef="let result"
+                        [attr.colspan]="['Id', 'Name', 'Description', 'DateExecute', 'Result', 'Action'].length"
+                        mat-cell>
+                      <div [@detailExpand]="result === expandedGroupTestResult? 'expanded' : 'collapsed'"
+                           class="element-detail">
+                        <div *ngIf="result === expandedGroupTestResult" style="display: flex; width: 100%;">
+                          <mat-tab-group animationDuration="500ms" color="primary" style="width: 100%">
+                            <mat-tab *ngFor="let Case of expandedGroupTestResult.Cases">
+                              <ng-template mat-tab-label>
+                                <div style="display: flex; user-select: text; margin-right: 3px">
+                                  <mat-icon style="margin-right: 10px">adb</mat-icon>
+                                  {{Case.Id}} - {{Case.Name}} -
+                                </div>
+                                <span [style.color]="Case.Result !== 'Success'? '#ff0000': '#00ffb0'">
                                      {{Case.Result}}
                                   </span>
-                                </ng-template>
-                                <div class="code-container" style="flex: 1">
-                                  <div [style.color]="Case.Result !== 'Success'? '#ff0000': '#00ffb0'"
-                                       class="code-title">
-                                    <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                    {{Case.Method}}
-                                    <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                  </div>
-                                  <div class="code-mirror" style="display: flex; height: 500px">
-                                    <ngx-monaco-editor [(ngModel)]="Case.Data"
-                                                       [options]="monacoReadOnly"
-                                                       style="height: 100%; width: 100%">
-                                    </ngx-monaco-editor>
-                                  </div>
+                              </ng-template>
+                              <div class="code-container" style="flex: 1">
+                                <div [style.color]="Case.Result !== 'Success'? '#ff0000': '#00ffb0'"
+                                     class="code-title">
+                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                                  {{Case.Method}}
+                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
                                 </div>
-                              </mat-tab>
-                            </mat-tab-group>
-                          </div>
+                                <div class="code-mirror" style="display: flex; height: 500px">
+                                  <ngx-monaco-editor [(ngModel)]="Case.Data"
+                                                     [options]="monacoReadOnly"
+                                                     style="height: 100%; width: 100%">
+                                  </ngx-monaco-editor>
+                                </div>
+                              </div>
+                            </mat-tab>
+                          </mat-tab-group>
                         </div>
-                      </td>
-                    </ng-container>
+                      </div>
+                    </td>
+                  </ng-container>
 
-                    <tr *matHeaderRowDef="['Id', 'Name', 'Description', 'DateExecute', 'Result', 'Action']"
-                        mat-header-row></tr>
-                    <tr (click)="expandTestResult(expandedGroupTestResult === result ? null : result)"
-                        *matRowDef="let result; columns: ['Id', 'Name', 'Description', 'DateExecute', 'Result', 'Action'];"
-                        [class.expand-element]="result === expandedGroupTestResult"
-                        [style.background]="result['Result'] !== 'Success'? '#ff000040': '#00ffb040'" class="element"
-                        mat-row></tr>
-                    <tr *matRowDef="let result; columns: ['expandedDetail']"
-                        [class.expand-element]="result === expandedGroupTestResult"
-                        class="detail-row" mat-row style="height: 0"></tr>
-                  </table>
-                </div>
+                  <tr *matHeaderRowDef="['Id', 'Name', 'Description', 'DateExecute', 'Result', 'Action']"
+                      mat-header-row></tr>
+                  <tr (click)="expandTestResult(expandedGroupTestResult === result ? null : result)"
+                      *matRowDef="let result; columns: ['Id', 'Name', 'Description', 'DateExecute', 'Result', 'Action'];"
+                      [class.expand-element]="result === expandedGroupTestResult"
+                      [style.background]="result['Result'] !== 'Success'? '#ff000040': '#00ffb040'" class="element"
+                      mat-row></tr>
+                  <tr *matRowDef="let result; columns: ['expandedDetail']"
+                      [class.expand-element]="result === expandedGroupTestResult"
+                      class="detail-row" mat-row style="height: 0"></tr>
+                </table>
               </div>
-            </td>
-          </ng-container>
+            </div>
+          </td>
+        </ng-container>
 
-          <tr *matHeaderRowDef="groupResultsColumns" mat-header-row></tr>
-          <tr (click)="expandGroupResult(expandedGroupResult === result ? null : result)"
-              *matRowDef="let result; columns: groupResultsColumns;"
-              [class.expand-element]="result === expandedGroupResult"
-              [style.background]="result['Status'] !== 'Success'? '#ff000040': '#00ffb040'" class="element"
-              mat-row></tr>
-          <tr *matRowDef="let result; columns: ['expandedDetail']"
-              [class.expand-element]="result === expandedGroupResult"
-              class="detail-row" mat-row style="height: 0"></tr>
-        </table>
-      </div>
+        <tr *matHeaderRowDef="groupResultsColumns" mat-header-row></tr>
+        <tr (click)="expandGroupResult(expandedGroupResult === result ? null : result)"
+            *matRowDef="let result; columns: groupResultsColumns;"
+            [class.expand-element]="result === expandedGroupResult"
+            [style.background]="result['Status'] !== 'Success'? '#ff000040': '#00ffb040'" class="element"
+            mat-row></tr>
+        <tr *matRowDef="let result; columns: ['expandedDetail']"
+            [class.expand-element]="result === expandedGroupResult"
+            class="detail-row" mat-row style="height: 0"></tr>
+      </table>
     </mat-tab>
   </mat-tab-group>
   <mat-paginator #paginator *ngIf="TabGroup.selectedIndex === 0"
