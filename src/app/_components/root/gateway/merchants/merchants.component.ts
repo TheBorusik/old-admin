@@ -2578,7 +2578,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.toLowerCase();
     this.dataSource.data = this.MERCHANTS;
-    this.dataSource.data = this.dataSource.data.filter(merchant => merchant[this.FilterBy].toString().toLowerCase().includes(filterValue));
+    this.dataSource.data = this.dataSource.data.filter(merchant => merchant[this.FilterBy]?.toString().toLowerCase().includes(filterValue));
   }
 
   applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
