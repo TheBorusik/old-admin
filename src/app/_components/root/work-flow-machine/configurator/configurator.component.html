@@ -97,6 +97,13 @@
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let element" mat-cell>
+        <button (click)="$event.stopPropagation(); enableReleaseProcess(element)" color="primary"
+                mat-stroked-button style="margin: 0 5px;">
+          <mat-icon *ngIf="element['EnableRelease']" color="primary">check_circle</mat-icon>
+          <mat-icon *ngIf="!element['EnableRelease']" color="primary">block</mat-icon>
+          <span>Release</span>
+        </button>
+
         <button (click)="$event.stopPropagation(); view(element)" *ngIf="!element['Edited']" color="primary"
                 mat-stroked-button
                 style="margin: 0 5px">

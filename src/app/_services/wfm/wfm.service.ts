@@ -26,6 +26,7 @@ export interface Process {
   DefaultVersion: string;
   Versions: [ProcessVersion];
   Enable: boolean;
+  EnableRelease: boolean;
   Locked: boolean;
   MaxPriority: number;
   Version: string;
@@ -293,6 +294,16 @@ export class WfmService {
       this.ws.Command(Command.WFMEnableProcess, {Name, Version, Enable})
         .then(() => {
           resolve('Success');
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  enableReleaseProcess(Name: string, Enable: boolean): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMEnableReleaseProcess, {Name, Enable})
+        .then((result) => {
+          resolve(result);
         })
         .catch(error => reject(error));
     });
