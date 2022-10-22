@@ -387,6 +387,12 @@ export class ConfiguratorComponent implements OnInit {
     });
   };
 
+  enableReleaseProcess = (process: Process) => {
+    this.wfm.enableReleaseProcess(process.Name, !process.EnableRelease).then(result => {
+      process.EnableRelease = result.Enable;
+    });
+  };
+
   setDefaultProcessVersion = (process: Process, version: ProcessVersion) => {
     if (version.IsDefault) {
       return;
