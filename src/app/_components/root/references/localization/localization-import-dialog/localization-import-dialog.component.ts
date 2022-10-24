@@ -1,9 +1,9 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {MatPaginator} from "@angular/material/paginator";
-import {MatTableDataSource} from "@angular/material/table";
-import {AppService} from "../../../../../_services/app/app.service";
-import {MatDialogRef} from "@angular/material/dialog";
-import {AdminAreaService} from "../../../../../_services/admin-area/admin-area.service";
+import {MatPaginator} from '@angular/material/paginator';
+import {MatTableDataSource} from '@angular/material/table';
+import {AppService} from '../../../../../_services/app/app.service';
+import {MatDialogRef} from '@angular/material/dialog';
+import {AdminAreaService} from '../../../../../_services/admin-area/admin-area.service';
 
 @Component({
   selector: 'app-localization-import-dialog',
