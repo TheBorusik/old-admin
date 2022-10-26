@@ -579,14 +579,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (event.target.files.length > 0) {
       this.files = event.target.files;
       const file = event.target.files[0];
-      console.log(this.files);
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => {
         this.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
-        console.log(this.file);
         if (control) {
-          console.log(control);
           this.FormGroup.get(control).setValue(reader.result.toString());
         }
       };
@@ -1603,16 +1600,20 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     return this.AllProviders.find(item => item.Id === ProviderId);
   }
 
-  loadFile(handlerType: string, fileEvent) {
-    this.app.onFileHandler(handlerType, fileEvent)
-      .then(result => {
-        this.FileName = result[0].Name;
-        this.files = result;
-      })
-      .catch(() => {
-        this.FileName = null;
-        this.files = null;
-      });
+  loadFile(handlerType: string, event) {
+    let files;
+    if (handlerType === 'drop') {
+      files = event;
+    } else {
+      files = event.target.files;
+    }
+    const file = files[0];
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      this.FileName = file.name;
+      this.files = files;
+    };
   }
 
   // region Templates

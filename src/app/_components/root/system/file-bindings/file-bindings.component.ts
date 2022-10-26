@@ -78,15 +78,15 @@ export class FileBindingsComponent implements AfterViewInit {
       .subscribe((files) => {
         console.log(files);
         if (files.length > 0) {
-          this.admin.registerUploadFile(files[0].Name)
+          this.admin.registerUploadFile(files[0].name)
             .then(fileId => {
               this.admin.sendFile(fileId, files)
                 .then(() => {
                   const updateBinding = {
                     ...FileBinding,
                     StoreId: fileId,
-                    FileName: files[0].Name,
-                    FileType: files[0].Type
+                    FileName: files[0].name,
+                    FileType: files[0].type
                   };
                   this.admin.updateFileBinding(updateBinding)
                     .then(result => {
