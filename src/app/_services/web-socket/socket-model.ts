@@ -389,6 +389,7 @@ export enum Command {
   AdapterConfigurationClone = 'Config.AdapterConfiguration.Clone',
   AdapterConfigurationCloneInherited = 'Config.AdapterConfiguration.CloneInherited',
   AdapterConfigurationUpdate = 'Config.AdapterConfiguration.Update',
+  AdapterConfigurationSetDefault = 'Config.AdapterConfiguration.SetDefault',
   AdapterConfigurationDelete = 'Config.AdapterConfiguration.Delete',
   SectionGet = 'Config.Section.Get',
   SectionBaseGet = 'Config.Section.GetBase',
