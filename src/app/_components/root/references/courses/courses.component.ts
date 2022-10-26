@@ -114,6 +114,7 @@ export class CoursesComponent implements OnInit {
             label: 'Strong Currency',
             control: 'StrongCurrency',
             options: currencies,
+            fullValue: true,
             prop: 'Code'
           },
           {
@@ -129,6 +130,7 @@ export class CoursesComponent implements OnInit {
             label: 'Weak Currency',
             control: 'WeakCurrency',
             options: currencies,
+            fullValue: true,
             prop: 'Code'
           },
           {
