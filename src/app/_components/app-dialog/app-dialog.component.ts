@@ -84,6 +84,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   TimeOut: number = 59;
   TimeOutInterval: any;
 
+  FileName: string;
   file: SafeResourceUrl;
   files: any;
   tfa: boolean;
@@ -578,11 +579,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     if (event.target.files.length > 0) {
       this.files = event.target.files;
       const file = event.target.files[0];
+      console.log(this.files);
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => {
         this.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
+        console.log(this.file);
         if (control) {
+          console.log(control);
           this.FormGroup.get(control).setValue(reader.result.toString());
         }
       };
@@ -794,6 +798,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         if (!this.FormGroup.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'FileBindings': {
+        if (this.files) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close(this.files);
         }
         break;
       }
@@ -1590,6 +1601,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   getOriginalProvider(ProviderId: number): Provider {
     return this.AllProviders.find(item => item.Id === ProviderId);
+  }
+
+  loadFile(handlerType: string, fileEvent) {
+    this.app.onFileHandler(handlerType, fileEvent)
+      .then(result => {
+        this.FileName = result[0].Name;
+        this.files = result;
+      })
+      .catch(() => {
+        this.FileName = null;
+        this.files = null;
+      });
   }
 
   // region Templates

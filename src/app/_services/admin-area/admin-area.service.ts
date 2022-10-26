@@ -5,6 +5,7 @@ import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
 import {FormGroup} from '@angular/forms';
+import {CrudModel} from '../crud/crud.service';
 
 export interface Merchant {
   Id: number;
@@ -2798,7 +2799,7 @@ export class AdminAreaService {
     });
   }
 
-  getFile = GetUrl => {
+  getFile(GetUrl) {
     const link = document.createElement('a');
     link.href = GetUrl;
     link.target = '_blank';
@@ -3712,6 +3713,43 @@ export class AdminAreaService {
     });
   }
 
+
+  // endregion
+
+  // region FileBindings
+  getFileBindings(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GenericCRUDAction, {
+        ServiceType: 'BindingFiles',
+        Action: 'GetAll',
+        Data: {}
+      })
+        .then(result => {
+          resolve(result.Models);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  updateFileBinding(data: any): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GenericCRUDAction, {
+        ServiceType: 'BindingFiles',
+        Action: 'Update',
+        Data: {
+          Model: data
+        }
+      })
+        .then(result => {
+          resolve(result.Model);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
 
   // endregion
 

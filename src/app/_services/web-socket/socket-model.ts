@@ -441,6 +441,11 @@ export enum Command {
   UpdateBillingInvoices = 'AdminArea.BillingInvoice.Update',
   // endregion
 
+  // region CRUD
+  GenericCRUDAction = 'GenericCRUD.Action',
+  GenericCRUDUpdateConfigTable = 'GenericCRUD.UpdateConfigTable',
+  // endregion
+
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
 

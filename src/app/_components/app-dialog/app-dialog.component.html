@@ -3897,6 +3897,52 @@
   </div>
 </form>
 
+<div *ngIf="type === 'FileBindings'" class="form">
+  <h2 class="form-title">
+    <mat-icon [color]="additional['Theme']" class="icon">{{icon}}</mat-icon>
+    {{title}}
+  </h2>
+  <p *ngIf="subtitle" [class.accent-color]="additional['Theme'] === 'accent'"
+     [class.warn-color]="additional['Theme'] === 'warn'">{{subtitle}}</p>
+
+  <div style="width: 100%; display: flex; justify-content: center">
+    <div *ngIf="FileName" class="form-title" style="
+    width: 100%;
+    height: 328px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: flex-start;
+    flex-direction: column;
+    align-items: flex-start;">
+      <span style="margin-bottom: 10px"><span style="opacity: 0.5">Name:</span> {{files[0].Name}}</span>
+      <span style="margin-bottom: 10px"><span style="opacity: 0.5">Size:</span> {{app.humanFileSize(files[0].Size, true)}}</span>
+      <span style="margin-bottom: 10px"><span style="opacity: 0.5">Type:</span> {{files[0].Type}}</span>
+      <button (click)="FileName = null" style="width: 100%; color: #dc3545" mat-button>
+        Remove <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div *ngIf="!FileName" class="on-file-button" #container>
+      <div (fileDropped)="loadFile('drop', $event)" class="on-file-title" drag-and-drop
+           (dragenter)="container.style.backgroundColor='#555555'"
+           (dragleave)="container.style.backgroundColor='transparent'">
+        <input (change)="loadFile('brows', $event)"
+               type="file"/>
+        <span *ngIf="!FileName">Drop your file here <br> or <span style="margin: 0; color: #ff5722">choose file</span> to upload</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-action">
+    <span class="delimiter"></span>
+    <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="submit()" mat-button [disabled]="!FileName">{{additional['Submit']}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</div>
+
+
 <div *ngIf="type === 'GroupTemplates'" class="form">
   <h2 class="form-title">
     <mat-icon [color]="additional['Theme']" class="icon">{{icon}}</mat-icon>
@@ -4273,7 +4319,8 @@
                let-propName='propName' let-upper='upper'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <input #inputValue (input)="upper? inputValue.value = inputValue.value.toUpperCase(): null" [matAutocomplete]="autocomplete"
+      <input #inputValue (input)="upper? inputValue.value = inputValue.value.toUpperCase(): null"
+             [matAutocomplete]="autocomplete"
              formControlName="{{control}}" matInput>
       <mat-autocomplete #autocomplete="matAutocomplete">
         <mat-option *ngFor="let option of options | async" [value]="prop ? option[prop] : option">

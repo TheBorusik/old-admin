@@ -56,6 +56,7 @@ import {ReleasesComponent} from './_components/root/system/releases/releases.com
 import {LocalizationComponent} from './_components/root/references/localization/localization.component';
 import {CatalogsComponent} from "./_components/root/system/catalogs/catalogs.component";
 import {TurnoversComponent} from "./_components/root/finance/turnovers/turnovers.component";
+import {FileBindingsComponent} from './_components/root/system/file-bindings/file-bindings.component';
 // endregion
 
 const routes: Routes = [
@@ -96,7 +97,10 @@ const routes: Routes = [
             path: 'history', component: HistoryComponent,
           },
           {
-            path: 'error-mapping', component: ErrorMappingComponent,
+            path: 'error_mapping', component: ErrorMappingComponent,
+          },
+          {
+            path: 'file_bindings', component: FileBindingsComponent,
           },
           {
             path: 'users', component: UsersComponent,

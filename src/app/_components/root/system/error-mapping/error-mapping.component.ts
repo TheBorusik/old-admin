@@ -27,14 +27,14 @@ export class ErrorMappingComponent implements OnInit {
 
   constructor(public app: AppService, public references: ReferencesService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'system';
-    this.app.MenuActiveItem = 'error-mapping';
+    this.app.MenuActiveItem = 'error_mapping';
   }
 
   ngOnInit(): void {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/system/error-mapping');
+    this.app.navigate('home/system/error_mapping');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getAuthErrorMapping();
