@@ -138,7 +138,7 @@ export enum Command {
   MerchantsProviderAccessChangeName = 'Merchants.ProviderAccess.ChangeName',
 
   MerchantsAuthMethodsGetAll = 'Merchants.AuthMethods.GetAll',
-  MerchantsAuthMethodsGetRelatedData = 'Merchants.AuthMethods.GetRelatedData',
+  MerchantsAuthMethodsAddListGetRelatedData = 'Merchants.AuthMethods.AddList.GetRelatedData',
   MerchantsAuthMethodsAddList = 'Merchants.AuthMethods.AddList',
   MerchantsAuthMethodsChangeActivity = 'Merchants.AuthMethods.ChangeActivity',
   // endregion

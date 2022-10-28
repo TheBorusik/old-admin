@@ -56,7 +56,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   displayedColumns = ['Id', 'Name', 'Phone', 'Email', 'Action'];
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
-  methodColumns = ['Id', 'FrontProcessHandlerId', 'Method', 'ApiUrl', 'Operation', 'Action'];
+  methodColumns = ['Id', 'PermissionId', 'Method', 'ApiUrl', 'Operation', 'Action'];
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   limitsColumns = ['Id', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
     'OperType', 'PaymentSystem', 'Channel', 'CardNumber', 'Action'];
@@ -67,6 +67,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   dataSource = new MatTableDataSource<Merchant>(this.MERCHANTS);
   expandedMerchant: Merchant | null;
+
 
   autoScroll: boolean;
 
@@ -580,7 +581,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
             Submit: 'Add'
           });
         dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-          FrontProcessHandlerIds: [null, Validators.required]
+          PermissionIds: [null, Validators.required]
         });
         dialog.componentInstance.FormFields = [
           [
@@ -588,9 +589,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
               type: 'select',
               multiple: true,
               label: 'Auth Methods',
-              control: 'FrontProcessHandlerIds',
+              control: 'PermissionIds',
               options: result,
-              prop: 'Id',
+              prop: 'PermissionId',
               propName: 'Method',
               tooltip: 'ApiUrl'
             },
@@ -605,23 +606,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
               };
               this.admin.addAuthMethod(AuthMethods).then(result => {
                 if (this.expandedMerchant.expandedWebsite) {
-                  result = result.concat(this.expandedMerchant.expandedWebsite.MethodSource.data);
-                  result.sort((a, b) => {
-                    if (a.Id > b.Id) {
-                      return -1;
-                    }
-                    if (a.Id < b.Id) {
-                      return 1;
-                    }
-                  });
-                  this.expandedMerchant.expandedWebsite.MethodSource = new MatTableDataSource<AuthMethod>(result);
-                  setTimeout(() => {
-                    if (this.methodPaginator) {
-                      this.methodPageSize = this.methodPaginator.pageSize;
-                      this.app.setStorage('MethodPageSize', this.methodPaginator.pageSize);
-                    }
-                    this.expandedMerchant.expandedWebsite.MethodSource.paginator = this.methodPaginator;
-                  }, 100);
+                  this.getAuthMethods(website.AuthId);
                 }
               });
             }
@@ -977,26 +962,32 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   expandWebsite(website: Auth | null) {
     this.expandedMerchant.expandedWebsite = website;
     if (website) {
-      this.admin.getAuthMethods(website.AuthId).then(result => {
-        result.sort((a, b) => {
-          if (a.Id > b.Id) {
-            return -1;
-          }
-          if (a.Id < b.Id) {
-            return 1;
-          }
-        });
-        this.expandedMerchant.expandedWebsite.MethodSource = new MatTableDataSource<AuthMethod>(result);
-        setTimeout(() => {
-          if (this.methodPaginator) {
-            this.methodPageSize = this.methodPaginator.pageSize;
-            this.app.setStorage('MethodPageSize', this.methodPaginator.pageSize);
-          }
-          this.expandedMerchant.expandedWebsite.MethodSource.paginator = this.methodPaginator;
-        }, 100);
-      });
+      this.getAuthMethods(website.AuthId);
     }
   }
+
+
+  getAuthMethods(authId: number) {
+    this.admin.getAuthMethods(authId).then(result => {
+      result.sort((a, b) => {
+        if (a.Id > b.Id) {
+          return -1;
+        }
+        if (a.Id < b.Id) {
+          return 1;
+        }
+      });
+      this.expandedMerchant.expandedWebsite.MethodSource = new MatTableDataSource<AuthMethod>(result);
+      setTimeout(() => {
+        if (this.methodPaginator) {
+          this.methodPageSize = this.methodPaginator.pageSize;
+          this.app.setStorage('MethodPageSize', this.methodPaginator.pageSize);
+        }
+        this.expandedMerchant.expandedWebsite.MethodSource.paginator = this.methodPaginator;
+      }, 100);
+    });
+  }
+
 
   expandTransaction(transactions: Transaction | null) {
     this.expandedMerchant.expandedTransaction = transactions;
@@ -2586,7 +2577,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthMethod, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any> Object).values(data);
+        const columns = (<any>Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];
