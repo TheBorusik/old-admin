@@ -914,11 +914,10 @@ export interface BillingInvoice {
 
 export interface AuthMethod {
   Id: number;
-  FrontProcessHandlerId: number;
+  PermissionId: number;
   Method: string;
   ApiUrl: string;
   Operation: string;
-  NoPermission: boolean;
   Enabled: boolean;
 }
 
@@ -1681,24 +1680,24 @@ export class AdminAreaService {
   // Получить связанные параметры
   getAuthMethodRelatedData(AuthId: number): Promise<{
     ApiUrl: string;
-    Id: number;
+    PermissionId: number;
     Method: string;
     Operation: string
   }[]> {
     return new Promise<{
       ApiUrl: string;
-      Id: number;
+      PermissionId: number;
       Method: string;
       Operation: string
     }[]>((resolve, reject) =>
-      this.ws.Command(Command.MerchantsAuthMethodsGetRelatedData, {AuthId})
-        .then(result => resolve(result.FrontProcessHandlers))
+      this.ws.Command(Command.MerchantsAuthMethodsAddListGetRelatedData, {AuthId})
+        .then(result => resolve(result.Models))
         .catch(error => reject(error))
     );
   }
 
   // Добавить метод апи пользователю
-  addAuthMethod(AuthMethods: { AuthId: number, FrontProcessHandlerIds: number[] }): Promise<AuthMethod[]> {
+  addAuthMethod(AuthMethods: { AuthId: number, PermissionIds: number[] }): Promise<AuthMethod[]> {
     return new Promise<AuthMethod[]>((resolve, reject) =>
       this.ws.Command(Command.MerchantsAuthMethodsAddList, AuthMethods)
         .then(result => resolve(result.AuthMethods))
