@@ -1010,7 +1010,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   }
 
   expandWebsite(website: Auth | null) {
-    console.log('test');
     this.expandedMerchant.expandedWebsite = website;
     if (website) {
       this.admin.getAuthMethods(website.AuthId).then(result => {
@@ -1032,7 +1031,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         }, 100);
       });
       this.auth.getRoles().then(result=>{
-        console.log(result);
+        // console.log(result);
       })
     }
   }

@@ -1019,8 +1019,6 @@ export interface CheckoutPage {
   MenuTrigger?: boolean;
 }
 
-
-
 export interface IndicatorType {
   CounterType: string;
   DatasetType: 'Orders' | 'AccountRest';
