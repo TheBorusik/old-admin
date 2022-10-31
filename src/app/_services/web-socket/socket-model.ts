@@ -292,6 +292,11 @@ export enum Command {
 
   // endregion
 
+  // region Permission Roles
+  PermissionRolesGetAll = 'AdminArea.Merchants.RoleGroups.GetAll',
+  PermissionRolesChangeActivity = 'AdminArea.Merchants.RoleGroups.SetAll',
+
+
   // region Indicators
 
   IndicatorsTypesGetAll = 'AdminArea.Indicators.Types.GetAll',
