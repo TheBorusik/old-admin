@@ -37,13 +37,11 @@ export interface ErrorOperation {
 export interface AdapterConfiguration {
   AdapterType: string;
   ConfigurationId: string;
-  Condition: {
-    IsContainerised: boolean;
-    Host: string;
-  };
   Name: string;
   Description: string;
   Enabled: boolean;
+  Exported: boolean;
+  IsDefault: boolean;
   ConfigSections?: Section[];
   SelectedSection?: Section;
   CompleteData?: any;
@@ -264,7 +262,18 @@ export class ObserverService {
   updateAdapterConfiguration(AdapterConfigurations: AdapterConfiguration): Promise<AdapterConfiguration> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.AdapterConfigurationUpdate, AdapterConfigurations).then(result => {
-        resolve(result);
+        resolve(result.ConfigurationInfo);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // Обновить конфигурацию адаптера
+  setDefaultConfiguration(ConfigurationId: string): Promise<AdapterConfiguration[]> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AdapterConfigurationSetDefault, {ConfigurationId}).then(result => {
+        resolve(result.Configurations);
       }).catch(error => {
         reject(error);
       });

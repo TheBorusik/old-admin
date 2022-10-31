@@ -79,12 +79,12 @@
         <mat-icon>history_toggle_off</mat-icon>
         <span *ngIf="!app.collapsedMenu">History</span>
       </button>
-      <button (click)="navigation('/home/system/error-mapping', 'system', 'error-mapping')"
+      <button (click)="navigation('/home/system/error_mapping', 'system', 'error_mapping')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(604)"
-              [class.active]="app.MenuActiveItem === 'error-mapping'"
-              [disabled]="app.MenuActiveItem === 'error-mapping'"
+              [class.active]="app.MenuActiveItem === 'error_mapping'"
+              [disabled]="app.MenuActiveItem === 'error_mapping'"
               mat-flat-button>
-        <span *ngIf="app.MenuActiveItem === 'error-mapping'" class="marker"></span>
+        <span *ngIf="app.MenuActiveItem === 'error_mapping'" class="marker"></span>
         <mat-icon>menu_book</mat-icon>
         <span *ngIf="!app.collapsedMenu">Error Mapping</span>
       </button>
@@ -93,8 +93,16 @@
               [class.active]="app.MenuActiveItem === 'catalogs'" color="accent"
               mat-flat-button>
         <span *ngIf="app.MenuActiveItem === 'catalogs'" class="marker"></span>
-        <mat-icon>admin_panel_settings</mat-icon>
+        <mat-icon>inventory_2</mat-icon>
         <span *ngIf="!app.collapsedMenu">Catalogs</span>
+      </button>
+      <button (click)="navigation('/home/system/file_bindings', 'system', 'file_bindings')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(489)"
+              [class.active]="app.MenuActiveItem === 'file_bindings'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'file_bindings'" class="marker"></span>
+        <mat-icon>file_open</mat-icon>
+        <span *ngIf="!app.collapsedMenu">File Bindings</span>
       </button>
       <button (click)="navigation('/home/system/permissions', 'system', 'permissions')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(489)"

@@ -5,6 +5,7 @@ import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
 import {FormGroup} from '@angular/forms';
+import {CrudModel} from '../crud/crud.service';
 
 export interface Merchant {
   Id: number;
@@ -919,11 +920,10 @@ export interface BillingInvoice {
 
 export interface AuthMethod {
   Id: number;
-  FrontProcessHandlerId: number;
+  PermissionId: number;
   Method: string;
   ApiUrl: string;
   Operation: string;
-  NoPermission: boolean;
   Enabled: boolean;
 }
 
@@ -1686,24 +1686,24 @@ export class AdminAreaService {
   // Получить связанные параметры
   getAuthMethodRelatedData(AuthId: number): Promise<{
     ApiUrl: string;
-    Id: number;
+    PermissionId: number;
     Method: string;
     Operation: string
   }[]> {
     return new Promise<{
       ApiUrl: string;
-      Id: number;
+      PermissionId: number;
       Method: string;
       Operation: string
     }[]>((resolve, reject) =>
-      this.ws.Command(Command.MerchantsAuthMethodsGetRelatedData, {AuthId})
-        .then(result => resolve(result.FrontProcessHandlers))
+      this.ws.Command(Command.MerchantsAuthMethodsAddListGetRelatedData, {AuthId})
+        .then(result => resolve(result.Models))
         .catch(error => reject(error))
     );
   }
 
   // Добавить метод апи пользователю
-  addAuthMethod(AuthMethods: { AuthId: number, FrontProcessHandlerIds: number[] }): Promise<AuthMethod[]> {
+  addAuthMethod(AuthMethods: { AuthId: number, PermissionIds: number[] }): Promise<AuthMethod[]> {
     return new Promise<AuthMethod[]>((resolve, reject) =>
       this.ws.Command(Command.MerchantsAuthMethodsAddList, AuthMethods)
         .then(result => resolve(result.AuthMethods))
@@ -2812,7 +2812,7 @@ export class AdminAreaService {
     });
   }
 
-  getFile = GetUrl => {
+  getFile(GetUrl) {
     const link = document.createElement('a');
     link.href = GetUrl;
     link.target = '_blank';
@@ -3736,6 +3736,43 @@ export class AdminAreaService {
     });
   }
 
+
+  // endregion
+
+  // region FileBindings
+  getFileBindings(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GenericCRUDAction, {
+        ServiceType: 'BindingFiles',
+        Action: 'GetAll',
+        Data: {}
+      })
+        .then(result => {
+          resolve(result.Models);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  updateFileBinding(data: any): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GenericCRUDAction, {
+        ServiceType: 'BindingFiles',
+        Action: 'Update',
+        Data: {
+          Model: data
+        }
+      })
+        .then(result => {
+          resolve(result.Model);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
 
   // endregion
 

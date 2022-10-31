@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
+import {Command} from '../web-socket/socket-model';
 
 export interface CrudModel {
   Name: string;
@@ -19,11 +20,6 @@ export interface Property {
   Name: string;
   Type: string;
   IsRequired?: boolean;
-}
-
-enum Command {
-  GenericCRUDAction = 'GenericCRUD.Action',
-  GenericCRUDUpdateConfigTable = 'GenericCRUD.UpdateConfigTable',
 }
 
 

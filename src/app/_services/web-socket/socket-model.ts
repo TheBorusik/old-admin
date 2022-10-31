@@ -138,7 +138,7 @@ export enum Command {
   MerchantsProviderAccessChangeName = 'Merchants.ProviderAccess.ChangeName',
 
   MerchantsAuthMethodsGetAll = 'Merchants.AuthMethods.GetAll',
-  MerchantsAuthMethodsGetRelatedData = 'Merchants.AuthMethods.GetRelatedData',
+  MerchantsAuthMethodsAddListGetRelatedData = 'Merchants.AuthMethods.AddList.GetRelatedData',
   MerchantsAuthMethodsAddList = 'Merchants.AuthMethods.AddList',
   MerchantsAuthMethodsChangeActivity = 'Merchants.AuthMethods.ChangeActivity',
   // endregion
@@ -394,6 +394,7 @@ export enum Command {
   AdapterConfigurationClone = 'Config.AdapterConfiguration.Clone',
   AdapterConfigurationCloneInherited = 'Config.AdapterConfiguration.CloneInherited',
   AdapterConfigurationUpdate = 'Config.AdapterConfiguration.Update',
+  AdapterConfigurationSetDefault = 'Config.AdapterConfiguration.SetDefault',
   AdapterConfigurationDelete = 'Config.AdapterConfiguration.Delete',
   SectionGet = 'Config.Section.Get',
   SectionBaseGet = 'Config.Section.GetBase',
@@ -444,6 +445,11 @@ export enum Command {
   GetFileBillingInvoices = 'AdminArea.BillingInvoice.GetFile',
   CreateBillingInvoices = 'AdminArea.BillingInvoice.New',
   UpdateBillingInvoices = 'AdminArea.BillingInvoice.Update',
+  // endregion
+
+  // region CRUD
+  GenericCRUDAction = 'GenericCRUD.Action',
+  GenericCRUDUpdateConfigTable = 'GenericCRUD.UpdateConfigTable',
   // endregion
 
   // region Other

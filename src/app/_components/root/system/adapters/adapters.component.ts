@@ -206,14 +206,10 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
           AdapterType: AdapterType.AdapterType,
           Name: dialog.componentInstance.AdapterConfiguration.get('Name').value,
           Description: dialog.componentInstance.AdapterConfiguration.get('Description').value,
-          Condition: null
+          Exported: false,
+          IsDefault: false,
         } as AdapterConfiguration;
-        if (dialog.componentInstance.AdapterTypeCondition) {
-          newConfiguration.Condition = {
-            Host: dialog.componentInstance.AdapterConfiguration.get('Host').value,
-            IsContainerised: dialog.componentInstance.AdapterConfiguration.get('IsContainerised').value,
-          };
-        }
+
         const Base = dialog.componentInstance.AdapterConfiguration.get('Base').value;
         switch (Base) {
           case 'CLONE': {
@@ -253,8 +249,27 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     });
   }
 
+  setIsDefault(AdapterType: AdapterType, AdapterConfiguration: AdapterConfiguration) {
+    this.observer.setDefaultConfiguration(AdapterConfiguration.ConfigurationId).then(configurations => {
+      AdapterType.Configurations = configurations;
+    });
+  }
+
+  setIsExported(AdapterType: AdapterType, AdapterConfiguration: AdapterConfiguration) {
+    AdapterConfiguration.Exported = !AdapterConfiguration.Exported
+    this.observer.updateAdapterConfiguration(AdapterConfiguration).then(result => {
+      const configurations = [...AdapterType.Configurations];
+      const index = configurations.findIndex(x => x.ConfigurationId == result.ConfigurationId);
+      configurations[index] = result
+      AdapterType.Configurations = configurations;
+    });
+  }
+
   updateAdapterConfiguration(AdapterConfiguration: AdapterConfiguration) {
-    this.observer.updateAdapterConfiguration(AdapterConfiguration).then();
+    this.observer.updateAdapterConfiguration(AdapterConfiguration).then(result => {
+      const configurationInfo = result;
+
+    });
   }
 
   changeActivity(AdapterConfiguration: AdapterConfiguration) {
@@ -262,19 +277,6 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     this.observer.updateAdapterConfiguration(AdapterConfiguration).then().catch(() => {
       AdapterConfiguration.Enabled = enabled;
     });
-  }
-
-  setCondition(AdapterConfiguration: AdapterConfiguration) {
-    if (AdapterConfiguration.Condition) {
-      AdapterConfiguration.Condition = null;
-      this.updateAdapterConfiguration(AdapterConfiguration);
-    } else {
-      AdapterConfiguration.Condition = {
-        Host: '',
-        IsContainerised: false
-      };
-      this.updateAdapterConfiguration(AdapterConfiguration);
-    }
   }
 
   deleteAdapterConfiguration(AdapterType: AdapterType, AdapterConfiguration: AdapterConfiguration) {

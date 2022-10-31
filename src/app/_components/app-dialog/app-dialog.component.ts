@@ -84,6 +84,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   TimeOut: number = 59;
   TimeOutInterval: any;
 
+  FileName: string;
   file: SafeResourceUrl;
   files: any;
   tfa: boolean;
@@ -794,6 +795,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         if (!this.FormGroup.invalid) {
           this.Submit = true;
           this.dialog.getDialogById(this.type + '-dialog').close();
+        }
+        break;
+      }
+      case 'FileBindings': {
+        if (this.files) {
+          this.Submit = true;
+          this.dialog.getDialogById(this.type + '-dialog').close(this.files);
         }
         break;
       }
@@ -1590,6 +1598,22 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   getOriginalProvider(ProviderId: number): Provider {
     return this.AllProviders.find(item => item.Id === ProviderId);
+  }
+
+  loadFile(handlerType: string, event) {
+    let files;
+    if (handlerType === 'drop') {
+      files = event;
+    } else {
+      files = event.target.files;
+    }
+    const file = files[0];
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      this.FileName = file.name;
+      this.files = files;
+    };
   }
 
   // region Templates

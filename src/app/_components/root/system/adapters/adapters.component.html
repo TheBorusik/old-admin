@@ -255,20 +255,31 @@
                     matTooltipPosition="after">
                     <mat-icon>{{config.CompleteData ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
-                  <mat-checkbox (change)="setCondition(config)" [checked]="!!config.Condition"
-                                style="margin-left: 15px; margin-right: 15px;">Condition
-                  </mat-checkbox>
-                  <mat-form-field *ngIf="config.Condition">
-                    <mat-label>Host</mat-label>
-                    <input (ngModelChange)="updateAdapterConfiguration(config)"
-                           [(ngModel)]="config.Condition.Host"
-                           autocomplete="off"
-                           matInput>
-                  </mat-form-field>
-                  <mat-checkbox (ngModelChange)="updateAdapterConfiguration(config)" *ngIf="config.Condition"
-                                [(ngModel)]="config.Condition.IsContainerised"
-                                style="margin-left: 15px;">Is Containerised
-                  </mat-checkbox>
+
+                  <button *ngIf="config.IsDefault"
+                          (click)="$event.stopPropagation();"
+                          color="accent"
+                          mat-stroked-button style="margin: 0 5px;">
+                    <span>Default</span>
+                  </button>
+
+                  <button *ngIf="!config.IsDefault"
+                          (click)="$event.stopPropagation(); setIsDefault(AdapterType,config)"
+                          color="primary"
+                          mat-stroked-button style="margin: 0 5px;">
+                    <span>Set default</span>
+                  </button>
+
+                  <button
+                    (click)="$event.stopPropagation(); setIsExported(AdapterType,config)"
+                    [color]="config.Exported ? null : 'primary'"
+                    [matTooltip]="AdapterType.Exported ? 'Exportable' : 'Not exportable'"
+                    mat-icon-button
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="before">
+                    <mat-icon>{{config.Exported ? 'open_in_new' : 'open_in_new_off'}}</mat-icon>
+                  </button>
+
                   <span class="delimiter"></span>
                   <span class="title">
                     <span
