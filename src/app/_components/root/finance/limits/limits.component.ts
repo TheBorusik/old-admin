@@ -168,6 +168,29 @@ export class LimitsComponent implements OnInit {
       });
   }
 
+  exportData(type: string, name: string, array: any[]) {
+    if (array.length > 0) {
+      const data = array.map(value => {
+        const item = {...value};
+        Object.keys(value.Limit).forEach(key => {
+          item[key] = value.Limit[key];
+        })
+        delete item.Limit;
+        return item;
+      });
+      switch (type) {
+        case 'xlsx': {
+          this.app.exportAsExcelFile(data, name);
+          break;
+        }
+        case 'csv' : {
+          this.app.exportAsCsvFile(data, name);
+          break;
+        }
+      }
+    }
+  }
+
   setPageSize() {
     this.pageSize = this.paginator.pageSize;
     this.app.setStorage('LimitPageSize', this.paginator.pageSize);
