@@ -57,7 +57,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   displayedColumns = ['Id', 'Name', 'Phone', 'Email', 'Action'];
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
-  methodColumns = ['Id', 'FrontProcessHandlerId', 'Method', 'ApiUrl', 'Operation', 'Action'];
+  methodColumns = ['Id', 'PermissionId', 'Method', 'ApiUrl', 'Operation', 'Action'];
   permissionRolesColumns = ['Name', 'Action'];
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   limitsColumns = ['Id', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
@@ -1015,9 +1015,6 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           this.expandedMerchant.expandedWebsite.MethodSource.paginator = this.methodPaginator;
         }, 100);
       });
-      this.auth.getRoles().then(result=>{
-        // console.log(result);
-      })
     }
   }
 
