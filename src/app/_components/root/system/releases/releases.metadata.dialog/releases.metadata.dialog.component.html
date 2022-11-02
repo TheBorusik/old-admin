@@ -1,0 +1,87 @@
+<form (ngSubmit)="onSubmit()"
+      [ngClass]="{'form':true,'block': pending }"
+      class="form">
+  <h1 class="component-title">System - Releases</h1>
+  <div class="tab-action" style="width: 100%">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input #searchRelease (keyup)="applyDataSourceFilter($event.target['value'], dataSource)"
+             autocapitalize="off"
+             autocomplete="searchRelease"
+             matInput>
+      <button (click)="searchRelease.value = ''; applyDataSourceFilter(null, dataSource)"
+              *ngIf="searchRelease.value" aria-label="Clear"
+              mat-icon-button
+              matSuffix>
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+  <div class="expand-action-buttons">
+    <button (click)="$event.preventDefault();addScript()"
+            mat-button
+            matTooltip="Create Release"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+  </div>
+  <div class="table-wrapper">
+    <table [dataSource]="dataSource" mat-table style="width: 100%">
+      <!-- TableName Column -->
+      <ng-container matColumnDef="TableName">
+        <th *matHeaderCellDef mat-header-cell>TableName</th>
+        <td *matCellDef="let model" mat-cell>
+          {{model['TableName'] ? model['TableName'] : '------'}}
+        </td>
+      </ng-container>
+      <!-- Postfix Column -->
+      <ng-container matColumnDef="Postfix">
+        <th *matHeaderCellDef mat-header-cell>Postfix</th>
+        <td *matCellDef="let model" mat-cell>
+          {{model['Postfix'] ? model['Postfix'] : '------'}}
+        </td>
+      </ng-container>
+      <!-- Value Column -->
+      <ng-container matColumnDef="Value">
+        <th *matHeaderCellDef mat-header-cell style="text-align: center;">Value</th>
+        <td *matCellDef="let model" mat-cell style="text-align: center;">
+          <button
+            (click)="$event.preventDefault(); editScriptValue(model)"
+            class="border-button" mat-button
+            style="width: 100%">
+            <mat-icon>settings_ethernet</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <!-- Action -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell style="width: 50px"></th>
+        <td *matCellDef="let model" mat-cell>
+          <button (click)="$event.stopPropagation(); deleteScript(model)"
+                  color="warn"
+                  mat-icon-button
+                  *ngIf="!model['Value']"
+                  matTooltip="Delete {{getScriptName(model)}}"
+                  matTooltipClass="full-content-tooltip warn-tooltip"
+                  matTooltipPosition="left">
+            <mat-icon>delete_forever</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <tr *matHeaderRowDef="dataColumns" mat-header-row></tr>
+      <tr *matRowDef="let release; columns: dataColumns;" mat-row></tr>
+    </table>
+  </div>
+
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <span class="delimiter"></span>
+    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button class="create" mat-button type="submit"> {{'Update'}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+
+  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
+
+</form>

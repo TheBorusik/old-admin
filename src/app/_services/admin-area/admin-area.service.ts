@@ -1055,13 +1055,29 @@ export interface IndicatorCounter {
   ViewDateTime?: string;
 }
 
+export interface AdapterInfo {
+  "AdapterType": string;
+  "ServiceName": string;
+  "ImageName": string;
+  "ImageTag": string;
+}
+
 export interface Release {
   Version: string;
+  ParentRelease: string;
   TimeStamp: string;
   AuthId: number;
   FileId: string;
   IsBlocked: boolean;
+  ReleaseData: any;
 }
+
+export interface Script {
+  TableName: string;
+  Postfix: string;
+  Value: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -3452,6 +3468,36 @@ export class AdminAreaService {
 
   // region Releases
 
+  getAdaptersVersions(): Promise<{ Adapters: AdapterInfo[], Application: AdapterInfo[] }> {
+    return new Promise<{ Adapters: AdapterInfo[], Application: AdapterInfo[] }>((resolve, reject) => {
+      this.ws.Command(Command.GetCurrentAdaptersVersion, {}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  releaseMetaDataRelatedData() {
+    return new Promise<string[]>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesMetaDataGetRelatedData, {}).then(result => {
+        resolve(result.Tables);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getReleasePatches(version: string): Promise<Release[]> {
+    return new Promise<Release[]>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesPatchGetAll, {Version: version}).then(result => {
+        resolve(result.Models);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   getAllRelease(Count?: number, Version?: string): Promise<Release[]> {
     return new Promise<Release[]>((resolve, reject) => {
       this.ws.Command(Command.ReleasesGetAll, {
@@ -3465,24 +3511,54 @@ export class AdminAreaService {
     });
   }
 
-  createRelease(Release: {
-    IsPatch: boolean,
-    WFMProcesses: { Enabled: boolean, Processes: [] },
-    AdapterConfiguration: { Enabled: boolean },
-    Scheduler: { Enabled: boolean },
-    Permissions: { Enabled: boolean },
-    References: { Enabled: boolean },
-    Indicators: { Enabled: boolean }
-    System: { Enabled: boolean }
-  }): Promise<Release> {
+  makeReleaseFile(Version: string): Promise<Release> {
     return new Promise<Release>((resolve, reject) => {
-      this.ws.Command(Command.ReleasesCreate, Release).then(result => {
+      this.ws.Command(Command.ReleasesMakeFile, {Version}).then(result => {
+        resolve(result.FileId);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  updateRelease(Version: string, ReleaseData: any): Promise<Release> {
+    return new Promise<Release>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesUpdate, {Version, ReleaseData}).then(result => {
         resolve(result.Release);
       }).catch(error => {
         reject(error);
       });
     });
   }
+
+  createRelease(): Promise<Release> {
+    return new Promise<Release>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesCreate, {}).then(result => {
+        resolve(result.Release);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  // createRelease(Release: {
+  //   IsPatch: boolean,
+  //   WFMProcesses: { Enabled: boolean, Processes: [] },
+  //   AdapterConfiguration: { Enabled: boolean },
+  //   Scheduler: { Enabled: boolean },
+  //   Permissions: { Enabled: boolean },
+  //   References: { Enabled: boolean },
+  //   Indicators: { Enabled: boolean }
+  //   System: { Enabled: boolean }
+  // }): Promise<Release> {
+  //   return new Promise<Release>((resolve, reject) => {
+  //     this.ws.Command(Command.ReleasesCreate, Release).then(result => {
+  //       resolve(result.Release);
+  //     }).catch(error => {
+  //       reject(error);
+  //     });
+  //   });
+  // }
 
   blockRelease(Version: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {

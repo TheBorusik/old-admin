@@ -484,7 +484,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.codeEditor = this.additional['CodeMirror'];
         this.monacoOption = {
           theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
-          language: 'json',
+          language: this.additional['Language'] ?? 'json',
           readOnly: false,
         };
         break;

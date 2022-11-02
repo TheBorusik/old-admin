@@ -1,0 +1,138 @@
+<form (ngSubmit)="onSubmit()"
+      [ngClass]="{'form':true,'block': pending }"
+      class="form">
+  <h1 class="component-title">System</h1>
+
+  <mat-tab-group (selectedTabChange)="changeTab($event)">
+    <mat-tab label="Adapters">
+      <div class="tab-action" style="width: 100%">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input #searchRelease (keyup)="applyDataSourceFilter($event.target['value'], dataSource)"
+                 autocapitalize="off"
+                 autocomplete="searchRelease"
+                 matInput>
+          <button (click)="searchRelease.value = ''; applyDataSourceFilter(null, dataSource)"
+                  *ngIf="searchRelease.value" aria-label="Clear"
+                  mat-icon-button
+                  matSuffix>
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+      <div class="table-wrapper">
+        <table [dataSource]="dataSource" mat-table style="width: 100%">
+          <!-- AdapterType Column -->
+          <ng-container matColumnDef="AdapterType">
+            <th *matHeaderCellDef mat-header-cell>AdapterType</th>
+            <td *matCellDef="let model" mat-cell>
+              {{model['AdapterType'] ? model['AdapterType'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- ServiceName Column -->
+          <ng-container matColumnDef="ServiceName">
+            <th *matHeaderCellDef mat-header-cell>ServiceName</th>
+            <td *matCellDef="let model" mat-cell>
+              {{model['ServiceName'] ? model['ServiceName'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- ImageName Column -->
+          <ng-container matColumnDef="ImageName">
+            <th *matHeaderCellDef mat-header-cell>ImageName</th>
+            <td *matCellDef="let model" mat-cell>
+              {{model['ImageName'] ? model['ImageName'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- ImageTag Column -->
+          <ng-container matColumnDef="ImageTag">
+            <th *matHeaderCellDef mat-header-cell>ImageTag</th>
+            <td *matCellDef="let model" mat-cell>
+              {{model['ImageTag'] ? model['ImageTag'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Action -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell style="width: 50px"></th>
+            <td *matCellDef="let model" mat-cell>
+
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="dataColumns" mat-header-row></tr>
+          <tr *matRowDef="let release; columns: dataColumns;" mat-row></tr>
+        </table>
+      </div>
+    </mat-tab>
+    <mat-tab label="Applications">
+      <div class="tab-action" style="width: 100%">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input #searchRelease (keyup)="applyDataSourceFilter($event.target['value'], dataSource)"
+                 autocapitalize="off"
+                 autocomplete="searchRelease"
+                 matInput>
+          <button (click)="searchRelease.value = ''; applyDataSourceFilter(null, dataSource)"
+                  *ngIf="searchRelease.value" aria-label="Clear"
+                  mat-icon-button
+                  matSuffix>
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+      <div class="table-wrapper">
+        <table [dataSource]="dataSource" mat-table style="width: 100%">
+          <!-- AdapterType Column -->
+          <ng-container matColumnDef="AdapterType">
+            <th *matHeaderCellDef mat-header-cell>AdapterType</th>
+            <td *matCellDef="let model" mat-cell>
+              {{model['AdapterType'] ? model['AdapterType'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- ServiceName Column -->
+          <ng-container matColumnDef="ServiceName">
+            <th *matHeaderCellDef mat-header-cell>ServiceName</th>
+            <td *matCellDef="let model" mat-cell>
+              {{model['ServiceName'] ? model['ServiceName'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- ImageName Column -->
+          <ng-container matColumnDef="ImageName">
+            <th *matHeaderCellDef mat-header-cell>ImageName</th>
+            <td *matCellDef="let model" mat-cell>
+              {{model['ImageName'] ? model['ImageName'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- ImageTag Column -->
+          <ng-container matColumnDef="ImageTag">
+            <th *matHeaderCellDef mat-header-cell>ImageTag</th>
+            <td *matCellDef="let model" mat-cell>
+              {{model['ImageTag'] ? model['ImageTag'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Action -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell style="width: 50px"></th>
+            <td *matCellDef="let model" mat-cell>
+
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="dataColumns" mat-header-row></tr>
+          <tr *matRowDef="let release; columns: dataColumns;" mat-row></tr>
+        </table>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <span class="delimiter"></span>
+    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+<!--    <button class="create" mat-button type="submit"> {{'Update'}}-->
+<!--      <mat-icon>arrow_forward</mat-icon>-->
+<!--    </button>-->
+  </div>
+
+  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
+
+</form>
