@@ -11,7 +11,7 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Limits')"
+    <button (click)="this.exportData('xlsx','Limits', dataSource.filteredData)"
             [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Limits...'"
             class="export-button"
             mat-button>

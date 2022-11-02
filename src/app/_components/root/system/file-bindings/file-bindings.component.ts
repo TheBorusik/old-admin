@@ -76,7 +76,6 @@ export class FileBindingsComponent implements AfterViewInit {
       });
     dialog.afterClosed()
       .subscribe((files) => {
-        console.log(files);
         if (files.length > 0) {
           this.admin.registerUploadFile(files[0].name)
             .then(fileId => {

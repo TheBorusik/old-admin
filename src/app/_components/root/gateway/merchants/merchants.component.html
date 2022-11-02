@@ -451,6 +451,118 @@
                 <h3 *ngIf="tickets.expanded && merchant['TicketSource'].data.length <=0">No Tickets</h3>
               </mat-expansion-panel>
               <!-- endregion -->
+              <!-- permission roles-->
+              <mat-expansion-panel #permissions
+                                   (afterCollapse)="expandedMerchant.expandedWebsite = null;"
+                                   (afterExpand)="getAllPermissionsRoles(expandedMerchant.Id)"
+                                   [class.collapsed]="!permissions.expanded"
+                                   [expanded]="false">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <mat-icon
+                            [style]="permissions.expanded? 'transform: rotate(270deg)' : ''">{{permissions.expanded ? 'reply' : 'perm_identity'}}</mat-icon>
+                    <span>
+                      Permissions Roles
+                    </span>
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    Access API
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+                <div *ngIf="permissions.expanded" class="tab-action" style="width: 100%">
+                  <mat-form-field appearance="fill" class="field" color="accent">
+                    <mat-label>Search Method</mat-label>
+                    <mat-icon matPrefix>search</mat-icon>
+                    <input #searchSetting
+                           (keyup)="applyDataSourceFilter($event.target['value'], expandedMerchant.PermissionRolesSource)"
+                           [(ngModel)]="permissions['PermissionRolesSearchValue']"
+                           autocapitalize="off"
+                           autocomplete="searchSetting"
+                           matInput>
+                    <button
+                      (click)="searchSetting.value = ''; applyDataSourceFilter(null, expandedMerchant.PermissionRolesSource)"
+                      *ngIf="searchSetting.value" aria-label="Clear"
+                      mat-icon-button
+                      matSuffix>
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </mat-form-field>
+                </div>
+                <table
+                  *ngIf="expandedMerchant.PermissionRolesSource && expandedMerchant.PermissionRolesSource.data.length > 0"
+                  [dataSource]="expandedMerchant.PermissionRolesSource" mat-table
+                  style="border-top: 1px solid">
+                  <!-- Id Column -->
+                  <ng-container matColumnDef="Name">
+                    <th *matHeaderCellDef mat-header-cell>Name</th>
+                    <td *matCellDef="let permission" mat-cell>
+                      <div style="display: flex; margin-left: 10px; user-select: text">
+                        <mat-icon style="margin-right: 10px">
+                          manage_accounts
+                        </mat-icon>
+                        {{permission['name']}}
+                      </div>
+                    </td>
+                  </ng-container>
+                  <!-- Action Column -->
+                  <ng-container matColumnDef="Action">
+                    <th *matHeaderCellDef mat-header-cell style="display: flex">
+                      <span class="delimiter"></span>
+                      <span
+                        style="display: flex; align-items: center; margin: 5px">All Count: {{expandedMerchant.PermissionRolesSource['data'].length}}</span>
+                      <span
+                        style="display: flex; align-items: center; margin: 5px">Filtered Count: {{expandedMerchant.PermissionRolesSource['filteredData'].length}}</span>
+                      <button (click)="$event.stopPropagation();
+                              permissionRolesChangeMassActivity(expandedMerchant.PermissionRolesSource['filteredData'], expandedMerchant.Id, false)"
+                              color="primary"
+                              mat-stroked-button
+                              style="margin: 10px;">
+                        <mat-icon>flash_off</mat-icon>
+                        {{expandedMerchant.PermissionRolesSource['filteredData'].length !==
+                      expandedMerchant.PermissionRolesSource['data'].length ?
+                        expandedMerchant.PermissionRolesSource['filteredData'].length : 'All'}} Off
+                      </button>
+                      <button (click)="$event.stopPropagation();
+                              permissionRolesChangeMassActivity(expandedMerchant.PermissionRolesSource['filteredData'], expandedMerchant.Id, true)"
+                              mat-stroked-button
+                              style="margin: 10px; color: #ff5722!important;">
+                        <mat-icon>flash_on</mat-icon>
+                        {{expandedMerchant.PermissionRolesSource['filteredData'].length !==
+                      expandedMerchant.PermissionRolesSource['data'].length ?
+                        expandedMerchant.PermissionRolesSource['filteredData'].length : 'All'}} On
+                      </button>
+                    </th>
+                    <td *matCellDef="let permissionRole" mat-cell>
+                      <section style="margin: 10px;">
+                        <mat-slide-toggle (click)="$event.stopPropagation();"
+                                          (toggleChange)="permissionRolesChangeActivity([permissionRole], expandedMerchant.Id)"
+                                          [(ngModel)]="permissionRole['value']"
+                                          [matTooltip]="permissionRole['value']? 'Enabled' : 'Disabled'"
+                                          color="accent"
+                                          matTooltipClass="full-content-tooltip primary-tooltip">
+                        </mat-slide-toggle>
+                      </section>
+                    </td>
+                  </ng-container>
+                  <!-- Expanded Content Column -->
+                  <ng-container matColumnDef="expandedDetail">
+                    <td [attr.colspan]="permissionRolesColumns.length" mat-cell>
+                    </td>
+                  </ng-container>
+
+                  <tr *matHeaderRowDef="permissionRolesColumns" mat-header-row></tr>
+                  <tr *matRowDef="let permissionRole; columns: permissionRolesColumns;"
+                      [style]="!permissionRole['value']? 'opacity: 0.5' :'opacity: 1'"
+                      mat-row></tr>
+                </table>
+                <mat-paginator #permissionRolesPaginator [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                               [pageSize]="permissionRolesPageSize"
+                               [showFirstLastButtons]="true"
+                               style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+                <h3 *ngIf="permissions.expanded && expandedMerchant.PermissionRolesSource && expandedMerchant.PermissionRolesSource.data.length <=0">No Websites</h3>
+
+              </mat-expansion-panel>
+              <!-- endregion -->
               <!-- region operators-->
               <mat-expansion-panel #operators [class.collapsed]="!operators.expanded" [expanded]="false">
                 <mat-expansion-panel-header>
@@ -691,7 +803,7 @@
                               </div>
                             </td>
                           </ng-container>
-                          <!-- FrontProcessHandlerId Column -->
+                          <!-- PermissionId Column -->
                           <ng-container matColumnDef="PermissionId">
                             <th *matHeaderCellDef mat-header-cell>Permission ID</th>
                             <td *matCellDef="let method" mat-cell>{{method['PermissionId']}}</td>
