@@ -11,13 +11,13 @@
              id="search"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Rate-Operation-Type')"
-            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Operation Type...'"
-            class="export-button"
-            mat-button>
-      <img alt="" src="assets/icons/export.svg">
-      Export data
-    </button>
+    <!--    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Rate-Operation-Type')"-->
+    <!--            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Operation Type...'"-->
+    <!--            class="export-button"-->
+    <!--            mat-button>-->
+    <!--      <img alt="" src="assets/icons/export.svg">-->
+    <!--      Export data-->
+    <!--    </button>-->
   </div>
   <div class="expand-action-buttons">
     <button (click)="getOperationType()" [disabled]="message === 'Getting Operation Type...'"
@@ -39,68 +39,46 @@
 
   <div>
     <div class="table-wrapper">
-      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]" [pageSize]="100"
-                     [showFirstLastButtons]="true"
-                     style="height: 0; display: none;">
-      </mat-paginator>
-      <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
-        <!-- Id Column -->
-        <ng-container matColumnDef="Id">
-          <th *matHeaderCellDef mat-header-cell>ID</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Id']}} </td>
-        </ng-container>
-        <!-- Name Column -->
-        <ng-container matColumnDef="Name">
-          <th *matHeaderCellDef mat-header-cell>Name</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Name']}} </td>
-        </ng-container>
-        <!-- PaymentMethod Column -->
-        <ng-container matColumnDef="PaymentMethod">
-          <th *matHeaderCellDef mat-header-cell>PaymentMethod</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['PaymentMethod']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['PaymentMethod']}} </td>
-        </ng-container>
-        <!-- Direction Column -->
-        <ng-container matColumnDef="Direction">
-          <th *matHeaderCellDef mat-header-cell>Direction</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Direction']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Direction']}} </td>
-        </ng-container>
-        <!-- Description Column -->
-        <ng-container matColumnDef="Description">
-          <th *matHeaderCellDef mat-header-cell>Description</th>
-          <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
-              matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left"> {{element['Description']}} </td>
-        </ng-container>
-        <!-- Action Column -->
-        <ng-container matColumnDef="Action">
-          <th *matHeaderCellDef mat-header-cell></th>
-          <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
-            <!--            <button color="primary"-->
-            <!--                    mat-icon-button-->
-            <!--                    matTooltip="Edit"-->
-            <!--                    matTooltipClass="full-content-tooltip primary-tooltip">-->
-            <!--              <mat-icon>build</mat-icon>-->
-            <!--            </button>-->
-            <!--            <section>-->
-            <!--              <mat-slide-toggle-->
-            <!--                [(ngModel)]="element['Blocked']"-->
-            <!--                color="accent">-->
-            <!--              </mat-slide-toggle>-->
-            <!--            </section>-->
-          </td>
-        </ng-container>
-        <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-        <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
-        </tr>
-      </table>
+      <mat-accordion class="example-headers-align" multi>
+        <mat-expansion-panel *ngFor="let operationNode of OperationNodes" expanded="false">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              {{ operationNode.Name}}
+            </mat-panel-title>
+            <mat-panel-description>
+              {{ operationNode.Direction}}
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+          <table [dataSource]="operationNode.Children" mat-table matSort multiTemplateDataRows style="margin-left: 20px">
+            <!-- Id Column -->
+            <ng-container matColumnDef="Id">
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Id']}} </td>
+            </ng-container>
+            <ng-container matColumnDef="PaymentMethod">
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['PaymentMethod']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['PaymentMethod']}} </td>
+            </ng-container>
+            <!-- Description Column -->
+            <ng-container matColumnDef="Description">
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Description']}} </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <td *matCellDef="let element" mat-cell style="height: 48px; justify-content: flex-end">
+              </td>
+            </ng-container>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+            </tr>
+          </table>
+        </mat-expansion-panel>
+
+      </mat-accordion>
+
       <div class="tab-content-action">
       </div>
     </div>

@@ -16,6 +16,10 @@ export interface GateType {
   Description: string;
 }
 
+export interface OperationTypeNode extends OperationType {
+  Children: OperationTypeNode[]
+}
+
 export interface OperationType {
   Id: number;
   Name: string;
@@ -218,7 +222,7 @@ export class ReferencesService {
   public CHANNEL_TYPE_DATA: Type[] = [];
   public GATE_TYPE_DATA: Type[] = [];
   public PROVIDER_DATA: Type[] = [];
-  public OPERATION_TYPE_DATA: Type[] = [];
+  public OPERATION_TYPE_DATA: OperationType[] = [];
   public PAYMENT_SYSTEM_TYPE_DATA: Type[] = [];
   public PAYMENT_METHOD_TYPE_DATA: PaymentMethod[] = [];
   public ERROR_MAPPING_DATA: ErrorMapping[] = [];
@@ -239,11 +243,11 @@ export class ReferencesService {
   }
 
   // Получить список типов операций
-  getOperationType(): Promise<Type[]> {
-    return new Promise<Type[]>((resolve, reject) => {
+  getOperationType(): Promise<{ Operations: OperationType[], OperationNodes: OperationTypeNode[] }> {
+    return new Promise<{ Operations: OperationType[], OperationNodes: OperationTypeNode[] }>((resolve, reject) => {
       this.ws.Command(Command.GetOperTypes,
         {}).then(result => {
-        resolve(result.Operations);
+        resolve(result);
       }).catch(error => {
         reject(error);
       });

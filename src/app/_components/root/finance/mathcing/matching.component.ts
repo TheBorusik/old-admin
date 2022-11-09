@@ -1136,9 +1136,9 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   getTemplates() {
     this.message = 'Getting Data...';
     this.adminArea.getTerminals().then(terminals => {
-      this.references.getOperationType().then(operations => {
+      this.references.getOperationType().then(resolve => {
         this.Terminals = terminals;
-        this.Operations = operations;
+        this.Operations = resolve.Operations;
         this.adminArea.getAllBprTemplate()
           .then(result => {
             result.forEach(item => {
