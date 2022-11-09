@@ -22,6 +22,21 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
     node => node.level,
     node => node.expandable,
   );
+
+  private _transformer = (node: CatalogTree, level: number) => {
+    return {
+      ...node,
+      expandable: !!node.Nodes && node.Nodes.length > 0,
+      level: level,
+    };
+  };
+
+  treeFlattener = new MatTreeFlattener(this._transformer,
+    node => node.level,
+    node => node.expandable,
+    node => node.Nodes,
+  );
+
   dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener, []);
   expandInterval: any;
 
@@ -233,19 +248,6 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
 
   }
 
-  private _transformer = (node: CatalogTree, level: number) => {
-    return {
-      ...node,
-      expandable: !!node.Nodes && node.Nodes.length > 0,
-      level: level,
-    };
-  };
-
-  treeFlattener = new MatTreeFlattener(this._transformer,
-    node => node.level,
-    node => node.expandable,
-    node => node.Nodes,
-  );
 
   private saveExpandedNode(): void {
     const _expandedNodes = this.treeControl.dataNodes?.filter(node => {
