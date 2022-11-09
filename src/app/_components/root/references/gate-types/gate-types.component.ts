@@ -1,11 +1,16 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
-import {GateType, PaymentMethodBinding, ReferencesService, Type} from '../../../../_services/references/references.service';
+import {
+  GateType,
+  PaymentMethodBinding,
+  ReferencesService,
+  Type
+} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatPaginator} from '@angular/material/paginator';
-import {FormBuilder, FormControl, Validators} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-gate-types',
@@ -121,7 +126,7 @@ export class GateTypesComponent implements AfterViewInit {
   }
 
   addPaymentMethodBinding() {
-    this.references.getRelatedDataPaymentMethodBinding().then(({Operations, Directions, PaymentMethods}) => {
+    this.references.getRelatedDataPaymentMethodBinding().then(({Operations}) => {
       const dialog = this.app.dialogue('Templates', 'add_circle',
         'Create new Payment Method Binding', null, null, {
           width: '40%',
@@ -138,6 +143,7 @@ export class GateTypesComponent implements AfterViewInit {
             label: 'Operation Type',
             control: 'Operation',
             options: Operations,
+            fullValue: true,
             prop: 'Name',
             propName: 'Description'
           }
@@ -145,10 +151,9 @@ export class GateTypesComponent implements AfterViewInit {
       ];
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          const newBinding = {
-            ...dialog.componentInstance.FormGroup.value,
-            Gate: this.expandedGate.Name
-          };
+
+          const {Direction, Name, PaymentMethod} = dialog.componentInstance.FormGroup.get('Operation').value;
+          const newBinding = {Direction, Operation: Name, PaymentMethod, Gate: this.expandedGate.Name};
           this.references.addPaymentMethodBinding(newBinding).then(result => {
             this.references.getPaymentMethodBindingsByGate(this.expandedGate.Name).then(PaymentMethodBindings => {
               this.Bindings = PaymentMethodBindings;
