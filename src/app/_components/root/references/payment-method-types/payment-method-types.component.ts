@@ -1,11 +1,6 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {
-  CheckoutPage,
-  CheckoutPageField,
-  PaymentMethod,
-  ReferencesService
-} from '../../../../_services/references/references.service';
+import {CheckoutPage, CheckoutPageField, PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
@@ -111,6 +106,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       }
     }, 100);
   }
+
 
   getPaymentMethodType() {
     this.message = 'Getting Data...';
@@ -243,7 +239,6 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   }
 
   editPaymentMethodType(PaymentMethod: PaymentMethod, files?) {
-
     this.references.getPaymentMethodTypesRelatedData().then(result => {
       const dialog = this.app.dialogue('Templates', 'edit_note',
         `Edit Payment Method - ${PaymentMethod.Id}`, null, null, {
@@ -255,7 +250,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         Name: [{value: PaymentMethod.Name, disabled: true}, Validators.required],
         GroupName: [PaymentMethod.GroupName, Validators.required],
         Description: [PaymentMethod.Description],
-        Logo: [PaymentMethod.Logo],
+        File: [PaymentMethod.File?.StoreId? '/files/' + PaymentMethod.File.StoreId : null],
         Attributes: [JSON.stringify(PaymentMethod.Attributes, null, 2)],
       });
       dialog.componentInstance.file = PaymentMethod.Logo;
@@ -282,7 +277,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           {
             type: 'file',
             label: 'Logo',
-            control: 'Logo',
+            control: 'File',
             accept: 'image/*'
           }
         ],
@@ -314,10 +309,10 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
             editedPaymentMethod.Attributes = JSON.parse(editedPaymentMethod.Attributes);
             if (files.length > 0) {
               this.admin.registerUploadFile(files[0].name)
-                .then(fileId => {
-                  this.admin.sendFile(fileId, files)
+                .then(storeId => {
+                  this.admin.sendFile(storeId, files)
                     .then(() => {
-                      editedPaymentMethod.Logo = '/files/' + fileId;
+                      editedPaymentMethod.File = {StoreId: storeId, FileName: files[0].name};
                       this.references.updatePaymentMethodTypes(editedPaymentMethod)
                         .then(() => {
                           this.getPaymentMethodType();
@@ -329,7 +324,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
                     .catch(() => {
                       this.app.say('warn', 'Error: Logo not attached',
                         100, null, null, 'OK');
-                      editedPaymentMethod.Logo = '/files/null';
+                      editedPaymentMethod.File = null;
                       this.references.updatePaymentMethodTypes(editedPaymentMethod)
                         .then(() => {
                           this.getPaymentMethodType();
@@ -340,7 +335,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
                     });
                 });
             } else {
-              editedPaymentMethod.Logo = PaymentMethod.Logo;
+              editedPaymentMethod.File = PaymentMethod.File;
               this.references.updatePaymentMethodTypes(editedPaymentMethod)
                 .then(() => {
                   this.getPaymentMethodType();
@@ -352,7 +347,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           }
         });
     }).catch(e => {
-    })
+    });
   }
 
 

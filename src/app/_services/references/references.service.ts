@@ -106,6 +106,12 @@ export interface PaymentMethod {
   GroupName?: string;
   Description?: string;
   Logo?: string;
+  File?: {
+    StoreId
+    FileName
+    FileType
+    Description
+  }
   Attributes?: object;
 
   Templates?: CheckoutPageTemplate;
