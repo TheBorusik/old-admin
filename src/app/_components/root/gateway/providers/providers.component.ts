@@ -100,9 +100,9 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
         dialog.componentInstance.ProviderForm.get('TargetIndustries').setValue(Provider.TargetIndustries);
         dialog.componentInstance.ProviderForm.get('ProhibitedJurisdictions').setValue(Provider.ProhibitedJurisdictions);
         dialog.componentInstance.ProviderForm.get('ProhibitedIndustries').setValue(Provider.ProhibitedIndustries);
+        dialog.componentInstance.ProviderForm.get('File').setValue(Provider.File?.FileLink);
         dialog.componentInstance.ProviderPayouts = Provider.AdditionalData.Available.Payouts;
         dialog.componentInstance.ProviderAcquiring = Provider.AdditionalData.Available.Acquiring;
-        dialog.componentInstance.file = Provider.Logo;
       });
       dialog.afterClosed().subscribe(() => {
         const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
@@ -112,12 +112,15 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
           const ProviderAcquiring = dialog.componentInstance.ProviderAcquiring;
           const File = dialog.componentInstance.file;
           if (files.length > 0) {
-            this.admin.registerUploadFile(files[0].name).then(fileId => {
-              this.admin.sendFile(fileId, files).then(() => {
+            this.admin.registerUploadFile(files[0].name).then(storeId => {
+              this.admin.sendFile(storeId, files).then(() => {
                 const updateGate = {
                   Id: Provider.Id,
                   ...ProviderForm.value,
-                  Logo: '/files/' + fileId,
+                  File: {
+                    StoreId: storeId,
+                    FileName: files[0].name
+                  },
                   AdditionalData: {
                     Available: {
                       Payouts: [],
@@ -151,7 +154,7 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
             updateGate.AdditionalData.Available.Payouts = ProviderPayouts;
             updateGate.AdditionalData.Available.Acquiring = ProviderAcquiring;
             if (!File) {
-              updateGate.Logo = null;
+              updateGate.File = null;
             }
             this.updateReference(updateGate);
           }
@@ -178,11 +181,14 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
           const ProviderPayouts = dialog.componentInstance.ProviderPayouts;
           const ProviderAcquiring = dialog.componentInstance.ProviderAcquiring;
           if (files.length > 0) {
-            this.admin.registerUploadFile(files[0].name).then(fileId => {
-              this.admin.sendFile(fileId, files).then(() => {
+            this.admin.registerUploadFile(files[0].name).then(storeId => {
+              this.admin.sendFile(storeId, files).then(() => {
                 const newProvider = {
                   ...ProviderForm.value,
-                  Logo: '/files/' + fileId,
+                  File: {
+                    StoreId: storeId,
+                    FileName: files[0].name
+                  },
                   AdditionalData: {
                     Available: {
                       Payouts: [],

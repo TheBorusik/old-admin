@@ -137,7 +137,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         Name: [PaymentMethod ? PaymentMethod.Name : '', Validators.required],
         GroupName: [PaymentMethod ? PaymentMethod.GroupName : '', Validators.required],
         Description: [PaymentMethod ? PaymentMethod.Description : ''],
-        File: [PaymentMethod?.File?.StoreId ? '/files/' + PaymentMethod.File.StoreId : null],
+        File: [PaymentMethod?.File?.FileLink ? PaymentMethod.File.FileLink : null],
         Attributes: [PaymentMethod ? JSON.stringify(PaymentMethod.Attributes, null, 2) : '{}'],
       });
       dialog.componentInstance.FormFields = [
@@ -250,7 +250,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         Name: [{value: PaymentMethod.Name, disabled: true}, Validators.required],
         GroupName: [PaymentMethod.GroupName, Validators.required],
         Description: [PaymentMethod.Description],
-        File: [PaymentMethod.File?.StoreId ? '/files/' + PaymentMethod.File.StoreId : null],
+        File: [PaymentMethod.File?.FileLink ? PaymentMethod.File.FileLink : null],
         Attributes: [JSON.stringify(PaymentMethod.Attributes, null, 2)],
       });
       dialog.componentInstance.FormFields = [

@@ -328,8 +328,8 @@ export interface TicketMessage {
 export interface File {
   StoreId: string;
   FileName: string;
-  FileType: string;
-  Description: string;
+  FileType?: string;
+  Description?: string;
   FileLink?: string;
   DateTime?: string;
 }

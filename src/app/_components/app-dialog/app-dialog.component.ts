@@ -376,7 +376,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           ProhibitedIndustries: [null],
           AcquiringRatio: [null],
           PayoutRatio: [null],
-          Logo: [null]
+          File: [null]
         });
         break;
       }
@@ -575,7 +575,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
     document.body.removeChild(el);
   }
 
-  addFile(event, control?: string) {
+  addFile(event, control?: string, formGroup?: FormGroup) {
     if (event.target.files.length > 0) {
       this.files = event.target.files;
       const file = event.target.files[0];
@@ -584,7 +584,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       reader.onload = () => {
         this.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
         if (control) {
-          this.FormGroup.get(control).setValue(reader.result.toString());
+          formGroup ? formGroup.get(control).setValue(reader.result.toString()) : this.FormGroup.get(control).setValue(reader.result.toString());
         }
       };
     }
