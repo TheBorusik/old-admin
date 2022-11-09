@@ -5,14 +5,7 @@ import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {SelectionModel} from '@angular/cdk/collections';
-import {
-  FilterInfo,
-  ProcessFilter,
-  ProcessTypes,
-  StageData,
-  ViewProcess,
-  WfmService
-} from '../../../../_services/wfm/wfm.service';
+import {FilterInfo, ProcessFilter, ProcessTypes, StageData, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-viewer',
@@ -25,7 +18,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
   corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
   completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
   displayedColumns: string[] = [
-    'select','ProcessId', 'Name',
+    'select', 'ProcessId', 'Name',
     'Version', 'Type', 'Priority',
     'StatusTimeStamp', 'Status'
   ];
@@ -317,7 +310,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
 
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const Data =  JSON.parse(dialog.componentInstance.additional['CodeMirror']);
+        const Data = JSON.parse(dialog.componentInstance.additional['CodeMirror']);
         this.wfm.RestartProcessWithNewData(this.wfm.ProcessView.ProcessId, stageIndex, Data).then(result => {
           if (result === 'Success') {
             switch (this.wfm.viewerSelectTab) {

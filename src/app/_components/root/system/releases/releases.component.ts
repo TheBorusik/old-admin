@@ -1,17 +1,11 @@
 import {AfterViewInit, Component} from '@angular/core';
-import {
-  AdminAreaService,
-  Release,
-  Scheduled
-} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Release, Scheduled} from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {AppService} from '../../../../_services/app/app.service';
-import {WfmService} from '../../../../_services/wfm/wfm.service';
-import {animate, state, style, transition, trigger} from "@angular/animations";
-import {MatDialog} from "@angular/material/dialog";
-import {AddFeeGroupDialogComponent} from "../../finance/fees/add-feegroup-dialog/add-fee-group-dialog.component";
-import {ReleasesMetadataDialogComponent} from "./releases.metadata.dialog/releases.metadata.dialog.component";
-import {ReleasesSystemDialogComponent} from "./releases.system.dialog/releases.system.dialog.component";
+import {animate, state, style, transition, trigger} from '@angular/animations';
+import {MatDialog} from '@angular/material/dialog';
+import {ReleasesMetadataDialogComponent} from './releases.metadata.dialog/releases.metadata.dialog.component';
+import {ReleasesSystemDialogComponent} from './releases.system.dialog/releases.system.dialog.component';
 
 @Component({
   selector: 'app-releases',
@@ -51,21 +45,22 @@ export class ReleasesComponent implements AfterViewInit {
 
   expandRelease(release: Release | null) {
     this.RELEASE_PATCHES = [];
-    if (release)
+    if (release) {
       this.getReleasesPatches(release.Version);
+    }
     this.expandedRelease = release;
   }
 
   getReleasesPatches(version: string) {
     this.admin.getReleasePatches(version).then(releasePatches => {
       this.RELEASE_PATCHES = releasePatches;
-    })
+    });
   }
 
   makeFile(release: Release) {
     this.admin.makeReleaseFile(release.Version).then(fileId => {
       this.admin.getFile(`/files/${fileId}`);
-    })
+    });
   }
 
   showMetadata(release: Release) {
@@ -73,12 +68,12 @@ export class ReleasesComponent implements AfterViewInit {
       width: '60%',
       height: '70%',
       panelClass: 'dialog',
-      data: {...release.ReleaseData["MetaData"]}
+      data: {...release.ReleaseData['MetaData']}
     });
 
     dialogRef.afterClosed().subscribe(metaData => {
       if (metaData) {
-        this.admin.updateRelease(release.Version, {...release.ReleaseData, ...{MetaData: metaData}}).then()
+        this.admin.updateRelease(release.Version, {...release.ReleaseData, ...{MetaData: metaData}}).then();
       }
     });
   }
@@ -89,12 +84,12 @@ export class ReleasesComponent implements AfterViewInit {
       width: '60%',
       height: '70%',
       panelClass: 'dialog',
-      data: {...release.ReleaseData["System"]}
+      data: {...release.ReleaseData['System']}
     });
 
     dialogRef.afterClosed().subscribe(system => {
       if (system) {
-        this.admin.updateRelease(release.Version, {...release.ReleaseData, ...{System: system}}).then()
+        this.admin.updateRelease(release.Version, {...release.ReleaseData, ...{System: system}}).then();
       }
     });
   }
@@ -422,7 +417,7 @@ export class ReleasesComponent implements AfterViewInit {
       (data: Scheduled, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any>Object).values(data);
+        const columns = (<any> Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];

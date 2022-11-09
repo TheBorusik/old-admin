@@ -1,13 +1,13 @@
 import {Component, Inject, OnInit, ViewChild} from '@angular/core';
-import {MatPaginator} from "@angular/material/paginator";
-import {MatTableDataSource} from "@angular/material/table";
-import {AppService} from "../../../../../_services/app/app.service";
-import {AdminAreaService} from "../../../../../_services/admin-area/admin-area.service";
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {FormBuilder, FormGroup} from "@angular/forms";
-import {MatSelect} from "@angular/material/select";
-import {MatOption} from "@angular/material/core";
-import {animate, state, style, transition, trigger} from "@angular/animations";
+import {MatPaginator} from '@angular/material/paginator';
+import {MatTableDataSource} from '@angular/material/table';
+import {AppService} from '../../../../../_services/app/app.service';
+import {AdminAreaService} from '../../../../../_services/admin-area/admin-area.service';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {FormBuilder, FormGroup} from '@angular/forms';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/core';
+import {animate, state, style, transition, trigger} from '@angular/animations';
 
 interface LocalizationExportDialogData {
   Applications: string[];
@@ -36,38 +36,6 @@ export class LocalizationExportDialogComponent implements OnInit {
   localizationPaginator: MatPaginator;
   localizationPaginatorPageIndex: number;
   localizationPageSize: number;
-
-  setPageSize() {
-    this.languagePageSize = this.languagePaginator.pageSize;
-    this.app.setStorage('LanguageExportPageSize', this.languagePaginator.pageSize);
-    this.localizationPageSize = this.localizationPaginator.pageSize;
-    this.app.setStorage('LocalizationExportPageSize', this.localizationPaginator.pageSize);
-  }
-
-  @ViewChild('language_paginator', {static: false}) set LanguagePaginator(paginator: MatPaginator) {
-    this.languagePaginator = paginator;
-    if (this.languagePaginator) {
-      this.languagePageSize = this.languagePaginator.pageSize;
-      this.LanguageSource.paginator = this.languagePaginator;
-      this.app.setStorage('LanguageExportPageSize', this.languagePaginator.pageSize);
-      if (this.languagePaginator.pageIndex > 0) {
-        this.languagePaginatorPageIndex = this.languagePaginator.pageIndex;
-      }
-    }
-  }
-
-  @ViewChild('localization_paginator', {static: false}) set LocalizationPaginator(paginator: MatPaginator) {
-    this.localizationPaginator = paginator;
-    if (this.localizationPaginator) {
-      this.localizationPageSize = this.localizationPaginator.pageSize;
-      this.LocalizationSource.paginator = this.localizationPaginator;
-      this.app.setStorage('LocalizationExportPageSize', this.localizationPaginator.pageSize);
-      if (this.localizationPaginator.pageIndex > 0) {
-        this.localizationPaginatorPageIndex = this.localizationPaginator.pageIndex;
-      }
-    }
-  }
-
   LanguageColumns = ['Language', 'Translated', 'NotTranslated'];
   LocalizationColumns = ['Application', 'Context', 'KeyId', 'Key', 'Translation', 'Translated'];
   ExpandedLanguage: any;
@@ -102,7 +70,38 @@ export class LocalizationExportDialogComponent implements OnInit {
 
     this.FilterForm.valueChanges.subscribe(values => {
       this.applyLanguageSourceFilter(values);
-    })
+    });
+  }
+
+  @ViewChild('language_paginator', {static: false}) set LanguagePaginator(paginator: MatPaginator) {
+    this.languagePaginator = paginator;
+    if (this.languagePaginator) {
+      this.languagePageSize = this.languagePaginator.pageSize;
+      this.LanguageSource.paginator = this.languagePaginator;
+      this.app.setStorage('LanguageExportPageSize', this.languagePaginator.pageSize);
+      if (this.languagePaginator.pageIndex > 0) {
+        this.languagePaginatorPageIndex = this.languagePaginator.pageIndex;
+      }
+    }
+  }
+
+  @ViewChild('localization_paginator', {static: false}) set LocalizationPaginator(paginator: MatPaginator) {
+    this.localizationPaginator = paginator;
+    if (this.localizationPaginator) {
+      this.localizationPageSize = this.localizationPaginator.pageSize;
+      this.LocalizationSource.paginator = this.localizationPaginator;
+      this.app.setStorage('LocalizationExportPageSize', this.localizationPaginator.pageSize);
+      if (this.localizationPaginator.pageIndex > 0) {
+        this.localizationPaginatorPageIndex = this.localizationPaginator.pageIndex;
+      }
+    }
+  }
+
+  setPageSize() {
+    this.languagePageSize = this.languagePaginator.pageSize;
+    this.app.setStorage('LanguageExportPageSize', this.languagePaginator.pageSize);
+    this.localizationPageSize = this.localizationPaginator.pageSize;
+    this.app.setStorage('LocalizationExportPageSize', this.localizationPaginator.pageSize);
   }
 
   ngOnInit(): void {
@@ -110,29 +109,36 @@ export class LocalizationExportDialogComponent implements OnInit {
       this.ExpandedLanguage = null;
       this.LanguageSource.data = result.Localizations;
       this.pending = false;
-    })
+    });
     this.LanguageSource.filterPredicate = this.languageFilter;
     this.LocalizationSource.filterPredicate = this.localizationFilter;
   }
 
   languageFilter(data: any, filters: string) {
     const {languages} = JSON.parse(filters);
-    if (languages && languages.length == 0) return true;
+    if (languages && languages.length == 0) {
+      return true;
+    }
     return languages.some(language => data['Language'].includes(language['Alpha2']));
   };
 
   localizationFilter(data: any, filters: string) {
     const {applications, contexts, keys, view} = JSON.parse(filters);
-    if (view === 'NotTranslated' && data['Translated'])
+    if (view === 'NotTranslated' && data['Translated']) {
       return false;
-    if (view === 'Translated' && !data['Translated'])
+    }
+    if (view === 'Translated' && !data['Translated']) {
       return false;
-    if (applications && applications.length > 0 && !applications.some(x => data['Application'] === x))
+    }
+    if (applications && applications.length > 0 && !applications.some(x => data['Application'] === x)) {
       return false;
-    if (contexts && contexts.length > 0 && !contexts.some(x => data['Context'] === x))
+    }
+    if (contexts && contexts.length > 0 && !contexts.some(x => data['Context'] === x)) {
       return false;
-    if (keys && keys.length > 0 && !keys.some(x => data['Key'] === x))
+    }
+    if (keys && keys.length > 0 && !keys.some(x => data['Key'] === x)) {
       return false;
+    }
 
     return true;
   };
@@ -143,7 +149,7 @@ export class LocalizationExportDialogComponent implements OnInit {
   }
 
   display(value: any, names: string[]) {
-    return names == null ? value : names.map(x => value[x]).join(" : ");
+    return names == null ? value : names.map(x => value[x]).join(' : ');
   }
 
   toggleAllSelection(control: MatSelect, select: boolean) {

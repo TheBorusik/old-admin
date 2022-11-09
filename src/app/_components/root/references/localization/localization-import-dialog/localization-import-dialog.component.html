@@ -3,15 +3,15 @@
 
   <div>
     <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">Import from file</h2>
-    <button *ngIf="FileName" class="create" (click)="FileName=null" mat-button type="submit"> {{FileName}}
+    <button (click)="FileName=null" *ngIf="FileName" class="create" mat-button type="submit"> {{FileName}}
       <mat-icon style="color: #dc3545">close</mat-icon>
     </button>
   </div>
 
-  <div *ngIf="!FileName" class="on-file-button" #container>
-    <div (fileDropped)="loadFile('drop', $event)" class="on-file-title" drag-and-drop
-         (dragenter)="container.style.backgroundColor='#555555'"
-         (dragleave)="container.style.backgroundColor='transparent'">
+  <div #container *ngIf="!FileName" class="on-file-button">
+    <div (dragenter)="container.style.backgroundColor='#555555'" (dragleave)="container.style.backgroundColor='transparent'" (fileDropped)="loadFile('drop', $event)"
+         class="on-file-title"
+         drag-and-drop>
       <input (change)="loadFile('brows', $event)" accept=".csv,.xlsx"
              type="file"/>
       <span *ngIf="!FileName">Drop your file here <br> or <span style="margin: 0; color: #ff5722">choose file</span> to upload</span>
@@ -56,9 +56,9 @@
         <td *matCellDef="let element" mat-cell style="flex-grow:1;"> {{element['Translated']}} </td>
       </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="LocalizationColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: LocalizationColumns"
-          [style.background]=" !row['Translated'] ? '#dc3545' :'transparent'"></tr>
+      <tr *matHeaderRowDef="LocalizationColumns" mat-header-row></tr>
+      <tr *matRowDef="let row; columns: LocalizationColumns" [style.background]=" !row['Translated'] ? '#dc3545' :'transparent'"
+          mat-row></tr>
 
     </table>
     <mat-paginator #paginator
@@ -73,7 +73,7 @@
   <div class="form-action" style="padding: 10px 0">
     <span class="delimiter"></span>
     <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
-    <button class="create" [disabled]="!FileName" (click)="import()" mat-button type="submit"> {{'Import'}}
+    <button (click)="import()" [disabled]="!FileName" class="create" mat-button type="submit"> {{'Import'}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>

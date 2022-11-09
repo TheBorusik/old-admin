@@ -1,20 +1,11 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {
-  AuthAdapterService, CatalogContent, CatalogTree, CatalogTreeNode,
-  Permission,
-  PermissionCatalog,
-  PermissionTree
-} from '../../../../_services/auth-adapter/auth-adapter.service';
-import {FlatTreeControl, NestedTreeControl} from '@angular/cdk/tree';
+import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {AuthAdapterService, CatalogTree, CatalogTreeNode, PermissionCatalog} from '../../../../_services/auth-adapter/auth-adapter.service';
+import {FlatTreeControl} from '@angular/cdk/tree';
 import {AppService} from '../../../../_services/app/app.service';
-import {MatTableDataSource} from '@angular/material/table';
-import {MatTree, MatTreeFlatDataSource, MatTreeFlattener} from "@angular/material/tree";
-import {Validators} from "@angular/forms";
-import {
-  AddUpdateDeleteDialogComponent
-} from "../../crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component";
-import {MatDialog} from "@angular/material/dialog";
-import {AddCatalogContentDialogComponent} from "./add-catalog-content-dialog/add-catalog-content-dialog.component";
+import {MatTreeFlatDataSource, MatTreeFlattener} from '@angular/material/tree';
+import {Validators} from '@angular/forms';
+import {MatDialog} from '@angular/material/dialog';
+import {AddCatalogContentDialogComponent} from './add-catalog-content-dialog/add-catalog-content-dialog.component';
 
 @Component({
   selector: 'app-catalogs',
@@ -27,36 +18,19 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
   message: string;
   dragging: CatalogTreeNode;
   dropped: CatalogTreeNode;
-
-  private _transformer = (node: CatalogTree, level: number) => {
-    return {
-      ...node,
-      expandable: !!node.Nodes && node.Nodes.length > 0,
-      level: level,
-    };
-  };
-
-
   treeControl = new FlatTreeControl<CatalogTreeNode>(
     node => node.level,
     node => node.expandable,
   );
-
-  treeFlattener = new MatTreeFlattener(this._transformer,
-    node => node.level,
-    node => node.expandable,
-    node => node.Nodes,
-  );
-
   dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener, []);
-
-  hasChild = (_: number, node: CatalogTreeNode) => node.expandable;
+  expandInterval: any;
 
   constructor(public app: AppService, public authAdapter: AuthAdapterService, public dialog: MatDialog) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'catalogs';
   }
 
+  hasChild = (_: number, node: CatalogTreeNode) => node.expandable;
 
   ngOnInit(): void {
 
@@ -70,13 +44,6 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
         clearInterval(interval);
       }
     }, 100);
-  }
-
-  private saveExpandedNode(): void {
-    const _expandedNodes = this.treeControl.dataNodes?.filter(node => {
-      return this.treeControl.isExpanded(node);
-    }).map((node) => node.CatalogId);
-    this.expandedNodeSet = new Set(_expandedNodes || []);
   }
 
   restoreExpandedNode(catalogId?: number): void {
@@ -142,7 +109,7 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
   }
 
   addCatalogContent(catalog: CatalogTree) {
-    const title = `Add New Content to ${catalog.CatalogId}-${catalog.Name} catalog`
+    const title = `Add New Content to ${catalog.CatalogId}-${catalog.Name} catalog`;
     const dialog = this.app.dialogue('Templates', 'add_circle', title, null, null, {
       width: '40%',
       Theme: 'accent',
@@ -163,7 +130,7 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         if (dialog.componentInstance.Submit) {
-          const {Model, Title, ContentId} = dialog.componentInstance.FormGroup.value
+          const {Model, Title, ContentId} = dialog.componentInstance.FormGroup.value;
           this.authAdapter.addCatalogContent(Model, Title, catalog.CatalogId, ContentId).then(() => {
             this.getTree(catalog.CatalogId);
           });
@@ -191,7 +158,6 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
     });
 
 
-
   }
 
   deleteCatalog(node: CatalogTree) {
@@ -211,7 +177,7 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
     const dialog = this.app.dialogue('SubmitWarn', 'delete_forever', `Delete Catalog Content '${node.Name}?`, null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.authAdapter.deleteCatalogContent(node.Data["Id"]).then(resolve => {
+        this.authAdapter.deleteCatalogContent(node.Data['Id']).then(resolve => {
           if (resolve === 'Success') {
             this.getTree();
           }
@@ -220,19 +186,9 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
     });
   }
 
-
-  private setDraggable = (node: CatalogTreeNode) => {
-    this.dragging = node;
-  }
-
-  private setHovered = (node: CatalogTreeNode) => {
-    this.dropped = node;
-  }
-
   dragStart = (node: CatalogTreeNode) => {
     this.setDraggable(node);
-  }
-
+  };
 
   dragEnd = (node: CatalogTreeNode) => {
     if (this.dropped) {
@@ -244,7 +200,7 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
         });
       }
       if (node.Type === 'Content') {
-        this.authAdapter.moveCatalogContent(this.dropped.CatalogId, this.dragging.Data["Id"]).then(resolve => {
+        this.authAdapter.moveCatalogContent(this.dropped.CatalogId, this.dragging.Data['Id']).then(resolve => {
           if (resolve === 'Success') {
             this.getTree();
           }
@@ -253,30 +209,57 @@ export class CatalogsComponent implements OnInit, AfterViewInit {
     }
     this.setHovered(null);
     this.setDraggable(null);
-  }
+  };
 
-  expandInterval: any;
   dragHover = (node: CatalogTreeNode) => {
     if (this.dragging) {
       if (node.Type === 'Catalog' && !this.treeControl.isExpanded(node)) {
         this.expandInterval = setTimeout(() => {
           this.treeControl.expand(node);
           this.saveExpandedNode();
-        }, 500)
+        }, 500);
 
       }
       this.setHovered(node);
     }
-  }
+  };
 
   dragHoverEnd = (node: CatalogTreeNode) => {
     clearInterval(this.expandInterval);
     this.setHovered(null);
-  }
-
+  };
 
   applyFilter(event: any) {
 
   }
+
+  private _transformer = (node: CatalogTree, level: number) => {
+    return {
+      ...node,
+      expandable: !!node.Nodes && node.Nodes.length > 0,
+      level: level,
+    };
+  };
+
+  treeFlattener = new MatTreeFlattener(this._transformer,
+    node => node.level,
+    node => node.expandable,
+    node => node.Nodes,
+  );
+
+  private saveExpandedNode(): void {
+    const _expandedNodes = this.treeControl.dataNodes?.filter(node => {
+      return this.treeControl.isExpanded(node);
+    }).map((node) => node.CatalogId);
+    this.expandedNodeSet = new Set(_expandedNodes || []);
+  }
+
+  private setDraggable = (node: CatalogTreeNode) => {
+    this.dragging = node;
+  };
+
+  private setHovered = (node: CatalogTreeNode) => {
+    this.dropped = node;
+  };
 }
 

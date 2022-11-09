@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { LocalizationImportDialogComponent } from './localization-import-dialog.component';
+import {LocalizationImportDialogComponent} from './localization-import-dialog.component';
 
 describe('LocalizationImportDialogComponent', () => {
   let component: LocalizationImportDialogComponent;
@@ -8,9 +8,9 @@ describe('LocalizationImportDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ LocalizationImportDialogComponent ]
+      declarations: [LocalizationImportDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(LocalizationImportDialogComponent);
     component = fixture.componentInstance;

@@ -59,9 +59,9 @@
         <th *matHeaderCellDef mat-header-cell style="width: 50px"></th>
         <td *matCellDef="let model" mat-cell>
           <button (click)="$event.stopPropagation(); deleteScript(model)"
+                  *ngIf="!model['Value']"
                   color="warn"
                   mat-icon-button
-                  *ngIf="!model['Value']"
                   matTooltip="Delete {{getScriptName(model)}}"
                   matTooltipClass="full-content-tooltip warn-tooltip"
                   matTooltipPosition="left">

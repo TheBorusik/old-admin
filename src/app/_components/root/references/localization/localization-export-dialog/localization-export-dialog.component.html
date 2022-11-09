@@ -1,21 +1,21 @@
 <form class="form"
       style="display: grid; margin: 0;padding: 10px; height: 100%; grid-template-rows: min-content min-content  1fr min-content min-content">
   <ng-template #chipTemplate
-               let-label="label"
-               let-form="form"
                let-control="control"
                let-displayNames="displayNames"
-               let-selectNames="selectNames"
-               let-models="models">
+               let-form="form"
+               let-label="label"
+               let-models="models"
+               let-selectNames="selectNames">
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <mat-select #chipSelect (closed)="search.value = ''" [panelClass]="'full-select-options'"
-                  [formControl]="form.get(control)"
+      <mat-select #chipSelect (closed)="search.value = ''" [formControl]="form.get(control)"
+                  [panelClass]="'full-select-options'"
                   multiple>
         <mat-select-trigger>
           <mat-chip-list *ngIf="form.get(control).value?.length <= 3">
-            <mat-chip *ngFor="let chip of form.get(control).value"
-                      (removed)="onChipRemove(chip, control, form)"
+            <mat-chip (removed)="onChipRemove(chip, control, form)"
+                      *ngFor="let chip of form.get(control).value"
                       [removable]="true">
                   <span>
                     {{display(chip, selectNames)}}
@@ -24,8 +24,8 @@
             </mat-chip>
           </mat-chip-list>
           <mat-chip-list *ngIf="form.get(control).value?.length > 3">
-            <mat-chip *ngFor="let chip of form.get(control).value.slice(0,3)"
-                      (removed)="onChipRemove(chip, control, form)"
+            <mat-chip (removed)="onChipRemove(chip, control, form)"
+                      *ngFor="let chip of form.get(control).value.slice(0,3)"
                       [removable]="true">
                   <span>
                    {{display(chip, selectNames)}}
@@ -107,8 +107,8 @@
 
     <button (click)="FilterForm.reset();FilterForm.get('View').setValue('All')" color="accent" mat-icon-button
             matTooltip="Reset filter"
-            matTooltipPosition="left"
             matTooltipClass="full-content-tooltip accent-tooltip"
+            matTooltipPosition="left"
             style="margin: 0 5px; align-self: center;">
       <mat-icon style="padding-right: 5px">filter_alt_off</mat-icon>
     </button>
@@ -173,8 +173,8 @@
                       <td *matCellDef="let element" mat-cell style="flex-grow:1;"> {{element['Translated']}} </td>
                     </ng-container>
 
-                    <tr mat-header-row *matHeaderRowDef="LocalizationColumns"></tr>
-                    <tr mat-row *matRowDef="let row; columns: LocalizationColumns"></tr>
+                    <tr *matHeaderRowDef="LocalizationColumns" mat-header-row></tr>
+                    <tr *matRowDef="let row; columns: LocalizationColumns" mat-row></tr>
 
                   </table>
                   <mat-paginator #localization_paginator
@@ -218,7 +218,7 @@
   <div class="form-action" style="padding: 10px 0">
     <span class="delimiter"></span>
     <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
-    <button class="create" (click)="export()" mat-button type="submit"> {{'Export'}}
+    <button (click)="export()" class="create" mat-button type="submit"> {{'Export'}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>

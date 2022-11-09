@@ -52,7 +52,7 @@
                matSort>
           <!-- select Column -->
           <ng-container matColumnDef="select">
-            <th *matHeaderCellDef mat-header-cell style="width: 50px" >
+            <th *matHeaderCellDef mat-header-cell style="width: 50px">
               <mat-checkbox (change)="$event ? masterToggle(completedDataSource): null; selectProcess()"
                             [checked]="selection.hasValue() && isAllSelected(completedDataSource)"
                             [indeterminate]="selection.hasValue() && !isAllSelected(completedDataSource)"
@@ -68,7 +68,7 @@
           </ng-container>
           <!--culumn id -->
           <ng-container matColumnDef="ProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header >Process Id</th>
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
             <td *matCellDef="let element" mat-cell matTooltip="{{element['ProcessId']}}"
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left"> {{element['ProcessId']}}

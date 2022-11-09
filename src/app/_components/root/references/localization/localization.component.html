@@ -255,8 +255,8 @@
         <button (click)="TranslateFormGroup.reset(); getTranslations()"
                 color="accent" mat-icon-button
                 matTooltip="Reset filter"
-                matTooltipPosition="left"
                 matTooltipClass="full-content-tooltip accent-tooltip"
+                matTooltipPosition="left"
                 style="margin: 0 5px; align-self: center;">
           <mat-icon style="padding-right: 5px">filter_alt_off</mat-icon>
         </button>
@@ -348,15 +348,15 @@
               <button (click)="editTranslate(element)" color="primary"
                       mat-icon-button
                       matTooltip="Edit"
-                      matTooltipPosition="left"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
                 <mat-icon>edit_note</mat-icon>
               </button>
               <button (click)="deleteTranslate(element)" color="warn"
                       mat-icon-button
                       matTooltip="Delete"
-                      matTooltipPosition="left"
-                      matTooltipClass="full-content-tooltip warn-tooltip">
+                      matTooltipClass="full-content-tooltip warn-tooltip"
+                      matTooltipPosition="left">
                 <mat-icon>delete_forever</mat-icon>
               </button>
             </td>
@@ -530,8 +530,8 @@
         <button (click)="KeyFormGroup.reset(); getKeys()"
                 color="accent" mat-icon-button
                 matTooltip="Reset filter"
-                matTooltipPosition="left"
                 matTooltipClass="full-content-tooltip accent-tooltip"
+                matTooltipPosition="left"
                 style="margin: 0 5px; align-self: center;">
           <mat-icon style="padding-right: 5px">filter_alt_off</mat-icon>
         </button>
@@ -608,15 +608,15 @@
               <button (click)="editKey(element)" color="primary"
                       mat-icon-button
                       matTooltip="Edit"
-                      matTooltipPosition="left"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
                 <mat-icon>edit_note</mat-icon>
               </button>
               <button (click)="deleteKey(element)" color="warn"
                       mat-icon-button
                       matTooltip="Delete"
-                      matTooltipPosition="left"
-                      matTooltipClass="full-content-tooltip warn-tooltip">
+                      matTooltipClass="full-content-tooltip warn-tooltip"
+                      matTooltipPosition="left">
                 <mat-icon>delete_forever</mat-icon>
               </button>
             </td>
@@ -629,8 +629,8 @@
     </mat-tab>
   </mat-tab-group>
   <mat-paginator #paginator
-                 *ngIf="TabGroup.selectedIndex === selectIndex"
                  (page)="onPage(paginator)"
+                 *ngIf="TabGroup.selectedIndex === selectIndex"
                  [pageIndex]="paginatorPageIndex"
                  [pageSizeOptions]="[5, 10, 15, 25, 100]"
                  [pageSize]="pageSize"

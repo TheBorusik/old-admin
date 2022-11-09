@@ -1,16 +1,16 @@
 import {AfterViewInit, Component, Inject, OnInit, ViewChild} from '@angular/core';
-import {WfmService} from "../../../../../_services/wfm/wfm.service";
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
-import {AppService} from "../../../../../_services/app/app.service";
-import {CrudModel, CrudService} from "../../../../../_services/crud/crud.service";
-import {CatalogTree} from "../../../../../_services/auth-adapter/auth-adapter.service";
+import {WfmService} from '../../../../../_services/wfm/wfm.service';
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {AppService} from '../../../../../_services/app/app.service';
+import {CrudService} from '../../../../../_services/crud/crud.service';
+import {CatalogTree} from '../../../../../_services/auth-adapter/auth-adapter.service';
 import {
   JsonEditorDialogComponent,
   JsonEditorDialogData
-} from "../../../crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component";
-import {MatPaginator} from "@angular/material/paginator";
-import {MatTableDataSource} from "@angular/material/table";
-import {SelectionModel} from "@angular/cdk/collections";
+} from '../../../crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatTableDataSource} from '@angular/material/table';
+import {SelectionModel} from '@angular/cdk/collections';
 
 export interface DialogData {
   catalog: CatalogTree;
@@ -23,6 +23,16 @@ export interface DialogData {
 })
 export class AddCatalogContentDialogComponent implements OnInit, AfterViewInit {
 
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+  model: string;
+  contentKey: string;
+  contentType: string;
+  Submit: boolean;
+  displayedColumns: string[];
+  columnsToDisplay: string[];
+  dataSource = new MatTableDataSource<any>([]);
+  selection = new SelectionModel<any>(true, []);
+
   constructor(
     private WFM: WfmService,
     public dialogRef: MatDialogRef<AddCatalogContentDialogComponent>,
@@ -32,8 +42,6 @@ export class AddCatalogContentDialogComponent implements OnInit, AfterViewInit {
     @Inject(MAT_DIALOG_DATA) public data: DialogData) {
   }
 
-  @ViewChild(MatPaginator) paginator: MatPaginator;
-
   ngAfterViewInit() {
     this.dataSource.paginator = this.paginator;
   }
@@ -41,19 +49,6 @@ export class AddCatalogContentDialogComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
 
   }
-
-  model: string;
-  contentKey: string;
-  contentType: string;
-
-
-  Submit: boolean;
-  displayedColumns: string[];
-  columnsToDisplay: string[];
-
-  dataSource = new MatTableDataSource<any>([]);
-  selection = new SelectionModel<any>(true, []);
-
 
   submit() {
     if (this.selection.selected.length > 0 && this.model && this.contentKey && this.contentType) {
@@ -69,8 +64,9 @@ export class AddCatalogContentDialogComponent implements OnInit, AfterViewInit {
         });
       });
       this.dialogRef.close({Submit: true, Models: models});
-    } else
+    } else {
       this.dialogRef.close({Submit: false});
+    }
   }
 
   getProcesses() {

@@ -8,9 +8,9 @@ import {map, startWith} from 'rxjs/operators';
 import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {animate, state, style, transition, trigger} from '@angular/animations';
-import {MatDialog} from "@angular/material/dialog";
-import {LocalizationExportDialogComponent} from "./localization-export-dialog/localization-export-dialog.component";
-import {LocalizationImportDialogComponent} from "./localization-import-dialog/localization-import-dialog.component";
+import {MatDialog} from '@angular/material/dialog';
+import {LocalizationExportDialogComponent} from './localization-export-dialog/localization-export-dialog.component';
+import {LocalizationImportDialogComponent} from './localization-import-dialog/localization-import-dialog.component';
 
 export interface Translate {
   Application: 'TranslateService';
@@ -710,18 +710,6 @@ export class LocalizationComponent implements AfterViewInit {
     }
   }
 
-  private removeFirst = <T>(array: T[], toRemove: T): void => {
-    const index = array.indexOf(toRemove);
-    if (index !== -1) {
-      array.splice(index, 1);
-    }
-  };
-
-  private _Values(value: any, array: any[]): string[] {
-    const filterValue = value.toLowerCase();
-    return array.filter(item => item.toLowerCase().includes(filterValue));
-  }
-
   showExportDialog() {
     this.dialog.open(LocalizationExportDialogComponent, {
       width: '70vw',
@@ -748,6 +736,18 @@ export class LocalizationComponent implements AfterViewInit {
         Keys: this.Keys
       }
     });
+  }
+
+  private removeFirst = <T>(array: T[], toRemove: T): void => {
+    const index = array.indexOf(toRemove);
+    if (index !== -1) {
+      array.splice(index, 1);
+    }
+  };
+
+  private _Values(value: any, array: any[]): string[] {
+    const filterValue = value.toLowerCase();
+    return array.filter(item => item.toLowerCase().includes(filterValue));
   }
 
 }

@@ -2028,10 +2028,12 @@
                                   <mat-option *ngFor="let property of expandedTemplate.Properties"
                                               [value]="property.PropName">{{property.PropName}}</mat-option>
                                 </mat-select>
-                                <mat-error *ngIf="operationForm.get('Mapping').get('GateTransactionId').hasError('required')">
+                                <mat-error
+                                  *ngIf="operationForm.get('Mapping').get('GateTransactionId').hasError('required')">
                                   Field is <strong>required</strong>
                                 </mat-error>
-                                <mat-error *ngIf="operationForm.get('Mapping').get('GateTransactionId').hasError('invalid')">
+                                <mat-error
+                                  *ngIf="operationForm.get('Mapping').get('GateTransactionId').hasError('invalid')">
                                   {{operationForm.get('Mapping').get('GateTransactionId').errors['invalid']}}
                                 </mat-error>
                               </mat-form-field>

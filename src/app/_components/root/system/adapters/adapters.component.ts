@@ -256,11 +256,11 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   }
 
   setIsExported(AdapterType: AdapterType, AdapterConfiguration: AdapterConfiguration) {
-    AdapterConfiguration.Exported = !AdapterConfiguration.Exported
+    AdapterConfiguration.Exported = !AdapterConfiguration.Exported;
     this.observer.updateAdapterConfiguration(AdapterConfiguration).then(result => {
       const configurations = [...AdapterType.Configurations];
       const index = configurations.findIndex(x => x.ConfigurationId == result.ConfigurationId);
-      configurations[index] = result
+      configurations[index] = result;
       AdapterType.Configurations = configurations;
     });
   }

@@ -42,7 +42,7 @@
     </button>
   </div>
 
-  <ng-template #tree_node let-node="node" let-icon="icon">
+  <ng-template #tree_node let-icon="icon" let-node="node">
     <ng-container *ngIf="node['Type']==='Catalog'"
                   [ngTemplateOutletContext]="{node:node,icon:icon}"
                   [ngTemplateOutlet]="catalog">
@@ -53,7 +53,7 @@
     </ng-container>
   </ng-template>
 
-  <ng-template #catalog let-node="node" let-icon="icon">
+  <ng-template #catalog let-icon="icon" let-node="node">
     <button [attr.aria-label]="'Toggle ' + node['Name']" disabled mat-icon-button>
       <mat-icon style="color:white">
         {{icon ?? 'folder_open'}}
@@ -96,7 +96,7 @@
     </div>
   </ng-template>
 
-  <ng-template #catalog_content let-node="node" let-icon="icon">
+  <ng-template #catalog_content let-icon="icon" let-node="node">
     <button [attr.aria-label]="'Toggle ' + node['Data']['Model']" disabled mat-icon-button>
       <mat-icon>
         {{icon ?? 'description'}}
@@ -117,21 +117,21 @@
   </ng-template>
 
 
-  <mat-tree class="tree-node"
-            [dataSource]="dataSource"
+  <mat-tree [dataSource]="dataSource"
             [treeControl]="treeControl"
             cdkDropList
-            cdkDropListSortingDisabled>
+            cdkDropListSortingDisabled
+            class="tree-node">
     <mat-tree-node
-      *matTreeNodeDef="let node"
-      (click)="$event.stopPropagation()"
-      matTreeNodePadding="true"
       (cdkDragReleased)="dragEnd(node)"
       (cdkDragStarted)="dragStart(node)"
+      (click)="$event.stopPropagation()"
       (mouseenter)="dragHover(node)"
       (mouseleave)="dragHoverEnd(node)"
+      *matTreeNodeDef="let node"
       [cdkDragData]="node"
       cdkDrag
+      matTreeNodePadding="true"
     >
       <ng-container
         [ngTemplateOutletContext]="{node:node}"
@@ -139,16 +139,16 @@
       </ng-container>
     </mat-tree-node>
 
-    <mat-tree-node class="tree-node"
-                   *matTreeNodeDef="let node;when: hasChild"
-                   matTreeNodePadding="true"
-                   matTreeNodeToggle
-                   (cdkDragReleased)="dragEnd(node)"
+    <mat-tree-node (cdkDragReleased)="dragEnd(node)"
                    (cdkDragStarted)="dragStart(node)"
                    (mouseenter)="dragHover(node)"
                    (mouseleave)="dragHoverEnd(node)"
+                   *matTreeNodeDef="let node;when: hasChild"
                    [cdkDragData]="node"
                    cdkDrag
+                   class="tree-node"
+                   matTreeNodePadding="true"
+                   matTreeNodeToggle
 
     >
       <ng-container

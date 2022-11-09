@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { ReleasesMetadataDialogComponent } from './releases.metadata.dialog.component';
+import {ReleasesMetadataDialogComponent} from './releases.metadata.dialog.component';
 
 describe('ReleasesMetadataDialogComponent', () => {
   let component: ReleasesMetadataDialogComponent;
@@ -8,9 +8,9 @@ describe('ReleasesMetadataDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ReleasesMetadataDialogComponent ]
+      declarations: [ReleasesMetadataDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(ReleasesMetadataDialogComponent);
     component = fixture.componentInstance;

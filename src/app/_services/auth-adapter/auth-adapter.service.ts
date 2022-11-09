@@ -10,22 +10,22 @@ export interface Catalog {
 }
 
 export interface CatalogContent {
-  Id: number
-  CatalogId: number
-  ContentId: number
-  Model: string
-  Title: string
-  Data?: object
+  Id: number;
+  CatalogId: number;
+  ContentId: number;
+  Model: string;
+  Title: string;
+  Data?: object;
 }
 
 export interface CatalogTree {
-  Type: string
-  Name: string
-  RootId: number
-  ParentId?: number
-  CatalogId: number
-  Data: CatalogContent | Catalog
-  Nodes: CatalogTree[]
+  Type: string;
+  Name: string;
+  RootId: number;
+  ParentId?: number;
+  CatalogId: number;
+  Data: CatalogContent | Catalog;
+  Nodes: CatalogTree[];
 }
 
 export interface CatalogTreeNode extends CatalogTree {

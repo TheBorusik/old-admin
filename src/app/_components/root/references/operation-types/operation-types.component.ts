@@ -1,12 +1,8 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {
-  OperationTypeNode, ReferencesService,
-} from '../../../../_services/references/references.service';
+import {OperationTypeNode, ReferencesService,} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {Validators} from '@angular/forms';
-import {NestedTreeControl} from "@angular/cdk/tree";
-import {MatTreeNestedDataSource} from "@angular/material/tree";
 
 
 @Component({
@@ -19,6 +15,7 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
+  OperationNodes: OperationTypeNode[];
 
   constructor(public app: AppService, public references: ReferencesService) {
     this.app.MenuActive = 'references';
@@ -27,6 +24,9 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
   }
+
+  // treeControl = new NestedTreeControl<OperationTypeNode>(node => node.Children);
+  // dataSource = new MatTreeNestedDataSource<OperationTypeNode>();
 
   ngAfterViewInit() {
     this.app.navigate('home/references/operation-type');
@@ -38,15 +38,9 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
-  // treeControl = new NestedTreeControl<OperationTypeNode>(node => node.Children);
-  // dataSource = new MatTreeNestedDataSource<OperationTypeNode>();
-
-
   hasChild = (_: number, node: OperationTypeNode) => {
     return !!node.Children && node.Children.length > 0;
-  }
-
-  OperationNodes: OperationTypeNode[];
+  };
 
   getOperationType() {
     this.message = 'Getting Operation Type...';

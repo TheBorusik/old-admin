@@ -5,7 +5,6 @@ import {AppService} from '../app/app.service';
 import {HttpClient} from '@angular/common/http';
 import {MatTableDataSource} from '@angular/material/table';
 import {FormGroup} from '@angular/forms';
-import {CrudModel} from '../crud/crud.service';
 
 export interface Merchant {
   Id: number;
@@ -1062,10 +1061,10 @@ export interface IndicatorCounter {
 }
 
 export interface AdapterInfo {
-  "AdapterType": string;
-  "ServiceName": string;
-  "ImageName": string;
-  "ImageTag": string;
+  'AdapterType': string;
+  'ServiceName': string;
+  'ImageName': string;
+  'ImageTag': string;
 }
 
 export interface Release {
@@ -1736,9 +1735,9 @@ export class AdminAreaService {
     });
   }
 
-  permissionRoleChangeActivity( PermissionRoles: PermissionRole[], MercId: number ): Promise<PermissionRole[]> {
+  permissionRoleChangeActivity(PermissionRoles: PermissionRole[], MercId: number): Promise<PermissionRole[]> {
     return new Promise<PermissionRole[]>((resolve, reject) => {
-      this.ws.Command(Command.PermissionRolesChangeActivity, { PermissionRoles, MercId })
+      this.ws.Command(Command.PermissionRolesChangeActivity, {PermissionRoles, MercId})
         .then(result => resolve(result.PermissionRoles))
         .catch(error => reject(error));
     });

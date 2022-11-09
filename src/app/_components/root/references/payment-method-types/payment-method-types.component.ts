@@ -137,7 +137,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         Name: [PaymentMethod ? PaymentMethod.Name : '', Validators.required],
         GroupName: [PaymentMethod ? PaymentMethod.GroupName : '', Validators.required],
         Description: [PaymentMethod ? PaymentMethod.Description : ''],
-        Logo: [PaymentMethod ? PaymentMethod.Logo : ''],
+        File: [PaymentMethod?.File?.StoreId ? '/files/' + PaymentMethod.File.StoreId : null],
         Attributes: [PaymentMethod ? JSON.stringify(PaymentMethod.Attributes, null, 2) : '{}'],
       });
       dialog.componentInstance.FormFields = [
@@ -161,9 +161,9 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         ],
         [
           {
-            type: 'file',
+            type: 'fileControl',
             label: 'Logo',
-            control: 'Logo',
+            control: 'File',
             accept: 'image/*'
           }
         ],
@@ -194,10 +194,10 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
             newPaymentMethod.Attributes = JSON.parse(newPaymentMethod.Attributes);
             if (files.length > 0) {
               this.admin.registerUploadFile(files[0].name)
-                .then(fileId => {
-                  this.admin.sendFile(fileId, files)
+                .then(storeId => {
+                  this.admin.sendFile(storeId, files)
                     .then(() => {
-                      newPaymentMethod.Logo = '/files/' + fileId;
+                      newPaymentMethod.File = {StoreId: storeId, FileName: files[0].name};
                       this.references.addPaymentMethodTypes(newPaymentMethod)
                         .then(result => {
                           this.upsertTemplate(result);
@@ -210,7 +210,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
                     .catch(() => {
                       this.app.say('warn', 'Error: Logo not attached',
                         100, null, null, 'OK');
-                      newPaymentMethod.Logo = '/files/null';
+                      newPaymentMethod.File = null;
                       this.references.addPaymentMethodTypes(newPaymentMethod)
                         .then(result => {
                           this.upsertTemplate(result);
@@ -222,7 +222,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
                     });
                 });
             } else {
-              newPaymentMethod.Logo = '/files/null';
+              newPaymentMethod.File = null;
               this.references.addPaymentMethodTypes(newPaymentMethod)
                 .then(result => {
                   this.upsertTemplate(result);
@@ -234,7 +234,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
             }
           }
         });
-    }).catch(_ => {
+    }).catch(() => {
     });
   }
 
@@ -250,10 +250,9 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         Name: [{value: PaymentMethod.Name, disabled: true}, Validators.required],
         GroupName: [PaymentMethod.GroupName, Validators.required],
         Description: [PaymentMethod.Description],
-        File: [PaymentMethod.File?.StoreId? '/files/' + PaymentMethod.File.StoreId : null],
+        File: [PaymentMethod.File?.StoreId ? '/files/' + PaymentMethod.File.StoreId : null],
         Attributes: [JSON.stringify(PaymentMethod.Attributes, null, 2)],
       });
-      dialog.componentInstance.file = PaymentMethod.Logo;
       dialog.componentInstance.FormFields = [
         [
           {
@@ -275,7 +274,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         ],
         [
           {
-            type: 'file',
+            type: 'fileControl',
             label: 'Logo',
             control: 'File',
             accept: 'image/*'
@@ -346,7 +345,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
             }
           }
         });
-    }).catch(e => {
+    }).catch(() => {
     });
   }
 
