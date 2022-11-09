@@ -39,6 +39,7 @@ export class ConfiguratorComponent implements OnInit {
   manualVersionControl: boolean;
   viewDisableVersion: boolean;
   showEditOnly: boolean;
+  showUnrealised: boolean;
   @ViewChild(MatAutocompleteTrigger, {static: false}) autocompleteTrigger: MatAutocompleteTrigger;
 
   constructor(public app: AppService, public wfm: WfmService, private formBuilder: FormBuilder) {
@@ -135,6 +136,9 @@ export class ConfiguratorComponent implements OnInit {
     this.wfm.SearchValue = this.search.get('ProcessName').value;
     if (this.showEditOnly) {
       this.dataSource.data = this.dataSource.data.filter(process => process.Edited === true);
+    }
+    if (this.showUnrealised) {
+      this.dataSource.data = this.dataSource.data.filter(process => process.EnableRelease === false);
     }
     if (this.wfm.SearchValue) {
       this.dataSource.filter = this.wfm.SearchValue.trim().toLowerCase();
