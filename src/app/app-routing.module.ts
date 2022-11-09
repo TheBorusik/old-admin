@@ -54,8 +54,8 @@ import {PaymentLinksComponent} from './_components/root/gateway/payment-links/pa
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
 import {LocalizationComponent} from './_components/root/references/localization/localization.component';
-import {CatalogsComponent} from "./_components/root/system/catalogs/catalogs.component";
-import {TurnoversComponent} from "./_components/root/finance/turnovers/turnovers.component";
+import {CatalogsComponent} from './_components/root/system/catalogs/catalogs.component';
+import {TurnoversComponent} from './_components/root/finance/turnovers/turnovers.component';
 import {FileBindingsComponent} from './_components/root/system/file-bindings/file-bindings.component';
 // endregion
 

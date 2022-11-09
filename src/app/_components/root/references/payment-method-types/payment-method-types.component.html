@@ -49,7 +49,8 @@
         <ng-container matColumnDef="Logo">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>Logo</th>
           <td *matCellDef="let element" mat-cell>
-            <img *ngIf="element['Logo']" [src]="element['Logo']" alt=" " style="max-height: 38px; max-width: 100px">
+            <img *ngIf="element['File']?.FileLink" [src]="element['File'].FileLink" alt=" "
+                 style="max-height: 38px; max-width: 100px">
           </td>
         </ng-container>
         <!-- Name Column -->
@@ -245,7 +246,8 @@
                          style="width: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center">
                       <h4 style="align-self: flex-start">
                         This step displays the result of the operation.
-                        <p> All displayed parameters are returned in the response to the command "{{Page.StatusCommand}}"
+                        <p> All displayed parameters are returned in the response to the command "{{Page.StatusCommand}}
+                          "
                         </p>
                       </h4>
                     </div>

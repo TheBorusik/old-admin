@@ -17,7 +17,7 @@ export interface GateType {
 }
 
 export interface OperationTypeNode extends OperationType {
-  Children: OperationTypeNode[]
+  Children: OperationTypeNode[];
 }
 
 export interface OperationType {
@@ -109,7 +109,7 @@ export interface PaymentMethod {
   Name?: string;
   GroupName?: string;
   Description?: string;
-  Logo?: string;
+  File?: File;
   Attributes?: object;
 
   Templates?: CheckoutPageTemplate;

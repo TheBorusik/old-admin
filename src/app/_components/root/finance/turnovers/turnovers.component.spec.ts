@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { TurnoversComponent } from './turnovers.component';
+import {TurnoversComponent} from './turnovers.component';
 
 describe('TurnoversComponent', () => {
   let component: TurnoversComponent;
@@ -8,9 +8,9 @@ describe('TurnoversComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ TurnoversComponent ]
+      declarations: [TurnoversComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

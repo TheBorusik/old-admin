@@ -252,7 +252,8 @@
     <!-- TransactionId Column -->
     <ng-container matColumnDef="TransactionId">
       <th *matHeaderCellDef mat-header-cell>Transaction Id</th>
-      <td *matCellDef="let transaction" mat-cell> {{transaction['TransactionId'] ? transaction['TransactionId'] : '------'}}</td>
+      <td *matCellDef="let transaction"
+          mat-cell> {{transaction['TransactionId'] ? transaction['TransactionId'] : '------'}}</td>
     </ng-container>
     <!-- ProcessId Column -->
     <ng-container matColumnDef="ProcessId">

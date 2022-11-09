@@ -174,7 +174,7 @@ export class LimitsComponent implements OnInit {
         const item = {...value};
         Object.keys(value.Limit).forEach(key => {
           item[key] = value.Limit[key];
-        })
+        });
         delete item.Limit;
         return item;
       });

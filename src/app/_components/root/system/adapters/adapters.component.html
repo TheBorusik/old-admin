@@ -256,15 +256,15 @@
                     <mat-icon>{{config.CompleteData ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
 
-                  <button *ngIf="config.IsDefault"
-                          (click)="$event.stopPropagation();"
+                  <button (click)="$event.stopPropagation();"
+                          *ngIf="config.IsDefault"
                           color="accent"
                           mat-stroked-button style="margin: 0 5px;">
                     <span>Default</span>
                   </button>
 
-                  <button *ngIf="!config.IsDefault"
-                          (click)="$event.stopPropagation(); setIsDefault(AdapterType,config)"
+                  <button (click)="$event.stopPropagation(); setIsDefault(AdapterType,config)"
+                          *ngIf="!config.IsDefault"
                           color="primary"
                           mat-stroked-button style="margin: 0 5px;">
                     <span>Set default</span>

@@ -875,10 +875,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   permissionRolesChangeMassActivity(PermissionRoles: PermissionRole[], MercId: number, enabled: boolean) {
     const PermissionRolesEnable = PermissionRoles;
-    this.admin.permissionRoleChangeActivity(PermissionRoles.map(item=>({name: item.name, value: enabled})), MercId).then(resolve => {
-      PermissionRoles.forEach(item => item.value = resolve.find(res=> res.name === item.name).value)
+    this.admin.permissionRoleChangeActivity(PermissionRoles.map(item => ({name: item.name, value: enabled})), MercId).then(resolve => {
+      PermissionRoles.forEach(item => item.value = resolve.find(res => res.name === item.name).value);
     }).catch(reject => {
-      PermissionRoles.forEach(item => item.value = PermissionRolesEnable.find(res=> res.name === item.name).value);
+      PermissionRoles.forEach(item => item.value = PermissionRolesEnable.find(res => res.name === item.name).value);
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
@@ -907,10 +907,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   permissionRolesChangeActivity(PermissionRoles: PermissionRole[], MercId: number) {
     const allPermissionRoles = this.expandedMerchant.PermissionRolesSource.data;
-    this.admin.permissionRoleChangeActivity(allPermissionRoles.map(item=> item.name === PermissionRoles[0].name ? PermissionRoles[0] : item), MercId).then(resolve => {
-      PermissionRoles.forEach(item => item.value = resolve.find(res=> res.name === item.name).value)
+    this.admin.permissionRoleChangeActivity(allPermissionRoles.map(item => item.name === PermissionRoles[0].name ? PermissionRoles[0] : item), MercId).then(resolve => {
+      PermissionRoles.forEach(item => item.value = resolve.find(res => res.name === item.name).value);
     }).catch(reject => {
-      PermissionRoles.forEach(item => item.value = allPermissionRoles.find(res=> res.name === item.name).value);
+      PermissionRoles.forEach(item => item.value = allPermissionRoles.find(res => res.name === item.name).value);
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
   }
@@ -2230,7 +2230,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.admin.getAllPermissionRoles(MercId).then(result => {
       this.expandedMerchant.PermissionRolesSource = new MatTableDataSource<PermissionRole>(result);
       this.expandedMerchant.PermissionRolesSource.paginator = this.permissionRolesPaginator;
-    })
+    });
   }
 
   addCheckoutPage(MercId: number) {
@@ -2636,7 +2636,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthMethod, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any>Object).values(data);
+        const columns = (<any> Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];

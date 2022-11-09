@@ -460,7 +460,7 @@
                 <mat-expansion-panel-header>
                   <mat-panel-title>
                     <mat-icon
-                            [style]="permissions.expanded? 'transform: rotate(270deg)' : ''">{{permissions.expanded ? 'reply' : 'perm_identity'}}</mat-icon>
+                      [style]="permissions.expanded? 'transform: rotate(270deg)' : ''">{{permissions.expanded ? 'reply' : 'perm_identity'}}</mat-icon>
                     <span>
                       Permissions Roles
                     </span>
@@ -559,7 +559,9 @@
                                [pageSize]="permissionRolesPageSize"
                                [showFirstLastButtons]="true"
                                style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
-                <h3 *ngIf="permissions.expanded && expandedMerchant.PermissionRolesSource && expandedMerchant.PermissionRolesSource.data.length <=0">No Websites</h3>
+                <h3
+                  *ngIf="permissions.expanded && expandedMerchant.PermissionRolesSource && expandedMerchant.PermissionRolesSource.data.length <=0">
+                  No Websites</h3>
 
               </mat-expansion-panel>
               <!-- endregion -->
@@ -1900,7 +1902,8 @@
                   <!-- OrderId Column -->
                   <ng-container matColumnDef="OrderId">
                     <th *matHeaderCellDef mat-header-cell>Order Id</th>
-                    <td *matCellDef="let transaction">{{transaction['OrderId'] ? transaction['OrderId'] : '------'}}</td>
+                    <td
+                      *matCellDef="let transaction">{{transaction['OrderId'] ? transaction['OrderId'] : '------'}}</td>
                   </ng-container>
                   <!-- PaymentMethod Column -->
                   <ng-container matColumnDef="PaymentMethod">
@@ -1989,10 +1992,11 @@
                                 <span *ngIf="detail.Type !== 'object'"
                                       class="value"
                                       style="padding: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{detail.Value ? detail.Value : '------'}}</span>
-                                <button (click)="app.showContext(detail.Value, transaction['TransactionId'], detail.Name)"
-                                        *ngIf="detail.Type === 'object'"
-                                        class="border-button"
-                                        mat-button style="width: 100%">
+                                <button
+                                  (click)="app.showContext(detail.Value, transaction['TransactionId'], detail.Name)"
+                                  *ngIf="detail.Type === 'object'"
+                                  class="border-button"
+                                  mat-button style="width: 100%">
                                   <mat-icon class="icon">keyboard_arrow_left</mat-icon>
                                   {{detail.Name}}
                                   <mat-icon class="icon">keyboard_arrow_right</mat-icon>

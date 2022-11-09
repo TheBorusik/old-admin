@@ -3,21 +3,21 @@
   <span class="delimiter"></span>
 
   <ng-template #chipTemplate
-               let-label="label"
-               let-form="form"
                let-control="control"
                let-displayNames="displayNames"
-               let-selectNames="selectNames"
-               let-models="models">
+               let-form="form"
+               let-label="label"
+               let-models="models"
+               let-selectNames="selectNames">
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <mat-select #chipSelect (closed)="search.value = ''" [panelClass]="'full-select-options'"
-                  [formControl]="form.get(control)"
+      <mat-select #chipSelect (closed)="search.value = ''" [formControl]="form.get(control)"
+                  [panelClass]="'full-select-options'"
                   multiple>
         <mat-select-trigger>
           <mat-chip-list *ngIf="form.get(control).value?.length <= 3">
-            <mat-chip *ngFor="let chip of form.get(control).value"
-                      (removed)="onChipRemove(chip, control, form)"
+            <mat-chip (removed)="onChipRemove(chip, control, form)"
+                      *ngFor="let chip of form.get(control).value"
                       [removable]="true">
                   <span>
                     {{display(chip, selectNames)}}
@@ -26,8 +26,8 @@
             </mat-chip>
           </mat-chip-list>
           <mat-chip-list *ngIf="form.get(control).value?.length > 3">
-            <mat-chip *ngFor="let chip of form.get(control).value.slice(0,3)"
-                      (removed)="onChipRemove(chip, control, form)"
+            <mat-chip (removed)="onChipRemove(chip, control, form)"
+                      *ngFor="let chip of form.get(control).value.slice(0,3)"
                       [removable]="true">
                   <span>
                    {{display(chip, selectNames)}}
@@ -106,8 +106,8 @@
 
       <mat-form-field appearance="standard" color="accent" style="height:48px;width: 120px;flex: 0;text-align: center;">
         <mat-label>From</mat-label>
-        <input matInput [matDatepickerFilter]="startFilter" [matDatepicker]="start" formControlName="start">
-        <mat-datepicker-toggle matSuffix [for]="start"></mat-datepicker-toggle>
+        <input [matDatepickerFilter]="startFilter" [matDatepicker]="start" formControlName="start" matInput>
+        <mat-datepicker-toggle [for]="start" matSuffix></mat-datepicker-toggle>
         <mat-datepicker #start></mat-datepicker>
       </mat-form-field>
 
@@ -115,15 +115,15 @@
 
       <mat-form-field appearance="standard" color="accent" style="height:48px;width: 120px;flex: 0;text-align: center;">
         <mat-label>To</mat-label>
-        <input matInput [matDatepickerFilter]="endFilter" [matDatepicker]="end" formControlName="end">
-        <mat-datepicker-toggle matSuffix [for]="end"></mat-datepicker-toggle>
+        <input [matDatepickerFilter]="endFilter" [matDatepicker]="end" formControlName="end" matInput>
+        <mat-datepicker-toggle [for]="end" matSuffix></mat-datepicker-toggle>
         <mat-datepicker #end></mat-datepicker>
       </mat-form-field>
     </div>
 
     <button (click)="getTurnOversGroupBy()"
-            mat-flat-button
             color="accent"
+            mat-flat-button
             style="flex: 1; align-self: stretch; justify-self: stretch">
       Get
     </button>
@@ -202,8 +202,8 @@
         <td *matCellDef="let row">{{row[column] ? row[column] : '-'}}</td>
       </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="TurnOverColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: TurnOverColumns;"></tr>
+      <tr *matHeaderRowDef="TurnOverColumns" mat-header-row></tr>
+      <tr *matRowDef="let row; columns: TurnOverColumns;" mat-row></tr>
 
     </table>
     <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"

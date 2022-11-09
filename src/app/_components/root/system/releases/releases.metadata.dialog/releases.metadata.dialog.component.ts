@@ -1,14 +1,13 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {AppService} from "../../../../../_services/app/app.service";
-import {CrudService} from "../../../../../_services/crud/crud.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {AdminAreaService, Release, Scheduled, Script} from "../../../../../_services/admin-area/admin-area.service";
-import {MatTableDataSource} from "@angular/material/table";
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {AppService} from '../../../../../_services/app/app.service';
+import {Validators} from '@angular/forms';
+import {AdminAreaService, Script} from '../../../../../_services/admin-area/admin-area.service';
+import {MatTableDataSource} from '@angular/material/table';
 
 export interface ReleasesMetadataDialogComponentData {
   Enabled: boolean;
-  Scripts: Script[]
+  Scripts: Script[];
 }
 
 
@@ -20,7 +19,7 @@ export interface ReleasesMetadataDialogComponentData {
 export class ReleasesMetadataDialogComponent implements OnInit {
 
   public pending: boolean;
-  public dataSource: MatTableDataSource<Script>
+  public dataSource: MatTableDataSource<Script>;
 
   dataColumns = ['TableName', 'Postfix', 'Value', 'Action'];
 
@@ -66,14 +65,14 @@ export class ReleasesMetadataDialogComponent implements OnInit {
           const {TableName, Postfix} = dialog.componentInstance.FormGroup.value;
           const data = this.dataSource.data;
           if (!data.find(x => x.TableName === TableName && x.Postfix === Postfix)) {
-            data.push({TableName, Postfix, Value: ""})
+            data.push({TableName, Postfix, Value: ''});
             this.dataSource.data = data;
           } else {
             this.app.say('warn', `${TableName}.${Postfix}.sql already exist`, 100, undefined, undefined, 'OK');
           }
         }
       });
-    })
+    });
   }
 
   editScriptValue(script: Script) {
@@ -100,11 +99,11 @@ export class ReleasesMetadataDialogComponent implements OnInit {
     const data = [...this.dataSource.data];
     const index = data.indexOf(script);
     data.splice(index, 1);
-    this.dataSource.data = data
+    this.dataSource.data = data;
   }
 
   getScriptName(script: Script) {
-    return `${script.TableName}.${script.Postfix}.sql`
+    return `${script.TableName}.${script.Postfix}.sql`;
   }
 
 
@@ -113,7 +112,7 @@ export class ReleasesMetadataDialogComponent implements OnInit {
       (data: Script, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any>Object).values(data);
+        const columns = (<any> Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];
@@ -129,7 +128,7 @@ export class ReleasesMetadataDialogComponent implements OnInit {
 
 
   hasChanges() {
-    return JSON.stringify(this.data.Scripts) === JSON.stringify(this.dataSource.data)
+    return JSON.stringify(this.data.Scripts) === JSON.stringify(this.dataSource.data);
   }
 
 }

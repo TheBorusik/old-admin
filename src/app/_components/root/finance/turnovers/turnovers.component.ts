@@ -1,11 +1,11 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {AppService} from "../../../../_services/app/app.service";
-import {AdminAreaService, AuthMethod} from "../../../../_services/admin-area/admin-area.service";
-import {MatSelect} from "@angular/material/select";
-import {MatOption} from "@angular/material/core";
-import {MatTableDataSource} from "@angular/material/table";
-import {MatPaginator} from "@angular/material/paginator";
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {AppService} from '../../../../_services/app/app.service';
+import {AdminAreaService, AuthMethod} from '../../../../_services/admin-area/admin-area.service';
+import {MatSelect} from '@angular/material/select';
+import {MatOption} from '@angular/material/core';
+import {MatTableDataSource} from '@angular/material/table';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-turnovers',
@@ -16,28 +16,11 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
   paginator: MatPaginator;
   paginatorPageIndex: number;
   pageSize: number;
-
-  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
-    this.paginator = paginator;
-    if (this.paginator) {
-      this.pageSize = this.paginator.pageSize;
-      this.TurnOversSource.paginator = this.paginator;
-      this.app.setStorage('TurnOversPageSize', this.paginator.pageSize);
-      if (this.paginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
-      }
-    }
-  }
-
-
   GroupingForm: FormGroup;
   DateRange: FormGroup;
   FilterForm: FormGroup;
   TurnOversSource = new MatTableDataSource<any>();
-
   TurnOverColumns = ['CreatedDate', 'Merchant', 'Website', 'Provider', 'Terminal', 'Operation', 'Currency', 'Status', 'Amount', 'TotalFee', 'PayerFee', 'AcquirerFee', 'AgentFee', 'GateFee', 'DeclineFee', 'MerchantFee', 'ProcessingFee', 'ChargebackFee', 'RollingReserveFee'];
-
-
   RelatedData: {
     Merchants: [];
     Websites: [];
@@ -76,6 +59,18 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
     });
   }
 
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.TurnOversSource.paginator = this.paginator;
+      this.app.setStorage('TurnOversPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+    }
+  }
+
   startFilter = (d: Date | null): boolean => {
     const day = (d || new Date());
     const end = this.DateRange.get('end').value;
@@ -99,7 +94,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     this.admin.turnOversGroupByRelatedData().then((relatedData: any) => {
       this.RelatedData = relatedData;
-    })
+    });
   }
 
   getTurnOversGroupBy() {
@@ -109,7 +104,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
       this.GroupingForm.get('GroupBy').value.reduce((result, curr) => {
         result[curr] = true;
         return result;
-      }, data)
+      }, data);
 
       const start = this.DateRange.get('start').value;
       const end = this.DateRange.get('end').value;
@@ -117,7 +112,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
       const dateFrom = new Date(start.getFullYear(), start.getMonth(), start.getDate(), timeZone).toJSON();
       const dateTo = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1, 3, 0, 0, timeZone).toJSON();
 
-      data['DateType'] = this.GroupingForm.get('DateType').value
+      data['DateType'] = this.GroupingForm.get('DateType').value;
       data['MercIds'] = this.FilterForm.get('Merchants').value?.map(x => x['Id']);
       data['AuthIds'] = this.FilterForm.get('Websites').value?.map(x => x['AuthId']);
       data['Gates'] = this.FilterForm.get('Providers').value?.map(x => x['Name']);
@@ -130,7 +125,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
 
       this.admin.getTurnOversGroupBy(data).then((result: any) => {
         this.TurnOversSource.data = result.Models;
-      })
+      });
     }
   }
 
@@ -144,7 +139,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
   }
 
   display(value: any, names: string[]) {
-    return names == null ? value : names.map(x => value[x]).join(" : ");
+    return names == null ? value : names.map(x => value[x]).join(' : ');
   }
 
   toggleAllSelection(control: MatSelect, select: boolean) {
@@ -167,7 +162,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
     dataSource.filterPredicate = (data: AuthMethod, filters: string) => {
       const matchFilter = [];
       const filterArray = filters.split('+');
-      const columns = (<any>Object).values(data);
+      const columns = (<any> Object).values(data);
 
       filterArray.forEach(filter => {
         const customFilter = [];
@@ -204,7 +199,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
         ProcessingFee: x['ProcessingFee'],
         ChargebackFee: x['ChargebackFee'],
         RollingReserveFee: x['RollingReserveFee'],
-      }
+      };
 
       registry.push(turnover);
     });

@@ -125,8 +125,10 @@ import {
   LocalizationImportDialogComponent
 } from './_components/root/references/localization/localization-import-dialog/localization-import-dialog.component';
 import {FileBindingsComponent} from './_components/root/system/file-bindings/file-bindings.component';
-import { ReleasesMetadataDialogComponent } from './_components/root/system/releases/releases.metadata.dialog/releases.metadata.dialog.component';
-import { ReleasesSystemDialogComponent } from './_components/root/system/releases/releases.system.dialog/releases.system.dialog.component';
+import {
+  ReleasesMetadataDialogComponent
+} from './_components/root/system/releases/releases.metadata.dialog/releases.metadata.dialog.component';
+import {ReleasesSystemDialogComponent} from './_components/root/system/releases/releases.system.dialog/releases.system.dialog.component';
 
 @NgModule({
   declarations: [

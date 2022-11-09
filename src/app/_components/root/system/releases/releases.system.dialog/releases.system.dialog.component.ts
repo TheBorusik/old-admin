@@ -1,8 +1,8 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MatTableDataSource} from "@angular/material/table";
-import {AdapterInfo, AdminAreaService, Script} from "../../../../../_services/admin-area/admin-area.service";
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {AppService} from "../../../../../_services/app/app.service";
+import {MatTableDataSource} from '@angular/material/table';
+import {AdapterInfo, AdminAreaService} from '../../../../../_services/admin-area/admin-area.service';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {AppService} from '../../../../../_services/app/app.service';
 
 export interface ReleasesSystemDialogComponentData {
   Enabled: boolean;
@@ -19,7 +19,7 @@ export interface ReleasesSystemDialogComponentData {
 export class ReleasesSystemDialogComponent implements OnInit {
 
   public pending: boolean;
-  public dataSource: MatTableDataSource<any>
+  public dataSource: MatTableDataSource<any>;
 
   dataColumns = ['AdapterType', 'ServiceName', 'ImageName', 'ImageTag'];
 
@@ -49,7 +49,7 @@ export class ReleasesSystemDialogComponent implements OnInit {
       (data: any, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any>Object).values(data);
+        const columns = (<any> Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];

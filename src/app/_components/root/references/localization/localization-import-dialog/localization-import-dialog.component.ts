@@ -14,10 +14,15 @@ export class LocalizationImportDialogComponent implements OnInit {
   paginator: MatPaginator;
   paginatorPageIndex: number;
   pageSize: number;
+  LocalizationColumns = ['Language', 'Application', 'Context', 'KeyId', 'Key', 'Translation', 'Translated'];
+  FileName;
+  DataSource = new MatTableDataSource<any>();
 
-  setPageSize() {
-    this.pageSize = this.paginator.pageSize;
-    this.app.setStorage('LocalizationImportPageSize', this.paginator.pageSize);
+  constructor(public app: AppService, public admin: AdminAreaService, public dialogRef: MatDialogRef<LocalizationImportDialogComponent>,) {
+    this.app.getStorage('LocalizationImportPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 10;
+    });
+
   }
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
@@ -32,16 +37,9 @@ export class LocalizationImportDialogComponent implements OnInit {
     }
   }
 
-  LocalizationColumns = ['Language', 'Application', 'Context', 'KeyId', 'Key', 'Translation', 'Translated'];
-  FileName;
-  DataSource = new MatTableDataSource<any>();
-
-
-  constructor(public app: AppService, public admin: AdminAreaService, public dialogRef: MatDialogRef<LocalizationImportDialogComponent>,) {
-    this.app.getStorage('LocalizationImportPageSize').then(result => {
-      this.pageSize = result ? Number(result) : 10;
-    });
-
+  setPageSize() {
+    this.pageSize = this.paginator.pageSize;
+    this.app.setStorage('LocalizationImportPageSize', this.paginator.pageSize);
   }
 
   ngOnInit(): void {
@@ -64,6 +62,6 @@ export class LocalizationImportDialogComponent implements OnInit {
         this.dialogRef.close();
       }).catch(error => {
       this.app.say('warn', error);
-    })
+    });
   }
 }

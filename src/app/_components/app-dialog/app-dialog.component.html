@@ -651,8 +651,8 @@
 
   <div class="form-action">
     <div class="field-container">
-      <mat-checkbox formControlName="IgnoreBalancesControl"
-                    class="checkbox">Ignore Balances Control
+      <mat-checkbox class="checkbox"
+                    formControlName="IgnoreBalancesControl">Ignore Balances Control
       </mat-checkbox>
     </div>
     <span class="delimiter"></span>
@@ -1754,18 +1754,33 @@
           </mat-error>
         </mat-form-field>
       </div>
+<!--      <mat-form-field class="field">-->
+<!--        <mat-label>Logo</mat-label>-->
+<!--        <input hidden matInput value=" ">-->
+<!--        <button (click)="file = null" *ngIf="file" aria-label="Clear"-->
+<!--                mat-icon-button matSuffix>-->
+<!--          <mat-icon>close</mat-icon>-->
+<!--        </button>-->
+<!--        <button (click)="fileInput.click()" color="primary" mat-icon-button>-->
+<!--          <mat-icon svgIcon="attach_file"></mat-icon>-->
+<!--        </button>-->
+<!--        <input #fileInput (change)="addFile($event)" accept="image/*" hidden id="file" type="file">-->
+<!--        <img *ngIf="file" [src]="file" alt="Logo" style="max-height: 38px; max-width: 100px">-->
+<!--      </mat-form-field>-->
       <mat-form-field class="field">
         <mat-label>Logo</mat-label>
         <input hidden matInput value=" ">
-        <button (click)="file = null" *ngIf="file" aria-label="Clear"
+        <button (click)="ProviderForm.get('File').setValue(''); files = null" *ngIf="ProviderForm.get('File').value"
+                aria-label="Clear"
                 mat-icon-button matSuffix>
           <mat-icon>close</mat-icon>
         </button>
         <button (click)="fileInput.click()" color="primary" mat-icon-button>
           <mat-icon svgIcon="attach_file"></mat-icon>
         </button>
-        <input #fileInput (change)="addFile($event)" accept="image/*" hidden id="file" type="file">
-        <img *ngIf="file" [src]="file" alt="Logo" style="max-height: 38px; max-width: 100px">
+        <input #fileInput (change)="addFile($event, 'File', ProviderForm)" hidden type="file">
+        <img *ngIf="ProviderForm.get('File').value" [src]="ProviderForm.get('File').value"
+             style="max-height: 38px; max-width: 100px">
       </mat-form-field>
     </mat-step>
     <mat-step>
@@ -2061,8 +2076,8 @@
   <mat-form-field (click)="validation()" appearance="standard" class="field"
                   color="accent">
     <mat-label>Inherited</mat-label>
-    <mat-select (selectionChange)="Section.get('Inherited').value? Section.get('Name').setValue(Section.get('Inherited').value.Name) : null;
-    Section.get('Inherited').value? Section.get('DisplayName').setValue(Section.get('Inherited').value.DisplayName): null;"
+    <mat-select (selectionChange)="Section.get('Inherited').value? Section.get('Name').setValue(Section.get('Inherited').value['Name']) : null;
+    Section.get('Inherited').value? Section.get('DisplayName').setValue(Section.get('Inherited').value['DisplayName']): null;"
                 formControlName="Inherited">
       <mat-option [value]="null">NO INHERITED</mat-option>
       <mat-option *ngFor="let base of baseSection" [value]="base">{{base.SectionId}}</mat-option>
@@ -3916,16 +3931,18 @@
     flex-direction: column;
     align-items: flex-start;">
       <span style="margin-bottom: 10px"><span style="opacity: 0.5">Name:</span> {{files[0].name}}</span>
-      <span style="margin-bottom: 10px"><span style="opacity: 0.5">Size:</span> {{app.humanFileSize(files[0].size, true)}}</span>
+      <span style="margin-bottom: 10px"><span
+        style="opacity: 0.5">Size:</span> {{app.humanFileSize(files[0].size, true)}}</span>
       <span style="margin-bottom: 10px"><span style="opacity: 0.5">Type:</span> {{files[0].type}}</span>
-      <button (click)="FileName = null" style="width: 100%; color: #dc3545" mat-button>
-        Remove <mat-icon>close</mat-icon>
+      <button (click)="FileName = null" mat-button style="width: 100%; color: #dc3545">
+        Remove
+        <mat-icon>close</mat-icon>
       </button>
     </div>
-    <div *ngIf="!FileName" class="on-file-button" #container>
-      <div (fileDropped)="loadFile('drop', $event)" class="on-file-title" drag-and-drop
-           (dragenter)="container.style.backgroundColor='#555555'"
-           (dragleave)="container.style.backgroundColor='transparent'">
+    <div #container *ngIf="!FileName" class="on-file-button">
+      <div (dragenter)="container.style.backgroundColor='#555555'" (dragleave)="container.style.backgroundColor='transparent'" (fileDropped)="loadFile('drop', $event)"
+           class="on-file-title"
+           drag-and-drop>
         <input (change)="loadFile('brows', $event)"
                type="file"/>
         <span *ngIf="!FileName">Drop your file here <br> or <span style="margin: 0; color: #ff5722">choose file</span> to upload</span>
@@ -3936,7 +3953,7 @@
   <div class="form-action">
     <span class="delimiter"></span>
     <button (click)="Submit = false;" [mat-dialog-close]="true" class="cancel-button" mat-button>Cancel</button>
-    <button (click)="submit()" mat-button [disabled]="!FileName">{{additional['Submit']}}
+    <button (click)="submit()" [disabled]="!FileName" mat-button>{{additional['Submit']}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>
