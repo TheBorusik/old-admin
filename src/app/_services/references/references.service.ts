@@ -595,7 +595,7 @@ export class ReferencesService {
   }
 
   // Добавить связь платежного метода и шлюза
-  addPaymentMethodBinding(PaymentMethodBinding: PaymentMethodBinding): Promise<PaymentMethodBinding> {
+  addPaymentMethodBinding(PaymentMethodBinding: any): Promise<PaymentMethodBinding> {
     return new Promise<PaymentMethodBinding>((resolve, reject) => {
       this.ws.Command(Command.ReferencesPaymentMethodBindingsAdd, PaymentMethodBinding)
         .then(result => {
