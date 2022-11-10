@@ -2,7 +2,7 @@
   <h1 class="component-title">System - File Bindings</h1>
   <mat-tab-group #TabGroup (selectedTabChange)="SelectOwner = Owners[$event.index];
    getBindings(false,pageSize + 1 )" animationDuration="500ms" color="primary">
-    <mat-tab label="{{owner}}" *ngFor="let owner of Owners">
+    <mat-tab label="{{owner.Description}}" *ngFor="let owner of Owners">
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
           <mat-label>Search</mat-label>

@@ -12,11 +12,11 @@ import {AdapterHealth} from '../../../../_services/observer/observer.service';
   styleUrls: ['./file-bindings.component.scss']
 })
 export class FileBindingsComponent implements AfterViewInit {
-  Owners: string[] = [];
+  Owners: { Name: string, Description: string }[] = [];
   Bindings: any[] = [];
   columns: string[] = ['Id', 'StoreId', 'FileName', 'FileType', 'Description', 'Author', 'Owner', 'Action'];
   dataSource = new MatTableDataSource<any>([]);
-  SelectOwner: string;
+  SelectOwner: { Name: string, Description: string };
 
   paginator: MatPaginator;
   pageIndex: number = 0;
@@ -69,7 +69,7 @@ export class FileBindingsComponent implements AfterViewInit {
   getOwners() {
     this.admin.getBindingOwners()
       .then(result => {
-        this.Owners = result.map(value => value.Name);
+        this.Owners = result;
         this.SelectOwner = this.Owners[0];
         this.message = null;
       });
@@ -84,7 +84,7 @@ export class FileBindingsComponent implements AfterViewInit {
     } else {
       this.pageIndex = 0;
     }
-    this.admin.getFileBindings(this.SelectOwner, StartId, Count)
+    this.admin.getFileBindings(this.SelectOwner.Name, StartId, Count)
       .then(result => {
         result.Models.forEach(item => {
 

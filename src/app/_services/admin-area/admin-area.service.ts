@@ -3844,7 +3844,7 @@ export class AdminAreaService {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.BindingFileUpdate, {Id, File})
         .then(result => {
-          resolve(result);
+          resolve(result.Model);
         })
         .catch(error => {
           reject(error);
