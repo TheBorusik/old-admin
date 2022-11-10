@@ -87,7 +87,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
   startFilter = (d: Date | null): boolean => {
     const day = (d || new Date());
     const end = this.DateRange.get('end').value;
-    return day < end;
+    return day <= end;
   };
 
   endFilter = (d: Date | null): boolean => {
