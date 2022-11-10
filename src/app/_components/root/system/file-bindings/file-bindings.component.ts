@@ -145,16 +145,14 @@ export class FileBindingsComponent implements AfterViewInit {
       null, null, {Submit: 'Delete'});
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.admin.deleteFileBinding(FileBinding.Id).then(result => {
-          if (result === 'Success') {
-            this.Bindings.forEach((item, i) => {
-              if (item === FileBinding) {
-                this.Bindings.splice(i, 1);
-                this.dataSource = new MatTableDataSource<AdapterHealth>(this.Bindings);
-                this.dataSource.sort = this.sort;
-              }
-            });
-          }
+        this.admin.deleteFileBinding(FileBinding.Id).then(() => {
+          this.Bindings.forEach((item, i) => {
+            if (item === FileBinding) {
+              this.Bindings.splice(i, 1);
+              this.dataSource = new MatTableDataSource<AdapterHealth>(this.Bindings);
+              this.dataSource.sort = this.sort;
+            }
+          });
         }).catch(() => {
         });
       }
