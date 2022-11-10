@@ -1,125 +1,133 @@
 <div class="route-component">
   <h1 class="component-title">System - File Bindings</h1>
-  <div class="tab-action">
-    <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Search</mat-label>
-      <mat-icon matPrefix>search</mat-icon>
-      <input (keyup)="applyFilter($event, dataSource)" matInput>
-    </mat-form-field>
-  </div>
-  <div class="expand-action-buttons">
-    <button (click)="getBindings()" [disabled]="message === 'Getting Data...'"
-            mat-button
-            matTooltip="Get Types"
-            matTooltipClass="full-content-tooltip primary-tooltip">
-      <mat-icon>get_app</mat-icon>
-    </button>
-    <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <span class="delimiter"></span>
-  </div>
-  <div class="table-wrapper">
-    <table [dataSource]="dataSource" mat-table>
-      <!-- Id Column -->
-      <ng-container matColumnDef="Id">
-        <th *matHeaderCellDef mat-header-cell>ID</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
-            matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left">
-          {{element['Id'] ? element['Id'] : '------'}}
-        </td>
-      </ng-container>
-      <!-- Author Column -->
-      <ng-container matColumnDef="Author">
-        <th *matHeaderCellDef mat-header-cell>Author</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthorSubject']}} - {{element['Author']}}"
-            matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left">
-          {{element['Author'] ? element['AuthorSubject'] + ' - ' + element['Author'] : '------'}}
-        </td>
-      </ng-container>
-      <!-- Owner Column -->
-      <ng-container matColumnDef="Owner">
-        <th *matHeaderCellDef mat-header-cell>Owner</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['OwnerSubject']}} - {{element['Owner']}}"
-            matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left">
-          {{element['Owner'] ? element['OwnerSubject'] + ' - ' + element['Owner'] : '------'}}
-        </td>
-      </ng-container>
-      <!-- DateTime Column -->
-      <ng-container matColumnDef="DateTime">
-        <th *matHeaderCellDef mat-header-cell>Date</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['ViewDateTime']}}"
-            matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left">
-          {{element['ViewDateTime'] ? element['ViewDateTime'] : '------'}}
-        </td>
-      </ng-container>
-      <!-- StoreId Column -->
-      <ng-container matColumnDef="StoreId">
-        <th *matHeaderCellDef mat-header-cell>Store ID</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['StoreId']}}"
-            matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left">
-          {{element['StoreId'] ? element['StoreId'] : '------'}}
-        </td>
-      </ng-container>
-      <!-- FileName Column -->
-      <ng-container matColumnDef="FileName">
-        <th *matHeaderCellDef mat-header-cell>File Name</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['FileName']}}"
-            matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left">
-          {{element['FileName'] ? element['FileName'] : '------'}}
-        </td>
-      </ng-container>
-      <!-- FileType Column -->
-      <ng-container matColumnDef="FileType">
-        <th *matHeaderCellDef mat-header-cell>File Type</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['FileType']}}"
-            matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left">
-          {{element['FileType'] ? element['FileType'] : '------'}}
-        </td>
-      </ng-container>
-      <!-- Description Column -->
-      <ng-container matColumnDef="Description">
-        <th *matHeaderCellDef mat-header-cell>Description</th>
-        <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
-            matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="left">
-          {{element['Description'] ? element['Description'] : '------'}}
-        </td>
-      </ng-container>
-      <!-- Action -->
-      <ng-container matColumnDef="Action">
-        <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
-        <td *matCellDef="let element" mat-cell>
-          <button (click)="$event.stopPropagation(); updateBinding(element)"
-                  color="primary"
-                  mat-icon-button
-                  matTooltip="Edit"
-                  matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="left">
-            <mat-icon>edit_note</mat-icon>
-          </button>
-          <button (click)="$event.stopPropagation(); admin.getFile('/files/' + element['StoreId'])"
-                  color="accent"
-                  mat-icon-button
-                  matTooltip="Get File"
-                  matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="left">
-            <mat-icon>get_app</mat-icon>
-          </button>
-        </td>
-      </ng-container>
-      <tr *matHeaderRowDef="columns" mat-header-row></tr>
-      <tr *matRowDef="let type; columns: columns;" mat-row></tr>
-    </table>
-  </div>
-  <mat-paginator #paginator (page)="setPage($event)"
-                 [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+  <mat-tab-group #TabGroup (selectedTabChange)="SelectOwner = Owners[$event.index];
+   getBindings(false,pageSize + 1 )" animationDuration="500ms" color="primary">
+    <mat-tab label="{{owner.Description}}" *ngFor="let owner of Owners">
+      <div class="tab-action">
+        <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-label>Search</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input (keyup)="applyFilter($event, dataSource)" matInput>
+        </mat-form-field>
+      </div>
+      <div class="expand-action-buttons">
+        <button (click)="getBindings(false, paginator.pageSize + 1)" [disabled]="message === 'Getting Data...'"
+                mat-button
+                matTooltip="Get Types"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>get_app</mat-icon>
+        </button>
+        <h4 *ngIf="message" class="data-message">{{message}}</h4>
+        <span class="delimiter"></span>
+      </div>
+      <div class="table-wrapper">
+        <table [dataSource]="dataSource" (matSortChange)="sortData($event)"
+               [hidden]="SelectOwner !== Owners[TabGroup.selectedIndex] && dataSource.data.length <= 0"
+               mat-table matSort>
+          <!-- Id Column -->
+          <ng-container matColumnDef="Id">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header="Id">ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['Id'] ? element['Id'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Author Column -->
+          <ng-container matColumnDef="Author">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header="Author">Author ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['AuthorSubject']}} - {{element['Author']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['Author'] ? element['Author'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Owner Column -->
+          <ng-container matColumnDef="Owner">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header="Owner">Owner ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['OwnerSubject']}} - {{element['Owner']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['Owner'] ? element['Owner'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- StoreId Column -->
+          <ng-container matColumnDef="StoreId">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header="StoreId">Store ID</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['StoreId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['StoreId'] ? element['StoreId'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- FileName Column -->
+          <ng-container matColumnDef="FileName">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header="FileName">File Name</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['FileName']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['FileName'] ? element['FileName'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- FileType Column -->
+          <ng-container matColumnDef="FileType">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header="FileType">File Type</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['FileType']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['FileType'] ? element['FileType'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Description Column -->
+          <ng-container matColumnDef="Description">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header="Description">Description</th>
+            <td *matCellDef="let element" mat-cell matTooltip="{{element['Description']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{element['Description'] ? element['Description'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Action -->
+          <ng-container matColumnDef="Action">
+            <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+            <td *matCellDef="let element" mat-cell>
+              <button (click)="$event.stopPropagation(); updateBinding(element)"
+                      color="primary"
+                      mat-icon-button
+                      matTooltip="Edit"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
+                <mat-icon>edit_note</mat-icon>
+              </button>
+              <button (click)="$event.stopPropagation(); admin.getFile(element['FileLink'])"
+                      color="accent"
+                      mat-icon-button
+                      matTooltip="Get File"
+                      matTooltipClass="full-content-tooltip primary-tooltip"
+                      matTooltipPosition="left">
+                <mat-icon>get_app</mat-icon>
+              </button>
+
+              <button (click)="$event.stopPropagation(); deleteBinding(element)"
+                      color="warn"
+                      mat-icon-button
+                      matTooltip="Delete"
+                      matTooltipClass="full-content-tooltip warn-tooltip"
+                      matTooltipPosition="left">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="columns" mat-header-row></tr>
+          <tr *matRowDef="let type; columns: columns;" mat-row></tr>
+        </table>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+  <mat-paginator #paginator *ngIf="SelectOwner === Owners[TabGroup.selectedIndex]"
+                 (page)="setPage($event); !paginator.hasNextPage()? getBindings(true, paginator.pageSize + 1): null"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
-                 style="position: sticky; bottom: 0; z-index: 1;">
-  </mat-paginator>
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
 </div>

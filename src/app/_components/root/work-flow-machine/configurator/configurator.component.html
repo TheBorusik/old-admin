@@ -71,6 +71,12 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>{{!showEditOnly ? 'filter_alt' : 'filter_alt_off'}}</mat-icon>
     </button>
+    <button (click)="showUnrealised = !showUnrealised; applyFilter();"
+            mat-button color="accent"
+            matTooltip="{{!showUnrealised? 'Show Unrealised Process' : 'Show All Process'}}"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>{{!showUnrealised ? 'filter_alt' : 'filter_alt_off'}}</mat-icon>
+    </button>
     <div>Process count: {{dataSource.data.length}}</div>
   </div>
   <!--  element['Edited'] -->

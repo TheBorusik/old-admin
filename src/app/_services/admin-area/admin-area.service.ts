@@ -3816,13 +3816,10 @@ export class AdminAreaService {
   // endregion
 
   // region FileBindings
-  getFileBindings(): Promise<any> {
+
+  getBindingOwners(): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.GenericCRUDAction, {
-        ServiceType: 'BindingFiles',
-        Action: 'GetAll',
-        Data: {}
-      })
+      this.ws.Command(Command.BindingFileGetOwners, {})
         .then(result => {
           resolve(result.Models);
         })
@@ -3832,17 +3829,35 @@ export class AdminAreaService {
     });
   }
 
-  updateFileBinding(data: any): Promise<any> {
+  getFileBindings(Owner: string, Id?: number, Count?: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.GenericCRUDAction, {
-        ServiceType: 'BindingFiles',
-        Action: 'Update',
-        Data: {
-          Model: data
-        }
-      })
+      this.ws.Command(Command.BindingFileGetAll, {Owner, Id, Count: Count ? Count : 10})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  updateFileBinding(Id: number, File: { StoreId: string; FileName: string; }): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.BindingFileUpdate, {Id, File})
         .then(result => {
           resolve(result.Model);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  deleteFileBinding(Id: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.BindingFileDelete, {Id})
+        .then(result => {
+          resolve(result);
         })
         .catch(error => {
           reject(error);

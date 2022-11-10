@@ -1,10 +1,10 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {FormBuilder} from '@angular/forms';
 import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 import {MatPaginator} from '@angular/material/paginator';
-import {DomSanitizer} from '@angular/platform-browser';
+import {MatSort, Sort} from '@angular/material/sort';
+import {AdapterHealth} from '../../../../_services/observer/observer.service';
 
 @Component({
   selector: 'app-file-bindings',
@@ -12,16 +12,21 @@ import {DomSanitizer} from '@angular/platform-browser';
   styleUrls: ['./file-bindings.component.scss']
 })
 export class FileBindingsComponent implements AfterViewInit {
-  message: string;
-
-  columns: string[] = ['Id', 'StoreId', 'FileName', 'FileType', 'Description', 'Author', 'Owner', 'DateTime', 'Action'];
+  Owners: { Name: string, Description: string }[] = [];
+  Bindings: any[] = [];
+  columns: string[] = ['Id', 'StoreId', 'FileName', 'FileType', 'Description', 'Author', 'Owner', 'Action'];
   dataSource = new MatTableDataSource<any>([]);
+  SelectOwner: { Name: string, Description: string };
 
   paginator: MatPaginator;
-  paginatorPageIndex: number = 0;
+  pageIndex: number = 0;
   pageSize: number;
 
-  constructor(public app: AppService, public admin: AdminAreaService, private formBuilder: FormBuilder, private sanitizer: DomSanitizer) {
+  message: string;
+
+  @ViewChild(MatSort) sort: MatSort;
+
+  constructor(public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'file_bindings';
     this.app.getStorage('FileBindingsPageSize').then(result => {
@@ -35,7 +40,7 @@ export class FileBindingsComponent implements AfterViewInit {
       this.pageSize = this.paginator.pageSize;
       this.app.setStorage('FileBindingsPageSize', this.paginator.pageSize);
       if (this.paginator.pageIndex > 0) {
-        this.paginatorPageIndex = this.paginator.pageIndex;
+        this.pageIndex = this.paginator.pageIndex;
       }
       this.dataSource.paginator = this.paginator;
     }
@@ -45,26 +50,61 @@ export class FileBindingsComponent implements AfterViewInit {
     this.app.setStorage('FileBindingsPageSize', event.pageSize);
   }
 
+  sortData(sort: Sort) {
+    this.sort.active = sort.active;
+    this.sort.direction = sort.direction;
+    this.dataSource.sort = this.sort;
+  }
+
   ngAfterViewInit() {
     this.app.navigate('home/system/file_bindings');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getBindings();
+        this.getOwners();
         clearInterval(interval);
       }
     }, 100);
   }
 
-  getBindings() {
-    this.admin.getFileBindings()
+  getOwners() {
+    this.admin.getBindingOwners()
       .then(result => {
-        result.forEach(item => {
-          item['ViewDateTime'] = new Date(item.DateTime).toLocaleString('RU');
-        });
-        this.dataSource = new MatTableDataSource<any>(result);
-        this.dataSource.paginator = this.paginator;
+        this.Owners = result;
+        this.SelectOwner = this.Owners[0];
         this.message = null;
       });
+  }
+
+  getBindings(More: boolean, Count: number) {
+    let StartId = undefined;
+    if (More) {
+      if (this.Bindings.length > 0) {
+        StartId = this.Bindings[this.Bindings.length - 1].Id;
+      }
+    } else {
+      this.pageIndex = 0;
+    }
+    this.admin.getFileBindings(this.SelectOwner.Name, StartId, Count)
+      .then(result => {
+        result.Models.forEach(item => {
+
+        });
+        if (More && result.Models.length <= 0) {
+          this.app.say('accent', 'No more entries');
+          this.message = null;
+        } else {
+          if (More) {
+            this.Bindings = this.Bindings.concat(result.Models);
+          } else {
+            this.Bindings = result.Models;
+            this.paginator?.firstPage();
+          }
+          this.dataSource = new MatTableDataSource<any>(this.Bindings);
+          this.dataSource.paginator = this.paginator;
+          this.message = null;
+        }
+      })
+      .catch();
   }
 
   updateBinding(FileBinding) {
@@ -78,16 +118,14 @@ export class FileBindingsComponent implements AfterViewInit {
       .subscribe((files) => {
         if (files.length > 0) {
           this.admin.registerUploadFile(files[0].name)
-            .then(fileId => {
-              this.admin.sendFile(fileId, files)
+            .then(storeId => {
+              this.admin.sendFile(storeId, files)
                 .then(() => {
-                  const updateBinding = {
-                    ...FileBinding,
-                    StoreId: fileId,
-                    FileName: files[0].name,
-                    FileType: files[0].type
+                  const File = {
+                    StoreId: storeId,
+                    FileName: files[0].name
                   };
-                  this.admin.updateFileBinding(updateBinding)
+                  this.admin.updateFileBinding(FileBinding.Id, File)
                     .then(result => {
                       Object.assign(FileBinding, result);
                     });
@@ -99,6 +137,26 @@ export class FileBindingsComponent implements AfterViewInit {
             });
         }
       });
+  }
+
+  deleteBinding(FileBinding) {
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete File Binding "' + FileBinding.Id + ' (' + FileBinding.FileName + ')" ?',
+      null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.deleteFileBinding(FileBinding.Id).then(() => {
+          this.Bindings.forEach((item, i) => {
+            if (item === FileBinding) {
+              this.Bindings.splice(i, 1);
+              this.dataSource = new MatTableDataSource<AdapterHealth>(this.Bindings);
+              this.dataSource.sort = this.sort;
+            }
+          });
+        }).catch(() => {
+        });
+      }
+    });
   }
 
   applyFilter(event: Event, source) {

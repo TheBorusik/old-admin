@@ -458,6 +458,13 @@ export enum Command {
   GenericCRUDUpdateConfigTable = 'GenericCRUD.UpdateConfigTable',
   // endregion
 
+  // region File Bindings
+  BindingFileGetOwners = 'AdminArea.BindingFile.GetOwners',
+  BindingFileGetAll = 'AdminArea.BindingFile.GetAll',
+  BindingFileDelete = 'AdminArea.BindingFile.Delete',
+  BindingFileUpdate = 'AdminArea.BindingFile.Update',
+  // endregion
+
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
 
