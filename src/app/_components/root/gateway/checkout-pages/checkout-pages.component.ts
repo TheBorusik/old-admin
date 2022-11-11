@@ -377,7 +377,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
       dialog.componentInstance.FormGroup = this.app.formBuilder.group({});
       dialog.componentInstance.FormFields = [];
       this.CheckoutData.CustomInputs.forEach(Field => {
-        const Input = CheckoutPage.CustomInputs.find(Input => Input.Name === Field.Name);
+        const Input = CheckoutPage.CustomInputs?.find(Input => Input.Name === Field.Name);
         const value = Input ? Input.Required ? 'Is Required' : 'Is Optional' : 'Not Used';
         dialog.componentInstance.FormGroup.registerControl(Field.Name, new FormControl(value, Validators.required));
         dialog.componentInstance.FormFields.push([{
