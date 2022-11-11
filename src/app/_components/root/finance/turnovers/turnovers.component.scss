@@ -1,3 +1,9 @@
+.table-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: auto;
+}
 
 td, th {
   height: 48px;
@@ -29,7 +35,7 @@ td, th {
     //padding: 0 10px 0 0;
     padding: 0 16px;
     font-size: 14px;
-    color: white;
+    //color: white;
   }
 }
 
@@ -38,15 +44,17 @@ td, th {
 }
 
 .count {
-  background-color: rgb(120, 144, 156, 0.16)
+  background-color: rgb(120, 144, 156, 0.16);
 }
 
 .amount {
-  background-color: rgb(47, 79, 79, 1);
+  background-color: rgb(47, 79, 79, 0.8);
+  color: white;
 }
 
 .fee {
-  background-color: rgb(72, 61, 139, 1)
+  background-color: rgb(72, 61, 139, 0.8);
+  color: white;
 }
 
 .summary-count {
@@ -54,15 +62,18 @@ td, th {
 }
 
 .summary-amount {
-  background-color: rgb(46, 139, 87, 1)
+  background-color: rgb(46, 139, 87, 0.8);
+  color: white;
 }
 
 .summary-fee {
-  background-color: rgb(153 50 204);
+  background-color: rgb(153, 50, 204, 0.8);
+  color: white;
 }
 
 .mat-button-toggle-checked {
   background: var(--bs-success);
+  color: white;
 }
 
 
