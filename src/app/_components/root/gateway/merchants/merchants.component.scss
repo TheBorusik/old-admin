@@ -26,6 +26,10 @@ td {
   }
 }
 
+.mat-table {
+  overflow-x: scroll;
+}
+
 .accordion .mat-expansion-panel-header-description {
   justify-content: space-between;
   align-items: center;

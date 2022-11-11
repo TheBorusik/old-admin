@@ -3,21 +3,22 @@
   <span class="delimiter"></span>
 
   <ng-template #chipTemplate
+               let-label="label"
+               let-form="form"
                let-control="control"
                let-displayNames="displayNames"
-               let-form="form"
-               let-label="label"
-               let-models="models"
-               let-selectNames="selectNames">
+               let-selectNames="selectNames"
+               let-models="models">
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <mat-select #chipSelect (closed)="search.value = ''" [formControl]="form.get(control)"
-                  [panelClass]="'full-select-options'"
-                  multiple>
+      <mat-select #chipSelect (closed)="search.value = ''" [panelClass]="'full-select-options'"
+                  [formControl]="form.get(control)"
+                  multiple (openedChange)="search.focus()"
+      >
         <mat-select-trigger>
           <mat-chip-list *ngIf="form.get(control).value?.length <= 3">
-            <mat-chip (removed)="onChipRemove(chip, control, form)"
-                      *ngFor="let chip of form.get(control).value"
+            <mat-chip *ngFor="let chip of form.get(control).value"
+                      (removed)="onChipRemove(chip, control, form)"
                       [removable]="true">
                   <span>
                     {{display(chip, selectNames)}}
@@ -26,8 +27,8 @@
             </mat-chip>
           </mat-chip-list>
           <mat-chip-list *ngIf="form.get(control).value?.length > 3">
-            <mat-chip (removed)="onChipRemove(chip, control, form)"
-                      *ngFor="let chip of form.get(control).value.slice(0,3)"
+            <mat-chip *ngFor="let chip of form.get(control).value.slice(0,3)"
+                      (removed)="onChipRemove(chip, control, form)"
                       [removable]="true">
                   <span>
                    {{display(chip, selectNames)}}
@@ -55,9 +56,52 @@
             <mat-icon style="margin: 0 5px;">remove_done</mat-icon>
             Deselect All
           </button>
+
         </div>
+        <mat-checkbox #show
+                      indeterminate="false"
+                      labelPosition="before"
+                      style="position: sticky;color: antiquewhite; height: 28px; text-align: center; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+          show only selected
+        </mat-checkbox>
         <mat-form-field class="field" color="accent"
-                        style="position: sticky; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+                        style="position: sticky; top: 64px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+          <input #search matInput placeholder="Search">
+        </mat-form-field>
+        <mat-option
+          *ngFor="let model of filterSelected(show.checked,form.get(control).value,models)"
+          [style.display]="display(model, displayNames).toLowerCase().includes(search.value.toLowerCase())? '': 'none'"
+          [value]="model">
+          {{display(model, displayNames)}}
+        </mat-option>
+        <div style="width: 100%; display: flex; position: sticky; bottom: 0; z-index: 1">
+          <button (click)="chipSelect.close()"
+                  mat-flat-button
+                  style="flex: 1;">
+            Ok
+          </button>
+        </div>
+      </mat-select>
+      <mat-error *ngIf="form.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+    </mat-form-field>
+
+  </ng-template>
+
+  <ng-template #singleSelectSearch
+               let-label="label"
+               let-form="form"
+               let-control="control"
+               let-displayNames="displayNames"
+               let-selectNames="selectNames"
+               let-models="models">
+    <mat-form-field class="field" appearance="standard" style="height: 48px;max-width: 250px;">
+      <mat-label>{{label}}</mat-label>
+      <mat-select #chipSelect (closed)="search.value = ''" [panelClass]="'full-select-options'"
+                  [formControl]="form.get(control)" (openedChange)="search.focus()">
+        <mat-form-field class="field" color="accent"
+                        style="position: sticky; top: 0; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
           <input #search matInput placeholder="Search">
         </mat-form-field>
         <mat-option
@@ -98,6 +142,7 @@
       <mat-button-toggle value="Provider">Provider</mat-button-toggle>
       <mat-button-toggle value="Terminal">Terminal</mat-button-toggle>
       <mat-button-toggle value="Operation">Operation</mat-button-toggle>
+      <mat-button-toggle value="PaymentMethod">PaymentMethod</mat-button-toggle>
       <mat-button-toggle value="Currency">Currency</mat-button-toggle>
       <mat-button-toggle value="Status">Status</mat-button-toggle>
     </mat-button-toggle-group>
@@ -106,8 +151,8 @@
 
       <mat-form-field appearance="standard" color="accent" style="height:48px;width: 120px;flex: 0;text-align: center;">
         <mat-label>From</mat-label>
-        <input [matDatepickerFilter]="startFilter" [matDatepicker]="start" formControlName="start" matInput>
-        <mat-datepicker-toggle [for]="start" matSuffix></mat-datepicker-toggle>
+        <input matInput [matDatepickerFilter]="startFilter" [matDatepicker]="start" formControlName="start">
+        <mat-datepicker-toggle matSuffix [for]="start"></mat-datepicker-toggle>
         <mat-datepicker #start></mat-datepicker>
       </mat-form-field>
 
@@ -115,15 +160,21 @@
 
       <mat-form-field appearance="standard" color="accent" style="height:48px;width: 120px;flex: 0;text-align: center;">
         <mat-label>To</mat-label>
-        <input [matDatepickerFilter]="endFilter" [matDatepicker]="end" formControlName="end" matInput>
-        <mat-datepicker-toggle [for]="end" matSuffix></mat-datepicker-toggle>
+        <input matInput [matDatepickerFilter]="endFilter" [matDatepicker]="end" formControlName="end">
+        <mat-datepicker-toggle matSuffix [for]="end"></mat-datepicker-toggle>
         <mat-datepicker #end></mat-datepicker>
       </mat-form-field>
     </div>
 
+
+    <ng-container
+      [ngTemplateOutletContext]="{label:'Select TimeZone',form:GroupingForm,control:'TimeZone',displayNames:null,models:RelatedData?.TimeZones}"
+      [ngTemplateOutlet]="singleSelectSearch">
+    </ng-container>
+
     <button (click)="getTurnOversGroupBy()"
-            color="accent"
             mat-flat-button
+            color="accent"
             style="flex: 1; align-self: stretch; justify-self: stretch">
       Get
     </button>
@@ -149,11 +200,15 @@
       [ngTemplateOutlet]="chipTemplate">
     </ng-container>
     <ng-container
-      [ngTemplateOutletContext]="{label:'Terminals',form:FilterForm,control:'Terminals',displayNames:['Id','Name'],selectNames:['Id'],models:RelatedData?.Terminals}"
+      [ngTemplateOutletContext]="{label:'Terminals',form:FilterForm,control:'Terminals',displayNames:['TerminalId','Name'],selectNames:['TerminalId'],models:RelatedData?.Terminals}"
       [ngTemplateOutlet]="chipTemplate">
     </ng-container>
     <ng-container
       [ngTemplateOutletContext]="{label:'Operations',form:FilterForm,control:'Operations',displayNames:['Name'],selectNames:['Name'],models:RelatedData?.Operations}"
+      [ngTemplateOutlet]="chipTemplate">
+    </ng-container>
+    <ng-container
+      [ngTemplateOutletContext]="{label:'PaymentMethods',form:FilterForm,control:'PaymentMethods',displayNames:['Name'],selectNames:['Name'],models:RelatedData?.PaymentMethods}"
       [ngTemplateOutlet]="chipTemplate">
     </ng-container>
     <ng-container
@@ -194,16 +249,303 @@
     </button>
   </div>
 
-  <div class="table-wrapper">
+  <div class="table-wrapper" style="overflow-x: scroll">
     <table [dataSource]="TurnOversSource" mat-table multiTemplateDataRows>
-
-      <ng-container *ngFor="let column of TurnOverColumns" matColumnDef="{{column}}">
-        <th *matHeaderCellDef mat-header-cell>{{column}}</th>
-        <td *matCellDef="let row">{{row[column] ? row[column] : '-'}}</td>
+      <!-- CreatedDate-->
+      <ng-container matColumnDef="CreatedDate">
+        <th *matHeaderCellDef mat-header-cell><span>CreatedDate</span></th>
+        <td *matCellDef="let row">
+          <div class="group">
+            {{  formatDate(row)  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Merchant-->
+      <ng-container matColumnDef="Merchant">
+        <th *matHeaderCellDef mat-header-cell><span>Merchant</span></th>
+        <td *matCellDef="let row">
+          <div class="group">
+            {{  row['Merchant'] ? getFullName('Merchants', row['Merchant'], 'Id', 'Id', 'Name') : '-'  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Website-->
+      <ng-container matColumnDef="Website">
+        <th *matHeaderCellDef mat-header-cell><span>Website</span></th>
+        <td *matCellDef="let row">
+          <div class="group">
+            {{  row['Website'] ? getFullName('Websites', row['Website'], 'AuthId', 'AuthId', 'Name') : '-'  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Provider-->
+      <ng-container matColumnDef="Provider">
+        <th *matHeaderCellDef mat-header-cell><span>Provider</span></th>
+        <td *matCellDef="let row">
+          <div class="group">
+            {{  row['Provider'] ? row['Provider'] : '-'  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Terminal-->
+      <ng-container matColumnDef="Terminal">
+        <th *matHeaderCellDef mat-header-cell><span>Terminal</span></th>
+        <td *matCellDef="let row">
+          <div class="group">
+            {{  row['Terminal'] ? getFullName('Terminals', row['Terminal'], 'Id', 'TerminalId', 'Name') : '-'  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Operation-->
+      <ng-container matColumnDef="Operation">
+        <th *matHeaderCellDef mat-header-cell><span>Operation</span></th>
+        <td *matCellDef="let row">
+          <div class="group">
+            {{  row['Operation'] ? row['Operation'] : '-'  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- PaymentMethod-->
+      <ng-container matColumnDef="PaymentMethod">
+        <th *matHeaderCellDef mat-header-cell><span>PaymentMethod</span></th>
+        <td *matCellDef="let row">
+          <div class="group">
+            {{  row['PaymentMethod'] ? row['PaymentMethod'] : '-'  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Currency-->
+      <ng-container matColumnDef="Currency">
+        <th *matHeaderCellDef mat-header-cell><span>Currency</span></th>
+        <td *matCellDef="let row">
+          <div class="group">
+            {{  row['Currency'] ? row['Currency'] : '-'  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Status-->
+      <ng-container matColumnDef="Status">
+        <th *matHeaderCellDef mat-header-cell><span>Status</span></th>
+        <td *matCellDef="let row">
+          <div class="group">
+            {{  row['Status'] ? row['Status'] : '-'  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Count-->
+      <ng-container matColumnDef="Count">
+        <th *matHeaderCellDef mat-header-cell><span>Count</span></th>
+        <td *matCellDef="let row">
+          <div class="count">
+            {{ row['Count'] ? row['Count'] : '-'  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- Amount-->
+      <ng-container matColumnDef="Amount">
+        <th *matHeaderCellDef mat-header-cell><span>Amount</span></th>
+        <td *matCellDef="let row">
+          <div class="amount">
+            {{ formatAmount(row['Amount']) }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- TotalFee-->
+      <ng-container matColumnDef="TotalFee">
+        <th *matHeaderCellDef mat-header-cell><span>TotalFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{ formatAmount(row['TotalFee'])  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- PayerFee-->
+      <ng-container matColumnDef="PayerFee">
+        <th *matHeaderCellDef mat-header-cell><span>PayerFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{ formatAmount(row['PayerFee']) }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- AcquirerFee-->
+      <ng-container matColumnDef="AcquirerFee">
+        <th *matHeaderCellDef mat-header-cell><span>AcquirerFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{ formatAmount(row['AcquirerFee'])}}
+          </div>
+        </td>
+      </ng-container>
+      <!-- AgentFee-->
+      <ng-container matColumnDef="AgentFee">
+        <th *matHeaderCellDef mat-header-cell><span>AgentFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{  formatAmount(row['AgentFee'])}}
+          </div>
+        </td>
+      </ng-container>
+      <!-- GateFee-->
+      <ng-container matColumnDef="GateFee">
+        <th *matHeaderCellDef mat-header-cell><span>GateFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{  formatAmount(row['GateFee']) }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- DeclineFee-->
+      <ng-container matColumnDef="DeclineFee">
+        <th *matHeaderCellDef mat-header-cell><span>DeclineFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{  formatAmount(row['DeclineFee']) }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- MerchantFee-->
+      <ng-container matColumnDef="MerchantFee">
+        <th *matHeaderCellDef mat-header-cell><span>MerchantFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{  formatAmount(row['MerchantFee'])}}
+          </div>
+        </td>
+      </ng-container>
+      <!-- ProcessingFee-->
+      <ng-container matColumnDef="ProcessingFee">
+        <th *matHeaderCellDef mat-header-cell><span>ProcessingFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{ formatAmount(row['ProcessingFee'])}}
+          </div>
+        </td>
+      </ng-container>
+      <!-- ChargebackFee-->
+      <ng-container matColumnDef="ChargebackFee">
+        <th *matHeaderCellDef mat-header-cell><span>ChargebackFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{ formatAmount(row['ChargebackFee'])  }}
+          </div>
+        </td>
+      </ng-container>
+      <!-- RollingReserveFee-->
+      <ng-container matColumnDef="RollingReserveFee">
+        <th *matHeaderCellDef mat-header-cell><span>RollingReserveFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{ formatAmount(row['RollingReserveFee']) }}
+          </div>
+        </td>
       </ng-container>
 
-      <tr *matHeaderRowDef="TurnOverColumns" mat-header-row></tr>
-      <tr *matRowDef="let row; columns: TurnOverColumns;" mat-row></tr>
+      <!-- Summary-->
+      <ng-container matColumnDef="Summary">
+        <th mat-header-cell *matHeaderCellDef [colSpan]="9"></th>
+      </ng-container>
+
+      <!-- SummaryCount-->
+      <ng-container matColumnDef="SummaryCount">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-count">
+            {{SummaryRow && SummaryRow['Count'] }}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryAmount-->
+      <ng-container matColumnDef="SummaryAmount">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-amount">
+            {{formatAmount(SummaryRow && SummaryRow['Amount'])}}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryTotalFee-->
+      <ng-container matColumnDef="SummaryTotalFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{ formatAmount(SummaryRow && SummaryRow['TotalFee']) }}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryPayerFee-->
+      <ng-container matColumnDef="SummaryPayerFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['PayerFee']) }}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryAcquirerFee-->
+      <ng-container matColumnDef="SummaryAcquirerFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['AcquirerFee'])}}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryAgentFee-->
+      <ng-container matColumnDef="SummaryAgentFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['AgentFee'])}}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryGateFee-->
+      <ng-container matColumnDef="SummaryGateFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['GateFee'])}}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryDeclineFee-->
+      <ng-container matColumnDef="SummaryDeclineFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['DeclineFee'])}}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryMerchantFee-->
+      <ng-container matColumnDef="SummaryMerchantFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['MerchantFee'])}}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryProcessingFee-->
+      <ng-container matColumnDef="SummaryProcessingFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['ProcessingFee'])}}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryChargebackFee-->
+      <ng-container matColumnDef="SummaryChargebackFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['ChargebackFee']) }}
+          </div>
+        </th>
+      </ng-container>
+      <!-- SummaryRollingReserveFee-->
+      <ng-container matColumnDef="SummaryRollingReserveFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['RollingReserveFee'])}}
+          </div>
+        </th>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="TurnOverColumns"></tr>
+      <tr mat-header-row *matHeaderRowDef="SummaryHeaderColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: TurnOverColumns;"></tr>
 
     </table>
     <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
