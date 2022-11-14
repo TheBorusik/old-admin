@@ -4549,9 +4549,9 @@
     <mat-checkbox class="checkbox" formControlName="{{control}}" style="width: 100%">{{label}}</mat-checkbox>
   </ng-template>
 
-  <ng-template #toggle let-control='control' let-label='label' let-pattern='pattern'>
+  <ng-template #toggle let-control='control' let-label='label' let-labelPosition='labelPosition'>
     <section style="margin: 10px;">
-      <mat-slide-toggle formControlName="{{control}}" label="{{label}}" color="accent">{{label}}</mat-slide-toggle>
+      <mat-slide-toggle formControlName="{{control}}" label="{{label}}" labelPosition="{{labelPosition}}" color="accent">{{label}}</mat-slide-toggle>
     </section>
   </ng-template>
 
@@ -4559,6 +4559,7 @@
     <ng-container *ngFor="let field of fieldGroup"
                   [ngTemplateOutletContext]="{
                   label: field.label,
+                  labelPosition: field.labelPosition,
                   placeholder: field.placeholder,
                   control: field.control,
                   fullValue: field.fullValue,

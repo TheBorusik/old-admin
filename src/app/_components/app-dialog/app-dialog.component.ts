@@ -46,6 +46,7 @@ export interface ChargebackFields {
 export interface Filed {
   type: string;
   label: string,
+  labelPosition: 'after' | 'before';
   placeholder: string,
   control: string,
   fullValue: boolean,
