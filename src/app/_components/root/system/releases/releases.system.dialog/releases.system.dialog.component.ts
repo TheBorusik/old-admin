@@ -1,14 +1,8 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {AdapterInfo, AdminAreaService} from '../../../../../_services/admin-area/admin-area.service';
+import {AdapterInfo, AdminAreaService, Release} from '../../../../../_services/admin-area/admin-area.service';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
-
-export interface ReleasesSystemDialogComponentData {
-  Enabled: boolean;
-  Adapters: AdapterInfo[],
-  Applications: AdapterInfo[],
-}
 
 
 @Component({
@@ -21,45 +15,38 @@ export class ReleasesSystemDialogComponent implements OnInit {
   public pending: boolean;
   public dataSource: MatTableDataSource<any>;
 
+  AdaptersSource: MatTableDataSource<AdapterInfo>
+  ApplicationsSource: MatTableDataSource<AdapterInfo>
+
   dataColumns = ['AdapterType', 'ServiceName', 'ImageName', 'ImageTag'];
 
   constructor(public dialogRef: MatDialogRef<ReleasesSystemDialogComponent>,
               public app: AppService,
               public admin: AdminAreaService,
               @Inject(MAT_DIALOG_DATA)
-              public data: ReleasesSystemDialogComponentData) {
+              public data: { Release: Release }) {
 
-    this.dataSource = new MatTableDataSource<any>(data.Adapters);
+    this.AdaptersSource = new MatTableDataSource<any>();
+    this.ApplicationsSource = new MatTableDataSource<any>();
   }
 
   ngOnInit(): void {
-
-  }
-
-  changeTab(event) {
-    this.dataSource.data = this.data[event.tab.textLabel];
+    this.pending = true;
+    this.admin.getReleaseConfigurationsRelatedData(this.data.Release.Version)
+      .then(result => {
+        this.AdaptersSource.data = result.Adapters;
+        this.ApplicationsSource.data = result.Applications;
+      })
+      .finally(() => this.pending = false)
   }
 
   onSubmit() {
-    this.dialogRef.close({...this.data, ...{Adapters: this.dataSource.data}});
-  }
-
-  applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
-    dataSource.filterPredicate =
-      (data: any, filters: string) => {
-        const matchFilter = [];
-        const filterArray = filters.split('+');
-        const columns = (<any> Object).values(data);
-
-        filterArray.forEach(filter => {
-          const customFilter = [];
-          columns.forEach(column => customFilter.push(column ? column.toString().toLowerCase().includes(filter) : null));
-          matchFilter.push(customFilter.some(Boolean)); // OR
-        });
-
-        return matchFilter.every(Boolean); // AND
-      };
-
-    dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
+    this.pending = true;
+    this.admin.updateReleaseConfigurations(this.data.Release.Version, this.AdaptersSource.data, this.ApplicationsSource.data).then(result => {
+      this.dialogRef.close(true);
+    })
+      .finally(() => {
+        this.pending = false;
+      })
   }
 }

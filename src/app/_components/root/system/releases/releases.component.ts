@@ -6,6 +6,8 @@ import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatDialog} from '@angular/material/dialog';
 import {ReleasesMetadataDialogComponent} from './releases.metadata.dialog/releases.metadata.dialog.component';
 import {ReleasesSystemDialogComponent} from './releases.system.dialog/releases.system.dialog.component';
+import {ReleasesProcessesDialogComponent} from "./releases.processes.dialog/releases.processes.dialog.component";
+import {Validators} from "@angular/forms";
 
 @Component({
   selector: 'app-releases',
@@ -21,16 +23,19 @@ import {ReleasesSystemDialogComponent} from './releases.system.dialog/releases.s
 })
 
 export class ReleasesComponent implements AfterViewInit {
-  RELEASES: Release[] = [];
-  RELEASE_PATCHES: Release[] = [];
-  dataColumns = ['Version', 'AuthId', 'TimeStamp', 'Indicators', 'Permissions', 'References', 'Scheduler', 'System', 'WFMProcesses', 'MetaData', 'Action'];
-  dataSource = new MatTableDataSource<Release>(this.RELEASES);
+  RELEASES: Release[]
+  RELEASE_PATCHES: Release[];
+  dataColumns = ['Version', 'AuthId', 'TimeStamp', 'ReleaseData', 'Indicators', 'Permissions', 'References', 'Scheduler', 'System', 'Processes', 'MetaData', 'Action'];
+  dataSource: MatTableDataSource<Release>;
   expandedRelease: Release;
   message: string;
 
   constructor(public app: AppService, public admin: AdminAreaService, public dialog: MatDialog) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'releases';
+    this.RELEASES = [];
+    this.RELEASE_PATCHES = [];
+    this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
   }
 
   ngAfterViewInit() {
@@ -58,38 +63,117 @@ export class ReleasesComponent implements AfterViewInit {
   }
 
   makeFile(release: Release) {
-    this.admin.makeReleaseFile(release.Version).then(fileId => {
-      this.admin.getFile(`/files/${fileId}`);
-    });
-  }
-
-  showMetadata(release: Release) {
-    const dialogRef = this.dialog.open(ReleasesMetadataDialogComponent, {
-      width: '60%',
-      height: '70%',
-      panelClass: 'dialog',
-      data: {...release.ReleaseData['MetaData']}
-    });
-
-    dialogRef.afterClosed().subscribe(metaData => {
-      if (metaData) {
-        this.admin.updateRelease(release.Version, {...release.ReleaseData, ...{MetaData: metaData}}).then();
+    this.admin.makeReleaseFile(release.Version).then(result => {
+      if (release.ParentRelease) {
+        this.getReleasesPatches(release.ParentRelease);
+      } else {
+        this.getReleases(false, 10)
       }
     });
   }
 
+  showMetadata(release: Release) {
+    this.dialog.open(ReleasesMetadataDialogComponent, {
+      width: '60%',
+      panelClass: 'dialog',
+      data: {Release: release}
+    });
+  }
 
   showSystem(release: Release) {
-    const dialogRef = this.dialog.open(ReleasesSystemDialogComponent, {
+    this.dialog.open(ReleasesSystemDialogComponent, {
       width: '60%',
-      height: '70%',
       panelClass: 'dialog',
-      data: {...release.ReleaseData['System']}
+      data: {Release: release}
+    });
+  }
+
+  showProcesses(release: Release) {
+    this.dialog.open(ReleasesProcessesDialogComponent, {
+      width: '60%',
+      panelClass: 'dialog',
+      data: {Release: release}
+    });
+  }
+
+  showReleaseData(release: Release) {
+    const dialog = this.app.dialogue('Templates', 'build', `Change release data`, null, null, {
+      width: '20%',
+      Theme: 'warn',
+      Submit: 'Update'
     });
 
-    dialogRef.afterClosed().subscribe(system => {
-      if (system) {
-        this.admin.updateRelease(release.Version, {...release.ReleaseData, ...{System: system}}).then();
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Scheduler: [release['ReleaseData']['Scheduler'], Validators.required],
+      Indicators: [release['ReleaseData']['Indicators'], Validators.required],
+      Permissions: [release['ReleaseData']['Permissions'], Validators.required],
+      ReferencesData: [release['ReleaseData']['ReferencesData'], Validators.required],
+      Configurations: [release['ReleaseData']['Configurations'], Validators.required],
+      Processes: [release['ReleaseData']['Processes'], Validators.required],
+      MetaData: [release['ReleaseData']['MetaData'], Validators.required],
+
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'toggle',
+          label: 'Scheduler',
+          control: 'Scheduler',
+        }
+      ],
+      [
+        {
+          type: 'toggle',
+          label: 'Indicators',
+          control: 'Indicators',
+        },
+      ],
+      [
+        {
+          type: 'toggle',
+          label: 'Permissions',
+          control: 'Permissions',
+        }
+      ],
+      [
+        {
+          type: 'toggle',
+          label: 'ReferencesData',
+          control: 'ReferencesData',
+        },
+      ],
+      [
+        {
+          type: 'toggle',
+          label: 'Configurations',
+          control: 'Configurations',
+        },
+      ],
+      [
+        {
+          type: 'toggle',
+          label: 'Processes',
+          control: 'Processes',
+        },
+      ],
+      [
+        {
+          type: 'toggle',
+          label: 'MetaData',
+          control: 'MetaData',
+        },
+      ],
+    ];
+
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.updateRelease(release.Version, dialog.componentInstance.FormGroup.value).then(result => {
+          if (release.ParentRelease) {
+            this.getReleasesPatches(release.ParentRelease)
+          } else {
+            this.getReleases(false, 10)
+          }
+        });
       }
     });
   }
@@ -121,7 +205,7 @@ export class ReleasesComponent implements AfterViewInit {
         this.RELEASES.forEach(item => {
           item.TimeStamp = new Date(item.TimeStamp).toLocaleString('RU');
         });
-        this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
+        this.dataSource.data = this.RELEASES;
         this.message = null;
       }
     });
@@ -129,248 +213,20 @@ export class ReleasesComponent implements AfterViewInit {
 
   addRelease() {
     this.admin.createRelease().then(result => {
-      this.RELEASES = this.RELEASES.map(release => {
-        return {...release, IsBlocked: true};
-      });
       result.TimeStamp = new Date(result.TimeStamp).toLocaleString('RU');
       this.RELEASES.unshift(result);
-      this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
+      this.dataSource.data = this.RELEASES;
     });
-
-
-    // this.WFM.getWfmProcesses().then(processes => {
-    //   const dialog = this.app.dialogue('Templates', 'construction',
-    //     'Create Release', null, null, {
-    //       width: '40%',
-    //       Theme: 'accent',
-    //       Submit: 'Release'
-    //     });
-    //   dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-    //     IsPatch: [false, Validators.required],
-    //     AdapterConfiguration: [true, Validators.required],
-    //     Indicators: [true, Validators.required],
-    //     Permissions: [true, Validators.required],
-    //     References: [true, Validators.required],
-    //     Scheduler: [true, Validators.required],
-    //     System: [true, Validators.required],
-    //     WFMProcesses: [processes.map(value => value.Name)]
-    //   });
-    //   dialog.componentInstance.FormFields = [
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'Adapter Configuration',
-    //         control: 'AdapterConfiguration'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'Indicators',
-    //         control: 'Indicators'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'Permissions',
-    //         control: 'Permissions'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'References',
-    //         control: 'References'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'Scheduler',
-    //         control: 'Scheduler'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'System',
-    //         control: 'System'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'select',
-    //         label: 'Processes',
-    //         control: 'WFMProcesses',
-    //         options: processes,
-    //         multiple: true,
-    //         prop: 'Name'
-    //       }
-    //     ]
-    //   ];
-    //   dialog.afterClosed()
-    //     .subscribe(() => {
-    //       if (dialog.componentInstance.Submit) {
-    //         const value = {
-    //           ...dialog.componentInstance.FormGroup.value,
-    //         };
-    //         const Release = {
-    //           IsPatch: value.IsPatch,
-    //           WFMProcesses: {
-    //             Enabled: value.WFMProcesses.length > 0,
-    //             Processes: value.WFMProcesses
-    //           },
-    //           AdapterConfiguration: {
-    //             Enabled: value.AdapterConfiguration
-    //           },
-    //           Scheduler: {
-    //             Enabled: value.Scheduler
-    //           },
-    //           Permissions: {
-    //             Enabled: value.Permissions
-    //           },
-    //           References: {
-    //             Enabled: value.References
-    //           },
-    //           Indicators: {
-    //             Enabled: value.Indicators
-    //           },
-    //           System: {
-    //             Enabled: value.System
-    //           },
-    //           Scripts: {
-    //             Enabled: true
-    //           },
-    //
-    //         };
-    //         this.admin.createRelease(Release).then(result => {
-    //           this.RELEASES = this.RELEASES.map(release => {
-    //             return {...release, IsBlocked: true};
-    //           });
-    //           result.TimeStamp = new Date(result.TimeStamp).toLocaleString('RU');
-    //           this.RELEASES.unshift(result);
-    //           this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
-    //         });
-    //       }
-    //     });
-    // });
   }
 
   addReleasePatch() {
-    // this.WFM.getWfmProcesses().then(processes => {
-    //   const dialog = this.app.dialogue('Templates', 'auto_fix_high',
-    //     'Create Patch', null, null, {
-    //       width: '40%',
-    //       Theme: 'accent',
-    //       Submit: 'Patch'
-    //     });
-    //   dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-    //     IsPatch: [true, Validators.required],
-    //     AdapterConfiguration: [false, Validators.required],
-    //     Indicators: [false, Validators.required],
-    //     Permissions: [false, Validators.required],
-    //     References: [false, Validators.required],
-    //     Scheduler: [false, Validators.required],
-    //     System: [false, Validators.required],
-    //     WFMProcesses: [[]]
-    //   });
-    //   dialog.componentInstance.FormFields = [
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'Adapter Configuration',
-    //         control: 'AdapterConfiguration'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'Indicators',
-    //         control: 'Indicators'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'Permissions',
-    //         control: 'Permissions'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'References',
-    //         control: 'References'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'Scheduler',
-    //         control: 'Scheduler'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'boolean',
-    //         label: 'System',
-    //         control: 'System'
-    //       }
-    //     ],
-    //     [
-    //       {
-    //         type: 'select',
-    //         label: 'Processes',
-    //         control: 'WFMProcesses',
-    //         options: processes,
-    //         multiple: true,
-    //         prop: 'Name'
-    //       }
-    //     ],
-    //   ];
-    //   dialog.afterClosed()
-    //     .subscribe(() => {
-    //       if (dialog.componentInstance.Submit) {
-    //         const value = {
-    //           ...dialog.componentInstance.FormGroup.value,
-    //         };
-    //         const Release = {
-    //           IsPatch: value.IsPatch,
-    //           WFMProcesses: {
-    //             Enabled: value.WFMProcesses.length > 0,
-    //             Processes: value.WFMProcesses
-    //           },
-    //           AdapterConfiguration: {
-    //             Enabled: value.AdapterConfiguration
-    //           },
-    //           Scheduler: {
-    //             Enabled: value.Scheduler
-    //           },
-    //           Permissions: {
-    //             Enabled: value.Permissions
-    //           },
-    //           References: {
-    //             Enabled: value.References
-    //           },
-    //           Indicators: {
-    //             Enabled: value.Indicators
-    //           },
-    //           System: {
-    //             Enabled: value.System
-    //           }
-    //         };
-    //         this.admin.createRelease(Release).then(result => {
-    //           this.RELEASES = this.RELEASES.map(release => {
-    //             return {...release, IsBlocked: true};
-    //           });
-    //           result.TimeStamp = new Date(result.TimeStamp).toLocaleString('RU');
-    //           this.RELEASES.unshift(result);
-    //           this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
-    //         });
-    //       }
-    //     });
-    // });
+    this.admin.createReleasePatch().then(result => {
+      if (this.expandedRelease == null) {
+        this.expandRelease(this.RELEASES.find(x => x.Version == result.ParentRelease));
+      } else {
+        this.getReleasesPatches(this.expandedRelease.Version);
+      }
+    });
   }
 
   blockRelease(release: Release) {
@@ -401,23 +257,28 @@ export class ReleasesComponent implements AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.admin.deleteRelease(release.Version).then(() => {
-          this.RELEASES.forEach((item, i) => {
-            if (item.Version === release.Version) {
-              this.RELEASES.splice(i, 1);
-              this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
-            }
-          });
+          if (!release.ParentRelease) {
+            this.RELEASES.forEach((item, i) => {
+              if (item.Version === release.Version) {
+                this.RELEASES.splice(i, 1);
+                this.dataSource.data = this.RELEASES;
+              }
+            });
+          } else {
+            this.getReleasesPatches(release.ParentRelease);
+          }
         });
       }
     });
   }
+
 
   applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
     dataSource.filterPredicate =
       (data: Scheduled, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any> Object).values(data);
+        const columns = (<any>Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];

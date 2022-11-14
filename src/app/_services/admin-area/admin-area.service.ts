@@ -1061,10 +1061,10 @@ export interface IndicatorCounter {
 }
 
 export interface AdapterInfo {
-  'AdapterType': string;
-  'ServiceName': string;
-  'ImageName': string;
-  'ImageTag': string;
+  AdapterType: string;
+  ServiceName: string;
+  ImageName: string;
+  ImageTag: string;
 }
 
 export interface Release {
@@ -3502,10 +3502,30 @@ export class AdminAreaService {
     });
   }
 
-  releaseMetaDataRelatedData() {
-    return new Promise<string[]>((resolve, reject) => {
-      this.ws.Command(Command.ReleasesMetaDataGetRelatedData, {}).then(result => {
-        resolve(result.Tables);
+  getReleaseProcessesRelatedData(Version: string) {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesProcessesGetRelatedData, {Version}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getReleaseConfigurationsRelatedData(Version:string) {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesConfigurationsGetRelatedData, {Version}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  getReleaseMetaDataRelatedData(Version:string) {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesMetaDataGetRelatedData, {Version}).then(result => {
+        resolve(result);
       }).catch(error => {
         reject(error);
       });
@@ -3545,6 +3565,36 @@ export class AdminAreaService {
     });
   }
 
+  updateReleaseConfigurations(Version: string, Adapters: any,Applications): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesConfigurationsUpdate, {Version, Adapters,Applications}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  updateReleaseProcesses(Version: string, ManualIncluded: any): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesProcessesUpdate, {Version, ManualIncluded}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  updateReleaseMetaData(Version: string, Scripts: any): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesMetaDataUpdate, {Version, Scripts}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
   updateRelease(Version: string, ReleaseData: any): Promise<Release> {
     return new Promise<Release>((resolve, reject) => {
       this.ws.Command(Command.ReleasesUpdate, {Version, ReleaseData}).then(result => {
@@ -3558,6 +3608,16 @@ export class AdminAreaService {
   createRelease(): Promise<Release> {
     return new Promise<Release>((resolve, reject) => {
       this.ws.Command(Command.ReleasesCreate, {}).then(result => {
+        resolve(result.Release);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  createReleasePatch(): Promise<Release> {
+    return new Promise<Release>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesPatchCreate, {}).then(result => {
         resolve(result.Release);
       }).catch(error => {
         reject(error);

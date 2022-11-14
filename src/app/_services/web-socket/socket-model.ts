@@ -315,12 +315,18 @@ export enum Command {
   // region Releases
 
   ReleasesMetaDataGetRelatedData = 'AdminArea.Releases.MetaData.GetRelatedData',
+  ReleasesConfigurationsGetRelatedData = 'AdminArea.Releases.Configurations.GetRelatedData',
+  ReleasesProcessesGetRelatedData = 'AdminArea.Releases.Processes.GetRelatedData',
   GetCurrentAdaptersVersion = 'ReleaseManager.GetCurrentAdaptersVersion',
   ReleasesPatchGetAll = 'AdminArea.Releases.Patch.GetAll',
   ReleasesGetAll = 'AdminArea.Releases.GetAll',
   ReleasesUpdate = 'AdminArea.Releases.Update',
+  ReleasesProcessesUpdate = 'AdminArea.Releases.Processes.Update',
+  ReleasesConfigurationsUpdate = 'AdminArea.Releases.Configurations.Update',
+  ReleasesMetaDataUpdate = 'AdminArea.Releases.MetaData.Update',
   ReleasesMakeFile = 'AdminArea.Releases.MakeFile',
   ReleasesCreate = 'AdminArea.Releases.Create',
+  ReleasesPatchCreate = 'AdminArea.Releases.Patch.Create',
   ReleasesBlock = 'AdminArea.Releases.Block',
   ReleasesDelete = 'AdminArea.Releases.Delete',
   // endregion

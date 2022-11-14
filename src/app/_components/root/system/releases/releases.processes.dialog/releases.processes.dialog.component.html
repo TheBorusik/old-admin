@@ -1,0 +1,286 @@
+<form (ngSubmit)="onSubmit()"
+      [ngClass]="{'form':true,'block': pending }"
+      class="form">
+
+  <h1 class="component-title">System</h1>
+
+  <mat-tab-group *ngIf="!pending">
+    <mat-tab>
+      <ng-template mat-tab-label>
+        Released
+        <mat-icon color="warn" *ngIf="NotConfirmed.data.length>0" style="margin-left: 5px">warning</mat-icon>
+      </ng-template>
+      <mat-tab-group>
+        <mat-tab>
+          <ng-template mat-tab-label>
+            Included
+            <mat-icon color="warn" *ngIf="NotConfirmed.data.length>0" style="margin-left: 5px">warning</mat-icon>
+          </ng-template>
+          <div class="container">
+            <div class="table-wrapper">
+              <table [dataSource]="Included" mat-table style="width: 100%;">
+                <!-- Header -->
+                <ng-container matColumnDef="Header">
+                  <th mat-header-cell *matHeaderCellDef [colSpan]="2">
+                    Included
+                    <div matBadge="{{Included.data.length}}" matBadgeColor="accent" class="badge"></div>
+                    <mat-form-field class="field" color="accent">
+                      <input matInput placeholder="Search" (input)="Included.filter = $event.target.value">
+                    </mat-form-field>
+                  </th>
+                </ng-container>
+                <!-- Name -->
+                <ng-container matColumnDef="Name">
+                  <td *matCellDef="let model" mat-cell>{{model['Name']}}</td>
+                </ng-container>
+                <!-- Version -->
+                <ng-container matColumnDef="Version">
+                  <td *matCellDef="let model" mat-cell>{{model['Version']}}</td>
+                </ng-container>
+
+                <tr *matHeaderRowDef="['Header']; sticky:true" mat-header-row></tr>
+                <tr *matRowDef="let release; columns: ['Name','Version'];" mat-row></tr>
+              </table>
+            </div>
+            <div class="table-wrapper">
+              <table [dataSource]="NotConfirmed" mat-table style="width: 100%">
+                <!-- Header -->
+                <ng-container matColumnDef="Header" style="text-align: center">
+                  <th *matHeaderCellDef mat-header-cell [colSpan]="2">
+                    Not Confirmed
+                    <div matBadge="{{NotConfirmed.data.length}}"
+                         [matBadgeColor]="NotConfirmed.data.length>0 ?'warn':'accent'" class="badge"></div>
+                    <mat-form-field class="field" color="accent">
+                      <input matInput placeholder="Search" (input)="NotConfirmed.filter = $event.target.value">
+                    </mat-form-field>
+                  </th>
+                </ng-container>
+                <!-- Name -->
+                <ng-container matColumnDef="Name">
+                  <td *matCellDef="let model" mat-cell>{{model['Name']}}</td>
+                </ng-container>
+                <!-- Version -->
+                <ng-container matColumnDef="Version">
+                  <td *matCellDef="let model" mat-cell>{{model['Version']}}</td>
+                </ng-container>
+                <tr *matHeaderRowDef="['Header']; sticky:true" mat-header-row></tr>
+                <tr *matRowDef="let release; columns: ['Name','Version'];" mat-row></tr>
+              </table>
+            </div>
+          </div>
+        </mat-tab>
+        <mat-tab label="ManualIncluded">
+          <div class="container">
+            <div class="table-wrapper">
+              <table [dataSource]="ManualIncluded" mat-table style="width: 100%">
+                <!-- Header -->
+                <ng-container matColumnDef="Header" style="text-align: center">
+                  <th *matHeaderCellDef mat-header-cell [colSpan]="data.Release.IsBlocked ? 2:3">
+                    Manual Included
+                    <div matBadge="{{ManualIncluded.data.length}}" matBadgeColor="accent" class="badge"></div>
+                    <mat-form-field class="field" color="accent">
+                      <input matInput placeholder="Search" (input)="ManualIncluded.filter = $event.target.value">
+                    </mat-form-field>
+                  </th>
+                </ng-container>
+                <!-- Name -->
+                <ng-container matColumnDef="Name">
+                  <td *matCellDef="let model" mat-cell>{{model['Name']}}</td>
+                </ng-container>
+                <!-- Version -->
+                <ng-container matColumnDef="Version">
+                  <td *matCellDef="let model" mat-cell>{{model['Version']}}</td>
+                </ng-container>
+                <!-- Action -->
+                <ng-container matColumnDef="Action" *ngIf="!data.Release.IsBlocked">
+                  <td *matCellDef="let model" mat-cell
+                      style="display: flex;height: 48px;align-items: center;justify-content: right;padding: 0">
+                    <button *ngIf="!data.Release.IsBlocked"
+                            (click)="$event.stopPropagation(); removeProcess(model)"
+                            mat-flat-button>
+                      <mat-icon style="margin: 0 5px;">chevron_right</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr *matHeaderRowDef="['Header']; sticky:true" mat-header-row></tr>
+                <tr
+                  *matRowDef="let release; columns: data.Release.IsBlocked ? ['Name','Version']:['Name','Version','Action'];"
+                  mat-row></tr>
+              </table>
+            </div>
+            <div class="table-wrapper">
+              <table [dataSource]="NotIncluded" mat-table style="width: 100%">
+                <!-- Header -->
+                <ng-container matColumnDef="Header" style="text-align: center">
+                  <th *matHeaderCellDef mat-header-cell [colSpan]="data.Release.IsBlocked ? 2:3">
+                    Not Included
+                    <div matBadge="{{NotIncluded.data.length}}" matBadgeColor="accent" class="badge"></div>
+                    <mat-form-field class="field" color="accent">
+                      <input matInput placeholder="Search" (input)="NotIncluded.filter = $event.target.value">
+                    </mat-form-field>
+                  </th>
+                </ng-container>
+                <!-- Action -->
+                <ng-container matColumnDef="Action" *ngIf="!data.Release.IsBlocked">
+                  <td *matCellDef="let model" mat-cell
+                      style="display: flex;height: 48px;align-items: center;justify-content: left;padding: 0">
+                    <button (click)="$event.stopPropagation();addProcess(model)"
+                            mat-flat-button>
+                      <mat-icon style="margin: 0 5px;">chevron_left</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+                <!-- Name -->
+                <ng-container matColumnDef="Name">
+                  <td *matCellDef="let model" mat-cell>{{model['Name']}}</td>
+                </ng-container>
+                <!-- Version -->
+                <ng-container matColumnDef="Version">
+                  <td *matCellDef="let model" mat-cell>{{model['Version']}}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="['Header']; sticky:true"></tr>
+                <tr mat-row
+                    *matRowDef="let release; columns:data.Release.IsBlocked ? ['Name','Version']:['Action','Name','Version'];"></tr>
+              </table>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </mat-tab>
+    <mat-tab *ngIf="ReleasedDisabled.data.length>0 || Other.data.length>0">
+      <ng-template mat-tab-label>
+        Not Released
+        <mat-icon color="warn" *ngIf="ReleasedDisabled.data.length>0" style="margin-left: 5px">warning</mat-icon>
+      </ng-template>
+      <mat-tab-group selectedIndex="0">
+        <mat-tab label="Known">
+          <div class="container">
+            <div class="table-wrapper">
+              <table [dataSource]="NotReleased" mat-table style="width: 100%">
+                <!-- Header -->
+                <ng-container matColumnDef="Header">
+                  <th *matHeaderCellDef mat-header-cell [colSpan]="2">
+                    Not Released
+                    <div matBadge="{{NotReleased.data.length}}" matBadgeColor="accent" class="badge"></div>
+                    <mat-form-field class="field" color="accent">
+                      <input matInput placeholder="Search" (input)="NotReleased.filter = $event.target.value">
+                    </mat-form-field>
+                  </th>
+                </ng-container>
+                <!-- Name -->
+                <ng-container matColumnDef="Name">
+                  <td *matCellDef="let model" mat-cell>{{model['Name']}}</td>
+                </ng-container>
+                <!-- Version -->
+                <ng-container matColumnDef="Version">
+                  <td *matCellDef="let model" mat-cell>{{model['Version']}}</td>
+                </ng-container>
+
+                <tr *matHeaderRowDef="['Header']; sticky:true" mat-header-row></tr>
+                <tr *matRowDef="let release; columns: ['Name','Version'];" mat-row></tr>
+              </table>
+            </div>
+            <div class="table-wrapper">
+              <table [dataSource]="Disabled" mat-table style="width: 100%">
+                <!-- Header -->
+                <ng-container matColumnDef="Header" style="text-align: center">
+                  <th *matHeaderCellDef mat-header-cell [colSpan]="2">
+                    Disabled
+                    <div matBadge="{{Disabled.data.length}}" matBadgeColor="accent" class="badge"></div>
+                    <mat-form-field class="field" color="accent">
+                      <input matInput placeholder="Search" (input)="NotReleased.filter = $event.target.value">
+                    </mat-form-field>
+                  </th>
+                </ng-container>
+                <!-- Name -->
+                <ng-container matColumnDef="Name">
+                  <td *matCellDef="let model" mat-cell>{{model['Name']}}</td>
+                </ng-container>
+                <!-- Version -->
+                <ng-container matColumnDef="Version">
+                  <td *matCellDef="let model" mat-cell>{{model['Version']}}</td>
+                </ng-container>
+
+                <tr *matHeaderRowDef="['Header']; sticky:true" mat-header-row></tr>
+                <tr *matRowDef="let release; columns: ['Name','Version'];" mat-row></tr>
+              </table>
+            </div>
+          </div>
+        </mat-tab>
+        <mat-tab>
+          <ng-template mat-tab-label>
+            Unknown
+            <mat-icon color="warn" *ngIf="ReleasedDisabled.data.length>0" style="margin-left: 5px">warning</mat-icon>
+          </ng-template>
+          <div class="container">
+            <div class="table-wrapper">
+              <table [dataSource]="ReleasedDisabled" mat-table style="width: 100%">
+                <!-- Header -->
+                <ng-container matColumnDef="Header" style="text-align: center">
+                  <th *matHeaderCellDef mat-header-cell [colSpan]="2">
+                    Released and Disabled
+                    <div matBadge="{{ReleasedDisabled.data.length}}"
+                         [matBadgeColor]="ReleasedDisabled.data.length > 0 ? 'warn':'accent'" class="badge"></div>
+                    <mat-form-field class="field" color="accent">
+                      <input matInput placeholder="Search" (input)="ReleasedDisabled.filter = $event.target.value">
+                    </mat-form-field>
+                  </th>
+                </ng-container>
+                <!-- Name -->
+                <ng-container matColumnDef="Name">
+                  <td *matCellDef="let model" mat-cell>{{model['Name']}} </td>
+                </ng-container>
+                <!-- Version -->
+                <ng-container matColumnDef="Version">
+                  <td *matCellDef="let model" mat-cell> {{model['Version']}}</td>
+                </ng-container>
+
+                <tr *matHeaderRowDef="['Header']; sticky:true" mat-header-row></tr>
+                <tr *matRowDef="let release; columns: ['Name','Version'];" mat-row></tr>
+              </table>
+            </div>
+            <div class="table-wrapper">
+              <table [dataSource]="Other" mat-table style="width: 100%">
+                <!-- Header -->
+                <ng-container matColumnDef="Header" style="text-align: center">
+                  <th *matHeaderCellDef mat-header-cell [colSpan]="2">
+                    Other
+                    <div matBadge="{{Other.data.length}}" [matBadgeColor]="Other.data.length > 0 ? 'warn':'accent'"
+                         class="badge"></div>
+                    <mat-form-field class="field" color="accent">
+                      <input matInput placeholder="Search" (input)="Other.filter = $event.target.value">
+                    </mat-form-field>
+                  </th>
+                </ng-container>
+                <!-- Name -->
+                <ng-container matColumnDef="Name">
+                  <td *matCellDef="let model" mat-cell>{{model['Name']}}</td>
+                </ng-container>
+                <!-- Version -->
+                <ng-container matColumnDef="Version">
+                  <td *matCellDef="let model" mat-cell>{{model['Version']}}</td>
+                </ng-container>
+
+                <tr *matHeaderRowDef="['Header']; sticky:true" mat-header-row></tr>
+                <tr *matRowDef="let release; columns: ['Name','Version'];" mat-row></tr>
+              </table>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </mat-tab>
+  </mat-tab-group>
+
+  <div *ngIf="!pending" class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <span class="delimiter"></span>
+    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button class="create" mat-button type="submit"> {{'Update'}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+
+  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
+
+</form>

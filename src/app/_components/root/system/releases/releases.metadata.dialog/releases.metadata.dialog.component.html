@@ -1,45 +1,40 @@
 <form (ngSubmit)="onSubmit()"
       [ngClass]="{'form':true,'block': pending }"
       class="form">
+
   <h1 class="component-title">System - Releases</h1>
-  <div class="tab-action" style="width: 100%">
+
+  <div *ngIf="!pending" class="tab-action" style="width: 100%">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search</mat-label>
       <mat-icon matPrefix>search</mat-icon>
-      <input #searchRelease (keyup)="applyDataSourceFilter($event.target['value'], dataSource)"
+      <input #searchScript (keyup)="dataSource.filter = $event.target['value']"
              autocapitalize="off"
              autocomplete="searchRelease"
              matInput>
-      <button (click)="searchRelease.value = ''; applyDataSourceFilter(null, dataSource)"
-              *ngIf="searchRelease.value" aria-label="Clear"
+      <button (click)="searchScript.value = ''; dataSource.filter = null"
+              *ngIf="searchScript.value" aria-label="Clear"
               mat-icon-button
               matSuffix>
         <mat-icon>close</mat-icon>
       </button>
     </mat-form-field>
   </div>
-  <div class="expand-action-buttons">
-    <button (click)="$event.preventDefault();addScript()"
+  <div *ngIf="!pending" class="expand-action-buttons">
+    <button *ngIf="!data.Release.IsBlocked" (click)="$event.preventDefault();addScript()"
             mat-button
-            matTooltip="Create Release"
+            matTooltip="Create Script"
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
   </div>
-  <div class="table-wrapper">
+  <div *ngIf="!pending" class="table-wrapper">
     <table [dataSource]="dataSource" mat-table style="width: 100%">
       <!-- TableName Column -->
-      <ng-container matColumnDef="TableName">
-        <th *matHeaderCellDef mat-header-cell>TableName</th>
+      <ng-container matColumnDef="Name">
+        <th *matHeaderCellDef mat-header-cell>Name</th>
         <td *matCellDef="let model" mat-cell>
-          {{model['TableName'] ? model['TableName'] : '------'}}
-        </td>
-      </ng-container>
-      <!-- Postfix Column -->
-      <ng-container matColumnDef="Postfix">
-        <th *matHeaderCellDef mat-header-cell>Postfix</th>
-        <td *matCellDef="let model" mat-cell>
-          {{model['Postfix'] ? model['Postfix'] : '------'}}
+          {{model['TableName'] + '.' + model['Postfix'] + '.sql'}}
         </td>
       </ng-container>
       <!-- Value Column -->
@@ -69,15 +64,15 @@
           </button>
         </td>
       </ng-container>
-      <tr *matHeaderRowDef="dataColumns" mat-header-row></tr>
+      <tr *matHeaderRowDef="dataColumns; sticky:true" mat-header-row></tr>
       <tr *matRowDef="let release; columns: dataColumns;" mat-row></tr>
     </table>
   </div>
 
-  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+  <div *ngIf="!pending" class="form-action">
     <span class="delimiter"></span>
     <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
-    <button class="create" mat-button type="submit"> {{'Update'}}
+    <button *ngIf="!data.Release.IsBlocked" class="create" mat-button type="submit"> {{'Update'}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>

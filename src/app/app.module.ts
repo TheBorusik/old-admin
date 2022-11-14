@@ -129,6 +129,7 @@ import {
   ReleasesMetadataDialogComponent
 } from './_components/root/system/releases/releases.metadata.dialog/releases.metadata.dialog.component';
 import {ReleasesSystemDialogComponent} from './_components/root/system/releases/releases.system.dialog/releases.system.dialog.component';
+import { ReleasesProcessesDialogComponent } from './_components/root/system/releases/releases.processes.dialog/releases.processes.dialog.component';
 
 @NgModule({
   declarations: [
@@ -210,6 +211,7 @@ import {ReleasesSystemDialogComponent} from './_components/root/system/releases/
     FileBindingsComponent,
     ReleasesMetadataDialogComponent,
     ReleasesSystemDialogComponent,
+    ReleasesProcessesDialogComponent,
   ],
   imports: [
     BrowserModule,

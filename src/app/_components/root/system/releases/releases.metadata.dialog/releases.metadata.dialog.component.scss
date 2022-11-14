@@ -1,0 +1,17 @@
+.spinner {
+  width: 100px;
+  height: 100px;
+  position: absolute;
+  left: 47%;
+  bottom: 47%;
+}
+
+
+.form {
+  display: grid;
+  grid-template-rows: min-content min-content min-content 1fr min-content;
+  height: 80vh;
+}
+.table-wrapper {
+  overflow: auto;
+}

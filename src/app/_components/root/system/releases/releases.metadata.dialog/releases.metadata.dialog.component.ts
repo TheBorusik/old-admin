@@ -2,14 +2,8 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
 import {Validators} from '@angular/forms';
-import {AdminAreaService, Script} from '../../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Release, Script} from '../../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
-
-export interface ReleasesMetadataDialogComponentData {
-  Enabled: boolean;
-  Scripts: Script[];
-}
-
 
 @Component({
   selector: 'app-releases.metadata.dialog',
@@ -18,65 +12,73 @@ export interface ReleasesMetadataDialogComponentData {
 })
 export class ReleasesMetadataDialogComponent implements OnInit {
 
-  public pending: boolean;
-  public dataSource: MatTableDataSource<Script>;
+  pending: boolean;
+  dataSource: MatTableDataSource<Script>;
+  TableNames: string[];
 
-  dataColumns = ['TableName', 'Postfix', 'Value', 'Action'];
+  dataColumns = ['Name', 'Value', 'Action'];
 
   constructor(public dialogRef: MatDialogRef<ReleasesMetadataDialogComponent>,
               public app: AppService,
               public admin: AdminAreaService,
               @Inject(MAT_DIALOG_DATA)
-              public data: ReleasesMetadataDialogComponentData) {
+              public data: { Release: Release }) {
 
-    this.dataSource = new MatTableDataSource<Script>(data.Scripts);
+    this.dataSource = new MatTableDataSource<Script>();
   }
 
   ngOnInit(): void {
-
+    this.pending = true;
+    this.admin.getReleaseMetaDataRelatedData(this.data.Release.Version)
+      .then(result => {
+        this.dataSource.data = result.Scripts;
+        this.TableNames = result.TableNames;
+      })
+      .finally(() => this.pending = false)
   }
 
   onSubmit() {
-    this.dialogRef.close({...this.data, ...{Scripts: this.dataSource.data}});
+    this.pending = true;
+    this.admin.updateReleaseMetaData(this.data.Release.Version, this.dataSource.data)
+      .then(_ => this.dialogRef.close(true))
+      .finally(() => this.pending = false)
   }
 
   addScript() {
-    this.admin.releaseMetaDataRelatedData().then(tables => {
-      const dialog = this.app.dialogue('Templates', 'code', `Add new script`,
-        null,
-        null,
-        {
-          width: '40%',
-          Theme: 'accent',
-          Submit: 'Add'
-        });
-      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-        TableName: ['', Validators.required],
-        Postfix: ['', Validators.required]
+    const dialog = this.app.dialogue('Templates', 'code', `Add new script`,
+      null,
+      null,
+      {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Add'
       });
-      dialog.componentInstance.FormFields = [
-        [
-          {type: 'select', label: 'TableName', control: 'TableName', options: tables},
-          {type: 'input', label: 'Postfix', control: 'Postfix',},
-        ]
-      ];
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const {TableName, Postfix} = dialog.componentInstance.FormGroup.value;
-          const data = this.dataSource.data;
-          if (!data.find(x => x.TableName === TableName && x.Postfix === Postfix)) {
-            data.push({TableName, Postfix, Value: ''});
-            this.dataSource.data = data;
-          } else {
-            this.app.say('warn', `${TableName}.${Postfix}.sql already exist`, 100, undefined, undefined, 'OK');
-          }
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      TableName: ['', Validators.required],
+      Postfix: ['', Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {type: 'select', label: 'TableName', control: 'TableName', options: this.TableNames},
+        {type: 'input', label: 'Postfix', control: 'Postfix',},
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const {TableName, Postfix} = dialog.componentInstance.FormGroup.value;
+        const data = this.dataSource.data;
+        if (!data.find(x => x.TableName === TableName && x.Postfix === Postfix)) {
+          data.push({TableName, Postfix, Value: ''});
+          this.dataSource.data = data;
+        } else {
+          this.app.say('warn', `${TableName}.${Postfix}.sql already exist`, 100, undefined, undefined, 'OK');
         }
-      });
+      }
     });
   }
 
   editScriptValue(script: Script) {
-    const dialog = this.app.dialogue('EditCodeMirror', 'launch',
+    const dialog = this.app.dialogue(this.data.Release.IsBlocked ? 'CodeMirror' : 'EditCodeMirror', 'launch',
       this.getScriptName(script), 'Value', null, {
         CodeMirror: script.Value,
         Language: 'sql',
@@ -105,30 +107,4 @@ export class ReleasesMetadataDialogComponent implements OnInit {
   getScriptName(script: Script) {
     return `${script.TableName}.${script.Postfix}.sql`;
   }
-
-
-  applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<Script>) {
-    dataSource.filterPredicate =
-      (data: Script, filters: string) => {
-        const matchFilter = [];
-        const filterArray = filters.split('+');
-        const columns = (<any> Object).values(data);
-
-        filterArray.forEach(filter => {
-          const customFilter = [];
-          columns.forEach(column => customFilter.push(column ? column.toString().toLowerCase().includes(filter) : null));
-          matchFilter.push(customFilter.some(Boolean)); // OR
-        });
-
-        return matchFilter.every(Boolean); // AND
-      };
-
-    dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
-  }
-
-
-  hasChanges() {
-    return JSON.stringify(this.data.Scripts) === JSON.stringify(this.dataSource.data);
-  }
-
 }

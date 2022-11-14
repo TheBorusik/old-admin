@@ -1,19 +1,15 @@
-.cdk-drag-preview {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: rgba(black, 0.4);
 
-  td {
-    margin: 5px;
-    border: none;
-  }
+.get-file {
+  color: #dc6f35;
 }
 
-.cdk-drag-animating {
-  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+.make-file {
+  color: var(--bs-success);
 }
 
-.cdk-drop-list-dragging .mat-row:not(.cdk-drag-placeholder) {
-  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+.verified {
+  color: #0d6efd;
+}
+
+.delete {
 }
