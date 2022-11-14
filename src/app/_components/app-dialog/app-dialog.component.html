@@ -4549,6 +4549,13 @@
     <mat-checkbox class="checkbox" formControlName="{{control}}" style="width: 100%">{{label}}</mat-checkbox>
   </ng-template>
 
+  <ng-template #toggle let-control='control' let-label='label' let-pattern='pattern'>
+<!--    <mat-checkbox class="checkbox" formControlName="{{control}}" style="width: 100%">{{label}}</mat-checkbox>-->
+    <section style="margin: 10px;">
+      <mat-slide-toggle formControlName="{{control}}" label="{{label}}" color="accent">{{label}}</mat-slide-toggle>
+    </section>
+  </ng-template>
+
   <div *ngFor="let fieldGroup of FormFields" class="field-container">
     <ng-container *ngFor="let field of fieldGroup"
                   [ngTemplateOutletContext]="{
@@ -4574,6 +4581,7 @@
                   field.type === 'input' ? input : (
                   field.type === 'string' ? input : (
                   field.type === 'boolean' ? boolean : (
+                  field.type === 'toggle' ? toggle : (
                   field.type === 'select' ? select : (
                   field.type === 'date'? date : (
                   field.type === 'period'? period: (
@@ -4582,7 +4590,7 @@
                   field.type === 'file'? fileInput : (
                   field.type === 'fileControl'? fileControl : (
                   field.type === 'autocomplete'? autocompleteInput :(
-                  field.type === 'monaco'? monaco : null)))))))))))">
+                  field.type === 'monaco'? monaco : null))))))))))))">
     </ng-container>
   </div>
 
