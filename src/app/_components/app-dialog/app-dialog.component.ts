@@ -52,6 +52,7 @@ export interface Filed {
   fullValue: boolean,
   prop: string,
   propName: string,
+  withoutDash: boolean,
   min: number,
   max: number,
   action: void,

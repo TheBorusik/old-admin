@@ -152,7 +152,25 @@ export class ReportsComponent implements AfterViewInit {
             type: 'select',
             label: 'Time Zone',
             control: 'TimeZoneId',
-            options: result.TimeZoneIds
+            options: Object.keys(result.TimeZones).filter(item=>result.TimeZones[item])
+              .sort((a, b) => {
+                const aTimeZone = +result.TimeZones[a].replace(':', '');
+                const bTimeZone = +result.TimeZones[b].replace(':', '');
+                const aCountry = a;
+                const bCountry = b;
+                if(aTimeZone == bTimeZone)
+                {
+                  return ('' + aCountry).localeCompare(bCountry);
+                }
+                else
+                {
+                  return (aTimeZone < bTimeZone) ? -1 : 1;
+                }
+              }).map(item => ({timeZone: '(UTC ' + (result.TimeZones[item]) + ')' as string, country: item}))
+              ,
+            prop: 'country',
+            propName: 'timeZone',
+            withoutDash: true
           },
           {
             type: 'period',
