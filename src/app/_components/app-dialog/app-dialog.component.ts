@@ -332,8 +332,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         this.User = this.formBuilder.group({
           Name: ['', Validators.required],
           PublicKey: this.additional['edit'] ? [''] : ['', Validators.required],
-          FailedUrl: ['', Validators.required],
-          SuccessUrl: ['', Validators.required],
+          FailedUrl: [''],
+          SuccessUrl: [''],
           AuthId: [''],
           MercId: ['', Validators.required]
         });
