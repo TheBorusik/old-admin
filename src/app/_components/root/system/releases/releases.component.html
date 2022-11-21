@@ -4,11 +4,11 @@
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search</mat-label>
       <mat-icon matPrefix>search</mat-icon>
-      <input #searchRelease (keyup)="applyDataSourceFilter($event.target['value'], dataSource)"
+      <input #searchRelease (keyup)="dataSource.filter =$event.target['value'] "
              autocapitalize="off"
              autocomplete="searchRelease"
              matInput>
-      <button (click)="searchRelease.value = ''; applyDataSourceFilter(null, dataSource)"
+      <button (click)="searchRelease.value = ''; dataSource.filter =null"
               *ngIf="searchRelease.value" aria-label="Clear"
               mat-icon-button
               matSuffix>

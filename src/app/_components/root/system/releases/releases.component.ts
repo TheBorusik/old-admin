@@ -271,24 +271,4 @@ export class ReleasesComponent implements AfterViewInit {
       }
     });
   }
-
-
-  applyDataSourceFilter(filterValue: string, dataSource: MatTableDataSource<any>) {
-    dataSource.filterPredicate =
-      (data: Scheduled, filters: string) => {
-        const matchFilter = [];
-        const filterArray = filters.split('+');
-        const columns = (<any>Object).values(data);
-
-        filterArray.forEach(filter => {
-          const customFilter = [];
-          columns.forEach(column => customFilter.push(column ? column.toString().toLowerCase().includes(filter) : null));
-          matchFilter.push(customFilter.some(Boolean)); // OR
-        });
-
-        return matchFilter.every(Boolean); // AND
-      };
-
-    dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
-  }
 }

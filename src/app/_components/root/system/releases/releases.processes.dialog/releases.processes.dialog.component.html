@@ -25,7 +25,7 @@
                     Included
                     <div matBadge="{{Included.data.length}}" matBadgeColor="accent" class="badge"></div>
                     <mat-form-field class="field" color="accent">
-                      <input matInput placeholder="Search" (input)="Included.filter = $event.target.value">
+                      <input matInput placeholder="Search" (input)="Included.filter = $event.target['value']">
                     </mat-form-field>
                   </th>
                 </ng-container>
@@ -38,6 +38,7 @@
                   <td *matCellDef="let model" mat-cell>{{model['Version']}}</td>
                 </ng-container>
 
+
                 <tr *matHeaderRowDef="['Header']; sticky:true" mat-header-row></tr>
                 <tr *matRowDef="let release; columns: ['Name','Version'];" mat-row></tr>
               </table>
@@ -46,12 +47,12 @@
               <table [dataSource]="NotConfirmed" mat-table style="width: 100%">
                 <!-- Header -->
                 <ng-container matColumnDef="Header" style="text-align: center">
-                  <th *matHeaderCellDef mat-header-cell [colSpan]="2">
+                  <th *matHeaderCellDef mat-header-cell [colSpan]="3">
                     Not Confirmed
                     <div matBadge="{{NotConfirmed.data.length}}"
                          [matBadgeColor]="NotConfirmed.data.length>0 ?'warn':'accent'" class="badge"></div>
                     <mat-form-field class="field" color="accent">
-                      <input matInput placeholder="Search" (input)="NotConfirmed.filter = $event.target.value">
+                      <input matInput placeholder="Search" (input)="NotConfirmed.filter = $event.target['value']">
                     </mat-form-field>
                   </th>
                 </ng-container>
@@ -63,8 +64,12 @@
                 <ng-container matColumnDef="Version">
                   <td *matCellDef="let model" mat-cell>{{model['Version']}}</td>
                 </ng-container>
+                <!-- IsDefault -->
+                <ng-container matColumnDef="IsDefault">
+                  <td *matCellDef="let model" mat-cell>{{model['IsDefault'] ? 'default' : 'new'}}</td>
+                </ng-container>
                 <tr *matHeaderRowDef="['Header']; sticky:true" mat-header-row></tr>
-                <tr *matRowDef="let release; columns: ['Name','Version'];" mat-row></tr>
+                <tr *matRowDef="let model; columns: ['Name','Version','IsDefault'];" mat-row></tr>
               </table>
             </div>
           </div>
@@ -79,7 +84,7 @@
                     Manual Included
                     <div matBadge="{{ManualIncluded.data.length}}" matBadgeColor="accent" class="badge"></div>
                     <mat-form-field class="field" color="accent">
-                      <input matInput placeholder="Search" (input)="ManualIncluded.filter = $event.target.value">
+                      <input matInput placeholder="Search" (input)="ManualIncluded.filter = $event.target['value']">
                     </mat-form-field>
                   </th>
                 </ng-container>
@@ -117,7 +122,7 @@
                     Not Included
                     <div matBadge="{{NotIncluded.data.length}}" matBadgeColor="accent" class="badge"></div>
                     <mat-form-field class="field" color="accent">
-                      <input matInput placeholder="Search" (input)="NotIncluded.filter = $event.target.value">
+                      <input matInput placeholder="Search" (input)="NotIncluded.filter = $event.target['value']">
                     </mat-form-field>
                   </th>
                 </ng-container>
@@ -149,7 +154,7 @@
         </mat-tab>
       </mat-tab-group>
     </mat-tab>
-    <mat-tab *ngIf="ReleasedDisabled.data.length>0 || Other.data.length>0">
+    <mat-tab>
       <ng-template mat-tab-label>
         Not Released
         <mat-icon color="warn" *ngIf="ReleasedDisabled.data.length>0" style="margin-left: 5px">warning</mat-icon>
@@ -165,7 +170,7 @@
                     Not Released
                     <div matBadge="{{NotReleased.data.length}}" matBadgeColor="accent" class="badge"></div>
                     <mat-form-field class="field" color="accent">
-                      <input matInput placeholder="Search" (input)="NotReleased.filter = $event.target.value">
+                      <input matInput placeholder="Search" (input)="NotReleased.filter = $event.target['value']">
                     </mat-form-field>
                   </th>
                 </ng-container>
@@ -190,7 +195,7 @@
                     Disabled
                     <div matBadge="{{Disabled.data.length}}" matBadgeColor="accent" class="badge"></div>
                     <mat-form-field class="field" color="accent">
-                      <input matInput placeholder="Search" (input)="NotReleased.filter = $event.target.value">
+                      <input matInput placeholder="Search" (input)="NotReleased.filter = $event.target['value']">
                     </mat-form-field>
                   </th>
                 </ng-container>
@@ -224,7 +229,7 @@
                     <div matBadge="{{ReleasedDisabled.data.length}}"
                          [matBadgeColor]="ReleasedDisabled.data.length > 0 ? 'warn':'accent'" class="badge"></div>
                     <mat-form-field class="field" color="accent">
-                      <input matInput placeholder="Search" (input)="ReleasedDisabled.filter = $event.target.value">
+                      <input matInput placeholder="Search" (input)="ReleasedDisabled.filter = $event.target['value']">
                     </mat-form-field>
                   </th>
                 </ng-container>
@@ -250,7 +255,7 @@
                     <div matBadge="{{Other.data.length}}" [matBadgeColor]="Other.data.length > 0 ? 'warn':'accent'"
                          class="badge"></div>
                     <mat-form-field class="field" color="accent">
-                      <input matInput placeholder="Search" (input)="Other.filter = $event.target.value">
+                      <input matInput placeholder="Search" (input)="Other.filter = $event.target['value']">
                     </mat-form-field>
                   </th>
                 </ng-container>

@@ -43,7 +43,7 @@ export class ReleasesProcessesDialogComponent implements OnInit {
       this.Included.data = result.Included;
       this.ManualIncluded.data = result.ManualIncluded;
       this.NotIncluded.data = result.NotIncluded;
-      this.NotConfirmed.data = result.NotConfirmed;
+      this.NotConfirmed.data = result.NotConfirmed.concat(result.NotConfirmedUnlocked);
       this.NotReleased.data = result.NotReleased;
       this.ReleasedDisabled.data = result.ReleasedDisabled;
       this.Disabled.data = result.Disabled;
