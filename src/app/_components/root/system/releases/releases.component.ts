@@ -25,7 +25,7 @@ import {Validators} from "@angular/forms";
 export class ReleasesComponent implements AfterViewInit {
   RELEASES: Release[]
   RELEASE_PATCHES: Release[];
-  dataColumns = ['Version', 'AuthId', 'TimeStamp', 'ReleaseData', 'Indicators', 'Permissions', 'References', 'Scheduler', 'System', 'Processes', 'MetaData', 'Action'];
+  dataColumns = ['Version', 'AuthId', 'TimeStamp', 'Instruction', 'ReleaseData', 'Indicators', 'Permissions', 'References', 'Scheduler', 'Configurations', 'Processes', 'MetaData', 'Action'];
   dataSource: MatTableDataSource<Release>;
   expandedRelease: Release;
   message: string;
@@ -177,6 +177,25 @@ export class ReleasesComponent implements AfterViewInit {
       }
     });
   }
+
+  showInstruction(release: Release) {
+    const dialog = this.app.dialogue('EditCodeMirror', 'launch', 'Release', 'Instruction', null, {
+      CodeMirror: release.Instruction,
+      Language: 'sql',
+      width: '70%',
+      height: '70%',
+      Submit: 'Save'
+    });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        release.Instruction = dialog.componentInstance.additional['CodeMirror'];
+        this.admin.updateReleaseInstruction(release.Version, release.Instruction).then(result => {
+
+        })
+      }
+    });
+  }
+
 
   getReleases(More: boolean, Count: number) {
     this.message = 'Getting Data...';

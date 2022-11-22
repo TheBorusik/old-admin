@@ -1,10 +1,8 @@
-<form (ngSubmit)="onSubmit()"
-      [ngClass]="{'form':true,'block': pending }"
-      class="form">
+<form (ngSubmit)="onSubmit()" class="form">
 
   <h1 class="component-title">System - Releases</h1>
 
-  <div *ngIf="!pending" class="tab-action" style="width: 100%">
+  <div class="tab-action" style="width: 100%">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search</mat-label>
       <mat-icon matPrefix>search</mat-icon>
@@ -20,7 +18,7 @@
       </button>
     </mat-form-field>
   </div>
-  <div *ngIf="!pending" class="expand-action-buttons">
+  <div class="expand-action-buttons">
     <button *ngIf="!data.Release.IsBlocked" (click)="$event.preventDefault();addScript()"
             mat-button
             matTooltip="Create Script"
@@ -28,13 +26,27 @@
       <mat-icon style="padding-right: 5px">add_box</mat-icon>
     </button>
   </div>
-  <div *ngIf="!pending" class="table-wrapper">
-    <table [dataSource]="dataSource" mat-table style="width: 100%">
+  <div class="table-wrapper">
+    <table #table
+           [dataSource]="dataSource"
+           (cdkDropListDropped)="dropScript($event,table)"
+           [cdkDropListData]="dataSource.data"
+           cdkDropList
+           class="boundary"
+           mat-table
+           style="width: 100%">
+      <!-- Order -->
+      <ng-container matColumnDef="Order">
+        <th *matHeaderCellDef mat-header-cell>Order</th>
+        <td *matCellDef="let model" mat-cell>
+          <mat-icon cdkDragHandle style="cursor: grab; pointer-events: all; margin-right: 10px">open_with</mat-icon>
+        </td>
+      </ng-container>
       <!-- TableName Column -->
       <ng-container matColumnDef="Name">
         <th *matHeaderCellDef mat-header-cell>Name</th>
         <td *matCellDef="let model" mat-cell>
-          {{model['TableName'] + '.' + model['Postfix'] + '.sql'}}
+          {{getScriptName(model)}}
         </td>
       </ng-container>
       <!-- Value Column -->
@@ -53,7 +65,7 @@
       <ng-container matColumnDef="Action">
         <th *matHeaderCellDef mat-header-cell style="width: 50px"></th>
         <td *matCellDef="let model" mat-cell>
-          <button (click)="$event.stopPropagation(); deleteScript(model)"
+          <button (click)="$event.preventDefault(); deleteScript(model)"
                   *ngIf="!model['Value']"
                   color="warn"
                   mat-icon-button
@@ -65,18 +77,16 @@
         </td>
       </ng-container>
       <tr *matHeaderRowDef="dataColumns; sticky:true" mat-header-row></tr>
-      <tr *matRowDef="let release; columns: dataColumns;" mat-row></tr>
+      <tr *matRowDef="let release; columns: dataColumns;" [cdkDragData]="release" cdkDrag mat-row></tr>
     </table>
   </div>
 
-  <div *ngIf="!pending" class="form-action">
+  <div class="form-action">
     <span class="delimiter"></span>
     <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
     <button *ngIf="!data.Release.IsBlocked" class="create" mat-button type="submit"> {{'Update'}}
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>
-
-  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
 
 </form>

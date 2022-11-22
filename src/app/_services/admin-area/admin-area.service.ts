@@ -1075,11 +1075,13 @@ export interface Release {
   FileId: string;
   IsBlocked: boolean;
   ReleaseData: any;
+  Instruction: string;
 }
 
 export interface Script {
+  Order: number;
   TableName: string;
-  Postfix: string;
+  ScriptName: string;
   Value: string;
 }
 
@@ -3512,7 +3514,7 @@ export class AdminAreaService {
     });
   }
 
-  getReleaseConfigurationsRelatedData(Version:string) {
+  getReleaseConfigurationsRelatedData(Version: string) {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.ReleasesConfigurationsGetRelatedData, {Version}).then(result => {
         resolve(result);
@@ -3522,7 +3524,7 @@ export class AdminAreaService {
     });
   }
 
-  getReleaseMetaDataRelatedData(Version:string) {
+  getReleaseMetaDataRelatedData(Version: string) {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.ReleasesMetaDataGetRelatedData, {Version}).then(result => {
         resolve(result);
@@ -3565,9 +3567,20 @@ export class AdminAreaService {
     });
   }
 
-  updateReleaseConfigurations(Version: string, Adapters: any,Applications): Promise<any> {
+
+  updateReleaseInstruction(Version: string, Instruction: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.ReleasesConfigurationsUpdate, {Version, Adapters,Applications}).then(result => {
+      this.ws.Command(Command.ReleasesInstructionUpdate, {Version, Instruction}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  updateReleaseConfigurations(Version: string, Adapters: any, Applications): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesConfigurationsUpdate, {Version, Adapters, Applications}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -3578,6 +3591,36 @@ export class AdminAreaService {
   updateReleaseProcesses(Version: string, ManualIncluded: any): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.ReleasesProcessesUpdate, {Version, ManualIncluded}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  changeOrderReleaseMetaData(Version: string, PreviousOrder: number, NextOrder: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesMetaDataChangeOrder, {Version, PreviousOrder, NextOrder}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  addReleaseMetaDataScript(Version: string, TableName: string, ScriptName: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesMetaDataScriptAdd, {Version, TableName, ScriptName}).then(result => {
+        resolve(result);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  deleteReleaseMetaDataScript(Version: string, TableName: string, ScriptName: string): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReleasesMetaDataScriptDelete, {Version, TableName, ScriptName}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);

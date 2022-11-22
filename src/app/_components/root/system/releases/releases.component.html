@@ -73,6 +73,18 @@
           {{release['AuthId'] ? release['AuthId'] : '------'}}
         </td>
       </ng-container>
+      <!-- Instruction Column -->
+      <ng-container matColumnDef="Instruction">
+        <th *matHeaderCellDef mat-header-cell>Instruction</th>
+        <td *matCellDef="let release" mat-cell>
+          <button
+            (click)="$event.stopPropagation(); showInstruction(release)"
+            class="border-button" mat-button
+            style="width: 100%">
+            <mat-icon>settings_ethernet</mat-icon>
+          </button>
+        </td>
+      </ng-container>
       <!-- ReleaseData Column -->
       <ng-container matColumnDef="ReleaseData">
         <th *matHeaderCellDef mat-header-cell>ReleaseData</th>
@@ -123,8 +135,8 @@
         </td>
       </ng-container>
       <!-- System Column -->
-      <ng-container matColumnDef="System">
-        <th *matHeaderCellDef mat-header-cell style="text-align: center;">System</th>
+      <ng-container matColumnDef="Configurations">
+        <th *matHeaderCellDef mat-header-cell style="text-align: center;">Configurations</th>
         <td *matCellDef="let release" mat-cell style="text-align: center;">
           <mat-icon *ngIf="!release['ReleaseData']['Configurations']" style="padding-right: 5px">
             {{release['ReleaseData']['Configurations'] === false ? 'radio_button_unchecked' : 'question_mark'}}
@@ -243,6 +255,18 @@
                   {{patch['AuthId'] ? patch['AuthId'] : '------'}}
                 </td>
               </ng-container>
+              <!-- Instruction Column -->
+              <ng-container matColumnDef="Instruction">
+                <th *matHeaderCellDef mat-header-cell>Instruction</th>
+                <td *matCellDef="let release" mat-cell>
+                  <button
+                    (click)="$event.stopPropagation(); showInstruction(release)"
+                    class="border-button" mat-button
+                    style="width: 100%">
+                    <mat-icon>settings_ethernet</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
               <!-- ReleaseData Column -->
               <ng-container matColumnDef="ReleaseData">
                 <th *matHeaderCellDef mat-header-cell>ReleaseData</th>
@@ -293,8 +317,8 @@
                 </td>
               </ng-container>
               <!-- System Column -->
-              <ng-container matColumnDef="System">
-                <th *matHeaderCellDef mat-header-cell style="text-align: center;">System</th>
+              <ng-container matColumnDef="Configurations">
+                <th *matHeaderCellDef mat-header-cell style="text-align: center;">Configurations</th>
                 <td *matCellDef="let patch" mat-cell style="text-align: center;">
                   <mat-icon *ngIf="!patch['ReleaseData']['Configurations']" style="padding-right: 5px">
                     {{patch['ReleaseData']['Configurations'] === false ? 'radio_button_unchecked' : 'question_mark'}}

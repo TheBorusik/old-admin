@@ -2,8 +2,13 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
 import {Validators} from '@angular/forms';
-import {AdminAreaService, Release, Script} from '../../../../../_services/admin-area/admin-area.service';
+import {
+  AdminAreaService,
+  Release,
+  Script
+} from '../../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
+import {CdkDragDrop, moveItemInArray} from "@angular/cdk/drag-drop";
 
 @Component({
   selector: 'app-releases.metadata.dialog',
@@ -12,11 +17,10 @@ import {MatTableDataSource} from '@angular/material/table';
 })
 export class ReleasesMetadataDialogComponent implements OnInit {
 
-  pending: boolean;
   dataSource: MatTableDataSource<Script>;
   TableNames: string[];
 
-  dataColumns = ['Name', 'Value', 'Action'];
+  dataColumns = ['Order', 'Name', 'Value', 'Action'];
 
   constructor(public dialogRef: MatDialogRef<ReleasesMetadataDialogComponent>,
               public app: AppService,
@@ -28,20 +32,35 @@ export class ReleasesMetadataDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.pending = true;
+    this.getRelatedData();
+  }
+
+  getRelatedData() {
     this.admin.getReleaseMetaDataRelatedData(this.data.Release.Version)
       .then(result => {
         this.dataSource.data = result.Scripts;
         this.TableNames = result.TableNames;
       })
-      .finally(() => this.pending = false)
   }
 
   onSubmit() {
-    this.pending = true;
     this.admin.updateReleaseMetaData(this.data.Release.Version, this.dataSource.data)
       .then(_ => this.dialogRef.close(true))
-      .finally(() => this.pending = false)
+  }
+
+  dropScript = (event: CdkDragDrop<Script[]>, table) => {
+    if (event.previousIndex != event.currentIndex) {
+      moveItemInArray(this.dataSource.data, event.previousIndex, event.currentIndex);
+      table.renderRows();
+      this.changeOrder(event.previousIndex + 1, event.currentIndex + 1);
+    }
+  };
+
+  changeOrder(previousOrder: number, nextOrder: number): void {
+    this.admin.changeOrderReleaseMetaData(this.data.Release.Version, previousOrder, nextOrder)
+      .then(result => {
+        this.dataSource.data = result.Scripts;
+      })
   }
 
   addScript() {
@@ -55,23 +74,25 @@ export class ReleasesMetadataDialogComponent implements OnInit {
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       TableName: ['', Validators.required],
-      Postfix: ['', Validators.required]
+      ScriptName: ['', Validators.required]
     });
     dialog.componentInstance.FormFields = [
       [
         {type: 'select', label: 'TableName', control: 'TableName', options: this.TableNames},
-        {type: 'input', label: 'Postfix', control: 'Postfix',},
+        {type: 'input', label: 'ScriptName', control: 'ScriptName',},
       ]
     ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        const {TableName, Postfix} = dialog.componentInstance.FormGroup.value;
+        const {TableName, ScriptName} = dialog.componentInstance.FormGroup.value;
         const data = this.dataSource.data;
-        if (!data.find(x => x.TableName === TableName && x.Postfix === Postfix)) {
-          data.push({TableName, Postfix, Value: ''});
-          this.dataSource.data = data;
+        if (!data.find(x => x.TableName === TableName && x.ScriptName === ScriptName)) {
+          this.admin.addReleaseMetaDataScript(this.data.Release.Version, TableName, ScriptName)
+            .then(result => {
+              this.dataSource.data = result.Scripts;
+            })
         } else {
-          this.app.say('warn', `${TableName}.${Postfix}.sql already exist`, 100, undefined, undefined, 'OK');
+          this.app.say('warn', `${this.getScriptNameInternal(TableName, ScriptName)} already exist`, 100, undefined, undefined, 'OK');
         }
       }
     });
@@ -90,7 +111,7 @@ export class ReleasesMetadataDialogComponent implements OnInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const data = [...this.dataSource.data];
-        const index = data.findIndex((x => x.TableName == script.TableName && x.Postfix == script.Postfix));
+        const index = data.findIndex((x => x.TableName == script.TableName && x.ScriptName == script.ScriptName));
         data[index].Value = dialog.componentInstance.additional['CodeMirror'];
         this.dataSource.data = data;
       }
@@ -98,13 +119,18 @@ export class ReleasesMetadataDialogComponent implements OnInit {
   }
 
   deleteScript(script: Script) {
-    const data = [...this.dataSource.data];
-    const index = data.indexOf(script);
-    data.splice(index, 1);
-    this.dataSource.data = data;
+    this.admin.deleteReleaseMetaDataScript(this.data.Release.Version, script.TableName, script.ScriptName)
+      .then(result => {
+        this.dataSource.data = result.Scripts;
+      })
   }
 
+
   getScriptName(script: Script) {
-    return `${script.TableName}.${script.Postfix}.sql`;
+    return this.getScriptNameInternal(script.TableName, script.ScriptName)
+  }
+
+  private getScriptNameInternal(tableName: string, scriptName: string) {
+    return `${tableName}.${scriptName}.V${this.data.Release.Version}.sql`;
   }
 }
