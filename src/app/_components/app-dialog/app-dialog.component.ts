@@ -28,6 +28,9 @@ import {MatIconRegistry} from '@angular/material/icon';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
 import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
+import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
+import {filter, take} from 'rxjs/operators';
+import {rules} from '../root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-rules';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -46,7 +49,6 @@ export interface ChargebackFields {
 export interface Filed {
   type: string;
   label: string,
-  labelPosition: 'after' | 'before';
   placeholder: string,
   control: string,
   fullValue: boolean,
@@ -222,9 +224,16 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   BinInfo: BinInfo;
   CardBanksInfo: { Name: string }[];
 
+  registerCompletionItemProvider;
+  KeyWords: string[];
+
+
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService, private references: ReferencesService,
-              private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer) {
+              private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer,
+              private monacoLoaderService: MonacoEditorLoaderService) {
   }
+
+  getTheme = () => this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark';
 
   ngOnInit(): void {
     switch (this.type) {
@@ -488,6 +497,21 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           language: this.additional['Language'] ?? 'json',
           readOnly: false,
         };
+        if (this.additional['KeyWords']) {
+          this.KeyWords = this.additional['KeyWords'];
+          this.monacoLoaderService.isMonacoLoaded$.pipe(filter((isLoaded: boolean) => isLoaded), take(1)).subscribe(() => {
+            monaco.editor.defineTheme(this.getTheme(),
+              {
+                base: this.getTheme(),
+                inherit: true,
+                rules,
+                colors: {}
+              });
+            setTimeout(() => {
+              this.updateMonaco(this.additional['Language'] ?? 'json');
+            }, 500);
+          });
+        }
         break;
       }
       case 'Terminal': {
@@ -1615,6 +1639,32 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       this.FileName = file.name;
       this.files = files;
     };
+  }
+
+  updateMonaco(language) {
+    const getKeyWords = (range) => this.KeyWords.map(x => getKeyword(x, range));
+    const getKeyword = (name, range) => ({
+      label: name,
+      kind: monaco.languages.CompletionItemKind.Keyword,
+      insertText: name,
+      range: range
+    });
+    this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
+      provideCompletionItems: function(model, position) {
+        const word = model.getWordUntilPosition(position);
+        const range = {
+          startLineNumber: position.lineNumber,
+          endLineNumber: position.lineNumber,
+          startColumn: word.startColumn,
+          endColumn: word.endColumn
+        };
+        return {
+          suggestions: [
+            ...getKeyWords(range)
+          ]
+        };
+      }
+    });
   }
 
   // region Templates
