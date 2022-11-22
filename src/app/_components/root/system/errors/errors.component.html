@@ -1,6 +1,6 @@
 <div class="route-component">
   <h1 class="component-title">System - Errors</h1>
-  <mat-tab-group (selectedTabChange)="getErrors($event.tab.textLabel, false, 10)" animationDuration="500ms"
+  <mat-tab-group #TabGroup (selectedTabChange)="getErrors($event, false)" animationDuration="500ms"
                  color="primary">
     <mat-tab label="WFM">
       <div class="secondary-router">
@@ -25,17 +25,12 @@
           </button>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getErrors('WFM', false, 10)" [disabled]="message === 'Getting Data...'"
+          <button (click)="getErrors({index: 0, tab: {textLabel: 'WFM'}}, false)"
+                  [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get First 10"
+                  matTooltip="Get Data"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
-          </button>
-          <button (click)="getErrors('WFM', false, null)" [disabled]="message === 'Getting Data...'"
-                  mat-button
-                  matTooltip="Get All"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>get_app</mat-icon>
           </button>
           <button (click)="removeSelected(wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
@@ -48,174 +43,172 @@
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
         </div>
-        <table #wfmSort="matSort" [dataSource]="wfmDataSource" mat-table matSort>
-          <!-- Checkbox Column -->
-          <ng-container matColumnDef="Select">
-            <th *matHeaderCellDef mat-header-cell>
-              <mat-checkbox (change)="$event ? masterToggle(wfmDataSource) : null"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(wfmDataSource)"
-                            [checked]="selection.hasValue() && isAllSelected(wfmDataSource)"
-                            [indeterminate]="selection.hasValue() && !isAllSelected(wfmDataSource)">
-              </mat-checkbox>
-            </th>
-            <td *matCellDef="let element" mat-cell>
-              <mat-checkbox (change)="$event ? selection.toggle(element) : null"
-                            (click)="$event.stopPropagation()"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(wfmDataSource, element)"
-                            [checked]="selection.isSelected(element)"
-                            [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']">
-              </mat-checkbox>
-            </td>
-          </ng-container>
-          <!-- Contour Column -->
-          <ng-container matColumnDef="Contour">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Contour']}} </td>
-          </ng-container>
-          <!-- AdapterType Column -->
-          <ng-container matColumnDef="AdapterType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['AdapterType']}}
-              ({{element['AdapterName']}})
-            </td>
-          </ng-container>
-          <!-- ErrorType Column -->
-          <ng-container matColumnDef="ErrorType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ErrorType']}} </td>
-          </ng-container>
-          <!-- CorrelationId Column -->
-          <ng-container matColumnDef="CorrelationId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['CorrelationId']}} </td>
-          </ng-container>
-          <!-- TimeStamp Column -->
-          <ng-container matColumnDef="TimeStamp">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['LocaleTime']}} </td>
-          </ng-container>
-          <!-- TransactionId Column -->
-          <ng-container matColumnDef="TransactionId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['TransactionId']}} </td>
-          </ng-container>
-          <!-- WfmProcessId Column -->
-          <ng-container matColumnDef="WfmProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
-          </ng-container>
-          <!-- RoutingKey Column -->
-          <ng-container matColumnDef="RoutingKey">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['RoutingKey']}} </td>
-          </ng-container>
-          <!-- ExchangeType Column -->
-          <ng-container matColumnDef="ExchangeType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ExchangeType']}} </td>
-          </ng-container>
-          <!-- Headers Column -->
-          <ng-container matColumnDef="Headers">
-            <th *matHeaderCellDef mat-header-cell>Headers</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Payload Column -->
-          <ng-container matColumnDef="Payload">
-            <th *matHeaderCellDef mat-header-cell>Payload</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Exception Column -->
-          <ng-container matColumnDef="Exception">
-            <th *matHeaderCellDef mat-header-cell>Exception</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Action Column -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell></th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="resend(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
-                      *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(35) && element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['Resend']">send</mat-icon>
-                <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="resendWithNewData(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
-                      *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(36)&& element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend with new data"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
-                <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="sendResult(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
-                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+        <div class="table-wrapper">
+          <table #wfmSort="matSort" [dataSource]="wfmDataSource" mat-table matSort>
+            <!-- Checkbox Column -->
+            <ng-container matColumnDef="Select">
+              <th *matHeaderCellDef mat-header-cell>
+                <mat-checkbox (change)="$event ? masterToggle(wfmDataSource) : null"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(wfmDataSource)"
+                              [checked]="selection.hasValue() && isAllSelected(wfmDataSource)"
+                              [indeterminate]="selection.hasValue() && !isAllSelected(wfmDataSource)">
+                </mat-checkbox>
+              </th>
+              <td *matCellDef="let element" mat-cell>
+                <mat-checkbox (change)="$event ? selection.toggle(element) : null"
+                              (click)="$event.stopPropagation()"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(wfmDataSource, element)"
+                              [checked]="selection.isSelected(element)"
+                              [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+            <!-- Contour Column -->
+            <ng-container matColumnDef="Contour">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Contour']}} </td>
+            </ng-container>
+            <!-- AdapterType Column -->
+            <ng-container matColumnDef="AdapterType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
+              <td *matCellDef="let element" mat-cell
+                  matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AdapterType']}}
+                ({{element['AdapterName']}})
+              </td>
+            </ng-container>
+            <!-- ErrorType Column -->
+            <ng-container matColumnDef="ErrorType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ErrorType']}} </td>
+            </ng-container>
+            <!-- CorrelationId Column -->
+            <ng-container matColumnDef="CorrelationId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CorrelationId']}} </td>
+            </ng-container>
+            <!-- TimeStamp Column -->
+            <ng-container matColumnDef="TimeStamp">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['LocaleTime']}} </td>
+            </ng-container>
+            <!-- TransactionId Column -->
+            <ng-container matColumnDef="TransactionId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['TransactionId']}} </td>
+            </ng-container>
+            <!-- WfmProcessId Column -->
+            <ng-container matColumnDef="WfmProcessId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
+            </ng-container>
+            <!-- RoutingKey Column -->
+            <ng-container matColumnDef="RoutingKey">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['RoutingKey']}} </td>
+            </ng-container>
+            <!-- ExchangeType Column -->
+            <ng-container matColumnDef="ExchangeType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ExchangeType']}} </td>
+            </ng-container>
+            <!-- Headers Column -->
+            <ng-container matColumnDef="Headers">
+              <th *matHeaderCellDef mat-header-cell>Headers</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Payload Column -->
+            <ng-container matColumnDef="Payload">
+              <th *matHeaderCellDef mat-header-cell>Payload</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Exception Column -->
+            <ng-container matColumnDef="Exception">
+              <th *matHeaderCellDef mat-header-cell>Exception</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="resend(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
+                        *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(35) && element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['Resend']">send</mat-icon>
+                  <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="resendWithNewData(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
+                        *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(36)&& element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend with new data"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
+                  <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="sendResult(element, wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
+                        *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
                        || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Send command result"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
-                <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
-              </button>
-            </td>
-          </ng-container>
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Send command result"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
+                  <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
+                </button>
+              </td>
+            </ng-container>
 
-          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-          <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
-        </table>
+            <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
+          </table>
+        </div>
         <div class="tab-content-action">
           <button (click)="removeSelected(wfmDataSource, observer.SYSTEM_ERRORS_WFM_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                   [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
                   mat-button>
             Delete selected
-          </button>
-          <button (click)="getErrors('WFM', true, 10)"
-                  [disabled]="message !== null || wfmDataSource.data.length <= 0" class="border-button"
-                  mat-button>
-            Show more
           </button>
         </div>
       </div>
@@ -243,17 +236,12 @@
           </button>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getErrors('Command', false, 10)" [disabled]="message === 'Getting Data...'"
+          <button (click)="getErrors({index: 1, tab: {textLabel: 'Command'}}, false)"
+                  [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get First 10"
+                  matTooltip="Get Data"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
-          </button>
-          <button (click)="getErrors('Command', false, null)" [disabled]="message === 'Getting Data...'"
-                  mat-button
-                  matTooltip="Get All"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>get_app</mat-icon>
           </button>
           <button (click)="removeSelected(commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
@@ -266,173 +254,171 @@
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
         </div>
-        <table #commandSort="matSort" [dataSource]="commandDataSource" mat-table matSort>
-          <!-- Checkbox Column -->
-          <ng-container matColumnDef="Select">
-            <th *matHeaderCellDef mat-header-cell>
-              <mat-checkbox (change)="$event ? masterToggle(commandDataSource) : null"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(commandDataSource)"
-                            [checked]="selection.hasValue() && isAllSelected(commandDataSource)"
-                            [indeterminate]="selection.hasValue() && !isAllSelected(commandDataSource)">
-              </mat-checkbox>
-            </th>
-            <td *matCellDef="let row" mat-cell>
-              <mat-checkbox (change)="$event ? selection.toggle(row) : null"
-                            (click)="$event.stopPropagation()"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(commandDataSource, row)"
-                            [checked]="selection.isSelected(row)">
-              </mat-checkbox>
-            </td>
-          </ng-container>
-          <!-- Contour Column -->
-          <ng-container matColumnDef="Contour">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Contour']}} </td>
-          </ng-container>
-          <!-- AdapterType Column -->
-          <ng-container matColumnDef="AdapterType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['AdapterType']}}
-              ({{element['AdapterName']}})
-            </td>
-          </ng-container>
-          <!-- ErrorType Column -->
-          <ng-container matColumnDef="ErrorType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ErrorType']}} </td>
-          </ng-container>
-          <!-- CorrelationId Column -->
-          <ng-container matColumnDef="CorrelationId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['CorrelationId']}} </td>
-          </ng-container>
-          <!-- TimeStamp Column -->
-          <ng-container matColumnDef="TimeStamp">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['LocaleTime']}} </td>
-          </ng-container>
-          <!-- TransactionId Column -->
-          <ng-container matColumnDef="TransactionId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['TransactionId']}} </td>
-          </ng-container>
-          <!-- WfmProcessId Column -->
-          <ng-container matColumnDef="WfmProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
-          </ng-container>
-          <!-- RoutingKey Column -->
-          <ng-container matColumnDef="RoutingKey">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['RoutingKey']}} </td>
-          </ng-container>
-          <!-- ExchangeType Column -->
-          <ng-container matColumnDef="ExchangeType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ExchangeType']}} </td>
-          </ng-container>
-          <!-- Headers Column -->
-          <ng-container matColumnDef="Headers">
-            <th *matHeaderCellDef mat-header-cell>Headers</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Payload Column -->
-          <ng-container matColumnDef="Payload">
-            <th *matHeaderCellDef mat-header-cell>Payload</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Exception Column -->
-          <ng-container matColumnDef="Exception">
-            <th *matHeaderCellDef mat-header-cell>Exception</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Action Column -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell></th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="resend(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
-                      *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(35) && element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['Resend']">send</mat-icon>
-                <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="resendWithNewData(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
-                      *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(36) && element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend with new data"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
-                <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="sendResult(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
-                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+        <div class="table-wrapper">
+          <table #commandSort="matSort" [dataSource]="commandDataSource" mat-table matSort>
+            <!-- Checkbox Column -->
+            <ng-container matColumnDef="Select">
+              <th *matHeaderCellDef mat-header-cell>
+                <mat-checkbox (change)="$event ? masterToggle(commandDataSource) : null"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(commandDataSource)"
+                              [checked]="selection.hasValue() && isAllSelected(commandDataSource)"
+                              [indeterminate]="selection.hasValue() && !isAllSelected(commandDataSource)">
+                </mat-checkbox>
+              </th>
+              <td *matCellDef="let row" mat-cell>
+                <mat-checkbox (change)="$event ? selection.toggle(row) : null"
+                              (click)="$event.stopPropagation()"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(commandDataSource, row)"
+                              [checked]="selection.isSelected(row)">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+            <!-- Contour Column -->
+            <ng-container matColumnDef="Contour">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Contour']}} </td>
+            </ng-container>
+            <!-- AdapterType Column -->
+            <ng-container matColumnDef="AdapterType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
+              <td *matCellDef="let element" mat-cell
+                  matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AdapterType']}}
+                ({{element['AdapterName']}})
+              </td>
+            </ng-container>
+            <!-- ErrorType Column -->
+            <ng-container matColumnDef="ErrorType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ErrorType']}} </td>
+            </ng-container>
+            <!-- CorrelationId Column -->
+            <ng-container matColumnDef="CorrelationId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CorrelationId']}} </td>
+            </ng-container>
+            <!-- TimeStamp Column -->
+            <ng-container matColumnDef="TimeStamp">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['LocaleTime']}} </td>
+            </ng-container>
+            <!-- TransactionId Column -->
+            <ng-container matColumnDef="TransactionId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['TransactionId']}} </td>
+            </ng-container>
+            <!-- WfmProcessId Column -->
+            <ng-container matColumnDef="WfmProcessId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
+            </ng-container>
+            <!-- RoutingKey Column -->
+            <ng-container matColumnDef="RoutingKey">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['RoutingKey']}} </td>
+            </ng-container>
+            <!-- ExchangeType Column -->
+            <ng-container matColumnDef="ExchangeType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ExchangeType']}} </td>
+            </ng-container>
+            <!-- Headers Column -->
+            <ng-container matColumnDef="Headers">
+              <th *matHeaderCellDef mat-header-cell>Headers</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Payload Column -->
+            <ng-container matColumnDef="Payload">
+              <th *matHeaderCellDef mat-header-cell>Payload</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Exception Column -->
+            <ng-container matColumnDef="Exception">
+              <th *matHeaderCellDef mat-header-cell>Exception</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="resend(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
+                        *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(35) && element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['Resend']">send</mat-icon>
+                  <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="resendWithNewData(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
+                        *ngIf="app.AuthId === 1 && element['ExchangeType'] || app.Permissions.includes(36) && element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend with new data"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
+                  <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="sendResult(element, commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
+                        *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
                        || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Send command result"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
-                <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
-              </button>
-            </td>
-          </ng-container>
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Send command result"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
+                  <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
+                </button>
+              </td>
+            </ng-container>
 
-          <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
-          <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
-        </table>
+            <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
+          </table>
+        </div>
         <div class="tab-content-action">
           <button (click)="removeSelected(commandDataSource, observer.SYSTEM_ERRORS_COMMAND_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                   [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
                   mat-button>
             Delete selected
-          </button>
-          <button (click)="getErrors('Command', true, 10)"
-                  [disabled]="message !== null || commandDataSource.data.length <= 0" class="border-button"
-                  mat-button>
-            Show more
           </button>
         </div>
       </div>
@@ -460,17 +446,12 @@
           </button>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getErrors('Event', false, 10)" [disabled]="message === 'Getting Data...'"
+          <button (click)="getErrors({index: 2, tab: {textLabel: 'Event'}}, false)"
+                  [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get First 10"
+                  matTooltip="Get Data"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
-          </button>
-          <button (click)="getErrors('Event', false, null)" [disabled]="message === 'Getting Data...'"
-                  mat-button
-                  matTooltip="Get All"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>get_app</mat-icon>
           </button>
           <button (click)="removeSelected(eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
@@ -483,174 +464,172 @@
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
         </div>
-        <table #eventSort="matSort" [dataSource]="eventDataSource" mat-table matSort>
-          <!-- Checkbox Column -->
-          <ng-container matColumnDef="Select">
-            <th *matHeaderCellDef mat-header-cell>
-              <mat-checkbox (change)="$event ? masterToggle(eventDataSource) : null"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(eventDataSource)"
-                            [checked]="selection.hasValue() && isAllSelected(eventDataSource)"
-                            [indeterminate]="selection.hasValue() && !isAllSelected(eventDataSource)">
-              </mat-checkbox>
-            </th>
-            <td *matCellDef="let row" mat-cell>
-              <mat-checkbox (change)="$event ? selection.toggle(row) : null"
-                            (click)="$event.stopPropagation()"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(eventDataSource, row)"
-                            [checked]="selection.isSelected(row)">
-              </mat-checkbox>
-            </td>
-          </ng-container>
-          <!-- Contour Column -->
-          <ng-container matColumnDef="Contour">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Contour']}} </td>
-          </ng-container>
-          <!-- AdapterType Column -->
-          <ng-container matColumnDef="AdapterType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['AdapterType']}}
-              ({{element['AdapterName']}})
-            </td>
-          </ng-container>
-          <!-- ErrorType Column -->
-          <ng-container matColumnDef="ErrorType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ErrorType']}} </td>
-          </ng-container>
-          <!-- CorrelationId Column -->
-          <ng-container matColumnDef="CorrelationId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['CorrelationId']}} </td>
-          </ng-container>
-          <!-- TimeStamp Column -->
-          <ng-container matColumnDef="TimeStamp">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['LocaleTime']}} </td>
-          </ng-container>
-          <!-- TransactionId Column -->
-          <ng-container matColumnDef="TransactionId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['TransactionId']}} </td>
-          </ng-container>
-          <!-- WfmProcessId Column -->
-          <ng-container matColumnDef="WfmProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
-          </ng-container>
-          <!-- RoutingKey Column -->
-          <ng-container matColumnDef="RoutingKey">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['RoutingKey']}} </td>
-          </ng-container>
-          <!-- ExchangeType Column -->
-          <ng-container matColumnDef="ExchangeType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ExchangeType']}} </td>
-          </ng-container>
-          <!-- Headers Column -->
-          <ng-container matColumnDef="Headers">
-            <th *matHeaderCellDef mat-header-cell>Headers</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Payload Column -->
-          <ng-container matColumnDef="Payload">
-            <th *matHeaderCellDef mat-header-cell>Payload</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Exception Column -->
-          <ng-container matColumnDef="Exception">
-            <th *matHeaderCellDef mat-header-cell>Exception</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Action Column -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell></th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="resend(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
-                      *ngIf="app.AuthId === 1 || app.Permissions.includes(35) && element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['Resend']">send</mat-icon>
-                <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="resendWithNewData(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
-                      *ngIf="app.AuthId === 1 || app.Permissions.includes(36) && element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend with new data"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
-                <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="sendResult(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
-                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+        <div class="table-wrapper">
+          <table #eventSort="matSort" [dataSource]="eventDataSource" mat-table matSort>
+            <!-- Checkbox Column -->
+            <ng-container matColumnDef="Select">
+              <th *matHeaderCellDef mat-header-cell>
+                <mat-checkbox (change)="$event ? masterToggle(eventDataSource) : null"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(eventDataSource)"
+                              [checked]="selection.hasValue() && isAllSelected(eventDataSource)"
+                              [indeterminate]="selection.hasValue() && !isAllSelected(eventDataSource)">
+                </mat-checkbox>
+              </th>
+              <td *matCellDef="let row" mat-cell>
+                <mat-checkbox (change)="$event ? selection.toggle(row) : null"
+                              (click)="$event.stopPropagation()"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(eventDataSource, row)"
+                              [checked]="selection.isSelected(row)">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+            <!-- Contour Column -->
+            <ng-container matColumnDef="Contour">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Contour']}} </td>
+            </ng-container>
+            <!-- AdapterType Column -->
+            <ng-container matColumnDef="AdapterType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
+              <td *matCellDef="let element" mat-cell
+                  matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AdapterType']}}
+                ({{element['AdapterName']}})
+              </td>
+            </ng-container>
+            <!-- ErrorType Column -->
+            <ng-container matColumnDef="ErrorType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ErrorType']}} </td>
+            </ng-container>
+            <!-- CorrelationId Column -->
+            <ng-container matColumnDef="CorrelationId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CorrelationId']}} </td>
+            </ng-container>
+            <!-- TimeStamp Column -->
+            <ng-container matColumnDef="TimeStamp">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['LocaleTime']}} </td>
+            </ng-container>
+            <!-- TransactionId Column -->
+            <ng-container matColumnDef="TransactionId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['TransactionId']}} </td>
+            </ng-container>
+            <!-- WfmProcessId Column -->
+            <ng-container matColumnDef="WfmProcessId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
+            </ng-container>
+            <!-- RoutingKey Column -->
+            <ng-container matColumnDef="RoutingKey">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['RoutingKey']}} </td>
+            </ng-container>
+            <!-- ExchangeType Column -->
+            <ng-container matColumnDef="ExchangeType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ExchangeType']}} </td>
+            </ng-container>
+            <!-- Headers Column -->
+            <ng-container matColumnDef="Headers">
+              <th *matHeaderCellDef mat-header-cell>Headers</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Payload Column -->
+            <ng-container matColumnDef="Payload">
+              <th *matHeaderCellDef mat-header-cell>Payload</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Exception Column -->
+            <ng-container matColumnDef="Exception">
+              <th *matHeaderCellDef mat-header-cell>Exception</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="resend(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(35) && element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['Resend']">send</mat-icon>
+                  <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="resendWithNewData(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(36) && element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend with new data"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
+                  <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="sendResult(element, eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
+                        *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
                       || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Send command result"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
-                <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
-              </button>
-            </td>
-          </ng-container>
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Send command result"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
+                  <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
+                </button>
+              </td>
+            </ng-container>
 
-          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-          <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
-          </tr>
-        </table>
+            <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+            </tr>
+          </table>
+        </div>
         <div class="tab-content-action">
           <button (click)="removeSelected(eventDataSource, observer.SYSTEM_ERRORS_EVENT_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                   [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
                   mat-button>
             Delete selected
-          </button>
-          <button (click)="getErrors('Event', true, 10)"
-                  [disabled]="message !== null || eventDataSource.data.length <= 0" class="border-button"
-                  mat-button>
-            Show more
           </button>
         </div>
       </div>
@@ -678,17 +657,12 @@
           </button>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getErrors('Result', false, 10)" [disabled]="message === 'Getting Data...'"
+          <button (click)="getErrors({index: 3, tab: {textLabel: 'Result'}}, false)"
+                  [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get First 10"
+                  matTooltip="Get Data"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
-          </button>
-          <button (click)="getErrors('Result', false, null)" [disabled]="message === 'Getting Data...'"
-                  mat-button
-                  matTooltip="Get All"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>get_app</mat-icon>
           </button>
           <button (click)="removeSelected(resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
@@ -701,174 +675,172 @@
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
         </div>
-        <table #resultSort="matSort" [dataSource]="resultDataSource" mat-table matSort>
-          <!-- Checkbox Column -->
-          <ng-container matColumnDef="Select">
-            <th *matHeaderCellDef mat-header-cell>
-              <mat-checkbox (change)="$event ? masterToggle(resultDataSource) : null"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(resultDataSource)"
-                            [checked]="selection.hasValue() && isAllSelected(resultDataSource)"
-                            [indeterminate]="selection.hasValue() && !isAllSelected(resultDataSource)">
-              </mat-checkbox>
-            </th>
-            <td *matCellDef="let row" mat-cell>
-              <mat-checkbox (change)="$event ? selection.toggle(row) : null"
-                            (click)="$event.stopPropagation()"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(resultDataSource, row)"
-                            [checked]="selection.isSelected(row)">
-              </mat-checkbox>
-            </td>
-          </ng-container>
-          <!-- Contour Column -->
-          <ng-container matColumnDef="Contour">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Contour']}} </td>
-          </ng-container>
-          <!-- AdapterType Column -->
-          <ng-container matColumnDef="AdapterType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['AdapterType']}}
-              ({{element['AdapterName']}})
-            </td>
-          </ng-container>
-          <!-- ErrorType Column -->
-          <ng-container matColumnDef="ErrorType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ErrorType']}} </td>
-          </ng-container>
-          <!-- CorrelationId Column -->
-          <ng-container matColumnDef="CorrelationId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['CorrelationId']}} </td>
-          </ng-container>
-          <!-- TimeStamp Column -->
-          <ng-container matColumnDef="TimeStamp">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['LocaleTime']}} </td>
-          </ng-container>
-          <!-- TransactionId Column -->
-          <ng-container matColumnDef="TransactionId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['TransactionId']}} </td>
-          </ng-container>
-          <!-- WfmProcessId Column -->
-          <ng-container matColumnDef="WfmProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
-          </ng-container>
-          <!-- RoutingKey Column -->
-          <ng-container matColumnDef="RoutingKey">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['RoutingKey']}} </td>
-          </ng-container>
-          <!-- ExchangeType Column -->
-          <ng-container matColumnDef="ExchangeType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ExchangeType']}} </td>
-          </ng-container>
-          <!-- Headers Column -->
-          <ng-container matColumnDef="Headers">
-            <th *matHeaderCellDef mat-header-cell>Headers</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Payload Column -->
-          <ng-container matColumnDef="Payload">
-            <th *matHeaderCellDef mat-header-cell>Payload</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Exception Column -->
-          <ng-container matColumnDef="Exception">
-            <th *matHeaderCellDef mat-header-cell>Exception</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Action Column -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell></th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="resend(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
-                      *ngIf="app.AuthId === 1 || app.Permissions.includes(35) && element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['Resend']">send</mat-icon>
-                <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="resendWithNewData(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
-                      *ngIf="app.AuthId === 1 || app.Permissions.includes(36) && element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend with new data"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
-                <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="sendResult(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
-                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+        <div class="table-wrapper">
+          <table #resultSort="matSort" [dataSource]="resultDataSource" mat-table matSort>
+            <!-- Checkbox Column -->
+            <ng-container matColumnDef="Select">
+              <th *matHeaderCellDef mat-header-cell>
+                <mat-checkbox (change)="$event ? masterToggle(resultDataSource) : null"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(resultDataSource)"
+                              [checked]="selection.hasValue() && isAllSelected(resultDataSource)"
+                              [indeterminate]="selection.hasValue() && !isAllSelected(resultDataSource)">
+                </mat-checkbox>
+              </th>
+              <td *matCellDef="let row" mat-cell>
+                <mat-checkbox (change)="$event ? selection.toggle(row) : null"
+                              (click)="$event.stopPropagation()"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(resultDataSource, row)"
+                              [checked]="selection.isSelected(row)">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+            <!-- Contour Column -->
+            <ng-container matColumnDef="Contour">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Contour']}} </td>
+            </ng-container>
+            <!-- AdapterType Column -->
+            <ng-container matColumnDef="AdapterType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
+              <td *matCellDef="let element" mat-cell
+                  matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AdapterType']}}
+                ({{element['AdapterName']}})
+              </td>
+            </ng-container>
+            <!-- ErrorType Column -->
+            <ng-container matColumnDef="ErrorType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ErrorType']}} </td>
+            </ng-container>
+            <!-- CorrelationId Column -->
+            <ng-container matColumnDef="CorrelationId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CorrelationId']}} </td>
+            </ng-container>
+            <!-- TimeStamp Column -->
+            <ng-container matColumnDef="TimeStamp">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['LocaleTime']}} </td>
+            </ng-container>
+            <!-- TransactionId Column -->
+            <ng-container matColumnDef="TransactionId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['TransactionId']}} </td>
+            </ng-container>
+            <!-- WfmProcessId Column -->
+            <ng-container matColumnDef="WfmProcessId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
+            </ng-container>
+            <!-- RoutingKey Column -->
+            <ng-container matColumnDef="RoutingKey">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['RoutingKey']}} </td>
+            </ng-container>
+            <!-- ExchangeType Column -->
+            <ng-container matColumnDef="ExchangeType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ExchangeType']}} </td>
+            </ng-container>
+            <!-- Headers Column -->
+            <ng-container matColumnDef="Headers">
+              <th *matHeaderCellDef mat-header-cell>Headers</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Payload Column -->
+            <ng-container matColumnDef="Payload">
+              <th *matHeaderCellDef mat-header-cell>Payload</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Exception Column -->
+            <ng-container matColumnDef="Exception">
+              <th *matHeaderCellDef mat-header-cell>Exception</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="resend(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(35) && element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['Resend']">send</mat-icon>
+                  <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="resendWithNewData(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(36) && element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend with new data"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
+                  <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="sendResult(element, resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
+                        *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
                       || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Send command result"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
-                <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
-              </button>
-            </td>
-          </ng-container>
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Send command result"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
+                  <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
+                </button>
+              </td>
+            </ng-container>
 
-          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-          <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
-          </tr>
-        </table>
+            <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+            </tr>
+          </table>
+        </div>
         <div class="tab-content-action">
           <button (click)="removeSelected(resultDataSource, observer.SYSTEM_ERRORS_RESULT_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
                   [disabled]="message !== null || selection.selected.length <= 0" class="delete-button" color="warn"
                   mat-button>
             Delete selected
-          </button>
-          <button (click)="getErrors('Result', true, 10)"
-                  [disabled]="message !== null || resultDataSource.data.length <= 0" class="border-button"
-                  mat-button>
-            Show more
           </button>
         </div>
       </div>
@@ -896,17 +868,12 @@
           </button>
         </div>
         <div class="expand-action-buttons">
-          <button (click)="getErrors('Other', false, 10)" [disabled]="message === 'Getting Data...'"
+          <button (click)="getErrors({index: 4, tab: {textLabel: 'Other'}}, false)"
+                  [disabled]="message === 'Getting Data...'"
                   mat-button
-                  matTooltip="Get First 10"
+                  matTooltip="Get Data"
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>save_alt</mat-icon>
-          </button>
-          <button (click)="getErrors('Other', false, null)" [disabled]="message === 'Getting Data...'"
-                  mat-button
-                  matTooltip="Get All"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>get_app</mat-icon>
           </button>
           <button (click)="removeSelected(otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
@@ -919,162 +886,165 @@
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
           <span class="delimiter"></span>
         </div>
-        <table #otherSort="matSort" [dataSource]="otherDataSource" mat-table matSort>
-          <!-- Checkbox Column -->
-          <ng-container matColumnDef="Select">
-            <th *matHeaderCellDef mat-header-cell>
-              <mat-checkbox (change)="$event ? masterToggle(otherDataSource) : null"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(otherDataSource)"
-                            [checked]="selection.hasValue() && isAllSelected(otherDataSource)"
-                            [indeterminate]="selection.hasValue() && !isAllSelected(otherDataSource)">
-              </mat-checkbox>
-            </th>
-            <td *matCellDef="let row" mat-cell>
-              <mat-checkbox (change)="$event ? selection.toggle(row) : null"
-                            (click)="$event.stopPropagation()"
-                            *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
-                            [aria-label]="checkboxLabel(otherDataSource, row)"
-                            [checked]="selection.isSelected(row)">
-              </mat-checkbox>
-            </td>
-          </ng-container>
-          <!-- Contour Column -->
-          <ng-container matColumnDef="Contour">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['Contour']}} </td>
-          </ng-container>
-          <!-- AdapterType Column -->
-          <ng-container matColumnDef="AdapterType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['AdapterType']}}
-              ({{element['AdapterName']}})
-            </td>
-          </ng-container>
-          <!-- ErrorType Column -->
-          <ng-container matColumnDef="ErrorType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ErrorType']}} </td>
-          </ng-container>
-          <!-- CorrelationId Column -->
-          <ng-container matColumnDef="CorrelationId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['CorrelationId']}} </td>
-          </ng-container>
-          <!-- TimeStamp Column -->
-          <ng-container matColumnDef="TimeStamp">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['LocaleTime']}} </td>
-          </ng-container>
-          <!-- TransactionId Column -->
-          <ng-container matColumnDef="TransactionId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['TransactionId']}} </td>
-          </ng-container>
-          <!-- WfmProcessId Column -->
-          <ng-container matColumnDef="WfmProcessId">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
-          </ng-container>
-          <!-- RoutingKey Column -->
-          <ng-container matColumnDef="RoutingKey">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['RoutingKey']}} </td>
-          </ng-container>
-          <!-- ExchangeType Column -->
-          <ng-container matColumnDef="ExchangeType">
-            <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
-            <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
-                matTooltipClass="full-content-tooltip primary-tooltip"
-                matTooltipPosition="left"> {{element['ExchangeType']}} </td>
-          </ng-container>
-          <!-- Headers Column -->
-          <ng-container matColumnDef="Headers">
-            <th *matHeaderCellDef mat-header-cell>Headers</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Payload Column -->
-          <ng-container matColumnDef="Payload">
-            <th *matHeaderCellDef mat-header-cell>Payload</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Exception Column -->
-          <ng-container matColumnDef="Exception">
-            <th *matHeaderCellDef mat-header-cell>Exception</th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
-                      class="border-button"
-                      mat-button>
-                <mat-icon>settings_ethernet</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-          <!-- Action Column -->
-          <ng-container matColumnDef="Action">
-            <th *matHeaderCellDef mat-header-cell></th>
-            <td *matCellDef="let element" mat-cell>
-              <button (click)="resend(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
-                      *ngIf="app.AuthId === 1 || app.Permissions.includes(35) && element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['Resend']">send</mat-icon>
-                <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="resendWithNewData(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
-                      *ngIf="app.AuthId === 1 || app.Permissions.includes(36) && element['ExchangeType']"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Resend with new data"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
-                <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
-              </button>
-              <button (click)="sendResult(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
-                      *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
+        <div class="table-wrapper">
+          <table #otherSort="matSort" [dataSource]="otherDataSource" mat-table matSort>
+            <!-- Checkbox Column -->
+            <ng-container matColumnDef="Select">
+              <th *matHeaderCellDef mat-header-cell>
+                <mat-checkbox (change)="$event ? masterToggle(otherDataSource) : null"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(otherDataSource)"
+                              [checked]="selection.hasValue() && isAllSelected(otherDataSource)"
+                              [indeterminate]="selection.hasValue() && !isAllSelected(otherDataSource)">
+                </mat-checkbox>
+              </th>
+              <td *matCellDef="let row" mat-cell>
+                <mat-checkbox (change)="$event ? selection.toggle(row) : null"
+                              (click)="$event.stopPropagation()"
+                              *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
+                              [aria-label]="checkboxLabel(otherDataSource, row)"
+                              [checked]="selection.isSelected(row)">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+            <!-- Contour Column -->
+            <ng-container matColumnDef="Contour">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Contour</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['Contour']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['Contour']}} </td>
+            </ng-container>
+            <!-- AdapterType Column -->
+            <ng-container matColumnDef="AdapterType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Type (Name)</th>
+              <td *matCellDef="let element" mat-cell
+                  matTooltip="{{element['AdapterType']}} ({{element['AdapterName']}})"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['AdapterType']}}
+                ({{element['AdapterName']}})
+              </td>
+            </ng-container>
+            <!-- ErrorType Column -->
+            <ng-container matColumnDef="ErrorType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Error Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ErrorType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ErrorType']}} </td>
+            </ng-container>
+            <!-- CorrelationId Column -->
+            <ng-container matColumnDef="CorrelationId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Correlation Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['CorrelationId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['CorrelationId']}} </td>
+            </ng-container>
+            <!-- TimeStamp Column -->
+            <ng-container matColumnDef="TimeStamp">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Time Stamp</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['LocaleTime']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['LocaleTime']}} </td>
+            </ng-container>
+            <!-- TransactionId Column -->
+            <ng-container matColumnDef="TransactionId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Transaction Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['TransactionId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['TransactionId']}} </td>
+            </ng-container>
+            <!-- WfmProcessId Column -->
+            <ng-container matColumnDef="WfmProcessId">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Process Id</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['WfmProcessId']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['WfmProcessId']}} </td>
+            </ng-container>
+            <!-- RoutingKey Column -->
+            <ng-container matColumnDef="RoutingKey">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Routing Key</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['RoutingKey']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['RoutingKey']}} </td>
+            </ng-container>
+            <!-- ExchangeType Column -->
+            <ng-container matColumnDef="ExchangeType">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Exchange Type</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ExchangeType']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ExchangeType']}} </td>
+            </ng-container>
+            <!-- Headers Column -->
+            <ng-container matColumnDef="Headers">
+              <th *matHeaderCellDef mat-header-cell>Headers</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Headers'], element['RoutingKey'], 'Headers')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Payload Column -->
+            <ng-container matColumnDef="Payload">
+              <th *matHeaderCellDef mat-header-cell>Payload</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Payload'], element['RoutingKey'], 'Payload')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Exception Column -->
+            <ng-container matColumnDef="Exception">
+              <th *matHeaderCellDef mat-header-cell>Exception</th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="app.showContext(element['Exception'], element['RoutingKey'], 'Exception')"
+                        class="border-button"
+                        mat-button>
+                  <mat-icon>settings_ethernet</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <!-- Action Column -->
+            <ng-container matColumnDef="Action">
+              <th *matHeaderCellDef mat-header-cell></th>
+              <td *matCellDef="let element" mat-cell>
+                <button (click)="resend(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(35) && element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['Resend']">send</mat-icon>
+                  <mat-spinner *ngIf="element['Resend']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="resendWithNewData(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
+                        *ngIf="app.AuthId === 1 || app.Permissions.includes(36) && element['ExchangeType']"
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Resend with new data"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['ResendNew']">launch</mat-icon>
+                  <mat-spinner *ngIf="element['ResendNew']" diameter="24"></mat-spinner>
+                </button>
+                <button (click)="sendResult(element, otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
+                        *ngIf="app.AuthId === 1 && element['ExchangeType'] === 'CommandExchange'
                        || app.Permissions.includes(37) && element['ExchangeType'] === 'CommandExchange'"
-                      [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
-                      mat-icon-button
-                      matTooltip="Send command result"
-                      matTooltipClass="full-content-tooltip primary-tooltip">
-                <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
-                <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
-              </button>
-            </td>
-          </ng-container>
-          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-          <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
-          </tr>
-        </table>
+                        [disabled]="element['Resend'] || element['ResendNew'] || element['SendResult']"
+                        mat-icon-button
+                        matTooltip="Send command result"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon *ngIf="!element['SendResult']">gavel</mat-icon>
+                  <mat-spinner *ngIf="element['SendResult']" diameter="24"></mat-spinner>
+                </button>
+              </td>
+            </ng-container>
+            <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+            </tr>
+          </table>
+        </div>
         <div class="tab-content-action">
           <button (click)="removeSelected(otherDataSource, observer.SYSTEM_ERRORS_OTHER_DATA)"
                   *ngIf="app.AuthId === 1 || app.Permissions.includes(30)"
@@ -1082,13 +1052,16 @@
                   mat-button>
             Delete selected
           </button>
-          <button (click)="getErrors('Other', true, 10)"
-                  [disabled]="message !== null || otherDataSource.data.length <= 0" class="border-button"
-                  mat-button>
-            Show more
-          </button>
         </div>
       </div>
     </mat-tab>
   </mat-tab-group>
+  <mat-paginator #paginator
+                 (page)="onPage(paginator)"
+                 *ngIf="TabGroup.selectedIndex === selectIndex"
+                 [pageIndex]="paginatorPageIndex"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
 </div>

@@ -4,6 +4,7 @@ import {MatTableDataSource} from '@angular/material/table';
 import {ErrorOperation, ObserverService} from '../../../../_services/observer/observer.service';
 import {MatSort} from '@angular/material/sort';
 import {SelectionModel} from '@angular/cdk/collections';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-errors',
@@ -29,12 +30,52 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   @ViewChild('eventSort', {static: true}) eventSort: MatSort;
   @ViewChild('resultSort', {static: true}) resultSort: MatSort;
   @ViewChild('otherSort', {static: true}) otherSort: MatSort;
-
   message: string;
+  paginator: MatPaginator;
+  paginatorPageIndex: number = 0;
+  pageSize: number;
+  selectIndex: number;
+  Type: string;
 
   constructor(public app: AppService, public observer: ObserverService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'errors';
+    this.app.getStorage('ErrorsPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
+  }
+
+  @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('ErrorsPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      switch (this.Type) {
+        case 'WFM': {
+          this.wfmDataSource.paginator = this.paginator;
+          break;
+        }
+        case 'Command': {
+          this.commandDataSource.paginator = this.paginator;
+          break;
+        }
+        case 'Event': {
+          this.eventDataSource.paginator = this.paginator;
+          break;
+        }
+        case 'Result': {
+          this.resultDataSource.paginator = this.paginator;
+          break;
+        }
+        case 'Other': {
+          this.otherDataSource.paginator = this.paginator;
+          break;
+        }
+      }
+    }
   }
 
   ngOnInit(): void {
@@ -43,16 +84,18 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getErrors('WFM', false, 10);
+        this.getErrors({index: 0, tab: {textLabel: 'WFM'}}, false);
         clearInterval(interval);
       }
     }, 100);
   }
 
-  getErrors(Type: string, More: boolean, Count: number) {
+  getErrors(event, More: boolean) {
+    this.selectIndex = event.index;
+    this.Type = event.tab.textLabel;
     let lastTimeStamp = null;
     if (More) {
-      switch (Type) {
+      switch (this.Type) {
         case 'WFM': {
           if (this.observer.SYSTEM_ERRORS_WFM_DATA.length > 0) {
             lastTimeStamp = this.observer.SYSTEM_ERRORS_WFM_DATA[this.observer.SYSTEM_ERRORS_WFM_DATA.length - 1].TimeStamp;
@@ -88,26 +131,18 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
       this.selection = new SelectionModel<ErrorOperation>(true, []);
     }
     this.message = 'Getting Data...';
-    this.observer.getErrors(Type, lastTimeStamp, Count).then(result => {
+    this.observer.getErrors(this.Type, lastTimeStamp, this.pageSize + 1).then(result => {
       if (result.length <= 0) {
         this.app.say('accent', 'No more entries');
         this.message = null;
       } else {
-        switch (Type) {
+        switch (this.Type) {
           case 'WFM': {
             if (More) {
               this.observer.SYSTEM_ERRORS_WFM_DATA = this.observer.SYSTEM_ERRORS_WFM_DATA.concat(result);
             } else {
               this.observer.SYSTEM_ERRORS_WFM_DATA = result;
             }
-            this.observer.SYSTEM_ERRORS_WFM_DATA.sort((a, b) => {
-              if (a.TimeStamp > b.TimeStamp) {
-                return 1;
-              }
-              if (a.TimeStamp < b.TimeStamp) {
-                return -1;
-              }
-            });
             this.wfmDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_WFM_DATA);
             this.wfmSort.direction = 'desc';
             this.wfmSort.active = 'TimeStamp';
@@ -121,14 +156,6 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             } else {
               this.observer.SYSTEM_ERRORS_COMMAND_DATA = result;
             }
-            this.observer.SYSTEM_ERRORS_COMMAND_DATA.sort((a, b) => {
-              if (a.TimeStamp > b.TimeStamp) {
-                return 1;
-              }
-              if (a.TimeStamp < b.TimeStamp) {
-                return -1;
-              }
-            });
             this.commandDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_COMMAND_DATA);
             this.commandSort.direction = 'desc';
             this.commandSort.active = 'TimeStamp';
@@ -142,14 +169,6 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             } else {
               this.observer.SYSTEM_ERRORS_EVENT_DATA = result;
             }
-            this.observer.SYSTEM_ERRORS_EVENT_DATA.sort((a, b) => {
-              if (a.TimeStamp > b.TimeStamp) {
-                return 1;
-              }
-              if (a.TimeStamp < b.TimeStamp) {
-                return -1;
-              }
-            });
             this.eventDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_EVENT_DATA);
             this.eventSort.direction = 'desc';
             this.eventSort.active = 'TimeStamp';
@@ -163,14 +182,6 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             } else {
               this.observer.SYSTEM_ERRORS_RESULT_DATA = result;
             }
-            this.observer.SYSTEM_ERRORS_RESULT_DATA.sort((a, b) => {
-              if (a.TimeStamp > b.TimeStamp) {
-                return 1;
-              }
-              if (a.TimeStamp < b.TimeStamp) {
-                return -1;
-              }
-            });
             this.resultDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_RESULT_DATA);
             this.resultSort.direction = 'desc';
             this.resultSort.active = 'TimeStamp';
@@ -184,14 +195,6 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             } else {
               this.observer.SYSTEM_ERRORS_OTHER_DATA = result;
             }
-            this.observer.SYSTEM_ERRORS_OTHER_DATA.sort((a, b) => {
-              if (a.TimeStamp > b.TimeStamp) {
-                return 1;
-              }
-              if (a.TimeStamp < b.TimeStamp) {
-                return -1;
-              }
-            });
             this.otherDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_OTHER_DATA);
             this.otherSort.direction = 'desc';
             this.otherSort.active = 'TimeStamp';
@@ -377,5 +380,41 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
       return `${this.isAllSelected(source) ? 'select' : 'deselect'} all`;
     }
     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.AdapterType + 1}`;
+  }
+
+  onPage(paginator) {
+    this.paginator = paginator;
+    if (this.paginator) {
+      this.pageSize = this.paginator.pageSize;
+      this.app.setStorage('ErrorsPageSize', this.paginator.pageSize);
+      if (this.paginator.pageIndex > 0) {
+        this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+      switch (this.Type) {
+        case 'WFM': {
+          this.wfmDataSource.paginator = this.paginator;
+          break;
+        }
+        case 'Command': {
+          this.commandDataSource.paginator = this.paginator;
+          break;
+        }
+        case 'Event': {
+          this.eventDataSource.paginator = this.paginator;
+          break;
+        }
+        case 'Result': {
+          this.resultDataSource.paginator = this.paginator;
+          break;
+        }
+        case 'Other': {
+          this.otherDataSource.paginator = this.paginator;
+          break;
+        }
+      }
+    }
+    if (!paginator.hasNextPage()) {
+      this.getErrors({index: this.selectIndex, tab: {textLabel: this.Type}}, true);
+    }
   }
 }
