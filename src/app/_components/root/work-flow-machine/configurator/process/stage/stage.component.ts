@@ -301,6 +301,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.wfm.StageConfigure = null;
+    this.registerCompletionItemProvider?.dispose();
     if (this.wfm.ProcessConfigureName) {
       this.wfm.getStageReturns();
       setTimeout(() => {

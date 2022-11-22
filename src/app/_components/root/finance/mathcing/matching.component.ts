@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
 import {
   AdminAreaService,
@@ -42,7 +42,7 @@ import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
   ]
 })
 
-export class MatchingComponent implements OnInit, AfterViewInit {
+export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
   ObjectKeys = Object.keys;
   SelectedTab: string;
   gateProtocolColumns: string[] = ['Id', 'Gate', 'Source', 'FileName', 'DateTime', 'Status', 'Action'];
@@ -1625,4 +1625,8 @@ export class MatchingComponent implements OnInit, AfterViewInit {
   };
 
   // endregion
+
+  ngOnDestroy(): void {
+    this.registerCompletionItemProvider?.dispose();
+  }
 }

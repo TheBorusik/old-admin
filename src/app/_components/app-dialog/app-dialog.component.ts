@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -31,6 +31,7 @@ import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 import {filter, take} from 'rxjs/operators';
 import {rules} from '../root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-rules';
+import CustomLanguage from '../root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-lang';
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -72,7 +73,7 @@ export interface Filed {
   templateUrl: './app-dialog.component.html',
   styleUrls: ['./app-dialog.component.scss']
 })
-export class AppDialogComponent implements OnInit, AfterViewInit {
+export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   FormGroup: FormGroup;
   FormGroups: FormGroup[];
   FormFields: [Filed[]];
@@ -226,7 +227,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
   registerCompletionItemProvider;
   KeyWords: string[];
-
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer,
@@ -1642,6 +1642,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
   }
 
   updateMonaco(language) {
+    monaco.languages.setMonarchTokensProvider(language, CustomLanguage);
     const getKeyWords = (range) => this.KeyWords.map(x => getKeyword(x, range));
     const getKeyword = (name, range) => ({
       label: name,
@@ -1650,7 +1651,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
       range: range
     });
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
-      provideCompletionItems: function(model, position) {
+      provideCompletionItems: (model, position) => {
         const word = model.getWordUntilPosition(position);
         const range = {
           startLineNumber: position.lineNumber,
@@ -1659,9 +1660,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
           endColumn: word.endColumn
         };
         return {
-          suggestions: [
-            ...getKeyWords(range)
-          ]
+          suggestions: getKeyWords(range)
         };
       }
     });
@@ -1778,5 +1777,9 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
 
 
   // endregion
+
+  ngOnDestroy(): void {
+    this.registerCompletionItemProvider?.dispose();
+  }
 }
 
