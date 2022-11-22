@@ -18,7 +18,7 @@ export class ReleasesSystemDialogComponent implements OnInit {
   AdaptersSource: MatTableDataSource<AdapterInfo>
   ApplicationsSource: MatTableDataSource<AdapterInfo>
 
-  dataColumns = ['AdapterType', 'ServiceName', 'ImageName', 'ImageTag'];
+  dataColumns = ['AdapterType', 'ServiceName', 'ImageName', 'LastImageTag', 'ImageTag'];
 
   constructor(public dialogRef: MatDialogRef<ReleasesSystemDialogComponent>,
               public app: AppService,

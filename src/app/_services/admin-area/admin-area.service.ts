@@ -3608,9 +3608,9 @@ export class AdminAreaService {
     });
   }
 
-  addReleaseMetaDataScript(Version: string, TableName: string, ScriptName: string): Promise<any> {
+  addReleaseMetaDataScript(Version: string, TableName: string, ScriptName: string, Value: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.ReleasesMetaDataScriptAdd, {Version, TableName, ScriptName}).then(result => {
+      this.ws.Command(Command.ReleasesMetaDataScriptAdd, {Version, TableName, ScriptName, Value}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);

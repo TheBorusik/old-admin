@@ -4,7 +4,10 @@ import {MatTableDataSource} from '@angular/material/table';
 import {AppService} from '../../../../_services/app/app.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatDialog} from '@angular/material/dialog';
-import {ReleasesMetadataDialogComponent} from './releases.metadata.dialog/releases.metadata.dialog.component';
+import {
+  getScriptNameInternal,
+  ReleasesMetadataDialogComponent
+} from './releases.metadata.dialog/releases.metadata.dialog.component';
 import {ReleasesSystemDialogComponent} from './releases.system.dialog/releases.system.dialog.component';
 import {ReleasesProcessesDialogComponent} from "./releases.processes.dialog/releases.processes.dialog.component";
 import {Validators} from "@angular/forms";
@@ -179,20 +182,22 @@ export class ReleasesComponent implements AfterViewInit {
   }
 
   showInstruction(release: Release) {
-    const dialog = this.app.dialogue('EditCodeMirror', 'launch', 'Release', 'Instruction', null, {
-      CodeMirror: release.Instruction,
-      Language: 'sql',
-      width: '70%',
-      height: '70%',
-      Submit: 'Save'
-    });
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        release.Instruction = dialog.componentInstance.additional['CodeMirror'];
-        this.admin.updateReleaseInstruction(release.Version, release.Instruction).then(result => {
-
-        })
-      }
+    this.admin.getReleaseMetaDataRelatedData(release.Version).then(result => {
+      const dialog = this.app.dialogue('EditCodeMirror', 'launch', 'Release', 'Instruction', null, {
+        CodeMirror: release.Instruction,
+        KeyWords: result.Scripts.map(x => getScriptNameInternal(release.Version, x.TableName, x.ScriptName)),
+        Language: 'html',
+        width: '70%',
+        height: '70%',
+        Submit: 'Save'
+      });
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          release.Instruction = dialog.componentInstance.additional['CodeMirror'];
+          this.admin.updateReleaseInstruction(release.Version, release.Instruction).then(result => {
+          })
+        }
+      });
     });
   }
 

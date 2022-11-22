@@ -1,6 +1,6 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {AppService} from '../../../../../_services/app/app.service';
+import {AppService, HandlerFile} from '../../../../../_services/app/app.service';
 import {Validators} from '@angular/forms';
 import {
   AdminAreaService,
@@ -9,6 +9,10 @@ import {
 } from '../../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {CdkDragDrop, moveItemInArray} from "@angular/cdk/drag-drop";
+
+export function getScriptNameInternal(version: string, tableName: string, scriptName: string) {
+  return `${tableName}.${scriptName}.V${version}.sql`;
+}
 
 @Component({
   selector: 'app-releases.metadata.dialog',
@@ -75,25 +79,50 @@ export class ReleasesMetadataDialogComponent implements OnInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       TableName: ['', Validators.required],
       ScriptName: ['', Validators.required]
+
     });
     dialog.componentInstance.FormFields = [
       [
         {type: 'select', label: 'TableName', control: 'TableName', options: this.TableNames},
         {type: 'input', label: 'ScriptName', control: 'ScriptName',},
+      ],
+      [
+        {
+          type: 'file',
+          label: 'File',
+          control: 'File',
+        }
       ]
     ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const {TableName, ScriptName} = dialog.componentInstance.FormGroup.value;
-        const data = this.dataSource.data;
-        if (!data.find(x => x.TableName === TableName && x.ScriptName === ScriptName)) {
-          this.admin.addReleaseMetaDataScript(this.data.Release.Version, TableName, ScriptName)
-            .then(result => {
-              this.dataSource.data = result.Scripts;
-            })
-        } else {
-          this.app.say('warn', `${this.getScriptNameInternal(TableName, ScriptName)} already exist`, 100, undefined, undefined, 'OK');
-        }
+        const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
+        this.loadFileContent(files[0]).then(content => {
+          const data = this.dataSource.data;
+          if (!data.find(x => x.TableName === TableName && x.ScriptName === ScriptName)) {
+            this.admin.addReleaseMetaDataScript(this.data.Release.Version, TableName, ScriptName, content)
+              .then(result => {
+                this.dataSource.data = result.Scripts;
+              })
+          } else {
+            this.app.say('warn', `${getScriptNameInternal(this.data.Release.Version, TableName, ScriptName)} already exist`, 100, undefined, undefined, 'OK');
+          }
+        })
+      }
+    });
+  }
+
+  loadFileContent(file: any) {
+    return new Promise<string>(resolve => {
+      if (!file) {
+        resolve('');
+      } else {
+        const reader = new FileReader();
+        reader.readAsText(file);
+        reader.onload = () => {
+          resolve(reader.result.toString());
+        };
       }
     });
   }
@@ -125,12 +154,9 @@ export class ReleasesMetadataDialogComponent implements OnInit {
       })
   }
 
-
   getScriptName(script: Script) {
-    return this.getScriptNameInternal(script.TableName, script.ScriptName)
+    return getScriptNameInternal(this.data.Release.Version, script.TableName, script.ScriptName)
   }
 
-  private getScriptNameInternal(tableName: string, scriptName: string) {
-    return `${tableName}.${scriptName}.V${this.data.Release.Version}.sql`;
-  }
+
 }

@@ -27,6 +27,13 @@
           <input matInput [value]="model['ImageName']" (input)="model['ImageNameDraft'] = $event.target.value">
         </td>
       </ng-container>
+      <!-- LastImageTag Column -->
+      <ng-container matColumnDef="LastImageTag">
+        <th *matHeaderCellDef mat-header-cell>LastImageTag</th>
+        <td *matCellDef="let model" mat-cell>
+          {{model['LastImageTag']}}
+        </td>
+      </ng-container>
       <!-- ImageTag Column -->
       <ng-container matColumnDef="ImageTag">
         <th *matHeaderCellDef mat-header-cell>ImageTag</th>
@@ -42,7 +49,7 @@
               </mat-option>
             </mat-select>
             <span *ngIf="model['ImageTags'].length>1 && !data.Release['IsBlocked']"
-                  style="align-self: center;margin-left: 10px;color:#ffc107">+{{model['ImageTags'].length}}</span>
+                  style="align-self: center;margin-left: 10px;color:#ffc107">+{{ model['ImageTags'].length - 1}}</span>
           </div>
         </td>
       </ng-container>
