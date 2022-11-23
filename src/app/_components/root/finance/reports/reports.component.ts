@@ -152,12 +152,12 @@ export class ReportsComponent implements AfterViewInit {
             type: 'select',
             label: 'Time Zone',
             control: 'TimeZoneId',
-            options: Object.keys(result.TimeZones).filter(item=>result.TimeZones[item])
+            options: result.TimeZones.filter(item=>item.UtcOffset).map(item=>({...item, UtcOffset: item.UtcOffset < 0 ? '+' + item.UtcOffset : item.UtcOffset }))
               .sort((a, b) => {
-                const aTimeZone = +result.TimeZones[a].replace(':', '');
-                const bTimeZone = +result.TimeZones[b].replace(':', '');
-                const aCountry = a;
-                const bCountry = b;
+                const aTimeZone = +a.UtcOffset.replace(':', '');
+                const bTimeZone = +b.UtcOffset.replace(':', '');
+                const aCountry = a.DisplayName;
+                const bCountry = b.DisplayName;
                 if(aTimeZone == bTimeZone)
                 {
                   return ('' + aCountry).localeCompare(bCountry);
@@ -166,11 +166,13 @@ export class ReportsComponent implements AfterViewInit {
                 {
                   return (aTimeZone < bTimeZone) ? -1 : 1;
                 }
-              }).map(item => ({timeZone: '(UTC ' + (result.TimeZones[item]) + ')' as string, country: item}))
+              }).map(item => ({timeZone: '(UTC ' + (item.UtcOffset) + ')' as string, country: item.DisplayName, id: item.Id}))
               ,
-            prop: 'country',
-            propName: 'timeZone',
-            withoutDash: true
+            prop: 'timeZone',
+            propName: 'country',
+            withoutDash: true,
+            fullValue: true,
+            searchable: true,
           },
           {
             type: 'period',
@@ -183,7 +185,7 @@ export class ReportsComponent implements AfterViewInit {
         if (dialog.componentInstance.Submit) {
           const MercId = dialog.componentInstance.FormGroup.get('MercId').value;
           const ReportType = dialog.componentInstance.FormGroup.get('ReportType').value;
-          const TimeZoneId = dialog.componentInstance.FormGroup.get('TimeZoneId').value;
+          const TimeZoneId = dialog.componentInstance.FormGroup.get('TimeZoneId').value.id;
           const start = dialog.componentInstance.FormGroup.get('Date').value.start;
           const end = dialog.componentInstance.FormGroup.get('Date').value.end;
           const timeZone = -start.getTimezoneOffset() / 60;

@@ -53,6 +53,7 @@ export interface Filed {
   prop: string,
   propName: string,
   withoutDash: boolean,
+  searchable: boolean,
   min: number,
   max: number,
   action: void,
@@ -914,6 +915,10 @@ export class AppDialogComponent implements OnInit, AfterViewInit {
         });
       }
     });
+  }
+
+  display(value: any, names: string[]) {
+    return value;
   }
 
   removePermission(event?: CdkDragDrop<Permission[]>, permission?: Permission) {
