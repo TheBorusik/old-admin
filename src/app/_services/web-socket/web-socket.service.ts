@@ -192,7 +192,9 @@ export class WebSocketService {
       //   console.log(this.app.Fruits);
       // });
       this.app.Authorized = true;
-      if (this.router.url === '/') {
+      if (sessionStorage.getItem('LastNavigate')) {
+        this.app.navigate(sessionStorage.getItem('LastNavigate'));
+      } else if (this.router.url === '/') {
         this.app.navigate('/home');
       }
     });
@@ -543,6 +545,9 @@ export class WebSocketService {
               break;
             }
           }
+        }
+        if (data.Type === MessageTypes.LogoutResult) {
+          sessionStorage.clear();
         }
         if (data.Type === MessageTypes.Ping) {
           // this.pong(data.CorrelationId);
