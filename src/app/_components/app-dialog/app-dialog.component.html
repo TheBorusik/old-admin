@@ -4369,29 +4369,46 @@
   <ng-template #select let-action='action' let-async='async' let-control='control' let-fullValue='fullValue'
                let-label='label'
                let-multiple='multiple'
+               let-searchable='searchable'
                let-options='options'
                let-prop='prop'
+               let-withoutDash='withoutDash'
                let-propName='propName'
                let-tooltip='tooltip'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <mat-select *ngIf="!multiple && async" formControlName="{{control}}">
+      <mat-select *ngIf="!multiple && async && !searchable" formControlName="{{control}}">
         <mat-option *ngFor="let option of options | async" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
                     [value]="fullValue ? option : (prop ? option[prop] : option)"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
           {{prop ? option[prop] : option === null ? '------' : option}}
-          {{propName ? ' - ' + option[propName] : null}}
+          {{ withoutDash ? (propName ? ' ' + option[propName] : null) : (propName ? ' - ' + option[propName] : null)}}
         </mat-option>
       </mat-select>
-      <mat-select (selectionChange)="action? action($event.value): null" *ngIf="!multiple && !async"
+      <mat-select (selectionChange)="action? action($event.value): null" *ngIf="!multiple && !async && !searchable"
                   formControlName="{{control}}">
         <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
                     [value]="fullValue ? option : (prop ? option[prop] : option)"
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
           {{prop ? option[prop] : option === null ? '------' : option}}
-          {{propName ? ' - ' + option[propName] : null}}
+          {{ withoutDash ? (propName ? ' ' + option[propName] : null) : (propName ? ' - ' + option[propName] : null)}}
+        </mat-option>
+      </mat-select>
+      <mat-select [panelClass]="'full-select-options'" (selectionChange)="action? action($event.value): null" *ngIf="!multiple && !async && searchable"
+                  formControlName="{{control}}">
+        <mat-form-field class="field" color="accent"
+                        style="position: sticky; top: 0; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+          <input #search matInput placeholder="Search">
+        </mat-form-field>
+        <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                    [style.display]="(option[prop]?.toLowerCase()+option[propName]?.toLowerCase()).includes(search?.value.toLowerCase()) ? '': 'none'"
+                    [value]="fullValue ? option : (prop ? option[prop] : option)"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="after">
+          {{prop ? option[prop] : option === null ? '------' : option}}
+          {{ withoutDash ? (propName ? ' ' + option[propName] : null) : (propName ? ' - ' + option[propName] : null)}}
         </mat-option>
       </mat-select>
       <mat-select #matSelect *ngIf="multiple && async" [multiple]="multiple" formControlName="{{control}}">
@@ -4424,7 +4441,7 @@
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
           {{prop ? option[prop] : option === null ? '------' : option}}
-          {{propName ? ' - ' + option[propName] : null}}
+          {{ withoutDash ? (propName ? ' ' + option[propName] : null) : (propName ? ' - ' + option[propName] : null)}}
         </mat-option>
       </mat-select>
       <mat-select #matSelect (closed)="SelectSearch.value = ''" *ngIf="multiple && !async" [multiple]="multiple "
@@ -4493,7 +4510,7 @@
                     matTooltipClass="full-content-tooltip primary-tooltip"
                     matTooltipPosition="after">
           {{prop ? option[prop] : option}}
-          {{propName ? ' - ' + option[propName] : null}}
+          {{ withoutDash ? (propName ? ' ' + option[propName] : null) : (propName ? ' - ' + option[propName] : null)}}
         </mat-option>
       </mat-select>
     </mat-form-field>
@@ -4557,7 +4574,9 @@
                   placeholder: field.placeholder,
                   control: field.control,
                   fullValue: field.fullValue,
+                  searchable: field.searchable,
                   prop: field.prop,
+                  withoutDash: field.withoutDash,
                   propName: field.propName,
                   tooltip: field.tooltip,
                   options: field.options,
