@@ -4402,7 +4402,7 @@
           {{ withoutDash ? (propName ? ' ' + option[propName] : null) : (propName ? ' - ' + option[propName] : null)}}
         </mat-option>
       </mat-select>
-      <mat-select (selectionChange)="action? action($event.value): null" *ngIf="!multiple && !async && searchable"
+      <mat-select [panelClass]="'full-select-options'" (selectionChange)="action? action($event.value): null" *ngIf="!multiple && !async && searchable"
                   formControlName="{{control}}">
         <mat-form-field class="field" color="accent"
                         style="position: sticky; top: 0; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
