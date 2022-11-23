@@ -1069,9 +1069,6 @@
              formControlName="FailedUrl"
              id="FailedUrl"
              matInput>
-      <mat-error *ngIf="User.get('FailedUrl').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
       <mat-error *ngIf="User.get('FailedUrl').hasError('invalid')">
         {{User.get('FailedUrl').errors['invalid']}}
       </mat-error>
@@ -1086,9 +1083,6 @@
              formControlName="SuccessUrl"
              id="SuccessUrl"
              matInput>
-      <mat-error *ngIf="User.get('SuccessUrl').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
       <mat-error *ngIf="User.get('SuccessUrl').hasError('invalid')">
         {{User.get('SuccessUrl').errors['invalid']}}
       </mat-error>

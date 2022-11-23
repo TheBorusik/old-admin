@@ -557,8 +557,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         const NewUser = {
           Name: dialog.componentInstance.User.get('Name').value,
           ClientPublicKey: dialog.componentInstance.User.get('PublicKey').value,
-          FailedUrl: dialog.componentInstance.User.get('FailedUrl').value,
-          SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value,
+          FailedUrl: dialog.componentInstance.User.get('FailedUrl').value.trim() !== '' ? dialog.componentInstance.User.get('FailedUrl').value.trim() : null,
+          SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value.trim() !== '' ? dialog.componentInstance.User.get('SuccessUrl').value.trim() : null,
           MercId: dialog.componentInstance.User.get('MercId').value,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
         } as Auth;
@@ -773,8 +773,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       });
     dialog.afterOpened().subscribe(() => {
       dialog.componentInstance.User.get('Name').setValue(website.Name);
-      dialog.componentInstance.User.get('FailedUrl').setValue(website.FailedUrl);
-      dialog.componentInstance.User.get('SuccessUrl').setValue(website.SuccessUrl);
+      dialog.componentInstance.User.get('FailedUrl').setValue(website.FailedUrl !== null ? website.FailedUrl : '');
+      dialog.componentInstance.User.get('SuccessUrl').setValue(website.SuccessUrl !== null ? website.SuccessUrl : '');
       dialog.componentInstance.User.get('AuthId').setValue(website.AuthId);
       dialog.componentInstance.User.get('AuthId').disable();
       dialog.componentInstance.User.get('MercId').setValue(website.MercId);
@@ -787,8 +787,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           AuthId: website.AuthId,
           Name: dialog.componentInstance.User.get('Name').value,
           MercId: dialog.componentInstance.User.get('MercId').value,
-          FailedUrl: dialog.componentInstance.User.get('FailedUrl').value,
-          SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value,
+          FailedUrl: dialog.componentInstance.User.get('FailedUrl').value.trim() !== '' ? dialog.componentInstance.User.get('FailedUrl').value.trim() : null,
+          SuccessUrl: dialog.componentInstance.User.get('SuccessUrl').value.trim() !== '' ? dialog.componentInstance.User.get('SuccessUrl').value.trim() : null,
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData),
         } as Auth;
         this.admin.updateAuth(updateUser).then(resolve => {
