@@ -380,7 +380,9 @@ export class AppService implements OnDestroy {
   }
 
   clearSession(why?: string) {
-    sessionStorage.clear();
+    sessionStorage.removeItem('ID');
+    sessionStorage.removeItem('Admin_' + this.DeviceId);
+    sessionStorage.removeItem('MessageCount_' + this.DeviceId);
     this.getDeviceId().then(result => this.DeviceId = result);
     clearTimeout(this.sessionTimeOut);
     clearInterval(this.pingInterval);
@@ -557,6 +559,9 @@ export class AppService implements OnDestroy {
         });
       }
     });
+    if(destination !== '/'){
+      this.setSession('LastNavigate', destination)
+    }
   }
 
   redirect(params: { Url: string, Method: string, PostData: any }) {
