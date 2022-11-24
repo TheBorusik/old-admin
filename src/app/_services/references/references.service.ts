@@ -107,6 +107,7 @@ export interface ErrorMapping {
 export interface PaymentMethod {
   Id: number;
   Name?: string;
+  DisplayName?: string;
   GroupName?: string;
   Description?: string;
   File?: File;

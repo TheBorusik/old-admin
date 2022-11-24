@@ -25,7 +25,7 @@ import {CommandInfo, ObserverService} from '../../../../_services/observer/obser
   ]
 })
 export class PaymentMethodTypesComponent implements AfterViewInit {
-  displayedColumns: string[] = ['Id', 'Logo', 'Name', 'GroupName', 'Description', 'Action'];
+  displayedColumns: string[] = ['Id', 'Logo', 'Name', 'DisplayName', 'GroupName', 'Description', 'Action'];
   dataSource = new MatTableDataSource<PaymentMethod>(this.references.PAYMENT_METHOD_TYPE_DATA);
 
   paginator: MatPaginator;
@@ -135,6 +135,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         });
       dialog.componentInstance.FormGroup = this.app.formBuilder.group({
         Name: [PaymentMethod ? PaymentMethod.Name : '', Validators.required],
+        DisplayName: [PaymentMethod ? PaymentMethod.DisplayName : '', Validators.required],
         GroupName: [PaymentMethod ? PaymentMethod.GroupName : '', Validators.required],
         Description: [PaymentMethod ? PaymentMethod.Description : ''],
         File: [PaymentMethod?.File?.FileLink ? PaymentMethod.File.FileLink : null],
@@ -148,8 +149,13 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
             control: 'Name'
           },
           {
+            type: 'input',
+            label: 'Display Name',
+            control: 'DisplayName'
+          },
+          {
             type: 'select',
-            label: 'GroupName',
+            label: 'Group Name',
             control: 'GroupName',
             options: result.PaymentMethodGroups,
           },
@@ -248,6 +254,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         });
       dialog.componentInstance.FormGroup = this.app.formBuilder.group({
         Name: [{value: PaymentMethod.Name, disabled: true}, Validators.required],
+        DisplayName: [PaymentMethod.DisplayName, Validators.required],
         GroupName: [PaymentMethod.GroupName, Validators.required],
         Description: [PaymentMethod.Description],
         File: [PaymentMethod.File?.FileLink ? PaymentMethod.File.FileLink : null],
@@ -261,8 +268,13 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
             control: 'Name'
           },
           {
+            type: 'input',
+            label: 'Display Name',
+            control: 'DisplayName'
+          },
+          {
             type: 'select',
-            label: 'GroupName',
+            label: 'Group Name',
             control: 'GroupName',
             options: result.PaymentMethodGroups,
           },
