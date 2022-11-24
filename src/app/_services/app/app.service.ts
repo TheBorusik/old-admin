@@ -560,7 +560,7 @@ export class AppService implements OnDestroy {
       }
     });
     if(destination !== '/'){
-      this.setSession('LastNavigate', destination)
+      this.setSession('LastNavigateAdmin', destination)
     }
   }
 
