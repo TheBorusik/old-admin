@@ -197,24 +197,19 @@ export class TransactionsComponent implements AfterViewInit {
     this.TransactionSource.filteredData.forEach(item => {
       const transaction = {
         ...item, ...{
-          Amount: item.Amount.Value * Math.pow(10, item.Amount.MinorUnits),
-          AmountCurrency: item.Amount.Currency,
-          AmountMinorUnits: item.Amount.MinorUnits,
-          TotalFee: item.TotalFee?.Value * Math.pow(10, item.TotalFee?.MinorUnits),
+          Amount: item.Amount? item.Amount.Value * Math.pow(10, item.Amount.MinorUnits) : null,
+          AmountCurrency: item.Amount?.Currency,
+          AmountMinorUnits: item.Amount?.MinorUnits,
+          TotalFee: item.TotalFee ? item.TotalFee.Value * Math.pow(10, item.TotalFee.MinorUnits) : null,
           TotalFeeCurrency: item.TotalFee?.Currency,
           TotalFeeMinorUnits: item.TotalFee?.MinorUnits,
-          RollingReserve: item.RollingReserve?.Value * Math.pow(10, item.RollingReserve?.MinorUnits),
+          RollingReserve: item.RollingReserve ? item.RollingReserve.Value * Math.pow(10, item.RollingReserve.MinorUnits) : null,
           RollingReserveCurrency: item.RollingReserve?.Currency,
-          RollingReserveMinorUnits: item.RollingReserve?.MinorUnits,
-          DateTime: item['TableDateTime'],
-          ExecDateTime: item['TableUpdateDateTime'],
-          UpdateDateTime: item['TableExecDateTime']
+          RollingReserveMinorUnits: item.RollingReserve?.MinorUnits
         }
-      };
+      }
       delete transaction.AdditionalInfo;
-      delete transaction['TableDateTime'];
-      delete transaction['TableUpdateDateTime'];
-      delete transaction['TableExecDateTime'];
+      delete transaction.Details;
       registry.push(transaction);
     });
     this.app.exportAsExcelFile(registry, 'Transactions_Merchant_' + this.TransactionsFilter.get('MercId').value);
