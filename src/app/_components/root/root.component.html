@@ -7,15 +7,18 @@
     </div>
     <!-- region System  -->
     <button (click)="app.MenuActive = 'system'"
-            *ngIf="this.app.AuthId === 1 || app.Permissions.includes(487) ||
+            *ngIf="this.app.AuthId === 1 ||
+            app.Permissions.includes(487) ||
     app.Permissions.includes(488) ||
+    app.Permissions.includes(491)||
+    app.Permissions.includes(943) ||
+    app.Permissions.includes(993) ||
     app.Permissions.includes(572) ||
+    app.Permissions.includes(704) ||
+    app.Permissions.includes(604) ||
     app.Permissions.includes(489) ||
     app.Permissions.includes(490) ||
-    app.Permissions.includes(943) ||
-    app.Permissions.includes(491)||
-    app.Permissions.includes(604)||
-    app.Permissions.includes(704)" [class.active]="app.MenuActive === 'system'"
+    app.Permissions.includes(491)" [class.active]="app.MenuActive === 'system'"
             color="accent"
             mat-flat-button>
       <mat-icon>architecture</mat-icon>
