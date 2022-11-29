@@ -192,8 +192,8 @@ export class WebSocketService {
       //   console.log(this.app.Fruits);
       // });
       this.app.Authorized = true;
-      if (sessionStorage.getItem('LastNavigate')) {
-        this.app.navigate(sessionStorage.getItem('LastNavigate'));
+      if (sessionStorage.getItem('LastNavigateAdmin') && data.Type === MessageTypes.AuthResult) {
+        this.app.navigate(sessionStorage.getItem('LastNavigateAdmin'));
       } else if (this.router.url === '/') {
         this.app.navigate('/home');
       }

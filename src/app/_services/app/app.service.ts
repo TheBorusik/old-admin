@@ -559,8 +559,10 @@ export class AppService implements OnDestroy {
         });
       }
     });
-    if(destination !== '/'){
-      this.setSession('LastNavigate', destination)
+    if(destination !== '/' && destination.split('/').length > 3){
+      this.setSession('LastNavigateAdmin', destination.split('/').slice(0,4).join('/'))
+    } else if(destination !== '/'){
+      this.setSession('LastNavigateAdmin', destination);
     }
   }
 
