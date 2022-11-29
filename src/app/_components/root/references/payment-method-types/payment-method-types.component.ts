@@ -728,7 +728,9 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         }
       ],
     ];
-    setSelectors(Field.Type);
+    if (Field) {
+      setSelectors(Field.Type);
+    }
 
     function setSelectors(type): void {
       if (type === 'select') {
