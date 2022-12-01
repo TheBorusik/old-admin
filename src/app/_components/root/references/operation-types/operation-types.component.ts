@@ -16,6 +16,7 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
 
   message: string;
   OperationNodes: OperationTypeNode[];
+  FilteredOperationNodes: OperationTypeNode[];
 
   constructor(public app: AppService, public references: ReferencesService) {
     this.app.MenuActive = 'references';
@@ -48,6 +49,7 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
       this.references.OPERATION_TYPE_DATA = resolve.Operations;
       // this.dataSource = new MatTreeNestedDataSource<OperationTypeNode>();
       this.OperationNodes = resolve.OperationNodes;
+      this.FilteredOperationNodes = resolve.OperationNodes;
       this.message = null;
     }).catch(reject => {
       this.message = 'Error';
@@ -114,10 +116,7 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
 
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
-    // this.dataSource.filter = filterValue.trim().toLowerCase();
-    // if (this.dataSource.paginator) {
-    //   this.dataSource.paginator.firstPage();
-    // }
+    this.FilteredOperationNodes = this.OperationNodes.filter((item=> item.Direction.toLowerCase().includes(filterValue.trim().toLowerCase())))
   }
 
 }
