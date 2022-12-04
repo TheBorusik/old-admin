@@ -1,8 +1,8 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {AppService} from '../../../../_services/app/app.service';
+import {AppService, Directories} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {ErrorOperation, ObserverService} from '../../../../_services/observer/observer.service';
-import {MatSort} from '@angular/material/sort';
+import {MatSort, Sort} from '@angular/material/sort';
 import {SelectionModel} from '@angular/cdk/collections';
 import {MatPaginator} from '@angular/material/paginator';
 
@@ -32,7 +32,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   @ViewChild('otherSort', {static: true}) otherSort: MatSort;
   message: string;
   paginator: MatPaginator;
-  paginatorPageIndex: number = 0;
+  paginatorPageIndex = 0;
   pageSize: number;
   selectIndex: number;
   Type: string;
@@ -84,6 +84,11 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
+        this.app.dataSort(this.wfmDataSource, Directories.Errors);
+        this.app.dataSort(this.commandDataSource, Directories.Errors);
+        this.app.dataSort(this.eventDataSource, Directories.Errors);
+        this.app.dataSort(this.resultDataSource, Directories.Errors);
+        this.app.dataSort(this.otherDataSource, Directories.Errors);
         this.getErrors({index: 0, tab: {textLabel: 'WFM'}}, false);
         clearInterval(interval);
       }
@@ -136,6 +141,7 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
         this.app.say('accent', 'No more entries');
         this.message = null;
       } else {
+        const sortState: Sort = {active: 'TimeStamp', direction: 'desc'};
         switch (this.Type) {
           case 'WFM': {
             if (More) {
@@ -143,9 +149,10 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             } else {
               this.observer.SYSTEM_ERRORS_WFM_DATA = result;
             }
-            this.wfmDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_WFM_DATA);
-            this.wfmSort.direction = 'desc';
-            this.wfmSort.active = 'TimeStamp';
+            this.wfmDataSource.data = this.observer.SYSTEM_ERRORS_WFM_DATA;
+            this.wfmSort.direction = sortState.direction;
+            this.wfmSort.active = sortState.active;
+            this.wfmSort.sortChange.emit(sortState);
             this.wfmDataSource.sort = this.wfmSort;
             this.message = null;
             break;
@@ -156,9 +163,10 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             } else {
               this.observer.SYSTEM_ERRORS_COMMAND_DATA = result;
             }
-            this.commandDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_COMMAND_DATA);
-            this.commandSort.direction = 'desc';
-            this.commandSort.active = 'TimeStamp';
+            this.commandDataSource.data = this.observer.SYSTEM_ERRORS_COMMAND_DATA;
+            this.commandSort.direction = sortState.direction;
+            this.commandSort.active = sortState.active;
+            this.commandSort.sortChange.emit(sortState);
             this.commandDataSource.sort = this.commandSort;
             this.message = null;
             break;
@@ -169,9 +177,10 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             } else {
               this.observer.SYSTEM_ERRORS_EVENT_DATA = result;
             }
-            this.eventDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_EVENT_DATA);
-            this.eventSort.direction = 'desc';
-            this.eventSort.active = 'TimeStamp';
+            this.eventDataSource.data = this.observer.SYSTEM_ERRORS_EVENT_DATA;
+            this.eventSort.direction = sortState.direction;
+            this.eventSort.active = sortState.active;
+            this.eventSort.sortChange.emit(sortState);
             this.eventDataSource.sort = this.eventSort;
             this.message = null;
             break;
@@ -182,9 +191,10 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             } else {
               this.observer.SYSTEM_ERRORS_RESULT_DATA = result;
             }
-            this.resultDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_RESULT_DATA);
-            this.resultSort.direction = 'desc';
-            this.resultSort.active = 'TimeStamp';
+            this.resultDataSource.data = this.observer.SYSTEM_ERRORS_RESULT_DATA;
+            this.resultSort.direction = sortState.direction;
+            this.resultSort.active = sortState.active;
+            this.resultSort.sortChange.emit(sortState);
             this.resultDataSource.sort = this.resultSort;
             this.message = null;
             break;
@@ -195,9 +205,10 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
             } else {
               this.observer.SYSTEM_ERRORS_OTHER_DATA = result;
             }
-            this.otherDataSource = new MatTableDataSource<ErrorOperation>(this.observer.SYSTEM_ERRORS_OTHER_DATA);
-            this.otherSort.direction = 'desc';
-            this.otherSort.active = 'TimeStamp';
+            this.otherDataSource.data = this.observer.SYSTEM_ERRORS_OTHER_DATA;
+            this.otherSort.direction = sortState.direction;
+            this.otherSort.active = sortState.active;
+            this.otherSort.sortChange.emit(sortState);
             this.otherDataSource.sort = this.otherSort;
             this.message = null;
             break;

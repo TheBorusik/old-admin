@@ -39,13 +39,33 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     CurrentStatus: string;
   }[] = [];
 
-  @ViewChild('manualSort', {static: false}) manualSort: MatSort;
-  @ViewChild('idleSort', {static: false}) idleSort: MatSort;
-  @ViewChild('corruptedSort', {static: false}) corruptedSort: MatSort;
-  @ViewChild('completedSort', {static: false}) completedSort: MatSort;
+  @ViewChild('manualSort', {static: false}) set ManualSort(sort: MatSort) {
+    if (sort) {
+      this.manualDataSource.sort = sort;
+      this.app.dataSort(this.manualDataSource);
+    }
+  }
+  @ViewChild('idleSort', {static: false}) set IdleSort(sort: MatSort) {
+    if (sort) {
+      this.idleDataSource.sort = sort;
+      this.app.dataSort(this.idleDataSource);
+    }
+  }
+  @ViewChild('corruptedSort', {static: false}) set CorruptedSort(sort: MatSort) {
+    if (sort) {
+      this.corruptedDataSource.sort = sort;
+      this.app.dataSort(this.corruptedDataSource);
+    }
+  }
+  @ViewChild('completedSort', {static: false}) set CompletedSort(sort: MatSort) {
+    if (sort) {
+      this.completedDataSource.sort = sort;
+      this.app.dataSort(this.completedDataSource);
+    }
+  }
 
   paginator: MatPaginator;
-  pageIndex: number = 0;
+  pageIndex = 0;
   pageSize: number;
 
   message = null;
@@ -410,37 +430,33 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         this.wfm.COMPLETED_PROCESS_DATA.forEach(process => {
           process.Type = process.Type ? process.Type : ProcessTypes.other;
         });
-        this.completedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.COMPLETED_PROCESS_DATA);
+        this.completedDataSource.data = this.wfm.COMPLETED_PROCESS_DATA;
         this.paginator.pageIndex = this.pageIndex;
         this.completedDataSource.paginator = this.paginator;
-        this.completedDataSource.sort = this.completedSort;
         break;
       }
       case 'Manual': {
         this.wfm.MANUAL_PROCESS_DATA.forEach(process => {
           process.Type = process.Type ? process.Type : ProcessTypes.other;
         });
-        this.manualDataSource = new MatTableDataSource<ViewProcess>(this.wfm.MANUAL_PROCESS_DATA);
+        this.manualDataSource.data = this.wfm.MANUAL_PROCESS_DATA;
         this.paginator.pageIndex = this.pageIndex;
         this.manualDataSource.paginator = this.paginator;
-        this.manualDataSource.sort = this.manualSort;
         break;
       }
       case 'Idle': {
         this.wfm.IDLE_PROCESS_DATA.forEach(process => {
           process.Type = process.Type ? process.Type : ProcessTypes.other;
         });
-        this.idleDataSource = new MatTableDataSource<ViewProcess>(this.wfm.IDLE_PROCESS_DATA);
+        this.idleDataSource.data = this.wfm.IDLE_PROCESS_DATA;
         this.paginator.pageIndex = this.pageIndex;
         this.idleDataSource.paginator = this.paginator;
-        this.idleDataSource.sort = this.idleSort;
         break;
       }
       case 'Corrupted': {
-        this.corruptedDataSource = new MatTableDataSource<ViewProcess>(this.wfm.CORRUPTED_PROCESS_DATA);
+        this.corruptedDataSource.data = this.wfm.CORRUPTED_PROCESS_DATA;
         this.paginator.pageIndex = this.pageIndex;
         this.corruptedDataSource.paginator = this.paginator;
-        this.corruptedDataSource.sort = this.corruptedSort;
         break;
       }
     }
@@ -502,7 +518,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     const numSelected = this.selection.selected.length;
     const numRows = dataSource.filteredData.length;
     return numSelected === numRows;
-  };
+  }
 
   masterToggle = (dataSource) => {
     if (this.isAllSelected(dataSource)) {
@@ -510,7 +526,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       return;
     }
     this.selection.select(...dataSource.filteredData);
-  };
+  }
 
   selectProcess = () => {
     this.SelectedProcesses = [];
@@ -521,6 +537,6 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         CurrentStatus: item.Status
       });
     });
-  };
+  }
 
 }

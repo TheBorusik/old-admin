@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {AdminAreaService, Terminal} from '../../../../_services/admin-area/admin-area.service';
 import {MatSort} from '@angular/material/sort';
-import {AppService} from '../../../../_services/app/app.service';
+import {AppService, Directories} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {ReferencesService} from '../../../../_services/references/references.service';
 import {MatPaginator} from '@angular/material/paginator';
@@ -17,12 +17,17 @@ export class TerminalsComponent implements AfterViewInit {
   dataSource = new MatTableDataSource<Terminal>(this.Terminals);
 
   paginator: MatPaginator;
-  pageIndex: number = 0;
+  pageIndex = 0;
   pageSize: number;
 
   message: string;
 
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
+  @ViewChild(MatSort, {static: true}) set Sort(sort: MatSort) {
+    if (sort) {
+      this.dataSource.sort = sort;
+      this.app.dataSort(this.dataSource);
+    }
+  }
 
   constructor(public app: AppService, public admin: AdminAreaService, private references: ReferencesService) {
     this.app.MenuActive = 'gateway';
@@ -74,17 +79,11 @@ export class TerminalsComponent implements AfterViewInit {
           item.Updated = new Date(item.Updated).toLocaleString('RU');
         });
         this.Terminals = resolve;
-        this.dataSource = new MatTableDataSource<Terminal>(this.Terminals);
+        this.dataSource.data = this.Terminals;
         this.app.getStorage('TerminalPageSize')
           .then(result => {
             this.pageSize = result ? Number(result) : 5;
           });
-        setTimeout(() => {
-          if (this.paginator) {
-            this.dataSource.paginator = this.paginator;
-          }
-        });
-        this.dataSource.sort = this.sort;
         this.message = null;
       })
       .catch(reject => {
@@ -128,16 +127,10 @@ export class TerminalsComponent implements AfterViewInit {
                         resolve.Created = new Date(resolve.Created).toLocaleString('RU');
                         resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
                         this.Terminals.push(resolve);
-                        this.dataSource = new MatTableDataSource<Terminal>(this.Terminals);
+                        this.dataSource.data = this.Terminals;
                         this.app.getStorage('TerminalPageSize').then(result => {
                           this.pageSize = result ? Number(result) : 5;
                         });
-                        setTimeout(() => {
-                          if (this.paginator) {
-                            this.dataSource.paginator = this.paginator;
-                          }
-                        });
-                        this.dataSource.sort = this.sort;
                         this.message = null;
                       })
                       .catch(reject => {
@@ -170,7 +163,6 @@ export class TerminalsComponent implements AfterViewInit {
                     Submit: 'Save'
                   });
                 dialog.afterOpened().subscribe(() => {
-                  console.log(terminal);
                   dialog.componentInstance.GateTypes = Gate;
                   dialog.componentInstance.Currencies = Currencies;
                   dialog.componentInstance.Merchants = Merchants;

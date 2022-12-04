@@ -1,8 +1,8 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {AdminAreaService, Report} from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {MatSort} from '@angular/material/sort';
-import {AppService} from '../../../../_services/app/app.service';
+import {MatSort, Sort} from '@angular/material/sort';
+import {AppService, Directories} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {Validators} from '@angular/forms';
 
@@ -17,12 +17,21 @@ export class ReportsComponent implements AfterViewInit {
   dataSource = new MatTableDataSource<Report>(this.Reports);
 
   paginator: MatPaginator;
-  pageIndex: number = 0;
+  pageIndex = 0;
   pageSize: number;
 
   message: string;
 
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
+  @ViewChild(MatSort, {static: true}) set Sort(sort: MatSort) {
+    if (sort) {
+      this.dataSource.sort = sort;
+      this.app.dataSort(this.dataSource, Directories.Reports);
+      const sortState: Sort = {active: 'Id', direction: 'desc'};
+      sort.active = sortState.active;
+      sort.direction = sortState.direction;
+      sort.sortChange.emit(sortState);
+    }
+  }
 
   constructor(public app: AppService, public adminArea: AdminAreaService) {
     this.app.MenuActive = 'finance';
@@ -102,12 +111,7 @@ export class ReportsComponent implements AfterViewInit {
             this.Reports = result.Models;
             this.paginator.firstPage();
           }
-          this.dataSource = new MatTableDataSource<Report>(this.Reports);
-          setTimeout(() => {
-            this.sort.direction = 'desc';
-            this.sort.active = 'Id';
-            this.dataSource.sort = this.sort;
-          });
+          this.dataSource.data = this.Reports;
           this.message = null;
         }
       })
