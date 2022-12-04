@@ -188,4 +188,18 @@ export class GateTransactionsComponent {
 
     dataSource.filter = filterValue ? filterValue.trim().toLowerCase() : '';
   }
+
+  exportData(): void {
+    const registry = [];
+    this.dataSource.filteredData.forEach(item => {
+      const transaction = {...item};
+      delete transaction.InitData;
+      delete transaction.AdditionalData;
+      delete transaction.UixData;
+      delete transaction.ResultData;
+      delete transaction.GateError;
+      registry.push(transaction);
+    });
+    this.app.exportAsExcelFile(registry, 'Gate Transactions');
+  }
 }
