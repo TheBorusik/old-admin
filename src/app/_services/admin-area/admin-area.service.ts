@@ -3777,19 +3777,15 @@ export class AdminAreaService {
     });
   }
 
-  updateLocalizationKey(Id: number, Application: string, Key: string, Context: string, DefaultValue: string): Promise<any> {
+  updateLocalizationKey(Id: number, DefaultValue: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.KeyUpdate, {
-        Id,
-        Key,
-        DefaultValue,
-        Application,
-        Context
-      }).then(result => {
-        resolve(result.LocalizationKey);
-      }).catch(error => {
-        reject(error);
-      });
+      this.ws.Command(Command.KeyUpdate, {Id, DefaultValue,})
+        .then(result => {
+          resolve(result.LocalizationKey);
+        })
+        .catch(error => {
+          reject(error);
+        });
     });
   }
 
@@ -3868,12 +3864,10 @@ export class AdminAreaService {
     });
   }
 
-  updateLocalizationTranslate(Id: number, KeyId: number, Language: string, Value: string): Promise<any> {
+  updateLocalizationTranslate(Id: number, Value: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.TranslateUpdate, {
         Id,
-        KeyId,
-        Language,
         Value
       }).then(result => {
         resolve(result.LocalizationTranslate);
