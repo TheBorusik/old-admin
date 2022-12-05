@@ -669,6 +669,13 @@ export class WebSocketService {
       error: (error) => {
         this.app.clearSession('error');
         this.app.log('error', 'WebSocket_ERROR!', error);
+        const dialog = this.app.dialogue('SubmitWarn', 'cloud_off',
+          `Connection lost...`, `Check internet connection or try again later`, null, {Submit: 'Retry connection'});
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            this.start();
+          }
+        });
         this.stop();
       }
     });
