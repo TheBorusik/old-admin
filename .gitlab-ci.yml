@@ -37,12 +37,12 @@ build-image:
   tags:
     - docker
   script:
-    - docker build -t hub.bropay.ru/$IMAGE .
-    - docker login hub.bropay.ru -u="bropay" -p="$HUB_BROPAY"
-    - docker push hub.bropay.ru/$IMAGE
-    - docker tag hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$BUILD
-    - docker push hub.bropay.ru/$IMAGE:$BUILD
-    - docker rmi hub.bropay.ru/$IMAGE hub.bropay.ru/$IMAGE:$BUILD
+    - docker build -t $HUB_NAME/$IMAGE .
+    - docker login $HUB_NAME -u="$HUB_LOGIN" -p="$HUB_PWD"
+    - docker push $HUB_NAME/$IMAGE
+    - docker tag $HUB_NAME/$IMAGE $HUB_NAME/$IMAGE:$BUILD
+    - docker push $HUB_NAME/$IMAGE:$BUILD
+    - docker rmi $HUB_NAME/$IMAGE $HUB_NAME/$IMAGE:$BUILD
 
 deploy:
   stage: deploy
