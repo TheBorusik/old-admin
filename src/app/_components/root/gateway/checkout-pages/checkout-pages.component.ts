@@ -317,48 +317,76 @@ export class CheckoutPagesComponent implements AfterViewInit {
             UpdateCheckoutPage.Website = UpdateCheckoutPage.Website.Name;
             this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
             if (CheckoutPage.Favicon !== UpdateCheckoutPage.Favicon && UpdateCheckoutPage.Favicon !== null) {
-              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'Favicon').then(fileId => {
-                this.admin.sendFile(fileId, UpdateCheckoutPage.Favicon).then(() => {
-                  UpdateCheckoutPage.Favicon = '/files/' + fileId;
+              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'Favicon')
+                .then(fileId => {
+                  this.admin.sendFile(fileId, UpdateCheckoutPage.Favicon)
+                    .then(() => {
+                      UpdateCheckoutPage.Favicon = '/files/' + fileId;
+                      this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+                    })
+                    .catch(error => {
+                      this.app.say('warn', 'Error: ' + error.message,
+                        100, null, null, 'OK');
+                    });
+                })
+                .catch(() => {
+                  UpdateCheckoutPage.Favicon = '';
                   this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
                 });
-              }).catch(() => {
-                UpdateCheckoutPage.Favicon = '';
-                this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
-              });
             }
             if (CheckoutPage.LogoUrl !== UpdateCheckoutPage.LogoUrl && UpdateCheckoutPage.LogoUrl !== null) {
-              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'LogoUrl').then(fileId => {
-                this.admin.sendFile(fileId, UpdateCheckoutPage.LogoUrl).then(() => {
-                  UpdateCheckoutPage.LogoUrl = '/files/' + fileId;
+              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'LogoUrl')
+                .then(fileId => {
+                  this.admin.sendFile(fileId, UpdateCheckoutPage.LogoUrl)
+                    .then(() => {
+                      UpdateCheckoutPage.LogoUrl = '/files/' + fileId;
+                      this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+                    })
+                    .catch(error => {
+                      this.app.say('warn', 'Error: ' + error.message,
+                        100, null, null, 'OK');
+                    });
+                })
+                .catch(() => {
+                  UpdateCheckoutPage.LogoUrl = '';
                   this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
                 });
-              }).catch(() => {
-                UpdateCheckoutPage.LogoUrl = '';
-                this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
-              });
             }
             if (CheckoutPage.BannerUrl !== UpdateCheckoutPage.BannerUrl && UpdateCheckoutPage.BannerUrl !== null) {
-              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'BannerUrl').then(fileId => {
-                this.admin.sendFile(fileId, UpdateCheckoutPage.BannerUrl).then(() => {
-                  UpdateCheckoutPage.BannerUrl = '/files/' + fileId;
+              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'BannerUrl')
+                .then(fileId => {
+                  this.admin.sendFile(fileId, UpdateCheckoutPage.BannerUrl)
+                    .then(() => {
+                      UpdateCheckoutPage.BannerUrl = '/files/' + fileId;
+                      this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+                    })
+                    .catch(error => {
+                      this.app.say('warn', 'Error: ' + error.message,
+                        100, null, null, 'OK');
+                    });
+                })
+                .catch(() => {
+                  UpdateCheckoutPage.BannerUrl = '';
                   this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
                 });
-              }).catch(() => {
-                UpdateCheckoutPage.BannerUrl = '';
-                this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
-              });
             }
             if (CheckoutPage.FontUrl !== UpdateCheckoutPage.FontUrl && UpdateCheckoutPage.FontUrl !== null) {
-              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'FontUrl').then(fileId => {
-                this.admin.sendFile(fileId, UpdateCheckoutPage.FontUrl).then(() => {
-                  UpdateCheckoutPage.FontUrl = '/files/' + fileId;
+              this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'FontUrl')
+                .then(fileId => {
+                  this.admin.sendFile(fileId, UpdateCheckoutPage.FontUrl)
+                    .then(() => {
+                      UpdateCheckoutPage.FontUrl = '/files/' + fileId;
+                      this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
+                    })
+                    .catch(error => {
+                      this.app.say('warn', 'Error: ' + error.message,
+                        100, null, null, 'OK');
+                    });
+                })
+                .catch(() => {
+                  UpdateCheckoutPage.FontUrl = '';
                   this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
                 });
-              }).catch(() => {
-                UpdateCheckoutPage.FontUrl = '';
-                this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
-              });
             }
           }
         });
