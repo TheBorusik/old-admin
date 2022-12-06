@@ -156,7 +156,7 @@ export class ErrorMappingComponent implements OnInit {
         Submit: map ? 'Save' : 'Create'
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      InternalCode: [map?.InternalCode, Validators.required],
+      InternalCode: [{value: map?.InternalCode, disabled: !!map}, Validators.required],
       Code: [map?.Code, Validators.required],
       Message: [map?.Message, Validators.required],
       Description: [map?.Description, Validators.required],
@@ -236,7 +236,7 @@ export class ErrorMappingComponent implements OnInit {
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Gate: [{value: this.GateFilter.get('Gate').value, disabled: true}],
-      GateCode: [map?.GateCode, Validators.required],
+      GateCode: [{value: map?.GateCode, disabled: !!map}, Validators.required],
       Code: [map?.Code, Validators.required],
       Message: [map?.Message, Validators.required],
       Description: [map?.Description, Validators.required],
