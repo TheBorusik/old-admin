@@ -50,7 +50,12 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
   @ViewChild('servicesPaginator', {static: false}) servicesPaginator: MatPaginator;
   @ViewChild('typesPaginator', {static: false}) typesPaginator: MatPaginator;
   @ViewChild('tableDataPaginator', {static: false}) tableDataPaginator: MatPaginator;
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
+  @ViewChild(MatSort, {static: true}) set Sort(sort: MatSort) {
+    if (sort) {
+      this.servicesDataSource.sort = sort;
+      this.app.dataSort(this.servicesDataSource);
+    }
+  }
 
   defaultCodeEditorText = '{\n\tCreateSection: "Push \'Add Section\' Button"\n}';
   message: string;
@@ -72,7 +77,6 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
       if (this.app.Authorized) {
         this.getAdapterHealth();
         this.servicesDataSource.paginator = this.servicesPaginator;
-        this.servicesDataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
@@ -104,9 +108,8 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
     this.message = 'Getting Services...';
     this.observer.getSystemServices().then((result: AdapterHealth[]) => {
       this.observer.SYSTEM_SERVICES_DATA = result;
-      this.servicesDataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
+      this.servicesDataSource.data = this.observer.SYSTEM_SERVICES_DATA;
       this.servicesDataSource.paginator = this.servicesPaginator;
-      this.servicesDataSource.sort = this.sort;
       this.message = null;
     }).catch(() => {
     });
@@ -123,8 +126,7 @@ export class AdaptersComponent implements OnInit, AfterViewInit {
             this.observer.SYSTEM_SERVICES_DATA.forEach((item, i) => {
               if (item === service) {
                 this.observer.SYSTEM_SERVICES_DATA.splice(i, 1);
-                this.servicesDataSource = new MatTableDataSource<AdapterHealth>(this.observer.SYSTEM_SERVICES_DATA);
-                this.servicesDataSource.sort = this.sort;
+                this.servicesDataSource.data = this.observer.SYSTEM_SERVICES_DATA;
               }
             });
           }

@@ -1,7 +1,7 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {ErrorMapping, ErrorReference, GateType, ReferencesService} from '../../../../_services/references/references.service';
-import {MatSort} from '@angular/material/sort';
+import {MatSort, Sort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 
@@ -15,7 +15,12 @@ export class ErrorMappingComponent implements OnInit {
   displayedColumns: string[] = ['InternalCode', 'Code', 'Message', 'Description', 'Status', 'Action'];
   displayedGateColumns: string[] = ['Gate', 'GateCode', 'Code', 'Message', 'Description', 'Status', 'Action'];
   dataSource = new MatTableDataSource<ErrorMapping>(this.references.ERROR_MAPPING_DATA);
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
+  @ViewChild('sort', {static: true}) set Sort(sort: MatSort) {
+    if (sort) {
+      this.dataSource.sort = sort;
+      this.app.dataSort(this.dataSource);
+    }
+  }
 
   GateFilter: FormGroup = this.formBuilder.group({
     Gate: ['', Validators.required]
@@ -39,16 +44,13 @@ export class ErrorMappingComponent implements OnInit {
       if (this.app.Authorized) {
         this.getAuthErrorMapping();
         this.getReferences();
-        this.sort.direction = 'asc';
-        this.sort.active = 'InternalCode';
-        this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
   }
 
   selectTab(type: string) {
-    this.dataSource = new MatTableDataSource<any>([]);
+    this.dataSource.data = [];
     this.SelectedTab = type;
     switch (type) {
       case 'AuthErrors': {
@@ -84,10 +86,11 @@ export class ErrorMappingComponent implements OnInit {
     this.message = 'Getting Auth Error Mapping...';
     this.references.getErrorMapping().then(resolve => {
       this.references.ERROR_MAPPING_DATA = resolve;
-      this.dataSource = new MatTableDataSource<ErrorMapping>(this.references.ERROR_MAPPING_DATA);
-      this.sort.direction = 'asc';
-      this.sort.active = 'InternalCode';
-      this.dataSource.sort = this.sort;
+      this.dataSource.data = this.references.ERROR_MAPPING_DATA;
+      const sortState: Sort = {active: 'InternalCode', direction: 'asc'};
+      this.dataSource.sort.active = sortState.active;
+      this.dataSource.sort.direction = sortState.direction;
+      this.dataSource.sort.sortChange.emit(sortState);
       this.message = null;
     }).catch(reject => {
       this.message = reject;
@@ -98,10 +101,7 @@ export class ErrorMappingComponent implements OnInit {
     this.message = 'Getting Gate Error Mapping...';
     this.references.getGateErrorMapping(this.GateFilter.get('Gate').value).then(resolve => {
       this.references.ERROR_MAPPING_DATA = resolve;
-      this.dataSource = new MatTableDataSource<ErrorMapping>(this.references.ERROR_MAPPING_DATA);
-      this.sort.direction = 'asc';
-      this.sort.active = 'InternalCode';
-      this.dataSource.sort = this.sort;
+      this.dataSource.data = this.references.ERROR_MAPPING_DATA;
       this.message = null;
     }).catch(reject => {
       this.message = reject;

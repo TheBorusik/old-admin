@@ -1,8 +1,8 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService, Chargeback} from '../../../../_services/admin-area/admin-area.service';
-import {MatSort} from '@angular/material/sort';
-import {AppService} from '../../../../_services/app/app.service';
+import {MatSort, Sort} from '@angular/material/sort';
+import {AppService, Directories} from '../../../../_services/app/app.service';
 
 @Component({
   selector: 'app-chargebacks',
@@ -10,10 +10,19 @@ import {AppService} from '../../../../_services/app/app.service';
   styleUrls: ['./chargebacks.component.scss']
 })
 export class ChargebacksComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['CaseId', 'CreationDate', 'Category', 'ClaimType', 'Code', 'Amount', 'Currency', 'TransactionDate', 'TransactionId', 'TransactionId', 'MercId', 'AuthId', 'Deadline'];
+  displayedColumns: string[] = ['CaseId', 'CreationDate', 'Category', 'ClaimType', 'Code', 'Amount', 'Currency', 'TransactionDate', 'TransactionId', 'MercId', 'AuthId', 'Deadline'];
 
   dataSource = new MatTableDataSource<Chargeback>(this.admin.GATEWAY_CHARGEBACKS_DATA);
-  @ViewChild(MatSort, {static: true}) sort: MatSort;
+  @ViewChild(MatSort, {static: true}) set Sort(sort: MatSort) {
+    if (sort) {
+      this.dataSource.sort = sort;
+      this.app.dataSort(this.dataSource, Directories.Chargebacks);
+      const sortState: Sort = {active: 'CreationDate', direction: 'desc'};
+      sort.active = sortState.active;
+      sort.direction = sortState.direction;
+      sort.sortChange.emit(sortState);
+    }
+  }
 
   message: string;
 
@@ -30,9 +39,6 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getChargebacks();
-        this.sort.direction = 'desc';
-        this.sort.active = 'CreationDate';
-        this.dataSource.sort = this.sort;
         clearInterval(interval);
       }
     }, 100);
@@ -65,8 +71,7 @@ export class ChargebacksComponent implements OnInit, AfterViewInit {
       //   item.Deadline = item.Deadline ? new Date(item.Deadline).toLocaleString('RU') : null;
       // });
       this.admin.GATEWAY_CHARGEBACKS_DATA = Chargebacks;
-      this.dataSource = new MatTableDataSource<Chargeback>(this.admin.GATEWAY_CHARGEBACKS_DATA);
-      this.dataSource.sort = this.sort;
+      this.dataSource.data = this.admin.GATEWAY_CHARGEBACKS_DATA;
       this.message = null;
     });
   }

@@ -17,14 +17,19 @@ export class AccountsComponent implements AfterViewInit {
   dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
 
   AccountTypes: AccountingType[];
-  IncludeDisabled: boolean = true;
+  IncludeDisabled = true;
   CurrentType: string;
   CurrentTab: number;
   paginator: MatPaginator;
-  paginatorPageIndex: number = 0;
+  paginatorPageIndex = 0;
   pageSize: number;
 
-  @ViewChild(MatSort) sort: MatSort;
+  @ViewChild(MatSort) set Sort(sort: MatSort) {
+    if (sort) {
+      this.dataSource.sort = sort;
+      this.app.dataSort(this.dataSource);
+    }
+  }
 
   @ViewChild('TabGroup', {static: false}) TabGroup: MatTabGroup;
   message: string;
@@ -50,37 +55,6 @@ export class AccountsComponent implements AfterViewInit {
       }
       this.dataSource.paginator = this.paginator;
     }
-  }
-
-  sortData(sort: Sort) {
-    this.sort.active = sort.active;
-    this.sort.direction = sort.direction;
-    if (sort.active === 'RestAmount') {
-      this.dataSource.data.forEach(item => {
-        item.RestAmount = item.RestAmount.replaceAll(',', '') * Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
-      });
-    }
-    if (sort.active === 'ExecutiveAmount') {
-      this.dataSource.data.forEach(item => {
-        item.ExecutiveAmount = item.ExecutiveAmount.replaceAll(',', '') * Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
-      });
-    }
-    this.dataSource.sort = this.sort;
-    setTimeout(() => {
-      if (sort.active === 'RestAmount') {
-        this.dataSource.data.forEach(item => {
-          item.RestAmount = item.RestAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
-          item.RestAmount = this.app.AmountFormatter(item.Currency).format(item.RestAmount);
-        });
-      }
-      if (sort.active === 'ExecutiveAmount') {
-        this.dataSource.data.forEach(item => {
-          item.ExecutiveAmount = item.ExecutiveAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0);
-          item.ExecutiveAmount = this.app.AmountFormatter(item.Currency).format(item.ExecutiveAmount);
-        });
-      }
-    });
-
   }
 
   ngAfterViewInit() {
@@ -151,7 +125,7 @@ export class AccountsComponent implements AfterViewInit {
   getAccountsByType(Type: string) {
     this.message = 'Getting Accounts...';
     this.admin.GATEWAY_ACCOUNTS_DATA = [];
-    this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
+    this.dataSource.data = this.admin.GATEWAY_ACCOUNTS_DATA;
     this.admin.getAccountsByType(Type, this.IncludeDisabled)
       .then(result => {
         result.forEach(item => {
@@ -167,7 +141,7 @@ export class AccountsComponent implements AfterViewInit {
           }
         });
         this.admin.GATEWAY_ACCOUNTS_DATA = result;
-        this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
+        this.dataSource.data = this.admin.GATEWAY_ACCOUNTS_DATA;
         this.message = null;
       })
       .catch(() => {
@@ -253,8 +227,7 @@ export class AccountsComponent implements AfterViewInit {
                             return 1;
                           }
                         });
-                        this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-                        this.dataSource.sort = this.sort;
+                        this.dataSource.data = this.admin.GATEWAY_ACCOUNTS_DATA;
                         this.message = null;
                       });
                     } else {
@@ -324,8 +297,7 @@ export class AccountsComponent implements AfterViewInit {
                     Object.assign(item, result);
                   }
                 });
-                this.dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
-                this.dataSource.sort = this.sort;
+                this.dataSource.data = this.admin.GATEWAY_ACCOUNTS_DATA;
                 this.message = null;
               }).catch(() => {
                 this.updateAccount(Account);

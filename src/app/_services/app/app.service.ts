@@ -8,12 +8,19 @@ import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {AppDialogComponent} from '../../_components/app-dialog/app-dialog.component';
 import {MatDrawerContainer} from '@angular/material/sidenav';
 import {FormBuilder} from '@angular/forms';
+import {MatTableDataSource} from '@angular/material/table';
 
 export class HandlerFile {
   Name: string;
   Body: string;
   Size: string;
   Type: string;
+}
+
+export enum Directories {
+  Reports = 'Reports',
+  Errors = 'Errors',
+  Chargebacks = 'Chargebacks'
 }
 
 // Принимаемая модель настроек приложения
@@ -989,6 +996,95 @@ export class AppService implements OnDestroy {
 
   // endregion
 
+  stringToDate(str: string) {
+    if (str === '------' || str === undefined) {
+      return new Date();
+    }
+    const dateArr = str.split('.');
+    dateArr[1] = dateArr.splice(0, 1, dateArr[1])[0];
+    return new Date(dateArr.join('.'));
+  }
+
+  dataSort(dataSource: MatTableDataSource<any>, directory?: Directories) {
+    dataSource.sortingDataAccessor = (item, property) => {
+      switch (directory) {
+        case Directories.Reports : {
+          switch (property) {
+            case 'DateTime':
+              return this.stringToDate(item.DateTime);
+            case 'Period':
+              return this.stringToDate(item.Settings.PeriodStart);
+            case 'Name':
+              return item.Settings.FileName;
+            default:
+              return item[property];
+          }
+        }
+        case Directories.Errors : {
+          switch (property) {
+            case 'TimeStamp':
+              return this.stringToDate(item.LocaleTime);
+            default:
+              return item[property];
+          }
+        }
+        case Directories.Chargebacks : {
+          switch (property) {
+            case 'CreationDate':
+              return this.stringToDate(item.CreationDate);
+            case 'TransactionDate':
+              return this.stringToDate(item.Order.DateTime);
+            case 'Deadline':
+              return this.stringToDate(item.Deadline);
+            case 'Amount':
+              return typeof item.Amount === 'string' ? Number(item.Amount.replace(/(\s+)|,/g, '')) : item.Amount;
+            default:
+              return item[property];
+          }
+        }
+        default : {
+          switch (property) {
+            case 'DateTime':
+              return this.stringToDate(item.DateTime);
+            case 'StartTime':
+              return this.stringToDate(item.StartTime);
+            case 'DownTime':
+              return this.stringToDate(item.DownTime);
+            case 'LastStateUpdateTime':
+              return this.stringToDate(item.LastStateUpdateTime);
+            case 'Updated':
+              return this.stringToDate(item.Updated);
+            case 'Created':
+              return this.stringToDate(item.Created);
+            case 'ExpiryDate':
+              return this.stringToDate(item.TTL);
+            case 'RegistryDate':
+              return this.stringToDate(item.RegistryDate);
+            case 'OrderDate':
+              return this.stringToDate(item.OrderDate);
+            case 'ExecDateTime':
+              return this.stringToDate(item.ExecDateTime);
+            case 'StatusTimeStamp':
+              return this.stringToDate(item.StatusTimeStamp);
+            case 'EndTimestamp':
+              return this.stringToDate(item.EndTimestamp);
+            case 'RegisterTimestamp':
+              return this.stringToDate(item.RegisterTimestamp);
+            case 'Amount':
+              return typeof item.Amount === 'string' ? Number(item.Amount.replace(/(\s+)|,/g, '')) : item.Amount;
+            case 'FeeAmount':
+              return typeof item.FeeAmount === 'string' ? Number(item.FeeAmount.replace(/(\s+)|,/g, '')) : item.FeeAmount;
+            case 'RestAmount':
+              return typeof item.RestAmount === 'string' ? Number(item.RestAmount.replace(/(\s+)|,/g, '')) : item.RestAmount;
+            case 'ExecutiveAmount':
+              return typeof item.ExecutiveAmount === 'string' ? Number(item.ExecutiveAmount.replace(/(\s+)|,/g, '')) : item.ExecutiveAmount;
+            default:
+              return item[property];
+          }
+        }
+      }
+    };
+  }
   ngOnDestroy() {
     this.Authorized = false;
   }

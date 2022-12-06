@@ -40,7 +40,7 @@
   <div>
     <div class="table-wrapper">
       <mat-accordion class="example-headers-align" multi>
-        <mat-expansion-panel *ngFor="let operationNode of OperationNodes" expanded="false">
+        <mat-expansion-panel *ngFor="let operationNode of FilteredOperationNodes" expanded="false">
           <mat-expansion-panel-header>
             <mat-panel-title>
               {{ operationNode.Name}}

@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {MatSort} from '@angular/material/sort';
+import {MatSort, Sort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {AdminAreaService, Ticket, TicketMessage} from '../../../../_services/admin-area/admin-area.service';
 import {MatPaginator} from '@angular/material/paginator';
@@ -49,7 +49,8 @@ export class SupportComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/gateway/support');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.dataSource = new MatTableDataSource<Ticket>(this.Tickets);
+        this.dataSource.data = this.Tickets;
+        this.app.dataSort(this.dataSource);
         this.getTickets();
         this.eventsListener();
         clearInterval(interval);
@@ -196,7 +197,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
   }
 
   viewUpdate(): void {
-    this.dataSource = new MatTableDataSource<Ticket>(this.Tickets);
+    this.dataSource.data = this.Tickets;
     setTimeout(() => {
       this.applyFilter(this.Tab);
     });
@@ -366,11 +367,13 @@ export class SupportComponent implements OnInit, AfterViewInit {
     if (Filter === 'AllRequests') {
       Filter = '';
     }
+    const sortState: Sort = {active: 'UnreadedCount', direction: 'desc'};
     switch (Filter) {
       case 'InProgress' : {
         if (this.processTicketSort) {
-          this.processTicketSort.direction = 'desc';
-          this.processTicketSort.active = 'UnreadedCount';
+          this.processTicketSort.direction = sortState.direction;
+          this.processTicketSort.active = sortState.active;
+          this.processTicketSort.sortChange.emit(sortState);
           this.dataSource.sort = this.processTicketSort;
           this.processTicketPaginator.pageIndex = this.pageIndex;
           this.dataSource.paginator = this.processTicketPaginator;
@@ -379,8 +382,9 @@ export class SupportComponent implements OnInit, AfterViewInit {
       }
       case 'Complete' : {
         if (this.completeTicketSort) {
-          this.completeTicketSort.direction = 'desc';
-          this.completeTicketSort.active = 'UnreadedCount';
+          this.completeTicketSort.direction = sortState.direction;
+          this.completeTicketSort.active = sortState.active;
+          this.completeTicketSort.sortChange.emit(sortState);
           this.dataSource.sort = this.completeTicketSort;
           this.completeTicketPaginator.pageIndex = this.pageIndex;
           this.dataSource.paginator = this.completeTicketPaginator;
@@ -389,8 +393,9 @@ export class SupportComponent implements OnInit, AfterViewInit {
       }
       default : {
         if (this.allTicketSort) {
-          this.allTicketSort.direction = 'desc';
-          this.allTicketSort.active = 'UnreadedCount';
+          this.allTicketSort.direction = sortState.direction;
+          this.allTicketSort.active = sortState.active;
+          this.allTicketSort.sortChange.emit(sortState);
           this.dataSource.sort = this.allTicketSort;
           this.allTicketPaginator.pageIndex = this.pageIndex;
           this.dataSource.paginator = this.allTicketPaginator;
