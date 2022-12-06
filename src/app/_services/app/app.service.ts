@@ -439,7 +439,7 @@ export class AppService implements OnDestroy {
     el.select();
     try {
       document.execCommand('copy');
-      this.say('accent', show + ' Copied to clipboard');
+      this.say('accent', show ? show + ' Copied to clipboard' : 'Copied to clipboard');
     } catch (err) {
       this.say('warn', 'Error: Not copied to clipboard');
     }
