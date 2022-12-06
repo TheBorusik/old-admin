@@ -57,8 +57,7 @@
         <span class="delimiter"></span>
       </div>
       <div class="table-wrapper">
-        <table #sort="matSort" (matSortChange)="sortData($event)"
-               [dataSource]="dataSource"
+        <table #sort="matSort" [dataSource]="dataSource"
                [hidden]="CurrentTab !== TabGroup.selectedIndex && dataSource.data.length <= 0" mat-table matSort>
           <!-- AccountId Column -->
           <ng-container matColumnDef="AccountId">
