@@ -50,11 +50,11 @@ export class DocumentsComponent implements AfterViewInit {
 
   sort: MatSort;
   paginator: MatPaginator;
-  pageIndex: number = 0;
+  pageIndex = 0;
   paginatorLength: number;
   pageSize: number;
 
-  message: string = 'Please enter the values and click the "Get" button';
+  message = 'Please enter the values and click the "Get" button';
 
   constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'finance';
@@ -65,9 +65,9 @@ export class DocumentsComponent implements AfterViewInit {
   }
 
   @ViewChild('sort', {static: false}) set Sort(sort: MatSort) {
-    this.sort = sort;
-    if (this.sort) {
-      this.dataSource.sort = this.sort;
+    if (sort) {
+      this.dataSource.sort = sort;
+      this.app.dataSort(this.dataSource);
     }
   }
 
@@ -172,7 +172,7 @@ export class DocumentsComponent implements AfterViewInit {
             };
             this.message = result.Transactions.length <= 0 ? 'No Data. Please enter other values' : null;
           }
-          this.dataSource = new MatTableDataSource<AccountTransaction>(this.AccountTransactions);
+          this.dataSource.data = this.AccountTransactions;
         }
       })
       .catch(error => {

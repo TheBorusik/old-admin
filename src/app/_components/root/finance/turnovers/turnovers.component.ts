@@ -114,7 +114,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
       if (this.app.Authorized) {
         this.admin.turnOversGroupByRelatedData().then((relatedData: any) => {
           this.RelatedData = relatedData;
-        })
+        });
         clearInterval(interval);
       }
     }, 100);

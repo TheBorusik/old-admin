@@ -77,7 +77,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
   expandedTemplate: BprTemplate | null;
 
   paginator: MatPaginator;
-  paginatorPageIndex: number = 0;
+  paginatorPageIndex = 0;
   pageSize: number;
   sort: MatSort;
   gateSort: MatSort;
@@ -288,23 +288,23 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   @ViewChild('sort', {static: false}) set Sort(sort: MatSort) {
-    this.sort = sort;
-    if (this.sort) {
-      this.dataSource.sort = this.sort;
+    if (sort) {
+      this.dataSource.sort = sort;
+      this.app.dataSort(this.dataSource);
     }
   }
 
   @ViewChild('manualGateSort', {static: false}) set manualGateSort(sort: MatSort) {
-    this.gateSort = sort;
-    if (this.gateSort) {
-      this.manualGateSource.sort = this.gateSort;
+    if (sort) {
+      this.manualGateSource.sort = sort;
+      this.app.dataSort(this.manualGateSource);
     }
   }
 
   @ViewChild('manualMerchantSort', {static: false}) set manualMerchantSort(sort: MatSort) {
-    this.merchantSort = sort;
-    if (this.merchantSort) {
-      this.manualMerchantSource.sort = this.merchantSort;
+    if (sort) {
+      this.manualMerchantSource.sort = sort;
+      this.app.dataSort(this.manualMerchantSource);
     }
   }
 
@@ -597,8 +597,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.message = 'Please enter the values and click the "Get" button';
     this.gateProtocols = null;
     this.merchantProtocols = null;
-    this.dataSource = new MatTableDataSource<any>([]);
-    this.dataSource.sort = this.sort;
+    this.dataSource.data = [];
     this.selection.clear();
     this.SelectedTab = type;
     switch (type) {
@@ -705,8 +704,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
           item.FeeAmount = this.app.AmountFormatter(item.Currency).format((OurFeeAmount - ProviderFeeAmount) / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
         });
         this.summaryTransactions = result;
-        this.dataSource = new MatTableDataSource<SummaryTransaction>(this.summaryTransactions);
-        this.dataSource.sort = this.sort;
+        this.dataSource.data = this.summaryTransactions;
       })
       .catch(error => {
         this.message = error;
@@ -736,8 +734,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
             });
           });
           this.gateProtocols = result;
-          this.dataSource = new MatTableDataSource<LoaderProtocol>(this.gateProtocols);
-          this.dataSource.sort = this.sort;
+          this.dataSource.data = this.gateProtocols;
         })
         .catch(error => {
           this.message = error;
@@ -760,8 +757,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
             });
           });
           this.gateProtocols = result;
-          this.dataSource = new MatTableDataSource<LoaderProtocol>(this.gateProtocols);
-          this.dataSource.sort = this.sort;
+          this.dataSource.data = this.gateProtocols;
         })
         .catch(error => {
           this.message = error;
@@ -795,8 +791,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
           item['dataSource'] = new MatTableDataSource<LoaderProtocol>(item.Actions);
         });
         this.merchantProtocols = result;
-        this.dataSource = new MatTableDataSource<MerchantProtocol>(this.merchantProtocols);
-        this.dataSource.sort = this.sort;
+        this.dataSource.data = this.merchantProtocols;
       }).catch(error => {
       this.message = error;
     });
@@ -821,8 +816,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
             item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           this.gateTransactions = result;
-          this.dataSource = new MatTableDataSource<LoaderTransaction>(this.gateTransactions);
-          this.dataSource.sort = this.sort;
+          this.dataSource.data = this.gateTransactions;
         })
         .catch(error => {
           this.message = error;
@@ -839,8 +833,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
             item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           this.gateTransactions = result;
-          this.dataSource = new MatTableDataSource<LoaderTransaction>(this.gateTransactions);
-          this.dataSource.sort = this.sort;
+          this.dataSource.data = this.gateTransactions;
         })
         .catch(error => {
           this.message = error;
@@ -866,8 +859,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
             item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           this.merchantTransactions = result;
-          this.dataSource = new MatTableDataSource<MerchantTransaction>(this.merchantTransactions);
-          this.dataSource.sort = this.sort;
+          this.dataSource.data = this.merchantTransactions;
         })
         .catch(error => {
           this.message = error;
@@ -883,8 +875,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
             item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           });
           this.merchantTransactions = result;
-          this.dataSource = new MatTableDataSource<MerchantTransaction>(this.merchantTransactions);
-          this.dataSource.sort = this.sort;
+          this.dataSource.data = this.merchantTransactions;
         })
         .catch(error => {
           this.message = error;
@@ -909,8 +900,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
           item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
         });
         this.gateTransactions = result;
-        this.manualGateSource = new MatTableDataSource<LoaderTransaction>(this.gateTransactions);
-        this.manualGateSource.sort = this.gateSort;
+        this.manualGateSource.data = this.gateTransactions;
         this.adminArea.getMerchantsUnmatched(MercId, DeepDays, RegistryDate)
           .then(result => {
             result.forEach(item => {
@@ -920,8 +910,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
               item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
             });
             this.merchantTransactions = result.filter(transition => transition.Gate === Gate);
-            this.manualMerchantSource = new MatTableDataSource<MerchantTransaction>(this.merchantTransactions);
-            this.manualMerchantSource.sort = this.merchantSort;
+            this.manualMerchantSource.data = this.merchantTransactions;
             this.message = this.merchantTransactions.length <= 0 || this.gateTransactions.length <= 0 ? 'No Data. Please enter other values' : null;
           })
           .catch(error => {
@@ -1151,8 +1140,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
               });
             });
             this.templates = result;
-            this.dataSource = new MatTableDataSource<BprTemplate>(this.templates);
-            this.dataSource.sort = this.sort;
+            this.dataSource.data = this.templates;
             this.message = this.templates.length <= 0 || this.templates.length <= 0 ? 'No Data. Please enter other values' : null;
           })
           .catch(error => {

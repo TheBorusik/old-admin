@@ -17,11 +17,11 @@ export class AccountsComponent implements AfterViewInit {
   dataSource = new MatTableDataSource<Account>(this.admin.GATEWAY_ACCOUNTS_DATA);
 
   AccountTypes: AccountingType[];
-  IncludeDisabled: boolean = true;
+  IncludeDisabled = true;
   CurrentType: string;
   CurrentTab: number;
   paginator: MatPaginator;
-  paginatorPageIndex: number = 0;
+  paginatorPageIndex = 0;
   pageSize: number;
 
   @ViewChild(MatSort) sort: MatSort;

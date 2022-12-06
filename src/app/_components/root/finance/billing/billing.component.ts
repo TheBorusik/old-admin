@@ -32,7 +32,7 @@ export class BillingComponent implements AfterViewInit {
 
   sort: MatSort;
   paginator: MatPaginator;
-  pageIndex: number = 0;
+  pageIndex = 0;
   pageSize: number;
 
   MerchantFilter: FormGroup = this.formBuilder.group({
@@ -65,9 +65,9 @@ export class BillingComponent implements AfterViewInit {
   }
 
   @ViewChild('sort', {static: false}) set Sort(sort: MatSort) {
-    this.sort = sort;
-    if (this.sort) {
-      this.dataSource.sort = this.sort;
+    if (sort) {
+      this.dataSource.sort = sort;
+      this.app.dataSort(this.dataSource);
     }
   }
 
@@ -144,9 +144,7 @@ export class BillingComponent implements AfterViewInit {
           } else {
             this.Invoices = result;
           }
-          this.dataSource = new MatTableDataSource<any>(this.Invoices);
-          this.dataSource.sort = this.sort;
-          this.dataSource.paginator = this.paginator;
+          this.dataSource.data = this.Invoices;
         }
       })
       .catch(error => {

@@ -78,8 +78,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   routePaginator: MatPaginator;
   checkoutPaginator: MatPaginator;
   permissionRolesPaginator: MatPaginator;
-  paginatorPageIndex: number = 0;
-  methodPaginatorPageIndex: number = 0;
+  paginatorPageIndex = 0;
+  methodPaginatorPageIndex = 0;
   pageSize: number;
   methodPageSize: number;
   routePageSize: number;
