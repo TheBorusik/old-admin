@@ -299,13 +299,6 @@
             <mat-icon>clear</mat-icon>
           </button>
           <h4 *ngIf="message" class="data-message">{{message}}</h4>
-          <button (click)="MoveToManual()" [disabled]="SelectedProcesses.length <= 0"
-                  mat-button
-                  matTooltip="Move To Manual Control"
-                  matTooltipClass="full-content-tooltip primary-tooltip">
-            <mat-icon>play_arrow</mat-icon>
-            <mat-icon>back_hand</mat-icon>
-          </button>
           <button (click)="MoveToComplete()" [disabled]="SelectedProcesses.length <= 0"
                   mat-button
                   matTooltip="Move To Complete"
