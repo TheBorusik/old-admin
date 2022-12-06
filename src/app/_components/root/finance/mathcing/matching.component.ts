@@ -79,9 +79,6 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
   paginator: MatPaginator;
   paginatorPageIndex = 0;
   pageSize: number;
-  sort: MatSort;
-  gateSort: MatSort;
-  merchantSort: MatSort;
 
   manualGateSource = new MatTableDataSource<any>();
   clickedGateTransactions = new Set<any>();

@@ -1036,6 +1036,8 @@ export class AppService implements OnDestroy {
               return this.stringToDate(item.Order.DateTime);
             case 'Deadline':
               return this.stringToDate(item.Deadline);
+            case 'Amount':
+              return typeof item.Amount === 'string' ? Number(item.Amount.replace(/(\s+)|,/g, '')) : item.Amount;
             default:
               return item[property];
           }
@@ -1068,6 +1070,14 @@ export class AppService implements OnDestroy {
               return this.stringToDate(item.EndTimestamp);
             case 'RegisterTimestamp':
               return this.stringToDate(item.RegisterTimestamp);
+            case 'Amount':
+              return typeof item.Amount === 'string' ? Number(item.Amount.replace(/(\s+)|,/g, '')) : item.Amount;
+            case 'FeeAmount':
+              return typeof item.FeeAmount === 'string' ? Number(item.FeeAmount.replace(/(\s+)|,/g, '')) : item.FeeAmount;
+            case 'RestAmount':
+              return typeof item.RestAmount === 'string' ? Number(item.RestAmount.replace(/(\s+)|,/g, '')) : item.RestAmount;
+            case 'ExecutiveAmount':
+              return typeof item.ExecutiveAmount === 'string' ? Number(item.ExecutiveAmount.replace(/(\s+)|,/g, '')) : item.ExecutiveAmount;
             default:
               return item[property];
           }
