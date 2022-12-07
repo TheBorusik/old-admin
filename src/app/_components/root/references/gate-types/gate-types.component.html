@@ -95,16 +95,18 @@
                     <ng-template mat-tab-label>
                       Protocol Fields
                     </ng-template>
-                    <div class="detail-container"
-                         style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
-                      <mat-card *ngFor="let filed of Fields"
+                    <div cdkDropListOrientation="horizontal" cdkDropList (cdkDropListDropped)="drop($event)"  class="detail-container"
+                         style="flex-wrap: nowrap; align-items: stretch; justify-content: stretch">
+                      <div style="display: flex; overflow: auto">
+                      <mat-card [cdkDragData]="filed" cdkDrag *ngFor="let filed of Fields"
                                 class="detail-content form-box"
                                 style="height: auto; margin: 5px; width: calc(20% - 10px);">
+
                         <mat-card-header style="justify-content: space-between">
                           <mat-card-title matTooltip="ID - {{filed.Id}}"
                                           matTooltipClass="full-content-tooltip primary-tooltip"
                                           matTooltipPosition="after"
-                                          style="margin-left: -16px;">
+                                          style="margin-left: 10px;">
                             {{filed.Name}}
                           </mat-card-title>
                           <img *ngIf="filed.PaymentMethod?.Logo" [src]="filed.PaymentMethod?.Logo" alt=" "
@@ -119,6 +121,9 @@
                           </span>
                         </div>
                         <div class="detail-action">
+                          <mat-icon cdkDragHandle
+                                    style="cursor: grab; position: absolute; top: 5px; left: 0; margin: 10px">open_with
+                          </mat-icon>
                           <button (click)="removeFiled(filed)"
                                   color="warn"
                                   mat-icon-button matTooltip="Delete"
@@ -134,6 +139,7 @@
                           </button>
                         </div>
                       </mat-card>
+                      </div>
                       <mat-card class="form-box" style="display: flex; justify-content: center; align-items: center;">
                         <button (click)="addFiled()" mat-fab
                                 matTooltip="Add Filed"

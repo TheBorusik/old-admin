@@ -11,6 +11,7 @@ import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatPaginator} from '@angular/material/paginator';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {CdkDragDrop, moveItemInArray} from "@angular/cdk/drag-drop";
 
 @Component({
   selector: 'app-gate-types',
@@ -97,6 +98,15 @@ export class GateTypesComponent implements AfterViewInit {
           this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
         }
       });
+  }
+
+  drop(event: CdkDragDrop<string[]>) {
+    moveItemInArray(this.Fields, event.previousIndex, event.currentIndex);
+    this.Fields.forEach((item, index) => {
+      item.Order = index + 1
+    });
+    this.references.updateGateProtocolFields(this.expandedGate.Name, this.Fields).then(() => {
+    });
   }
 
   expandGate(gate: GateType | null) {
