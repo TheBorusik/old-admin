@@ -95,53 +95,63 @@
                     <ng-template mat-tab-label>
                       Protocol Fields
                     </ng-template>
-                    <div class="detail-container"
-                         style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
-                      <mat-card *ngFor="let filed of Fields"
-                                class="detail-content form-box"
-                                style="height: auto; margin: 5px; width: calc(20% - 10px);">
-                        <mat-card-header style="justify-content: space-between">
-                          <mat-card-title matTooltip="ID - {{filed.Id}}"
-                                          matTooltipClass="full-content-tooltip primary-tooltip"
-                                          matTooltipPosition="after"
-                                          style="margin-left: -16px;">
-                            {{filed.Name}}
-                          </mat-card-title>
-                          <img *ngIf="filed.PaymentMethod?.Logo" [src]="filed.PaymentMethod?.Logo" alt=" "
-                               style="height: 38px; width: 38px; margin: -10px;" width="38">
-                        </mat-card-header>
-                        <div *ngFor="let key of ProtocolFieldStructure" class="detail-item">
-                          <span class="name"> {{key.Name}} </span>
-                          <span class="value"
-                                matTooltip="{{filed[key.Name]}}" matTooltipClass="full-content-tooltip primary-tooltip"
-                                style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    <div cdkDropListOrientation="horizontal" cdkDropList (cdkDropListDropped)="drop($event)"
+                         class="detail-container"
+                         style="flex-wrap: nowrap; align-items: stretch; justify-content: stretch">
+                      <div style="display: flex; overflow: auto">
+                        <mat-card [cdkDragData]="filed" cdkDrag *ngFor="let filed of Fields"
+                                  class="detail-content form-box"
+                                  style="height: auto; margin: 5px; width: calc(20% - 10px);">
+
+                          <mat-card-header style="justify-content: space-between">
+                            <mat-card-title matTooltip="ID - {{filed.Id}}"
+                                            matTooltipClass="full-content-tooltip primary-tooltip"
+                                            matTooltipPosition="after"
+                                            style="margin-left: 10px;">
+                              {{filed.Name}}
+                            </mat-card-title>
+                            <img *ngIf="filed.PaymentMethod?.File?.FileLink" [src]="filed.PaymentMethod?.File?.FileLink" alt=" "
+                                 style="height: 38px; width: 38px; margin: -10px;" width="38">
+                          </mat-card-header>
+                          <div *ngFor="let key of ProtocolFieldStructure" class="detail-item">
+                            <span class="name"> {{key.Name}} </span>
+                            <span class="value"
+                                  matTooltip="{{filed[key.Name]}}"
+                                  matTooltipClass="full-content-tooltip primary-tooltip"
+                                  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             {{filed[key.Name]}}
                           </span>
-                        </div>
-                        <div class="detail-action">
-                          <button (click)="removeFiled(filed)"
-                                  color="warn"
-                                  mat-icon-button matTooltip="Delete"
-                                  matTooltipClass="full-content-tooltip warn-tooltip"
-                                  style="position: absolute; top: 0; right: 0;">
-                            <mat-icon>delete_forever</mat-icon>
+                          </div>
+                          <div class="detail-action">
+                            <mat-icon cdkDragHandle
+                                      style="cursor: grab; position: absolute; top: 5px; left: 0; margin: 10px">
+                              open_with
+                            </mat-icon>
+                            <button (click)="removeFiled(filed)"
+                                    color="warn"
+                                    mat-icon-button matTooltip="Delete"
+                                    matTooltipClass="full-content-tooltip warn-tooltip"
+                                    style="position: absolute; top: 0; right: 0;">
+                              <mat-icon>delete_forever</mat-icon>
+                            </button>
+                            <button (click)="editField(filed)" color="accent"
+                                    mat-button
+                                    matTooltip="Edit"
+                                    matTooltipClass="full-content-tooltip accent-tooltip">
+                              <mat-icon>edit_note</mat-icon>
+                            </button>
+                          </div>
+                        </mat-card>
+                        <div
+                          style="position: sticky; right: 0; display: flex; justify-content: center; align-items: center;">
+                          <button (click)="addFiled()" mat-fab
+                                  matTooltip="Add Filed"
+                                  matTooltipClass="full-content-tooltip primary-tooltip"
+                                  style="margin: 10px;">
+                            <mat-icon style="padding-right: 5px">add_box</mat-icon>
                           </button>
-                          <button (click)="editField(filed)" color="accent"
-                                  mat-button
-                                  matTooltip="Edit"
-                                  matTooltipClass="full-content-tooltip accent-tooltip">
-                            <mat-icon>edit_note</mat-icon>
-                          </button>
                         </div>
-                      </mat-card>
-                      <mat-card class="form-box" style="display: flex; justify-content: center; align-items: center;">
-                        <button (click)="addFiled()" mat-fab
-                                matTooltip="Add Filed"
-                                matTooltipClass="full-content-tooltip primary-tooltip"
-                                style="margin: 10px;">
-                          <mat-icon style="padding-right: 5px">add_box</mat-icon>
-                        </button>
-                      </mat-card>
+                      </div>
                     </div>
                   </mat-tab>
                   <mat-tab label="PaymentMethodBindings">
@@ -160,7 +170,7 @@
                                           style="margin-left: -16px;">
                             {{binding.Operation}}
                           </mat-card-title>
-                          <img *ngIf="binding.PaymentMethod?.Logo" [src]="binding.PaymentMethod?.Logo" alt=" "
+                          <img *ngIf="binding.PaymentMethod?.File?.FileLink" [src]="binding.PaymentMethod?.File?.FileLink" alt=" "
                                style="height: 38px; width: 38px; margin: -10px;" width="38">
                         </mat-card-header>
                         <div class="detail-item">
