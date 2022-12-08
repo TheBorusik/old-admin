@@ -606,6 +606,13 @@
       </div>
     </div>
     <div class="process-action">
+      <button class="pulse" (click)="autoSave()" [matBadge]="ProcessAutoSaveTTL" matBadgeColor="accent"
+              *ngIf="!wfm.ProcessConfigure.Locked" [disabled]="ProcessAutoSaveTTL === '...'"
+              mat-button
+              matTooltip="{{!ProcessAutoSave? 'Auto Save disabled' : 'Auto Save enabled'}}"
+              matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon [color]="ProcessAutoSave? 'accent' :''">{{ProcessAutoSave ? 'flash_auto' : 'flash_off'}}</mat-icon>
+      </button>
       <button (click)="wfm.storeProcessVersion(wfm.ProcessConfigure); wfm.ProcessConfigure['Saved'] = true;"
               *ngIf="!wfm.ProcessConfigure.Locked"
               mat-button
@@ -628,6 +635,7 @@
         <input (change)="wfm.loadProcessVersionFile($event)"
                accept=".wpd" hidden="hidden" id="upload-file" type="file"/>
       </div>
+
       <span class="delimiter"></span>
       <button *ngIf="!wfm.ProcessConfigure.Locked" [matMenuTriggerFor]="stage" class="add-stage" color="primary"
               mat-mini-fab

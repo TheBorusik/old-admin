@@ -197,6 +197,20 @@
         </div>
       </div>
       <div class="process-action">
+        <button (click)="process.autoSave()" [matBadge]="process.ProcessAutoSaveTTL" matBadgeColor="accent"
+                *ngIf="!wfm.ProcessConfigure.Locked" [disabled]="process.ProcessAutoSaveTTL === '...'"
+                mat-button
+                matTooltip="{{!process.ProcessAutoSave? 'Auto Save disabled' : 'Auto Save enabled'}}"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon [color]="process.ProcessAutoSave? 'accent' :''">{{process.ProcessAutoSave ? 'flash_auto' : 'flash_off'}}</mat-icon>
+        </button>
+        <button (click)="wfm.storeProcessVersion(wfm.ProcessConfigure); wfm.ProcessConfigure['Saved'] = true;"
+                *ngIf="!wfm.ProcessConfigure.Locked"
+                mat-button
+                matTooltip="Save"
+                matTooltipClass="full-content-tooltip primary-tooltip">
+          <mat-icon>save</mat-icon>
+        </button>
         <button (click)="wfm.setStartupStage(wfm.StageConfigure)" [disabled]="wfm.ProcessConfigure.Locked ||
               wfm.ProcessConfigure.ProcessConfig.StartupStageName === wfm.StageConfigure"
                 mat-button

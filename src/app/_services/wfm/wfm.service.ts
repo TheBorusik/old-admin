@@ -452,7 +452,7 @@ export class WfmService {
   }
 
   // Сохранить конфигурацию указанной версии процесса
-  storeProcessVersion(Process: Process): Promise<string> {
+  storeProcessVersion(Process: Process, noLoader?: boolean): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command(Command.WFMProcessVersionStore, {
         Name: Process.Name,
@@ -461,8 +461,7 @@ export class WfmService {
         Enable: Process.Enable,
         ProcessConfig: Process.ProcessConfig,
         LastModifyTimeStamp: Process.ModifyTimeStamp
-      }).then(Result => {
-        this.app.say('accent', 'Saved Success');
+      }, noLoader).then(Result => {
         this.PROCESSES_DATA.forEach(item => {
           item.Versions.forEach(version => {
             if (version.Version === Process.Version) {
@@ -477,6 +476,9 @@ export class WfmService {
           const nowDate = new Date();
           const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
           this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) - 1;
+        }
+        if (!noLoader) {
+          this.app.say('accent', 'Saved Success');
         }
         resolve('Success');
       }).catch(error => {

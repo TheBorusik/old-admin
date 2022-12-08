@@ -10,6 +10,7 @@ import CustomLanguage from './monaco-editor-conf/custom-lang.js';
 import {rules} from './monaco-editor-conf/custom-rules';
 import {getKeyWords, getSnippet, getSnippets} from './monaco-editor-conf/custom-snippets';
 import {Process, WfmService} from '../../../../../../_services/wfm/wfm.service';
+import {ProcessComponent} from '../process.component';
 
 @Component({
   selector: 'app-stage',
@@ -36,6 +37,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(public app: AppService,
               public wfm: WfmService,
+              public process: ProcessComponent,
               public configurator: ConfiguratorComponent,
               private adapterInfo: AdapterInfoService,
               private formBuilder: FormBuilder,

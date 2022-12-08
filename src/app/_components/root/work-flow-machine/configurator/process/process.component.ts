@@ -17,6 +17,10 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
   keyListen;
   MultipleStartPosition;
 
+  ProcessAutoSave: boolean;
+  ProcessAutoSaveTTL;
+  AutoSaveInterval;
+
   constructor(public app: AppService, public configurator: ConfiguratorComponent, public wfm: WfmService, private adapterInfo: AdapterInfoService) {
     this.keyListen = function(e) {
       if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
@@ -287,7 +291,30 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
     // });
   }
 
+  autoSave(autoSave?: boolean) {
+    this.ProcessAutoSave = autoSave ? autoSave : !this.ProcessAutoSave;
+    if (this.ProcessAutoSave) {
+      this.ProcessAutoSaveTTL = 5;
+      this.AutoSaveInterval = setInterval(() => {
+        this.ProcessAutoSaveTTL--;
+        if (this.ProcessAutoSaveTTL < 1) {
+          this.ProcessAutoSaveTTL = '...'
+          clearInterval(this.AutoSaveInterval);
+          this.wfm.storeProcessVersion(this.wfm.ProcessConfigure, true)
+            .then(() => {
+              this.wfm.ProcessConfigure['Saved'] = true;
+              this.autoSave(true);
+            });
+        }
+      }, 1000);
+    } else {
+      this.ProcessAutoSaveTTL = null;
+      clearInterval(this.AutoSaveInterval);
+    }
+  }
+
   ngOnDestroy() {
+    clearInterval(this.AutoSaveInterval);
     this.wfm.ProcessConfigureName = null;
     this.wfm.ProcessConfigure = null;
     this.wfm.PreviewProcess = null;
