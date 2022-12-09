@@ -3203,7 +3203,7 @@ export class AdminAreaService {
   getPaymentLinkTransactions(PaymentLinkId: number): Promise<Transaction[]> {
     return new Promise<Transaction[]>((resolve, reject) => {
       this.ws.Command(Command.GetTransactionsPaymentLink, {PaymentLinkId}).then(result => {
-        resolve(result.TransactionViews);
+        resolve(result.Models);
       }).catch(error => {
         reject(error);
       });
