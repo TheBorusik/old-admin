@@ -116,7 +116,8 @@ export class OperationTypesComponent implements OnInit, AfterViewInit {
 
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
-    this.FilteredOperationNodes = this.OperationNodes.filter((item=> item.Direction.toLowerCase().includes(filterValue.trim().toLowerCase())))
+    this.FilteredOperationNodes = this.OperationNodes.filter((item => item.Direction.toLowerCase().startsWith(filterValue.trim().toLowerCase())
+      || item.Name.toLowerCase().startsWith(filterValue.trim().toLowerCase())))
   }
 
 }
