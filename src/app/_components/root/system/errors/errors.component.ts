@@ -428,4 +428,16 @@ export class ErrorsComponent implements OnInit, AfterViewInit {
       this.getErrors({index: this.selectIndex, tab: {textLabel: this.Type}}, true);
     }
   }
+
+  exportData(data: Array<ErrorOperation>, name: string): void {
+    const exportRows = [];
+    data.forEach(item => {
+      const row = {...item};
+      delete row.Headers;
+      delete row.Payload;
+      delete row.Exception;
+      exportRows.push(row);
+    });
+    this.app.exportAsExcelFile(exportRows, name);
+  }
 }
