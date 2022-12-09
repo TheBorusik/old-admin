@@ -319,7 +319,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
             if (CheckoutPage.Favicon !== UpdateCheckoutPage.Favicon && UpdateCheckoutPage.Favicon !== null) {
               this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'Favicon')
                 .then(fileId => {
-                  this.admin.sendFile(fileId, UpdateCheckoutPage.Favicon)
+                  this.admin.sendFile(fileId, [UpdateCheckoutPage.Favicon])
                     .then(() => {
                       UpdateCheckoutPage.Favicon = '/files/' + fileId;
                       this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
@@ -337,7 +337,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
             if (CheckoutPage.LogoUrl !== UpdateCheckoutPage.LogoUrl && UpdateCheckoutPage.LogoUrl !== null) {
               this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'LogoUrl')
                 .then(fileId => {
-                  this.admin.sendFile(fileId, UpdateCheckoutPage.LogoUrl)
+                  this.admin.sendFile(fileId, [UpdateCheckoutPage.LogoUrl])
                     .then(() => {
                       UpdateCheckoutPage.LogoUrl = '/files/' + fileId;
                       this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
@@ -355,7 +355,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
             if (CheckoutPage.BannerUrl !== UpdateCheckoutPage.BannerUrl && UpdateCheckoutPage.BannerUrl !== null) {
               this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'BannerUrl')
                 .then(fileId => {
-                  this.admin.sendFile(fileId, UpdateCheckoutPage.BannerUrl)
+                  this.admin.sendFile(fileId, [UpdateCheckoutPage.BannerUrl])
                     .then(() => {
                       UpdateCheckoutPage.BannerUrl = '/files/' + fileId;
                       this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);
@@ -373,7 +373,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
             if (CheckoutPage.FontUrl !== UpdateCheckoutPage.FontUrl && UpdateCheckoutPage.FontUrl !== null) {
               this.admin.registerUploadFile(CheckoutPage.Id + '_' + 'FontUrl')
                 .then(fileId => {
-                  this.admin.sendFile(fileId, UpdateCheckoutPage.FontUrl)
+                  this.admin.sendFile(fileId, [UpdateCheckoutPage.FontUrl])
                     .then(() => {
                       UpdateCheckoutPage.FontUrl = '/files/' + fileId;
                       this.updateCheckoutPage(MercId, UpdateCheckoutPage, CheckoutPage);

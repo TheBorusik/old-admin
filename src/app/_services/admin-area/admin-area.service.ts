@@ -2813,13 +2813,15 @@ export class AdminAreaService {
     });
   }
 
-  sendFile(FileId, AttachFiles): Promise<any> {
+  sendFile(FileId: string, AttachFiles: Array<any>): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       const files = AttachFiles;
       const formData = new FormData();
       for (const file of files) {
         formData.append('file', file);
       }
+      // console.log(AttachFiles);
+      // console.log('/files/' + FileId, formData);
       const sub = this.http.post('/files/' + FileId, formData).subscribe({
         next: data => {
           resolve(data);
