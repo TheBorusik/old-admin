@@ -17,7 +17,7 @@
           <mat-icon>get_app</mat-icon>
         </button>
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
-        <button (click)="upsertType()" [disabled]="message !== null"
+        <button (click)="upsertType()" [disabled]="message === 'Getting Data...'"
                 mat-button
                 matTooltip="Add New Type"
                 matTooltipClass="full-content-tooltip primary-tooltip">
@@ -203,7 +203,7 @@
           Include Disabled
         </mat-checkbox>
         <button (click)="upsertCounter()"
-                [disabled]="message !== null"
+                [disabled]="message === 'Getting Data...'"
                 mat-button matTooltip="Add New Counter"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon style="padding-right: 5px">add_box</mat-icon>

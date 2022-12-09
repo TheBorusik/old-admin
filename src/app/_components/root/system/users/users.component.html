@@ -34,7 +34,7 @@
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
         <button (click)="addUser()"
                 *ngIf="app.AuthId === 1 || app.Permissions.includes(455)"
-                [disabled]="message !== null"
+                [disabled]="message === 'Getting Operators...'"
                 mat-button
                 matTooltip="Add New User"
                 matTooltipClass="full-content-tooltip primary-tooltip">
@@ -181,7 +181,7 @@
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
         <button (click)="addManager()"
                 *ngIf="app.AuthId === 1 || app.Permissions.includes(961)"
-                [disabled]="message !== null"
+                [disabled]="message === 'Getting Managers...'"
                 mat-button
                 matTooltip="Add New Manager"
                 matTooltipClass="full-content-tooltip primary-tooltip">

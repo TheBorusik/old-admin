@@ -27,7 +27,7 @@
       <mat-icon>get_app</mat-icon>
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
-    <button (click)="addOperationType()" [disabled]="message !== null"
+    <button (click)="addOperationType()" [disabled]="message === 'Getting Operation Type...'"
             mat-button
             matTooltip="Add New Operation Type"
             matTooltipClass="full-content-tooltip primary-tooltip">

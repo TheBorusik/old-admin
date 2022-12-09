@@ -22,13 +22,13 @@
                       [(ngModel)]="IncludeDisabledTest">
           Include Disabled
         </mat-checkbox>
-        <button (click)="addTest()" [disabled]="message !== null"
+        <button (click)="addTest()" [disabled]="message === 'Getting Test Configuration...'"
                 mat-button
                 matTooltip="Add New Test"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon style="padding-right: 5px">add_box</mat-icon>
         </button>
-        <button (click)="startGroupTest()" [disabled]="message !== null"
+        <button (click)="startGroupTest()" [disabled]="message === 'Getting Test Configuration...'"
                 mat-button
                 matTooltip="Start Group Test"
                 matTooltipClass="full-content-tooltip primary-tooltip">

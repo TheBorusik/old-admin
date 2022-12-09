@@ -25,7 +25,7 @@
     </button>
     <h4 *ngIf="message" class="data-message">{{message}}</h4>
     <button (click)="addJob()"
-            [disabled]="message !== null"
+            [disabled]="message === 'Getting Info...'"
             mat-button
             matTooltip="Add New Job"
             matTooltipClass="full-content-tooltip primary-tooltip">
