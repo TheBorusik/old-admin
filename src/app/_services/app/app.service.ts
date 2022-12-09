@@ -997,7 +997,7 @@ export class AppService implements OnDestroy {
   // endregion
 
   stringToDate(str: string) {
-    if (str === '------' || str === undefined) {
+    if (str === '------' || str === undefined || str === null) {
       return new Date();
     }
     const dateArr = str.split('.');
