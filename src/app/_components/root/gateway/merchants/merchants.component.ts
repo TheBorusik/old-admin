@@ -57,7 +57,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   displayedColumns = ['Id', 'Name', 'Phone', 'Email', 'Action'];
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
-  methodColumns = ['Id', 'PermissionId', 'Method', 'ApiUrl', 'Operation', 'Action'];
+  methodColumns = ['Id', 'PermissionId', 'ApiUrl', 'Method', 'PaymentMethod', 'Operation', 'Action'];
   permissionRolesColumns = ['Name', 'Action'];
   operatorColumns = ['AuthId', 'Name', 'Email', 'Phone', 'Action'];
   limitsColumns = ['Id', 'InitDate', 'Terminal', 'Type', 'Days', 'LimitAmount', 'MinAmount', 'MaxAmount', 'Currency', 'Gate',
@@ -875,7 +875,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   permissionRolesChangeMassActivity(PermissionRoles: PermissionRole[], MercId: number, enabled: boolean) {
     const PermissionRolesEnable = PermissionRoles;
-    this.admin.permissionRoleChangeActivity(PermissionRoles.map(item => ({name: item.name, value: enabled})), MercId).then(resolve => {
+    this.admin.permissionRoleChangeActivity(PermissionRoles.map(item => ({
+      name: item.name,
+      value: enabled
+    })), MercId).then(resolve => {
       PermissionRoles.forEach(item => item.value = resolve.find(res => res.name === item.name).value);
     }).catch(reject => {
       PermissionRoles.forEach(item => item.value = PermissionRolesEnable.find(res => res.name === item.name).value);
@@ -2666,7 +2669,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       (data: AuthMethod, filters: string) => {
         const matchFilter = [];
         const filterArray = filters.split('+');
-        const columns = (<any> Object).values(data);
+        const columns = (<any>Object).values(data);
 
         filterArray.forEach(filter => {
           const customFilter = [];
