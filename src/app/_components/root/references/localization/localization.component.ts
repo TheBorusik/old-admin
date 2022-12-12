@@ -303,13 +303,28 @@ export class LocalizationComponent implements AfterViewInit {
           Submit: 'Save'
         });
       dialog.componentInstance.FormGroup = this.formBuilder.group({
-        Id: [{value: key.Id, disabled: true}, Validators.required],
-        Application: [{value: key.Application, disabled: true}, Validators.required],
-        Context: [{value: key.Context, disabled: true}, Validators.required],
-        Key: [{value: key.Key, disabled: true}, Validators.required],
-        DefaultValue: [key.DefaultValue, Validators.required]
+        Id: [null, Validators.required],
+        Application: [null, Validators.required],
+        Context: [null, Validators.required],
+        Key: [null, Validators.required],
+        DefaultValue: [null, Validators.required]
       });
 
+      const filteredApplications = dialog.componentInstance.FormGroup.get('Application').valueChanges
+        .pipe(
+          startWith(''),
+          map(value => value ? this._Values(value, result.Applications) : result.Applications.slice())
+        );
+      const filteredKeys = dialog.componentInstance.FormGroup.get('Key').valueChanges
+        .pipe(
+          startWith(''),
+          map(value => value ? this._Values(value, result.Keys) : result.Keys.slice())
+        );
+      const filteredContexts = dialog.componentInstance.FormGroup.get('Context').valueChanges
+        .pipe(
+          startWith(''),
+          map(value => value ? this._Values(value, result.Contexts) : result.Contexts.slice())
+        );
       const filteredDefaultValues = dialog.componentInstance.FormGroup.get('DefaultValue').valueChanges
         .pipe(
           startWith(''),
@@ -318,20 +333,23 @@ export class LocalizationComponent implements AfterViewInit {
       dialog.componentInstance.FormFields = [
         [
           {
-            type: 'input',
+            type: 'autocomplete',
             label: 'Application',
             control: 'Application',
+            options: filteredApplications
           },
           {
-            type: 'input',
+            type: 'autocomplete',
             label: 'Context',
             control: 'Context',
             upperCase: true,
+            options: filteredContexts
           },
           {
-            type: 'input',
+            type: 'autocomplete',
             label: 'Key',
             control: 'Key',
+            options: filteredKeys
           },
         ],
         [
@@ -343,10 +361,15 @@ export class LocalizationComponent implements AfterViewInit {
           }
         ]
       ];
+      dialog.componentInstance.FormGroup.get('Id').setValue(key.Id);
+      dialog.componentInstance.FormGroup.get('Application').setValue(key.Application);
+      dialog.componentInstance.FormGroup.get('Context').setValue(key.Context);
+      dialog.componentInstance.FormGroup.get('Key').setValue(key.Key);
+      dialog.componentInstance.FormGroup.get('DefaultValue').setValue(key.DefaultValue);
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          const defaultValue = dialog.componentInstance.FormGroup.get('DefaultValue').value
-          this.admin.updateLocalizationKey(key.Id, defaultValue).then(result => {
+          const form = {...dialog.componentInstance.FormGroup.value};
+          this.admin.updateLocalizationKey(key.Id, form.Application, form.Key, form.Context, form.DefaultValue).then(result => {
             Object.assign(key, result);
             this.app.say('accent', 'Localization Key Updated');
           });
@@ -540,36 +563,75 @@ export class LocalizationComponent implements AfterViewInit {
           Submit: 'Save'
         });
       dialog.componentInstance.FormGroup = this.formBuilder.group({
-        Application: [{value: translate.Application, disabled: true}, Validators.required],
-        Context: [{value: translate.Context, disabled: true}, Validators.required],
-        Key: [{value: translate.Key, disabled: true}, Validators.required],
-        Language: [{value: translate.Language, disabled: true}, Validators.required],
-        Value: [translate.Value, Validators.required],
+        Application: [null, Validators.required],
+        Context: [null, Validators.required],
+        Key: [null, Validators.required],
+        Language: [null, Validators.required],
+        Value: [null, Validators.required],
       });
+      const filteredContext = dialog.componentInstance.FormGroup.get('Application').valueChanges.pipe(
+        startWith(''),
+        map(value => value ? result.LocalizationView.find(x => x.Application === value).Contexts.map(y => y.Context) : result.LocalizationView.find(x => x.Application === translate.Application).Contexts.map(y => y.Context))
+      );
+      const filteredKey = dialog.componentInstance.FormGroup.get('Context').valueChanges.pipe(
+        startWith(''),
+        map(value => value ? result.LocalizationView.find(x => x.Application === dialog.componentInstance.FormGroup.get('Application').value)
+          .Contexts.find(y => y.Context === value).Keys.map(x => x.Key) : result.LocalizationView.find(x => x.Application === translate.Application)
+          .Contexts.find(y => y.Context === translate.Context).Keys.map(x => x.Key))
+      );
+      const filteredLanguages = dialog.componentInstance.FormGroup.get('Language').valueChanges
+        .pipe(
+          startWith(''),
+          map(value => value ? this._Values(value, result.Languages.map(value => value.Name)) : result.Languages.map(value => value.Name).slice())
+        );
 
+      let Application;
+      let Context;
+      let KeyId;
+      let Language;
+      dialog.componentInstance.FormGroup.get('Application').valueChanges.subscribe(value => {
+        Application = result.LocalizationView.find(x => x.Application === value);
+        dialog.componentInstance.FormGroup.get('Context').setValue(null);
+      });
+      dialog.componentInstance.FormGroup.get('Context').valueChanges.subscribe(value => {
+        Context = Application?.Contexts.find(x => x.Context === value);
+        dialog.componentInstance.FormGroup.get('Key').setValue(null);
+      });
+      dialog.componentInstance.FormGroup.get('Key').valueChanges.subscribe(value => {
+        KeyId = Context?.Keys.find(x => x.Key === value)?.Id;
+      });
+      dialog.componentInstance.FormGroup.get('Language').valueChanges.subscribe(value => {
+        Language = this.Languages.find(x => x.Name === value)?.Alpha2;
+      });
       dialog.componentInstance.FormFields = [
         [
           {
-            type: 'input',
+            type: 'select',
             label: 'Application',
             control: 'Application',
+            options: result.LocalizationView.map(value => value.Application)
           },
           {
-            type: 'input',
+            type: 'select',
             label: 'Context',
             control: 'Context',
+            options: filteredContext,
+            async: true
           },
           {
-            type: 'input',
+            type: 'select',
             label: 'Key',
             control: 'Key',
+            options: filteredKey,
+            async: true
           },
         ],
         [
           {
-            type: 'input',
+            type: 'autocomplete',
             label: 'Language',
             control: 'Language',
+            options: filteredLanguages
           },
           {
             type: 'input',
@@ -578,11 +640,15 @@ export class LocalizationComponent implements AfterViewInit {
           },
         ]
       ];
-
+      dialog.componentInstance.FormGroup.get('Application').setValue(translate.Application);
+      dialog.componentInstance.FormGroup.get('Context').setValue(translate.Context);
+      dialog.componentInstance.FormGroup.get('Key').setValue(translate.Key);
+      dialog.componentInstance.FormGroup.get('Language').setValue(translate.Language);
+      dialog.componentInstance.FormGroup.get('Value').setValue(translate.Value);
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
-          const value = dialog.componentInstance.FormGroup.get('Value').value;
-          this.admin.updateLocalizationTranslate(translate.Id, value).then(result => {
+          const form = {...dialog.componentInstance.FormGroup.value};
+          this.admin.updateLocalizationTranslate(translate.Id, KeyId, Language, form.Value).then(result => {
             result.Language = this.Languages.find(value => value.Alpha2 === result.Language).Name;
             Object.assign(translate, result);
             this.app.say('accent', 'Localization Translate Updated');
@@ -617,10 +683,6 @@ export class LocalizationComponent implements AfterViewInit {
           });
       }
     });
-  }
-
-  resetTranslationFilter() {
-    this.TranslateFormGroup.reset();
   }
 
   toggleAllSelection(control: MatSelect, select: boolean) {
@@ -683,5 +745,4 @@ export class LocalizationComponent implements AfterViewInit {
     const filterValue = value.toLowerCase();
     return array.filter(item => item.toLowerCase().includes(filterValue));
   }
-
 }
