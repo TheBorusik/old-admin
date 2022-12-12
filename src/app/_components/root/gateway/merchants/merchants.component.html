@@ -810,15 +810,20 @@
                             <th *matHeaderCellDef mat-header-cell>Permission ID</th>
                             <td *matCellDef="let method" mat-cell>{{method['PermissionId']}}</td>
                           </ng-container>
+                          <!-- ApiUrl Column -->
+                          <ng-container matColumnDef="ApiUrl">
+                            <th *matHeaderCellDef mat-header-cell>ApiUrl</th>
+                            <td *matCellDef="let method" mat-cell>{{method['ApiUrl']}}</td>
+                          </ng-container>
                           <!-- Method Column -->
                           <ng-container matColumnDef="Method">
                             <th *matHeaderCellDef mat-header-cell>Method</th>
                             <td *matCellDef="let method" mat-cell>{{method['Method']}}</td>
                           </ng-container>
-                          <!-- ApiUrl Column -->
-                          <ng-container matColumnDef="ApiUrl">
-                            <th *matHeaderCellDef mat-header-cell>ApiUrl</th>
-                            <td *matCellDef="let method" mat-cell>{{method['ApiUrl']}}</td>
+                          <!-- PaymentMethod Column -->
+                          <ng-container matColumnDef="PaymentMethod">
+                            <th *matHeaderCellDef mat-header-cell>PaymentMethod</th>
+                            <td *matCellDef="let method" mat-cell>{{method['PaymentMethod']}}</td>
                           </ng-container>
                           <!-- Operation Column -->
                           <ng-container matColumnDef="Operation">
