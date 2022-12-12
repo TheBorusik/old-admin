@@ -2813,21 +2813,41 @@ export class AdminAreaService {
     });
   }
 
-  sendFile(FileId: string, AttachFiles: Array<any>): Promise<any> {
+  // sendFile(FileId: string, AttachFiles: Array<any>): Promise<any> {
+  //   return new Promise<any>((resolve, reject) => {
+  //     const files = AttachFiles;
+  //     const formData = new FormData();
+  //     for (const file of files) {
+  //       formData.append('file', file);
+  //     }
+  //     // console.log(AttachFiles);
+  //     // console.log('/files/' + FileId, formData);
+  //     const sub = this.http.post('/files/' + FileId, formData).subscribe({
+  //       next: data => {
+  //         resolve(data);
+  //         sub.unsubscribe();
+  //       },
+  //       error: error => reject(error)
+  //     });
+  //   });
+  // }
+  sendFile(FileId, AttachFiles: FileList): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      const files = AttachFiles;
+      const files: FileList = AttachFiles;
       const formData = new FormData();
-      for (const file of files) {
-        formData.append('file', file);
+      for (let i = 0; i < files.length; i++) {
+        formData.append('file', files[i]);
       }
-      // console.log(AttachFiles);
-      // console.log('/files/' + FileId, formData);
       const sub = this.http.post('/files/' + FileId, formData).subscribe({
         next: data => {
+          console.log(data);
           resolve(data);
           sub.unsubscribe();
         },
-        error: error => reject(error)
+        error: error => {
+          console.log(error);
+          reject(error);
+        }
       });
     });
   }
