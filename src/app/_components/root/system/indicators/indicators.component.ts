@@ -480,12 +480,11 @@ export class IndicatorsComponent implements AfterViewInit {
                 } else {
                   return (aTimeZone < bTimeZone) ? -1 : 1;
                 }
-              }).map(item => ({timeZone: '(UTC ' + (item.UtcOffset) + ')' as string, country: item.DisplayName, id: item.Id}))
+              }).map(item => ({TimeZone: '(UTC ' + (item.UtcOffset) + ')' as string, Country: item.DisplayName, Id: item.Id}))
             ,
-            prop: 'timeZone',
-            propName: 'country',
+            prop: 'Id',
+            propName: 'Country',
             withoutDash: true,
-            fullValue: true,
             searchable: true
           },
         ]
@@ -498,7 +497,6 @@ export class IndicatorsComponent implements AfterViewInit {
         if (dialog.componentInstance.Submit) {
           const UpsertCounter = {
             ...dialog.componentInstance.FormGroup.value,
-            TimeZoneId: dialog.componentInstance.FormGroup.get('TimeZoneId').value.id
           } as IndicatorCounter;
           this.admin.upsertIndicatorsCounters(UpsertCounter).then(result => {
             result.DateTime = new Date(result.DateTime).toLocaleString('RU');
