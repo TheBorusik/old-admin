@@ -1045,11 +1045,14 @@ export interface IndicatorType {
   }[];
   Groups: string[];
   Counters: string[];
+  IsPersonal: boolean;
 }
 
 export interface IndicatorCounter {
   Id: number;
   CounterType: string;
+  Span: string;
+  TimeZoneId: string;
   Name: string;
   Enabled: boolean;
   DateTime: string;
@@ -3394,17 +3397,23 @@ export class AdminAreaService {
     });
   }
 
-  getRelatedDataIndicatorsCounters(): Promise<{ CounterTypes: { CounterType: string, Span: string }[], Merchants: { Id: number, Name: string }[] }> {
-    return new Promise<{ CounterTypes: { CounterType: string, Span: string }[], Merchants: { Id: number, Name: string }[] }>((resolve, reject) => {
+  getRelatedDataIndicatorsCounters(): Promise<{
+    CounterTypes: string[], SpanType: string[], TimeZoneIds: {
+      DisplayName: string;
+      Id: string;
+      StandardName: string;
+      UtcOffset: any
+    }[]
+  }> {
+    return new Promise<{
+      CounterTypes: string[], SpanType: string[], TimeZoneIds: {
+        DisplayName: string;
+        Id: string;
+        StandardName: string;
+        UtcOffset: string
+      }[]
+    }>((resolve, reject) => {
       this.ws.Command(Command.IndicatorsCountersGetRelatedData, {}).then(result => {
-        result.Merchants.sort((a, b) => {
-          if (a.Id > b.Id) {
-            return -1;
-          }
-          if (a.Id < b.Id) {
-            return 1;
-          }
-        });
         resolve(result);
       }).catch(error => {
         reject(error);

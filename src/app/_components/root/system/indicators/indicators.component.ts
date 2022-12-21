@@ -4,7 +4,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatTableDataSource} from '@angular/material/table';
 import {AdminAreaService, IndicatorCounter, IndicatorType} from '../../../../_services/admin-area/admin-area.service';
 import {animate, state, style, transition, trigger} from '@angular/animations';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatSort} from '@angular/material/sort';
 import {MatTabGroup} from '@angular/material/tabs';
 
@@ -25,8 +25,8 @@ export class IndicatorsComponent implements AfterViewInit {
 
   message: string;
 
-  typesColumns: string[] = ['CounterType', 'Span', 'DatasetType', 'IndicatorType', 'Conditions', 'DefaultFields', 'Fields', 'Groups', 'Counters', 'Action'];
-  countersColumns: string[] = ['Id', 'Name', 'CounterType', 'MercId', 'DateTime', 'Action'];
+  typesColumns: string[] = ['CounterType', 'DatasetType', 'IndicatorType', 'Conditions', 'DefaultFields', 'Fields', 'Groups', 'Counters', 'Action'];
+  countersColumns: string[] = ['Id', 'Name', 'Span', 'TimeZone', 'CounterType', 'MercId', 'DateTime', 'Action'];
 
   typesSource = new MatTableDataSource<IndicatorType>([]);
   countersSource = new MatTableDataSource<IndicatorCounter>([]);
@@ -115,11 +115,11 @@ export class IndicatorsComponent implements AfterViewInit {
         DatasetType: [type ? type.DatasetType : result.DatasetType[0]],
         IndicatorType: [type ? type.IndicatorType : result.IndicatorType[0]],
         Conditions: [type ? type.Conditions : 'return true;'],
-        Span: [type ? type.Span : result.SpanType[0]],
         Configured: [type ? type.Configured : false],
         Fields: [type ? type.Fields : [{Name: 'DateTime', Type: 'datetime', Method: 'JPath', Script: '$.DateTime'}]],
         Groups: [type ? type.Groups : ['DateTime']],
-        Counters: [type ? type.Counters : []]
+        Counters: [type ? type.Counters : []],
+        IsPersonal: [type ? type.IsPersonal : false]
       });
       if (type) {
         dialog.componentInstance.FormGroup.get('CounterType').disable();
@@ -130,12 +130,6 @@ export class IndicatorsComponent implements AfterViewInit {
             type: 'input',
             label: 'Counter',
             control: 'CounterType'
-          },
-          {
-            type: 'select',
-            label: 'Span',
-            control: 'Span',
-            options: result.SpanType
           }
         ],
         [
@@ -150,6 +144,13 @@ export class IndicatorsComponent implements AfterViewInit {
             label: 'Indicator',
             control: 'IndicatorType',
             options: result.IndicatorType
+          }
+        ],
+        [
+          {
+            type: 'boolean',
+            label: 'Is personal',
+            control: 'IsPersonal'
           }
         ],
         [
@@ -437,7 +438,8 @@ export class IndicatorsComponent implements AfterViewInit {
         Id: [counter ? counter.Id : null],
         Name: [counter ? counter.Name : null, Validators.required],
         CounterType: [counter ? counter.CounterType : null, Validators.required],
-        IsGlobal: [counter ? counter.IsGlobal : true, Validators.required]
+        SpanType: [counter ? counter.Span : null, Validators.required],
+        TimeZoneId: [counter ? counter.TimeZoneId : null, Validators.required]
       });
       dialog.componentInstance.FormFields = [
         [
@@ -450,63 +452,53 @@ export class IndicatorsComponent implements AfterViewInit {
             type: 'select',
             label: 'Counter',
             control: 'CounterType',
-            options: result.CounterTypes,
-            prop: 'CounterType',
-            propName: 'Span'
+            options: result.CounterTypes
           }
         ],
         [
           {
             type: 'select',
-            label: 'Is Global',
-            control: 'IsGlobal',
-            options: [true, false],
-            action: setMerch
+            label: 'Span',
+            control: 'SpanType',
+            options: result.SpanType
+          },
+          {
+            type: 'select',
+            label: 'Time Zone',
+            control: 'TimeZoneId',
+            options: result.TimeZoneIds.filter(item => item.UtcOffset).map(item => ({
+              ...item,
+              UtcOffset: item.UtcOffset < 0 ? '+' + item.UtcOffset : item.UtcOffset
+            }))
+              .sort((a, b) => {
+                const aTimeZone = +a.UtcOffset.replace(':', '');
+                const bTimeZone = +b.UtcOffset.replace(':', '');
+                const aCountry = a.DisplayName;
+                const bCountry = b.DisplayName;
+                if (aTimeZone == bTimeZone) {
+                  return ('' + aCountry).localeCompare(bCountry);
+                } else {
+                  return (aTimeZone < bTimeZone) ? -1 : 1;
+                }
+              }).map(item => ({timeZone: '(UTC ' + (item.UtcOffset) + ')' as string, country: item.DisplayName, id: item.Id}))
+            ,
+            prop: 'timeZone',
+            propName: 'country',
+            withoutDash: true,
+            fullValue: true,
+            searchable: true
           },
         ]
       ];
       if (counter) {
-        if (!counter.IsGlobal) {
-          dialog.componentInstance.FormGroup.registerControl('MercId', new FormControl(counter.MercId, Validators.required));
-          dialog.componentInstance.FormFields[1].push({
-            type: 'select',
-            label: 'Merchant',
-            control: 'MercId',
-            options: result.Merchants,
-            prop: 'Id',
-            propName: 'Name'
-          });
-          dialog.componentInstance.FormGroup.get('MercId').disable();
-        }
         dialog.componentInstance.FormGroup.get('CounterType').disable();
-        dialog.componentInstance.FormGroup.get('IsGlobal').disable();
-      }
-
-      function setMerch(Checked): void {
-        if (!Checked) {
-          dialog.componentInstance.FormGroup.registerControl('MercId', new FormControl(null, Validators.required));
-          dialog.componentInstance.FormFields[1].push({
-            type: 'select',
-            label: 'Merchant',
-            control: 'MercId',
-            options: result.Merchants,
-            prop: 'Id',
-            propName: 'Name'
-          });
-        } else {
-          dialog.componentInstance.FormGroup.removeControl('MercId');
-          dialog.componentInstance.FormFields[1].forEach((item, i) => {
-            if (item.control === 'MercId') {
-              dialog.componentInstance.FormFields[1].splice(i, 1);
-            }
-          });
-        }
       }
 
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const UpsertCounter = {
-            ...dialog.componentInstance.FormGroup.value
+            ...dialog.componentInstance.FormGroup.value,
+            TimeZoneId: dialog.componentInstance.FormGroup.get('TimeZoneId').value.id
           } as IndicatorCounter;
           this.admin.upsertIndicatorsCounters(UpsertCounter).then(result => {
             result.DateTime = new Date(result.DateTime).toLocaleString('RU');

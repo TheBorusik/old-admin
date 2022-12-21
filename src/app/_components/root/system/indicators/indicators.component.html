@@ -1,5 +1,8 @@
 <div class="route-component">
   <h1 class="component-title">System - Indicators</h1>
+
+
+
   <mat-tab-group #TabGroup (selectedTabChange)="CurrentTab = $event.index" animationDuration="500ms" color="primary">
     <mat-tab label="Types">
       <div class="tab-action">
@@ -235,6 +238,24 @@
                 matTooltipClass="full-content-tooltip primary-tooltip"
                 matTooltipPosition="left">
               {{counter['Name'] ? counter['Name'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- Span Column -->
+          <ng-container matColumnDef="Span">
+            <th *matHeaderCellDef mat-header-cell>Span</th>
+            <td *matCellDef="let counter" mat-cell matTooltip="{{counter['Span']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{counter['Span'] ? counter['Span'] : '------'}}
+            </td>
+          </ng-container>
+          <!-- TimeZone Column -->
+          <ng-container matColumnDef="TimeZone">
+            <th *matHeaderCellDef mat-header-cell>Time Zone</th>
+            <td *matCellDef="let counter" mat-cell matTooltip="{{counter['TimeZoneId']}}"
+                matTooltipClass="full-content-tooltip primary-tooltip"
+                matTooltipPosition="left">
+              {{counter['TimeZoneId'] ? counter['TimeZoneId'] : '------'}}
             </td>
           </ng-container>
           <!-- CounterType Column -->
