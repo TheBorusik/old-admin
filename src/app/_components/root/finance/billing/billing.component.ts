@@ -152,7 +152,7 @@ export class BillingComponent implements AfterViewInit {
       });
   }
 
-  addInvoice(Invoice?: BillingInvoice, file?) {
+  addInvoice(Invoice?: BillingInvoice, files?) {
     const dialog = this.app.dialogue('Templates', 'add_circle',
       'Create new Billing Invoice', null, null, {
         width: '40%',
@@ -203,14 +203,15 @@ export class BillingComponent implements AfterViewInit {
       ],
       [
         {
-          type: 'file',
+          type: 'fileControl',
           label: 'File',
           control: 'File',
         }
       ]
     ];
-    if (file) {
-      dialog.componentInstance.files = file;
+    if (files) {
+      dialog.componentInstance.files = files;
+      const file = files[0];
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => {
@@ -219,7 +220,7 @@ export class BillingComponent implements AfterViewInit {
     }
     dialog.afterClosed()
       .subscribe(() => {
-        const file = dialog.componentInstance.file ? dialog.componentInstance.file : null;
+        const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
         if (dialog.componentInstance.Submit) {
           const newBillingInvoice = {
             ...dialog.componentInstance.FormGroup.value,
@@ -230,15 +231,15 @@ export class BillingComponent implements AfterViewInit {
             }
           });
           newBillingInvoice.Amount = newBillingInvoice.Amount * Math.pow(10, newBillingInvoice.MinorUnits);
-          if (file) {
-            this.adminArea.registerUploadFile(file.name)
+          if (files.length > 0) {
+            this.adminArea.registerUploadFile(files[0].name)
               .then(fileId => {
-                this.adminArea.sendFile(fileId, file)
+                this.adminArea.sendFile(fileId, files)
                   .then(() => {
                     newBillingInvoice.Files = [{
                       StoreId: fileId,
-                      FileName: file.name,
-                      FileType: file.type,
+                      FileName: files[0].name,
+                      FileType: files[0].type,
                     }];
                     this.adminArea.addBillingInvoice(newBillingInvoice)
                       .then(() => {
@@ -248,13 +249,13 @@ export class BillingComponent implements AfterViewInit {
                         }
                       })
                       .catch(() => {
-                        this.addInvoice(newBillingInvoice, file);
+                        this.addInvoice(newBillingInvoice, files);
                       });
                   })
                   .catch(() => {
                     this.app.say('warn', 'Error: File not attached',
                       100, null, null, 'OK');
-                    this.addInvoice(newBillingInvoice, file);
+                    this.addInvoice(newBillingInvoice, files);
                   });
               });
           } else {
