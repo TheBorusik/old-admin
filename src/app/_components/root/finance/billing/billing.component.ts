@@ -164,7 +164,8 @@ export class BillingComponent implements AfterViewInit {
       Amount: [Invoice ? (Invoice.Amount / Math.pow(10, Invoice.MinorUnits)) : '', Validators.required],
       Currency: [Invoice ? Invoice.Currency : '', Validators.required],
       Ttl: [Invoice ? Invoice.Ttl : '', Validators.required],
-      Description: [Invoice ? Invoice.Description : '']
+      Description: [Invoice ? Invoice.Description : ''],
+      File: [null],
     });
     dialog.componentInstance.FormFields = [
       [
