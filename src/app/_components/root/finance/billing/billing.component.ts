@@ -230,7 +230,7 @@ export class BillingComponent implements AfterViewInit {
             }
           });
           newBillingInvoice.Amount = newBillingInvoice.Amount * Math.pow(10, newBillingInvoice.MinorUnits);
-          if (file.length > 0) {
+          if (file) {
             this.adminArea.registerUploadFile(file.name)
               .then(fileId => {
                 this.adminArea.sendFile(fileId, file)
