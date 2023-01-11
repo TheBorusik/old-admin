@@ -165,7 +165,6 @@ export class BillingComponent implements AfterViewInit {
       Currency: [Invoice ? Invoice.Currency : '', Validators.required],
       Ttl: [Invoice ? Invoice.Ttl : '', Validators.required],
       Description: [Invoice ? Invoice.Description : ''],
-      File: [null],
     });
     dialog.componentInstance.FormFields = [
       [
@@ -204,7 +203,7 @@ export class BillingComponent implements AfterViewInit {
       ],
       [
         {
-          type: 'fileControl',
+          type: 'file',
           label: 'File',
           control: 'File',
         }
@@ -221,6 +220,8 @@ export class BillingComponent implements AfterViewInit {
     }
     dialog.afterClosed()
       .subscribe(() => {
+        console.log(dialog.componentInstance.files, 'files billing');
+        console.log(dialog.componentInstance.file, 'file billing');
         const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
         if (dialog.componentInstance.Submit) {
           const newBillingInvoice = {
