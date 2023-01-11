@@ -220,8 +220,6 @@ export class BillingComponent implements AfterViewInit {
     }
     dialog.afterClosed()
       .subscribe(() => {
-        console.log(dialog.componentInstance.files, 'files billing');
-        console.log(dialog.componentInstance.file, 'file billing');
         const files = dialog.componentInstance.files ? dialog.componentInstance.files : [];
         if (dialog.componentInstance.Submit) {
           const newBillingInvoice = {

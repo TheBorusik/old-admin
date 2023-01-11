@@ -613,8 +613,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
             .then(() => {
               this.file = this.sanitizer.bypassSecurityTrustUrl(reader.result.toString());
               this.files = event.target.files;
-              console.log(file, 'file app-dialog');
-              console.log(this.files, 'files app-dialog');
               if (control) {
                 formGroup ? formGroup.get(control).setValue('/files/' + fileId) : this.FormGroup.get(control).setValue('/files/' + fileId);
               }
