@@ -2848,7 +2848,6 @@ export class AdminAreaService {
           sub.unsubscribe();
         },
         error: error => {
-          console.log(error);
           reject(error);
         }
       });
