@@ -140,7 +140,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
               resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
             }
             resolve.Created = new Date(resolve.Created).toLocaleString('RU');
-            resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
+            resolve.Updated = resolve.Updated ? new Date(resolve.Updated).toLocaleString('RU') : null;
             this.SYSTEM_USERS_DATA.push(resolve);
             this.dataSource = new MatTableDataSource<Operator>(this.SYSTEM_USERS_DATA);
             this.sort.direction = 'desc';
@@ -192,7 +192,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         this.admin.systemOperatorsUpdate(UpdateSystemOperator).then(resolve => {
           console.log(resolve);
           resolve.Created = new Date(resolve.Created).toLocaleString('RU');
-          resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
+          resolve.Updated = resolve.Updated ? new Date(resolve.Updated).toLocaleString('RU') : null;
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData ? resolve.AdditionalData : {}, null, 2);
           Object.assign(SystemOperator, resolve);
         }).catch(() => {

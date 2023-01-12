@@ -1269,8 +1269,8 @@ export class AutoTesterComponent implements AfterViewInit {
     }).then(result => {
       if (result.length > 0) {
         result[0].Data = JSON.stringify(result[0].Data, null, 2);
-        result[0].DateTime = new Date(result[0].DateTime).toLocaleString('RU');
-        result[0].GroupDateTime = new Date(result[0].GroupDateTime).toLocaleString('RU');
+        result[0].DateTime = result[0].DateTime ? new Date(result[0].DateTime).toLocaleString('RU') : null;
+        result[0].GroupDateTime = result[0].GroupDateTime ? new Date(result[0].GroupDateTime).toLocaleString('RU') : null;
         testCase.LastResult = result[0];
       } else {
         testCase.LastResult = null;
@@ -1299,8 +1299,8 @@ export class AutoTesterComponent implements AfterViewInit {
     };
     this.admin.getAutoTesterResults(filter).then(result => {
       result.forEach(item => {
-        item.DateTime = new Date(item.DateTime).toLocaleString('RU');
-        item.GroupDateTime = new Date(item.GroupDateTime).toLocaleString('RU');
+        item.DateTime = item.DateTime ? new Date(item.DateTime).toLocaleString('RU') : null;
+        item.GroupDateTime = item.GroupDateTime ? new Date(item.GroupDateTime).toLocaleString('RU') : null;
         item.Data = JSON.stringify(item.Data, null, 2);
       });
       if (More && result.length <= 0) {
@@ -1342,8 +1342,8 @@ export class AutoTesterComponent implements AfterViewInit {
     };
     this.admin.getAutoTesterGroupResults(filter).then(result => {
       result.forEach(item => {
-        item.DateTime = new Date(item.DateTime).toLocaleString('RU');
-        item.DateExecute = new Date(item.DateExecute).toLocaleString('RU');
+        item.DateTime = item.DateTime ? new Date(item.DateTime).toLocaleString('RU') : null;
+        item.DateExecute = item.DateExecute ? new Date(item.DateExecute).toLocaleString('RU') : null;
       });
       if (More && result.length <= 0) {
         this.app.say('accent', 'No more entries');
@@ -1364,14 +1364,14 @@ export class AutoTesterComponent implements AfterViewInit {
     if (this.expandedGroupResult) {
       this.admin.getDetailAutoTesterGroupResults(this.expandedGroupResult.GroupId).then(result => {
         result.Tests.forEach(test => {
-          test.DateExecute = new Date(test.DateExecute).toLocaleString('RU');
+          test.DateExecute = test.DateExecute ? new Date(test.DateExecute).toLocaleString('RU') : null;
           test.Cases.map(value => {
             value.Data = JSON.stringify(value.Data, null, 2);
-            value.DateExecute = new Date(value.DateExecute).toLocaleString('RU');
+            value.DateExecute = value.DateExecute ? new Date(value.DateExecute).toLocaleString('RU') : null;
           });
         });
         result.TestsSource = new MatTableDataSource<Test>(result.Tests);
-        result.DateTime = new Date(result.DateTime).toLocaleString('RU');
+        result.DateTime = result.DateTime ? new Date(result.DateTime).toLocaleString('RU') : null;
         Object.assign(this.expandedGroupResult, result);
       });
     }

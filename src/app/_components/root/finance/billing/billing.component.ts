@@ -130,8 +130,8 @@ export class BillingComponent implements AfterViewInit {
       .then(result => {
         this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
         result.forEach(item => {
-          item.DateTime = new Date(item.DateTime).toLocaleString('RU');
-          item.TTL = new Date(item.TTL).toLocaleString('RU');
+          item.DateTime = item.DateTime ? new Date(item.DateTime).toLocaleString('RU') : null;
+          item.TTL = item.TTL ? new Date(item.TTL).toLocaleString('RU') : null;
           item.Amount = this.app.AmountFormatter(item.Currency)
             .format(item.Amount / Math.pow(10, item.MinorUnits));
         });
@@ -289,8 +289,8 @@ export class BillingComponent implements AfterViewInit {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.adminArea.updateBillingInvoice(Invoice.Id, Status).then(result => {
-          result.DateTime = new Date(result.DateTime).toLocaleString('RU');
-          result.TTL = new Date(result.TTL).toLocaleString('RU');
+          result.DateTime = result.DateTime ? new Date(result.DateTime).toLocaleString('RU') : null;
+          result.TTL = result.TTL ? new Date(result.TTL).toLocaleString('RU') : null;
           result.Amount = this.app.AmountFormatter(result.Currency)
             .format(result.Amount / Math.pow(10, result.MinorUnits));
           Object.assign(Invoice, result);

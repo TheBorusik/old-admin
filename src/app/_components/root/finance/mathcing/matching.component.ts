@@ -901,7 +901,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
         this.adminArea.getMerchantsUnmatched(MercId, DeepDays, RegistryDate)
           .then(result => {
             result.forEach(item => {
-              item.ExecDateTime = new Date(item.ExecDateTime).toLocaleString('RU');
+              item.ExecDateTime = item.ExecDateTime ? new Date(item.ExecDateTime).toLocaleString('RU') : null;
               item.RegistryDate = new Date(item.RegistryDate).toLocaleString('RU');
               item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
               item.FeeAmount = this.app.AmountFormatter(item.Currency).format(item.FeeAmount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));

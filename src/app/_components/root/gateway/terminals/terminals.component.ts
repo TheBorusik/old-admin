@@ -75,8 +75,8 @@ export class TerminalsComponent implements AfterViewInit {
           } else {
             item.PublicSettings = JSON.stringify(item.PublicSettings, null, 2);
           }
-          item.Created = new Date(item.Created).toLocaleString('RU');
-          item.Updated = new Date(item.Updated).toLocaleString('RU');
+          item.Created = item.Created ? new Date(item.Created).toLocaleString('RU') : null;
+          item.Updated = item.Updated ? new Date(item.Updated).toLocaleString('RU') : null;
         });
         this.Terminals = resolve;
         this.dataSource.data = this.Terminals;
@@ -124,8 +124,8 @@ export class TerminalsComponent implements AfterViewInit {
                       .then(resolve => {
                         resolve.PrivateSettings = JSON.stringify(resolve.PrivateSettings ? resolve.PrivateSettings : '{}', null, 2);
                         resolve.PublicSettings = JSON.stringify(resolve.PublicSettings ? resolve.PublicSettings : '{}', null, 2);
-                        resolve.Created = new Date(resolve.Created).toLocaleString('RU');
-                        resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
+                        resolve.Created = resolve.Created ? new Date(resolve.Created).toLocaleString('RU') : null;
+                        resolve.Updated = resolve.Updated ? new Date(resolve.Updated).toLocaleString('RU') : null;
                         this.Terminals.push(resolve);
                         this.dataSource.data = this.Terminals;
                         this.app.getStorage('TerminalPageSize').then(result => {
@@ -195,8 +195,8 @@ export class TerminalsComponent implements AfterViewInit {
                         this.Terminals.forEach(item => {
                           if (terminal.Id === item.Id) {
                             resolve.PublicSettings = JSON.stringify(resolve.PublicSettings ? resolve.PublicSettings : {}, null, 2);
-                            resolve.Created = new Date(resolve.Created).toLocaleString('RU');
-                            resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
+                            resolve.Created = resolve.Created ? new Date(resolve.Created).toLocaleString('RU') : null;
+                            resolve.Updated = resolve.Updated ? new Date(resolve.Updated).toLocaleString('RU') : null;
                             Object.assign(item, resolve);
                           }
                         });

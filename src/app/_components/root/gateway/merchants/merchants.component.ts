@@ -258,8 +258,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.admin.getMerchants()
       .then(merchants => {
         merchants.forEach(merchant => {
-          merchant.Created = new Date(merchant.Created).toLocaleString('RU');
-          merchant.Updated = new Date(merchant.Updated).toLocaleString('RU');
+          merchant.Created = merchant.Created ? new Date(merchant.Created).toLocaleString('RU') : null;
+          merchant.Updated = merchant.Updated ? new Date(merchant.Updated).toLocaleString('RU') : null;
           // merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
           merchant.UnreadMessage = 0;
           merchant.TicketSource = new MatTableDataSource<Ticket>([]);
@@ -314,8 +314,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   getMerchantDetail(merchant: Merchant) {
     this.admin.getMerchantDetail(merchant.Id).then(result => {
       result.Children[0].Children.forEach(website => {
-        website.Created = new Date(website.Created).toLocaleString('RU');
-        website.Updated = new Date(website.Updated).toLocaleString('RU');
+        website.Created = website.Created ? new Date(website.Created).toLocaleString('RU') : null;
+        website.Updated = website.Updated ? new Date(website.Updated).toLocaleString('RU') : null;
         website.MethodSource = new MatTableDataSource<AuthMethod>([]);
         website.MethodSource.paginator = this.methodPaginator;
         delete website.Children;
@@ -331,8 +331,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       });
       merchant.WebsiteSource = new MatTableDataSource<Auth>(result.Children[0].Children);
       result.Children[1].Children.forEach(operator => {
-        operator.Created = new Date(operator.Created).toLocaleString('RU');
-        operator.Updated = new Date(operator.Updated).toLocaleString('RU');
+        operator.Created = operator.Created ? new Date(operator.Created).toLocaleString('RU') : null;
+        operator.Updated = operator.Updated ? new Date(operator.Updated).toLocaleString('RU') : null;
       });
       result.Children[1].Children.sort((a, b) => {
         if (a.AuthId > b.AuthId) {
@@ -344,9 +344,9 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       });
       merchant.OperatorSource = new MatTableDataSource<Operator>(result.Children[1].Children);
       result.Children[2].Children.forEach(indicator => {
-        indicator.Limit.InitDate = new Date(indicator.Limit.InitDate).toLocaleString('RU');
-        indicator.Limit.PeriodStart = new Date(indicator.Limit.PeriodStart).toLocaleString('RU');
-        indicator.Limit.PeriodEnd = new Date(indicator.Limit.PeriodEnd).toLocaleString('RU');
+        indicator.Limit.InitDate = indicator.Limit.InitDate ? new Date(indicator.Limit.InitDate).toLocaleString('RU') : null;
+        indicator.Limit.PeriodStart = indicator.Limit.PeriodStart ? new Date(indicator.Limit.PeriodStart).toLocaleString('RU') : null;
+        indicator.Limit.PeriodEnd = indicator.Limit.PeriodEnd ? new Date(indicator.Limit.PeriodEnd).toLocaleString('RU') : null;
         indicator.Limit.CurrentAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.CurrentAmount);
         indicator.Limit.LimitAmount = this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.LimitAmount);
         indicator.Limit.MaxAmount = indicator.Limit.MaxAmount ? this.app.AmountFormatter(indicator.Currency).format(indicator.Limit.MaxAmount) : null;
@@ -656,8 +656,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         } as Operator;
         this.admin.createOperator(NewOperator)
           .then(result => {
-            result.Operator.Created = new Date(result.Operator.Created).toLocaleString('RU');
-            result.Operator.Updated = new Date(result.Operator.Updated).toLocaleString('RU');
+            result.Operator.Created = result.Operator.Created ? new Date(result.Operator.Created).toLocaleString('RU') : null;
+            result.Operator.Updated = result.Operator.Update ? new Date(result.Operator.Updated).toLocaleString('RU') : null;
             const oldOperators = merchant.OperatorSource.data;
             merchant.OperatorSource = new MatTableDataSource<Operator>([...[result.Operator], ...oldOperators]);
           })
@@ -707,7 +707,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
             } as Limit;
             this.admin.createLimit(Indicator, Limit)
               .then(result => {
-                result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString('RU');
+                result.Limit.InitDate = result.Limit.InitDate ? new Date(result.Limit.InitDate).toLocaleString('RU') : null;
                 result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount);
                 result.Limit.MinAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MinAmount);
                 result.Limit.LimitAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.LimitAmount);
@@ -735,7 +735,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
       dialog.componentInstance.Merchant.get('Company').setValue(merchant.Company);
       dialog.componentInstance.Merchant.get('CompanyEng').setValue(merchant.CompanyEng);
       dialog.componentInstance.Merchant.get('AgreementNumber').setValue(merchant.AgreementNumber);
-      dialog.componentInstance.Merchant.get('AgreementDate').setValue(new Date(merchant.AgreementDate));
+      dialog.componentInstance.Merchant.get('AgreementDate').setValue(merchant.AgreementDate ? new Date(merchant.AgreementDate) : null);
       dialog.componentInstance.Merchant.get('INN').setValue(merchant.INN);
       dialog.componentInstance.Merchant.get('OKPP').setValue(merchant.OKPP);
       dialog.componentInstance.Merchant.get('OGRN').setValue(merchant.OGRN);
@@ -792,8 +792,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData),
         } as Auth;
         this.admin.updateAuth(updateUser).then(resolve => {
-          resolve.Created = new Date(resolve.Created).toLocaleString('RU');
-          resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
+          resolve.Created = resolve.Created ? new Date(resolve.Created).toLocaleString('RU') : null;
+          resolve.Updated = resolve.Updated ? new Date(resolve.Updated).toLocaleString('RU') : null;
           // resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           Object.assign(website, resolve);
         }).catch(reject => {
@@ -834,8 +834,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData),
         } as Operator;
         this.admin.updateOperator(updateOperator).then(resolve => {
-          resolve.Created = new Date(resolve.Created).toLocaleString('RU');
-          resolve.Updated = new Date(resolve.Updated).toLocaleString('RU');
+          resolve.Created = resolve.Created ? new Date(resolve.Created).toLocaleString('RU') : null;
+          resolve.Updated = resolve.Updated ? new Date(resolve.Updated).toLocaleString('RU') : null;
           // resolve.AdditionalData = JSON.stringify(resolve.AdditionalData, null, 2);
           Object.assign(operator, resolve);
         }).catch(reject => {
@@ -1052,7 +1052,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         result.Details.forEach(item => {
           switch (item.Type) {
             case 'date' : {
-              item.Value = new Date(item.Value).toLocaleString('RU');
+              item.Value = item.Value ? new Date(item.Value).toLocaleString('RU') : null;
               break;
             }
             case 'amount' : {
@@ -1111,7 +1111,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
           this.dataSource.data.forEach(merchant => {
             if (merchant.Id === NewTicket.MercId) {
               NewTicket.UnreadedCount = 0;
-              NewTicket.Created = new Date(NewTicket.Created).toLocaleString('RU');
+              NewTicket.Created = NewTicket.Created ? new Date(NewTicket.Created).toLocaleString('RU') : null;
               NewTicket.AdditionalData = NewTicket.AdditionalData ? JSON.stringify(NewTicket.AdditionalData, null, 2) : null;
               const tickets = [...merchant.TicketSource.data, ...[NewTicket]];
               tickets.sort((a, b) => {
@@ -1206,12 +1206,12 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         case EventTypes.NewMerchantEvent : {
           const merchant = event.Payload.Payload.Merchant as Merchant;
           const operator = event.Payload.Payload.Operator as Operator;
-          merchant.Created = new Date(merchant.Created).toLocaleString('RU');
-          merchant.Updated = new Date(merchant.Updated).toLocaleString('RU');
+          merchant.Created = merchant.Created ? new Date(merchant.Created).toLocaleString('RU') : null;
+          merchant.Updated = merchant.Updated ? new Date(merchant.Updated).toLocaleString('RU') : null;
           // merchant.AgreementDate = new Date(merchant.AgreementDate).toLocaleString('RU');
           merchant.TicketSource = new MatTableDataSource<Ticket>([]);
           merchant.WebsiteSource = new MatTableDataSource<Auth>([]);
-          operator.Updated = new Date(operator.Updated).toLocaleString('RU');
+          operator.Updated = operator.Updated ? new Date(operator.Updated).toLocaleString('RU') : null;
           merchant.OperatorSource = new MatTableDataSource<Operator>([operator]);
           this.MERCHANTS.push(merchant);
           this.MERCHANTS.sort((a, b) => {
@@ -1228,8 +1228,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         }
         case EventTypes.NewOperatorEvent : {
           const operator = event.Payload.Payload.Operator as Operator;
-          operator.Created = new Date(operator.Created).toLocaleString('RU');
-          operator.Updated = new Date(operator.Updated).toLocaleString('RU');
+          operator.Created = operator.Created ? new Date(operator.Created).toLocaleString('RU') : null;
+          operator.Updated = operator.Updated ? new Date(operator.Updated).toLocaleString('RU') : null;
           this.dataSource.data.forEach(merchant => {
             if (merchant.Id === operator.MercId) {
               const oldOperators = merchant.OperatorSource.data;
@@ -1241,8 +1241,8 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         }
         case EventTypes.NewWebsiteEvent : {
           const website = event.Payload.Payload.Website as Auth;
-          website.Created = new Date(website.Created).toLocaleString('RU');
-          website.Updated = new Date(website.Updated).toLocaleString('RU');
+          website.Created = website.Created ? new Date(website.Created).toLocaleString('RU') : null;
+          website.Updated = website.Updated ? new Date(website.Updated).toLocaleString('RU') : null;
           website.MethodSource = new MatTableDataSource<AuthMethod>([]);
           this.dataSource.data.forEach(merchant => {
             if (merchant.Id === website.MercId) {
@@ -1359,7 +1359,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
         result.SupportReaded = true;
         this.unreadMessage(this.expandedMerchant, result, true);
         ticket.Messages.push(result);
-        ticket.Updated = new Date(result.Created).toLocaleString('RU');
+        ticket.Updated = result.Created ? new Date(result.Created).toLocaleString('RU') : null;
         this.readAllMessages(merchant, ticket);
         setTimeout(() => {
           const wrapper = document.getElementById('wrapper');
@@ -1444,7 +1444,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
             result.SupportReaded = true;
             ticket.Files = [...ticket.Files, ...result.Files];
             ticket.Messages.push(result);
-            ticket.Updated = new Date(result.Created).toLocaleString('RU');
+            ticket.Updated = result.Created ? new Date(result.Created).toLocaleString('RU') : null;
             this.unreadMessage(this.expandedMerchant, result, true);
             setTimeout(() => {
               const wrapper = document.getElementById('wrapper');
