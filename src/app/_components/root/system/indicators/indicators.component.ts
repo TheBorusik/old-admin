@@ -419,7 +419,7 @@ export class IndicatorsComponent implements AfterViewInit {
   getCounters() {
     this.message = 'Getting Data...';
     this.admin.getAllIndicatorsCounters(this.IncludeDisabledCounters).then(result => {
-      result.forEach(item => item.DateTime = new Date(item.DateTime).toLocaleString('RU'));
+      result.forEach(item => item.DateTime = item.DateTime ? new Date(item.DateTime).toLocaleString('RU') : null);
       this.countersSource = new MatTableDataSource<IndicatorCounter>(result);
       this.countersSource.paginator = this.countersPaginator;
       this.message = null;
@@ -499,7 +499,7 @@ export class IndicatorsComponent implements AfterViewInit {
             ...dialog.componentInstance.FormGroup.value,
           } as IndicatorCounter;
           this.admin.upsertIndicatorsCounters(UpsertCounter).then(result => {
-            result.DateTime = new Date(result.DateTime).toLocaleString('RU');
+            result.DateTime = result.DateTime ? new Date(result.DateTime).toLocaleString('RU') : null;
             if (counter) {
               Object.assign(counter, result);
             } else {

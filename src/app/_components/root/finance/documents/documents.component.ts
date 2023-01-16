@@ -140,7 +140,7 @@ export class DocumentsComponent implements AfterViewInit {
     this.admin.getAccountingDocuments(MercId, AccountType, Start, End, AccountId, Count, Id)
       .then(result => {
         result.Transactions.forEach(item => {
-          item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+          item.DateTime = item.DateTime ? new Date(item.DateTime).toLocaleString('RU') : null;
           item.Amount = this.app.AmountFormatter(item.Currency).format(item.Amount / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           item.OldBalance = this.app.AmountFormatter(item.Currency).format(item.OldBalance / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));
           item.Delta = this.app.AmountFormatter(item.Currency).format(item.Delta / Math.pow(10, item.MinorUnits ? item.MinorUnits : 0));

@@ -124,7 +124,7 @@ export class TransactionsComponent implements AfterViewInit {
         result.Details.forEach(item => {
           switch (item.Type) {
             case 'date' : {
-              item.Value = new Date(item.Value).toLocaleString('RU');
+              item.Value = item.Value ? new Date(item.Value).toLocaleString('RU') : null;
               break;
             }
             case 'amount' : {

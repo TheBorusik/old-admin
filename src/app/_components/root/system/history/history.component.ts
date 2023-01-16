@@ -203,7 +203,7 @@ export class HistoryComponent implements AfterViewInit {
       .then(result => {
         this.message = result.length <= 0 ? 'No Data. Please enter other values' : null;
         result.forEach(item => {
-          item.DateTime = new Date(item.DateTime).toLocaleString('RU');
+          item.DateTime = item.DateTime ? new Date(item.DateTime).toLocaleString('RU') : null;
         });
         if (More && result.length <= 0) {
           this.app.say('accent', 'No more entries');

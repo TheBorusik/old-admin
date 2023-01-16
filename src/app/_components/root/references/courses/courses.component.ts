@@ -64,10 +64,10 @@ export class CoursesComponent implements OnInit {
     this.courses.GetActualCourses().then(result => {
       result.forEach(item => {
         item.Created = new Date(item.Created).toLocaleString('RU');
-        item.Updated = new Date(item.Updated).toLocaleString('RU');
-        item.StartTime = new Date(item.StartTime).toLocaleString('RU');
-        item.NextTime = new Date(item.NextTime).toLocaleString('RU');
-        item.AddingTime = new Date(item.AddingTime).toLocaleString('RU');
+        item.Updated = item.Updated ? new Date(item.Updated).toLocaleString('RU') : null;
+        item.StartTime = item.StartTime ? new Date(item.StartTime).toLocaleString('RU') : null;
+        item.NextTime = item.NextTime ? new Date(item.NextTime).toLocaleString('RU') : null;
+        item.AddingTime = item.AddingTime ? new Date(item.AddingTime).toLocaleString('RU') : null;
       });
       this.courses.AllCourses = result;
       this.dataCourse = new MatTableDataSource<CoursesModel>(this.courses.AllCourses);
