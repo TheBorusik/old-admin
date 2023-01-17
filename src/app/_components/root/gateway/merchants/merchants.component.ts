@@ -151,11 +151,10 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     Website: ['All']
   });
   PaymentRoutesFilter: FormGroup = this.formBuilder.group({
-    MercIdList: [[]],
-    Country: [null],
+    AuthId: [null],
+    PaymentMethodId: [null],
     Currency: [null],
-    PaymentSystem: [null],
-    Website: [null]
+    TerminalAccessId: [null]
   });
   @ViewChild(MatMenuTrigger, {static: false}) matMenuTrigger: MatMenuTrigger;
   @ViewChild(MatSort) sort: MatSort;

@@ -936,26 +936,23 @@
                       style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
                   <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Website</mat-label>
-                    <mat-select formControlName="Website">
+                    <mat-select formControlName="AuthId">
                       <mat-option [value]="null">------</mat-option>
-                      <mat-option *ngFor="let website of expandedMerchant.WebsiteSource.data" [value]="website.AuthId"
-                                  matTooltip="Merchant ID: {{website.MercId}}"
-                                  matTooltipClass="full-content-tooltip primary-tooltip">
+                      <mat-option *ngFor="let website of Websites" [value]="website.AuthId">
                         {{website.AuthId}} - {{website.Name}}</mat-option>
                     </mat-select>
-                    <mat-error *ngIf="PaymentRoutesFilter.get('Website').hasError('required')">
+                    <mat-error *ngIf="PaymentRoutesFilter.get('AuthId').hasError('required')">
                       Field is <strong>required</strong>
                     </mat-error>
-                    <mat-error *ngIf="PaymentRoutesFilter.get('Website').hasError('invalid')">
-                      {{PaymentRoutesFilter.get('Website').errors['invalid']}}
+                    <mat-error *ngIf="PaymentRoutesFilter.get('AuthId').hasError('invalid')">
+                      {{PaymentRoutesFilter.get('AuthId').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
                   <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Currency</mat-label>
                     <mat-select formControlName="Currency">
                       <mat-option [value]="null">------</mat-option>
-                      <mat-option *ngFor="let currency of Currencies"
-                                  [value]="currency.Code">{{currency.Code}}</mat-option>
+                      <mat-option *ngFor="let currency of Currencies" [value]="currency.Code">{{currency.Code}}</mat-option>
                     </mat-select>
                     <mat-error *ngIf="PaymentRoutesFilter.get('Currency').hasError('required')">
                       Field is <strong>required</strong>
@@ -965,31 +962,31 @@
                     </mat-error>
                   </mat-form-field>
                   <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
-                    <mat-label>Payment System</mat-label>
-                    <mat-select formControlName="PaymentSystem">
+                    <mat-label>Payment Method</mat-label>
+                    <mat-select formControlName="PaymentMethodId">
                       <mat-option [value]="null">------</mat-option>
-                      <mat-option *ngFor="let paymentSystem of PaymentSystems"
-                                  [value]="paymentSystem.Name">{{paymentSystem.Name}}</mat-option>
+                      <mat-option *ngFor="let paymentMethod of PaymentMethods"
+                                  [value]="paymentMethod.Id">{{paymentMethod.Name}}</mat-option>
                     </mat-select>
-                    <mat-error *ngIf="PaymentRoutesFilter.get('PaymentSystem').hasError('required')">
+                    <mat-error *ngIf="PaymentRoutesFilter.get('PaymentMethodId').hasError('required')">
                       Field is <strong>required</strong>
                     </mat-error>
-                    <mat-error *ngIf="PaymentRoutesFilter.get('PaymentSystem').hasError('invalid')">
-                      {{PaymentRoutesFilter.get('PaymentSystem').errors['invalid']}}
+                    <mat-error *ngIf="PaymentRoutesFilter.get('PaymentMethodId').hasError('invalid')">
+                      {{PaymentRoutesFilter.get('PaymentMethodId').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
                   <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
-                    <mat-label>Country</mat-label>
-                    <mat-select formControlName="Country">
+                    <mat-label>Terminal</mat-label>
+                    <mat-select formControlName="TerminalAccessId">
                       <mat-option [value]="null">------</mat-option>
-                      <mat-option *ngFor="let country of Countries"
-                                  [value]="country.Alpha3">{{country.Name}}</mat-option>
+                      <mat-option *ngFor="let terminal of TerminalAccesses"
+                                  [value]="terminal.Id">{{terminal.Id}} - {{terminal.Name}}</mat-option>
                     </mat-select>
-                    <mat-error *ngIf="PaymentRoutesFilter.get('Country').hasError('required')">
+                    <mat-error *ngIf="PaymentRoutesFilter.get('TerminalAccessId').hasError('required')">
                       Field is <strong>required</strong>
                     </mat-error>
-                    <mat-error *ngIf="PaymentRoutesFilter.get('Country').hasError('invalid')">
-                      {{PaymentRoutesFilter.get('Country').errors['invalid']}}
+                    <mat-error *ngIf="PaymentRoutesFilter.get('TerminalAccessId').hasError('invalid')">
+                      {{PaymentRoutesFilter.get('TerminalAccessId').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
                   <button (click)="getRelatedData(expandedMerchant.Id)"
