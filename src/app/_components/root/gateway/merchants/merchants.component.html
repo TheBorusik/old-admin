@@ -1870,7 +1870,7 @@
                        [dataSource]="merchant['TransactionSource']" mat-table multiTemplateDataRows>
                   <!-- TransactionId Column -->
                   <ng-container matColumnDef="TransactionId">
-                    <th *matHeaderCellDef mat-header-cell>Order Id</th>
+                    <th *matHeaderCellDef mat-header-cell>Transaction Id</th>
                     <td *matCellDef="let transaction" mat-cell>
                       <div style="display: flex; margin-left: 10px; user-select: text">
                         <mat-icon *ngIf="!transaction['Corrected']"
