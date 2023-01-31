@@ -1847,7 +1847,12 @@ $BroAdmin-dark: mat.define-dark-theme((
 
             .detail-content {
               position: relative;
-              margin-bottom: 50px;
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: space-between;
+              align-items: flex-start;
+              box-shadow: none;
+              margin: 10px;
               width: 100%;
 
               .detail-item {
@@ -1872,6 +1877,9 @@ $BroAdmin-dark: mat.define-dark-theme((
                   padding: 10px;
                   flex: 1;
                   user-select: text;
+                  white-space: nowrap;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
                 }
 
                 &:nth-child(2n) {

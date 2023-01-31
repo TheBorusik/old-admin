@@ -24,7 +24,7 @@ export class PaymentLinksComponent implements OnInit, AfterViewInit {
   dataSource = new MatTableDataSource<PaymentLink>(this.PaymentLinks);
   displayedColumns: string[] = ['Id', 'Name', 'Website', 'CreatedDate', 'ExpiryDate', 'Amount',
     'Currency', 'PaymentMethods', 'Status', 'Action'];
-  transactionColumns = ['DateTime', 'OrderId', 'Website', 'TransactionMethod', 'State', 'PaymentSystem',
+  transactionColumns = ['DateTime', 'OrderId', 'Website', 'TransactionMethod', 'State', 'TransactionType',
     'CardNumber', 'Amount', 'Currency', 'Action'];
   expandedLink: PaymentLink | null;
 
@@ -141,6 +141,7 @@ export class PaymentLinksComponent implements OnInit, AfterViewInit {
   expandLink(link: PaymentLink | null) {
     this.expandedLink = link;
     if (this.expandedLink) {
+      this.expandedLink.expandedTransaction = null;
       this.admin.getPaymentLinkTransactions(link.Id).then(result => {
         this.expandedLink.TransactionSource = new MatTableDataSource<Transaction>(result);
       });
@@ -149,6 +150,32 @@ export class PaymentLinksComponent implements OnInit, AfterViewInit {
 
   expandTransaction(transactions: Transaction | null) {
     this.expandedLink.expandedTransaction = transactions;
+    if (this.expandedLink.expandedTransaction) {
+      this.expandedLink.expandedTransaction.Details = null;
+      this.admin.GetOrderDetails(transactions.TransactionId, transactions.Place).then(result => {
+        result.Details.forEach(item => {
+          switch (item.Type) {
+            case 'date' : {
+              item.Value = item.Value ? new Date(item.Value).toLocaleString('RU') : null;
+              break;
+            }
+            case 'amount' : {
+              item.Value = (item.Value / Math.pow(10, transactions.Amount.MinorUnits));
+              break;
+            }
+            default : {
+              break;
+            }
+          }
+          if (item.Name === 'Additional info') {
+            transactions.AdditionalInfo = item;
+          }
+        });
+        transactions.Details = result.Details;
+      }).catch(() => {
+        transactions.Details = [];
+      });
+    }
   }
 
   applyFilter(event?: Event) {
