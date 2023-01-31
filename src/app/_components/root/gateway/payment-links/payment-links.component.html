@@ -178,7 +178,7 @@
                           {{transaction === expandedLink.expandedTransaction ? 'reply' : 'receipt_long'}}
                         </mat-icon>
                         <span>
-                        {{transaction['DateTime'] ? transaction['DateTime'] : '------'}}
+                        {{transaction['CreationDate'] ? transaction['CreationDate'] : '------'}}
                         </span>
                       </div>
                     </td>
@@ -203,21 +203,21 @@
                   </ng-container>
                   <!-- TransactionMethod Column -->
                   <ng-container matColumnDef="TransactionMethod">
-                    <th *matHeaderCellDef mat-header-cell>Type</th>
+                    <th *matHeaderCellDef mat-header-cell>Method</th>
                     <td
-                      *matCellDef="let transaction">{{transaction['TransactionMethod'] ? transaction['TransactionMethod'] : '------'}}</td>
+                      *matCellDef="let transaction">{{transaction['PaymentMethod'] ? transaction['PaymentMethod'] : '------'}}</td>
                   </ng-container>
                   <!-- State Column -->
                   <ng-container matColumnDef="State">
-                    <th *matHeaderCellDef mat-header-cell>State</th>
+                    <th *matHeaderCellDef mat-header-cell>Status</th>
                     <td *matCellDef="let transaction"
-                        mat-cell> {{transaction['State'] ? transaction['State'] : '------'}}</td>
+                        mat-cell> {{transaction['Status'] ? transaction['Status'] : '------'}}</td>
                   </ng-container>
                   <!-- Method Column -->
-                  <ng-container matColumnDef="PaymentSystem">
-                    <th *matHeaderCellDef mat-header-cell>Payment System</th>
+                  <ng-container matColumnDef="TransactionType">
+                    <th *matHeaderCellDef mat-header-cell>Transaction Type</th>
                     <td
-                      *matCellDef="let transaction">{{transaction['PaymentSystem'] ? transaction['PaymentSystem'] : '------'}}</td>
+                      *matCellDef="let transaction">{{transaction['OperType'] ? transaction['OperType'] : '------'}}</td>
                   </ng-container>
                   <!-- CardNumber Column -->
                   <ng-container matColumnDef="CardNumber">
@@ -264,139 +264,27 @@
                         <div *ngIf="expandedLink.expandedTransaction === transaction"
                              style="width: 100%;">
                           <div class="detail-container">
-                            <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
-                              <div class="detail-item">
-                                <span class="name"> Merchant ID </span>
-                                <span
-                                  class="value"> {{transaction['MerchantId'] ? transaction['MerchantId'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Transaction ID </span>
-                                <span
-                                  class="value"> {{transaction['TransactionId'] ? transaction['TransactionId'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Toolzo ID </span>
-                                <span
-                                  class="value"> {{transaction['ToolzoId'] ? transaction['ToolzoId'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Status Description </span>
-                                <span
-                                  class="value"> {{transaction['StatusDescription'] ? transaction['StatusDescription'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Status Update </span>
-                                <span
-                                  class="value"> {{transaction['UpdateDateTime'] ? transaction['UpdateDateTime'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Provider </span>
-                                <span
-                                  class="value"> {{transaction['Provider'] ? transaction['Provider'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Terminal </span>
-                                <span
-                                  class="value"> {{transaction['Terminal'] ? transaction['Terminal'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Description </span>
-                                <span
-                                  class="value"> {{transaction['Description'] ? transaction['Description'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Card Holder </span>
-                                <span
-                                  class="value"> {{transaction['CardHolder'] ? transaction['CardHolder'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Card Holder’s Email </span>
-                                <span
-                                  class="value"> {{transaction['CardHolderEmail'] ? transaction['CardHolderEmail'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Card Holder’s Phone Number </span>
-                                <span
-                                  class="value"> {{transaction['CardHolderPhone'] ? transaction['CardHolderPhone'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Country </span>
-                                <span class="value"> {{transaction['Country'] ? transaction['Country'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Bank </span>
-                                <span
-                                  class="value"> {{transaction['CardIssuingBank'] ? transaction['CardIssuingBank'] : '-' }} </span>
-                              </div>
-                              <div class="detail-action">
+                            <div class="detail-content">
+                              <mat-progress-bar *ngIf="!expandedLink.expandedTransaction.Details" mode="indeterminate"></mat-progress-bar>
+                              <div *ngFor="let detail of expandedLink.expandedTransaction.Details" class="detail-item"
+                                   style="width: 33%;">
+                                <span *ngIf="detail.Type !== 'object'" class="name"
+                                      matTooltip="{{detail.Value}}"
+                                      matTooltipClass="full-content-tooltip primary-tooltip"
+                                      matTooltipPosition="after">{{detail.Name}}</span>
+                                <span *ngIf="detail.Type !== 'object'"
+                                      class="value"
+                                      style="padding: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{detail.Value ? detail.Value : '------'}}</span>
                               </div>
                             </div>
-                            <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
-                              <div class="detail-item">
-                                <span class="name">  Fix Fee </span>
-                                <span class="value"> {{transaction['FixFee'] ? transaction['FixFee'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> % Fee </span>
-                                <span
-                                  class="value"> {{transaction['PercentFee'] ? transaction['PercentFee'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Fee Total </span>
-                                <span
-                                  class="value"> {{transaction['TotalFee']['Value'] ? transaction['TotalFee']['Value'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Fee Currency </span>
-                                <span
-                                  class="value"> {{transaction['TotalFee']['Currency'] ? transaction['TotalFee']['Currency'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Rolling Reserve </span>
-                                <span
-                                  class="value"> {{transaction['RollingReserve']['Value'] ? transaction['RollingReserve']['Value'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Rolling Reserve Currency </span>
-                                <span
-                                  class="value"> {{transaction['RollingReserve']['Currency'] ? transaction['RollingReserve']['Currency'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Payment Method </span>
-                                <span
-                                  class="value"> {{transaction['PaymentMethod'] ? transaction['PaymentMethod'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Payment Channel </span>
-                                <span class="value"> {{transaction['Channel'] ? transaction['Channel'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> IP address </span>
-                                <span
-                                  class="value"> {{transaction['IpAddress'] ? transaction['IpAddress'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> ARN </span>
-                                <span class="value"> {{transaction['Arn'] ? transaction['Arn'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> RRN </span>
-                                <span class="value"> {{transaction['Rrn'] ? transaction['Rrn'] : '-' }} </span>
-                              </div>
-                              <div class="detail-item">
-                                <span class="name"> Link ID </span>
-                                <span class="value"> {{transaction['LinkId'] ? transaction['LinkId'] : '-' }} </span>
-                              </div>
-                              <div class="detail-action">
-                                <button (click)="app.showContext(transaction['AdditionalInfo'], 'AdditionalInfo')"
-                                        class="border-button" mat-button style="height: 36px;">
-                                  <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-                                  Additional Info
-                                  <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-                                </button>
-                              </div>
-                            </div>
+                          </div>
+                          <div class="detail-action" style="float: right;">
+                            <button (click)="app.showContext(expandedLink.expandedTransaction.AdditionalInfo, 'AdditionalInfo')"
+                                    class="border-button" mat-button style="height: 36px;">
+                              <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+                              Additional Info
+                              <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+                            </button>
                           </div>
                         </div>
                       </div>
