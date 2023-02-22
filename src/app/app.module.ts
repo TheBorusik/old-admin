@@ -75,12 +75,8 @@ import {SupportTicketComponent} from './_components/root/gateway/support/support
 import {CoursesComponent} from './_components/root/references/courses/courses.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {CrudComponent} from './_components/root/crud/crud.component';
-import {
-  JsonEditorDialogComponent
-} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
-import {
-  AddUpdateDeleteDialogComponent
-} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
+import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
+import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 import {MatDividerModule} from '@angular/material/divider';
 import {MatStepperModule} from '@angular/material/stepper';
 import {LimitsComponent} from './_components/root/finance/limits/limits.component';
@@ -100,9 +96,7 @@ import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/
 import {HistoryComponent} from './_components/root/system/history/history.component';
 import {AddFeeGroupDialogComponent} from './_components/root/finance/fees/add-feegroup-dialog/add-fee-group-dialog.component';
 import {MatListModule} from '@angular/material/list';
-import {
-  PaymentRoutesDetailComponent
-} from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
+import {PaymentRoutesDetailComponent} from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
 import {CloneFeeDialogComponent} from './_components/root/finance/fees/clone-fee-dialog/clone-fee-dialog.component';
 import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
@@ -110,26 +104,20 @@ import {GateTransactionsComponent} from './_components/root/gateway/transactions
 import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
-import {ReleasesComponent} from './_components/root/system/releases/releases.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {LocalizationComponent} from './_components/root/references/localization/localization.component';
 import {CatalogsComponent} from './_components/root/system/catalogs/catalogs.component';
-import {
-  AddCatalogContentDialogComponent
-} from './_components/root/system/catalogs/add-catalog-content-dialog/add-catalog-content-dialog.component';
+import {AddCatalogContentDialogComponent} from './_components/root/system/catalogs/add-catalog-content-dialog/add-catalog-content-dialog.component';
 import {TurnoversComponent} from './_components/root/finance/turnovers/turnovers.component';
-import {
-  LocalizationExportDialogComponent
-} from './_components/root/references/localization/localization-export-dialog/localization-export-dialog.component';
-import {
-  LocalizationImportDialogComponent
-} from './_components/root/references/localization/localization-import-dialog/localization-import-dialog.component';
+import {LocalizationExportDialogComponent} from './_components/root/references/localization/localization-export-dialog/localization-export-dialog.component';
+import {LocalizationImportDialogComponent} from './_components/root/references/localization/localization-import-dialog/localization-import-dialog.component';
 import {FileBindingsComponent} from './_components/root/system/file-bindings/file-bindings.component';
-import {
-  ReleasesMetadataDialogComponent
-} from './_components/root/system/releases/releases.metadata.dialog/releases.metadata.dialog.component';
+import {ReleasesComponent} from './_components/root/system/releases/releases.component';
+import {ReleasesMetadataDialogComponent} from './_components/root/system/releases/releases.metadata.dialog/releases.metadata.dialog.component';
 import {ReleasesSystemDialogComponent} from './_components/root/system/releases/releases.system.dialog/releases.system.dialog.component';
-import { ReleasesProcessesDialogComponent } from './_components/root/system/releases/releases.processes.dialog/releases.processes.dialog.component';
+import {ReleasesProcessesDialogComponent} from './_components/root/system/releases/releases.processes.dialog/releases.processes.dialog.component';
+import { ReleasesNextComponent } from './_components/root/system/releases.next/releases.next.component';
+import { AddDialogComponent } from './_components/root/system/releases.next/add-dialog/add-dialog.component';
 
 @NgModule({
   declarations: [
@@ -201,7 +189,6 @@ import { ReleasesProcessesDialogComponent } from './_components/root/system/rele
     CheckoutPagesComponent,
     PaymentLinksComponent,
     IndicatorsComponent,
-    ReleasesComponent,
     CatalogsComponent,
     AddCatalogContentDialogComponent,
     LocalizationComponent,
@@ -209,9 +196,12 @@ import { ReleasesProcessesDialogComponent } from './_components/root/system/rele
     LocalizationExportDialogComponent,
     LocalizationImportDialogComponent,
     FileBindingsComponent,
+    ReleasesComponent,
     ReleasesMetadataDialogComponent,
     ReleasesSystemDialogComponent,
     ReleasesProcessesDialogComponent,
+    ReleasesNextComponent,
+    AddDialogComponent,
   ],
   imports: [
     BrowserModule,

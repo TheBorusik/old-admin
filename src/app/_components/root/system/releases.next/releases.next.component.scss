@@ -1,0 +1,9 @@
+.code-mirror {
+  width: 100%;
+  height: calc(100% - 81px);
+  position: relative;
+
+  .CodeMirror {
+    height: 100%;
+  }
+}

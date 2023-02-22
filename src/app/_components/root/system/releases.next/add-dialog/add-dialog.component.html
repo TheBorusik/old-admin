@@ -1,0 +1,102 @@
+<div class="container">
+  <div class="select-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Databases</mat-label>
+      <mat-select (selectionChange)="onSelectDatabase($event.value)" [(ngModel)]="this.selectedDatabase">
+        <mat-option *ngFor="let database of databases" [value]="database">
+          {{database.Name}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Tables</mat-label>
+      <mat-select (selectionChange)="onSelectTable($event.value)" [(ngModel)]="this.selectedTable">
+        <mat-option *ngFor="let table of tables" [value]="table">
+          {{table.Name}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button (click)="this.loadDatabases()" mat-button matTooltip="Load Database"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="" style="align-self: stretch;">
+      <mat-icon>sync</mat-icon>
+    </button>
+  </div>
+  <div class="search-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applySearchFilter(search.value)"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             #search
+             matInput>
+    </mat-form-field>
+
+  </div>
+  <mat-checkbox
+    (change)="showSelected(search.value);"
+    labelPosition="before"
+    [checked]="showOnlySelected"
+    style="margin-left: 10px">Show only selected
+  </mat-checkbox>
+
+
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+      <!-- Checkbox Column -->
+      <ng-container matColumnDef="select">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-checkbox (change)="$event ? toggleAllRows() : null"
+                        [checked]="selection.hasValue() && isAllSelected()"
+                        [indeterminate]="selection.hasValue() && !isAllSelected()"
+                        [aria-label]="checkboxLabel()">
+          </mat-checkbox>
+        </th>
+        <td mat-cell *matCellDef="let row" style="width: 64px">
+          <mat-checkbox (click)="$event.stopPropagation()"
+                        (change)="$event ? selection.toggle(row) : null"
+                        [checked]="selection.isSelected(row)"
+                        [aria-label]="checkboxLabel(row)">
+          </mat-checkbox>
+        </td>
+      </ng-container>
+
+      <ng-container [matColumnDef]="column" *ngFor="let column of displayedColumns">
+        <th mat-header-cell *matHeaderCellDef> {{column}} </th>
+        <td mat-cell *matCellDef="let element"> {{element[column]}} </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnsToDisplay;sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnsToDisplay;" style="height: 48px;cursor: pointer"
+          (click)="selection.toggle(row)"></tr>
+    </table>
+  </div>
+
+
+  <div class="footer-action">
+    <mat-paginator #paginator [length]="100"
+                   [pageSizeOptions]="[5, 25, 50, 100]"
+                   [pageSize]="25"
+                   [showFirstLastButtons]="true"
+    >
+    </mat-paginator>
+
+    <button class="create-button" mat-button [disabled]="selection.selected.length==0"
+            (click)="this.showScript()">
+      View Script
+    </button>
+
+    <button class="create-button" mat-button [disabled]="selection.selected.length==0"
+            [matBadge]="selection.selected.length" matBadgePosition="before"
+            (click)="this.addScript()">
+      Add
+    </button>
+  </div>
+
+</div>
+
+
+

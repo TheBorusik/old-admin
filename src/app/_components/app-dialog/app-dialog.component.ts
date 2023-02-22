@@ -486,7 +486,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
         this.codeReader = this.additional['CodeMirror'];
         this.monacoOption = {
           theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
-          language: 'json',
+          language: this.additional['Language'] ?? 'json',
           readOnly: true
         };
         break;
@@ -1104,7 +1104,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   addGateAccess() {
     this.admin.addGateAccess(this.additional['MerchantId'], this.NewGateAccess)
       .then(() => {
-        this.admin.getMerchantTerminals(this.additional['MerchantId'])
+        this.admin.getMerchantTerminals(this. additional['MerchantId'])
           .then(allTerminals => {
             console.log(allTerminals);
             allTerminals.sort((a, b) => {

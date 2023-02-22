@@ -57,6 +57,7 @@ import {LocalizationComponent} from './_components/root/references/localization/
 import {CatalogsComponent} from './_components/root/system/catalogs/catalogs.component';
 import {TurnoversComponent} from './_components/root/finance/turnovers/turnovers.component';
 import {FileBindingsComponent} from './_components/root/system/file-bindings/file-bindings.component';
+import {ReleasesNextComponent} from "./_components/root/system/releases.next/releases.next.component";
 // endregion
 
 const routes: Routes = [
@@ -89,6 +90,9 @@ const routes: Routes = [
           },
           {
             path: 'releases', component: ReleasesComponent,
+          },
+          {
+            path: 'releases_next', component: ReleasesNextComponent,
           },
           {
             path: 'scheduler', component: SchedulerComponent,

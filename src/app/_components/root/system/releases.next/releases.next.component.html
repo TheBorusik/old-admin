@@ -1,0 +1,330 @@
+<div class="route-component">
+  <h1 class="component-title">System - Releases</h1>
+  <button (click)="showDialog()"
+          color="primary"
+          mat-icon-button
+          matTooltip="Edit"
+          matTooltipClass="full-content-tooltip primary-tooltip">
+    <mat-icon>edit_note</mat-icon>
+  </button>
+  <div class="tab-action" style="width: 100%">
+    <!--    <mat-form-field appearance="fill" class="field" color="accent">-->
+    <!--      <mat-label>Search</mat-label>-->
+    <!--      <mat-icon matPrefix>search</mat-icon>-->
+    <!--      <input #searchRelease (keyup)="dataSource.filter =$event.target['value'] "-->
+    <!--             autocapitalize="off"-->
+    <!--             autocomplete="searchRelease"-->
+    <!--             matInput>-->
+    <!--      <button (click)="searchRelease.value = ''; dataSource.filter =null"-->
+    <!--              *ngIf="searchRelease.value" aria-label="Clear"-->
+    <!--              mat-icon-button-->
+    <!--              matSuffix>-->
+    <!--        <mat-icon>close</mat-icon>-->
+    <!--      </button>-->
+    <!--    </mat-form-field>-->
+  </div>
+  <div class="expand-action-buttons">
+    <!--    <button (click)="getReleases(false, 10)" [disabled]="message === 'Getting Data...'"-->
+    <!--            mat-button-->
+    <!--            matTooltip="Get Data"-->
+    <!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--      <mat-icon>get_app</mat-icon>-->
+    <!--    </button>-->
+    <!--    <h4 *ngIf="message" class="data-message">{{message}}</h4>-->
+    <!--    <button (click)="addRelease()"-->
+    <!--            [disabled]="message === 'Getting Data...'"-->
+    <!--            mat-button-->
+    <!--            matTooltip="Create Release"-->
+    <!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--      <mat-icon style="padding-right: 5px">construction</mat-icon>-->
+    <!--    </button>-->
+    <!--    <button (click)="addReleasePatch()"-->
+    <!--            [disabled]="message === 'Getting Data...'"-->
+    <!--            mat-button-->
+    <!--            matTooltip="Create Patch"-->
+    <!--            matTooltipClass="full-content-tooltip primary-tooltip">-->
+    <!--      <mat-icon style="padding-right: 5px">auto_fix_high</mat-icon>-->
+    <!--    </button>-->
+    <span class="delimiter"></span>
+  </div>
+  <div class="table-wrapper">
+    <table [dataSource]="dataSource" mat-table multiTemplateDataRows>
+
+      <ng-container matColumnDef="Id">
+        <th *matHeaderCellDef mat-header-cell style="width: 40px">Id</th>
+        <td *matCellDef="let release" mat-cell>
+          <div style="display: flex; margin-left: 10px; user-select: text">
+            <!--            <mat-icon-->
+            <!--              [style.color]="release['IsConfirmed']? '#15c050!important' :   '#ff5722!important'"-->
+            <!--              style="margin-right: 10px">-->
+            <!--              {{release.ParentRelease ? 'auto_fix_high' : 'construction' }}-->
+            <!--            </mat-icon>-->
+            {{release['Id'] }}
+          </div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="State">
+        <th *matHeaderCellDef mat-header-cell style="width: 100px">State</th>
+        <td *matCellDef="let release" mat-cell>
+          {{release['State'] }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="Version">
+        <th *matHeaderCellDef mat-header-cell style="width: 100px">Version</th>
+        <td *matCellDef="let release" mat-cell>
+          {{release['Version'] }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="BaseVersion">
+        <th *matHeaderCellDef mat-header-cell style="width: 100px">BaseVersion</th>
+        <td *matCellDef="let release" mat-cell>
+          {{release['BaseVersion'] }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="CreatedAt">
+        <th *matHeaderCellDef mat-header-cell style="width: 250px">CreatedAt</th>
+        <td *matCellDef="let release" mat-cell>
+          {{release['CreatedAt'] }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="ConfirmedAt">
+        <th *matHeaderCellDef mat-header-cell style="width: 250px">ConfirmedAt</th>
+        <td *matCellDef="let release" mat-cell>
+          {{release['ConfirmedAt'] }}
+        </td>
+      </ng-container>
+      <!-- Action -->
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+        <td *matCellDef="let release" mat-cell>
+          <button (click)="$event.stopPropagation();"
+                  style="color:var(--bs-success)"
+                  mat-icon-button
+                  matTooltip="Get File"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>save_alt</mat-icon>
+          </button>
+          <button (click)="$event.stopPropagation();"
+                  style="color:#dc6f35"
+                  mat-icon-button
+                  matTooltip="Make File"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>build</mat-icon>
+          </button>
+          <button (click)="$event.stopPropagation();"
+                  color="accent"
+                  mat-icon-button
+                  matTooltip="Verified {{release['ParentRelease'] ? 'Patch' : 'Release'}}"
+                  matTooltipClass="full-content-tooltip accent-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>verified</mat-icon>
+          </button>
+          <button (click)="$event.stopPropagation();"
+                  color="warn"
+                  mat-icon-button
+                  matTooltip="Delete {{release['ParentRelease'] ? 'Patch' : 'Release'}}"
+                  matTooltipClass="full-content-tooltip warn-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>delete_forever</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <!-- Expanded Content Column -->
+      <ng-container matColumnDef="expandedDetail">
+        <td *matCellDef="let release" [attr.colspan]="releaseColumns.length" mat-cell>
+          <div [@detailExpand]="release === expandedRelease ? 'expanded' : 'collapsed'"
+               class="element-detail"
+               style="margin:0;padding-left: 40px">
+            <table *ngIf="expandedRelease?.ReleaseData" [(dataSource)]="expandedRelease.ReleaseData.Stages" mat-table
+                   multiTemplateDataRows>
+              <ng-container matColumnDef="Order">
+                <th *matHeaderCellDef mat-header-cell style="width: 30px">Order</th>
+                <td *matCellDef="let stage" mat-cell style="width: 30px;padding-left: 10px">
+                  {{stage['Order']}}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Type">
+                <th *matHeaderCellDef mat-header-cell style="width: 100px">Type</th>
+                <td *matCellDef="let stage" mat-cell style="width: 100px">
+                  {{stage['Type'] }}
+                </td>
+              </ng-container>
+              <!-- Action -->
+              <ng-container matColumnDef="Action">
+                <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
+                <td *matCellDef="let stage" mat-cell>
+                  <button (click)="$event.stopPropagation();deleteStage(release,stage)"
+                          color="warn"
+                          mat-icon-button
+                          matTooltip="Delete"
+                          matTooltipClass="full-content-tooltip warn-tooltip"
+                          matTooltipPosition="above">
+                    <mat-icon>delete_forever</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+              <!-- Expanded Content Column -->
+              <ng-container matColumnDef="expandedDetail">
+                <td *matCellDef="let stage" [attr.colspan]="stageColumns.length" mat-cell>
+                  <div [@detailExpand]="stage === expandedStage ? 'expanded' : 'collapsed'" class="element-detail"
+                       style="margin:0;padding-left: 40px">
+                    <table [dataSource]="expandedStage?.Items" mat-table multiTemplateDataRows>
+                      <!-- Version Column -->
+                      <ng-container matColumnDef="Order">
+                        <th *matHeaderCellDef mat-header-cell style="width: 30px">Order</th>
+                        <td *matCellDef="let item" mat-cell style="width: 30px;padding-left: 10px">
+                          {{item['Order']}}
+                        </td>
+                      </ng-container>
+                      <!-- Version Column -->
+                      <ng-container matColumnDef="Database">
+                        <th *matHeaderCellDef mat-header-cell style="width: 100px">Database</th>
+                        <td *matCellDef="let item" mat-cell style="width: 100px">
+                          {{item['Database']}}
+                        </td>
+                      </ng-container>
+                      <!-- TimeStamp Column -->
+                      <ng-container matColumnDef="Table">
+                        <th *matHeaderCellDef mat-header-cell style="width: 250px">Table</th>
+                        <td *matCellDef="let item" mat-cell style="width: 250px;min-width:250px">
+                          {{item['Table'] }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Model">
+                        <th *matHeaderCellDef mat-header-cell style="width: 250px">Model</th>
+                        <td *matCellDef="let item" mat-cell style="width: 250px;min-width:250px ">
+                          {{item['Model'] }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Info">
+                        <th *matHeaderCellDef mat-header-cell>Info</th>
+                        <td *matCellDef="let item" mat-cell>
+                          {{item['Info'] }}
+                        </td>
+                      </ng-container>
+                      <!-- Action -->
+                      <ng-container matColumnDef="Action">
+                        <th *matHeaderCellDef mat-header-cell style="display: flex;"></th>
+                        <td *matCellDef="let item" mat-cell>
+                          <button (click)="$event.stopPropagation();editScript(release,stage,item)"
+                                  mat-icon-button
+                                  matTooltip="Edit"
+                                  matTooltipClass="full-content-tooltip primary-tooltip"
+                                  matTooltipPosition="above">
+                            <mat-icon>edit</mat-icon>
+                          </button>
+                          <button (click)="$event.stopPropagation();deleteScript(release,stage,item)"
+                                  color="warn"
+                                  mat-icon-button
+                                  matTooltip="Delete"
+                                  matTooltipClass="full-content-tooltip primary-tooltip"
+                                  matTooltipPosition="above">
+                            <mat-icon>delete</mat-icon>
+                          </button>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="expandedDetail">
+                        <td *matCellDef="let stageItem" [attr.colspan]="itemColumns.length" mat-cell>
+                          <div [@detailExpand]="stageItem === expandedStageItem ? 'expanded' : 'collapsed'"
+                               class="element-detail"
+                               style="margin:0;display: block;padding-left: 40px">
+                            <mat-accordion multi>
+                              <mat-expansion-panel hideToggle>
+                                <mat-expansion-panel-header>Models</mat-expansion-panel-header>
+                                <table *ngIf="expandedStageItem" [dataSource]="expandedStageItem.Models" mat-table
+                                       style="margin-left: 20px">
+                                  <!-- Version Column -->
+                                  <ng-container [matColumnDef]="column" *ngFor="let column of modelsColumns">
+                                    <th mat-header-cell *matHeaderCellDef> {{column}} </th>
+                                    <td mat-cell *matCellDef="let element"> {{element[column]}} </td>
+                                  </ng-container>
+
+                                  <tr *matHeaderRowDef="modelsColumns" mat-header-row></tr>
+                                  <tr *matRowDef="let row; columns: modelsColumns;" mat-row></tr>
+                                  <tr *matNoDataRow class="mat-row">
+                                    <td class="mat-cell" colspan="11">No data</td>
+                                  </tr>
+                                </table>
+                              </mat-expansion-panel>
+                              <mat-expansion-panel hideToggle>
+                                <mat-expansion-panel-header>Script</mat-expansion-panel-header>
+                                <div style="height: 700px;padding-left: 20px">
+                                  <ngx-monaco-editor *ngIf="expandedStageItem" [(ngModel)]="expandedStageItem.Script"
+                                                     [ngModelOptions]="{standalone: true}"
+                                                     [options]="monacoOption" style="height: 100%; width: 100%;">
+                                  </ngx-monaco-editor>
+                                </div>
+                              </mat-expansion-panel>
+                            </mat-accordion>
+                          </div>
+                        </td>
+                      </ng-container>
+
+                      <!--                      <tr *matHeaderRowDef="itemColumns" mat-header-row></tr>-->
+                      <tr (click)="expandStageItem(expandedStageItem === stageItem ? null : stageItem)"
+                          *matRowDef="let stageItem; columns: itemColumns;"
+                          [class.expand-element]="stageItem === expandedStageItem"
+                          class="element"
+                          mat-row></tr>
+                      <tr *matRowDef="let stageItem; columns: ['expandedDetail']"
+                          [class.expand-element]="stageItem === expandedStageItem"
+                          class="detail-row" mat-row style="height: 0"></tr>
+                    </table>
+                    <div style="display: flex;justify-content: center; width: 100%">
+                      <button (click)="$event.stopPropagation(); addScript(release,stage) "
+                              mat-icon-button
+                              matTooltip="Add"
+                              matTooltipClass="full-content-tooltip warn-tooltip"
+                              matTooltipPosition="above"
+                              style="color:var(--bs-success);text-align: center">
+                        <mat-icon>add</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!--              <tr *matHeaderRowDef="stageColumns" mat-header-row></tr>-->
+              <tr (click)="expandStage(expandedStage === stage ? null : stage)"
+                  *matRowDef="let stage; columns: stageColumns;"
+                  [class.expand-element]="stage === expandedStage"
+                  class="element"
+                  mat-row></tr>
+              <tr *matRowDef="let stage; columns: ['expandedDetail']"
+                  [class.expand-element]="stage === expandedStage"
+                  class="detail-row" mat-row style="height: 0"></tr>
+            </table>
+            <div style="display: flex;justify-content: center; width: 100%">
+              <button (click)="$event.stopPropagation(); addStage(release) "
+                      mat-icon-button
+                      matTooltip="Add"
+                      matTooltipClass="full-content-tooltip warn-tooltip"
+                      matTooltipPosition="above"
+                      style="color:var(--bs-success);text-align: center">
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="releaseColumns" mat-header-row></tr>
+      <tr (click)="expandRelease(expandedRelease === release ? null : release)"
+          *matRowDef="let release; columns: releaseColumns;"
+          [class.expand-element]="release === expandedRelease"
+          [style]="release['IsConfirmed'] ? 'background: #19877c4a':'background: #195c874a'"
+          class="element"
+          mat-row></tr>
+      <tr *matRowDef="let release; columns: ['expandedDetail']"
+          [class.expand-element]="release === expandedRelease"
+          class="detail-row" mat-row style="height: 0"></tr>
+    </table>
+
+  </div>
+</div>
+

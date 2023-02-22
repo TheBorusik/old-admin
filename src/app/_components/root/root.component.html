@@ -66,6 +66,14 @@
         <mat-icon>new_releases</mat-icon>
         <span *ngIf="!app.collapsedMenu">Releases</span>
       </button>
+      <button (click)="navigation('/home/system/releases_next', 'system', 'releases_next')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(993)"
+              [class.active]="app.MenuActiveItem === 'releases_next'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'releases_next'" class="marker"></span>
+        <mat-icon>new_releases</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Releases Next</span>
+      </button>
       <button (click)="navigation('/home/system/scheduler', 'system', 'scheduler')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(572)"
               [class.active]="app.MenuActiveItem === 'scheduler'" color="accent"
