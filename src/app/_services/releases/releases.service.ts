@@ -5,18 +5,27 @@ import {Release} from "../../_components/root/system/releases.next/releases.next
 
 export interface DatabaseSchema {
   Name: string
-  Tables: TableSchema[]
+  Tables: TableSchema  []
+
 }
+
+export const CustomTable: TableSchema = {Name: "custom", Model: "Script"}
 
 export interface TableSchema {
-  Model: string
+  Model?: string
   Name: string
-  PrimaryKeys: string[]
-  DisplayKeys: string[]
-  GetModelsCommand: CommandSchema
-  GetScriptCommand: CommandSchema
+  Columns?: ColumnSchema[]
+  GetModelsCommand?: CommandSchema
+  GetScriptCommand?: CommandSchema
+
+
 }
 
+export interface ColumnSchema {
+  Name: string;
+  Property: string;
+  IsPrimary: boolean;
+}
 
 export interface CommandSchema {
   Name: string
@@ -28,8 +37,8 @@ export interface CommandSchema {
   providedIn: 'root'
 })
 export class ReleasesService {
-
   constructor(private ws: WebSocketService, public app: AppService) {
+
   }
 
   getDatabases = (): Promise<DatabaseSchema[]> => new Promise<DatabaseSchema[]>((resolve, reject) =>
@@ -82,6 +91,19 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
+  addRelease = (jira: string): Promise<Release> => new Promise<Release>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        Jira: jira
+      },
+      ProcessName: "AdminArea.Releases.Next.Create",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.Release))
+      .catch(error => reject(error))
+  );
+
   updateRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
@@ -92,6 +114,32 @@ export class ReleasesService {
       SaveCompleted: true
     })
       .then(result => resolve(result.Release))
+      .catch(error => reject(error))
+  );
+
+  deleteRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        Release: release
+      },
+      ProcessName: "AdminArea.Releases.Next.Delete",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.Release))
+      .catch(error => reject(error))
+  );
+
+  getSystem = (): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        Version: '60'
+      },
+      ProcessName: "AdminArea.Releases.Next.Configurations.GetRelatedData",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result))
       .catch(error => reject(error))
   );
 }

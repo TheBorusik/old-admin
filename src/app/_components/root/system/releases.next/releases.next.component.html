@@ -1,11 +1,12 @@
 <div class="route-component">
+
+
   <h1 class="component-title">System - Releases</h1>
-  <button (click)="showDialog()"
-          color="primary"
+  <button (click)="addRelease()"
           mat-icon-button
-          matTooltip="Edit"
+          matTooltip="Add Release"
           matTooltipClass="full-content-tooltip primary-tooltip">
-    <mat-icon>edit_note</mat-icon>
+    <mat-icon>add</mat-icon>
   </button>
   <div class="tab-action" style="width: 100%">
     <!--    <mat-form-field appearance="fill" class="field" color="accent">-->
@@ -93,6 +94,13 @@
           {{release['ConfirmedAt'] }}
         </td>
       </ng-container>
+      <ng-container matColumnDef="Jira">
+        <th *matHeaderCellDef mat-header-cell style="width: 250px">Jira</th>
+        <td *matCellDef="let release" mat-cell>
+          <a href="{{release['Jira']}}" target="_blank"
+             rel="noopener noreferrer">{{getJiraTaskName(release['Jira'])}}</a>
+        </td>
+      </ng-container>
       <!-- Action -->
       <ng-container matColumnDef="Action">
         <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
@@ -121,7 +129,7 @@
                   matTooltipPosition="above">
             <mat-icon>verified</mat-icon>
           </button>
-          <button (click)="$event.stopPropagation();"
+          <button (click)="$event.stopPropagation();deleteRelease(release)"
                   color="warn"
                   mat-icon-button
                   matTooltip="Delete {{release['ParentRelease'] ? 'Patch' : 'Release'}}"
@@ -137,12 +145,19 @@
           <div [@detailExpand]="release === expandedRelease ? 'expanded' : 'collapsed'"
                class="element-detail"
                style="margin:0;padding-left: 40px">
-            <table *ngIf="expandedRelease?.ReleaseData" [(dataSource)]="expandedRelease.ReleaseData.Stages" mat-table
+            <table *ngIf="expandedRelease?.ReleaseData" [dataSource]="expandedRelease.ReleaseData.Stages" mat-table
                    multiTemplateDataRows>
               <ng-container matColumnDef="Order">
                 <th *matHeaderCellDef mat-header-cell style="width: 30px">Order</th>
                 <td *matCellDef="let stage" mat-cell style="width: 30px;padding-left: 10px">
-                  {{stage['Order']}}
+                  <div style="display: flex; margin-left: 10px; user-select: text">
+                    <mat-icon
+                      style="margin-right: 10px;color:{{getStageColor(stage.Type)}}">
+                      {{ stage == expandedStage ? 'folder_open' : 'folder' }}
+                    </mat-icon>
+                    {{stage['Order']}}
+                  </div>
+
                 </td>
               </ng-container>
               <ng-container matColumnDef="Type">
@@ -161,16 +176,17 @@
                           matTooltip="Delete"
                           matTooltipClass="full-content-tooltip warn-tooltip"
                           matTooltipPosition="above">
-                    <mat-icon>delete_forever</mat-icon>
+                    <mat-icon>folder_delete</mat-icon>
                   </button>
                 </td>
               </ng-container>
               <!-- Expanded Content Column -->
               <ng-container matColumnDef="expandedDetail">
                 <td *matCellDef="let stage" [attr.colspan]="stageColumns.length" mat-cell>
-                  <div [@detailExpand]="stage === expandedStage ? 'expanded' : 'collapsed'" class="element-detail"
+                  <div *ngIf="stage.Type=='SCRIPT'" [@detailExpand]="stage === expandedStage ? 'expanded' : 'collapsed'"
+                       class="element-detail"
                        style="margin:0;padding-left: 40px">
-                    <table [dataSource]="expandedStage?.Items" mat-table multiTemplateDataRows>
+                    <table [dataSource]="expandedStage?.Scripts" mat-table multiTemplateDataRows>
                       <!-- Version Column -->
                       <ng-container matColumnDef="Order">
                         <th *matHeaderCellDef mat-header-cell style="width: 30px">Order</th>
@@ -211,11 +227,12 @@
                         <th *matHeaderCellDef mat-header-cell style="display: flex;"></th>
                         <td *matCellDef="let item" mat-cell>
                           <button (click)="$event.stopPropagation();editScript(release,stage,item)"
+                                  color="#6D909C"
                                   mat-icon-button
                                   matTooltip="Edit"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
                                   matTooltipPosition="above">
-                            <mat-icon>edit</mat-icon>
+                            <mat-icon>edit_document</mat-icon>
                           </button>
                           <button (click)="$event.stopPropagation();deleteScript(release,stage,item)"
                                   color="warn"
@@ -270,6 +287,7 @@
                           *matRowDef="let stageItem; columns: itemColumns;"
                           [class.expand-element]="stageItem === expandedStageItem"
                           class="element"
+                          style="background: {{getScriptColor(stageItem.Database)}}"
                           mat-row></tr>
                       <tr *matRowDef="let stageItem; columns: ['expandedDetail']"
                           [class.expand-element]="stageItem === expandedStageItem"
@@ -282,9 +300,88 @@
                               matTooltipClass="full-content-tooltip warn-tooltip"
                               matTooltipPosition="above"
                               style="color:var(--bs-success);text-align: center">
-                        <mat-icon>add</mat-icon>
+                        <mat-icon>note_add</mat-icon>
                       </button>
                     </div>
+                  </div>
+                  <div *ngIf="stage.Type=='STACK'" [@detailExpand]="stage === expandedStage ? 'expanded' : 'collapsed'"
+                       class="element-detail stack-container">
+                    <ng-template #tableTemplate let-dataSource="dataSource">
+                      <table [dataSource]="dataSource" mat-table style="width: 100%">
+                        <ng-container matColumnDef="AdapterType">
+                          <th *matHeaderCellDef mat-header-cell style="width: 250px">AdapterType</th>
+                          <td *matCellDef="let model" mat-cell>
+                            {{model['AdapterType'] ? model['AdapterType'] : '------'}}
+                          </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ServiceName">
+                          <th *matHeaderCellDef mat-header-cell style="width: 250px">ServiceName</th>
+                          <td *matCellDef="let model" mat-cell>
+                            {{model['ServiceName'] ? model['ServiceName'] : '------'}}
+                          </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ImageName">
+                          <th *matHeaderCellDef mat-header-cell>ImageName</th>
+                          <td *matCellDef="let model" mat-cell
+                              [style.background]="model['ImageNameDraft'] && model['ImageName']!=model['ImageNameDraft'] ? 'brown' : 'none'">
+                            {{model['ImageName']}}
+                          </td>
+                        </ng-container>
+                        <ng-container matColumnDef="LastImageTag">
+                          <th *matHeaderCellDef mat-header-cell style="width: 100px">LastImageTag</th>
+                          <td *matCellDef="let model" mat-cell>
+                            {{model['LastImageTag']}}
+                          </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ImageTag">
+                          <th *matHeaderCellDef mat-header-cell style="width: 100px">ImageTag</th>
+                          <td *matCellDef="let model" mat-cell
+                              [style.background]="model['ImageTag']>model['ImageTags'][0] ? 'brown' : 'none'">
+                            {{model['ImageTag']}}
+                          </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Action">
+                          <th *matHeaderCellDef mat-header-cell style="width: 50px"></th>
+                          <td *matCellDef="let model" mat-cell></td>
+                        </ng-container>
+                        <tr *matHeaderRowDef="systemColumns;sticky:true" mat-header-row></tr>
+                        <tr *matRowDef="let model; columns: systemColumns;" mat-row></tr>
+                      </table>
+                    </ng-template>
+
+                    <div class="tab-wrapper" *ngIf="hasSystem(release,stage)">
+                      <mat-tab-group dynamicHeight="true">
+                        <mat-tab label="Adapters" bodyClass="tab-body-class">
+                          <div class="system-table-wrapper">
+                            <ng-container
+                              [ngTemplateOutletContext]="{dataSource: stage.Adapters}"
+                              [ngTemplateOutlet]="tableTemplate">
+                            </ng-container>
+                          </div>
+                        </mat-tab>
+                        <mat-tab label="Applications">
+                          <div class="system-table-wrapper">
+                            <ng-container
+                              [ngTemplateOutletContext]="{dataSource: stage.Applications}"
+                              [ngTemplateOutlet]="tableTemplate">
+                            </ng-container>
+                          </div>
+                        </mat-tab>
+                      </mat-tab-group>
+                    </div>
+                    <div style="display: flex;justify-content: center; width: 100%">
+                      <button (click)="$event.stopPropagation();editSystem(release,stage)"
+                              mat-icon-button
+                              matTooltip="Edit system"
+                              matTooltipClass="full-content-tooltip warn-tooltip"
+                              matTooltipPosition="above"
+                              style="text-align: center"
+                              [style.color]="hasSystem(release,stage) ? 'none' : 'var(--bs-success)'"
+                      >
+                        <mat-icon>{{ hasSystem(release, stage) ? 'edit' : 'playlist_add' }}</mat-icon>
+                      </button>
+                    </div>
+
                   </div>
                 </td>
               </ng-container>
@@ -294,6 +391,7 @@
                   *matRowDef="let stage; columns: stageColumns;"
                   [class.expand-element]="stage === expandedStage"
                   class="element"
+
                   mat-row></tr>
               <tr *matRowDef="let stage; columns: ['expandedDetail']"
                   [class.expand-element]="stage === expandedStage"
@@ -305,8 +403,8 @@
                       matTooltip="Add"
                       matTooltipClass="full-content-tooltip warn-tooltip"
                       matTooltipPosition="above"
-                      style="color:var(--bs-success);text-align: center">
-                <mat-icon>add</mat-icon>
+                      style="color:#FFC107;text-align: center">
+                <mat-icon>create_new_folder</mat-icon>
               </button>
             </div>
           </div>

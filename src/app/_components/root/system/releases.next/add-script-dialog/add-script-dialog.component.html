@@ -2,7 +2,8 @@
   <div class="select-action">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Databases</mat-label>
-      <mat-select (selectionChange)="onSelectDatabase($event.value)" [(ngModel)]="this.selectedDatabase">
+      <mat-select (selectionChange)="onSelectDatabase($event.value)" [(ngModel)]="this.selectedDatabase"
+                  [disabled]="data.Type == 'EDIT'">
         <mat-option *ngFor="let database of databases" [value]="database">
           {{database.Name}}
         </mat-option>
@@ -10,7 +11,8 @@
     </mat-form-field>
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Tables</mat-label>
-      <mat-select (selectionChange)="onSelectTable($event.value)" [(ngModel)]="this.selectedTable">
+      <mat-select (selectionChange)="onSelectTable($event.value)" [(ngModel)]="this.selectedTable"
+                  [disabled]="data.Type == 'EDIT'">
         <mat-option *ngFor="let table of tables" [value]="table">
           {{table.Name}}
         </mat-option>
@@ -45,7 +47,7 @@
 
 
   <div class="table-wrapper">
-    <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+    <table *ngIf="selectedTable!=customTable" mat-table [dataSource]="dataSource" class="mat-elevation-z8">
       <!-- Checkbox Column -->
       <ng-container matColumnDef="select">
         <th mat-header-cell *matHeaderCellDef>
@@ -73,6 +75,14 @@
       <tr mat-row *matRowDef="let row; columns: columnsToDisplay;" style="height: 48px;cursor: pointer"
           (click)="selection.toggle(row)"></tr>
     </table>
+    <!--    <div style="height: 700px;padding-left: 20px">-->
+    <ngx-monaco-editor *ngIf="selectedTable==customTable"
+                       (init)="onInit($event)"
+                       [(ngModel)]="customScript"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%;">
+    </ngx-monaco-editor>
+    <!--    </div>-->
   </div>
 
 
@@ -84,15 +94,22 @@
     >
     </mat-paginator>
 
-    <button class="create-button" mat-button [disabled]="selection.selected.length==0"
+    <button *ngIf="selectedTable!=customTable" class="create-button" mat-button
+            [disabled]="selection.selected.length==0"
             (click)="this.showScript()">
       View Script
     </button>
 
-    <button class="create-button" mat-button [disabled]="selection.selected.length==0"
+    <button *ngIf="selectedTable!=customTable" class="create-button" mat-button
+            [disabled]="selection.selected.length==0"
             [matBadge]="selection.selected.length" matBadgePosition="before"
             (click)="this.addScript()">
       Add
+    </button>
+
+    <button *ngIf="selectedTable==customTable" class="create-button" mat-button [disabled]="!customScript"
+            (click)="this.addCustomScript()">
+      Add Custom Script
     </button>
   </div>
 

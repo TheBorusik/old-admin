@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AddDialogComponent } from './add-dialog.component';
+import { AddScriptDialogComponent } from './add-script-dialog.component';
 
 describe('AddDialogComponent', () => {
-  let component: AddDialogComponent;
-  let fixture: ComponentFixture<AddDialogComponent>;
+  let component: AddScriptDialogComponent;
+  let fixture: ComponentFixture<AddScriptDialogComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddDialogComponent ]
+      declarations: [ AddScriptDialogComponent ]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AddDialogComponent);
+    fixture = TestBed.createComponent(AddScriptDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -1,26 +1,41 @@
-import {AfterViewInit, Component, Inject, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, EventEmitter, Inject, OnInit, ViewChild} from '@angular/core';
 import {AppService} from "../../../../../_services/app/app.service";
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
 import {MatTableDataSource} from "@angular/material/table";
-import {DatabaseSchema, ReleasesService, TableSchema} from "../../../../../_services/releases/releases.service";
+import {
+  CustomTable,
+  DatabaseSchema,
+  ReleasesService,
+  TableSchema
+} from "../../../../../_services/releases/releases.service";
 import {MatPaginator} from "@angular/material/paginator";
 import {SelectionModel} from "@angular/cdk/collections";
 import {FeeGroupRow} from "../../../finance/fees/clone-fee-dialog/feeGroup.row";
 import {Script} from "../../../../../_services/admin-area/admin-area.service";
+import {MonacoEditorComponent} from '@materia-ui/ngx-monaco-editor';
+import {MonacoStandaloneCodeEditor} from "@materia-ui/ngx-monaco-editor/lib/interfaces";
 
 export interface DialogData {
   Type: string;
   Models: any[],
   Database: string,
   Table: string,
+  Included: object,
+  CustomScript: string;
 }
 
 @Component({
-  selector: 'app-add-dialog',
-  templateUrl: './add-dialog.component.html',
-  styleUrls: ['./add-dialog.component.scss']
+  selector: 'app-add-script-dialog',
+  templateUrl: './add-script-dialog.component.html',
+  styleUrls: ['./add-script-dialog.component.scss']
 })
-export class AddDialogComponent implements OnInit, AfterViewInit {
+export class AddScriptDialogComponent implements OnInit, AfterViewInit {
+
+  monacoOption = {
+    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+    language: 'sql',
+    readOnly: false
+  };
 
   loading: boolean = true;
   databases: DatabaseSchema[];
@@ -32,6 +47,10 @@ export class AddDialogComponent implements OnInit, AfterViewInit {
   selectedDatabase: DatabaseSchema;
   selectedTable: TableSchema;
 
+  customTable = CustomTable;
+  customScript: string;
+  customScriptEditor: MonacoStandaloneCodeEditor;
+
   selection = new SelectionModel<any>(true, []);
   showOnlySelected: boolean;
 
@@ -39,7 +58,7 @@ export class AddDialogComponent implements OnInit, AfterViewInit {
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: DialogData,
-    public dialogRef: MatDialogRef<AddDialogComponent>,
+    public dialogRef: MatDialogRef<AddScriptDialogComponent>,
     public app: AppService,
     public dialog: MatDialog,
     public releasesService: ReleasesService) {
@@ -81,21 +100,32 @@ export class AddDialogComponent implements OnInit, AfterViewInit {
         this.databases = models;
         if (this.data.Type == 'EDIT') {
           this.selectedDatabase = this.databases.find(x => x.Name == this.data.Database);
-          this.tables = this.selectedDatabase.Tables;
-          this.selectedTable = this.selectedDatabase.Tables.find(x => x.Name == this.data.Table);
+          this.tables = [...this.selectedDatabase.Tables, CustomTable];
+          this.selectedTable = this.tables.find(x => x.Name == this.data.Table);
           this.showOnlySelected = true;
-          this.releasesService.getModels(this.selectedTable)
-            .then(models => {
-              let model = models[0];
-              this.displayedColumns = Object.keys(model);
-              this.columnsToDisplay = ['select', ...Object.keys(model)];
-              this.data.Models.forEach(model => {
-                this.selection.setSelection(model);
+          if (this.data.Table == CustomTable.Name) {
+            this.customScript = this.data.CustomScript
+          } else {
+            this.releasesService.getModels(this.selectedTable)
+              .then(models => {
+                let model = models[0];
+                this.displayedColumns = Object.keys(model);
+                this.columnsToDisplay = ['select', ...Object.keys(model)];
+                this.data.Models.forEach(selected => {
+                  const model = this.selectedTable.Columns.reduce((result, column) => {
+                    return result.filter(x => x[column.Property] == selected[column.Property]);
+                  }, models)
+                  if (model.length == 1) {
+                    this.selection.select(model[0]);
+                  } else {
+                    this.app.log('warn', 'не соотвествие моделей сохранненых , с моделями полученными');
+                  }
+                })
+                this.dataSource.data = models;
+                this.applySearchFilter('');
               })
-              this.dataSource.data = models;
-              this.applySearchFilter('');
-            })
-            .catch(e => console.log(e))
+              .catch(e => console.log(e))
+          }
         }
       })
       .catch(e => console.log(e))
@@ -105,25 +135,31 @@ export class AddDialogComponent implements OnInit, AfterViewInit {
 
   onSelectDatabase(model: DatabaseSchema): void {
     this.selectedDatabase = model;
-    this.tables = model.Tables;
+    this.selectedTable = null;
+    this.tables = [...model.Tables,CustomTable].filter(table => !((this.data.Included[model.Name] || []).some(name => table.Name == name)));
     this.selection.clear();
   }
 
   onSelectTable(model: TableSchema): void {
-    this.selectedTable = model;
-    this.loading = true;
-    this.dataSource.data = [];
-    this.selection.clear();
-    this.releasesService.getModels(model)
-      .then(models => {
-        let model = models[0];
-        this.displayedColumns = Object.keys(model);
-        this.columnsToDisplay = ['select', ...Object.keys(model)];
-        this.dataSource.data = models;
-      })
-      .catch(e => console.log(e))
-      .finally(() => this.loading = false);
-
+    if (model != CustomTable) {
+      this.selectedTable = model;
+      this.loading = true;
+      this.dataSource.data = [];
+      this.selection.clear();
+      this.customScriptEditor = null;
+      this.releasesService.getModels(model)
+        .then(models => {
+          let model = models[0];
+          this.displayedColumns = Object.keys(model);
+          this.columnsToDisplay = ['select', ...Object.keys(model)];
+          this.dataSource.data = models;
+        })
+        .catch(e => console.log(e))
+        .finally(() => this.loading = false);
+    } else {
+      this.selectedTable = model;
+      this.selection.clear();
+    }
   }
 
   isAllSelected() {
@@ -192,7 +228,23 @@ export class AddDialogComponent implements OnInit, AfterViewInit {
       .finally(() => this.loading = false);
   }
 
-  getScriptName() {
-    return '';
+  addCustomScript() {
+    this.dialogRef.close({
+      Database: this.selectedDatabase.Name,
+      Table: this.selectedTable.Name,
+      Model: this.selectedTable.Model,
+      Models: this.selection.selected,
+      Script: this.customScript
+    });
   }
+
+
+  getScriptName() {
+    return ""
+  }
+
+  onInit(editor: MonacoStandaloneCodeEditor) {
+    this.customScriptEditor = editor;
+  }
+
 }

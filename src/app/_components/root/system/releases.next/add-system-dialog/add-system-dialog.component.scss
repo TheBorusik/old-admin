@@ -1,0 +1,26 @@
+.spinner {
+  width: 100px;
+  height: 100px;
+  position: absolute;
+  left: 47%;
+  bottom: 47%;
+}
+
+.tab-body-class {
+  height: 100px;
+}
+
+.form {
+  display: grid;
+  grid-template-rows: min-content  1fr min-content;
+  height: 80vh;
+}
+
+.table-wrapper {
+  height: 50vh;
+  overflow: auto;
+}
+
+.tab-wrapper {
+  height: 50vh;
+}

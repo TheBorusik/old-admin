@@ -7,3 +7,19 @@
     height: 100%;
   }
 }
+
+.stack-container {
+  display: grid !important;
+  justify-content: stretch !important;
+  width: 100%;
+  margin: 0;
+  padding-left: 40px;
+}
+
+.system-table-wrapper {
+  height: 50vh;
+  overflow: auto;
+}
+
+.tab-wrapper {
+}

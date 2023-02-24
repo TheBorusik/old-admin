@@ -117,7 +117,8 @@ import {ReleasesMetadataDialogComponent} from './_components/root/system/release
 import {ReleasesSystemDialogComponent} from './_components/root/system/releases/releases.system.dialog/releases.system.dialog.component';
 import {ReleasesProcessesDialogComponent} from './_components/root/system/releases/releases.processes.dialog/releases.processes.dialog.component';
 import { ReleasesNextComponent } from './_components/root/system/releases.next/releases.next.component';
-import { AddDialogComponent } from './_components/root/system/releases.next/add-dialog/add-dialog.component';
+import { AddScriptDialogComponent } from './_components/root/system/releases.next/add-script-dialog/add-script-dialog.component';
+import { AddSystemDialogComponent } from './_components/root/system/releases.next/add-system-dialog/add-system-dialog.component';
 
 @NgModule({
   declarations: [
@@ -201,7 +202,8 @@ import { AddDialogComponent } from './_components/root/system/releases.next/add-
     ReleasesSystemDialogComponent,
     ReleasesProcessesDialogComponent,
     ReleasesNextComponent,
-    AddDialogComponent,
+    AddScriptDialogComponent,
+    AddSystemDialogComponent,
   ],
   imports: [
     BrowserModule,
