@@ -130,6 +130,19 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
+  lockRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        Release: release
+      },
+      ProcessName: "AdminArea.Releases.Next.Lock",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.Release))
+      .catch(error => reject(error))
+  );
+
   getSystem = (): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,

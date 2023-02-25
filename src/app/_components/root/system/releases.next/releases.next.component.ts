@@ -120,12 +120,30 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     }, 100);
   }
 
+  sortReleases(releases: Release[]) {
+    this.RELEASES = releases.sort((a, b) => {
+
+      if (a.Version == '' && b.Version != '')
+        return -1;
+      if (a.Version != '' && b.Version == '')
+        return 1;
+      if (a.Version < b.Version) {
+        return 1;
+      }
+      if (a.Version > b.Version) {
+        return -1;
+      }
+      return 0;
+    })
+
+    return this.RELEASES;
+  }
+
   getAllReleases() {
     this.loading = true;
     this.releasesService.getReleases()
       .then(releases => {
-        this.RELEASES = releases;
-        this.dataSource.data = this.RELEASES;
+        this.dataSource.data = this.sortReleases(releases);
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
@@ -160,7 +178,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
         this.releasesService.addRelease(type)
           .then(release => {
             this.RELEASES.push(release);
-            this.dataSource.data = this.RELEASES;
+            this.dataSource.data = this.sortReleases(this.RELEASES);
           })
           .catch(e => console.log(e))
           .finally(() => this.loading = false);
@@ -170,12 +188,26 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
 
   }
 
+  lockRelease(release: Release) {
+    this.loading = true;
+    this.releasesService.lockRelease(release)
+      .then(result => {
+        this.RELEASES = this.RELEASES.filter(x => x != release);
+        this.RELEASES.push(result);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+    ;
+  }
+
+
   deleteRelease(release: Release) {
     this.loading = true;
     this.releasesService.deleteRelease(release)
       .then(_ => {
         this.RELEASES = this.RELEASES.filter(x => x != release);
-        this.dataSource.data = this.RELEASES;
+        this.dataSource.data = this.sortReleases(this.RELEASES);
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
@@ -392,6 +424,19 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       case 'RESTART':
         return 'forestgreen';
 
+      default:
+        return 'none'
+    }
+  }
+
+  getReleaseColor(release:Release) {
+    switch (release.State) {
+      case 'UNLOCKED':
+        return '';
+      case 'LOCKED':
+        return '#195c874a'
+      case 'PUSHED':
+        return '#19877c4a';
       default:
         return 'none'
     }

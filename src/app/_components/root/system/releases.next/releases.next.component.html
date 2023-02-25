@@ -105,31 +105,47 @@
       <ng-container matColumnDef="Action">
         <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
         <td *matCellDef="let release" mat-cell>
-          <button (click)="$event.stopPropagation();"
-                  style="color:var(--bs-success)"
-                  mat-icon-button
-                  matTooltip="Get File"
-                  matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>save_alt</mat-icon>
-          </button>
-          <button (click)="$event.stopPropagation();"
-                  style="color:#dc6f35"
-                  mat-icon-button
-                  matTooltip="Make File"
-                  matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>build</mat-icon>
-          </button>
-          <button (click)="$event.stopPropagation();"
+          <!--          <button (click)="$event.stopPropagation();"-->
+          <!--                  style="color:var(&#45;&#45;bs-success)"-->
+          <!--                  mat-icon-button-->
+          <!--                  matTooltip="Get File"-->
+          <!--                  matTooltipClass="full-content-tooltip primary-tooltip"-->
+          <!--                  matTooltipPosition="above">-->
+          <!--            <mat-icon>save_alt</mat-icon>-->
+          <!--          </button>-->
+          <!--          <button (click)="$event.stopPropagation();"-->
+          <!--                  style="color:#dc6f35"-->
+          <!--                  mat-icon-button-->
+          <!--                  matTooltip="Make File"-->
+          <!--                  matTooltipClass="full-content-tooltip primary-tooltip"-->
+          <!--                  matTooltipPosition="above">-->
+          <!--            <mat-icon>build</mat-icon>-->
+          <!--          </button>-->
+          <button *ngIf="release.State=='LOCKED'" (click)="$event.stopPropagation();"
                   color="accent"
                   mat-icon-button
-                  matTooltip="Verified {{release['ParentRelease'] ? 'Patch' : 'Release'}}"
+                  matTooltip="Confirm"
                   matTooltipClass="full-content-tooltip accent-tooltip"
                   matTooltipPosition="above">
             <mat-icon>verified</mat-icon>
           </button>
-          <button (click)="$event.stopPropagation();deleteRelease(release)"
+          <button *ngIf="release.State=='UNLOCKED'" (click)="$event.stopPropagation();lockRelease(release)"
+                  color="accent"
+                  mat-icon-button
+                  matTooltip="Confirm"
+                  matTooltipClass="full-content-tooltip accent-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>lock_open</mat-icon>
+          </button>
+          <button *ngIf="release.State=='LOCKED'" (click)="$event.stopPropagation();lockRelease(release)"
+                  color="warn"
+                  mat-icon-button
+                  matTooltip="Confirm"
+                  matTooltipClass="full-content-tooltip accent-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>lock_open</mat-icon>
+          </button>
+          <button *ngIf="release.State=='UNLOCKED'" (click)="$event.stopPropagation();deleteRelease(release)"
                   color="warn"
                   mat-icon-button
                   matTooltip="Delete {{release['ParentRelease'] ? 'Patch' : 'Release'}}"
@@ -170,7 +186,7 @@
               <ng-container matColumnDef="Action">
                 <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
                 <td *matCellDef="let stage" mat-cell>
-                  <button (click)="$event.stopPropagation();deleteStage(release,stage)"
+                  <button *ngIf="release.State=='UNLOCKED'" (click)="$event.stopPropagation();deleteStage(release,stage)"
                           color="warn"
                           mat-icon-button
                           matTooltip="Delete"
@@ -226,7 +242,7 @@
                       <ng-container matColumnDef="Action">
                         <th *matHeaderCellDef mat-header-cell style="display: flex;"></th>
                         <td *matCellDef="let item" mat-cell>
-                          <button (click)="$event.stopPropagation();editScript(release,stage,item)"
+                          <button *ngIf="release.State=='UNLOCKED'" (click)="$event.stopPropagation();editScript(release,stage,item)"
                                   color="#6D909C"
                                   mat-icon-button
                                   matTooltip="Edit"
@@ -234,7 +250,7 @@
                                   matTooltipPosition="above">
                             <mat-icon>edit_document</mat-icon>
                           </button>
-                          <button (click)="$event.stopPropagation();deleteScript(release,stage,item)"
+                          <button *ngIf="release.State=='UNLOCKED'" (click)="$event.stopPropagation();deleteScript(release,stage,item)"
                                   color="warn"
                                   mat-icon-button
                                   matTooltip="Delete"
@@ -293,7 +309,7 @@
                           [class.expand-element]="stageItem === expandedStageItem"
                           class="detail-row" mat-row style="height: 0"></tr>
                     </table>
-                    <div style="display: flex;justify-content: center; width: 100%">
+                    <div *ngIf="release.State=='UNLOCKED'" style="display: flex;justify-content: center; width: 100%">
                       <button (click)="$event.stopPropagation(); addScript(release,stage) "
                               mat-icon-button
                               matTooltip="Add"
@@ -369,7 +385,7 @@
                         </mat-tab>
                       </mat-tab-group>
                     </div>
-                    <div style="display: flex;justify-content: center; width: 100%">
+                    <div *ngIf="release.State=='UNLOCKED'" style="display: flex;justify-content: center; width: 100%">
                       <button (click)="$event.stopPropagation();editSystem(release,stage)"
                               mat-icon-button
                               matTooltip="Edit system"
@@ -397,7 +413,7 @@
                   [class.expand-element]="stage === expandedStage"
                   class="detail-row" mat-row style="height: 0"></tr>
             </table>
-            <div style="display: flex;justify-content: center; width: 100%">
+            <div *ngIf="release.State=='UNLOCKED'" style="display: flex;justify-content: center; width: 100%">
               <button (click)="$event.stopPropagation(); addStage(release) "
                       mat-icon-button
                       matTooltip="Add"
@@ -415,7 +431,7 @@
       <tr (click)="expandRelease(expandedRelease === release ? null : release)"
           *matRowDef="let release; columns: releaseColumns;"
           [class.expand-element]="release === expandedRelease"
-          [style]="release['IsConfirmed'] ? 'background: #19877c4a':'background: #195c874a'"
+          [style.background-color]="getReleaseColor(release)"
           class="element"
           mat-row></tr>
       <tr *matRowDef="let release; columns: ['expandedDetail']"
