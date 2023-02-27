@@ -55,12 +55,7 @@
         <th *matHeaderCellDef mat-header-cell style="width: 40px">Id</th>
         <td *matCellDef="let release" mat-cell>
           <div style="display: flex; margin-left: 10px; user-select: text">
-            <!--            <mat-icon-->
-            <!--              [style.color]="release['IsConfirmed']? '#15c050!important' :   '#ff5722!important'"-->
-            <!--              style="margin-right: 10px">-->
-            <!--              {{release.ParentRelease ? 'auto_fix_high' : 'construction' }}-->
-            <!--            </mat-icon>-->
-            {{release['Id'] }}
+            {{release['Id']}}
           </div>
         </td>
       </ng-container>
@@ -73,25 +68,25 @@
       <ng-container matColumnDef="Version">
         <th *matHeaderCellDef mat-header-cell style="width: 100px">Version</th>
         <td *matCellDef="let release" mat-cell>
-          {{release['Version'] }}
+          {{release['Version']}}
         </td>
       </ng-container>
       <ng-container matColumnDef="BaseVersion">
         <th *matHeaderCellDef mat-header-cell style="width: 100px">BaseVersion</th>
         <td *matCellDef="let release" mat-cell>
-          {{release['BaseVersion'] }}
+          {{release['BaseVersion']}}
         </td>
       </ng-container>
       <ng-container matColumnDef="CreatedAt">
         <th *matHeaderCellDef mat-header-cell style="width: 250px">CreatedAt</th>
         <td *matCellDef="let release" mat-cell>
-          {{release['CreatedAt'] }}
+          {{release['CreatedAt']}}
         </td>
       </ng-container>
       <ng-container matColumnDef="ConfirmedAt">
         <th *matHeaderCellDef mat-header-cell style="width: 250px">ConfirmedAt</th>
         <td *matCellDef="let release" mat-cell>
-          {{release['ConfirmedAt'] }}
+          {{release['ConfirmedAt']}}
         </td>
       </ng-container>
       <ng-container matColumnDef="Jira">
@@ -99,6 +94,18 @@
         <td *matCellDef="let release" mat-cell>
           <a href="{{release['Jira']}}" target="_blank"
              rel="noopener noreferrer">{{getJiraTaskName(release['Jira'])}}</a>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="Conflicts">
+        <th *matHeaderCellDef mat-header-cell style="width: 250px">Conflicts</th>
+        <td *matCellDef="let release" mat-cell>
+          <button
+            (click)="$event.stopPropagation(); showConflicts(release)"
+            *ngIf="release['Conflicts']"
+            class="border-button" mat-button
+            style="width:60px;color:red">
+            <mat-icon>priority_high</mat-icon>
+          </button>
         </td>
       </ng-container>
       <!-- Action -->

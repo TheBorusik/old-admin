@@ -9,6 +9,7 @@ import {CustomTable, ReleasesService, TableSchema} from "../../../../_services/r
 import {Validators} from "@angular/forms";
 import {ReleasesSystemDialogComponent} from "../releases/releases.system.dialog/releases.system.dialog.component";
 import {AddSystemDialogComponent} from "./add-system-dialog/add-system-dialog.component";
+import {getScriptNameInternal} from "../releases/releases.metadata.dialog/releases.metadata.dialog.component";
 
 export interface ReleaseData {
   Stages: StageType[];
@@ -83,6 +84,7 @@ export interface Release {
   CreatedAt: string;
   ConfirmedAt: string;
   State: ReleaseStates;
+  Conflicts: object;
   ReleaseData: ReleaseData;
   BaseReleaseData: BaseReleaseData;
 }
@@ -125,7 +127,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'releases_next';
     this.dataSource = new MatTableDataSource<Release>();
-    this.releaseColumns = ['Id', 'State', 'Version', 'BaseVersion', 'CreatedAt', 'ConfirmedAt', 'Jira', 'Action'];
+    this.releaseColumns = ['Id', 'State', 'Version', 'BaseVersion', 'CreatedAt', 'ConfirmedAt', 'Jira', 'Conflicts', 'Action'];
     this.stageColumns = ['Order', 'Type', 'Action'];
     this.itemColumns = ['Order', 'Database', 'Table', 'Model', 'Info', 'Action'];
     this.systemColumns = ['AdapterType', 'ServiceName', 'ImageName', 'LastImageTag', 'ImageTag'];
@@ -429,6 +431,16 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       }
     })
 
+  }
+
+  showConflicts(release: Release) {
+    this.app.dialogue('CodeMirror', 'launch', 'Release', 'Conflicts', null, {
+      CodeMirror: JSON.stringify(release.Conflicts, null, 4),
+      Language: 'json',
+      width: '70%',
+      height: '70%',
+      Submit: 'OK'
+    });
   }
 
   getJiraTaskName(url: string) {
