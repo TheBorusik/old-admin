@@ -14,6 +14,13 @@ export interface ReleaseData {
   Stages: StageType[];
 }
 
+export interface BaseReleaseData {
+  Processes: any[];
+  Adapters: any[];
+  Applications: any[];
+}
+
+
 export type StageType = ScriptStage | StackStage | RestartStage;
 
 
@@ -52,14 +59,32 @@ export interface Script {
   Script: string
 }
 
+
+export type ReleaseStates = 'UNLOCKED' | 'LOCKED' | 'PUSHED'
+export type Actions =
+  'RELEASE.ADD' |
+  'RELEASE.DELETE' |
+  'RELEASE.LOCK' |
+  'RELEASE.UNLOCK' |
+  'RELEASE.UP' |
+  'RELEASE.DOWN' |
+  'RELEASE.PUSH' |
+  'STAGE.ADD' |
+  'STAGE.DELETE' |
+  'SCRIPT.ADD' |
+  'SCRIPT.EDIT' |
+  'SCRIPT.DELETE' |
+  'STACK.ADD/EDIT'
+
 export interface Release {
   Id: number;
-  Version: string;
-  BaseVersion: string;
+  Version: number;
+  BaseVersion: number;
   CreatedAt: string;
   ConfirmedAt: string;
-  State: string;
+  State: ReleaseStates;
   ReleaseData: ReleaseData;
+  BaseReleaseData: BaseReleaseData;
 }
 
 @Component({
@@ -123,9 +148,9 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
   sortReleases(releases: Release[]) {
     this.RELEASES = releases.sort((a, b) => {
 
-      if (a.Version == '' && b.Version != '')
+      if (a.Version == null && b.Version != null)
         return -1;
-      if (a.Version != '' && b.Version == '')
+      if (a.Version != null && b.Version == null)
         return 1;
       if (a.Version < b.Version) {
         return 1;
@@ -195,6 +220,17 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
         this.RELEASES = this.RELEASES.filter(x => x != release);
         this.RELEASES.push(result);
         this.dataSource.data = this.sortReleases(this.RELEASES);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+    ;
+  }
+
+  unlockRelease(release: Release) {
+    this.loading = true;
+    this.releasesService.unlockRelease(release)
+      .then(_ => {
+        this.getAllReleases();
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
@@ -374,9 +410,8 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     this.updateRelease(release);
   }
 
-
   hasSystem(release: Release, stage: StackStage) {
-    return stage.Adapters.length > 0 && stage.Applications.length > 0;
+    return stage.Adapters.length > 0 || stage.Applications.length > 0;
   }
 
   editSystem(release: Release, stage: StackStage) {
@@ -390,6 +425,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       if (result) {
         stage.Adapters = result.Adapters;
         stage.Applications = result.Applications;
+        this.updateRelease(release);
       }
     })
 
@@ -429,7 +465,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     }
   }
 
-  getReleaseColor(release:Release) {
+  getReleaseColor(release: Release) {
     switch (release.State) {
       case 'UNLOCKED':
         return '';
@@ -439,6 +475,40 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
         return '#19877c4a';
       default:
         return 'none'
+    }
+  }
+
+  canAction(action: Actions, release: Release) {
+    switch (action) {
+      case 'RELEASE.ADD' :
+        return release.State == "UNLOCKED";
+      case 'RELEASE.DELETE' :
+        return release.State == "UNLOCKED";
+      case 'RELEASE.LOCK' :
+        return release.State == "UNLOCKED";
+      case 'RELEASE.UNLOCK' :
+        return release.State == "LOCKED";
+      case 'RELEASE.UP' :
+        let up = this.RELEASES.some(x => x.State == "LOCKED" && x.Version > release.Version);
+        return release.State == "LOCKED" && up;
+      case 'RELEASE.DOWN' :
+        let down = this.RELEASES.some(x => x.State == "LOCKED" && x.Version < release.Version);
+        return release.State == "LOCKED" && down;
+      case 'RELEASE.PUSH' :
+        let push = this.RELEASES.some(x => x.State == "LOCKED" && x.Version < release.Version);
+        return release.State == "LOCKED" && !push;
+      case 'STAGE.ADD' :
+        return release.State == "UNLOCKED";
+      case 'STAGE.DELETE' :
+        return release.State == "UNLOCKED";
+      case 'SCRIPT.ADD' :
+        return release.State == "UNLOCKED";
+      case 'SCRIPT.EDIT' :
+        return release.State == "UNLOCKED";
+      case 'SCRIPT.DELETE' :
+        return release.State == "UNLOCKED";
+      case 'STACK.ADD/EDIT' :
+        return release.State == "UNLOCKED";
     }
   }
 

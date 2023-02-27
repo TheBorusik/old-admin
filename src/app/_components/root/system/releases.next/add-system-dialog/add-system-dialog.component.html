@@ -3,19 +3,35 @@
       class="form">
   <h1 class="component-title">System</h1>
 
-  <ng-template #tableTemplate let-dataSource="dataSource">
+  <ng-template #tableTemplate let-dataSource="dataSource" let-selection="selection">
     <table [dataSource]="dataSource" mat-table style="width: 100%">
+      <ng-container matColumnDef="select">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-checkbox (change)="$event ? toggleAllRows(dataSource,selection) : null"
+                        [checked]="selection.hasValue() && isAllSelected(dataSource,selection)"
+                        [indeterminate]="selection.hasValue() && !isAllSelected(dataSource,selection)"
+                        [aria-label]="checkboxLabel(dataSource,selection)">
+          </mat-checkbox>
+        </th>
+        <td mat-cell *matCellDef="let model" style="width: 64px">
+          <mat-checkbox (click)="$event.stopPropagation()"
+                        (change)="$event ? selection.toggle(model) : null"
+                        [checked]="selection.isSelected(model)"
+                        [aria-label]="checkboxLabel(dataSource,selection,model)">
+          </mat-checkbox>
+        </td>
+      </ng-container>
       <!-- AdapterType Column -->
       <ng-container matColumnDef="AdapterType">
         <th *matHeaderCellDef mat-header-cell>AdapterType</th>
-        <td *matCellDef="let model" mat-cell>
+        <td *matCellDef="let model" mat-cell (click)="selection.toggle(model)">
           {{model['AdapterType'] ? model['AdapterType'] : '------'}}
         </td>
       </ng-container>
       <!-- ServiceName Column -->
       <ng-container matColumnDef="ServiceName">
         <th *matHeaderCellDef mat-header-cell>ServiceName</th>
-        <td *matCellDef="let model" mat-cell>
+        <td *matCellDef="let model" mat-cell (click)="selection.toggle(model)">
           {{model['ServiceName'] ? model['ServiceName'] : '------'}}
         </td>
       </ng-container>
@@ -60,10 +76,11 @@
       </ng-container>
       <tr *matHeaderRowDef="dataColumns;sticky:true" mat-header-row></tr>
       <tr *matRowDef="let release; columns: dataColumns;" mat-row
-          [style.pointer-events]="data.Release['IsBlocked'] ? 'none':'auto'"
+          style="cursor: pointer"
       ></tr>
     </table>
   </ng-template>
+
 
   <div class="tab-wrapper">
     <mat-tab-group *ngIf="!pending" dynamicHeight="true">
@@ -72,21 +89,27 @@
           <mat-form-field appearance="fill" class="field" color="accent">
             <mat-label>Search</mat-label>
             <mat-icon matPrefix>search</mat-icon>
-            <input #searchRelease (keyup)="AdaptersSource.filter=$event.target['value']"
+            <input #searchAdapters (keyup)="AdaptersSource.filter=$event.target['value']"
                    autocapitalize="off"
                    autocomplete="searchRelease"
                    matInput>
-            <button (click)="searchRelease.value = ''; AdaptersSource.filter=null"
-                    *ngIf="searchRelease.value" aria-label="Clear"
+            <button (click)="searchAdapters.value = ''; AdaptersSource.filter=null"
+                    *ngIf="searchAdapters.value" aria-label="Clear"
                     mat-icon-button
                     matSuffix>
               <mat-icon>close</mat-icon>
             </button>
           </mat-form-field>
+          <mat-checkbox
+            (change)="showSelected(AdaptersSource,searchAdapters.value,showOnlySelectedAdapters=!showOnlySelectedAdapters);"
+            labelPosition="before"
+            [checked]="showOnlySelectedAdapters"
+            style="margin-left: 10px">Show only selected
+          </mat-checkbox>
         </div>
         <div class="table-wrapper">
           <ng-container
-            [ngTemplateOutletContext]="{dataSource: AdaptersSource}"
+            [ngTemplateOutletContext]="{dataSource: AdaptersSource, selection:selectionAdapters}"
             [ngTemplateOutlet]="tableTemplate">
           </ng-container>
         </div>
@@ -96,21 +119,27 @@
           <mat-form-field appearance="fill" class="field" color="accent">
             <mat-label>Search</mat-label>
             <mat-icon matPrefix>search</mat-icon>
-            <input #searchRelease (keyup)="ApplicationsSource.filter = $event.target['value']"
+            <input #searchApplications (keyup)="ApplicationsSource.filter = $event.target['value']"
                    autocapitalize="off"
                    autocomplete="searchRelease"
                    matInput>
-            <button (click)="searchRelease.value = ''; ApplicationsSource.filter=null"
-                    *ngIf="searchRelease.value" aria-label="Clear"
+            <button (click)="searchApplications.value = ''; ApplicationsSource.filter=null"
+                    *ngIf="searchApplications.value" aria-label="Clear"
                     mat-icon-button
                     matSuffix>
               <mat-icon>close</mat-icon>
             </button>
           </mat-form-field>
+          <mat-checkbox
+            (change)="showSelected(ApplicationsSource,searchApplications.value,showOnlySelectedApplications = !showOnlySelectedApplications );"
+            labelPosition="before"
+            [checked]="showOnlySelectedApplications"
+            style="margin-left: 10px">Show only selected
+          </mat-checkbox>
         </div>
         <div class="table-wrapper">
           <ng-container
-            [ngTemplateOutletContext]="{dataSource: ApplicationsSource}"
+            [ngTemplateOutletContext]="{dataSource: ApplicationsSource,selection:selectionApplications}"
             [ngTemplateOutlet]="tableTemplate">
           </ng-container>
         </div>
@@ -122,8 +151,13 @@
   <div *ngIf="!pending" class="form-action">
     <span class="delimiter"></span>
     <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
-    <button class="create" mat-button type="submit"> {{'Update'}}
-      <mat-icon>arrow_forward</mat-icon>
+
+    <button class="create-button" mat-button
+            [disabled]="!selectionAdapters.hasValue() && !selectionApplications.hasValue()"
+            [matBadge]="selectionAdapters.selected.length+selectionApplications.selected.length"
+            matBadgePosition="before"
+            type="submit"            >
+      Add
     </button>
   </div>
 

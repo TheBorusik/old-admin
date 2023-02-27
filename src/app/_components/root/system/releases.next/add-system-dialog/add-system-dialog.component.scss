@@ -17,10 +17,23 @@
 }
 
 .table-wrapper {
-  height: 50vh;
+  max-height: 50vh;
   overflow: auto;
 }
 
 .tab-wrapper {
-  height: 50vh;
+  max-height: 50vh;
+}
+
+:host ::ng-deep .mat-badge-content {
+  position: relative;
+  left: unset !important;
+  top: unset !important;
+}
+
+.create-button {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  grid-column-gap: 10px;
 }

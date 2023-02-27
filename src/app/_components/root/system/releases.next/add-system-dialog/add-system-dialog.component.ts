@@ -5,6 +5,7 @@ import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {AppService} from "../../../../../_services/app/app.service";
 import {Release} from "../releases.next.component";
 import {ReleasesService} from "../../../../../_services/releases/releases.service";
+import {SelectionModel} from "@angular/cdk/collections";
 
 @Component({
   selector: 'app-add-system-dialog',
@@ -13,12 +14,15 @@ import {ReleasesService} from "../../../../../_services/releases/releases.servic
 })
 export class AddSystemDialogComponent implements OnInit {
   public pending: boolean;
-  public dataSource: MatTableDataSource<any>;
-
   AdaptersSource: MatTableDataSource<AdapterInfo>
   ApplicationsSource: MatTableDataSource<AdapterInfo>
 
-  dataColumns = ['AdapterType', 'ServiceName', 'ImageName', 'LastImageTag', 'ImageTag'];
+  dataColumns = ['select', 'AdapterType', 'ServiceName', 'ImageName', 'LastImageTag', 'ImageTag'];
+
+  selectionAdapters: SelectionModel<any>;
+  selectionApplications: SelectionModel<any>;
+  showOnlySelectedAdapters: boolean;
+  showOnlySelectedApplications: boolean;
 
   constructor(public dialogRef: MatDialogRef<AddSystemDialogComponent>,
               public app: AppService,
@@ -28,30 +32,72 @@ export class AddSystemDialogComponent implements OnInit {
 
     this.AdaptersSource = new MatTableDataSource<any>();
     this.ApplicationsSource = new MatTableDataSource<any>();
+    this.showOnlySelectedAdapters = false;
+    this.showOnlySelectedApplications = false;
+    this.selectionAdapters = new SelectionModel<any>(true, []);
+    this.selectionApplications = new SelectionModel<any>(true, []);
+
+    this.AdaptersSource.filterPredicate = (data: any, filters: string) => {
+      if (filters == 'selected') {
+        return this.selectionAdapters.selected.some(x => x == data);
+      }
+      return Object.entries(data).some(value => value.toString().toLowerCase().includes(filters.toLowerCase()));
+    };
+
+    this.ApplicationsSource.filterPredicate = (data: any, filters: string) => {
+      if (filters == 'selected') {
+        return this.selectionApplications.selected.some(x => x == data);
+      }
+      return Object.entries(data).some(value => value.toString().toLowerCase().includes(filters.toLowerCase()));
+    };
   }
 
   ngOnInit(): void {
-    if (this.data.Adapters.length == 0 && this.data.Applications.length == 0) {
-      this.pending = true;
-      this.releaseService.getSystem()
-        .then(result => {
-          this.AdaptersSource.data = result.Adapters;
-          this.ApplicationsSource.data = result.Applications;
+    this.pending = true;
+    this.releaseService.getSystem(this.data.Adapters, this.data.Applications)
+      .then(result => {
+        this.data.Adapters.forEach(selected => {
+          const model = result.Adapters.filter(x => x.ServiceName == selected.ServiceName);
+          this.selectionAdapters.select(model[0]);
         })
-        .finally(() => this.pending = false)
-    } else {
-      this.AdaptersSource.data = this.data.Adapters;
-      this.ApplicationsSource.data = this.data.Applications;
-    }
+        this.data.Applications.forEach(selected => {
+          const model = result.Applications.filter(x => x.ServiceName == selected.ServiceName);
+          this.selectionApplications.select(model[0]);
+        })
+        this.AdaptersSource.data = result.Adapters;
+        this.ApplicationsSource.data = result.Applications;
+      })
+      .finally(() => this.pending = false)
   }
 
   onSubmit() {
-    this.dialogRef.close({Adapters: this.AdaptersSource.data, Applications: this.ApplicationsSource.data});
-    // this.releaseService.updateReleaseConfigurations(this.data.Release.Version, this.AdaptersSource.data, this.ApplicationsSource.data).then(result => {
-    //   this.dialogRef.close(true);
-    // })
-    //   .finally(() => {
-    //     this.pending = false;
-    //   })
+    this.dialogRef.close({
+      Adapters: this.selectionAdapters.selected,
+      Applications: this.selectionApplications.selected
+    });
   }
+
+  isAllSelected(datasource: MatTableDataSource<any>, selection: SelectionModel<any>) {
+    const numSelected = selection.selected.length;
+    const numRows = datasource.filteredData.length;
+    return numSelected === numRows;
+  }
+
+  toggleAllRows(datasource: MatTableDataSource<any>, selection: SelectionModel<any>) {
+    if (this.isAllSelected(datasource, selection)) {
+      selection.clear();
+      return;
+    }
+    selection.select(...datasource.filteredData);
+  }
+  checkboxLabel(datasource: MatTableDataSource<any>, selection: SelectionModel<any>, row?: any): string {
+    if (!row) {
+      return `${this.isAllSelected(datasource, selection) ? 'deselect' : 'select'} all`;
+    }
+    return `${selection.isSelected(row) ? 'deselect' : 'select'} row ${row.position + 1}`;
+  }
+
+  showSelected = (datasource: MatTableDataSource<any>, filterValue: string, showOnlySelected) => {
+    datasource.filter = showOnlySelected ? 'selected' : filterValue;
+  };
 }

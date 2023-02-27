@@ -143,11 +143,25 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
-  getSystem = (): Promise<any> => new Promise<any>((resolve, reject) =>
+  unlockRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
       InitialData: {
-        Version: '60'
+        Release: release
+      },
+      ProcessName: "AdminArea.Releases.Next.Unlock",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.Release))
+      .catch(error => reject(error))
+  );
+
+  getSystem = (adapters: any[], applications: any[]): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        Adapters: adapters,
+        Applications: applications,
       },
       ProcessName: "AdminArea.Releases.Next.Configurations.GetRelatedData",
       SaveCompleted: true
