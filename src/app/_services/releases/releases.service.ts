@@ -117,6 +117,19 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
+  getReleaseFile = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        Release: release
+      },
+      ProcessName: "AdminArea.Releases.Next.MakeFile",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.FileId))
+      .catch(error => reject(error))
+  );
+
   deleteRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,

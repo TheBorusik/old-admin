@@ -101,7 +101,7 @@
         <td *matCellDef="let release" mat-cell>
           <button
             (click)="$event.stopPropagation(); showConflicts(release)"
-            *ngIf="release['Conflicts']"
+            *ngIf="release['Conflicts'] && release['Conflicts']['Data'] && release['Conflicts']['Data'].length>0"
             class="border-button" mat-button
             style="width:60px;color:red">
             <mat-icon>priority_high</mat-icon>
@@ -113,24 +113,24 @@
         <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
         <td *matCellDef="let release" mat-cell>
 
-          <button *ngIf="canAction('RELEASE.UP',release)" (click)="$event.stopPropagation();"
-                  [style.color]= "'var(--bs-gray-600)'"
-                  mat-icon-button
-                  matTooltip="Up"
-                  matTooltipClass="full-content-tooltip accent-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>arrow_upward</mat-icon>
-          </button>
-          <button *ngIf="canAction('RELEASE.DOWN',release)" (click)="$event.stopPropagation();"
-                  [style.color]= "'var(--bs-gray-600)'"
-                  mat-icon-button
-                  matTooltip="Down"
-                  matTooltipClass="full-content-tooltip accent-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>arrow_downward</mat-icon>
-          </button>
+<!--          <button *ngIf="canAction('RELEASE.UP',release)" (click)="$event.stopPropagation();"-->
+<!--                  [style.color]="'var(&#45;&#45;bs-gray-600)'"-->
+<!--                  mat-icon-button-->
+<!--                  matTooltip="Up"-->
+<!--                  matTooltipClass="full-content-tooltip accent-tooltip"-->
+<!--                  matTooltipPosition="above">-->
+<!--            <mat-icon>arrow_upward</mat-icon>-->
+<!--          </button>-->
+<!--          <button *ngIf="canAction('RELEASE.DOWN',release)" (click)="$event.stopPropagation();"-->
+<!--                  [style.color]="'var(&#45;&#45;bs-gray-600)'"-->
+<!--                  mat-icon-button-->
+<!--                  matTooltip="Down"-->
+<!--                  matTooltipClass="full-content-tooltip accent-tooltip"-->
+<!--                  matTooltipPosition="above">-->
+<!--            <mat-icon>arrow_downward</mat-icon>-->
+<!--          </button>-->
           <button *ngIf="canAction('RELEASE.LOCK',release)" (click)="$event.stopPropagation();lockRelease(release)"
-                  [style.color]= "'var(--bs-success)'"
+                  [style.color]="'var(--bs-success)'"
                   mat-icon-button
                   matTooltip="Lock"
                   matTooltipClass="full-content-tooltip accent-tooltip"
@@ -160,6 +160,15 @@
                   matTooltipClass="full-content-tooltip accent-tooltip"
                   matTooltipPosition="above">
             <mat-icon>verified</mat-icon>
+          </button>
+          <button *ngIf="canAction('RELEASE.GET_FILE',release)"
+                  (click)="$event.stopPropagation();getReleaseFile(release)"
+                  [style.color]="'var(--bs-success)'"
+                  mat-icon-button
+                  matTooltip="Push"
+                  matTooltipClass="full-content-tooltip accent-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>save_alt</mat-icon>
           </button>
         </td>
       </ng-container>

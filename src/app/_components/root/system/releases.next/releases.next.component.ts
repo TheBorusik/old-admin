@@ -70,6 +70,7 @@ export type Actions =
   'RELEASE.UP' |
   'RELEASE.DOWN' |
   'RELEASE.PUSH' |
+  'RELEASE.GET_FILE' |
   'STAGE.ADD' |
   'STAGE.DELETE' |
   'SCRIPT.ADD' |
@@ -262,6 +263,21 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     ;
   }
 
+  getReleaseFile(release: Release) {
+    this.loading = true;
+    this.releasesService.getReleaseFile(release)
+      .then(fileId => {
+        const link = document.createElement('a');
+        link.href = `/files/${fileId}`;
+        link.target = '_blank';
+        link.click();
+        document.removeChild(link);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+    ;
+  }
+
 
   expandStageItem(stageItem: Script) {
     this.expandedStageItem = stageItem;
@@ -443,6 +459,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     });
   }
 
+
   getJiraTaskName(url: string) {
     const skipIndex = url.indexOf('BROPAY');
     return url.substring(skipIndex);
@@ -509,6 +526,8 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       case 'RELEASE.PUSH' :
         let push = this.RELEASES.some(x => x.State == "LOCKED" && x.Version < release.Version);
         return release.State == "LOCKED" && !push;
+      case 'RELEASE.GET_FILE' :
+        return release.State == "LOCKED" || 'PUSHED';
       case 'STAGE.ADD' :
         return release.State == "UNLOCKED";
       case 'STAGE.DELETE' :
