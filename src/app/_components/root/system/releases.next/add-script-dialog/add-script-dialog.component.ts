@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, EventEmitter, Inject, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, Inject, OnInit, ViewChild} from '@angular/core';
 import {AppService} from "../../../../../_services/app/app.service";
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
 import {MatTableDataSource} from "@angular/material/table";
@@ -10,16 +10,13 @@ import {
 } from "../../../../../_services/releases/releases.service";
 import {MatPaginator} from "@angular/material/paginator";
 import {SelectionModel} from "@angular/cdk/collections";
-import {FeeGroupRow} from "../../../finance/fees/clone-fee-dialog/feeGroup.row";
-import {Script} from "../../../../../_services/admin-area/admin-area.service";
-import {MonacoEditorComponent} from '@materia-ui/ngx-monaco-editor';
 import {MonacoStandaloneCodeEditor} from "@materia-ui/ngx-monaco-editor/lib/interfaces";
 
 export interface DialogData {
   Type: string;
   Models: any[],
   Database: string,
-  Table: string,
+  Table: TableSchema,
   Included: object,
   CustomScript: string;
 }
@@ -101,9 +98,9 @@ export class AddScriptDialogComponent implements OnInit, AfterViewInit {
         if (this.data.Type == 'EDIT') {
           this.selectedDatabase = this.databases.find(x => x.Name == this.data.Database);
           this.tables = [...this.selectedDatabase.Tables, CustomTable];
-          this.selectedTable = this.tables.find(x => x.Name == this.data.Table);
+          this.selectedTable = this.tables.find(x => x.Name == this.data.Table.Name);
           this.showOnlySelected = true;
-          if (this.data.Table == CustomTable.Name) {
+          if (this.data.Table.Name == CustomTable.Name) {
             this.customScript = this.data.CustomScript
           } else {
             this.releasesService.getModels(this.selectedTable)
@@ -214,24 +211,18 @@ export class AddScriptDialogComponent implements OnInit, AfterViewInit {
   }
 
   addScript() {
-    this.releasesService.getScript(this.selectedDatabase.Name, this.selectedTable, this.selection.selected)
-      .then(script => {
-        this.dialogRef.close({
-          Database: this.selectedDatabase.Name,
-          Table: this.selectedTable.Name,
-          Model: this.selectedTable.Model,
-          Models: this.selection.selected,
-          Script: script
-        });
-      })
-      .catch(e => console.log(e))
-      .finally(() => this.loading = false);
+    this.dialogRef.close({
+      Database: this.selectedDatabase.Name,
+      Table: this.selectedTable,
+      Model: this.selectedTable.Model,
+      Models: this.selection.selected
+    });
   }
 
   addCustomScript() {
     this.dialogRef.close({
       Database: this.selectedDatabase.Name,
-      Table: this.selectedTable.Name,
+      Table: this.selectedTable,
       Model: this.selectedTable.Model,
       Models: this.selection.selected,
       Script: this.customScript

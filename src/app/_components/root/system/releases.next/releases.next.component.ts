@@ -7,9 +7,7 @@ import {MatPaginator} from "@angular/material/paginator";
 import {animate, state, style, transition, trigger} from "@angular/animations";
 import {CustomTable, ReleasesService, TableSchema} from "../../../../_services/releases/releases.service";
 import {Validators} from "@angular/forms";
-import {ReleasesSystemDialogComponent} from "../releases/releases.system.dialog/releases.system.dialog.component";
 import {AddSystemDialogComponent} from "./add-system-dialog/add-system-dialog.component";
-import {getScriptNameInternal} from "../releases/releases.metadata.dialog/releases.metadata.dialog.component";
 
 export interface ReleaseData {
   Stages: StageType[];
@@ -55,7 +53,7 @@ export interface SystemConfig {
 export interface Script {
   Order: number;
   Database: string;
-  Table: string;
+  Table: TableSchema;
   Models: any[],
   Script: string
 }
@@ -65,15 +63,18 @@ export type ReleaseStates = 'UNLOCKED' | 'LOCKED' | 'PUSHED'
 export type Actions =
   'RELEASE.ADD' |
   'RELEASE.DELETE' |
+  'RELEASE.VIEW' |
   'RELEASE.LOCK' |
   'RELEASE.UNLOCK' |
   'RELEASE.UP' |
   'RELEASE.DOWN' |
   'RELEASE.PUSH' |
   'RELEASE.GET_FILE' |
+  'RELEASE.MAKE_FILE' |
   'STAGE.ADD' |
   'STAGE.DELETE' |
   'SCRIPT.ADD' |
+  'SCRIPT.VIEW' |
   'SCRIPT.EDIT' |
   'SCRIPT.DELETE' |
   'STACK.ADD/EDIT'
@@ -84,9 +85,11 @@ export interface Release {
   BaseVersion: number;
   CreatedAt: string;
   ConfirmedAt: string;
+  FileId: string;
   State: ReleaseStates;
   Conflicts: object;
   ReleaseData: ReleaseData;
+  ReleaseStructure: object;
   BaseReleaseData: BaseReleaseData;
 }
 
@@ -226,7 +229,6 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
-    ;
   }
 
   unlockRelease(release: Release) {
@@ -237,7 +239,6 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
-    ;
   }
 
 
@@ -250,7 +251,6 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
-    ;
   }
 
   updateRelease(release: Release) {
@@ -260,28 +260,72 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
-    ;
   }
 
-  getReleaseFile(release: Release) {
+  pushRelease(release: Release) {
+    const dialog = this.app.dialogue('Templates', 'not_started',
+      'Write commit message for GitLab', null, null, {
+        width: '30%',
+        Theme: 'accent',
+        Submit: 'Push'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Message: [null]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Commit Message',
+          control: 'Message'
+        },
+      ]
+    ];
+
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const message = dialog.componentInstance.FormGroup.value.Message;
+        this.loading = true;
+        this.releasesService.pushRelease(release, message)
+          .then(result => {
+            this.RELEASES = this.RELEASES.filter(x => x != release);
+            this.RELEASES.push(result);
+            this.dataSource.data = this.sortReleases(this.RELEASES);
+            this.app.say("primary", `Release ${release.Version} pushed.`)
+          })
+          .catch(e => console.log(e))
+          .finally(() => this.loading = false);
+      }
+    });
+  }
+
+  makeReleaseFile(release: Release) {
     this.loading = true;
-    this.releasesService.getReleaseFile(release)
+    this.releasesService.makeReleaseFile(release)
       .then(fileId => {
-        const link = document.createElement('a');
-        link.href = `/files/${fileId}`;
-        link.target = '_blank';
-        link.click();
-        document.removeChild(link);
+        release.FileId = fileId;
+        this.app.say("primary", `Release ${release.Version} zip file created.`)
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
-    ;
+  }
+
+  getReleaseFile(release: Release) {
+    this.getFile(release.FileId);
+  }
+
+  getFile(fileId: string) {
+    const link = document.createElement('a');
+    link.href = `/files/${fileId}`;
+    link.target = '_blank';
+    link.click();
+    document.removeChild(link);
   }
 
 
   expandStageItem(stageItem: Script) {
     this.expandedStageItem = stageItem;
-    if (stageItem && stageItem.Table != CustomTable.Name) {
+    if (stageItem && stageItem.Table.Name != CustomTable.Name) {
       this.modelsColumns = Object.keys(stageItem.Models[0]);
     }
   }
@@ -370,7 +414,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
   addScript(release: Release, stage: ScriptStage) {
 
     const included = stage.Scripts.reduce((result, item) => {
-      (result[item.Database] || (result[item.Database] = [])).push(item.Table);
+      (result[item.Database] || (result[item.Database] = [])).push(item.Table.Name);
       return result;
     }, {})
 
@@ -391,6 +435,45 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       this.updateRelease(release);
 
     });
+  }
+
+  viewReleaseStructure(release: Release) {
+    this.app.dialogue('CodeMirror', 'launch',
+      `Release Structure`, 'Value', null, {
+        CodeMirror: JSON.stringify(release.ReleaseStructure, null, 4),
+        Language: 'json',
+        width: '70%',
+        height: '70%',
+        Submit: 'Ok'
+      });
+  }
+
+  viewScript(release: Release, stage: ScriptStage, item: Script) {
+    if (item.Table.Name == CustomTable.Name) {
+      this.app.dialogue('CodeMirror', 'launch',
+        `${item.Database} - ${item.Table.Name}`, 'Value', null, {
+          CodeMirror: item.Script,
+          Language: 'sql',
+          width: '70%',
+          height: '70%',
+          Submit: 'Ok'
+        });
+    } else {
+      this.loading = true;
+      this.releasesService.getScript(item.Database, item.Table, item.Models)
+        .then(script => {
+          this.app.dialogue('CodeMirror', 'launch',
+            `${item.Database} - ${item.Table.Name}`, 'Value', null, {
+              CodeMirror: script,
+              Language: 'sql',
+              width: '70%',
+              height: '70%',
+              Submit: 'Ok'
+            });
+        })
+        .catch(e => console.log(e))
+        .finally(() => this.loading = false);
+    }
   }
 
   editScript(release: Release, stage: ScriptStage, item: Script) {
@@ -418,7 +501,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
   }
 
   deleteScript(release: Release, stage: ScriptStage, item: Script) {
-    const scripts = stage.Scripts.filter(x => !(x.Table == item.Table && x.Database == item.Database));
+    const scripts = stage.Scripts.filter(x => !(x.Table.Name == item.Table.Name && x.Database == item.Database));
     stage.Scripts = scripts.map(x => {
       if (x.Order > item.Order) {
         x.Order = x.Order - 1;
@@ -513,8 +596,10 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
         return release.State == "UNLOCKED";
       case 'RELEASE.DELETE' :
         return release.State == "UNLOCKED";
+      case 'RELEASE.VIEW' :
+        return release.State == "LOCKED";
       case 'RELEASE.LOCK' :
-        return release.State == "UNLOCKED";
+        return release.State == "UNLOCKED"
       case 'RELEASE.UNLOCK' :
         return release.State == "LOCKED";
       case 'RELEASE.UP' :
@@ -527,7 +612,9 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
         let push = this.RELEASES.some(x => x.State == "LOCKED" && x.Version < release.Version);
         return release.State == "LOCKED" && !push;
       case 'RELEASE.GET_FILE' :
-        return release.State == "LOCKED" || 'PUSHED';
+        return release.FileId != null;
+      case 'RELEASE.MAKE_FILE' :
+        return release.State == "LOCKED";
       case 'STAGE.ADD' :
         return release.State == "UNLOCKED";
       case 'STAGE.DELETE' :
@@ -536,6 +623,8 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
         return release.State == "UNLOCKED";
       case 'SCRIPT.EDIT' :
         return release.State == "UNLOCKED";
+      case 'SCRIPT.VIEW' :
+        return true;
       case 'SCRIPT.DELETE' :
         return release.State == "UNLOCKED";
       case 'STACK.ADD/EDIT' :
