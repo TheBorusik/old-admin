@@ -133,8 +133,8 @@ export class LimitsComponent implements OnInit {
                   this.admin.createLimit(Indicator, Limit)
                     .then(result => {
                       result.Limit.InitDate = new Date(result.Limit.InitDate).toLocaleString('RU');
-                      result.Limit.MaxAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount);
-                      result.Limit.MinAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.MinAmount);
+                      result.Limit.MaxAmount = result.Limit.MaxAmount ? this.app.AmountFormatter(result.Currency).format(result.Limit.MaxAmount) : null;
+                      result.Limit.MinAmount = result.Limit.MinAmount ? this.app.AmountFormatter(result.Currency).format(result.Limit.MinAmount) : null;
                       result.Limit.LimitAmount = this.app.AmountFormatter(result.Currency).format(result.Limit.LimitAmount);
                       this.INDICATORS.push(result);
                       this.dataSource = new MatTableDataSource<Indicator>(this.INDICATORS);
