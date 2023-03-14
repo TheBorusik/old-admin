@@ -1,26 +1,34 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {ErrorMapping, ErrorReference, GateType, ReferencesService} from '../../../../_services/references/references.service';
-import {MatSort, Sort} from '@angular/material/sort';
+import {
+  ErrorMapping,
+  ErrorReference,
+  GateType, PatternInfo,
+  ReferencesService
+} from '../../../../_services/references/references.service';
 import {AppService} from '../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {animate, state, style, transition, trigger} from "@angular/animations";
 
 @Component({
   selector: 'app-error-mapping',
   templateUrl: './error-mapping.component.html',
-  styleUrls: ['./error-mapping.component.scss']
+  styleUrls: ['./error-mapping.component.scss'],
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
+      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+    ]),
+  ]
 })
 
 export class ErrorMappingComponent implements OnInit {
   displayedColumns: string[] = ['InternalCode', 'Code', 'Message', 'Description', 'Status', 'Action'];
   displayedGateColumns: string[] = ['Gate', 'GateCode', 'Code', 'Message', 'Description', 'Status', 'Action'];
+  displayedPatternColumns: string[] = ['Priority', 'RegExp', 'Code', 'Message', 'MapMessage', 'Action'];
   dataSource = new MatTableDataSource<ErrorMapping>(this.references.ERROR_MAPPING_DATA);
-  @ViewChild('sort', {static: true}) set Sort(sort: MatSort) {
-    if (sort) {
-      this.dataSource.sort = sort;
-      this.app.dataSort(this.dataSource);
-    }
-  }
+  expandedErrorMapping: ErrorMapping;
 
   GateFilter: FormGroup = this.formBuilder.group({
     Gate: ['', Validators.required]
@@ -85,12 +93,12 @@ export class ErrorMappingComponent implements OnInit {
   getAuthErrorMapping() {
     this.message = 'Getting Auth Error Mapping...';
     this.references.getErrorMapping().then(resolve => {
-      this.references.ERROR_MAPPING_DATA = resolve;
+      this.references.ERROR_MAPPING_DATA = resolve.sort((a, b) => {
+        if (a.InternalCode > b.InternalCode) return 1;
+        if (a.InternalCode < b.InternalCode) return -1;
+        return 0;
+      });
       this.dataSource.data = this.references.ERROR_MAPPING_DATA;
-      const sortState: Sort = {active: 'InternalCode', direction: 'asc'};
-      this.dataSource.sort.active = sortState.active;
-      this.dataSource.sort.direction = sortState.direction;
-      this.dataSource.sort.sortChange.emit(sortState);
       this.message = null;
     }).catch(reject => {
       this.message = reject;
@@ -100,7 +108,13 @@ export class ErrorMappingComponent implements OnInit {
   getGateErrorMapping() {
     this.message = 'Getting Gate Error Mapping...';
     this.references.getGateErrorMapping(this.GateFilter.get('Gate').value).then(resolve => {
-      this.references.ERROR_MAPPING_DATA = resolve;
+      this.references.ERROR_MAPPING_DATA = resolve.sort((a, b) => {
+        if (a.GateCode > b.GateCode) return 1;
+        if (a.GateCode < b.GateCode) return -1;
+        return 0;
+      });
+      if (this.expandedErrorMapping)
+        this.expandErrorMapping(this.references.ERROR_MAPPING_DATA.find(x => x.GateCode == this.expandedErrorMapping.GateCode && x.Gate == this.expandedErrorMapping.Gate));
       this.dataSource.data = this.references.ERROR_MAPPING_DATA;
       this.message = null;
     }).catch(reject => {
@@ -122,6 +136,31 @@ export class ErrorMappingComponent implements OnInit {
         this.references.deleteErrorMapping(map.InternalCode)
           .then(() => {
             this.getAuthErrorMapping();
+          })
+          .catch();
+      }
+    });
+  }
+
+  deletePatternGateErrorMapping(map: ErrorMapping, pattern: PatternInfo) {
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to remove Pattern Error Map "${map.GateCode}" > "${map.Message}" ?`,
+      null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        map.Patterns = map.Patterns.filter(x => x != pattern).reduce((arr, current, index) => {
+          current.Priority = index + 1;
+          arr.push(current);
+          return arr;
+        }, []);
+        this.references.upsertGateErrorMapping(map)
+          .then(() => {
+            this.getGateErrorMapping();
           })
           .catch();
       }
@@ -227,6 +266,102 @@ export class ErrorMappingComponent implements OnInit {
     });
   }
 
+  upsertPatternGateErrorMapping(map: ErrorMapping, pattern: PatternInfo = null) {
+    const dialog = this.app.dialogue('Templates', pattern ? 'edit_note' : 'add_circle',
+      pattern ? `Edit Pattern Gate Error Mapping` : 'Create Pattern Gate Error Mapping', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: pattern ? 'Save' : 'Create'
+      });
+
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Priority: [pattern?.Priority, Validators.required],
+      RegExp: [pattern?.RegExp, Validators.required],
+      Code: [pattern?.Code, Validators.required],
+      Message: [pattern?.Message],
+      MapMessage: [pattern?.MapMessage ?? true, Validators.required]
+    });
+
+    dialog.componentInstance.FormGroup.get('Code').valueChanges.subscribe(value => {
+      const map = this.ErrorReference.find(ref => ref.Code === value);
+      dialog.componentInstance.FormGroup.get('Message').setValue(map.Message);
+      dialog.componentInstance.FormGroup.get('MapMessage').setValue(map.MapMessage);
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'RegExp',
+          control: 'RegExp'
+        }
+      ],
+      [
+        {
+          type: 'select',
+          label: 'Code',
+          control: 'Code',
+          options: this.ErrorReference,
+          tooltip: 'Description',
+          prop: 'Code',
+          propName: 'Description',
+        },
+        {
+          type: 'input',
+          label: 'Message',
+          control: 'Message'
+        }
+      ],
+      [
+        {
+          type: 'number',
+          label: 'Priority',
+          control: 'Priority'
+        },
+        {
+          type: 'select',
+          label: 'Map Message',
+          control: 'MapMessage',
+          options: [true, false]
+        }
+      ],
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        let patterns = map.Patterns
+        let newPattern = dialog.componentInstance.FormGroup.value;
+        if (pattern) {
+          patterns = patterns.filter(x => x != pattern);
+        }
+
+        patterns = patterns.sort((a, b) => a.Priority - b.Priority).reduce((result, current) => {
+          if (result.last.Priority == current.Priority) {
+            current.Priority = current.Priority + 1;
+            return {arr: [...result.arr, current], last: current}
+          } else {
+            return {arr: [...result.arr, current], last: result.last}
+          }
+        }, {arr: [], last: {Priority: newPattern.Priority}}).arr
+
+        patterns.push(newPattern);
+
+        map.Patterns = patterns.sort((a, b) => a.Priority - b.Priority).reduce((arr, current, index) => {
+          current.Priority = index + 1;
+          arr.push(current);
+          return arr;
+        }, []);
+
+        this.references.upsertGateErrorMapping(map)
+          .then(() => {
+            this.getGateErrorMapping();
+          })
+          .catch(e => {
+            console.log(e);
+          });
+
+      }
+    });
+  }
+
   upsertGateErrorMapping(map?: ErrorMapping) {
     const dialog = this.app.dialogue('Templates', map ? 'edit_note' : 'add_circle',
       map ? `Edit Gate Error Mapping` : 'Create Gate Error Mapping', null, null, {
@@ -327,6 +462,13 @@ export class ErrorMappingComponent implements OnInit {
     if (this.dataSource.paginator) {
       this.dataSource.paginator.firstPage();
     }
+  }
+
+  expandErrorMapping(model: ErrorMapping) {
+    if (model) {
+      model.Patterns = model.Patterns.sort((a, b) => a.Priority - b.Priority);
+    }
+    this.expandedErrorMapping = model;
   }
 
 }

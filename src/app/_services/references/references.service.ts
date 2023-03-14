@@ -102,6 +102,17 @@ export interface ErrorMapping {
   Description: string;
   Status: string;
   MapMessage: boolean;
+  Patterns: PatternInfo[]
+}
+
+
+export interface PatternInfo {
+  Priority: number;
+  RegExp: string;
+  Code: string;
+  Message: string;
+  MapMessage: boolean;
+
 }
 
 export interface PaymentMethod {
