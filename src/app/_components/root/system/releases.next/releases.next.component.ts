@@ -197,8 +197,8 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
           type: 'input',
           label: 'Jira',
           control: 'Jira',
-          pattern: 'https://jira.bropay.ru/browse/BROPAY-(\\d{4})',
-          patternMessage: 'Шаблон -> https://jira.bropay.ru/browse/BROPAY-NNNN'
+          pattern: 'https://jira.tlzdevstage.com/browse/BROPAY-(\\d{4})',
+          patternMessage: 'Шаблон -> https://jira.tlzdevstage.com/browse/BROPAY-NNNN'
         },
       ]
     ];
