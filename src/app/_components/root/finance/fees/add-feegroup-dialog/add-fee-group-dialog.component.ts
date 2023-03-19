@@ -15,6 +15,7 @@ interface RelatedData {
 }
 
 interface AddFeeGroupDialogData {
+  MercId: number;
 }
 
 @Component({
@@ -47,7 +48,7 @@ export class AddFeeGroupDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.admin.getFeeGroupsRelatedData().then((relatedData: RelatedData) => {
+    this.admin.getFeeGroupsRelatedData(this.data.MercId).then((relatedData: RelatedData) => {
       this.RelatedData = relatedData;
     }).finally(() => {
       this.pending = false;

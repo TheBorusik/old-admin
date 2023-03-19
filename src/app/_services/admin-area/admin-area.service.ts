@@ -142,6 +142,11 @@ export interface GateAccess {
   Updated: string;
 }
 
+export interface FeeGroupMerchant {
+  Merchant: Merchant;
+  FeeGroups: FeeGroup[]
+}
+
 export interface FeeGroup {
   Id: number;
   TerminalId: number;
@@ -1563,10 +1568,10 @@ export class AdminAreaService {
   );
 
   // Получить список групп комиссий
-  getFeeGroups(): Promise<FeeGroup[]> {
-    return new Promise<FeeGroup[]>((resolve, reject) => {
-      this.ws.Command(Command.FeeGroupGetAll, {})
-        .then(result => resolve(result.FeeGroups))
+  getFeeGroups(filter: string = null): Promise<FeeGroupMerchant[]> {
+    return new Promise<FeeGroupMerchant[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeGroupGetAll, {Filter: filter})
+        .then(result => resolve(result.FeeGroupMerchants))
         .catch(error => reject(error));
     });
   }
@@ -1592,9 +1597,9 @@ export class AdminAreaService {
   }
 
   // Получить справочники для групп коммисий
-  getFeeGroupsRelatedData(): Promise<any> {
+  getFeeGroupsRelatedData(mercId: number): Promise<any> {
     return new Promise<any>((resolve, reject) =>
-      this.ws.Command(Command.FeeGroupsRelatedData, {})
+      this.ws.Command(Command.FeeGroupsRelatedData, {MercId: mercId})
         .then(result => resolve(result.RelatedData))
         .catch(error => reject(error))
     );

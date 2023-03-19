@@ -1,6 +1,12 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, FeeGroup, FeeRate} from '../../../../_services/admin-area/admin-area.service';
+import {
+  AdminAreaService,
+  FeeGroup,
+  FeeGroupMerchant,
+  FeeRate,
+  Merchant
+} from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatDialog} from '@angular/material/dialog';
@@ -25,18 +31,24 @@ import {map, startWith} from 'rxjs/operators';
   ]
 })
 export class FeesComponent implements OnInit {
+
+
+  feeGroupMerchants: FeeGroupMerchant[] = [];
   feeGroups: FeeGroup[] = [];
   feeRates: FeeRate[] = [];
-  dataSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
+  dataSource = new MatTableDataSource<FeeGroupMerchant>(this.feeGroupMerchants);
+  feeGroupMerchantColumns = ['Id', 'Name', 'Email', 'Action'];
   feeGroupColumns = ['Id', 'Operation', 'FeeType', 'TerminalId', 'Gate', 'Currency', 'Status', 'Action'];
   feeRateColumns = ['Rate', 'Rounding', 'EndDate', 'Amount', 'CardBin', 'CardBrand', 'CardCountry',
     'CardBank', 'CardType', 'CardCategory', 'Action'
   ];
+  expandedFeeGroupMerchant: FeeGroupMerchant | null;
   expandedFeeGroup: FeeGroup | null;
   message: string;
   paginator: MatPaginator;
   paginatorPageIndex: number;
   pageSize: number;
+  expandAll: boolean;
 
   constructor(public app: AppService, private admin: AdminAreaService, public dialog: MatDialog) {
     this.app.MenuActive = 'finance';
@@ -44,6 +56,9 @@ export class FeesComponent implements OnInit {
     this.app.getStorage('FeesPageSize').then(result => {
       this.pageSize = result ? Number(result) : 10;
     });
+    this.expandAll = false;
+
+
   }
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
@@ -68,11 +83,14 @@ export class FeesComponent implements OnInit {
     }, 100);
   }
 
-  getFees(): void {
+  getFees(filter?: string): void {
     this.message = 'Getting Fee Groups...';
-    this.admin.getFeeGroups().then(result => {
-      this.feeGroups = result;
-      this.dataSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
+    this.admin.getFeeGroups(filter).then(result => {
+      this.feeGroupMerchants = result;
+      this.dataSource = new MatTableDataSource<FeeGroupMerchant>(this.feeGroupMerchants);
+      if (this.expandedFeeGroupMerchant) {
+        this.expandedFeeGroupMerchant = this.feeGroupMerchants.find(x => x.Merchant.Id == this.expandedFeeGroupMerchant.Merchant.Id)
+      }
       this.dataSource.paginator = this.paginator;
     }).catch(error => this.message = error).finally(() => this.message = null);
   }
@@ -105,11 +123,13 @@ export class FeesComponent implements OnInit {
     });
   }
 
-  addFeeGroup(): void {
+  addFeeGroup(mercId?: number): void {
     const dialogRef = this.dialog.open(AddFeeGroupDialogComponent, {
       width: '60%',
       panelClass: 'dialog',
-      data: {}
+      data: {
+        MercId: mercId
+      }
     });
 
     dialogRef.afterClosed().subscribe(success => {
@@ -150,6 +170,14 @@ export class FeesComponent implements OnInit {
     });
   }
 
+  expandFeeGroupMerchant(feeGroupMerchant: FeeGroupMerchant | null) {
+    if (!this.expandAll) {
+      this.expandedFeeGroupMerchant = feeGroupMerchant;
+      this.feeGroups = feeGroupMerchant?.FeeGroups;
+      this.feeRates = [];
+    }
+  }
+
   expandFee(feeGroup: FeeGroup | null) {
     this.feeRates = [];
     this.getFeeRates(feeGroup);
@@ -159,14 +187,6 @@ export class FeesComponent implements OnInit {
   setPageSize() {
     this.pageSize = this.paginator.pageSize;
     this.app.setStorage('FeesPageSize', this.paginator.pageSize);
-  }
-
-  applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
-    }
   }
 
   getRateView = (feeRate: FeeRate) => {
