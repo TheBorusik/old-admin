@@ -387,7 +387,9 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
           case 'RESTART' : {
             stages.push({
               Order: stages.length + 1,
-              Type: type
+              Type: type,
+              Adapters: [],
+              Applications: []
             })
             break;
           }

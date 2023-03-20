@@ -364,7 +364,7 @@
                       </button>
                     </div>
                   </div>
-                  <div *ngIf="stage.Type=='STACK'" [@detailExpand]="stage === expandedStage ? 'expanded' : 'collapsed'"
+                  <div *ngIf="stage.Type=='STACK' || stage.Type=='RESTART'" [@detailExpand]="stage === expandedStage ? 'expanded' : 'collapsed'"
                        class="element-detail stack-container">
                     <ng-template #tableTemplate let-dataSource="dataSource">
                       <table [dataSource]="dataSource" mat-table style="width: 100%">
