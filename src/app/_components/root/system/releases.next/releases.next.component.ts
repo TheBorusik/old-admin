@@ -59,11 +59,12 @@ export interface Script {
 }
 
 
-export type ReleaseStates = 'UNLOCKED' | 'LOCKED' | 'PUSHED'
+export type ReleaseStates = 'UNLOCKED' | 'CODE_REVIEW' | 'LOCKED' | 'PUSHED'
 export type Actions =
   'RELEASE.ADD' |
   'RELEASE.DELETE' |
   'RELEASE.VIEW' |
+  'RELEASE.CODE_REVIEW' |
   'RELEASE.LOCK' |
   'RELEASE.UNLOCK' |
   'RELEASE.UP' |
@@ -448,6 +449,11 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       });
   }
 
+  toCodeReview(release: Release) {
+    release.State = release.State === 'UNLOCKED' ? 'CODE_REVIEW' : 'UNLOCKED';
+    this.updateRelease(release);
+  }
+
   viewScript(release: Release, stage: ScriptStage, item: Script) {
     if (item.Table.Name == CustomTable.Name) {
       this.app.dialogue('CodeMirror', 'launch',
@@ -581,6 +587,8 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     switch (release.State) {
       case 'UNLOCKED':
         return '';
+      case 'CODE_REVIEW':
+        return 'darkslateblue'
       case 'LOCKED':
         return '#195c874a'
       case 'PUSHED':
@@ -596,10 +604,12 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
         return release.State == "UNLOCKED";
       case 'RELEASE.DELETE' :
         return release.State == "UNLOCKED";
+      case 'RELEASE.CODE_REVIEW' :
+        return release.State == "UNLOCKED" || release.State == "CODE_REVIEW";
       case 'RELEASE.VIEW' :
         return release.State == "LOCKED";
       case 'RELEASE.LOCK' :
-        return release.State == "UNLOCKED"
+        return release.State == "CODE_REVIEW"
       case 'RELEASE.UNLOCK' :
         return release.State == "LOCKED";
       case 'RELEASE.UP' :

@@ -129,6 +129,15 @@
           <!--                  matTooltipPosition="above">-->
           <!--            <mat-icon>arrow_downward</mat-icon>-->
           <!--          </button>-->
+          <button *ngIf="canAction('RELEASE.CODE_REVIEW',release)"
+                  (click)="$event.stopPropagation();toCodeReview(release)"
+                  [style.color]="'#6D909C'"
+                  mat-icon-button
+                  matTooltip="View"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>{{  release.State == "UNLOCKED" ? 'manage_accounts' : 'person' }}</mat-icon>
+          </button>
           <button *ngIf="canAction('RELEASE.VIEW',release)"
                   (click)="$event.stopPropagation();viewReleaseStructure(release)"
                   [style.color]="'#6D909C'"
