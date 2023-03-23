@@ -126,6 +126,8 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
   modelsColumns: string[];
   systemColumns: string[];
 
+  FilterStates: string[];
+
   @ViewChild('paginator', {static: false}) paginator: MatPaginator;
 
   constructor(public app: AppService, public dialog: MatDialog, public releasesService: ReleasesService) {
@@ -154,7 +156,9 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
 
   sortReleases(releases: Release[]) {
     this.RELEASES = releases.sort((a, b) => {
-
+      if (a.Version == null && b.Version == null) {
+        return b.Id - a.Id;
+      }
       if (a.Version == null && b.Version != null)
         return -1;
       if (a.Version != null && b.Version == null)
@@ -173,7 +177,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
 
   getAllReleases() {
     this.loading = true;
-    this.releasesService.getReleases()
+    this.releasesService.getReleases(this.FilterStates)
       .then(releases => {
         this.dataSource.data = this.sortReleases(releases);
       })
@@ -337,9 +341,22 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
   }
 
   expandRelease(release: Release) {
+    if (this.expandedRelease)
+      this.expandedRelease.ReleaseData = {Stages: []};
     this.expandedRelease = release;
+    if (release) {
+      this.loading = true;
+      this.releasesService.getReleaseDetails(release)
+        .then(result => {
+          const releases = this.RELEASES.filter(x => x.Id != release.Id);
+          releases.push(result);
+          this.dataSource.data = this.sortReleases(releases);
+          this.expandedRelease = result;
+        })
+        .catch(e => console.log(e))
+        .finally(() => this.loading = false);
+    }
   }
-
 
   addStage(release: Release) {
 
@@ -431,12 +448,13 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      let scripts = [...stage.Scripts];
-      result.Order = stage.Scripts.length + 1;
-      scripts.push(result);
-      stage.Scripts = scripts;
-      this.updateRelease(release);
-
+      if (result) {
+        let scripts = [...stage.Scripts];
+        result.Order = stage.Scripts.length + 1;
+        scripts.push(result);
+        stage.Scripts = scripts;
+        this.updateRelease(release);
+      }
     });
   }
 

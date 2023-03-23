@@ -80,14 +80,25 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
-  getReleases = (): Promise<Release[]> => new Promise<Release[]>((resolve, reject) =>
+  getReleases = (states: string[] = []): Promise<Release[]> => new Promise<Release[]>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
-      InitialData: {},
+      InitialData: {States: states},
       ProcessName: "AdminArea.Releases.Next.GetAll",
       SaveCompleted: true
     })
       .then(result => resolve(result.Releases))
+      .catch(error => reject(error))
+  );
+
+  getReleaseDetails = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {Release: release},
+      ProcessName: "AdminArea.Releases.Next.GetDetails",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.Release))
       .catch(error => reject(error))
   );
 

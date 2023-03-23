@@ -8,6 +8,18 @@
           matTooltipClass="full-content-tooltip primary-tooltip">
     <mat-icon>add</mat-icon>
   </button>
+  <mat-button-toggle-group multiple [(value)]="FilterStates">
+    <mat-button-toggle value="UNLOCKED" [checked]="true">UNLOCKED</mat-button-toggle>
+    <mat-button-toggle value="CODE_REVIEW" [checked]="true">CODE_REVIEW</mat-button-toggle>
+    <mat-button-toggle value="LOCKED" [checked]="true">LOCKED</mat-button-toggle>
+    <mat-button-toggle value="PUSHED"> PUSHED</mat-button-toggle>
+  </mat-button-toggle-group>
+  <button (click)="getAllReleases()"
+          mat-button
+          matTooltip="Get Data"
+          matTooltipClass="full-content-tooltip primary-tooltip">
+    <mat-icon>get_app</mat-icon>
+  </button>
   <div class="tab-action" style="width: 100%">
     <!--    <mat-form-field appearance="fill" class="field" color="accent">-->
     <!--      <mat-label>Search</mat-label>-->
@@ -112,23 +124,6 @@
       <ng-container matColumnDef="Action">
         <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
         <td *matCellDef="let release" mat-cell>
-
-          <!--          <button *ngIf="canAction('RELEASE.UP',release)" (click)="$event.stopPropagation();"-->
-          <!--                  [style.color]="'var(&#45;&#45;bs-gray-600)'"-->
-          <!--                  mat-icon-button-->
-          <!--                  matTooltip="Up"-->
-          <!--                  matTooltipClass="full-content-tooltip accent-tooltip"-->
-          <!--                  matTooltipPosition="above">-->
-          <!--            <mat-icon>arrow_upward</mat-icon>-->
-          <!--          </button>-->
-          <!--          <button *ngIf="canAction('RELEASE.DOWN',release)" (click)="$event.stopPropagation();"-->
-          <!--                  [style.color]="'var(&#45;&#45;bs-gray-600)'"-->
-          <!--                  mat-icon-button-->
-          <!--                  matTooltip="Down"-->
-          <!--                  matTooltipClass="full-content-tooltip accent-tooltip"-->
-          <!--                  matTooltipPosition="above">-->
-          <!--            <mat-icon>arrow_downward</mat-icon>-->
-          <!--          </button>-->
           <button *ngIf="canAction('RELEASE.CODE_REVIEW',release)"
                   (click)="$event.stopPropagation();toCodeReview(release)"
                   [style.color]="'#6D909C'"
@@ -205,7 +200,7 @@
           <div [@detailExpand]="release === expandedRelease ? 'expanded' : 'collapsed'"
                class="element-detail"
                style="margin:0;padding-left: 40px">
-            <table *ngIf="expandedRelease?.ReleaseData" [dataSource]="expandedRelease.ReleaseData.Stages" mat-table
+            <table [dataSource]="expandedRelease?.ReleaseData?.Stages ?? []" mat-table
                    multiTemplateDataRows>
               <ng-container matColumnDef="Order">
                 <th *matHeaderCellDef mat-header-cell style="width: 30px">Order</th>
@@ -334,7 +329,7 @@
                               <tr *matHeaderRowDef="modelsColumns" mat-header-row></tr>
                               <tr *matRowDef="let row; columns: modelsColumns;" mat-row></tr>
                               <tr *matNoDataRow class="mat-row">
-                                <td class="mat-cell" colspan="11">No data</td>
+                                <td class="mat-cell" colspan="11">No models</td>
                               </tr>
                             </table>
                           </div>
@@ -364,7 +359,8 @@
                       </button>
                     </div>
                   </div>
-                  <div *ngIf="stage.Type=='STACK' || stage.Type=='RESTART'" [@detailExpand]="stage === expandedStage ? 'expanded' : 'collapsed'"
+                  <div *ngIf="stage.Type=='STACK' || stage.Type=='RESTART'"
+                       [@detailExpand]="stage === expandedStage ? 'expanded' : 'collapsed'"
                        class="element-detail stack-container">
                     <ng-template #tableTemplate let-dataSource="dataSource">
                       <table [dataSource]="dataSource" mat-table style="width: 100%">
@@ -457,6 +453,10 @@
               <tr *matRowDef="let stage; columns: ['expandedDetail']"
                   [class.expand-element]="stage === expandedStage"
                   class="detail-row" mat-row style="height: 0"></tr>
+              <tr *matNoDataRow class="mat-row">
+                <td class="mat-cell"
+                    [attr.colspan]="stageColumns.length">{{ loading ? 'Loading release data' : 'No release data' }}</td>
+              </tr>
             </table>
             <div *ngIf="canAction('STAGE.ADD',release)" style="display: flex;justify-content: center; width: 100%">
               <button (click)="$event.stopPropagation(); addStage(release) "
