@@ -25,7 +25,7 @@ import {animate, state, style, transition, trigger} from "@angular/animations";
 
 export class ErrorMappingComponent implements OnInit {
   displayedColumns: string[] = ['InternalCode', 'Code', 'Message', 'Description', 'Status', 'Action'];
-  displayedGateColumns: string[] = ['Gate', 'GateCode', 'Code', 'Message', 'Description', 'Status', 'Action'];
+  displayedGateColumns: string[] = ['Gate', 'GateCode', 'Code', 'Message', 'ClientMessage', 'Description', 'Status', 'Action'];
   displayedPatternColumns: string[] = ['Priority', 'RegExp', 'Code', 'Message', 'MapMessage', 'Action'];
   dataSource = new MatTableDataSource<ErrorMapping>(this.references.ERROR_MAPPING_DATA);
   expandedErrorMapping: ErrorMapping;
@@ -374,14 +374,17 @@ export class ErrorMappingComponent implements OnInit {
       GateCode: [{value: map?.GateCode, disabled: !!map}, Validators.required],
       Code: [map?.Code, Validators.required],
       Message: [map?.Message, Validators.required],
+      ClientMessage: [map?.ClientMessage, Validators.required],
       Description: [map?.Description, Validators.required],
       Status: [map?.Status, Validators.required],
       MapMessage: [map?.MapMessage, Validators.required]
     });
     dialog.componentInstance.FormGroup.get('Message').disable();
+    dialog.componentInstance.FormGroup.get('ClientMessage').disable();
     dialog.componentInstance.FormGroup.get('Code').valueChanges.subscribe(value => {
       const map = this.ErrorReference.find(ref => ref.Code === value);
       dialog.componentInstance.FormGroup.get('Message').setValue(map.Message);
+      dialog.componentInstance.FormGroup.get('ClientMessage').setValue(map.ClientMessage);
       dialog.componentInstance.FormGroup.get('Description').setValue(map.Description);
       dialog.componentInstance.FormGroup.get('MapMessage').setValue(map.MapMessage);
     });
@@ -416,6 +419,11 @@ export class ErrorMappingComponent implements OnInit {
         },
         {
           type: 'input',
+          label: 'ClientMessage',
+          control: 'ClientMessage'
+        },
+        {
+          type: 'input',
           label: 'Description',
           control: 'Description'
         }
@@ -439,7 +447,9 @@ export class ErrorMappingComponent implements OnInit {
         const ErrorMap = {
           ...dialog.componentInstance.FormGroup.value,
           Gate: dialog.componentInstance.FormGroup.get('Gate').value,
+          GateCode: dialog.componentInstance.FormGroup.get('GateCode').value,
           Message: dialog.componentInstance.FormGroup.get('Message').value,
+          ClientMessage: dialog.componentInstance.FormGroup.get('ClientMessage').value,
         } as ErrorMapping;
         this.references.upsertGateErrorMapping(ErrorMap)
           .then(() => {

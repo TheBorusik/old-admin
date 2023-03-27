@@ -30,6 +30,7 @@ export interface OperationType {
 export interface ErrorReference {
   Code: string;
   Message: string;
+  ClientMessage: string;
   MapMessage: boolean;
   Description: string;
 }
@@ -99,6 +100,7 @@ export interface ErrorMapping {
   GateCode?: string;
   Code: string;
   Message: string;
+  ClientMessage: string;
   Description: string;
   Status: string;
   MapMessage: boolean;
