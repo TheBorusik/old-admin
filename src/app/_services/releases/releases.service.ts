@@ -144,6 +144,21 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
+  joinRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        Release: release
+      },
+      ProcessName: "AdminArea.Releases.Next.Join",
+      SaveCompleted: true
+    })
+      .then(result => {
+        resolve(result.Release)
+      })
+      .catch(error => reject(error))
+  );
+
   makeReleaseFile = (release: Release): Promise<string> => new Promise<string>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,

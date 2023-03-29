@@ -103,9 +103,13 @@
       </ng-container>
       <ng-container matColumnDef="Jira">
         <th *matHeaderCellDef mat-header-cell style="width: 250px">Jira</th>
-        <td *matCellDef="let release" mat-cell>
-          <a href="{{release['Jira']}}" target="_blank"
-             rel="noopener noreferrer">{{getJiraTaskName(release['Jira'])}}</a>
+        <td *matCellDef="let release" mat-cell
+            style="width: 250px;">
+          <div style="display: grid; column-gap: 5px;grid-template-columns: repeat(auto-fill, 35px)">
+            <a *ngFor="let jira of getJiraTaskName(release['Jira'])"
+               href="https://jira.tlzdevstage.com/browse/BROPAY-{{jira}}" target="_blank"
+               rel="noopener noreferrer">{{jira}}</a>
+          </div>
         </td>
       </ng-container>
       <ng-container matColumnDef="Conflicts">
@@ -165,6 +169,14 @@
                   matTooltipClass="full-content-tooltip warn-tooltip"
                   matTooltipPosition="above">
             <mat-icon>delete_forever</mat-icon>
+          </button>
+          <button *ngIf="canAction('RELEASE.JOIN',release)" (click)="$event.stopPropagation();joinRelease(release)"
+                  [style.color]="'#dc6f35'"
+                  mat-icon-button
+                  matTooltip="Join"
+                  matTooltipClass="full-content-tooltip accent-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>join_inner</mat-icon>
           </button>
           <button *ngIf="canAction('RELEASE.PUSH',release)" (click)="$event.stopPropagation();pushRelease(release)"
                   color="accent"

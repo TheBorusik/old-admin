@@ -70,6 +70,7 @@ export type Actions =
   'RELEASE.UP' |
   'RELEASE.DOWN' |
   'RELEASE.PUSH' |
+  'RELEASE.JOIN' |
   'RELEASE.GET_FILE' |
   'RELEASE.MAKE_FILE' |
   'STAGE.ADD' |
@@ -266,6 +267,21 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
   }
+
+
+  joinRelease(release: Release) {
+    this.releasesService.joinRelease(release)
+      .then(result => {
+        this.expandRelease(null);
+        this.RELEASES = this.RELEASES.filter(x => x != release);
+        this.RELEASES.push(result);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
+        this.app.say("primary", `Release ${release.Version} pushed.`)
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
 
   pushRelease(release: Release) {
     const dialog = this.app.dialogue('Templates', 'not_started',
@@ -570,8 +586,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
 
 
   getJiraTaskName(url: string) {
-    const skipIndex = url.indexOf('BROPAY');
-    return url.substring(skipIndex);
+    return url.split(";").map(x => x.substring(x.length - 4));
   }
 
   getScriptColor(name: string) {
@@ -638,6 +653,8 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       case 'RELEASE.DOWN' :
         let down = this.RELEASES.some(x => x.State == "LOCKED" && x.Version < release.Version);
         return release.State == "LOCKED" && down;
+      case 'RELEASE.JOIN' :
+        return release.State == "PUSHED";
       case 'RELEASE.PUSH' :
         let push = this.RELEASES.some(x => x.State == "LOCKED" && x.Version < release.Version);
         return release.State == "LOCKED" && !push;
