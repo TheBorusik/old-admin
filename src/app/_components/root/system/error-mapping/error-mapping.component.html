@@ -188,6 +188,13 @@
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="left"> {{element['Message'] ? element['Message'] : '------'}} </td>
             </ng-container>
+            <!-- Message Column -->
+            <ng-container matColumnDef="ClientMessage">
+              <th *matHeaderCellDef mat-header-cell>Client message</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['ClientMessage']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['ClientMessage'] ? element['ClientMessage'] : '------'}} </td>
+            </ng-container>
             <!-- Description Column -->
             <ng-container matColumnDef="Description">
               <th *matHeaderCellDef mat-header-cell>Description</th>
@@ -317,8 +324,6 @@
             <tr *matRowDef="let model; columns: ['expandedDetail']"
                 [class.expand-element]="model === expandedErrorMapping"
                 class="detail-row" mat-row style="height: 0"></tr>
-
-
           </table>
         </div>
       </div>
