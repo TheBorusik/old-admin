@@ -4417,13 +4417,13 @@
   </ng-template>
 
   <ng-template #autocompleteInput let-control='control' let-label='label' let-options='options' let-prop='prop'
-               let-propName='propName' let-upper='upper'>
+               let-propName='propName' let-upper='upper' let-action='action'>
     <mat-form-field class="field" color="accent">
       <mat-label>{{label}}</mat-label>
-      <input #inputValue (input)="upper? inputValue.value = inputValue.value.toUpperCase(): null"
+      <input #inputValue (input)="upper? inputValue.value = inputValue.value.toUpperCase(): null; action(inputValue.value)"
              [matAutocomplete]="autocomplete"
              formControlName="{{control}}" matInput>
-      <mat-autocomplete #autocomplete="matAutocomplete">
+      <mat-autocomplete (optionSelected)="action(inputValue.value)" #autocomplete="matAutocomplete" >
         <mat-option *ngFor="let option of options | async" [value]="prop ? option[prop] : option">
           {{prop ? option[prop] : option}}
           {{propName ? ' - ' + option[propName] : null}}

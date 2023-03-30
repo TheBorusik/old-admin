@@ -165,6 +165,8 @@ export interface CheckoutPageField {
   Type: string;
   SelectorId: number;
   JPath: string;
+  JPathMonth: string;
+  JPathYear: string;
   Pattern: RegExp;
   Autocomplete: string;
   Minlength: string;
