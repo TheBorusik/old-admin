@@ -42,6 +42,12 @@ export interface ProviderType {
   Description: string;
   Settlements?: string;
 
+  AdditionalFeatures?: string;
+  Coverage?: string;
+  PaymentMethods?: string;
+  ProcessingCurrency?: string;
+  Settlement?: string;
+
   AcquiringSystems?: string;
   PayoutSystems?: string;
   AmountInMinorUnits?: boolean;

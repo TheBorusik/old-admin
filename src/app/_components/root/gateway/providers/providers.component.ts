@@ -91,6 +91,11 @@ export class ProvidersComponent implements OnInit, AfterViewInit {
         dialog.componentInstance.PaymentMethods = RelatedData.PaymentMethodTypes;
         dialog.componentInstance.ProviderForm.get('Name').setValue(Provider.Name);
         dialog.componentInstance.ProviderForm.get('Gate').setValue(Provider.Gate);
+        dialog.componentInstance.ProviderForm.get('Coverage').setValue(Provider.Coverage);
+        dialog.componentInstance.ProviderForm.get('PaymentMethods').setValue(Provider.PaymentMethods);
+        dialog.componentInstance.ProviderForm.get('ProcessingCurrency').setValue(Provider.ProcessingCurrency);
+        dialog.componentInstance.ProviderForm.get('Settlement').setValue(Provider.Settlement);
+        dialog.componentInstance.ProviderForm.get('AdditionalFeatures').setValue(Provider.AdditionalFeatures);
         dialog.componentInstance.ProviderForm.get('Description').setValue(Provider.Description);
         dialog.componentInstance.ProviderForm.get('Settlements').setValue(Provider.Settlements);
         dialog.componentInstance.ProviderForm.get('Documentation').setValue(Provider.AdditionalData ? Provider.AdditionalData.Documentation : '');

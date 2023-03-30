@@ -1762,6 +1762,95 @@
 <!--        <input #fileInput (change)="addFile($event)" accept="image/*" hidden id="file" type="file">-->
 <!--        <img *ngIf="file" [src]="file" alt="Logo" style="max-height: 38px; max-width: 100px">-->
 <!--      </mat-form-field>-->
+      <div class="field-container">
+        <mat-form-field (click)="validation()" appearance="standard" class="field"
+                        color="accent">
+          <mat-label>Coverage</mat-label>
+          <textarea (keyup)="validation()"
+                    (paste)="validation()"
+                    autocapitalize="off"
+                    formControlName="Coverage"
+                    matInput></textarea>
+          <mat-error *ngIf="ProviderForm.get('Coverage').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="ProviderForm.get('Coverage').hasError('invalid')">
+            {{ProviderForm.get('Coverage').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="field-container">
+        <mat-form-field (click)="validation()" appearance="standard" class="field"
+                        color="accent">
+          <mat-label>Payment Methods</mat-label>
+          <textarea (keyup)="validation()"
+                    (paste)="validation()"
+                    autocapitalize="off"
+                    formControlName="PaymentMethods"
+                    matInput></textarea>
+          <mat-error *ngIf="ProviderForm.get('PaymentMethods').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="ProviderForm.get('PaymentMethods').hasError('invalid')">
+            {{ProviderForm.get('PaymentMethods').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="field-container">
+        <mat-form-field (click)="validation()" appearance="standard" class="field"
+                        color="accent">
+          <mat-label>Processing Currency</mat-label>
+          <textarea (keyup)="validation()"
+                    (paste)="validation()"
+                    autocapitalize="off"
+                    formControlName="ProcessingCurrency"
+                    matInput></textarea>
+          <mat-error *ngIf="ProviderForm.get('ProcessingCurrency').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="ProviderForm.get('ProcessingCurrency').hasError('invalid')">
+            {{ProviderForm.get('ProcessingCurrency').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="field-container">
+        <mat-form-field (click)="validation()" appearance="standard" class="field"
+                        color="accent">
+          <mat-label>Settlement</mat-label>
+          <textarea (keyup)="validation()"
+                    (paste)="validation()"
+                    autocapitalize="off"
+                    formControlName="Settlement"
+                    matInput></textarea>
+          <mat-error *ngIf="ProviderForm.get('Settlement').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="ProviderForm.get('Settlement').hasError('invalid')">
+            {{ProviderForm.get('Settlement').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="field-container">
+        <mat-form-field (click)="validation()" appearance="standard" class="field"
+                        color="accent">
+          <mat-label>Additional Features</mat-label>
+          <textarea (keyup)="validation()"
+                    (paste)="validation()"
+                    autocapitalize="off"
+                    formControlName="AdditionalFeatures"
+                    matInput></textarea>
+          <mat-error *ngIf="ProviderForm.get('AdditionalFeatures').hasError('required')">
+            Field is <strong>required</strong>
+          </mat-error>
+          <mat-error *ngIf="ProviderForm.get('AdditionalFeatures').hasError('invalid')">
+            {{ProviderForm.get('AdditionalFeatures').errors['invalid']}}
+          </mat-error>
+        </mat-form-field>
+      </div>
       <mat-form-field class="field">
         <mat-label>Logo</mat-label>
         <input hidden matInput value=" ">

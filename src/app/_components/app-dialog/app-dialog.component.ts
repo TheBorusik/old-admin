@@ -388,7 +388,12 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
           ProhibitedIndustries: [null],
           AcquiringRatio: [null],
           PayoutRatio: [null],
-          File: [null]
+          File: [null],
+          Coverage: [null, Validators.required],
+          PaymentMethods: [null, Validators.required],
+          ProcessingCurrency: [null, Validators.required],
+          Settlement: [null, Validators.required],
+          AdditionalFeatures: [null, Validators.required],
         });
         break;
       }
