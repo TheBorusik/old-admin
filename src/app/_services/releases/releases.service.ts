@@ -80,12 +80,12 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
-  getReleases = (states: string[] = [], lastRelease?: Release): Promise<Release[]> => new Promise<Release[]>((resolve, reject) =>
+  getReleases = (states: string[] = [], ids?: number[]): Promise<Release[]> => new Promise<Release[]>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
       InitialData: {
         States: states,
-        LastRelease: lastRelease
+        Ids: ids
       },
       ProcessName: "AdminArea.Releases.Next.GetAll",
       SaveCompleted: true

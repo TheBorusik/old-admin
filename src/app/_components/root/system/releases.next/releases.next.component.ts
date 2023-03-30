@@ -188,10 +188,8 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
 
   moreReleases() {
     this.loading = true;
-    const minRelease = this.RELEASES.reduce(function (prev, curr) {
-      return prev.Version < curr.Version ? prev : curr;
-    });
-    this.releasesService.getReleases(this.FilterStates, minRelease)
+    const ids = this.RELEASES.map(x => x.Id)
+    this.releasesService.getReleases(this.FilterStates, ids)
       .then(releases => {
         this.RELEASES = this.RELEASES.concat(releases);
         this.dataSource.data = this.sortReleases(this.RELEASES);
