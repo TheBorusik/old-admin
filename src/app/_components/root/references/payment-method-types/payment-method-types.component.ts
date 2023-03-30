@@ -1,6 +1,11 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {CheckoutPage, CheckoutPageField, PaymentMethod, ReferencesService} from '../../../../_services/references/references.service';
+import {
+  CheckoutPage,
+  CheckoutPageField,
+  PaymentMethod,
+  ReferencesService
+} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
@@ -35,7 +40,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
   expandedPaymentMethod: PaymentMethod;
 
   Commands: CommandInfo[] = [];
-  fieldNames: string[] = ['CardNumber', 'Month', 'Year', 'CVC', 'CardHolder', 'Email'];
+  fieldNames: string[] = ['CardNumber', 'Month', 'Year', 'CVC', 'CardHolder', 'Email', 'ExpirationDate'];
   fieldAutocompletes: string[] = ['cc-number', 'cc-exp-month', 'cc-exp-year', 'cc-csc', 'cc-name', 'email'];
   buttonNames: string[] = ['Pay', 'Submit', 'NextStep'];
 
@@ -565,13 +570,14 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'autocomplete',
           label: 'Name',
           control: 'Name',
-          options: filteredNames
+          options: filteredNames,
+          action: setName,
         },
         {
           type: 'select',
           label: 'Type',
           control: 'Type',
-          options: ['string', 'number', 'date', 'select', 'password'],
+          options: ['string', 'number', 'date', 'select', 'password', 'mask'],
           action: setSelectors,
         },
         {
@@ -632,6 +638,57 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       }
     }
 
+    function setName(name): void {
+      if (dialog.componentInstance.FormFields[0].find(item => item.control === 'JPathYear') && name === 'ExpirationDate') {
+        return;
+      }
+      if (dialog.componentInstance.FormFields[0].find(item => item.control === 'JPath') && name !== 'ExpirationDate') {
+        return;
+      }
+      if (name === 'ExpirationDate') {
+        dialog.componentInstance.FormGroup.registerControl('JPathMonth', new FormControl(null, Validators.required));
+        dialog.componentInstance.FormGroup.registerControl('JPathYear', new FormControl(null, Validators.required));
+        dialog.componentInstance.FormFields[0].push({
+          type: 'input',
+          label: 'JPathMonth',
+          control: 'JPathMonth'
+        })
+        dialog.componentInstance.FormFields[0].push({
+          type: 'input',
+          label: 'JPathYear',
+          control: 'JPathYear'
+        });
+
+        dialog.componentInstance.FormFields[0].forEach((item, i) => {
+          if (item.control === 'JPath') {
+            dialog.componentInstance.FormFields[0].splice(i, 1);
+          }
+        });
+        dialog.componentInstance.FormGroup.removeControl('JPath');
+      } else {
+        dialog.componentInstance.FormGroup.registerControl('JPath', new FormControl(null, Validators.required));
+        dialog.componentInstance.FormFields[0].push({
+          type: 'input',
+          label: 'JPath',
+          control: 'JPath'
+        })
+
+        dialog.componentInstance.FormFields[0].forEach((item, i) => {
+          if (item.control === 'JPathYear') {
+            dialog.componentInstance.FormFields[0].splice(i, 1);
+          }
+        });
+
+        dialog.componentInstance.FormFields[0].forEach((item, i) => {
+          if (item.control === 'JPathMonth') {
+            dialog.componentInstance.FormFields[0].splice(i, 1);
+          }
+        });
+        dialog.componentInstance.FormGroup.removeControl('JPathMonth');
+        dialog.componentInstance.FormGroup.removeControl('JPathYear');
+      }
+    }
+
     dialog.afterClosed()
       .subscribe(() => {
         if (dialog.componentInstance.Submit) {
@@ -680,13 +737,14 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'autocomplete',
           label: 'Name',
           control: 'Name',
-          options: filteredNames
+          options: filteredNames,
+          action: setName
         },
         {
           type: 'select',
           label: 'Type',
           control: 'Type',
-          options: ['string', 'number', 'date', 'select', 'password'],
+          options: ['string', 'number', 'date', 'select', 'password', 'mask'],
           action: setSelectors,
         },
         {
@@ -731,6 +789,9 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     if (Field) {
       setSelectors(Field.Type);
     }
+    if(Field){
+      setName(Field.Name);
+    }
 
     function setSelectors(type): void {
       if (type === 'select') {
@@ -747,6 +808,57 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           }
         });
         dialog.componentInstance.FormGroup.removeControl('SelectorId');
+      }
+    }
+
+    function setName(name): void {
+      if (dialog.componentInstance.FormFields[0].find(item => item.control === 'JPathYear') && name === 'ExpirationDate') {
+        return;
+      }
+      if (dialog.componentInstance.FormFields[0].find(item => item.control === 'JPath') && name !== 'ExpirationDate') {
+        return;
+      }
+      if (name === 'ExpirationDate') {
+        dialog.componentInstance.FormGroup.registerControl('JPathMonth', new FormControl(Field.JPathMonth, Validators.required));
+        dialog.componentInstance.FormGroup.registerControl('JPathYear', new FormControl(Field.JPathYear, Validators.required));
+        dialog.componentInstance.FormFields[0].push({
+          type: 'input',
+          label: 'JPathMonth',
+          control: 'JPathMonth'
+        })
+        dialog.componentInstance.FormFields[0].push({
+          type: 'input',
+          label: 'JPathYear',
+          control: 'JPathYear'
+        });
+
+        dialog.componentInstance.FormFields[0].forEach((item, i) => {
+          if (item.control === 'JPath') {
+            dialog.componentInstance.FormFields[0].splice(i, 1);
+          }
+        });
+        dialog.componentInstance.FormGroup.removeControl('JPath');
+      } else {
+        dialog.componentInstance.FormGroup.registerControl('JPath', new FormControl(null, Validators.required));
+        dialog.componentInstance.FormFields[0].push({
+          type: 'input',
+          label: 'JPath',
+          control: 'JPath'
+        })
+
+        dialog.componentInstance.FormFields[0].forEach((item, i) => {
+          if (item.control === 'JPathYear') {
+            dialog.componentInstance.FormFields[0].splice(i, 1);
+          }
+        });
+
+        dialog.componentInstance.FormFields[0].forEach((item, i) => {
+          if (item.control === 'JPathMonth') {
+            dialog.componentInstance.FormFields[0].splice(i, 1);
+          }
+        });
+        dialog.componentInstance.FormGroup.removeControl('JPathMonth');
+        dialog.componentInstance.FormGroup.removeControl('JPathYear');
       }
     }
 
