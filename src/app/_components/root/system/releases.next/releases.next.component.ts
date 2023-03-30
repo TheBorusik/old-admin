@@ -186,6 +186,20 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
       .finally(() => this.loading = false);
   }
 
+  moreReleases() {
+    this.loading = true;
+    const minRelease = this.RELEASES.reduce(function (prev, curr) {
+      return prev.Version < curr.Version ? prev : curr;
+    });
+    this.releasesService.getReleases(this.FilterStates, minRelease)
+      .then(releases => {
+        this.RELEASES = this.RELEASES.concat(releases);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
   addRelease(): void {
 
     const dialog = this.app.dialogue('Templates', 'not_started',
@@ -272,7 +286,6 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
   joinRelease(release: Release) {
     this.releasesService.joinRelease(release)
       .then(result => {
-        this.expandRelease(null);
         this.RELEASES = this.RELEASES.filter(x => x != release);
         this.RELEASES.push(result);
         this.dataSource.data = this.sortReleases(this.RELEASES);
@@ -357,8 +370,6 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
   }
 
   expandRelease(release: Release) {
-    if (this.expandedRelease)
-      this.expandedRelease.ReleaseData = {Stages: []};
     this.expandedRelease = release;
     if (release) {
       this.loading = true;

@@ -495,7 +495,15 @@
           [class.expand-element]="release === expandedRelease"
           class="detail-row" mat-row style="height: 0"></tr>
     </table>
-
+    <div *ngIf="RELEASES.length>0" style="display: grid;justify-content: center">
+      <button (click)="$event.stopPropagation();moreReleases()"
+              mat-icon-button
+              matTooltip="Load more..."
+              matTooltipClass="full-content-tooltip"
+              matTooltipPosition="above">
+        <mat-icon>expand_more</mat-icon>
+      </button>
+    </div>
   </div>
 </div>
 
