@@ -819,8 +819,8 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
         return;
       }
       if (name === 'ExpirationDate') {
-        dialog.componentInstance.FormGroup.registerControl('JPathMonth', new FormControl(Field.JPathMonth, Validators.required));
-        dialog.componentInstance.FormGroup.registerControl('JPathYear', new FormControl(Field.JPathYear, Validators.required));
+        dialog.componentInstance.FormGroup.registerControl('JPathMonth', new FormControl(Field?.JPathMonth, Validators.required));
+        dialog.componentInstance.FormGroup.registerControl('JPathYear', new FormControl(Field?.JPathYear, Validators.required));
         dialog.componentInstance.FormFields[0].push({
           type: 'input',
           label: 'JPathMonth',
