@@ -192,6 +192,19 @@
         </ng-container>
       </ng-container>
 
+      <!--CRUD-->
+      <ng-container *ngIf="stage['Type']==='CRUD'">
+        <ng-container
+          [ngTemplateOutletContext]="{title:'Command',name:stage['Name'],value:stage['Command']}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          *ngIf="stage['Result']"
+          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],value:stage['Result']}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+      </ng-container>
+
       <!--COMMAND-->
       <ng-container *ngIf="stage['Type']==='Command'">
         <ng-container
@@ -244,6 +257,22 @@
       <ng-container *ngIf="stage['Type']==='Event'">
         <ng-container
           [ngTemplateOutletContext]="{stage:stage, tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
+          [ngTemplateOutlet]="restartButton">
+        </ng-container>
+      </ng-container>
+
+      <!--CRUD-->
+      <ng-container *ngIf="stage['Type']==='CRUD'">
+        <ng-container
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart command with new data',name:stage['ProcessName'],value: stage['Command'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutlet]="restartWithNewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart result with new data',name:stage['ProcessName'],value: stage['Result']  ,icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
+          [ngTemplateOutlet]="restartWithNewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],resultIndex: stage['ResultIndex'] ,stagesCount: stagesCount  ,icon:'replay'}"
           [ngTemplateOutlet]="restartButton">
         </ng-container>
       </ng-container>

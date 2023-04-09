@@ -203,7 +203,7 @@ export class WfmService {
   public Stage: object;
   public StageConfigure: string;
   public Lines = new Array<{ Element: any, Line: LeaderLine }>();
-  public StageTypes = ['Transform', 'Command', 'SubStart', 'Event', 'Final'];
+  public StageTypes = ['Transform', 'CRUD', 'Command', 'SubStart', 'Event', 'Final'];
   public ProcessTree;
   public ProcessUpdated: string;
   public SearchValue: string;
@@ -679,6 +679,18 @@ export class WfmService {
               };
               break;
             }
+            case 'CRUD' : {
+              newStage = {
+                Type: type,
+                CommandName: '',
+                MakeCommandPayloadScript: '',
+                Script: '',
+                WebData: {
+                  Position: {x: 1000, y: -1000}
+                }
+              };
+              break;
+            }
             case 'Command' : {
               newStage = {
                 Type: type,
@@ -872,6 +884,10 @@ export class WfmService {
         }
         case 'Event' : {
           this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#FCA6ED';
+          break;
+        }
+        case 'CRUD' : {
+          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = 'seagreen';
           break;
         }
         case 'Command' : {

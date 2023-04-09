@@ -9,6 +9,12 @@ export interface Info {
   Level: string,
 }
 
+export interface CRUDModel {
+  Model: string;
+  Action: string;
+  CommandName: string;
+}
+
 export interface AdapterCommand {
   Adapter: Info;
   Name: string;
@@ -34,6 +40,7 @@ export interface AdapterInfo {
   providedIn: 'root'
 })
 export class AdapterInfoService {
+  CRUDModels = new Array<CRUDModel>();
   Commands = new Array<AdapterCommand>();
   Events = new Array<Event>();
 
@@ -49,6 +56,7 @@ export class AdapterInfoService {
       });
       this.Events = this.app.uniq_array(this.Events, 'Name');
       this.Commands = this.app.uniq_array(this.Commands, 'Name');
+      this.CRUDModels = result.CRUDModels;
     });
   }
 }

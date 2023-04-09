@@ -15,6 +15,7 @@ $mat-theme-ignore-duplication-warnings: true;
   --logoUrl: url('assets/SVG/logo.svg');
   --logoColor: #306CE4;
   --logoFontSize: 36px;
+  --stageCRUDColor : seagreen
 }
 
 // region Typography
@@ -271,6 +272,12 @@ $BroAdmin-dark: mat.define-dark-theme((
   .stageCommandColor {
     .mat-icon {
       color: #0FD334;
+    }
+  }
+
+  .stageCRUDColor {
+    .mat-icon {
+      color: var(--stageCRUDColor);;
     }
   }
 
@@ -1378,6 +1385,14 @@ $BroAdmin-dark: mat.define-dark-theme((
               margin: 5px;
             }
 
+            .stage-CRUD {
+              background: var(--stageCRUDColor);
+              border-radius: 25px 4px 4px 25px;
+              box-shadow: 0 3px 1px -2px rgba(var(--stageCRUDColor), 0.2),
+              0 2px 2px 0 rgba(var(--stageCRUDColor), 0.14),
+              0 1px 5px 0 rgba(var(--stageCRUDColor), 0.12);
+            }
+
             .stage-Final {
               background: #F6511D;
               border-radius: 25px 4px 4px 25px;
@@ -1720,6 +1735,20 @@ $BroAdmin-dark: mat.define-dark-theme((
                   box-shadow: 0 5px 5px -3px rgba(#0FD334, 0.2),
                   0 8px 10px 1px rgba(#0FD334, 0.14),
                   0 3px 14px 2px rgba(#0FD334, 0.12);
+                }
+              }
+
+              .stageCRUD {
+                border: 3px solid var(--stageCRUDColor);
+                border-radius: 25px;
+                box-shadow: 0 3px 1px -2px rgba(var(--stageCRUDColor), 0.2),
+                0 2px 2px 0 rgba(var(--stageCRUDColor), 0.14),
+                0 1px 5px 0 rgba(var(--stageCRUDColor), 0.12);
+
+                &:active {
+                  box-shadow: 0 5px 5px -3px rgba(var(--stageCRUDColor), 0.2),
+                  0 8px 10px 1px rgba(var(--stageCRUDColor), 0.14),
+                  0 3px 14px 2px rgba(var(--stageCRUDColor), 0.12);
                 }
               }
 

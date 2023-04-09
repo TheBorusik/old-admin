@@ -283,6 +283,7 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     let stageIndex = undefined;
 
     switch (stage['Type']) {
+      case 'CRUD':
       case 'Command':
       case 'SubStart': {
         let resultIndex = stage['ResultIndex'];

@@ -25,6 +25,28 @@
     <div class="process-container" id="stageContent"
          style="height: calc(100% - 40px);">
       <div class="stage-container">
+        <form *ngIf="wfm.Stage['Type'] === 'CRUD'" [formGroup]="CRUDForm" class="form">
+          <mat-form-field appearance="standard" class="field" color="accent">
+            <mat-label>CRUD Command Name</mat-label>
+            <label for="CRUDCommandName"></label>
+            <input (input)="stageUpdate()" [matAutocomplete]="commands"
+                   autocapitalize="off"
+                   autocomplete="off"
+                   formControlName="CommandName"
+                   id="CRUDCommandName"
+                   matInput>
+            <mat-autocomplete #commands="matAutocomplete" (optionSelected)="setMakePayload($event); stageUpdate()">
+              <mat-option *ngFor="let option of filteredCRUDCommand | async" [value]="option.CommandName">
+                {{option.CommandName}}
+              </mat-option>
+            </mat-autocomplete>
+            <mat-error *ngIf="CRUDForm.get('CommandName').hasError('required')">Field is <strong>required</strong>
+            </mat-error>
+            <mat-error *ngIf="CRUDForm.get('CommandName').hasError('invalid')">
+              {{CRUDForm.get('CommandName').errors['invalid']}}
+            </mat-error>
+          </mat-form-field>
+        </form>
         <form *ngIf="wfm.Stage['Type'] === 'Command'" [formGroup]="CommandForm" class="form">
           <mat-form-field appearance="standard" class="field" color="accent">
             <mat-label>Command Name</mat-label>
@@ -118,6 +140,21 @@
           </mat-form-field>
         </form>
         <div class="scripts">
+          <div *ngIf="wfm.Stage['Type'] === 'CRUD'" class="code-mirror-container">
+            <span class="code-title">Make Command Payload Script:</span>
+            <div class="code-mirror">
+              <ngx-monaco-editor [(ngModel)]="wfm.Stage['MakeCommandPayloadScript']"
+                                 [options]="monacoOptions"
+                                 style="\height: 100%; width: 100%">
+              </ngx-monaco-editor>
+            </div>
+            <div class="script-action">
+              <button (click)="wfm.validateScript('MakeCommand',
+                wfm.Stage['MakeCommandPayloadScript'],wfm.ProcessConfigure)" mat-button>
+                Validate script
+              </button>
+            </div>
+          </div>
           <div *ngIf="wfm.Stage['Type'] === 'Command'" class="code-mirror-container">
             <span class="code-title">Make Command Payload Script:</span>
             <div class="code-mirror">
@@ -202,7 +239,8 @@
                 mat-button
                 matTooltip="{{!process.ProcessAutoSave? 'Auto Save disabled' : 'Auto Save enabled'}}"
                 matTooltipClass="full-content-tooltip primary-tooltip">
-          <mat-icon [color]="process.ProcessAutoSave? 'accent' :''">{{process.ProcessAutoSave ? 'flash_auto' : 'flash_off'}}</mat-icon>
+          <mat-icon
+            [color]="process.ProcessAutoSave? 'accent' :''">{{process.ProcessAutoSave ? 'flash_auto' : 'flash_off'}}</mat-icon>
         </button>
         <button (click)="wfm.storeProcessVersion(wfm.ProcessConfigure); wfm.ProcessConfigure['Saved'] = true;"
                 *ngIf="!wfm.ProcessConfigure.Locked"

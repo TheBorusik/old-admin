@@ -3,7 +3,12 @@ import {AppService} from '../../../../../../_services/app/app.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {Observable, Subscription} from 'rxjs';
 import {filter, map, startWith, take} from 'rxjs/operators';
-import {AdapterCommand, AdapterInfoService, Event} from '../../../../../../_services/adapter-info/adapter-info.service';
+import {
+  AdapterCommand,
+  AdapterInfoService,
+  CRUDModel,
+  Event
+} from '../../../../../../_services/adapter-info/adapter-info.service';
 import {ConfiguratorComponent} from '../../configurator.component';
 import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 import CustomLanguage from './monaco-editor-conf/custom-lang.js';
@@ -21,12 +26,15 @@ import {ProcessComponent} from '../process.component';
 export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   objectKeys = Object.keys;
 
+  CRUDForm: FormGroup;
   CommandForm: FormGroup;
   ProcessForm: FormGroup;
   EventForm: FormGroup;
   dictionary = new Array<string>();
 
   filteredCommand: Observable<AdapterCommand[]>;
+
+  filteredCRUDCommand: Observable<CRUDModel[]>;
   filteredEvent: Observable<Event[]>;
   filteredProcessName: Observable<Process[]>;
 
@@ -85,6 +93,21 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   viewUpdate() {
     if (this.wfm.Stage) {
       switch (this.wfm.Stage['Type']) {
+        case 'CRUD': {
+          this.CRUDForm = this.formBuilder.group({
+            CommandName: [{
+              value: this.wfm.Stage['CommandName'],
+              disabled: this.wfm.ProcessConfigure.Locked
+            }, Validators.required]
+          });
+          this.filteredCRUDCommand = this.CRUDForm.get('CommandName').valueChanges
+            .pipe(
+              startWith(''),
+              map(value => typeof value === 'string' ? value : value.Name),
+              map(Name => Name ? this._crudCommandName(Name) : this.adapterInfo.CRUDModels)
+            );
+          break;
+        }
         case 'Command': {
           this.CommandForm = this.formBuilder.group({
             CommandName: [{
@@ -169,6 +192,16 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   stageUpdate() {
     if (this.wfm.Stage) {
       switch (this.wfm.Stage['Type']) {
+        case 'CRUD': {
+          const commandName = this.CRUDForm.get('CommandName').value;
+          const crudModel = this.adapterInfo.CRUDModels.find(x=>x.CommandName.toLowerCase().includes(commandName.toLowerCase()))
+          this.wfm.Stage['CommandName'] = commandName;
+          if(crudModel) {
+            this.wfm.Stage['Model'] = crudModel.Model;
+            this.wfm.Stage['Action'] = crudModel.Action;
+          }
+          break;
+        }
         case 'Command': {
           this.wfm.Stage['CommandName'] = this.CommandForm.get('CommandName').value;
           break;
@@ -199,7 +232,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     monaco.languages.setMonarchTokensProvider(language, CustomLanguage);
     const hints = this.dictionary;
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
-      provideCompletionItems: function(model, position) {
+      provideCompletionItems: function (model, position) {
         const word = model.getWordUntilPosition(position);
         const range = {
           startLineNumber: position.lineNumber,
@@ -319,6 +352,12 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // region Filtered
+
+  private _crudCommandName(name: string): CRUDModel[] {
+    const filterValue = name.toLowerCase();
+    return this.adapterInfo.CRUDModels.filter(command => command.CommandName.toLowerCase().includes(filterValue));
+  }
+
   private _commandName(name: string): AdapterCommand[] {
     const filterValue = name.toLowerCase();
     return this.adapterInfo.Commands.filter(command => command.Name.toLowerCase().includes(filterValue));
