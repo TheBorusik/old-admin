@@ -36,6 +36,7 @@ export class CrudService {
     this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: 'CRUDModels',
       Action: 'GetAll',
+      Model: 'CRUDModel',
       Data: {}
     })
       .then(result => resolve(result.Models))
@@ -46,6 +47,7 @@ export class CrudService {
     this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: model.ServiceType,
       Action: action,
+      Model: model.Name,
       Data: data
     })
       .then(result => resolve(result.Model))
@@ -56,6 +58,7 @@ export class CrudService {
     this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: model.ServiceType,
       Action: action,
+      Model: model.Name,
       Data: {
         Model: data
       }
@@ -68,6 +71,7 @@ export class CrudService {
     this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: model.ServiceType,
       Action: action,
+      Model: model.Name,
       Data: {
         [model.KeyName]: data[model.KeyName]
       }
@@ -81,6 +85,7 @@ export class CrudService {
     this.ws.Command(Command.GenericCRUDAction, {
       ServiceType: model.ServiceType,
       Action: 'GetAll',
+      Model: model.Name,
       Data: {}
     })
       .then(result => resolve(result.Models))
