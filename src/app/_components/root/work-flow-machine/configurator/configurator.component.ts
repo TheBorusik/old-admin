@@ -484,9 +484,9 @@ export class ConfiguratorComponent implements OnInit {
 
   new = (process: Process) => {
     this.wfm.getProcessConfiguration(process, process.DefaultVersion).then(ClonedVersion => {
-      const newVersion = Number(process.Versions.sort((a, b) => Number(a.Version) - Number(b.Version))[0].Version);
-
-      this.wfm.createProcessVersion(process.Name, (newVersion + 1).toString()).then(NewVersion => {
+      const newVersion = process.Versions.filter(item=> (typeof +item.Version === 'number' && !isNaN(+item.Version))
+      ).sort((a, b) => ( +b.Version - +a.Version))[0].Version;
+      this.wfm.createProcessVersion(process.Name, (+newVersion + 1).toString()).then(NewVersion => {
         process.Versions.unshift(NewVersion);
         process.Versions.sort((a, b) => Number(b.Version) - Number(a.Version));
         NewVersion.ProcessConfig = ClonedVersion.ProcessConfig;
