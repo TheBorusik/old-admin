@@ -471,7 +471,7 @@ export class WebSocketService {
               break;
             }
             case 'UserNotFound': {
-              this.app.say('warn', 'User not found', 5, undefined, 'right');
+              this.app.say('warn', 'Invalid Login Or Password', 5, undefined, 'right');
               break;
             }
             case 'UserAlreadyAuthenticated': {
