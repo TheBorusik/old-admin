@@ -194,9 +194,9 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
       switch (this.wfm.Stage['Type']) {
         case 'CRUD': {
           const commandName = this.CRUDForm.get('CommandName').value;
-          const crudModel = this.adapterInfo.CRUDModels.find(x=>x.CommandName.toLowerCase().includes(commandName.toLowerCase()))
+          const crudModel = this.adapterInfo.CRUDModels.find(x => x.CommandName.toLowerCase() == commandName.toLowerCase())
           this.wfm.Stage['CommandName'] = commandName;
-          if(crudModel) {
+          if (crudModel) {
             this.wfm.Stage['Model'] = crudModel.Model;
             this.wfm.Stage['Action'] = crudModel.Action;
           }
