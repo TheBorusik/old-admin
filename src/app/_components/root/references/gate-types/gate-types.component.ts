@@ -190,7 +190,6 @@ export class GateTypesComponent implements AfterViewInit {
         label: FieldStructure.Name,
         control: FieldStructure.Name,
         options: FieldStructure.Options,
-        disabled: true
       });
     });
     let SortedFields = Fields.sort(a => {
@@ -205,6 +204,7 @@ export class GateTypesComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = Form;
     dialog.componentInstance.FormFields = [SortedFields];
     dialog.afterClosed().subscribe(() => {
+      console.log(dialog.componentInstance.FormGroup.value)
       if (dialog.componentInstance.Submit) {
         const newField = {
           Id: this.Fields.length !== 0 ? this.Fields.reduce((prev, curr) => curr.b > prev.b ? curr : prev).Id + 1 : 1,
@@ -226,8 +226,12 @@ export class GateTypesComponent implements AfterViewInit {
       });
     const Fields = [];
     const Form = this.formBuilder.group({});
+    let defaultValueType;
     this.ProtocolFieldStructure.forEach(FieldStructure => {
       Form.registerControl(FieldStructure.Name, new FormControl(Filed[FieldStructure.Name], FieldStructure.Required ? Validators.required : null));
+      if (FieldStructure.Name === 'Type') {
+        defaultValueType = Filed[FieldStructure.Name];
+      }
       Fields.push({
         type: FieldStructure.Type,
         label: FieldStructure.Name,
@@ -235,10 +239,22 @@ export class GateTypesComponent implements AfterViewInit {
         options: FieldStructure.Options
       });
     });
-    dialog.componentInstance.FormGroup = Form;
-    dialog.componentInstance.FormFields = [Fields.sort(a => {
+    Fields.forEach(field => {
+      if (field.label === 'DefaultValue') {
+        field.type = defaultValueType;
+      }
+    })
+    let SortedFields = Fields.sort(a => {
       return a.type === 'boolean' ? -1 : 0;
-    })];
+    })
+    Form.get('Type').valueChanges.subscribe(type => SortedFields.forEach(field => {
+      if (field.label === 'DefaultValue') {
+        field.type = type;
+        (Form.get('DefaultValue') as AbstractControl).setValue(null);
+      }
+    }))
+    dialog.componentInstance.FormGroup = Form;
+    dialog.componentInstance.FormFields = [SortedFields];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         this.Fields.map(item => {
@@ -247,7 +263,6 @@ export class GateTypesComponent implements AfterViewInit {
           }
         });
         this.references.updateGateProtocolFields(this.expandedGate.Name, this.Fields).then(() => {
-          // this.Fields.push({Id: Fields.length, ...newField});
         });
       }
     });
