@@ -197,14 +197,13 @@ export class GateTypesComponent implements AfterViewInit {
     })
     Form.get('Type').valueChanges.subscribe(type => SortedFields.forEach(field => {
       if (field.label === 'DefaultValue') {
-        field.type = type;
+        field.type = type === 'file' ? 'fileControl' : type;
         (Form.get('DefaultValue') as AbstractControl).setValue(null);
       }
     }))
     dialog.componentInstance.FormGroup = Form;
     dialog.componentInstance.FormFields = [SortedFields];
     dialog.afterClosed().subscribe(() => {
-      console.log(dialog.componentInstance.FormGroup.value)
       if (dialog.componentInstance.Submit) {
         const newField = {
           Id: this.Fields.length !== 0 ? this.Fields.reduce((prev, curr) => curr.Id > prev.Id ? curr : prev).Id + 1 : 1,
@@ -241,7 +240,7 @@ export class GateTypesComponent implements AfterViewInit {
     });
     Fields.forEach(field => {
       if (field.label === 'DefaultValue') {
-        field.type = defaultValueType;
+        field.type = defaultValueType === 'file' ? 'fileControl' : defaultValueType;
       }
     })
     let SortedFields = Fields.sort(a => {
@@ -249,7 +248,7 @@ export class GateTypesComponent implements AfterViewInit {
     })
     Form.get('Type').valueChanges.subscribe(type => SortedFields.forEach(field => {
       if (field.label === 'DefaultValue') {
-        field.type = type;
+        field.type = type === 'file' ? 'fileControl' : type;
         (Form.get('DefaultValue') as AbstractControl).setValue(null);
       }
     }))
