@@ -218,7 +218,6 @@ export class GateTypesComponent implements AfterViewInit {
   }
 
   editField(Filed) {
-    console.log(Filed)
     const dialog = this.app.dialogue('Templates', 'edit_note',
       `Edit Protocol Field "${Filed.Name}"`, null, null, {
         width: '40%',
