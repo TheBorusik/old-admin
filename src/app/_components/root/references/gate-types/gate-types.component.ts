@@ -207,7 +207,7 @@ export class GateTypesComponent implements AfterViewInit {
       console.log(dialog.componentInstance.FormGroup.value)
       if (dialog.componentInstance.Submit) {
         const newField = {
-          Id: this.Fields.length !== 0 ? this.Fields.reduce((prev, curr) => curr.b > prev.b ? curr : prev).Id + 1 : 1,
+          Id: this.Fields.length !== 0 ? this.Fields.reduce((prev, curr) => curr.Id > prev.Id ? curr : prev).Id + 1 : 1,
           ...dialog.componentInstance.FormGroup.value
         };
         this.references.updateGateProtocolFields(this.expandedGate.Name, [...this.Fields, newField]).then(() => {
