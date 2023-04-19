@@ -10,7 +10,7 @@ import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatPaginator} from '@angular/material/paginator';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {AbstractControl, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {CdkDragDrop, moveItemInArray} from "@angular/cdk/drag-drop";
 
 @Component({
@@ -174,7 +174,7 @@ export class GateTypesComponent implements AfterViewInit {
     });
   }
 
-  addFiled() {
+  addField() {
     const dialog = this.app.dialogue('Templates', 'add_circle',
       'Create new Protocol Field', null, null, {
         width: '40%',
@@ -189,17 +189,25 @@ export class GateTypesComponent implements AfterViewInit {
         type: FieldStructure.Type,
         label: FieldStructure.Name,
         control: FieldStructure.Name,
-        options: FieldStructure.Options
+        options: FieldStructure.Options,
+        disabled: true
       });
     });
-    dialog.componentInstance.FormGroup = Form;
-    dialog.componentInstance.FormFields = [Fields.sort(a => {
+    let SortedFields = Fields.sort(a => {
       return a.type === 'boolean' ? -1 : 0;
-    })];
+    })
+    Form.get('Type').valueChanges.subscribe(type => SortedFields.forEach(field => {
+      if (field.label === 'DefaultValue') {
+        field.type = type;
+        (Form.get('DefaultValue') as AbstractControl).setValue(null);
+      }
+    }))
+    dialog.componentInstance.FormGroup = Form;
+    dialog.componentInstance.FormFields = [SortedFields];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const newField = {
-          Id: this.Fields.length + 1,
+          Id: this.Fields.length !== 0 ? this.Fields.reduce((prev, curr) => curr.b > prev.b ? curr : prev).Id + 1 : 1,
           ...dialog.componentInstance.FormGroup.value
         };
         this.references.updateGateProtocolFields(this.expandedGate.Name, [...this.Fields, newField]).then(() => {
@@ -210,6 +218,7 @@ export class GateTypesComponent implements AfterViewInit {
   }
 
   editField(Filed) {
+    console.log(Filed)
     const dialog = this.app.dialogue('Templates', 'edit_note',
       `Edit Protocol Field "${Filed.Name}"`, null, null, {
         width: '40%',

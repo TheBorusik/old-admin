@@ -1855,6 +1855,13 @@ $BroAdmin-dark: mat.define-dark-theme((
               margin: 10px;
               width: 100%;
 
+              &.detail-content-column {
+                flex-direction: column;
+                align-items: normal;
+                justify-content: normal;
+                flex-wrap: nowrap;
+              }
+
               .detail-item {
                 @include FlexBox(row, flex-start, center, nowrap);
                 min-width: 250px;

@@ -221,7 +221,7 @@
                         <div *ngIf="expandedMerchant.expandedTicket === ticket && ticket['Messages']"
                              style="width: 100%;">
                           <div class="detail-container">
-                            <mat-card class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+                            <mat-card class="detail-content detail-content-column" style="box-shadow: none; margin: 10px; max-width: 50%">
                               <mat-card-header>
                                 <div class="chat-image" mat-card-avatar>
                                   <mat-icon>support_agent</mat-icon>
@@ -317,7 +317,7 @@
                                 </button>
                               </div>
                             </mat-card>
-                            <div class="detail-content" style="box-shadow: none; margin: 10px; max-width: 50%">
+                            <div class="detail-content detail-content-column" style="box-shadow: none; margin: 10px; max-width: 50%">
                               <div class="detail-item">
                                 <span class="name"> Merchant </span>
                                 <span class="value"> {{ticket['MercId'] + ' - ' + ticket['MerchantName']}} </span>
