@@ -100,7 +100,7 @@
                          style="flex-wrap: nowrap; align-items: stretch; justify-content: stretch">
                       <div style="display: flex; overflow: auto">
                         <mat-card [cdkDragData]="filed" cdkDrag *ngFor="let filed of Fields"
-                                  class="detail-content form-box"
+                                  class="detail-content detail-content-column form-box"
                                   style="height: auto; margin: 5px; width: calc(20% - 10px);">
 
                           <mat-card-header style="justify-content: space-between">
@@ -144,7 +144,7 @@
                         </mat-card>
                         <div
                           style="position: sticky; right: 0; display: flex; justify-content: center; align-items: center;">
-                          <button (click)="addFiled()" mat-fab
+                          <button (click)="addField()" mat-fab
                                   matTooltip="Add Filed"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
                                   style="margin: 10px;">
@@ -161,7 +161,7 @@
                     <div class="detail-container"
                          style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
                       <mat-card *ngFor="let binding of Bindings"
-                                class="detail-content form-box"
+                                class="detail-content detail-content-column form-box"
                                 style="max-height: 260px; margin: 5px; width: calc(20% - 10px);">
                         <mat-card-header style="justify-content: space-between">
                           <mat-card-title matTooltip="ID - {{binding.Id}} Operation Type - {{binding.Operation}}"
