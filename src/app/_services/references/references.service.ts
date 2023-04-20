@@ -169,6 +169,7 @@ export interface CheckoutPageField {
   JPathYear: string;
   Pattern: RegExp;
   Autocomplete: string;
+  ColumnWidth: number;
   Minlength: string;
   Maxlength: string;
   Placeholder: string;

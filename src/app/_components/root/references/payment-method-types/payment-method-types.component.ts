@@ -13,7 +13,7 @@ import {FormControl, Validators} from '@angular/forms';
 import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
 import {DomSanitizer} from '@angular/platform-browser';
 import {animate, state, style, transition, trigger} from '@angular/animations';
-import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
+import {CdkDragDrop, moveItemInArray, transferArrayItem} from '@angular/cdk/drag-drop';
 import {map, startWith} from 'rxjs/operators';
 import {CommandInfo, ObserverService} from '../../../../_services/observer/observer.service';
 
@@ -97,6 +97,19 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       item.Order = i;
     });
     this.upsertTemplate(this.expandedPaymentMethod);
+  }
+
+  dropTemplates(event: CdkDragDrop<any>) {
+    if (event.previousContainer === event.container) {
+      moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+    } else {
+      transferArrayItem(
+          event.previousContainer.data,
+          event.container.data,
+          event.previousIndex,
+          event.currentIndex,
+      );
+    }
   }
 
   ngAfterViewInit() {
@@ -553,6 +566,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       Maxlength: [null],
       Placeholder: [null],
       Required: [true],
+      ColumnWidth: [null, [Validators.max(12), Validators.min(0)]]
     });
     const filteredNames = dialog.componentInstance.FormGroup.get('Name').valueChanges
       .pipe(
@@ -600,6 +614,11 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'number',
           label: 'Max length',
           control: 'Maxlength'
+        },
+        {
+          type: 'number',
+          label: 'Column Width',
+          control: 'ColumnWidth'
         },
         {
           type: 'input',
@@ -712,6 +731,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [Field ? Field.Name : null, Validators.required],
+      ColumnWidth: [Field ? Field.ColumnWidth: null, [Validators.max(12), Validators.min(0), Validators.required]],
       Type: [Field ? Field.Type : null, Validators.required],
       JPath: [Field ? Field.JPath : null, Validators.required],
       Pattern: [Field ? Field.Pattern : '.*'],
@@ -767,6 +787,11 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'number',
           label: 'Max length',
           control: 'Maxlength'
+        },
+        {
+          type: 'number',
+          label: 'Column Width',
+          control: 'ColumnWidth'
         },
         {
           type: 'input',
