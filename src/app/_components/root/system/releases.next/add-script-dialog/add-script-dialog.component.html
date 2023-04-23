@@ -14,13 +14,13 @@
       <mat-select (selectionChange)="onSelectTable($event.value)" [(ngModel)]="this.selectedTable"
                   [disabled]="data.Type == 'EDIT'">
         <mat-option *ngFor="let table of tables" [value]="table">
-          {{table.Name}}
+          {{table.Model}}
         </mat-option>
       </mat-select>
     </mat-form-field>
     <button (click)="this.loadDatabases()" mat-button matTooltip="Load Database"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="" style="align-self: stretch;">
+            style="align-self: stretch;">
       <mat-icon>sync</mat-icon>
     </button>
   </div>

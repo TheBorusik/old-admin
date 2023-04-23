@@ -98,7 +98,7 @@ export class AddScriptDialogComponent implements OnInit, AfterViewInit {
         if (this.data.Type == 'EDIT') {
           this.selectedDatabase = this.databases.find(x => x.Name == this.data.Database);
           this.tables = [...this.selectedDatabase.Tables, CustomTable];
-          this.selectedTable = this.tables.find(x => x.Name == this.data.Table.Name);
+          this.selectedTable = this.tables.find(x => x.Model == this.data.Table.Model);
           this.showOnlySelected = true;
           if (this.data.Table.Name == CustomTable.Name) {
             this.customScript = this.data.CustomScript
@@ -133,7 +133,7 @@ export class AddScriptDialogComponent implements OnInit, AfterViewInit {
   onSelectDatabase(model: DatabaseSchema): void {
     this.selectedDatabase = model;
     this.selectedTable = null;
-    this.tables = [...model.Tables,CustomTable].filter(table => !((this.data.Included[model.Name] || []).some(name => table.Name == name)));
+    this.tables = [...model.Tables, CustomTable].filter(table => !((this.data.Included[model.Name] || []).some(name => table.Name == name)));
     this.selection.clear();
   }
 
