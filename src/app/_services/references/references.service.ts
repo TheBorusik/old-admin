@@ -170,6 +170,7 @@ export interface CheckoutPageField {
   Pattern: RegExp;
   Autocomplete: string;
   ColumnWidth: number;
+  MobileColumnWidth: number;
   Minlength: string;
   Maxlength: string;
   Placeholder: string;

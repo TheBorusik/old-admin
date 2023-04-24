@@ -566,7 +566,8 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
       Maxlength: [null],
       Placeholder: [null],
       Required: [true],
-      ColumnWidth: [null, [Validators.max(12), Validators.min(0)]]
+      ColumnWidth: [null, [Validators.max(12), Validators.min(0)]],
+      MobileColumnWidth: [null, [Validators.max(12), Validators.min(0)]]
     });
     const filteredNames = dialog.componentInstance.FormGroup.get('Name').valueChanges
       .pipe(
@@ -619,6 +620,11 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'number',
           label: 'Column Width',
           control: 'ColumnWidth'
+        },
+        {
+          type: 'number',
+          label: 'Mobile Column Width',
+          control: 'MobileColumnWidth'
         },
         {
           type: 'input',
@@ -732,6 +738,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
       Name: [Field ? Field.Name : null, Validators.required],
       ColumnWidth: [Field ? Field.ColumnWidth: null, [Validators.max(12), Validators.min(0), Validators.required]],
+      MobileColumnWidth: [Field ? Field.MobileColumnWidth: null, [Validators.max(12), Validators.min(0), Validators.required]],
       Type: [Field ? Field.Type : null, Validators.required],
       JPath: [Field ? Field.JPath : null, Validators.required],
       Pattern: [Field ? Field.Pattern : '.*'],
@@ -792,6 +799,11 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'number',
           label: 'Column Width',
           control: 'ColumnWidth'
+        },
+        {
+          type: 'number',
+          label: 'Mobile Column Width',
+          control: 'MobileColumnWidth'
         },
         {
           type: 'input',
