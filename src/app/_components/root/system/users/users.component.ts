@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {AppService} from '../../../../_services/app/app.service';
-import {AdminAreaService, Operator} from '../../../../_services/admin-area/admin-area.service';
+import {AdminAreaService, Director, Operator} from '../../../../_services/admin-area/admin-area.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {AuthAdapterService} from '../../../../_services/auth-adapter/auth-adapter.service';
@@ -13,9 +13,11 @@ import {Validators} from '@angular/forms';
 })
 export class UsersComponent implements OnInit, AfterViewInit {
   SYSTEM_USERS_DATA: Operator[] = [];
-  MANAGER_USERS_DATA: Operator[] = [];
+  DIRECTORS_DATA: Director[] = [];
   displayedColumns: string[] = ['AuthId', 'Name', 'PhoneNumber', 'Email', 'Action'];
+  directorsDisplayedColumns: string[] = ['AuthId', 'Name', 'PhoneNumber', 'Email', 'JobTitle', 'Action'];
   dataSource = new MatTableDataSource<Operator>([]);
+  directorsDataSource = new MatTableDataSource<Director>([]);
   @ViewChild(MatSort, {static: true}) sort: MatSort;
 
   message: string;
@@ -48,7 +50,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         this.admin.getSystemOperators().then(resolve => {
           resolve.forEach(item => {
             if (!item.AdditionalData) {
-              item.AdditionalData = JSON.stringify({}, null, 2);
+              item.AdditionalData = '{}';
             } else {
               item.AdditionalData = JSON.stringify(item.AdditionalData, null, 2);
             }
@@ -64,21 +66,21 @@ export class UsersComponent implements OnInit, AfterViewInit {
         });
         break;
       }
-      case 'Managers' : {
-        this.message = 'Getting Managers...';
-        this.admin.getManagerAdmins().then(resolve => {
+      case 'Directors' : {
+        this.message = 'Getting Directors...';
+        this.admin.getDirectors().then(resolve => {
           resolve.forEach(item => {
             if (!item.AdditionalData) {
-              item.AdditionalData = JSON.stringify({}, null, 2);
+              item.AdditionalData = '{}';
             } else {
               item.AdditionalData = JSON.stringify(item.AdditionalData, null, 2);
             }
           });
-          this.MANAGER_USERS_DATA = resolve;
-          this.dataSource = new MatTableDataSource<Operator>(this.MANAGER_USERS_DATA);
+          this.DIRECTORS_DATA = resolve;
+          this.directorsDataSource = new MatTableDataSource<Director>(this.DIRECTORS_DATA);
           this.sort.direction = 'desc';
           this.sort.active = 'AuthId';
-          this.dataSource.sort = this.sort;
+          this.directorsDataSource.sort = this.sort;
           this.message = null;
         }).catch(reject => {
           this.message = reject;
@@ -190,7 +192,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
         UpdateSystemOperator.AdditionalData.IgnoreGrantOptions = dialog.componentInstance.SystemOperator.get('IgnoreGrantOptions').value;
         UpdateSystemOperator.AdditionalData.IgnoreOwner = dialog.componentInstance.SystemOperator.get('IgnoreOwner').value;
         this.admin.systemOperatorsUpdate(UpdateSystemOperator).then(resolve => {
-          console.log(resolve);
           resolve.Created = new Date(resolve.Created).toLocaleString('RU');
           resolve.Updated = resolve.Updated ? new Date(resolve.Updated).toLocaleString('RU') : null;
           resolve.AdditionalData = JSON.stringify(resolve.AdditionalData ? resolve.AdditionalData : {}, null, 2);
@@ -228,113 +229,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
       operator.Enabled = enabled;
     });
   }
-
-
-  addManager(Manager?): void {
-    const dialog = this.app.dialogue('Templates', 'add_circle',
-      'Create Manager', null, null, {
-        width: '40%',
-        Theme: 'accent',
-        Submit: 'Create'
-      });
-    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      Name: [Manager ? Manager.Name : null, Validators.required],
-      Surname: [Manager ? Manager.Surname : null, Validators.required],
-      Email: [Manager ? Manager.Email : null, Validators.required],
-      Phone: [Manager ? Manager.Phone : null, Validators.required],
-      Password: [Manager ? Manager.Password : null, Validators.required],
-      AdditionalData: [Manager ? JSON.stringify(Manager.AdditionalData, null, 2) : '{}'],
-    });
-    dialog.componentInstance.FormFields = [
-      [
-        {
-          type: 'input',
-          label: 'Name',
-          control: 'Name'
-        },
-        {
-          type: 'input',
-          label: 'Surname',
-          control: 'Surname'
-        },
-      ],
-      [
-        {
-          type: 'input',
-          label: 'Email',
-          control: 'Email',
-          pattern: '\\w+([\\.-]?[\\.+]?\\w+)*@\\w+([\\.-]?\\w+)*(\\.\\w{2,})+$',
-          patternMessage: 'Invalid Email'
-        },
-        {
-          type: 'input',
-          label: 'Phone',
-          control: 'Phone',
-          pattern: '^[0-9\\-\\+]{9,15}$',
-          patternMessage: 'Invalid Phone'
-        },
-      ],
-      [
-        {
-          type: 'input',
-          label: 'Password',
-          control: 'Password',
-          pattern: '^(?=.*[a-z]+)(?=.*[A-Z]+)(?=.*[!@#$%^&*]*)(?=.*[0-9]+).{8,32}$',
-          patternMessage: '8 - 32 characters long and include uppercase letter (A-Z), lowercase letter (a-z), digit number (0-9)'
-        }
-      ],
-      [
-        {
-          type: 'monaco',
-          label: 'AdditionalData',
-          control: 'AdditionalData'
-        }
-      ]
-    ];
-    dialog.afterClosed()
-      .subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const NewManager = {
-            ...dialog.componentInstance.FormGroup.value
-          };
-          NewManager.AdditionalData = JSON.parse(NewManager.AdditionalData);
-          this.admin.addManagerAdmins(NewManager).then(result => {
-            result.Enabled = true;
-            this.MANAGER_USERS_DATA.push(result);
-            this.dataSource = new MatTableDataSource<Operator>(this.MANAGER_USERS_DATA);
-            this.sort.direction = 'desc';
-            this.sort.active = 'AuthId';
-            this.dataSource.sort = this.sort;
-            this.message = null;
-          });
-        }
-      });
-  }
-
-  managerChangeActivity(operator: Operator): void {
-    const enabled = operator.Enabled;
-    this.admin.changeActivityManagerAdmins(operator.AuthId).then(resolve => {
-      operator.Enabled = resolve.Enabled;
-    }).catch(() => {
-      operator.Enabled = enabled;
-    });
-  }
-
-  resetManagerPassword(operator: Operator): void {
-    const dialog = this.app.dialogue('SubmitWarn', 'password',
-      'Reset password to Manager ' + operator.AuthId + ' (' + operator.Name + ') ?', null, null, {Submit: 'Reset password'});
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        this.admin.resetPasswordManagerAdmins(operator.AuthId)
-          .then(() => {
-            this.app.say('accent', 'Password reset success');
-          })
-          .catch(() => {
-          });
-      }
-    });
-  }
-
 
   getRoles(operator: Operator): void {
     this.auth.getRoles().then(allRoles => {
@@ -448,12 +342,214 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  applyFilter(event: Event): void {
+  applyFilter(event: Event, type: string): void {
     const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
+    switch (type) {
+      case 'Operators':
+        this.dataSource.filter = filterValue.trim().toLowerCase();
+        if (this.dataSource.paginator) {
+          this.dataSource.paginator.firstPage();
+        }
+        break;
+      case 'Directors':
+        this.directorsDataSource.filter = filterValue.trim().toLowerCase();
+        if (this.directorsDataSource.paginator) {
+          this.directorsDataSource.paginator.firstPage();
+        }
+        break;
     }
   }
 
+  addDirector() {
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      'Create Director', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Create'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      FirstName: [null, Validators.required],
+      LastName: [null, Validators.required],
+      Email: [null, Validators.required],
+      Phone: [null, Validators.required],
+      Password: [null, Validators.required],
+      JobTitle: [null, Validators.required],
+      AdditionalData: ['{}'],
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'FirstName',
+          control: 'FirstName'
+        },
+        {
+          type: 'input',
+          label: 'LastName',
+          control: 'LastName'
+        },
+      ],
+      [
+        {
+          type: 'input',
+          label: 'Email',
+          control: 'Email',
+          pattern: '\\w+([\\.-]?[\\.+]?\\w+)*@\\w+([\\.-]?\\w+)*(\\.\\w{2,})+$',
+          patternMessage: 'Invalid Email'
+        },
+        {
+          type: 'input',
+          label: 'Phone',
+          control: 'Phone',
+          pattern: '^[0-9\\-\\+]{9,15}$',
+          patternMessage: 'Invalid Phone'
+        },
+      ],
+      [
+        {
+          type: 'input',
+          label: 'Password',
+          control: 'Password',
+          pattern: '^(?=.*[a-z]+)(?=.*[A-Z]+)(?=.*[!@#$%^&*]*)(?=.*[0-9]+).{8,32}$',
+          patternMessage: '8 - 32 characters long and include uppercase letter (A-Z), lowercase letter (a-z), digit number (0-9)'
+        },
+        {
+          type: 'input',
+          label: 'JobTitle',
+          control: 'JobTitle',
+        },
+      ],
+      [
+        {
+          type: 'monaco',
+          label: 'AdditionalData',
+          control: 'AdditionalData'
+        }
+      ]
+    ];
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const newDirector = {
+            ...dialog.componentInstance.FormGroup.value
+          };
+          newDirector.AdditionalData = JSON.parse(newDirector.AdditionalData);
+          this.admin.addDirector(newDirector).then(result => {
+            if (!result.AdditionalData) {
+              result.AdditionalData = '{}';
+            } else {
+              result.AdditionalData = JSON.stringify(result.AdditionalData, null, 2);
+            }
+            this.DIRECTORS_DATA.push(result);
+            this.directorsDataSource = new MatTableDataSource<Director>(this.DIRECTORS_DATA);
+            this.sort.direction = 'desc';
+            this.sort.active = 'AuthId';
+            this.directorsDataSource.sort = this.sort;
+            this.message = null;
+          });
+        }
+      });
+  }
+
+  resetDirectorPassword(director: Director) {
+    const dialog = this.app.dialogue('SubmitWarn', 'password',
+      'Reset password to Director ' + director.AuthId + ' (' + director.FirstName + ' ' + director.LastName + ') ?', null, null, {Submit: 'Reset password'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.resetPasswordDirector(director.AuthId).then(() => {
+          this.app.say('accent', 'Password reset');
+        }).catch(() => {
+        });
+      }
+    });
+  }
+
+  directorChangeActivity(director: Director) {
+    const enabled = director.Enabled;
+    this.admin.changeActivityDirector(director.AuthId).then(resolve => {
+      director.Enabled = resolve.Enabled;
+    }).catch(() => {
+      director.Enabled = enabled;
+    });
+  }
+
+  updateDirector(director: Director) {
+    const dialog = this.app.dialogue('Templates', 'add_circle',
+      'Edit Director', null, null, {
+        width: '40%',
+        Theme: 'accent',
+        Submit: 'Save'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      FirstName: [director.FirstName ? director.FirstName : null, Validators.required],
+      LastName: [director.LastName ? director.LastName : null, Validators.required],
+      Email: [director.Email ? director.Email : null, Validators.required],
+      Phone: [director.Phone ? director.Phone : null, Validators.required],
+      JobTitle: [director.JobTitle ? director.JobTitle : null, Validators.required],
+      AdditionalData: [director.AdditionalData ? director.AdditionalData : '{}'],
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'FirstName',
+          control: 'FirstName'
+        },
+        {
+          type: 'input',
+          label: 'LastName',
+          control: 'LastName'
+        },
+      ],
+      [
+        {
+          type: 'input',
+          label: 'Email',
+          control: 'Email',
+          pattern: '\\w+([\\.-]?[\\.+]?\\w+)*@\\w+([\\.-]?\\w+)*(\\.\\w{2,})+$',
+          patternMessage: 'Invalid Email'
+        },
+        {
+          type: 'input',
+          label: 'Phone',
+          control: 'Phone',
+          pattern: '^[0-9\\-\\+]{9,15}$',
+          patternMessage: 'Invalid Phone'
+        },
+      ],
+      [
+        {
+          type: 'input',
+          label: 'JobTitle',
+          control: 'JobTitle',
+        },
+      ],
+      [
+        {
+          type: 'monaco',
+          label: 'AdditionalData',
+          control: 'AdditionalData'
+        }
+      ]
+    ];
+    dialog.afterClosed()
+      .subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const updatedDirector = {
+            ...dialog.componentInstance.FormGroup.value,
+            AuthId: director.AuthId
+          };
+          updatedDirector.AdditionalData = JSON.parse(updatedDirector.AdditionalData);
+          this.admin.updateDirector(updatedDirector).then(result => {
+            if (!result.AdditionalData) {
+              result.AdditionalData = '{}';
+            } else {
+              result.AdditionalData = JSON.stringify(result.AdditionalData, null, 2);
+            }
+            Object.assign(director, result);
+            this.message = null;
+          });
+        }
+      });
+  }
 }

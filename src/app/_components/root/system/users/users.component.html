@@ -10,7 +10,7 @@
           <mat-label>Search Operator</mat-label>
           <label for="searchOperator"></label>
           <mat-icon matPrefix>search</mat-icon>
-          <input (keyup)="applyFilter($event)"
+          <input (keyup)="applyFilter($event, 'Operators')"
                  autocapitalize="off"
                  autocomplete="search"
                  id="searchOperator"
@@ -151,20 +151,26 @@
         </div>
       </div>
     </mat-tab>
-    <mat-tab [disabled]="app.AuthId !== 1 && !app.Permissions.includes(960)" label="Managers">
+
+
+
+
+
+
+    <mat-tab label="Directors">
       <div class="tab-action">
         <mat-form-field appearance="fill" class="field" color="accent">
-          <mat-label>Search Manager</mat-label>
-          <label for="searchManager"></label>
+          <mat-label>Search Director</mat-label>
+          <label for="searchDirector"></label>
           <mat-icon matPrefix>search</mat-icon>
-          <input (keyup)="applyFilter($event)"
+          <input (keyup)="applyFilter($event, 'Directors')"
                  autocapitalize="off"
                  autocomplete="search"
-                 id="searchManager"
+                 id="searchDirector"
                  matInput>
         </mat-form-field>
-        <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Managers')"
-                [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Managers...'"
+        <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'Directors')"
+                [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Directors...'"
                 class="export-button"
                 mat-button>
           <img alt="" src="assets/icons/export.svg">
@@ -172,18 +178,15 @@
         </button>
       </div>
       <div class="expand-action-buttons">
-        <button (click)="getUsers('Managers')" [disabled]="message === 'Getting Managers...'"
+        <button (click)="getUsers('Directors')" [disabled]="message === 'Getting Directors...'"
                 mat-button
-                matTooltip="Get Managers"
+                matTooltip="Get Directors"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon>get_app</mat-icon>
         </button>
         <h4 *ngIf="message" class="data-message">{{message}}</h4>
-        <button (click)="addManager()"
-                *ngIf="app.AuthId === 1 || app.Permissions.includes(961)"
-                [disabled]="message === 'Getting Managers...'"
-                mat-button
-                matTooltip="Add New Manager"
+        <button (click)="addDirector()" [disabled]="message === 'Getting Directors...'"
+                mat-button matTooltip="Add New Director"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon style="padding-right: 5px">add_box</mat-icon>
         </button>
@@ -195,7 +198,7 @@
                          [showFirstLastButtons]="true"
                          style="height: 0; display: none;">
           </mat-paginator>
-          <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+          <table [dataSource]="directorsDataSource" mat-table matSort multiTemplateDataRows>
             <!-- AuthId Column -->
             <ng-container matColumnDef="AuthId">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Auth ID</th>
@@ -203,19 +206,12 @@
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="left"> {{element['AuthId']}} </td>
             </ng-container>
-            <!-- MercId Column -->
-            <ng-container matColumnDef="MercId">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header>Merchant ID</th>
-              <td *matCellDef="let element" mat-cell matTooltip="{{element['MercId']}}"
-                  matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="left"> {{element['MercId']}} </td>
-            </ng-container>
             <!-- Name Column -->
             <ng-container matColumnDef="Name">
               <th *matHeaderCellDef mat-header-cell mat-sort-header>Name</th>
-              <td *matCellDef="let element" mat-cell matTooltip="{{element['Name']}}"
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['FirstName']}} {{element['LastName']}}"
                   matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="left"> {{element['Name']}} {{element['Surname']}}</td>
+                  matTooltipPosition="left">{{element['FirstName']}} {{element['LastName']}}</td>
             </ng-container>
             <!-- PhoneNumber Column -->
             <ng-container matColumnDef="PhoneNumber">
@@ -232,6 +228,13 @@
                   matTooltipClass="full-content-tooltip primary-tooltip"
                   matTooltipPosition="left"> {{element['Email'] ? element['Email'] : '------'}} </td>
             </ng-container>
+            <!-- JobTitle Column -->
+            <ng-container matColumnDef="JobTitle">
+              <th *matHeaderCellDef mat-header-cell mat-sort-header>Job Title</th>
+              <td *matCellDef="let element" mat-cell matTooltip="{{element['JobTitle']}}"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left"> {{element['JobTitle'] ? element['JobTitle'] : '------'}} </td>
+            </ng-container>
             <!-- Action Column -->
             <ng-container matColumnDef="Action">
               <th *matHeaderCellDef mat-header-cell>Additional Data</th>
@@ -243,29 +246,46 @@
                   style="width: 100%; margin-right: 10px">
                   <mat-icon>settings_ethernet</mat-icon>
                 </button>
-                <button (click)="$event.stopPropagation(); resetManagerPassword(element)"
-                        *ngIf="app.AuthId === 1 || app.Permissions.includes(962)"
-                        [disabled]="!element['Enabled']"
-                        [style]="element['Enabled']? 'color: #dc3545!important' : ''" mat-icon-button
-                        matTooltip="Reset Password"
+                <button (click)="updateDirector(element)" [disabled]="!element['Enabled']"
+                        color="primary" mat-icon-button matTooltip="Edit"
                         matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>edit_note</mat-icon>
+                </button>
+                <button (click)="$event.stopPropagation(); getRoles(element)"
+                        [disabled]="!element['Enabled']"
+                        [style]="element['Enabled']? 'color: #ffc107!important' : ''" mat-icon-button
+                        matTooltip="Roles"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>
+                    rule_folder
+                  </mat-icon>
+                </button>
+                <button (click)="$event.stopPropagation(); getPermissions(element)"
+                        [disabled]="!element['Enabled']"
+                        [style]="element['Enabled']? 'color: #dc6f35!important' : ''" mat-icon-button
+                        matTooltip="Permissions"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>
+                    admin_panel_settings
+                  </mat-icon>
+                </button>
+                <button (click)="$event.stopPropagation(); resetDirectorPassword(element)" [disabled]="!element['Enabled']"
+                        [style]="element['Enabled']? 'color: #dc3545!important' : ''" mat-icon-button
+                        matTooltip="Reset Password" matTooltipClass="full-content-tooltip primary-tooltip">
                   <mat-icon>
                     password
                   </mat-icon>
                 </button>
                 <section style="margin: 10px;">
-                  <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="managerChangeActivity(element)"
-                                    [(ngModel)]="element['Enabled']"
-                                    [disabled]="app.AuthId !== 1 && !app.Permissions.includes(963)"
-                                    [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
-                                    color="accent"
-                                    matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-slide-toggle (click)="$event.stopPropagation();" (toggleChange)="directorChangeActivity(element)"
+                                    [(ngModel)]="element['Enabled']" [matTooltip]="element['Enabled']? 'Enabled' : 'Disabled'"
+                                    color="accent" matTooltipClass="full-content-tooltip primary-tooltip">
                   </mat-slide-toggle>
                 </section>
               </td>
             </ng-container>
-            <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: displayedColumns;" mat-row>
+            <tr *matHeaderRowDef="directorsDisplayedColumns" mat-header-row></tr>
+            <tr *matRowDef="let row; columns: directorsDisplayedColumns;" mat-row>
             </tr>
           </table>
           <div class="tab-content-action">
@@ -274,5 +294,8 @@
         </div>
       </div>
     </mat-tab>
+
+
+
   </mat-tab-group>
 </div>
