@@ -372,9 +372,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       LastName: [null, Validators.required],
       Email: [null, Validators.required],
       Phone: [null, Validators.required],
-      Password: [null, Validators.required],
       JobTitle: [null, Validators.required],
-      AdditionalData: ['{}'],
     });
     dialog.componentInstance.FormFields = [
       [
@@ -408,23 +406,9 @@ export class UsersComponent implements OnInit, AfterViewInit {
       [
         {
           type: 'input',
-          label: 'Password',
-          control: 'Password',
-          pattern: '^(?=.*[a-z]+)(?=.*[A-Z]+)(?=.*[!@#$%^&*]*)(?=.*[0-9]+).{8,32}$',
-          patternMessage: '8 - 32 characters long and include uppercase letter (A-Z), lowercase letter (a-z), digit number (0-9)'
-        },
-        {
-          type: 'input',
           label: 'JobTitle',
           control: 'JobTitle',
         },
-      ],
-      [
-        {
-          type: 'monaco',
-          label: 'AdditionalData',
-          control: 'AdditionalData'
-        }
       ]
     ];
     dialog.afterClosed()
@@ -433,13 +417,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
           const newDirector = {
             ...dialog.componentInstance.FormGroup.value
           };
-          newDirector.AdditionalData = JSON.parse(newDirector.AdditionalData);
           this.admin.addDirector(newDirector).then(result => {
-            if (!result.AdditionalData) {
-              result.AdditionalData = '{}';
-            } else {
-              result.AdditionalData = JSON.stringify(result.AdditionalData, null, 2);
-            }
+            result.AdditionalData = JSON.stringify(result.AdditionalData, null, 2);
             this.DIRECTORS_DATA.push(result);
             this.directorsDataSource = new MatTableDataSource<Director>(this.DIRECTORS_DATA);
             this.sort.direction = 'desc';
@@ -481,12 +460,12 @@ export class UsersComponent implements OnInit, AfterViewInit {
         Submit: 'Save'
       });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      FirstName: [director.FirstName ? director.FirstName : null, Validators.required],
-      LastName: [director.LastName ? director.LastName : null, Validators.required],
-      Email: [director.Email ? director.Email : null, Validators.required],
-      Phone: [director.Phone ? director.Phone : null, Validators.required],
-      JobTitle: [director.JobTitle ? director.JobTitle : null, Validators.required],
-      AdditionalData: [director.AdditionalData ? director.AdditionalData : '{}'],
+      FirstName: [director.FirstName, Validators.required],
+      LastName: [director.LastName, Validators.required],
+      Email: [{value: director.Email, disabled: true}, Validators.required],
+      Phone: [director.Phone, Validators.required],
+      JobTitle: [director.JobTitle, Validators.required],
+      AdditionalData: [director.AdditionalData],
     });
     dialog.componentInstance.FormFields = [
       [
@@ -507,7 +486,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
           label: 'Email',
           control: 'Email',
           pattern: '\\w+([\\.-]?[\\.+]?\\w+)*@\\w+([\\.-]?\\w+)*(\\.\\w{2,})+$',
-          patternMessage: 'Invalid Email'
+          patternMessage: 'Invalid Email',
         },
         {
           type: 'input',
