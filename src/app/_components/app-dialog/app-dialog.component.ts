@@ -29,9 +29,10 @@ import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
 import {ReleaseInfo, WfmService} from '../../_services/wfm/wfm.service';
 import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
-import {filter, take} from 'rxjs/operators';
+import {debounce, distinctUntilChanged, filter, switchMap, take, takeUntil} from 'rxjs/operators';
 import {rules} from '../root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-rules';
 import CustomLanguage from '../root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-lang';
+import {Subject, timer} from "rxjs";
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -224,11 +225,14 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   CardBrands: { Name: string }[];
   CardCountries: { Alpha3: string; Name: string }[];
   CardTypes: { Name: string }[];
-  BinInfo: BinInfo;
-  CardBanksInfo: { Name: string }[];
+  BinsInfo: BinInfo[] = [];
+  CardBanksInfo: { Name: string }[] = [];
 
   registerCompletionItemProvider;
   KeyWords: string[];
+  binsSubject = new Subject<string>();
+  banksSubject = new Subject<string>();
+  unsubscribe = new Subject();
 
   constructor(private formBuilder: FormBuilder, private dialog: MatDialog, private snackBar: MatSnackBar, private admin: AdminAreaService, private references: ReferencesService,
               private auth: AuthAdapterService, public app: AppService, public wfm: WfmService, iconRegistry: MatIconRegistry, private sanitizer: DomSanitizer,
@@ -475,6 +479,42 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
           CronTrigger: [null, Validators.required],
           StartDate: [new Date(), Validators.required],
           EndDate: [new Date(), Validators.required],
+        });
+        break;
+      }
+      case 'Rules': {
+        this.binsSubject.pipe(
+          debounce(() => timer(400)),
+          distinctUntilChanged(),
+          switchMap(bin => this.admin.getBinInfo(bin)),
+          takeUntil(this.unsubscribe),
+        ).subscribe((bins: BinInfo[]) => {
+          const currentBins = [];
+          if (this.FormGroup.get('BinList').value) {
+            this.FormGroup.get('BinList').value.forEach(value => {
+              this.BinsInfo.forEach(bin => {
+                if (bin.Bin === value) {
+                  currentBins.push(bin);
+                }
+              })
+            });
+          }
+          currentBins.forEach(value => {
+            bins.forEach((bin, index) => {
+              if (bin.Bin === value.Bin) {
+                bins.splice(index, 1);
+              }
+            })
+          })
+          this.BinsInfo = [...bins, ...bins];
+        });
+        this.banksSubject.pipe(
+          debounce(() => timer(400)),
+          distinctUntilChanged(),
+          switchMap(bank => this.admin.getBankInfo(bank)),
+          takeUntil(this.unsubscribe),
+        ).subscribe((banks: { Name: string }[]) => {
+          this.CardBanksInfo = banks;
         });
         break;
       }
@@ -1760,27 +1800,19 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
     return Value.toLowerCase().includes(SearchValue.toLowerCase()) ? '' : 'none';
   }
 
-  getBinInfo(bin: string) {
-    if (bin.match(RegExp('^([0-9]{2}){3,4}$'))) {
-      this.admin.getBinInfo(bin).then(result => {
-        this.BinInfo = result;
-      }).catch(() => {
-        this.BinInfo = null;
-      });
-    }
-  }
-
   // endregion
 
   // region Rules
 
+  getBinInfo(bin: string) {
+    if (bin.match(RegExp('^[0-9]{4,}$'))) {
+      this.binsSubject.next(bin);
+    }
+  }
+
   getCardBanksInfo(value: string) {
-    if (value.match(RegExp('^([a-zA-Z]{3,})$'))) {
-      this.admin.getBankInfo(value).then(result => {
-        this.CardBanksInfo = result;
-      }).catch(() => {
-        this.BinInfo = null;
-      });
+    if (value.match(RegExp('^([a-zA-Z]+)$'))) {
+      this.banksSubject.next(value);
     }
   }
 
@@ -1791,11 +1823,11 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   };
 
-
   // endregion
 
   ngOnDestroy(): void {
     this.registerCompletionItemProvider?.dispose();
+    this.unsubscribe.complete();
   }
 }
 

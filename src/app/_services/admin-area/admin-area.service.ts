@@ -843,13 +843,7 @@ export interface HistoryData {
 
 export interface BinInfo {
   Bin: string;
-  Brand: string;
-  CardLevel: string;
-  CardType: string;
-  CountryIso2: string;
-  CountryIso3: number;
-  CountryName: string;
-  IssuingBank: string;
+  BankName: string;
 }
 
 export interface BprTemplate {
@@ -986,17 +980,6 @@ export interface GateTransaction {
   GateError: object;
   UixData: object;
   ResultData: object;
-}
-
-export interface BinInfo {
-  Bin: string;
-  Brand: string;
-  CardLevel: string;
-  CardType: string;
-  CountryIso2: string;
-  CountryIso3: number;
-  CountryName: string;
-  IssuingBank: string;
 }
 
 export interface CheckoutPage {
@@ -4017,10 +4000,10 @@ export class AdminAreaService {
     );
   }
 
-  getBinInfo(CardNumber: string): Promise<BinInfo> {
-    return new Promise<BinInfo>((resolve, reject) => {
-      this.ws.Command(Command.GetBinInfo, {CardNumber}, true).then(result => {
-        resolve(result);
+  getBinInfo(Bin: string): Promise<BinInfo[]> {
+    return new Promise<BinInfo[]>((resolve, reject) => {
+      this.ws.Command(Command.GetBinInfo, {Bin}, true).then(result => {
+        resolve(result.BinsInfo);
       }).catch(error => {
         reject(error);
       });
