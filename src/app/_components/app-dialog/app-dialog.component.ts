@@ -514,7 +514,24 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
           switchMap(bank => this.admin.getBankInfo(bank)),
           takeUntil(this.unsubscribe),
         ).subscribe((banks: { Name: string }[]) => {
-          this.CardBanksInfo = banks;
+          const currentBanks = [];
+          if (this.FormGroup.get('CardBanks').value) {
+            this.FormGroup.get('CardBanks').value.forEach(value => {
+              this.CardBanksInfo.forEach(bank => {
+                if (bank.Name === value) {
+                  currentBanks.push(bank);
+                }
+              })
+            });
+          }
+          currentBanks.forEach(value => {
+            banks.forEach((bank, index) => {
+              if (bank.Name === value.Name) {
+                banks.splice(index, 1);
+              }
+            })
+          })
+          this.CardBanksInfo = [...currentBanks, ...banks];
         });
         break;
       }
