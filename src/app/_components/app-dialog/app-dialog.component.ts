@@ -506,7 +506,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
               }
             })
           })
-          this.BinsInfo = [...bins, ...bins];
+          this.BinsInfo = [...currentBins, ...bins];
         });
         this.banksSubject.pipe(
           debounce(() => timer(400)),
