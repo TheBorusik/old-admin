@@ -1,5 +1,6 @@
 import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {
+  GateRestriction,
   GateType,
   PaymentMethodBinding,
   ReferencesService,
@@ -10,7 +11,7 @@ import {AppService} from '../../../../_services/app/app.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {animate, state, style, transition, trigger} from '@angular/animations';
 import {MatPaginator} from '@angular/material/paginator';
-import {AbstractControl, FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {AbstractControl, FormBuilder, FormControl, Validators} from '@angular/forms';
 import {CdkDragDrop, moveItemInArray} from "@angular/cdk/drag-drop";
 
 @Component({
@@ -32,6 +33,7 @@ export class GateTypesComponent implements AfterViewInit {
 
   ProtocolFieldStructure: { Name: string; Type: string; Required: boolean; Options?: string[] }[];
   Bindings: PaymentMethodBinding[] = [];
+  gateRestrictions: GateRestriction[] = [];
   Fields: any[];// { Id: number, Fields: { Type: string, Control: string, Options: string }[], Form: FormGroup }[] = [];
   expandedGate: GateType;
 
@@ -111,6 +113,7 @@ export class GateTypesComponent implements AfterViewInit {
 
   expandGate(gate: GateType | null) {
     this.Fields = [];
+    this.gateRestrictions = [];
     this.Bindings = [];
     this.expandedGate = gate;
     if (this.expandedGate) {
@@ -132,6 +135,9 @@ export class GateTypesComponent implements AfterViewInit {
       this.references.getPaymentMethodBindingsByGate(gate.Name).then(PaymentMethodBindings => {
         this.Bindings = PaymentMethodBindings;
       });
+      this.references.getGateRestrictions(this.expandedGate.Name).then(restrictions => {
+        this.gateRestrictions = restrictions;
+      })
     }
   }
 
@@ -331,4 +337,63 @@ export class GateTypesComponent implements AfterViewInit {
     }
   }
 
+  addGateRestriction() {
+    this.references.getRelatedDataGateRestrictions().then(res => {
+      const dialog = this.app.dialogue('Templates', 'add_circle',
+        'Create new Gate Restriction', null, null, {
+          width: '40%',
+          Theme: 'accent',
+          Submit: 'Create'
+        });
+      dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+        Gate: [{value: this.expandedGate.Id, disabled: true}, Validators.required],
+        Currency: ['', Validators.required],
+        PaymentMethod: ['', Validators.required]
+      });
+      dialog.componentInstance.FormFields = [
+        [
+          {
+            type: 'select',
+            label: 'Gate',
+            control: 'Gate',
+            options: [this.expandedGate],
+            prop: 'Id',
+            propName: 'Name',
+          },
+          {
+            type: 'select',
+            label: 'Currency',
+            control: 'Currency',
+            options: res.Currencies,
+          },
+          {
+            type: 'select',
+            label: 'PaymentMethod',
+            control: 'PaymentMethod',
+            options: res.PaymentMethods,
+            prop: 'Id',
+            propName: 'DisplayName'
+          }
+        ],
+      ];
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const formValue = dialog.componentInstance.FormGroup.value;
+          this.references.addGateRestriction({Gate: this.expandedGate.Name, Currency: formValue.Currency, PaymentMethodId: formValue.PaymentMethod}).then(res => {
+            this.gateRestrictions.push(res);
+          });
+        }
+      });
+    });
+  }
+
+  deleteGateRestriction(Id: number) {
+    this.references.deleteGateRestriction(Id).then(() => {
+      this.gateRestrictions.forEach((item, i) => {
+        if (item.Id === Id) {
+          this.gateRestrictions.splice(i, 1);
+        }
+      });
+    });
+  }
 }
