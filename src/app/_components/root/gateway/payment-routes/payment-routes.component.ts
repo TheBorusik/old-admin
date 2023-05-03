@@ -54,20 +54,6 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     IsActive: boolean;
   }[];
 
-  Providers: {
-    Id: number;
-    Name: string;
-    Terminals: {
-      Id: number;
-      Name: string;
-      Enabled: boolean;
-    }[];
-  }[];
-
-  CardCategories: { Name: string }[];
-  CardBrands: { Name: string }[];
-  CardCountries: { Alpha3: string; Name: string }[];
-  CardTypes: { Name: string }[];
 
   showDetails: boolean;
 
@@ -220,22 +206,12 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
 
   getRoutDetail(route: PaymentRoute) {
     const MercId = this.PaymentRoutesFilter.value.MercId;
-    this.admin.getPaymentRouteRuleRelatedData(MercId, route)
-      .then(RelatedData => {
-        this.Providers = RelatedData.Providers;
-        this.CardCategories = RelatedData.CardCategories;
-        this.CardBrands = RelatedData.CardBrands;
-        this.CardCountries = RelatedData.CardCountries;
-        this.CardTypes = RelatedData.CardTypes;
-        this.admin.getPaymentRouteRules(MercId, route)
-          .then(rules => {
-            route.Rules = rules;
-            this.updateRouteView(route);
-            this.DetailRoute = route;
-            this.app.navigate('/home/gateway/payment_routes/detail/' + route.Id);
-          })
-          .catch(() => {
-          });
+    this.admin.getPaymentRouteRules(MercId, route)
+      .then(rulesView => {
+        route.Rules = rulesView;
+        this.updateRouteView(route);
+        this.DetailRoute = route;
+        this.app.navigate('/home/gateway/payment_routes/detail/' + route.Id);
       })
       .catch(() => {
       });
@@ -333,7 +309,6 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
             });
             this.PaymentRoutes.push(result);
             this.updateView();
-            // this.closeRouteDrawer();
             this.routeRequest = false;
             this.app.say('accent', `Route "${result.Id} - ${result.Name}" created.`);
           }).catch(() => {
@@ -452,48 +427,30 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
       }
     });
     route.Rules.sort((a, b) => {
-      if (a.Priority > b.Priority) {
+      if (a.Rule.Priority > b.Rule.Priority) {
         return -1;
       }
-      if (a.Priority < b.Priority) {
+      if (a.Rule.Priority < b.Rule.Priority) {
         return 1;
       }
       return 0;
     });
     route.Rules.forEach(Rule => {
       this.TerminalAccesses.forEach(TerminalAccess => {
-        if (Rule.TerminalAccessId === TerminalAccess.Id) {
-          if (this.Providers) {
-            this.Providers.forEach(provider => {
-              provider.Terminals.forEach(terminal => {
-                if (TerminalAccess.Id === terminal.Id) {
-                  Object.assign(TerminalAccess, terminal);
-                  TerminalAccess['Provider'] = provider.Name;
-                }
-              });
-            });
-          }
-          Rule.TerminalAccess = TerminalAccess;
+        if (Rule.Rule.TerminalAccessId === TerminalAccess.Id) {
+          Rule.Rule.TerminalAccess = TerminalAccess;
         }
       });
       const BinCountries = [];
-      Rule.BinCountries?.forEach(item => {
-        this.CardCountries?.forEach(country => {
-          if (item === country.Alpha3) {
-            BinCountries.push(country.Name);
-          }
-        });
+      Rule.Rule.BinCountries?.forEach(item => {
+        BinCountries.push(item);
       });
-      Rule.BinCountriesView = BinCountries;
+      Rule.Rule.BinCountriesView = BinCountries;
       const IPCountries = [];
-      Rule.IPCountries?.forEach(item => {
-        this.CardCountries?.forEach(country => {
-          if (item === country.Alpha3) {
-            IPCountries.push(country.Name);
-          }
-        });
+      Rule.Rule.IPCountries?.forEach(item => {
+        IPCountries.push(item);
       });
-      Rule.IPCountriesView = IPCountries;
+      Rule.Rule.IPCountriesView = IPCountries;
     });
   }
 
