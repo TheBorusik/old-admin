@@ -708,7 +708,11 @@ export interface PaymentRoute {
   IsConfigured: boolean;
 
   State: 'Blocked' | 'Active' | 'NotConfigured';
-  Rules: PaymentRouteRule[];
+  Rules: {
+    Rule: PaymentRouteRule,
+    Provider: string;
+    Terminal: Terminal
+  }[];
 
   Website: {
     AuthId: number;
@@ -720,7 +724,7 @@ export interface PaymentRoute {
     Logo: string;
   };
 
-  rulesDataSource?: MatTableDataSource<PaymentRouteRule>;
+  rulesDataSource?: MatTableDataSource<{ Rule: PaymentRouteRule, Provider: string; Terminal: Terminal }>;
   Conflict?: boolean;
   MenuTrigger?: boolean;
 }
@@ -3023,7 +3027,7 @@ export class AdminAreaService {
   getPaymentRouteRules(MercId: number, Route: PaymentRoute): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.GetPaymentRouteRules, {MercId, PaymentRouteId: Route.Id}).then(result => {
-        resolve(result.PaymentRouteRules);
+        resolve(result.RulesView);
       }).catch(error => {
         reject(error);
       });
@@ -3031,7 +3035,7 @@ export class AdminAreaService {
   }
 
   // получить список терминалов по фильтру
-  getPaymentRouteRuleRelatedData(MercId: number, Route: PaymentRoute): Promise<{
+  getPaymentRouteRuleRelatedData(MercId: number, Route: PaymentRoute, RuleId: number): Promise<{
     Providers: {
       Id: number;
       Name: string;
@@ -3045,6 +3049,8 @@ export class AdminAreaService {
     CardBrands: { Name: string }[];
     CardCountries: { Alpha3: string; Name: string }[];
     CardTypes: { Name: string }[];
+    CardBanks: { Name: string }[];
+    BinList: { Bin: number; BankName: string }[];
   }> {
     return new Promise<{
       Providers: {
@@ -3060,8 +3066,10 @@ export class AdminAreaService {
       CardBrands: { Name: string }[];
       CardCountries: { Alpha3: string; Name: string }[];
       CardTypes: { Name: string }[];
+      CardBanks: { Name: string }[];
+      BinList: { Bin: number; BankName: string }[];
     }>((resolve, reject) => {
-      this.ws.Command(Command.GetPaymentRouteRuleRelatedData, {MercId, PaymentRouteId: Route.Id}).then(result => {
+      this.ws.Command(Command.GetPaymentRouteRuleRelatedData, {MercId, PaymentRouteId: Route.Id, PaymentRouteRuleId: RuleId}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
