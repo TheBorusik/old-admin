@@ -153,16 +153,15 @@
           style="display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: column; flex: 3">
           <div style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">
             <div *ngFor="let Rule of Route.Rules" style="margin: 0 10px 20px 10px">
-              <div *ngIf="Rule.TerminalAccess" style="border-bottom: 2px solid;">{{Rule.TerminalAccess.Id}}
-                - {{Rule.TerminalAccess.Name}}</div>
+              <div *ngIf="Rule.Rule.TerminalAccess" style="border-bottom: 2px solid;">{{Rule.Rule.TerminalAccess.Id}} - {{Rule.Rule.TerminalAccess.Name}}</div>
               <div [style]="Rule['Conflict']? 'color: #de0000': ''"
                    style="display: flex; justify-content: flex-start; align-items: center; margin-top: 10px;">
-                <mat-icon matTooltip="Priority: {{Rule.Priority}}"
+                <mat-icon matTooltip="Priority: {{Rule.Rule.Priority}}"
                           matTooltipClass="full-content-tooltip primary-tooltip"
                           matTooltipPosition="after"
                           style="cursor: help;">layers
                 </mat-icon>
-                <span style="margin-left: 15px">{{Rule.Priority}}</span>
+                <span style="margin-left: 15px">{{Rule.Rule.Priority}}</span>
               </div>
             </div>
           </div>
@@ -337,16 +336,16 @@
                   style="display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: column; flex: 3">
                   <div style="display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap">
                     <div *ngFor="let Rule of route.Rules" style="margin: 0 10px 20px 10px">
-                      <div *ngIf="Rule.TerminalAccess" style="border-bottom: 2px solid;">{{Rule.TerminalAccess.Id}}
-                        - {{Rule.TerminalAccess.Name}}</div>
+                      <div *ngIf="Rule.Rule.TerminalAccess" style="border-bottom: 2px solid;">{{Rule.Rule.TerminalAccess.Id}}
+                        - {{Rule.Rule.TerminalAccess.Name}}</div>
                       <div [style]="Rule['Conflict']? 'color: #de0000': ''"
                            style="display: flex; justify-content: flex-start; align-items: center; margin-top: 10px;">
-                        <mat-icon matTooltip="Priority: {{Rule.Priority}}"
+                        <mat-icon matTooltip="Priority: {{Rule.Rule.Priority}}"
                                   matTooltipClass="full-content-tooltip primary-tooltip"
                                   matTooltipPosition="after"
                                   style="cursor: help;">layers
                         </mat-icon>
-                        <span style="margin-left: 15px">{{Rule.Priority}}</span>
+                        <span style="margin-left: 15px">{{Rule.Rule.Priority}}</span>
                       </div>
                     </div>
                     <h4 *ngIf="route.Rules.length <= 0">No Rules</h4>

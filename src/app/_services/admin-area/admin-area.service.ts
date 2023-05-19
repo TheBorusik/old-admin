@@ -722,7 +722,11 @@ export interface PaymentRoute {
   IsConfigured: boolean;
 
   State: 'Blocked' | 'Active' | 'NotConfigured';
-  Rules: PaymentRouteRule[];
+  Rules: {
+    Rule: PaymentRouteRule,
+    Provider: string;
+    Terminal: Terminal
+  }[];
 
   Website: {
     AuthId: number;
@@ -734,7 +738,7 @@ export interface PaymentRoute {
     Logo: string;
   };
 
-  rulesDataSource?: MatTableDataSource<PaymentRouteRule>;
+  rulesDataSource?: MatTableDataSource<{ Rule: PaymentRouteRule, Provider: string; Terminal: Terminal }>;
   Conflict?: boolean;
   MenuTrigger?: boolean;
 }
@@ -857,13 +861,7 @@ export interface HistoryData {
 
 export interface BinInfo {
   Bin: string;
-  Brand: string;
-  CardLevel: string;
-  CardType: string;
-  CountryIso2: string;
-  CountryIso3: number;
-  CountryName: string;
-  IssuingBank: string;
+  BankName: string;
 }
 
 export interface BprTemplate {
@@ -1000,17 +998,6 @@ export interface GateTransaction {
   GateError: object;
   UixData: object;
   ResultData: object;
-}
-
-export interface BinInfo {
-  Bin: string;
-  Brand: string;
-  CardLevel: string;
-  CardType: string;
-  CountryIso2: string;
-  CountryIso3: number;
-  CountryName: string;
-  IssuingBank: string;
 }
 
 export interface CheckoutPage {
@@ -3058,7 +3045,7 @@ export class AdminAreaService {
   getPaymentRouteRules(MercId: number, Route: PaymentRoute): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.GetPaymentRouteRules, {MercId, PaymentRouteId: Route.Id}).then(result => {
-        resolve(result.PaymentRouteRules);
+        resolve(result.RulesView);
       }).catch(error => {
         reject(error);
       });
@@ -3066,7 +3053,7 @@ export class AdminAreaService {
   }
 
   // получить список терминалов по фильтру
-  getPaymentRouteRuleRelatedData(MercId: number, Route: PaymentRoute): Promise<{
+  getPaymentRouteRuleRelatedData(MercId: number, Route: PaymentRoute, RuleId: number): Promise<{
     Providers: {
       Id: number;
       Name: string;
@@ -3080,6 +3067,8 @@ export class AdminAreaService {
     CardBrands: { Name: string }[];
     CardCountries: { Alpha3: string; Name: string }[];
     CardTypes: { Name: string }[];
+    CardBanks: { Name: string }[];
+    BinList: { Bin: number; BankName: string }[];
   }> {
     return new Promise<{
       Providers: {
@@ -3095,8 +3084,10 @@ export class AdminAreaService {
       CardBrands: { Name: string }[];
       CardCountries: { Alpha3: string; Name: string }[];
       CardTypes: { Name: string }[];
+      CardBanks: { Name: string }[];
+      BinList: { Bin: number; BankName: string }[];
     }>((resolve, reject) => {
-      this.ws.Command(Command.GetPaymentRouteRuleRelatedData, {MercId, PaymentRouteId: Route.Id}).then(result => {
+      this.ws.Command(Command.GetPaymentRouteRuleRelatedData, {MercId, PaymentRouteId: Route.Id, PaymentRouteRuleId: RuleId}).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);
@@ -4035,10 +4026,10 @@ export class AdminAreaService {
     );
   }
 
-  getBinInfo(CardNumber: string): Promise<BinInfo> {
-    return new Promise<BinInfo>((resolve, reject) => {
-      this.ws.Command(Command.GetBinInfo, {CardNumber}, true).then(result => {
-        resolve(result);
+  getBinInfo(Bin: string): Promise<BinInfo[]> {
+    return new Promise<BinInfo[]>((resolve, reject) => {
+      this.ws.Command(Command.GetBinInfo, {Bin}, true).then(result => {
+        resolve(result.BinsInfo);
       }).catch(error => {
         reject(error);
       });

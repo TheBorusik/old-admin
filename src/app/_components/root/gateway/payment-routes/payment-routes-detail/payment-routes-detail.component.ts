@@ -1,9 +1,13 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {PaymentRoute, PaymentRouteRule} from '../../../../../_services/admin-area/admin-area.service';
-import {FormBuilder, Validators} from '@angular/forms';
+import {
+  AdminAreaService,
+  PaymentRoute,
+  PaymentRouteRule,
+  Terminal
+} from '../../../../../_services/admin-area/admin-area.service';
+import {FormBuilder} from '@angular/forms';
 import {PaymentRoutesComponent} from '../payment-routes.component';
 import {MatTableDataSource} from '@angular/material/table';
-import {map, startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'app-payment-routes-detail',
@@ -12,14 +16,35 @@ import {map, startWith} from 'rxjs/operators';
 })
 export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
   Route: PaymentRoute;
-  dataSource: MatTableDataSource<PaymentRouteRule>;
+  dataSource: MatTableDataSource<{
+    Rule: PaymentRouteRule,
+    Provider: string;
+    Terminal: Terminal
+  }>;
   displayedColumns = ['Priority', 'Name', 'TerminalAccessId', 'Rules'];
   Terminals: {
     Id: number;
     Name: string;
   }[] = [];
 
-  constructor(public paymentRoutes: PaymentRoutesComponent, private formBuilder: FormBuilder) {
+  Providers: {
+    Id: number;
+    Name: string;
+    Terminals: {
+      Id: number;
+      Name: string;
+      Enabled: boolean;
+    }[];
+  }[];
+  CardCategories: { Name: string }[];
+  CardBrands: { Name: string }[];
+  CardCountries: { Alpha3: string; Name: string }[];
+  CardTypes: { Name: string }[];
+  BinList: { BankName: string; Bin: number }[];
+  CardBanks: { Name: string }[];
+
+
+  constructor(public paymentRoutes: PaymentRoutesComponent, private formBuilder: FormBuilder, public admin: AdminAreaService) {
   }
 
   ngOnInit(): void {
@@ -28,96 +53,14 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
     } else {
       this.Route = JSON.parse(JSON.stringify(this.paymentRoutes.DetailRoute));
       this.updateView();
-      // this.dataSource = new MatTableDataSource<PaymentRouteRule>(this.Route.Rules);
       this.paymentRoutes.showDetails = true;
     }
   }
 
-  addTerminal() {
-    const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
-    const dialog = this.paymentRoutes.app.dialogue('Templates', 'add_circle',
-      `Add Terminal for Payment Rout: ${this.Route.Id}`, null, null, {
-        width: '40%',
-        Theme: 'accent',
-        Submit: 'Add'
-      });
-    dialog.componentInstance.FormGroup = this.formBuilder.group({
-      Provider: [null, Validators.required],
-      TerminalAccessId: [null, Validators.required],
-      Priority: [100, Validators.required]
-    });
-    const filteredTerminals = dialog.componentInstance.FormGroup.get('Provider').valueChanges
-      .pipe(
-        startWith(''),
-        map(provider => provider ? this._filtrateTerminals(true, provider['Terminals'], 'Enabled') : [])
-      );
-    dialog.componentInstance.FormFields = [
-      [
-        {
-          type: 'select',
-          label: 'Provider',
-          control: 'Provider',
-          options: this.paymentRoutes.Providers,
-          fullValue: true,
-          prop: 'Name'
-        },
-        {
-          type: 'select',
-          label: 'Terminal',
-          control: 'TerminalAccessId',
-          options: filteredTerminals,
-          async: true,
-          prop: 'Id',
-          propName: 'Name',
-        },
-        {
-          type: 'number',
-          label: 'Priority',
-          control: 'Priority',
-          max: 100,
-          min: 1,
-          placeholder: 'Min 1, Max 100'
-        }
-      ],
-    ];
-    setTimeout(() => {
-      dialog.componentInstance.FormGroup.get('Provider').setValue(this.paymentRoutes.Providers[0]);
-    });
-    dialog.afterClosed()
-      .subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const newRule = {
-            MercId,
-            PaymentRouteId: this.Route.Id,
-            ...dialog.componentInstance.FormGroup.value,
-          };
-          delete newRule.Provider;
-          this.paymentRoutes.admin.addPaymentRouteRule(newRule).then(result => {
-            this.paymentRoutes.TerminalAccesses.forEach(TerminalAccess => {
-              if (result.TerminalAccessId === TerminalAccess.Id) {
-                if (this.paymentRoutes.Providers) {
-                  this.paymentRoutes.Providers.forEach(provider => {
-                    provider.Terminals.forEach(terminal => {
-                      if (TerminalAccess.Id === terminal.Id) {
-                        TerminalAccess['Provider'] = provider.Name;
-                      }
-                    });
-                  });
-                }
-                result.TerminalAccess = TerminalAccess;
-              }
-            });
-            this.Route.Rules.push(result);
-            this.updateView();
-          });
-        }
-      });
-  }
-
-  removeTerminal(Rule: PaymentRouteRule) {
+  removeTerminal(Rules: { Rule: PaymentRouteRule, Provider: string; Terminal: Terminal }) {
     const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
     const dialog = this.paymentRoutes.app.dialogue('Templates', 'delete_forever',
-      `Do you want to delete a Terminal "${Rule.TerminalAccessId} - ${Rule.TerminalAccess.Name}" ?`, null,
+      `Do you want to delete a Terminal "${Rules.Terminal.Id} - ${Rules.Terminal.Name}" ?`, null,
       null, {
         width: '40%',
         Theme: 'warn',
@@ -125,9 +68,9 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.paymentRoutes.admin.deletePaymentRouteRule(MercId, Rule).then(() => {
+        this.paymentRoutes.admin.deletePaymentRouteRule(MercId, Rules.Rule).then(() => {
           this.Route.Rules.forEach((item, i) => {
-            if (Rule.Id === item.Id) {
+            if (Rules.Rule.Id === item.Rule.Id) {
               this.Route.Rules.splice(i, 1);
             }
           });
@@ -161,114 +104,126 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
 
   editRules(Rule: PaymentRouteRule) {
     const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
-    const dialog = this.paymentRoutes.app.dialogue('Rules', 'edit_note',
-      `Edit Rules for Terminal ${Rule.TerminalAccess.Id} - ${Rule.TerminalAccess.Name}`, null, null, {
-        width: '40%',
-        Theme: 'accent',
-        Submit: 'Save'
-      });
-    dialog.componentInstance.CardCategories = this.paymentRoutes.CardCategories;
-    dialog.componentInstance.CardBrands = this.paymentRoutes.CardBrands;
-    dialog.componentInstance.CardCountries = this.paymentRoutes.CardCountries;
-    dialog.componentInstance.CardTypes = this.paymentRoutes.CardTypes;
-    dialog.componentInstance.FormGroup = this.formBuilder.group({
-      PaymentSystems: [Rule.PaymentSystems],
-      CardTypes: [Rule.CardTypes],
-      CardCategories: [Rule.CardCategories],
-      CardBanks: [Rule.CardBanks],
-      IPCountries: [Rule.IPCountries],
-      BinCountries: [Rule.BinCountries],
-      BinList: [Rule.BinList],
-
-      MinAmount: [Rule.MinAmount],
-      MaxAmount: [Rule.MaxAmount],
-      FixAmount: [Rule.FixAmount],
-
-      SuccessCardCount: [Rule.CardCount?.Success],
-      FailedCardCount: [Rule.CardCount?.Failed],
-      PeriodCardCount: [Rule.CardCount?.Period],
-
-      SuccessTerminalCount: [Rule.TerminalCount?.Success],
-      FailedTerminalCount: [Rule.TerminalCount?.Failed],
-      PeriodTerminalCount: [Rule.TerminalCount?.Period]
-    });
-    dialog.componentInstance.setAmountRules(dialog.componentInstance.FormGroup);
-    dialog.componentInstance.setCountRules(dialog.componentInstance.FormGroup);
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        const updateRule = {
-          MercId,
-          ...Rule,
-          ...dialog.componentInstance.FormGroup.value,
-        };
-
-        updateRule.CardCount = updateRule.PeriodCardCount && updateRule.SuccessCardCount && updateRule.FailedCardCount ? {
-          Success: updateRule.SuccessCardCount,
-          Failed: updateRule.FailedCardCount,
-          Period: updateRule.PeriodCardCount
-        } : updateRule.PeriodCardCount && updateRule.SuccessCardCount && !updateRule.FailedCardCount ? {
-          Success: updateRule.SuccessCardCount,
-          Period: updateRule.PeriodCardCount,
-          FailedCounterId: updateRule.CardCount?.FailedCounterId
-        } : updateRule.PeriodCardCount && !updateRule.SuccessCardCount && updateRule.FailedCardCount ? {
-          Failed: updateRule.FailedCardCount,
-          Period: updateRule.PeriodCardCount,
-          SuccessCounterId: updateRule.CardCount?.SuccessCounterId,
-        } : !updateRule.PeriodCardCount && !updateRule.SuccessCardCount && !updateRule.FailedCardCount && updateRule.CardCount?.SuccessCounterId && updateRule.CardCount?.FailedCounterId ? {
-          SuccessCounterId: updateRule.CardCount?.SuccessCounterId,
-          FailedCounterId: updateRule.CardCount?.FailedCounterId
-        } : null;
-        delete updateRule.SuccessCardCount;
-        delete updateRule.FailedCardCount;
-        delete updateRule.PeriodCardCount;
-
-        updateRule.TerminalCount = updateRule.PeriodTerminalCount && updateRule.SuccessTerminalCount && updateRule.FailedTerminalCount ? {
-          Success: updateRule.SuccessTerminalCount,
-          Failed: updateRule.FailedTerminalCount,
-          Period: updateRule.PeriodTerminalCount
-        } : updateRule.PeriodTerminalCount && updateRule.SuccessTerminalCount && !updateRule.FailedTerminalCount ? {
-          Success: updateRule.SuccessTerminalCount,
-          Period: updateRule.PeriodTerminalCount,
-          FailedCounterId: updateRule.TerminalCount?.FailedCounterId
-        } : updateRule.PeriodTerminalCount && !updateRule.SuccessTerminalCount && updateRule.FailedTerminalCount ? {
-          Failed: updateRule.FailedTerminalCount,
-          Period: updateRule.PeriodTerminalCount,
-          SuccessCounterId: updateRule.TerminalCount?.SuccessCounterId,
-        } : !updateRule.PeriodTerminalCount && !updateRule.SuccessTerminalCount && !updateRule.FailedTerminalCount && updateRule.TerminalCount?.SuccessCounterId && updateRule.TerminalCount?.FailedCounterId ? {
-          SuccessCounterId: updateRule.TerminalCount?.SuccessCounterId,
-          FailedCounterId: updateRule.TerminalCount?.FailedCounterId
-        } : null;
-        delete updateRule.SuccessTerminalCount;
-        delete updateRule.FailedTerminalCount;
-        delete updateRule.PeriodTerminalCount;
-
-        delete updateRule.TerminalAccess;
-        delete updateRule.BinCountriesView;
-        delete updateRule.IPCountriesView;
-        delete updateRule.Conflict;
-        this.paymentRoutes.admin.updatePaymentRouteRule(updateRule).then(result => {
-          this.Route.Rules.forEach(rule => {
-            if (rule.Id === Rule.Id) {
-              Object.assign(rule, result);
-            }
+    this.admin.getPaymentRouteRuleRelatedData(MercId, this.paymentRoutes.DetailRoute, Rule.Id)
+      .then(RelatedData => {
+        this.Providers = RelatedData.Providers;
+        this.CardCategories = RelatedData.CardCategories;
+        this.CardBrands = RelatedData.CardBrands;
+        this.CardCountries = RelatedData.CardCountries;
+        this.CardTypes = RelatedData.CardTypes;
+        this.CardBanks = RelatedData.CardBanks;
+        this.BinList = RelatedData.BinList;
+        const dialog = this.paymentRoutes.app.dialogue('Rules', 'edit_note',
+          `Edit Rules for Terminal ${Rule.TerminalAccess.Id} - ${Rule.TerminalAccess.Name}`, null, null, {
+            width: '40%',
+            Theme: 'accent',
+            Submit: 'Save'
           });
-          this.updateView();
+        dialog.componentInstance.CardCategories = this.CardCategories;
+        dialog.componentInstance.CardBrands = this.CardBrands;
+        dialog.componentInstance.CardCountries = this.CardCountries;
+        dialog.componentInstance.CardTypes = this.CardTypes;
+        dialog.componentInstance.CardBanksInfo = this.CardBanks;
+        dialog.componentInstance.BinsInfo = this.BinList;
+        dialog.componentInstance.FormGroup = this.formBuilder.group({
+          PaymentSystems: [Rule.PaymentSystems],
+          CardTypes: [Rule.CardTypes],
+          CardCategories: [Rule.CardCategories],
+          CardBanks: [Rule.CardBanks],
+          IPCountries: [Rule.IPCountries],
+          BinCountries: [Rule.BinCountries],
+          BinList: [Rule.BinList],
+
+          MinAmount: [Rule.MinAmount],
+          MaxAmount: [Rule.MaxAmount],
+          FixAmount: [Rule.FixAmount],
+
+          SuccessCardCount: [Rule.CardCount?.Success],
+          FailedCardCount: [Rule.CardCount?.Failed],
+          PeriodCardCount: [Rule.CardCount?.Period],
+
+          SuccessTerminalCount: [Rule.TerminalCount?.Success],
+          FailedTerminalCount: [Rule.TerminalCount?.Failed],
+          PeriodTerminalCount: [Rule.TerminalCount?.Period]
         });
-      }
-    });
+        dialog.componentInstance.setAmountRules(dialog.componentInstance.FormGroup);
+        dialog.componentInstance.setCountRules(dialog.componentInstance.FormGroup);
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const updateRule = {
+              MercId,
+              ...Rule,
+              ...dialog.componentInstance.FormGroup.value,
+            };
+
+            updateRule.CardCount = updateRule.PeriodCardCount && updateRule.SuccessCardCount && updateRule.FailedCardCount ? {
+              Success: updateRule.SuccessCardCount,
+              Failed: updateRule.FailedCardCount,
+              Period: updateRule.PeriodCardCount
+            } : updateRule.PeriodCardCount && updateRule.SuccessCardCount && !updateRule.FailedCardCount ? {
+              Success: updateRule.SuccessCardCount,
+              Period: updateRule.PeriodCardCount,
+              FailedCounterId: updateRule.CardCount?.FailedCounterId
+            } : updateRule.PeriodCardCount && !updateRule.SuccessCardCount && updateRule.FailedCardCount ? {
+              Failed: updateRule.FailedCardCount,
+              Period: updateRule.PeriodCardCount,
+              SuccessCounterId: updateRule.CardCount?.SuccessCounterId,
+            } : !updateRule.PeriodCardCount && !updateRule.SuccessCardCount && !updateRule.FailedCardCount && updateRule.CardCount?.SuccessCounterId && updateRule.CardCount?.FailedCounterId ? {
+              SuccessCounterId: updateRule.CardCount?.SuccessCounterId,
+              FailedCounterId: updateRule.CardCount?.FailedCounterId
+            } : null;
+            delete updateRule.SuccessCardCount;
+            delete updateRule.FailedCardCount;
+            delete updateRule.PeriodCardCount;
+
+            updateRule.TerminalCount = updateRule.PeriodTerminalCount && updateRule.SuccessTerminalCount && updateRule.FailedTerminalCount ? {
+              Success: updateRule.SuccessTerminalCount,
+              Failed: updateRule.FailedTerminalCount,
+              Period: updateRule.PeriodTerminalCount
+            } : updateRule.PeriodTerminalCount && updateRule.SuccessTerminalCount && !updateRule.FailedTerminalCount ? {
+              Success: updateRule.SuccessTerminalCount,
+              Period: updateRule.PeriodTerminalCount,
+              FailedCounterId: updateRule.TerminalCount?.FailedCounterId
+            } : updateRule.PeriodTerminalCount && !updateRule.SuccessTerminalCount && updateRule.FailedTerminalCount ? {
+              Failed: updateRule.FailedTerminalCount,
+              Period: updateRule.PeriodTerminalCount,
+              SuccessCounterId: updateRule.TerminalCount?.SuccessCounterId,
+            } : !updateRule.PeriodTerminalCount && !updateRule.SuccessTerminalCount && !updateRule.FailedTerminalCount && updateRule.TerminalCount?.SuccessCounterId && updateRule.TerminalCount?.FailedCounterId ? {
+              SuccessCounterId: updateRule.TerminalCount?.SuccessCounterId,
+              FailedCounterId: updateRule.TerminalCount?.FailedCounterId
+            } : null;
+            delete updateRule.SuccessTerminalCount;
+            delete updateRule.FailedTerminalCount;
+            delete updateRule.PeriodTerminalCount;
+
+            delete updateRule.TerminalAccess;
+            delete updateRule.BinCountriesView;
+            delete updateRule.IPCountriesView;
+            delete updateRule.Conflict;
+            this.paymentRoutes.admin.updatePaymentRouteRule(updateRule).then(result => {
+              this.Route.Rules.forEach(rule => {
+                if (rule.Rule.Id === Rule.Id) {
+                  Object.assign(rule.Rule, result);
+                }
+              });
+              this.updateView();
+            });
+          }
+        });
+      });
   }
 
   updateView() {
     this.Route.Rules.forEach(item => {
       this.Route.Rules.forEach(rule => {
-        if (item.Id !== rule.Id && item.Priority === rule.Priority && item.TerminalAccessId === rule.TerminalAccessId) {
-          item.Conflict = true;
-          rule.Conflict = true;
+        if (item.Rule.Id !== rule.Rule.Id && item.Rule.Priority === rule.Rule.Priority && item.Rule.TerminalAccessId === rule.Rule.TerminalAccessId) {
+          item.Rule.Conflict = true;
+          rule.Rule.Conflict = true;
         }
       });
     });
     this.paymentRoutes.updateRouteView(this.Route);
-    this.dataSource = new MatTableDataSource<PaymentRouteRule>(this.Route.Rules);
+    this.dataSource = new MatTableDataSource<{ Rule: PaymentRouteRule, Provider: string; Terminal: Terminal }>(this.Route.Rules);
     Object.assign(this.paymentRoutes.DetailRoute, this.Route);
   }
 

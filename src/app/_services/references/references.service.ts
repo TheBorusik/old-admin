@@ -144,6 +144,13 @@ export interface PaymentMethodBinding {
   PaymentMethod: PaymentMethod;
 }
 
+export interface GateRestriction {
+  Id: number;
+  Gate: string;
+  PaymentMethod: PaymentMethod;
+  Currency: string;
+}
+
 export interface CheckoutPageTemplate {
   Pages: CheckoutPage[];
 }
@@ -228,7 +235,10 @@ enum Command {
   ReferencesGateProtocolFieldsGetRelatedData = 'References.Gate.ProtocolFields.GetRelatedData',
   ReferencesGateProtocolFieldsGet = 'References.Gate.ProtocolFields.Get',
   ReferencesGateProtocolFieldsUpdate = 'References.Gate.ProtocolFields.Update',
-
+  ReferencesGateRestrictionsAddRelatedData = 'References.GateRestrictions.Add.GetRelatedData',
+  ReferencesGateRestrictionsAdd = 'References.GateRestrictions.Add',
+  ReferencesGateRestrictionsDelete = 'References.GateRestrictions.Delete',
+  ReferencesGateRestrictionsGetByGate = 'References.GateRestrictions.Get',
 }
 
 @Injectable({
@@ -648,6 +658,54 @@ export class ReferencesService {
   getRelatedDataPaymentMethodBinding(): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.ReferencesPaymentMethodBindingsAddGetRelatedData, {})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  getRelatedDataGateRestrictions(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateRestrictionsAddRelatedData, {})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  getGateRestrictions(Gate): Promise<GateRestriction[]> {
+    return new Promise<GateRestriction[]>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateRestrictionsGetByGate, {Gate})
+        .then(result => {
+          resolve(result.GateRestrictions);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  addGateRestriction(restriction): Promise<GateRestriction> {
+    return new Promise<GateRestriction>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateRestrictionsAdd, restriction)
+        .then(result => {
+          resolve(result.GateRestriction);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  deleteGateRestriction(Id): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command(Command.ReferencesGateRestrictionsDelete, {Id})
         .then(result => {
           resolve(result);
         })

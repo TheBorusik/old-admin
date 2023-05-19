@@ -479,7 +479,7 @@ export enum Command {
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
 
-  GetBinInfo = 'Front.Cards.BinInfo',
+  GetBinInfo = 'AdminArea.Cards.BinInfo.Get',
   GetBankInfo = 'AdminArea.Cards.References.Bank',
   // endregion
 
