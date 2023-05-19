@@ -373,17 +373,18 @@ export class UsersComponent implements OnInit, AfterViewInit {
       Email: [null, Validators.required],
       Phone: [null, Validators.required],
       JobTitle: [null, Validators.required],
+      AdditionalData: ['{}'],
     });
     dialog.componentInstance.FormFields = [
       [
         {
           type: 'input',
-          label: 'FirstName',
+          label: 'First Name',
           control: 'FirstName'
         },
         {
           type: 'input',
-          label: 'LastName',
+          label: 'Last Name',
           control: 'LastName'
         },
       ],
@@ -406,17 +407,25 @@ export class UsersComponent implements OnInit, AfterViewInit {
       [
         {
           type: 'input',
-          label: 'JobTitle',
+          label: 'Job Title',
           control: 'JobTitle',
         },
+      ],
+      [
+        {
+          type: 'monaco',
+          label: 'Additional Data',
+          control: 'AdditionalData'
+        }
       ]
     ];
     dialog.afterClosed()
       .subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const newDirector = {
-            ...dialog.componentInstance.FormGroup.value
+            ...dialog.componentInstance.FormGroup.value,
           };
+          newDirector.AdditionalData = JSON.parse(newDirector.AdditionalData);
           this.admin.addDirector(newDirector).then(result => {
             result.AdditionalData = JSON.stringify(result.AdditionalData, null, 2);
             this.DIRECTORS_DATA.push(result);
@@ -471,12 +480,12 @@ export class UsersComponent implements OnInit, AfterViewInit {
       [
         {
           type: 'input',
-          label: 'FirstName',
+          label: 'First Name',
           control: 'FirstName'
         },
         {
           type: 'input',
-          label: 'LastName',
+          label: 'Last Name',
           control: 'LastName'
         },
       ],
@@ -499,14 +508,14 @@ export class UsersComponent implements OnInit, AfterViewInit {
       [
         {
           type: 'input',
-          label: 'JobTitle',
+          label: 'Job Title',
           control: 'JobTitle',
         },
       ],
       [
         {
           type: 'monaco',
-          label: 'AdditionalData',
+          label: 'Additional Data',
           control: 'AdditionalData'
         }
       ]
