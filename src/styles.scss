@@ -341,8 +341,8 @@ $BroAdmin-dark: mat.define-dark-theme((
         z-index: 5;
 
         .icon {
-          height: 30px;
-          width: 30px;
+          min-height: 30px;
+          min-width: 30px;
           font-size: 30px;
         }
 

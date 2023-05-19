@@ -79,6 +79,20 @@ export interface Operator {
   Updated: string;
 }
 
+export interface Director {
+  AuthId: number;
+  Id: number;
+  FirstName: string;
+  LastName: string;
+  Email: string;
+  Phone: string;
+  Enabled: boolean;
+  AdditionalData: string;
+  Created: string;
+  Updated: string;
+  JobTitle: string;
+}
+
 export interface AccountingType {
   AccountingTypeId: number;
   Name: string;
@@ -1843,39 +1857,43 @@ export class AdminAreaService {
 
   // endregion
 
-  // region Managers
+  // region Directors
 
-  // AdminArea.ManagerAdmins.GetAll
-  getManagerAdmins(): Promise<any[]> {
+  getDirectors(): Promise<any[]> {
     return new Promise<any[]>((resolve, reject) => {
-      this.ws.Command(Command.ManagerAdminsGetAll, {})
-        .then(result => resolve(result.ManagerAdmins))
+      this.ws.Command(Command.DirectorsGetAll, {})
+        .then(result => resolve(result.Directors))
         .catch(error => reject(error));
     });
   }
 
-  // AdminArea.ManagerAdmins.Add
-  addManagerAdmins(operator: Operator): Promise<Operator> {
-    return new Promise<Operator>((resolve, reject) => {
-      this.ws.Command(Command.ManagerAdminsAdd, operator)
-        .then(result => resolve(result.ManagerAdmin))
+  addDirector(Director: Director): Promise<Director> {
+    return new Promise<Director>((resolve, reject) => {
+      this.ws.Command(Command.DirectorsAdd, Director)
+        .then(result => resolve(result.Director))
         .catch(error => reject(error));
     });
   }
 
-  // AdminArea.ManagerAdmins.ResetPassword
-  resetPasswordManagerAdmins(AuthId: number): Promise<any> {
+  updateDirector(Director: Director): Promise<Director> {
+    return new Promise<Director>((resolve, reject) => {
+      this.ws.Command(Command.DirectorsUpdate, Director)
+        .then(result => resolve(result.Director))
+        .catch(error => reject(error));
+    });
+  }
+
+  changeActivityDirector(AuthId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.ManagerAdminsResetPassword, {AuthId})
+      this.ws.Command(Command.DirectorsChangeActivity, {AuthId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
   }
 
-  // AdminArea.ManagerAdmins.ChangeActivity
-  changeActivityManagerAdmins(AuthId: number): Promise<any> {
+  resetPasswordDirector(AuthId: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.ManagerAdminsChangeActivity, {AuthId})
+      this.ws.Command(Command.DirectorsResetPassword, {AuthId})
         .then(result => resolve(result))
         .catch(error => reject(error));
     });
