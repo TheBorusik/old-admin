@@ -119,6 +119,7 @@ import {ReleasesProcessesDialogComponent} from './_components/root/system/releas
 import { ReleasesNextComponent } from './_components/root/system/releases.next/releases.next.component';
 import { AddScriptDialogComponent } from './_components/root/system/releases.next/add-script-dialog/add-script-dialog.component';
 import { AddSystemDialogComponent } from './_components/root/system/releases.next/add-system-dialog/add-system-dialog.component';
+import { PushDialogComponent } from './_components/root/system/releases.next/push-dialog/push-dialog.component';
 
 @NgModule({
   declarations: [
@@ -204,6 +205,7 @@ import { AddSystemDialogComponent } from './_components/root/system/releases.nex
     ReleasesNextComponent,
     AddScriptDialogComponent,
     AddSystemDialogComponent,
+    PushDialogComponent,
   ],
   imports: [
     BrowserModule,

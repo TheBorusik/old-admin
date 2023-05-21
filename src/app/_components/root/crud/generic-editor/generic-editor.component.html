@@ -12,7 +12,7 @@
     <button (click)="this.loadModels()" mat-button
             matTooltip="Get CRUD Models"
             matTooltipClass="full-content-tooltip primary-tooltip"
-            matTooltipPosition="" style="align-self: stretch;">
+            style="align-self: stretch;">
       <mat-icon>sync</mat-icon>
     </button>
   </div>
@@ -100,7 +100,7 @@
               </ng-container>
               <ng-container *ngSwitchDefault matColumnDef="{{property.Name}}">
                 <th *matHeaderCellDef mat-header-cell> {{property.Name}} </th>
-                <td *matCellDef="let element" mat-cell>
+                <td *matCellDef="let element" mat-cell style="max-width: 100%">
                   {{element[property.Name]}}
                 </td>
               </ng-container>

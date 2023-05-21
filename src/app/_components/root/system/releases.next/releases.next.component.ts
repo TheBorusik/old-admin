@@ -8,6 +8,7 @@ import {animate, state, style, transition, trigger} from "@angular/animations";
 import {CustomTable, ReleasesService, TableSchema} from "../../../../_services/releases/releases.service";
 import {Validators} from "@angular/forms";
 import {AddSystemDialogComponent} from "./add-system-dialog/add-system-dialog.component";
+import {PushDialogComponent} from "./push-dialog/push-dialog.component";
 
 export interface ReleaseData {
   Stages: StageType[];
@@ -49,7 +50,6 @@ export interface SystemConfig {
   ImageTag: string;
 }
 
-
 export interface Script {
   Order: number;
   Database: string;
@@ -87,6 +87,7 @@ export interface Release {
   BaseVersion: number;
   CreatedAt: string;
   ConfirmedAt: string;
+  Jira: string;
   FileId: string;
   State: ReleaseStates;
   Conflicts: object;
@@ -295,40 +296,56 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
 
 
   pushRelease(release: Release) {
-    const dialog = this.app.dialogue('Templates', 'not_started',
-      'Write commit message for GitLab', null, null, {
-        width: '30%',
-        Theme: 'accent',
-        Submit: 'Push'
-      });
-    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      Message: [null]
-    });
-    dialog.componentInstance.FormFields = [
-      [
-        {
-          type: 'input',
-          label: 'Commit Message',
-          control: 'Message'
-        },
-      ]
-    ];
 
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        const message = dialog.componentInstance.FormGroup.value.Message;
-        this.loading = true;
-        this.releasesService.pushRelease(release, message)
-          .then(result => {
-            this.RELEASES = this.RELEASES.filter(x => x != release);
-            this.RELEASES.push(result);
-            this.dataSource.data = this.sortReleases(this.RELEASES);
-            this.app.say("primary", `Release ${release.Version} pushed.`)
-          })
-          .catch(e => console.log(e))
-          .finally(() => this.loading = false);
+    const dialogRef = this.dialog.open(PushDialogComponent, {
+      width: '35%',
+      panelClass: 'dialog',
+      data: {
+        JiraTaskUrl: release.Jira
       }
     });
+
+    dialogRef.afterClosed().subscribe(success => {
+      if (success) {
+        const dialog = this.app.dialogue('Templates', 'not_started',
+          'Write commit message for GitLab', null, null, {
+            width: '30%',
+            Theme: 'accent',
+            Submit: 'Push'
+          });
+        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+          Message: [null]
+        });
+        dialog.componentInstance.FormFields = [
+          [
+            {
+              type: 'input',
+              label: 'Commit Message',
+              control: 'Message'
+            },
+          ]
+        ];
+
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const message = dialog.componentInstance.FormGroup.value.Message;
+            this.loading = true;
+            this.releasesService.pushRelease(release, message)
+              .then(result => {
+                this.RELEASES = this.RELEASES.filter(x => x != release);
+                this.RELEASES.push(result);
+                this.dataSource.data = this.sortReleases(this.RELEASES);
+                this.app.say("primary", `Release ${release.Version} pushed.`)
+              })
+              .catch(e => console.log(e))
+              .finally(() => this.loading = false);
+          }
+        });
+      }
+
+    });
+
+
   }
 
   makeReleaseFile(release: Release) {
@@ -593,11 +610,6 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     });
   }
 
-
-  getJiraTaskName(url: string) {
-    return url.split(";").map(x => x.substring(x.length - 4));
-  }
-
   getScriptColor(name: string) {
     switch (name) {
       case 'observer':
@@ -687,5 +699,10 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
         return release.State == "UNLOCKED";
     }
   }
+
+  getJiraTaskName(url: string) {
+    return url.split(";").map(x => x.substring(x.length - 4));
+  }
+
 
 }

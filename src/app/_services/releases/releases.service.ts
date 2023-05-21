@@ -41,6 +41,18 @@ export class ReleasesService {
 
   }
 
+  getTaskTimespents = (task: string): Promise<any[]> => new Promise<any[]>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        Task: task
+      },
+      ProcessName: "System.Jira.Issue.GetWorklogs",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.TimeSpents))
+      .catch(error => reject(error))
+  );
   getDatabases = (): Promise<DatabaseSchema[]> => new Promise<DatabaseSchema[]>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
