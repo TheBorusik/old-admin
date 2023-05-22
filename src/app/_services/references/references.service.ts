@@ -147,7 +147,7 @@ export interface PaymentMethodBinding {
 export interface GateRestriction {
   Id: number;
   Gate: string;
-  PaymentMethod: PaymentMethod;
+  PaymentMethodBinding: PaymentMethodBinding;
   Currency: string;
 }
 
