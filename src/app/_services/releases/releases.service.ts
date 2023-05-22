@@ -41,6 +41,19 @@ export class ReleasesService {
 
   }
 
+
+  getTimespentsFile = (sprint: string): Promise<any[]> => new Promise<any[]>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        Sprint: sprint
+      },
+      ProcessName: "System.Jira.GetTimeSpent",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.FileUrl))
+      .catch(error => reject(error))
+  );
   getTaskTimespents = (task: string): Promise<any[]> => new Promise<any[]>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,

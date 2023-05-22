@@ -1,9 +1,12 @@
 <div class="container">
   <h1 class="component-title">Проверьте отмеченное время по задачи , все ли верно?</h1>
-  <button (click)="this.loadTimespents()" mat-button matTooltip="Get Timespents"
-          matTooltipClass="full-content-tooltip primary-tooltip">
-    <mat-icon>sync</mat-icon>
-  </button>
+  <div class="select-action">
+    <button (click)="this.loadTimespents()" mat-button matTooltip="Get Timespents"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>sync</mat-icon>
+    </button>
+    <a href="{{data.JiraTaskUrl}}" target="_blank" rel="noopener noreferrer">Отметить время</a>
+  </div>
 
   <div class="table-wrapper">
     <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
@@ -15,8 +18,7 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;" style="height: 48px;cursor: pointer"></tr>
       <tr *matNoDataRow class="mat-row">
         <td class="mat-cell" colspan="16">
-          <a href="{{data.JiraTaskUrl}}" target="_blank"
-             rel="noopener noreferrer">Отметить время</a>
+          Нет ни одной отметки
         </td>
       </tr>
     </table>

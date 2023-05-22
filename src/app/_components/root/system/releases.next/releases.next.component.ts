@@ -9,6 +9,7 @@ import {CustomTable, ReleasesService, TableSchema} from "../../../../_services/r
 import {Validators} from "@angular/forms";
 import {AddSystemDialogComponent} from "./add-system-dialog/add-system-dialog.component";
 import {PushDialogComponent} from "./push-dialog/push-dialog.component";
+import {AdminAreaService} from "../../../../_services/admin-area/admin-area.service";
 
 export interface ReleaseData {
   Stages: StageType[];
@@ -132,7 +133,7 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
 
   @ViewChild('paginator', {static: false}) paginator: MatPaginator;
 
-  constructor(public app: AppService, public dialog: MatDialog, public releasesService: ReleasesService) {
+  constructor(public app: AppService, public adminArea: AdminAreaService, public dialog: MatDialog, public releasesService: ReleasesService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'releases_next';
     this.dataSource = new MatTableDataSource<Release>();
@@ -175,6 +176,40 @@ export class ReleasesNextComponent implements OnInit, AfterViewInit {
     })
 
     return this.RELEASES;
+  }
+
+  getTimespents() {
+    const dialog = this.app.dialogue('Templates', 'not_started',
+      'Write sprint number', null, null, {
+        width: '30%',
+        Theme: 'accent',
+        Submit: 'GetFile'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Sprint: [null]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'number',
+          label: 'Sprint',
+          control: 'Sprint'
+        },
+      ]
+    ];
+
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const sprint = dialog.componentInstance.FormGroup.value.Sprint;
+        this.loading = true;
+        this.releasesService.getTimespentsFile(sprint)
+          .then(url => {
+            this.adminArea.getFile(url);
+          })
+          .catch(e => console.log(e))
+          .finally(() => this.loading = false);
+      }
+    });
   }
 
   getAllReleases() {
