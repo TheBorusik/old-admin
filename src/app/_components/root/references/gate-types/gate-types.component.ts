@@ -338,7 +338,7 @@ export class GateTypesComponent implements AfterViewInit {
   }
 
   addGateRestriction() {
-    this.references.getRelatedDataGateRestrictions().then(res => {
+    this.references.getRelatedDataGateRestrictions(this.expandedGate.Name).then(res => {
       const dialog = this.app.dialogue('Templates', 'add_circle',
         'Create new Gate Restriction', null, null, {
           width: '40%',
@@ -370,16 +370,16 @@ export class GateTypesComponent implements AfterViewInit {
             type: 'select',
             label: 'PaymentMethod',
             control: 'PaymentMethod',
-            options: res.PaymentMethods,
+            options: res.PaymentMethodBindings,
             prop: 'Id',
-            propName: 'DisplayName'
+            propName: 'BindingDisplayName'
           }
         ],
       ];
       dialog.afterClosed().subscribe(() => {
         if (dialog.componentInstance.Submit) {
           const formValue = dialog.componentInstance.FormGroup.value;
-          this.references.addGateRestriction({Gate: this.expandedGate.Name, Currency: formValue.Currency, PaymentMethodId: formValue.PaymentMethod}).then(res => {
+          this.references.addGateRestriction({Currency: formValue.Currency, PaymentMethodBindingId: formValue.PaymentMethod}).then(res => {
             this.gateRestrictions.push(res);
           });
         }

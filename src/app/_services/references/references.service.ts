@@ -667,9 +667,9 @@ export class ReferencesService {
     });
   }
 
-  getRelatedDataGateRestrictions(): Promise<any> {
+  getRelatedDataGateRestrictions(Id: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.ReferencesGateRestrictionsAddRelatedData, {})
+      this.ws.Command(Command.ReferencesGateRestrictionsAddRelatedData, {Gate: Id})
         .then(result => {
           resolve(result);
         })
