@@ -221,8 +221,8 @@
                             class="value"> {{restriction.Currency}} </span>
                         </div>
                         <div class="detail-item">
-                          <span class="name"> Payment method </span>
-                          <span class="value"> {{restriction.PaymentMethodBinding.PaymentMethod.DisplayName}} </span>
+                          <span class="name"> Payment method Binding </span>
+                          <span class="value"> {{restriction.PaymentMethodBinding.PaymentMethod.DisplayName}} {{restriction.PaymentMethodBinding.Operation}}</span>
                         </div>
                         <div class="detail-action">
                           <button (click)="deleteGateRestriction(restriction.Id)" color="warn"
