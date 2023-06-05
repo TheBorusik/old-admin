@@ -63,7 +63,7 @@ export class AddFeeGroupDialogComponent implements OnInit {
       } = this.Form.value;
 
       this.admin.createFeeGroup({
-        MercId: null,
+        MercId: this.data.MercId,
         AuthId: null,
         TerminalId: Terminal.Id,
         Gate: Terminal.Gate,
