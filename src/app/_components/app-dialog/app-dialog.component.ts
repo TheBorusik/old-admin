@@ -1851,8 +1851,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   addChip(control: any, event: MatChipInputEvent) {
-    console.log(event);
-    console.log(this.FormGroup.get(control))
     this.FormGroup.get(control).value.push(event.value);
     event.chipInput.clear();
   }
