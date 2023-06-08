@@ -4050,6 +4050,15 @@
         </mat-error>
       </mat-form-field>
     </ng-template>
+    <ng-template #textarea let-control='control' let-label='label'>
+      <mat-form-field class="field" color="accent">
+        <mat-label>{{label}}</mat-label>
+        <textarea [formControlName]="control" matInput></textarea>
+        <mat-error *ngIf="FormGroup.get(control).hasError('required')">
+          Field is <strong>required</strong>
+        </mat-error>
+      </mat-form-field>
+    </ng-template>
 
     <ng-template #fileInput let-accept='accept' let-control='control' let-label='label'>
       <mat-form-field class="field">
@@ -4298,6 +4307,7 @@
                   pattern: field.pattern}"
                     [ngTemplateOutlet]="
                   field.type === 'input' ? input : (
+                  field.type === 'textarea' ? textarea : (
                   field.type === 'string' ? input : (
                   field.type === 'boolean' ? boolean : (
                   field.type === 'button' ? button : (
@@ -4309,7 +4319,7 @@
                   field.type === 'file'? fileInput : (
                   field.type === 'fileControl'? fileControl : (
                   field.type === 'autocomplete'? autocompleteInput :(
-                  field.type === 'monaco'? monaco : null))))))))))))">
+                  field.type === 'monaco'? monaco : null)))))))))))))">
       </ng-container>
     </div>
   </form>
@@ -4360,6 +4370,31 @@
       <mat-error *ngIf="FormGroup.get(control).hasError('pattern')">
         {{patternMessage ? patternMessage : FormGroup.get(control).errors['pattern']['requiredPattern']}}
       </mat-error>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #textarea let-control='control' let-label='label' let-rows='rows'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <textarea [formControlName]="control" [rows]="rows" matInput></textarea>
+      <mat-error *ngIf="FormGroup.get(control).hasError('required')">
+        Field is <strong>required</strong>
+      </mat-error>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #chipsAutocomplete let-control='control' let-label='label' let-separatorKeysCodes='separatorKeysCodes'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <mat-chip-list #chipList [formControlName]="control">
+        <mat-chip *ngFor="let chip of FormGroup.get(control).value" (removed)="removeChip(control, chip)">
+          {{chip}}
+          <mat-icon matChipRemove>cancel</mat-icon>
+        </mat-chip>
+        <input [matChipInputFor]="chipList"
+               [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+               (matChipInputTokenEnd)="addChip(control, $event)">
+      </mat-chip-list>
     </mat-form-field>
   </ng-template>
 
@@ -4660,10 +4695,14 @@
                   min: field.min,
                   max: field.max,
                   pattern: field.pattern,
-                  patternMessage: field.patternMessage
+                  patternMessage: field.patternMessage,
+                  separatorKeysCodes: field.separatorKeysCodes,
+                  rows: field.rows
                   }"
                   [ngTemplateOutlet]="
                   field.type === 'input' ? input : (
+                  field.type === 'textarea' ? textarea : (
+                  field.type === 'chipsAutocomplete' ? chipsAutocomplete : (
                   field.type === 'string' ? input : (
                   field.type === 'boolean' ? boolean : (
                   field.type === 'toggle' ? toggle : (
@@ -4675,7 +4714,7 @@
                   field.type === 'file'? fileInput : (
                   field.type === 'fileControl'? fileControl : (
                   field.type === 'autocomplete'? autocompleteInput :(
-                  field.type === 'monaco'? monaco : null))))))))))))">
+                  field.type === 'monaco'? monaco : null))))))))))))))">
     </ng-container>
   </div>
 

@@ -33,6 +33,7 @@ import {debounce, distinctUntilChanged, filter, switchMap, take, takeUntil} from
 import {rules} from '../root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-rules';
 import CustomLanguage from '../root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-lang';
 import {Subject, timer} from "rxjs";
+import {MatChipInputEvent} from "@angular/material/chips";
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -69,6 +70,8 @@ export interface Filed {
   multiple: boolean;
   async: boolean;
   upperCase: boolean;
+  separatorKeysCodes: number[];
+  rows: number;
 }
 
 @Component({
@@ -1845,6 +1848,18 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.registerCompletionItemProvider?.dispose();
     this.unsubscribe.complete();
+  }
+
+  addChip(control: any, event: MatChipInputEvent) {
+    this.FormGroup.get(control).value.push(event.value);
+    event.chipInput.clear();
+  }
+
+  removeChip(control: any, chip: any) {
+    const index = this.FormGroup.get(control).value.indexOf(chip);
+    if (index >= 0) {
+      this.FormGroup.get(control).value.splice(index, 1);
+    }
   }
 }
 
