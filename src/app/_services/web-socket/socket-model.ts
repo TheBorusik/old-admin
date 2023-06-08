@@ -476,9 +476,15 @@ export enum Command {
   BindingFileUpdate = 'AdminArea.BindingFile.Update',
   // endregion
 
+  // region Email Templates
+  GetAllEmailTemplates = 'AdminArea.EmailTemplates.GetAll',
+  AddEmailTemplates = 'AdminArea.EmailTemplates.Add',
+  UpdateEmailTemplates = 'AdminArea.EmailTemplates.Update',
+  DeleteEmailTemplate  = 'AdminArea.EmailTemplates.Delete',
+  // endregion
+
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
-
   GetBinInfo = 'AdminArea.Cards.BinInfo.Get',
   GetBankInfo = 'AdminArea.Cards.References.Bank',
   // endregion

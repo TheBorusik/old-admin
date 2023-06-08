@@ -153,7 +153,8 @@
     app.Permissions.includes(534) ||
     app.Permissions.includes(559) ||
     app.Permissions.includes(565) ||
-    app.Permissions.includes(694)" [class.active]="app.MenuActive === 'gateway'"
+    app.Permissions.includes(694) ||
+    app.Permissions.includes(1675)" [class.active]="app.MenuActive === 'gateway'"
             color="accent"
             mat-flat-button>
       <mat-icon>perm_data_setting</mat-icon>
@@ -241,6 +242,15 @@
         <span *ngIf="app.MenuActiveItem === 'sms'" class="marker"></span>
         <mat-icon>sms</mat-icon>
         <span *ngIf="!app.collapsedMenu">SMS</span>
+      </button>
+      <button (click)="navigation('/home/gateway/email_templates', 'gateway', 'email_templates')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(1675)"
+              [class.active]="app.MenuActiveItem === 'email_templates'"
+              [disabled]="app.MenuActiveItem === 'email_templates'"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'email_templates'" class="marker"></span>
+        <mat-icon>email</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Email Templates</span>
       </button>
     </div>
     <!--  endregion  -->

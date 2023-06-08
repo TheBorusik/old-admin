@@ -1094,6 +1094,13 @@ export interface Script {
   Value: string;
 }
 
+export interface EmailTemplate {
+  Id: number,
+  Name: string,
+  Subject: string;
+  Body: string;
+  Data: {FiledNames: string[]}
+}
 
 @Injectable({
   providedIn: 'root'
@@ -4005,6 +4012,58 @@ export class AdminAreaService {
   deleteFileBinding(Id: number): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.BindingFileDelete, {Id})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // endregion
+
+  // region Email Templates
+
+  getEmailTemplates(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetAllEmailTemplates, {})
+        .then(result => {
+          resolve(result.EmailTemplates);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  updateEmailTemplate(template): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.UpdateEmailTemplates, {...template})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  addEmailTemplate(template): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AddEmailTemplates, {...template})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  deleteEmailTemplate(Id: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.DeleteEmailTemplate, {Id})
         .then(result => {
           resolve(result);
         })

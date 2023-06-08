@@ -58,6 +58,7 @@ import {CatalogsComponent} from './_components/root/system/catalogs/catalogs.com
 import {TurnoversComponent} from './_components/root/finance/turnovers/turnovers.component';
 import {FileBindingsComponent} from './_components/root/system/file-bindings/file-bindings.component';
 import {ReleasesNextComponent} from "./_components/root/system/releases.next/releases.next.component";
+import {EmailTemplatesComponent} from "./_components/root/gateway/email-templates/email-templates.component";
 // endregion
 
 const routes: Routes = [
@@ -159,6 +160,9 @@ const routes: Routes = [
           },
           {
             path: 'sms', component: ShortMessageComponent,
+          },
+          {
+            path: 'email_templates', component: EmailTemplatesComponent,
           },
         ]
       },

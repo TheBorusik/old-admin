@@ -120,6 +120,7 @@ import { ReleasesNextComponent } from './_components/root/system/releases.next/r
 import { AddScriptDialogComponent } from './_components/root/system/releases.next/add-script-dialog/add-script-dialog.component';
 import { AddSystemDialogComponent } from './_components/root/system/releases.next/add-system-dialog/add-system-dialog.component';
 import { PushDialogComponent } from './_components/root/system/releases.next/push-dialog/push-dialog.component';
+import {EmailTemplatesComponent} from "./_components/root/gateway/email-templates/email-templates.component";
 
 @NgModule({
   declarations: [
@@ -206,6 +207,7 @@ import { PushDialogComponent } from './_components/root/system/releases.next/pus
     AddScriptDialogComponent,
     AddSystemDialogComponent,
     PushDialogComponent,
+    EmailTemplatesComponent,
   ],
   imports: [
     BrowserModule,

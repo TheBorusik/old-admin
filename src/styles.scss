@@ -239,6 +239,10 @@ $BroAdmin-dark: mat.define-dark-theme((
     max-width: unset !important;
   }
 
+  .pre-tooltip {
+    white-space: pre;
+  }
+
   .warn-tooltip {
     background: $warn;
   }
