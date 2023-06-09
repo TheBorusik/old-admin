@@ -2077,6 +2077,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
                 }
               });
               this.updateView();
+              this.updateRouteView(this.expandedMerchant.expandedRoute);
             });
           }
         });
