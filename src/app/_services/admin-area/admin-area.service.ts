@@ -1215,7 +1215,44 @@ export class AdminAreaService {
 
   // endregion
 
+
+  addPrefilledData(name: string, application: string, context: string, data: object): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) =>
+      this.ws.Command(Command.PrefilledDataAdd, {
+        Name: name,
+        Application: application,
+        Context: context,
+        Data: data
+      })
+        .then(result => resolve(result.PrefilledData))
+        .catch(error => reject(error))
+    );
+  }
+
+  updatePrefilledData(id: number, data: object): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) =>
+      this.ws.Command(Command.PrefilledDataUpdate, {
+        Id: id,
+        Data: data
+      })
+        .then(result => resolve(result.PrefilledData))
+        .catch(error => reject(error))
+    );
+  }
+
+  deletePrefilledData(id: number): Promise<any[]> {
+    return new Promise<any[]>((resolve, reject) =>
+      this.ws.Command(Command.PrefilledDataDelete, {
+        Id: id
+      })
+        .then(result => resolve(result.PrefilledData))
+        .catch(error => reject(error))
+    );
+  }
+
+
   // region Limits
+
 
   turnOversGroupByRelatedData(): Promise<any[]> {
     return new Promise<any[]>((resolve, reject) =>
@@ -1224,6 +1261,7 @@ export class AdminAreaService {
         .catch(error => reject(error))
     );
   }
+
 
   getTurnOversGroupBy(data: any): Promise<any[]> {
     return new Promise<any[]>((resolve, reject) =>

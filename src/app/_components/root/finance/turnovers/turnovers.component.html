@@ -125,7 +125,40 @@
 
   </ng-template>
 
-  <span>Grouping</span>
+  <div class="custom-filters">
+    <span>Grouping</span>
+    <button (click)="addPrefilledData()" class="export-button" mat-button>
+      Add
+    </button>
+    <button [disabled]="this.SelectedPrefilledData==null" (click)="updatePrefilledData()" class="export-button"
+            mat-button>
+      Update
+    </button>
+    <button [disabled]="this.SelectedPrefilledData==null" (click)="deletePrefilledData()" class="export-button"
+            mat-button>
+      Delete
+    </button>
+    <mat-form-field>
+
+      <mat-label>Saved filters</mat-label>
+      <mat-select (closed)="search.value = ''"
+                  (selectionChange)="onSelectPrefilledData($event.value)"
+                  [(ngModel)]="SelectedPrefilledData"
+                  (openedChange)="search.focus()">
+        <mat-form-field class="field"
+                        style="position: sticky; top: 0;background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+          <input #search matInput placeholder="Search">
+        </mat-form-field>
+        <mat-option
+          *ngFor="let model of filterData(search.value)"
+          [value]="model">
+          {{model["Name"]}}
+        </mat-option>
+      </mat-select>
+
+    </mat-form-field>
+  </div>
+
   <mat-divider></mat-divider>
 
   <form [formGroup]="GroupingForm" class="form"
@@ -178,6 +211,11 @@
             style="flex: 1; align-self: stretch; justify-self: stretch">
       Get
     </button>
+    <button (click)="resetData()"
+            mat-flat-button
+            style="flex: 1; align-self: stretch; justify-self: stretch">
+      Reset
+    </button>
   </form>
 
   <span>Filtering</span>
@@ -222,7 +260,7 @@
 
   </form>
 
-  <div class="tab-action" style="width: 100%">
+  <div class="tab-action">
     <mat-form-field appearance="fill" class="field" color="accent">
       <mat-label>Search Transaction</mat-label>
       <mat-icon matPrefix>search</mat-icon>

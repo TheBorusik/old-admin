@@ -5,6 +5,12 @@
   overflow: auto;
 }
 
+.custom-filters {
+  display: grid;
+  grid-template-columns: 1fr min-content min-content min-content 1fr;
+  align-items: center;
+}
+
 td, th {
   height: 48px;
   padding: 5px !important;

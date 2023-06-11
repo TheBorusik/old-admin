@@ -179,6 +179,9 @@ export enum Command {
 
   // region AdminArea
 
+  PrefilledDataAdd = 'AdminArea.PrefilledData.Add',
+  PrefilledDataUpdate = 'AdminArea.PrefilledData.Update',
+  PrefilledDataDelete = 'AdminArea.PrefilledData.Delete',
   MerchantsTransactionFinancialGroupByRelatedData = 'AdminArea.Merchants.Transaction.Financial.GroupBy.GetRelatedData',
   MerchantsTransactionFinancialGroupBy = 'AdminArea.Merchants.Transaction.Financial.GroupBy',
 
@@ -480,7 +483,7 @@ export enum Command {
   GetAllEmailTemplates = 'AdminArea.EmailTemplates.GetAll',
   AddEmailTemplates = 'AdminArea.EmailTemplates.Add',
   UpdateEmailTemplates = 'AdminArea.EmailTemplates.Update',
-  DeleteEmailTemplate  = 'AdminArea.EmailTemplates.Delete',
+  DeleteEmailTemplate = 'AdminArea.EmailTemplates.Delete',
   // endregion
 
   // region Other

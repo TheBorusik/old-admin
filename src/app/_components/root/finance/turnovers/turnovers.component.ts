@@ -7,6 +7,25 @@ import {MatOption} from "@angular/material/core";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatPaginator} from "@angular/material/paginator";
 
+export interface PrefilledData {
+  Id: number,
+  Name: string
+  Data: {
+    Grouping: {
+      [s: string]: string
+    },
+    DateType: 'day' | 'month' | 'year',
+    MercIds: [],
+    AuthIds: [],
+    Gates: [],
+    TerminalAccessIds: [],
+    Operations: [],
+    PaymentMethods: [],
+    Currencies: [],
+    States: [],
+  }
+}
+
 @Component({
   selector: 'app-turnovers',
   templateUrl: './turnovers.component.html',
@@ -41,9 +60,15 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
   RelatedData: any;
   SummaryRow: any;
 
+  PrefilledDatas: PrefilledData[];
+  SelectedPrefilledData: PrefilledData;
+
   constructor(private formBuilder: FormBuilder, public app: AppService, public admin: AdminAreaService) {
     this.app.MenuActive = 'finance';
     this.app.MenuActiveItem = 'turnovers';
+
+    this.PrefilledDatas = [];
+    this.SelectedPrefilledData = null;
 
     this.RelatedData = {
       Merchants: [],
@@ -54,8 +79,19 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
       PaymentMethods: [],
       Currencies: [],
       Statuses: [],
-      TimeZones: []
+      TimeZones: [],
+
     };
+
+    this.initData();
+
+    this.app.getStorage('TurnOversPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 10;
+    });
+  }
+
+  initData() {
+    this.SelectedPrefilledData = null;
 
     this.FilterForm = this.formBuilder.group({
       Merchants: [],
@@ -78,11 +114,8 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
       GroupBy: [[]],
       TimeZone: ['UTC', Validators.required]
     });
-
-    this.app.getStorage('TurnOversPageSize').then(result => {
-      this.pageSize = result ? Number(result) : 10;
-    });
   }
+
 
   startFilter = (d: Date | null): boolean => {
     const day = (d || new Date());
@@ -112,22 +145,96 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
     this.app.navigate('home/finance/turnovers');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.admin.turnOversGroupByRelatedData().then((relatedData: any) => {
-          this.RelatedData = relatedData;
+        this.admin.turnOversGroupByRelatedData().then((result: any) => {
+          this.RelatedData = result.RelatedData;
+          this.PrefilledDatas = result.PrefilledDatas;
         });
         clearInterval(interval);
       }
     }, 100);
   }
 
+
+  onSelectPrefilledData(model: PrefilledData) {
+    this.GroupingForm.get('GroupBy').setValue(Object.keys(model.Data.Grouping));
+    this.GroupingForm.get('DateType').setValue(model.Data.DateType);
+    this.FilterForm.get('Merchants').setValue(this.RelatedData.Merchants.filter(x => model.Data.MercIds.some(value => value == x['Id'])));
+    this.FilterForm.get('Websites').setValue(this.RelatedData.Websites.filter(x => model.Data.AuthIds.some(value => value == x['AuthId'])));
+    this.FilterForm.get('Providers').setValue(this.RelatedData.Providers.filter(x => model.Data.Gates.some(value => value == x['Name'])));
+    this.FilterForm.get('Terminals').setValue(this.RelatedData.Terminals.filter(x => model.Data.TerminalAccessIds.some(value => value == x['Id'])));
+    this.FilterForm.get('Operations').setValue(this.RelatedData.Operations.filter(x => model.Data.Operations.some(value => value == x['Name'])));
+    this.FilterForm.get('PaymentMethods').setValue(this.RelatedData.PaymentMethods.filter(x => model.Data.PaymentMethods.some(value => value == x['Name'])));
+    this.FilterForm.get('Currencies').setValue(this.RelatedData.Currencies.filter(x => model.Data.Currencies.some(value => value == x['Code'])));
+    this.FilterForm.get('Statuses').setValue(this.RelatedData.Statuses.filter(x => model.Data.States.some(value => value == x)));
+  }
+
+  filterData(filter: string) {
+    return this.PrefilledDatas.filter(x => x.Name.toLowerCase().includes(filter.toLowerCase()));
+  }
+  addPrefilledData() {
+    const dialog = this.app.dialogue('Templates', 'not_started',
+      'Please write name of prefilled data', null, null, {
+        width: '30%',
+        Theme: 'accent',
+        Submit: 'Add'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Name: [null]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'string',
+          label: 'Name',
+          control: 'Name'
+        },
+      ]
+    ];
+
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const name = dialog.componentInstance.FormGroup.value.Name;
+        const data = this.getGroupByData();
+        this.admin.addPrefilledData(name, 'AdminArea', 'Turnovers', data)
+          .then((result: any) => {
+            this.PrefilledDatas.push(result);
+            this.SelectedPrefilledData = result;
+          })
+          .catch(e => console.log(e));
+
+      }
+    });
+  }
+
+  updatePrefilledData() {
+    if (this.SelectedPrefilledData) {
+      const data = this.getGroupByData();
+      this.admin.updatePrefilledData(this.SelectedPrefilledData.Id, data)
+        .then((result: any) => {
+          this.PrefilledDatas = this.PrefilledDatas.filter(x => x.Id != result.Id);
+          this.PrefilledDatas.push(result);
+          this.SelectedPrefilledData = result;
+        })
+        .catch(e => console.log(e));
+    }
+  }
+
+  deletePrefilledData() {
+    if (this.SelectedPrefilledData) {
+      this.admin.deletePrefilledData(this.SelectedPrefilledData.Id)
+        .then((result: any) => {
+          this.PrefilledDatas = this.PrefilledDatas.filter(x => x.Id != result.Id);
+          this.SelectedPrefilledData = null;
+        })
+        .catch(e => console.log(e));
+    }
+  }
+
+
   getTurnOversGroupBy() {
 
     if (this.DateRange.valid && this.GroupingForm.valid) {
-      const data = {};
-      this.GroupingForm.get('GroupBy').value.reduce((result, curr) => {
-        result[curr] = true;
-        return result;
-      }, data)
+      const data = this.getGroupByData();
 
       const start = this.DateRange.get('start').value;
       const end = this.DateRange.get('end').value;
@@ -135,17 +242,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
       const dateFrom = new Date(start.getFullYear(), start.getMonth(), start.getDate(), timeZone).toJSON();
       const dateTo = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1, 3, 0, 0, timeZone).toJSON();
 
-      data['DateType'] = this.GroupingForm.get('DateType').value
       data['TimeZone'] = this.GroupingForm.get('TimeZone').value;
-      data['MercIds'] = this.FilterForm.get('Merchants').value?.map(x => x['Id']);
-      data['AuthIds'] = this.FilterForm.get('Websites').value?.map(x => x['AuthId']);
-      data['Gates'] = this.FilterForm.get('Providers').value?.map(x => x['Name']);
-      data['TerminalAccessIds'] = this.FilterForm.get('Terminals').value?.map(x => x['Id']);
-      data['Operations'] = this.FilterForm.get('Operations').value?.map(x => x['Name']);
-      data['PaymentMethods'] = this.FilterForm.get('PaymentMethods').value?.map(x => x['Name']);
-      data['Currencies'] = this.FilterForm.get('Currencies').value?.map(x => x['Code']);
-
-      data['States'] = this.FilterForm.get('Statuses').value;
       data['DateFrom'] = dateFrom;
       data['DateTo'] = dateTo;
 
@@ -154,6 +251,34 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
         this.TurnOversSource.data = result.Models;
       })
     }
+  }
+
+  resetData() {
+    this.initData();
+  }
+
+
+  getGroupByData() {
+    const data = {
+      Grouping: {}
+    };
+    this.GroupingForm.get('GroupBy').value.reduce((result, curr) => {
+      result.Grouping[curr] = true;
+      return result;
+    }, data)
+
+    data['DateType'] = this.GroupingForm.get('DateType').value
+    data['MercIds'] = this.FilterForm.get('Merchants').value?.map(x => x['Id']);
+    data['AuthIds'] = this.FilterForm.get('Websites').value?.map(x => x['AuthId']);
+    data['Gates'] = this.FilterForm.get('Providers').value?.map(x => x['Name']);
+    data['TerminalAccessIds'] = this.FilterForm.get('Terminals').value?.map(x => x['Id']);
+    data['Operations'] = this.FilterForm.get('Operations').value?.map(x => x['Name']);
+    data['PaymentMethods'] = this.FilterForm.get('PaymentMethods').value?.map(x => x['Name']);
+    data['Currencies'] = this.FilterForm.get('Currencies').value?.map(x => x['Code']);
+    data['States'] = this.FilterForm.get('Statuses').value;
+
+
+    return data;
   }
 
 
