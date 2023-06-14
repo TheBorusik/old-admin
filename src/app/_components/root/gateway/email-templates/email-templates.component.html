@@ -37,7 +37,7 @@
       <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
         <!-- Id Column -->
         <ng-container matColumnDef="Id">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>ID</th>
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Id</th>
           <td *matCellDef="let element" mat-cell matTooltip="{{element['Id']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
               matTooltipPosition="left"> {{element['Id']}} </td>
@@ -51,14 +51,14 @@
         </ng-container>
         <!-- Gate Column -->
         <ng-container matColumnDef="Subject">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Gate</th>
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Subject</th>
           <td *matCellDef="let element" mat-cell matTooltip="{{element['Subject']}}"
               matTooltipClass="full-content-tooltip primary-tooltip pre-tooltip"
               matTooltipPosition="left"> {{element['Subject']}} </td>
         </ng-container>
         <!-- Description Column -->
         <ng-container matColumnDef="Body">
-          <th *matHeaderCellDef mat-header-cell mat-sort-header>Description</th>
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>Body</th>
           <td *matCellDef="let element" mat-cell matTooltip="{{element['Body']}}"
               matTooltipClass="full-content-tooltip primary-tooltip pre-tooltip"
               matTooltipPosition="left"> {{element['Body']}} </td>

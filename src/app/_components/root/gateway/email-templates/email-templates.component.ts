@@ -179,8 +179,20 @@ export class EmailTemplatesComponent implements OnInit, AfterViewInit {
   }
 
   deleteEmailTemplate(emailTemplate) {
-    this.admin.deleteEmailTemplate(emailTemplate.Id).then(() => {
-      this.getEmailTemplates();
-    })
+    const dialog = this.app.dialogue('Templates', 'delete_forever',
+      `Do you want to delete a ${emailTemplate.Name} Template?`, null,
+      null, {
+        width: '40%',
+        Theme: 'warn',
+        Submit: 'Remove'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.admin.deleteEmailTemplate(emailTemplate.Id).then(() => {
+          this.getEmailTemplates();
+        });
+      }
+    });
+
   }
 }
