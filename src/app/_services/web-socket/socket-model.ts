@@ -265,16 +265,10 @@ export enum Command {
 
   GetAllPaymentRoutes = 'AdminArea.PaymentRoute.GetAll',
   GetRelatedDataPaymentRoutes = 'AdminArea.PaymentRoute.GetRelatedData',
-  SetPriorityPaymentRoutes = 'AdminArea.PaymentRoute.SetPriority',
-  CopyPaymentRoutes = 'AdminArea.PaymentRoute.Copy',
-  AddPaymentRoutes = 'AdminArea.PaymentRoute.Add',
-  ChangeStatePaymentRoutes = 'AdminArea.PaymentRoute.ChangeState',
-  DeletePaymentRoutes = 'AdminArea.PaymentRoute.Delete',
 
   GetPaymentRouteRules = 'AdminArea.PaymentRoute.Rule.GetAll',
   GetPaymentRouteRuleRelatedData = 'AdminArea.PaymentRoute.Rule.GetRelatedData',
   SetPriorityPaymentRouteRule = 'AdminArea.PaymentRoute.Rule.SetPriority',
-  AddPaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Add',
   UpdatePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Update',
   DeletePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Delete',
 

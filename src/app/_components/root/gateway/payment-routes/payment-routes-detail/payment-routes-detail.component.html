@@ -30,23 +30,6 @@
         Conflict of priority
       </span>
     </h1>
-    <span class="delimiter"></span>
-    <div style="display: flex;">
-      <button (click)="Route.State = 'Active'; paymentRoutes.setRoutState(Route)"
-              *ngIf="Route.State === 'Blocked' || Route.State === 'NotConfigured'"
-              [disabled]="!Route.IsConfigured"
-              color="accent" mat-flat-button
-              style="padding: 0 16px;">
-        Activate
-      </button>
-      <button (click)="Route.State = 'Blocked'; paymentRoutes.setRoutState(Route)"
-              *ngIf="Route.State === 'Active' || Route.State === 'NotConfigured'"
-              [disabled]="!Route.IsConfigured"
-              color="warn" mat-flat-button
-              style="padding: 0 16px; margin-left: 5px">
-        Block
-      </button>
-    </div>
   </div>
   <div style="display: flex; flex-direction: column">
     <table [dataSource]="dataSource" mat-table style="padding: 0">
@@ -112,7 +95,7 @@
       <ng-container matColumnDef="Rules">
         <th *matHeaderCellDef mat-header-cell>Rules</th>
         <td *matCellDef="let element"
-            style="display: flex; font-weight: 500; font-size: 14px; line-height: 19px;">
+            style="display: flex; font-weight: 500; font-size: 14px; line-height: 19px; align-items: center">
           <mat-chip-list style="margin: 10px; z-index: 9">
             <mat-chip *ngIf="element.Rule['PaymentSystems'] && element.Rule['PaymentSystems'].length > 0" class="chips"
                       style="background: #00D797">
@@ -220,17 +203,8 @@
                   color="primary"
                   mat-icon-button
                   matTooltip="Edit"
-                  matTooltipClass="full-content-tooltip primary-tooltip"
-                  style="align-self: flex-start">
+                  matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>edit_note</mat-icon>
-          </button>
-          <button (click)="removeTerminal(element.Rule)"
-                  color="warn"
-                  mat-icon-button
-                  matTooltip="Delete"
-                  matTooltipClass="full-content-tooltip warn-tooltip"
-                  style="align-self: flex-start">
-            <mat-icon>delete_sweep</mat-icon>
           </button>
         </td>
       </ng-container>

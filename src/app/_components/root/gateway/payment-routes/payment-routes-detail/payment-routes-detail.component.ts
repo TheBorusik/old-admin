@@ -237,9 +237,4 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
     this.Route = null;
     this.paymentRoutes.showDetails = false;
   }
-
-  private _filtrateTerminals(value, array, key): { Id: number; Name: string; }[] {
-    const filterValue = typeof value === 'string' ? value.toLowerCase() : value;
-    return array.filter(option => typeof value === 'string' ? option[key].toLowerCase().includes(filterValue) : option[key] === filterValue);
-  }
 }

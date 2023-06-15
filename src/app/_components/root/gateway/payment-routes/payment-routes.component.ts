@@ -22,11 +22,9 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
   ClickListen;
   PaymentRoutes: PaymentRoute[] = [];
   dataSource = new MatTableDataSource<PaymentRoute>(this.PaymentRoutes);
-  displayedColumns: string[] = ['Id', 'Priority', 'Name', 'Website', 'Currency', 'PaymentMethod', 'Action'];
+  displayedColumns: string[] = ['Id', 'Name', 'Website', 'Currency', 'PaymentMethod', 'Action'];
   expandedRoute: PaymentRoute | null;
   SelectRoute: PaymentRoute;
-
-  routeRequest: boolean;
 
   PaymentRoutesFilter: FormGroup = this.formBuilder.group({
     MercId: [null, Validators.required],
@@ -162,48 +160,6 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  setRoutPriority(route: PaymentRoute, direction: 'Up' | 'Down') {
-    const MercId = this.PaymentRoutesFilter.value.MercId;
-    const priority = route.Priority;
-    route.Conflict = false;
-    switch (direction) {
-      case 'Up': {
-        route.Priority++;
-        break;
-      }
-      case 'Down': {
-        route.Priority--;
-        break;
-      }
-    }
-    this.admin.setPriorityPaymentRoutes(MercId, route).then(result => {
-      route.Priority = result.Priority;
-      this.PaymentRoutes.forEach(item => {
-        if (item.Id !== result.Id) {
-          item.Conflict = false;
-        }
-      });
-      this.updateView();
-    }).catch(() => {
-      route.Priority = priority;
-    });
-  }
-
-  setRoutState(route: PaymentRoute) {
-    const MercId = this.PaymentRoutesFilter.value.MercId;
-    this.admin.setStatePaymentRoutes(MercId, route).then(result => {
-      route.State = result.State;
-      this.DetailRoute.State = result.State;
-      this.PaymentRoutes.forEach(item => {
-        if (item.Id === result.Id) {
-          Object.assign(item, result);
-        }
-      });
-      this.updateView();
-    }).catch(() => {
-    });
-  }
-
   getRoutDetail(route: PaymentRoute) {
     const MercId = this.PaymentRoutesFilter.value.MercId;
     this.admin.getPaymentRouteRules(MercId, route)
@@ -215,158 +171,6 @@ export class PaymentRoutesComponent implements OnInit, AfterViewInit {
       })
       .catch(() => {
       });
-  }
-
-  addRoute() {
-    const MercId = this.PaymentRoutesFilter.value.MercId;
-    const dialog = this.app.dialogue('Templates', 'add_circle',
-      `Add Payment Route for the Merchant ID: ${MercId}`, null, null, {
-        width: '40%',
-        Theme: 'accent',
-        Submit: 'Add'
-      });
-    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      AuthId: [null, Validators.required],
-      PaymentMethodId: [null, Validators.required],
-      Currency: [null, Validators.required],
-      Direction: [null, Validators.required],
-      Priority: [100, Validators.required],
-    });
-    dialog.componentInstance.FormFields = [
-      [
-        {
-          type: 'select',
-          label: 'Website',
-          control: 'AuthId',
-          options: this.Websites,
-          prop: 'AuthId',
-          propName: 'Name'
-        },
-        {
-          type: 'select',
-          label: 'Payment Method',
-          control: 'PaymentMethodId',
-          options: this.PaymentMethods,
-          prop: 'Id',
-          propName: 'Name'
-        },
-        {
-          type: 'select',
-          label: 'Currency',
-          control: 'Currency',
-          options: this.Currencies,
-          prop: 'Code',
-        },
-      ],
-      [
-        {
-          type: 'select',
-          label: 'Direction',
-          control: 'Direction',
-          options: [{Name: 'Payin', Id: 'IN'}, {Name: 'Payout', Id: 'OUT'}],
-          prop: 'Id',
-          propName: 'Name'
-        },
-        {
-          type: 'number',
-          label: 'Priority',
-          control: 'Priority',
-          max: 100,
-          min: 1,
-          placeholder: 'Min 1, Max 100'
-        }
-      ],
-    ];
-    dialog.afterClosed()
-      .subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          const NewRoute = {
-            MercId,
-            ...dialog.componentInstance.FormGroup.value,
-            Name: ''
-          };
-          const nowDate = new Date().toLocaleDateString('RU');
-          let DayCount = 1;
-          this.PaymentRoutes.forEach(item => {
-            if (item.Name?.includes(nowDate)) {
-              DayCount++;
-            }
-          });
-          NewRoute.Name = this.PaymentMethods.find(item => item.Id === NewRoute.PaymentMethodId).Name
-            + ' ' + NewRoute.Currency
-            + ' ' + nowDate + '-' + DayCount;
-          this.routeRequest = true;
-          this.admin.addPaymentRoutes(NewRoute).then(result => {
-            this.Websites.forEach(Website => {
-              if (result.AuthId === Website.AuthId) {
-                result.Website = Website;
-              }
-            });
-            this.PaymentMethods.forEach(PaymentMethod => {
-              if (result.PaymentMethodId === PaymentMethod.Id) {
-                result.PaymentMethod = PaymentMethod;
-              }
-            });
-            this.PaymentRoutes.push(result);
-            this.updateView();
-            this.routeRequest = false;
-            this.app.say('accent', `Route "${result.Id} - ${result.Name}" created.`);
-          }).catch(() => {
-            this.routeRequest = false;
-          });
-        }
-      });
-  }
-
-  copyRoute(route: PaymentRoute) {
-    const MercId = this.PaymentRoutesFilter.value.MercId;
-    const nowDate = new Date().toLocaleDateString('RU');
-    let DayCount = 1;
-    this.PaymentRoutes.forEach(item => {
-      if (item.Name?.includes(nowDate)) {
-        DayCount++;
-      }
-    });
-    const Name = this.PaymentMethods.find(item => item.Id === route.PaymentMethodId).Name
-      + ' ' + route.Currency
-      + ' ' + nowDate + '-' + DayCount;
-    this.admin.copyPaymentRoutes(MercId, route.Id, Name)
-      .then(result => {
-        this.updateRouteView(result);
-        this.PaymentRoutes.push(result);
-        this.updateView();
-        this.app.say('accent', `Route copied with "${result.Id} - ${Name}".`, 5);
-      })
-      .catch(() => {
-      });
-  }
-
-  deleteRoute(route: PaymentRoute) {
-    const MercId = this.PaymentRoutesFilter.value.MercId;
-    const dialog = this.app.dialogue('Templates', 'delete_forever',
-      `Do you want to delete a Route "${route.Id} - ${route.Name}" ?`, null,
-      null, {
-        width: '40%',
-        Theme: 'warn',
-        Submit: 'Remove'
-      });
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        this.admin.deletePaymentRoutes(MercId, route)
-          .then(() => {
-            this.PaymentRoutes.forEach((item, i) => {
-              item.Conflict = false;
-              if (item.Id === route.Id) {
-                this.PaymentRoutes.splice(i, 1);
-              }
-            });
-            this.updateView();
-            this.app.say('accent', `Route "${route.Id} - ${route.Name}" deleted.`);
-          })
-          .catch(() => {
-          });
-      }
-    });
   }
 
   routeMenu(route: PaymentRoute) {
