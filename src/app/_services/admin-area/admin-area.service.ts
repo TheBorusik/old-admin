@@ -3167,21 +3167,6 @@ export class AdminAreaService {
     });
   }
 
-  // Удалить правило роута
-  deletePaymentRouteRule(MercId: number, PaymentRouteRule: PaymentRouteRule): Promise<PaymentRouteRule> {
-    return new Promise<PaymentRouteRule>((resolve, reject) => {
-      this.ws.Command(Command.DeletePaymentRouteRule, {
-        MercId,
-        PaymentRouteId: PaymentRouteRule.PaymentRouteId,
-        PaymentRouteRuleId: PaymentRouteRule.Id
-      }).then(result => {
-        resolve(result.PaymentRouteRule);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
   // endregion
 
   // region Payment Links

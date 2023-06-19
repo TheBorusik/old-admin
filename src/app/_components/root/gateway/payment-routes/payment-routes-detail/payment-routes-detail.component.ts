@@ -57,29 +57,6 @@ export class PaymentRoutesDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  removeTerminal(Rules: { Rule: PaymentRouteRule, Provider: string; Terminal: Terminal }) {
-    const MercId = this.paymentRoutes.PaymentRoutesFilter.value.MercId;
-    const dialog = this.paymentRoutes.app.dialogue('Templates', 'delete_forever',
-      `Do you want to delete a Terminal "${Rules.Terminal.Id} - ${Rules.Terminal.Name}" ?`, null,
-      null, {
-        width: '40%',
-        Theme: 'warn',
-        Submit: 'Remove'
-      });
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        this.paymentRoutes.admin.deletePaymentRouteRule(MercId, Rules.Rule).then(() => {
-          this.Route.Rules.forEach((item, i) => {
-            if (Rules.Rule.Id === item.Rule.Id) {
-              this.Route.Rules.splice(i, 1);
-            }
-          });
-          this.updateView();
-        });
-      }
-    });
-  }
-
   setRulePriority(rule: PaymentRouteRule, direction: 'Up' | 'Down') {
     const priority = rule.Priority;
     rule.Conflict = false;

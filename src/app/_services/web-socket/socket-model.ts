@@ -270,7 +270,6 @@ export enum Command {
   GetPaymentRouteRuleRelatedData = 'AdminArea.PaymentRoute.Rule.GetRelatedData',
   SetPriorityPaymentRouteRule = 'AdminArea.PaymentRoute.Rule.SetPriority',
   UpdatePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Update',
-  DeletePaymentRouteRule = 'AdminArea.PaymentRoute.Rule.Delete',
 
   // endregion
 
