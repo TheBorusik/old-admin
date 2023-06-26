@@ -655,9 +655,9 @@ export class ReferencesService {
   }
 
   // ReferencesPaymentMethodBindingsAddGetRelatedData = 'References.PaymentMethodBindings.Add.GetRelatedData',
-  getRelatedDataPaymentMethodBinding(): Promise<any> {
+  getRelatedDataPaymentMethodBinding(Gate: string): Promise<any> {
     return new Promise<any>((resolve, reject) => {
-      this.ws.Command(Command.ReferencesPaymentMethodBindingsAddGetRelatedData, {})
+      this.ws.Command(Command.ReferencesPaymentMethodBindingsAddGetRelatedData, {Gate})
         .then(result => {
           resolve(result);
         })
