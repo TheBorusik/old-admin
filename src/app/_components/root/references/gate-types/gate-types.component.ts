@@ -142,7 +142,7 @@ export class GateTypesComponent implements AfterViewInit {
   }
 
   addPaymentMethodBinding() {
-    this.references.getRelatedDataPaymentMethodBinding().then(({Operations}) => {
+    this.references.getRelatedDataPaymentMethodBinding(this.expandedGate.Name).then(({Operations}) => {
       const dialog = this.app.dialogue('Templates', 'add_circle',
         'Create new Payment Method Binding', null, null, {
           width: '40%',
