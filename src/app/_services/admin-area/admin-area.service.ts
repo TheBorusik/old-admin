@@ -3140,64 +3140,6 @@ export class AdminAreaService {
     });
   }
 
-  // Создать новый роут
-  addPaymentRoutes(Route: {
-    AuthId: number;
-    Currency: string;
-    Direction: string;
-    PaymentMethodId: number;
-    Priority: number;
-  }): Promise<PaymentRoute> {
-    return new Promise<PaymentRoute>((resolve, reject) => {
-      this.ws.Command(Command.AddPaymentRoutes, Route).then(result => {
-        resolve(result.PaymentRouteView);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  // Установить приоритет роута
-  setPriorityPaymentRoutes(MercId: number, Route: PaymentRoute): Promise<{ Id: number, Priority: number }> {
-    return new Promise<{ Id: number, Priority: number }>((resolve, reject) => {
-      this.ws.Command(Command.SetPriorityPaymentRoutes, {
-        MercId,
-        PaymentRouteId: Route.Id,
-        Priority: Route.Priority
-      }).then(result => {
-        resolve(result.PaymentRoute);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  // Установить статус роута
-  setStatePaymentRoutes(MercId: number, Route: PaymentRoute): Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }> {
-    return new Promise<{ Id: number, State: 'Blocked' | 'Active' | 'NotConfigured' }>((resolve, reject) => {
-      this.ws.Command(Command.ChangeStatePaymentRoutes, {
-        MercId,
-        PaymentRouteId: Route.Id,
-        State: Route.State
-      }).then(result => {
-        resolve(result.PaymentRoute);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  // Создать правило роута
-  addPaymentRouteRule(PaymentRouteRule: { MercId: number, TerminalAccessId: number, Priority: number }): Promise<PaymentRouteRule> {
-    return new Promise<PaymentRouteRule>((resolve, reject) => {
-      this.ws.Command(Command.AddPaymentRouteRule, PaymentRouteRule).then(result => {
-        resolve(result.PaymentRouteRule);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
   // Обновить правило роута
   updatePaymentRouteRule(PaymentRouteRule: PaymentRouteRule): Promise<PaymentRouteRule> {
     return new Promise<PaymentRouteRule>((resolve, reject) => {
@@ -3219,43 +3161,6 @@ export class AdminAreaService {
         PaymentRouteRuleId: PaymentRouteRule.Id
       }).then(result => {
         resolve(result.PaymentRouteRule);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  // Удалить правило роута
-  deletePaymentRouteRule(MercId: number, PaymentRouteRule: PaymentRouteRule): Promise<PaymentRouteRule> {
-    return new Promise<PaymentRouteRule>((resolve, reject) => {
-      this.ws.Command(Command.DeletePaymentRouteRule, {
-        MercId,
-        PaymentRouteId: PaymentRouteRule.PaymentRouteId,
-        PaymentRouteRuleId: PaymentRouteRule.Id
-      }).then(result => {
-        resolve(result.PaymentRouteRule);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  // Удалить роут
-  deletePaymentRoutes(MercId: number, Route: PaymentRoute): Promise<{ Id: number }> {
-    return new Promise<{ Id: number }>((resolve, reject) => {
-      this.ws.Command(Command.DeletePaymentRoutes, {MercId, PaymentRouteId: Route.Id}).then(result => {
-        resolve(result);
-      }).catch(error => {
-        reject(error);
-      });
-    });
-  }
-
-  // Копировать роут
-  copyPaymentRoutes(MercId: number, Id, Name): Promise<PaymentRoute> {
-    return new Promise<PaymentRoute>((resolve, reject) => {
-      this.ws.Command(Command.CopyPaymentRoutes, {MercId, PaymentRouteId: Id, Name}).then(result => {
-        resolve(result.PaymentRouteView);
       }).catch(error => {
         reject(error);
       });

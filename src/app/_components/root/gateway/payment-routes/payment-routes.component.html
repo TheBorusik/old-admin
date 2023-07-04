@@ -2,7 +2,7 @@
   <div class="component-action">
     <h1 class="component-title">Payment Gateway - Routes</h1>
     <span class="delimiter"></span>
-    <mat-button-toggle-group [(ngModel)]="RoutesCard" style="margin-right: 35px">
+    <mat-button-toggle-group [(ngModel)]="RoutesCard">
       <mat-button-toggle (change)="setCardView($event);" [value]="true"
                          matTooltip="Card View"
                          matTooltipClass="full-content-tooltip primary-tooltip">
@@ -14,11 +14,6 @@
         <mat-icon>table_rows</mat-icon>
       </mat-button-toggle>
     </mat-button-toggle-group>
-    <button (click)="addRoute()" [disabled]="PaymentRoutesFilter.invalid" color="accent"
-            mat-flat-button style="margin: 0 5px;">
-      <mat-icon>alt_route</mat-icon>
-      Add Route
-    </button>
   </div>
   <form [formGroup]="PaymentRoutesFilter" class="form"
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
@@ -173,8 +168,6 @@
             <div class="focus-element"></div>
             <div class="popover-menu-items">
               <button (click)="getRoutDetail(Route)" class="popover-menu-item" mat-button>Edit</button>
-              <button (click)="copyRoute(Route)" class="popover-menu-item" mat-button>Copy</button>
-              <button (click)="deleteRoute(Route)" class="popover-menu-item" color="warn" mat-button>Delete</button>
             </div>
           </div>
         </button>
@@ -186,15 +179,6 @@
                   matTooltipPosition="after"
                   style="cursor: help;">layers
         </mat-icon>
-        <button (click)="setRoutPriority(Route, 'Up')"
-                [disabled]="Route.Priority >= 100" mat-icon-button>
-          <mat-icon>keyboard_arrow_up</mat-icon>
-        </button>
-        <span style="margin-left: 15px">{{Route.Priority}}</span>
-        <button (click)="setRoutPriority(Route, 'Down')"
-                [disabled]="Route.Priority <= 1" mat-icon-button>
-          <mat-icon>keyboard_arrow_down</mat-icon>
-        </button>
       </div>
     </div>
     <h1 *ngIf="message">{{message}}</h1>
@@ -214,33 +198,6 @@
             <span>
               {{route['Id'] ? route['Id'] : '------'}}
             </span>
-          </div>
-        </td>
-      </ng-container>
-      <!-- Priority Column -->
-      <ng-container matColumnDef="Priority">
-        <th *matHeaderCellDef mat-header-cell>Priority</th>
-        <td *matCellDef="let route" [style]="route['Conflict']? 'color: #de0000': ''"
-            mat-cell>
-          <div [style]="route['Conflict']? 'color: #de0000': ''"
-               style="display: flex; justify-content: flex-start; align-items: center;">
-            <mat-icon matTooltip="Priority: {{route.Priority}}"
-                      matTooltipClass="full-content-tooltip primary-tooltip"
-                      matTooltipPosition="after"
-                      style="cursor: help;">layers
-            </mat-icon>
-            <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Up')"
-                    *ngIf="app.Permissions.includes(677)"
-                    [disabled]="route.Priority >= 100" mat-icon-button>
-              <mat-icon>keyboard_arrow_up</mat-icon>
-            </button>
-            <span
-              [style]="app.Permissions.includes(677)? null : 'margin-left: 15px'">{{route.Priority}}</span>
-            <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Down')"
-                    *ngIf="app.Permissions.includes(677)"
-                    [disabled]="route.Priority <= 1" mat-icon-button>
-              <mat-icon>keyboard_arrow_down</mat-icon>
-            </button>
           </div>
         </td>
       </ng-container>
@@ -288,11 +245,6 @@
                  class="chips">Not configured
             </div>
           </div>
-          <!--          <button-->
-          <!--            (click)="$event.stopPropagation(); app.showContext(app.stringifyJson(route), 'Route ID ' + route['Id'], 'All Data')"-->
-          <!--            class="border-button" mat-button style="margin: 0 5px; height: 36px;">-->
-          <!--            ...All Data-->
-          <!--          </button>-->
           <button (click)="$event.stopPropagation(); getRoutDetail(route)"
                   color="primary"
                   mat-icon-button
@@ -300,21 +252,6 @@
                   matTooltipClass="full-content-tooltip primary-tooltip">
             <mat-icon>edit_note</mat-icon>
           </button>
-          <button (click)="$event.stopPropagation(); copyRoute(route)"
-                  color="accent"
-                  mat-icon-button
-                  matTooltip="Copy"
-                  matTooltipClass="full-content-tooltip accent-tooltip">
-            <mat-icon>copy_all</mat-icon>
-          </button>
-          <button (click)="$event.stopPropagation(); deleteRoute(route)"
-                  color="warn"
-                  mat-icon-button
-                  matTooltip="Delete"
-                  matTooltipClass="full-content-tooltip warn-tooltip">
-            <mat-icon>delete_sweep</mat-icon>
-          </button>
-
           <button
             (click)="$event.stopPropagation(); expandRoute(expandedRoute === route ? null : route)"
             mat-icon-button>

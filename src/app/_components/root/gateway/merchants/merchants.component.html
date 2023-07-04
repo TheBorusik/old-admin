@@ -924,12 +924,6 @@
                   </mat-panel-title>
                   <mat-panel-description>
                     Payment Routes for Merchant
-                    <span class="delimiter"></span>
-                    <button (click)="$event.stopPropagation(); addRoute()" color="accent" mat-flat-button
-                            style="margin: 0 5px">
-                      <mat-icon style="padding-right: 5px">alt_route</mat-icon>
-                      New
-                    </button>
                   </mat-panel-description>
                 </mat-expansion-panel-header>
                 <form *ngIf="routes.expanded" [formGroup]="PaymentRoutesFilter" class="form"
@@ -1033,33 +1027,6 @@
                         </div>
                       </td>
                     </ng-container>
-                    <!-- Priority Column -->
-                    <ng-container matColumnDef="Priority">
-                      <th *matHeaderCellDef mat-header-cell>Priority</th>
-                      <td *matCellDef="let route" [style]="route['Conflict']? 'color: #de0000': ''"
-                          mat-cell>
-                        <div [style]="route['Conflict']? 'color: #de0000': ''"
-                             style="display: flex; justify-content: flex-start; align-items: center;">
-                          <mat-icon matTooltip="Priority: {{route.Priority}}"
-                                    matTooltipClass="full-content-tooltip primary-tooltip"
-                                    matTooltipPosition="after"
-                                    style="cursor: help;">layers
-                          </mat-icon>
-                          <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Up')"
-                                  *ngIf="app.Permissions.includes(677)"
-                                  [disabled]="route.Priority >= 100" mat-icon-button>
-                            <mat-icon>keyboard_arrow_up</mat-icon>
-                          </button>
-                          <span
-                            [style]="app.Permissions.includes(677)? null : 'margin-left: 15px'">{{route.Priority}}</span>
-                          <button (click)="$event.stopPropagation(); setRoutPriority(route, 'Down')"
-                                  *ngIf="app.Permissions.includes(677)"
-                                  [disabled]="route.Priority <= 1" mat-icon-button>
-                            <mat-icon>keyboard_arrow_down</mat-icon>
-                          </button>
-                        </div>
-                      </td>
-                    </ng-container>
                     <!-- Name Column -->
                     <ng-container matColumnDef="Name">
                       <th *matHeaderCellDef mat-header-cell>Name</th>
@@ -1104,28 +1071,6 @@
                                class="chips">Not configured
                           </div>
                         </div>
-                        <!--                        <button (click)="$event.stopPropagation(); getRoutDetail(route)"-->
-                        <!--                                color="primary"-->
-                        <!--                                mat-icon-button-->
-                        <!--                                matTooltip="Edit"-->
-                        <!--                                matTooltipClass="full-content-tooltip primary-tooltip">-->
-                        <!--                          <mat-icon>edit_note</mat-icon>-->
-                        <!--                        </button>-->
-                        <button (click)="$event.stopPropagation(); copyRoute(route)"
-                                color="accent"
-                                mat-icon-button
-                                matTooltip="Copy"
-                                matTooltipClass="full-content-tooltip accent-tooltip">
-                          <mat-icon>copy_all</mat-icon>
-                        </button>
-                        <button (click)="$event.stopPropagation(); deleteRoute(route)"
-                                color="warn"
-                                mat-icon-button
-                                matTooltip="Delete"
-                                matTooltipClass="full-content-tooltip warn-tooltip">
-                          <mat-icon>delete_sweep</mat-icon>
-                        </button>
-
                         <button
                           (click)="$event.stopPropagation(); expandRoute(expandedMerchant.expandedRoute === route ? null : route)"
                           mat-icon-button>
@@ -1148,23 +1093,6 @@
                                       {{Route.Direction === 'IN' ? 'Payin' : 'Payout'}}
                                     </span>
                                   </h1>
-                                  <span class="delimiter"></span>
-                                  <div style="display: flex;">
-                                    <button (click)="Route.State = 'Active'; setRoutState(Route)"
-                                            *ngIf="Route.State === 'Blocked'"
-                                            [disabled]="!Route.IsConfigured"
-                                            color="accent" mat-flat-button
-                                            style="padding: 0 16px;">
-                                      Activate
-                                    </button>
-                                    <button (click)="Route.State = 'Blocked'; setRoutState(Route)"
-                                            *ngIf="Route.State === 'Active'"
-                                            [disabled]="!Route.IsConfigured"
-                                            color="warn" mat-flat-button
-                                            style="padding: 0 16px;">
-                                      Block
-                                    </button>
-                                  </div>
                                 </div>
                                 <div style="width: 100%; display: flex; flex-direction: column">
                                   <table [dataSource]="expandedMerchant.expandedRoute.rulesDataSource" mat-table
@@ -1368,14 +1296,6 @@
                                                 matTooltipClass="full-content-tooltip primary-tooltip"
                                                 style="align-self: flex-start">
                                           <mat-icon>edit_note</mat-icon>
-                                        </button>
-                                        <button (click)="removeTerminal(element)"
-                                                color="warn"
-                                                mat-icon-button
-                                                matTooltip="Delete"
-                                                matTooltipClass="full-content-tooltip warn-tooltip"
-                                                style="align-self: flex-start">
-                                          <mat-icon>delete_sweep</mat-icon>
                                         </button>
                                       </td>
                                     </ng-container>
