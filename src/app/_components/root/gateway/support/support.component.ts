@@ -20,7 +20,7 @@ export class SupportComponent implements OnInit, AfterViewInit {
   Tab: string;
   TabIndex: number;
   Tickets: Ticket[] = [];
-  displayedColumns: string[] = ['UnreadedCount', 'Id', 'Website', 'MercId', 'Reason', 'Created', 'Status', 'Updated'];
+  displayedColumns: string[] = ['UnreadedCount', 'Id', 'MercId', 'Reason', 'Created', 'Status', 'Updated'];
   dataSource = new MatTableDataSource<Ticket>(this.Tickets);
   DetailTicket: Ticket | null;
 
@@ -204,30 +204,34 @@ export class SupportComponent implements OnInit, AfterViewInit {
   }
 
   getDetail(ticket: Ticket): void {
-    this.adminArea.getTicketMessages(ticket.Id).then(result => {
-      let TicketFiles = [];
-      const Messages = new Array<TicketMessage>();
-      let currentDate = null;
-      result.forEach(item => {
-        const localDate = new Date(new Date(item.Created).getTime() - (new Date(item.Created).getTimezoneOffset() * 60 * 1000));
-        const date = new Date(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()).toDateString();
-        item = this.getMessageTime(item, localDate);
-        if (currentDate !== date) {
-          currentDate = date;
-          const dateTime = {
-            Text: currentDate,
-            From: 'DateTime'
-          } as TicketMessage;
-          Messages.push(dateTime);
-        }
-        TicketFiles = [...TicketFiles, ...item.Files];
-        Messages.push(item);
+    this.adminArea.getTicketRelatedData(ticket.Id).then((website) => {
+      ticket.Website = website?.Name;
+      this.adminArea.getTicketMessages(ticket.Id).then(result => {
+        let TicketFiles = [];
+        const Messages = new Array<TicketMessage>();
+        let currentDate = null;
+        result.forEach(item => {
+          const localDate = new Date(new Date(item.Created).getTime() - (new Date(item.Created).getTimezoneOffset() * 60 * 1000));
+          const date = new Date(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()).toDateString();
+          item = this.getMessageTime(item, localDate);
+          if (currentDate !== date) {
+            currentDate = date;
+            const dateTime = {
+              Text: currentDate,
+              From: 'DateTime'
+            } as TicketMessage;
+            Messages.push(dateTime);
+          }
+          TicketFiles = [...TicketFiles, ...item.Files];
+          Messages.push(item);
+        });
+        ticket.Files = TicketFiles;
+        ticket.Messages = Messages;
+        this.DetailTicket = ticket;
+        console.log(this.DetailTicket)
+        this.app.navigate('/home/gateway/support/ticket/' + ticket.Id);
       });
-      ticket.Files = TicketFiles;
-      ticket.Messages = Messages;
-      this.DetailTicket = ticket;
-      this.app.navigate('/home/gateway/support/ticket/' + ticket.Id);
-    });
+    })
   }
 
   createMessage(ticket: Ticket, Message: string, input?): void {

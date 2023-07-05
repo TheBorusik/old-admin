@@ -2454,6 +2454,18 @@ export class AdminAreaService {
     });
   }
 
+  // Получить связанные данные по тикету
+  getTicketRelatedData(TicketId: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command('AdminArea.Supports.Tickets.Get.GetRelatedData', {Id: TicketId}).then(result => {
+        resolve(result.Website);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+
   // Получить сообщения по тикету
   getTicketMessages(TicketId: number): Promise<TicketMessage[]> {
     return new Promise<TicketMessage[]>((resolve, reject) => {
