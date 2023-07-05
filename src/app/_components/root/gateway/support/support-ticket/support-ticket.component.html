@@ -115,7 +115,7 @@
         </div>
         <div class="detail-item">
           <span class="name"> Website </span>
-          <span class="value"> {{support.DetailTicket['Website']}} </span>
+          <span class="value"> {{support.DetailTicket['WebsiteId'] ? support.DetailTicket['WebsiteId'] + ' - ' + support.DetailTicket['Website'] : '------'}} </span>
         </div>
         <div class="detail-item">
           <span class="name"> Reason </span>
