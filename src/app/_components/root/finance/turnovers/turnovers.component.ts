@@ -158,14 +158,14 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
   onSelectPrefilledData(model: PrefilledData) {
     this.GroupingForm.get('GroupBy').setValue(Object.keys(model.Data.Grouping));
     this.GroupingForm.get('DateType').setValue(model.Data.DateType);
-    this.FilterForm.get('Merchants').setValue(this.RelatedData.Merchants.filter(x => model.Data.MercIds.some(value => value == x['Id'])));
-    this.FilterForm.get('Websites').setValue(this.RelatedData.Websites.filter(x => model.Data.AuthIds.some(value => value == x['AuthId'])));
-    this.FilterForm.get('Providers').setValue(this.RelatedData.Providers.filter(x => model.Data.Gates.some(value => value == x['Name'])));
-    this.FilterForm.get('Terminals').setValue(this.RelatedData.Terminals.filter(x => model.Data.TerminalAccessIds.some(value => value == x['Id'])));
-    this.FilterForm.get('Operations').setValue(this.RelatedData.Operations.filter(x => model.Data.Operations.some(value => value == x['Name'])));
-    this.FilterForm.get('PaymentMethods').setValue(this.RelatedData.PaymentMethods.filter(x => model.Data.PaymentMethods.some(value => value == x['Name'])));
-    this.FilterForm.get('Currencies').setValue(this.RelatedData.Currencies.filter(x => model.Data.Currencies.some(value => value == x['Code'])));
-    this.FilterForm.get('Statuses').setValue(this.RelatedData.Statuses.filter(x => model.Data.States.some(value => value == x)));
+    this.FilterForm.get('Merchants').setValue(this.RelatedData.Merchants.filter(x => model.Data.MercIds?.some(value => value == x['Id'])));
+    this.FilterForm.get('Websites').setValue(this.RelatedData.Websites.filter(x => model.Data.AuthIds?.some(value => value == x['AuthId'])));
+    this.FilterForm.get('Providers').setValue(this.RelatedData.Providers.filter(x => model.Data.Gates?.some(value => value == x['Name'])));
+    this.FilterForm.get('Terminals').setValue(this.RelatedData.Terminals.filter(x => model.Data.TerminalAccessIds?.some(value => value == x['Id'])));
+    this.FilterForm.get('Operations').setValue(this.RelatedData.Operations.filter(x => model.Data.Operations?.some(value => value == x['Name'])));
+    this.FilterForm.get('PaymentMethods').setValue(this.RelatedData.PaymentMethods.filter(x => model.Data.PaymentMethods?.some(value => value == x['Name'])));
+    this.FilterForm.get('Currencies').setValue(this.RelatedData.Currencies.filter(x => model.Data.Currencies?.some(value => value == x['Code'])));
+    this.FilterForm.get('Statuses').setValue(this.RelatedData.Statuses.filter(x => model.Data.States?.some(value => value == x)));
   }
 
   filterData(filter: string) {
